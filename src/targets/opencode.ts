@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
-import { canonicalAgentsDir, internalSkillsDir } from "../paths.js";
+import { canonicalAgentsDir, homeDir, internalSkillsDir } from "../paths.js";
 import type { TargetAdapter } from "../types/index.js";
 
 // Verified against https://opencode.ai/docs/skills and https://opencode.ai/docs/agents
@@ -10,7 +9,7 @@ const opencode: TargetAdapter = {
   label: "OpenCode",
   // External skills (skillsio -g --agent opencode) land here.
   globalSkillsDir() {
-    return join(homedir(), ".agents", "skills");
+    return join(homeDir(), ".agents", "skills");
   },
   // Internal (library) skills live apart from external skills so the two can be
   // managed and resolved independently. They are nested under the config root:
@@ -26,7 +25,7 @@ const opencode: TargetAdapter = {
   // Markdown agent definitions: ~/.config/opencode/agents/<name>.md (symlinks
   // to the canonical files in libraryAgentsCanonicalDir()).
   libraryAgentsDir() {
-    return join(homedir(), ".config", "opencode", "agents");
+    return join(homeDir(), ".config", "opencode", "agents");
   },
   projectSkillsDir(projectDir: string) {
     return join(projectDir, ".agents", "skills");
@@ -43,7 +42,7 @@ const opencode: TargetAdapter = {
   // OpenCode passes unknown frontmatter keys to the model provider, so only these are written.
   libraryAgentFormat: "opencode",
   detect() {
-    return existsSync(join(homedir(), ".config", "opencode"));
+    return existsSync(join(homeDir(), ".config", "opencode"));
   },
 };
 

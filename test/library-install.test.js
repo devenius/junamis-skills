@@ -131,6 +131,7 @@ test("OpenCode installs internal skills under ~/.config/junamis/skills and recor
 test("shared doc and data constants include the resume, reconcile, and manifest contracts", () => {
   assert.ok(SHARED_DOCS.includes("RESUME.md"), "RESUME.md must be installed as a shared doc");
   assert.ok(SHARED_DOCS.includes("RECONCILE.md"), "RECONCILE.md must be installed as a shared doc");
+  assert.ok(SHARED_DOCS.includes("ORCHESTRATOR.md"), "ORCHESTRATOR.md must be installed as a shared doc");
   assert.ok(SHARED_DATA.includes("skills-lock.json"), "skills-lock.json must be installed as shared data");
 });
 

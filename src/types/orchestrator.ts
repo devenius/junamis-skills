@@ -24,6 +24,8 @@ export interface PlanTask {
   readonly adapter: string | JsonObject | null;
   readonly idempotent: boolean;
   readonly inputs_hash: string;
+  /** Files this task may change. When present, a verified diff is required. */
+  readonly allowed_files?: readonly string[];
 }
 
 export interface PlanSnapshot {
@@ -42,6 +44,7 @@ export interface EnvFingerprint {
   readonly library_overrides_files: Readonly<Record<string, string>> | null;
   readonly design_registry: DesignFingerprint | null;
   readonly design_registry_files: Readonly<Record<string, string>> | null;
+  readonly agent_settings_sha256?: string | null;
   readonly orchestrator_version: string;
   readonly handoff_schema_version: number;
   readonly library_root: string | null;
@@ -110,6 +113,11 @@ export interface JournalEventFields {
   readonly handoff_status?: string;
   readonly next?: string | null;
   readonly next_target?: string;
+  readonly ok?: boolean;
+  readonly checks?: readonly unknown[];
+  readonly changed_files?: readonly string[];
+  readonly command?: string;
+  readonly url?: string;
   readonly reason?: string;
   readonly questions?: readonly string[];
   readonly decision?: string;
@@ -351,6 +359,7 @@ export interface DriftDiff {
   readonly overrides: DriftAspect;
   readonly design: DriftDesignAspect;
   readonly design_baseline: boolean;
+  readonly agent_settings?: { readonly old: string | null; readonly new: string | null; readonly changed: boolean };
   readonly versionChanged: boolean;
   readonly recorded_version?: string | null;
   readonly current_version?: string | null;
@@ -368,6 +377,8 @@ export interface OrchestratorContext {
   readonly libraryRoot: string | null;
   readonly manifestPath: string | null;
   readonly designRoot: string;
+  /** Current branch, supplied by the CLI. Null means "not checked". */
+  readonly branch?: string | null;
   readonly baseTtl: number;
   readonly stepTtl: number;
   readonly allowTmp: boolean;
@@ -399,6 +410,11 @@ export interface BootResult {
   readonly reconcileReportPath: string | null;
   readonly reconcileStatus: ReconcileQueueStatus | null;
   readonly queueHead: Candidate | null;
+  readonly conformance?: {
+    readonly ok: boolean;
+    readonly branch: string | null;
+    readonly checks: readonly unknown[];
+  } | null;
   readonly error?: string;
   readonly [key: string]: unknown;
 }

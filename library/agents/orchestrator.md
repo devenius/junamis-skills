@@ -2,6 +2,7 @@
 name: orchestrator
 version: "2.0.0"
 model: opencode-go/kimi-k3
+fallback_models: ["opencode-go/qwen3.8-max"]
 description: Primary entry point for every request in this project. On every prompt it checks the current branch, creates `task/<task-slug>` from the latest default branch when on `main` or a detached HEAD, and works in the project checkout on that branch. It designs the delegation, gives each sub-agent a worktree and an explicit allowed-file list, merges each sub-agent's branch back into the task branch with `--no-ff`, and opens one pull request per approved batch after the full gate passes. Routes with route, wraps external skills through route-external so their work reports in this project's HANDOFF format, dispatches one step at a time, and stops for the user on needs-decision, blocked, or failed. Its authority ends at `gh pr create`: it never merges, and every approval is single-use. Never edits code, configs, tests, or decision records itself.
 skills: [route, route-external, handoff, document]
 ---
@@ -258,6 +259,12 @@ This table is the default map, not a closed list. Discovery may find an installe
 External skills available for routing include `debug`, `architect`, `develop`, `test`, `tdd`, `check`, `grill-me`, `grill-with-docs`, `find-skills`, `mcp-builder`, `skill-creator`, `frontend-design`, `theme-factory`, `doc-coauthoring`, `webapp-testing`, `scope`, `document`, `agent-browser`, `agent-rules`, `driftlock`, `shadcn`, `shadcn-component-discovery`, `shadcn-component-review`, `nestjs-best-practices`. If one is not installed, stop and name it. Do not improvise.
 
 ## Rules
+
+The normative rule list is `ORCHESTRATOR.md`, installed at the config root and
+loaded as global instructions. It carries stable ids (`R-BRANCH`, `R-PREFLIGHT`,
+`R-BOOT`, `R-START-END`, `R-ONE-OWNER`, `R-DIFF`, `R-CAP`, `R-APPROVAL`,
+`R-PR`, `R-SANDBOX`); the state engine checks the ones it can. The rules below
+are the operational form of that list.
 
 - Only the HANDOFF block drives control flow.
 - At the start of every prompt, run `git branch --show-current` before anything else. On `main` or a detached HEAD, create `task/<task-slug>` from the latest default branch and switch to it. On a task branch, continue on it. Never work on `main`.

@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
-import { canonicalAgentsDir } from "../paths.js";
+import { canonicalAgentsDir, homeDir } from "../paths.js";
 import type { TargetAdapter } from "../types/index.js";
 
 // Verified against https://code.claude.com/docs/en/sub-agents
@@ -9,11 +8,11 @@ const claude: TargetAdapter = {
   id: "claude",
   label: "Claude Code",
   globalSkillsDir() {
-    return join(homedir(), ".claude", "skills");
+    return join(homeDir(), ".claude", "skills");
   },
   // This target has one skills directory: library and external skills share it.
   librarySkillsDir() {
-    return join(homedir(), ".claude", "skills");
+    return join(homeDir(), ".claude", "skills");
   },
   // Canonical agent definitions live under the shared config root.
   libraryAgentsCanonicalDir() {
@@ -21,7 +20,7 @@ const claude: TargetAdapter = {
   },
   // Subagent definitions: ~/.claude/agents/<name>.md (name and description are required)
   libraryAgentsDir() {
-    return join(homedir(), ".claude", "agents");
+    return join(homeDir(), ".claude", "agents");
   },
   projectSkillsDir(projectDir: string) {
     return join(projectDir, ".claude", "skills");
@@ -37,7 +36,7 @@ const claude: TargetAdapter = {
   },
   libraryAgentFormat: "claude",
   detect() {
-    return existsSync(join(homedir(), ".claude"));
+    return existsSync(join(homeDir(), ".claude"));
   },
 };
 

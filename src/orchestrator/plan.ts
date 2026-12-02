@@ -34,6 +34,7 @@ interface NormalizedTask {
   readonly owner: string;
   readonly adapter: string | JsonObject | null;
   readonly idempotent: unknown;
+  readonly allowed_files?: readonly string[];
 }
 
 export function isValidTaskId(value: unknown): value is string {
@@ -217,6 +218,14 @@ export async function validatePlanInput(input: unknown, {
       throw invalid(`task ${taskId} adapter must be null, a string, or an object`);
     }
     const explicit = raw["idempotent"];
+    const rawAllowed = raw["allowed_files"];
+    let allowedFiles: string[] | undefined;
+    if (rawAllowed !== undefined) {
+      if (!Array.isArray(rawAllowed) || rawAllowed.some((entry) => typeof entry !== "string" || entry.length === 0)) {
+        throw invalid(`task ${taskId} allowed_files must be an array of non-empty strings`);
+      }
+      allowedFiles = [...(rawAllowed as string[])];
+    }
     normalized.push({
       task_id: taskId,
       capability: rawCapability,
@@ -226,6 +235,7 @@ export async function validatePlanInput(input: unknown, {
       owner: rawOwner,
       adapter: adapter as string | JsonObject | null,
       idempotent: explicit,
+      ...(allowedFiles === undefined ? {} : { allowed_files: allowedFiles }),
     });
   }
 

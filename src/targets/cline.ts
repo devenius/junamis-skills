@@ -1,24 +1,23 @@
 import { existsSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
-import { canonicalAgentsDir } from "../paths.js";
+import { canonicalAgentsDir, homeDir } from "../paths.js";
 import type { TargetAdapter } from "../types/index.js";
 
 const cline: TargetAdapter = {
   id: "cline",
   label: "Cline",
   globalSkillsDir() {
-    return join(homedir(), ".cline", "skills");
+    return join(homeDir(), ".cline", "skills");
   },
   // This target has one skills directory: library and external skills share it.
   librarySkillsDir() {
-    return join(homedir(), ".cline", "skills");
+    return join(homeDir(), ".cline", "skills");
   },
   libraryAgentsCanonicalDir() {
     return canonicalAgentsDir("global");
   },
   libraryAgentsDir() {
-    return join(homedir(), ".cline", "agents");
+    return join(homeDir(), ".cline", "agents");
   },
   projectSkillsDir(projectDir: string) {
     return join(projectDir, ".cline", "skills");
@@ -34,7 +33,7 @@ const cline: TargetAdapter = {
   },
   libraryAgentFormat: "claude",
   detect() {
-    return existsSync(join(homedir(), ".cline"));
+    return existsSync(join(homeDir(), ".cline"));
   },
 };
 

@@ -7,9 +7,10 @@
 import { promises as fsp } from "node:fs";
 import type { Dirent, Stats } from "node:fs";
 import type { FileHandle } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { randomBytes } from "node:crypto";
+import { homeDir } from "../paths.js";
 import { CorruptStateError, IoError } from "./errors.js";
 
 export const FILE_MODE = 0o600;
@@ -34,8 +35,8 @@ function randomSuffix(): string {
 
 export function expandHome(path: string | undefined): string | undefined {
   if (typeof path !== "string" || path.length === 0) return path;
-  if (path === "~") return homedir();
-  if (path.startsWith("~/") || path.startsWith("~\\")) return join(homedir(), path.slice(2));
+  if (path === "~") return homeDir();
+  if (path.startsWith("~/") || path.startsWith("~\\")) return join(homeDir(), path.slice(2));
   return path;
 }
 

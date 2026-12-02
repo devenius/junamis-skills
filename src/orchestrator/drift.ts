@@ -6,6 +6,8 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { computeDesignFingerprint } from "../design/fingerprint.js";
+import { loadAgentSettings } from "../agents/config.js";
+import { PACKAGE_ROOT } from "../guide.js";
 import { listDir, readBuffer, statSafe } from "./fsx.js";
 import { canonicalJson, sha256Hex } from "./hash.js";
 import { HANDOFF_SCHEMA_VERSION } from "./state.js";
@@ -72,6 +74,7 @@ export interface FingerprintInput {
   readonly manifestPath?: string | null;
   readonly version?: string;
   readonly designRoot?: string | null;
+  readonly projectDir?: string | null;
 }
 
 export async function computeFingerprint({
@@ -79,16 +82,26 @@ export async function computeFingerprint({
   manifestPath = null,
   version = "0.0.0",
   designRoot = null,
+  projectDir = null,
 }: FingerprintInput = {}): Promise<EnvFingerprint> {
   const manifestBytes = manifestPath ? await readBuffer(manifestPath) : null;
   const library = await libraryDigest(libraryRoot);
   const design = await computeDesignFingerprint({ designRoot });
+  let agentSettings: string | null = null;
+  if (projectDir) {
+    try {
+      agentSettings = (await loadAgentSettings({ packageRoot: PACKAGE_ROOT, projectDir })).fingerprint;
+    } catch {
+      agentSettings = null;
+    }
+  }
   return {
     skills_lock_sha256: manifestBytes === null ? null : `sha256:${sha256Hex(manifestBytes)}`,
     library_overrides_sha256: library.hash,
     library_overrides_files: library.files,
     design_registry: design.registry,
     design_registry_files: design.files,
+    agent_settings_sha256: agentSettings,
     orchestrator_version: version,
     handoff_schema_version: HANDOFF_SCHEMA_VERSION,
     library_root: libraryRoot ?? null,
@@ -134,10 +147,15 @@ export function compareFingerprints(recorded: EnvFingerprint | null, current: En
       },
       design_baseline: true,
       versionChanged: false,
+      agent_settings: { old: null, new: current.agent_settings_sha256 ?? null, changed: false },
       current,
     };
   }
   const manifestChanged = (recorded.skills_lock_sha256 ?? null) !== (current.skills_lock_sha256 ?? null);
+  const hasRecordedAgents = Object.prototype.hasOwnProperty.call(recorded, "agent_settings_sha256");
+  const oldAgentSettings = recorded.agent_settings_sha256 ?? null;
+  const newAgentSettings = current.agent_settings_sha256 ?? null;
+  const agentSettingsChanged = hasRecordedAgents && oldAgentSettings !== newAgentSettings;
   const overridesChanged = (recorded.library_overrides_sha256 ?? null) !== (current.library_overrides_sha256 ?? null);
   const paths = driftPaths(recorded.library_overrides_files, current.library_overrides_files);
   // If the aggregate differs but the per-file map was not recorded, still name
@@ -175,7 +193,7 @@ export function compareFingerprints(recorded: EnvFingerprint | null, current: En
   };
 
   return {
-    match: !manifestChanged && !overridesChanged && !designChanged,
+    match: !manifestChanged && !overridesChanged && !designChanged && !agentSettingsChanged,
     recorded_missing: false,
     manifest: {
       old: recorded.skills_lock_sha256 ?? null,
@@ -186,6 +204,7 @@ export function compareFingerprints(recorded: EnvFingerprint | null, current: En
     overrides,
     design,
     design_baseline: designBaseline,
+    agent_settings: { old: oldAgentSettings, new: newAgentSettings, changed: agentSettingsChanged },
     versionChanged: (recorded.orchestrator_version ?? null) !== (current.orchestrator_version ?? null),
     recorded_version: recorded.orchestrator_version ?? null,
     current_version: current.orchestrator_version ?? null,

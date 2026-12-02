@@ -58,6 +58,11 @@ function parseArgs(argv: readonly string[]): ReconcileParsedArgs {
     status: null,
     reason: null,
     decision: null,
+    branch: null,
+    url: null,
+    command: null,
+    changed: [],
+    continue: false,
     trigger: "manual",
   };
   for (let i = 1; i < argv.length; i++) {

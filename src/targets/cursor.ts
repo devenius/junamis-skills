@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
-import { canonicalAgentsDir } from "../paths.js";
+import { canonicalAgentsDir, homeDir } from "../paths.js";
 import type { TargetAdapter } from "../types/index.js";
 
 // Best-effort paths; verify against the agent's current documentation before relying on them.
@@ -9,17 +8,17 @@ const cursor: TargetAdapter = {
   id: "cursor",
   label: "Cursor",
   globalSkillsDir() {
-    return join(homedir(), ".cursor", "skills");
+    return join(homeDir(), ".cursor", "skills");
   },
   // This target has one skills directory: library and external skills share it.
   librarySkillsDir() {
-    return join(homedir(), ".cursor", "skills");
+    return join(homeDir(), ".cursor", "skills");
   },
   libraryAgentsCanonicalDir() {
     return canonicalAgentsDir("global");
   },
   libraryAgentsDir() {
-    return join(homedir(), ".cursor", "agents");
+    return join(homeDir(), ".cursor", "agents");
   },
   projectSkillsDir(projectDir: string) {
     return join(projectDir, ".cursor", "skills");
@@ -35,7 +34,7 @@ const cursor: TargetAdapter = {
   },
   libraryAgentFormat: "claude",
   detect() {
-    return existsSync(join(homedir(), ".cursor"));
+    return existsSync(join(homeDir(), ".cursor"));
   },
 };
 

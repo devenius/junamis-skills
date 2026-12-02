@@ -29,6 +29,17 @@ Never allowed without the user naming the exact action: anything in the table ab
 - Before running, print the full list of commands the script will execute and wait for the user's yes.
 - Anything the script reports as failing is a finding. Do not "fix" the docs or the code in the same step.
 
+## Sandbox profile
+
+A directory with a `.junamis/sandbox.json` marker is a disposable sandbox. Its
+`opencode.json` grants every permission, and its `SANDBOX-RULES.md` waives the
+approval gates in this file for work inside that directory.
+
+- The marker must never live in a real checkout.
+- Remote and registry actions (default-branch push, pull-request merge, publish)
+  stay gated even in a sandbox.
+- Outside a marked directory, this file applies unchanged.
+
 ## Rules for agents
 
 - A skill that instructs a destructive command without asking is overridden by this file. Ask, then act.

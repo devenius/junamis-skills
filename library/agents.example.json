@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "agents": {
+    "reviewer": {
+      "model": {
+        "opencode": "opencode-go/deepseek-v4.1-flash",
+        "claude": "sonnet"
+      },
+      "fallback_models": ["opencode-go/glm-5.3-flash"]
+    }
+  },
+  "routing": {
+    "security": "reviewer"
+  }
+}

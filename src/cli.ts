@@ -1,13 +1,14 @@
 import { existsSync, lstatSync, readlinkSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createColors, colorsEnabled, type Colors } from "./color.js";
 import { PACKAGE_ROOT, GUIDE_NAME, MARKER_PATH, writeGuide } from "./guide.js";
 import { getTarget, targets } from "./targets/index.js";
 import { installExternal, validateAgent, validateInstaller } from "./external.js";
 import { planLibraryInstall, applyLibraryInstall, manifestPath } from "./library-install.js";
-import { configRoot, legacyConfigParent } from "./paths.js";
+import { loadAgentSettings, resolveModelForTarget } from "./agents/config.js";
+import { disableSandbox, enableSandbox, sandboxState } from "./sandbox.js";
+import { configRoot, homeDir, legacyConfigParent } from "./paths.js";
 import { isOneOf, isRecord, parseJsonUnknown } from "./types/guards.js";
 import type {
   ExternalInstallResult,
@@ -16,6 +17,7 @@ import type {
   InstallScope,
   LibraryInstallResult,
   LibraryPlan,
+  LoadedAgentSettings,
   ScopeSelection,
   StatusLocation,
 } from "./types/index.js";
@@ -24,6 +26,7 @@ const HELP = `junamis-skills
 
 Usage:
   junamis-skills init [--agent opencode|claude] [--scope global|project] [--dir <path>] [--force] [--dry-run]
+                     [--write-agent-config] [--sync-agents]
       Install everything this package provides:
         1. write ${GUIDE_NAME} into the project;
         2. write opencode.json (OpenCode only) when it is missing, or always with --force;
@@ -31,13 +34,21 @@ Usage:
         4. install every pinned external skill from skills-lock.json.
       Existing config or library files you edited are left unchanged unless --force.
       --dry-run prints the plan without writing or using the network.
+      --write-agent-config writes agents.json once when you have none.
+      --sync-agents rewrites only the managed agents block of an existing opencode.json.
 
-  junamis-skills status [--dir <path>] [--scope global|project|all]
+  junamis-skills status [--dir <path>] [--scope global|project|all] [--agents]
       Report the guide, marker, per-target internal/external skill counts, canonical
       agents and link state, legacy leftovers, library manifests, opencode.json
       validity, external skill coverage, and the SECURITY.md scan record. Exits 1
       only when a detected target's manifest or config is invalid. Default scope:
       global (matching init).
+
+  junamis-skills sandbox enable|status|disable [--dir <path>] [--adopt] [--force] [--dry-run]
+      Enable an unrestricted, disposable profile in <path>: writes
+      .junamis/sandbox.json, .junamis/SANDBOX-RULES.md, and opencode.json, then
+      installs the library project-scope. Refuses a non-empty directory without
+      --adopt, and never writes the global OpenCode config.
 
   junamis-skills help
 
@@ -46,6 +57,10 @@ Usage:
   --dry-run      print the install plan without writing anything
   --agent        opencode (default) or claude
   --scope        global or project for init; global, project, or all for status
+  --write-agent-config  write agents.json from the shipped example when absent
+  --sync-agents  rewrite only the agents block of an existing opencode.json
+  --agents       print the effective agent settings in status
+  --adopt        mark a non-empty directory as a sandbox
 `;
 
 const INSTALL_SCOPES = ["global", "project"] as const;
@@ -54,33 +69,54 @@ const INIT_AGENTS = ["opencode", "claude"] as const;
 
 export interface CliArgs {
   readonly command: string;
+  readonly subcommand: string | null;
   readonly force: boolean;
   readonly dryRun: boolean;
   readonly dir: string;
   readonly agent: string;
   readonly scope: string | null;
+  readonly writeAgentConfig: boolean;
+  readonly syncAgents: boolean;
+  readonly showAgents: boolean;
+  readonly adopt: boolean;
 }
 
 function parseArgs(argv: readonly string[]): CliArgs {
+  const command = argv[0] ?? "help";
+  const isSandbox = command === "sandbox";
   const args: {
     command: string;
+    subcommand: string | null;
     force: boolean;
     dryRun: boolean;
     dir: string;
     agent: string;
     scope: string | null;
+    writeAgentConfig: boolean;
+    syncAgents: boolean;
+    showAgents: boolean;
+    adopt: boolean;
   } = {
-    command: argv[0] ?? "help",
+    command,
+    subcommand: isSandbox ? (argv[1] ?? "status") : null,
     force: false,
     dryRun: false,
     dir: process.cwd(),
     agent: "opencode",
     scope: null,
+    writeAgentConfig: false,
+    syncAgents: false,
+    showAgents: false,
+    adopt: false,
   };
-  for (let i = 1; i < argv.length; i++) {
+  for (let i = isSandbox ? 2 : 1; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--force") args.force = true;
     else if (a === "--dry-run") args.dryRun = true;
+    else if (a === "--write-agent-config") args.writeAgentConfig = true;
+    else if (a === "--sync-agents") args.syncAgents = true;
+    else if (a === "--agents") args.showAgents = true;
+    else if (a === "--adopt") args.adopt = true;
     else if (a === "--dir") args.dir = resolve(requireValue(argv, ++i, a));
     else if (a === "--agent") args.agent = requireValue(argv, ++i, a);
     else if (a === "--scope") args.scope = requireValue(argv, ++i, a);
@@ -186,7 +222,7 @@ export async function writeOpencodeConfig({
     throw new Error(`unknown scope "${scope}"; expected global or project`);
   }
   const targetPath = scope === "global"
-    ? join(homedir(), ".config", "opencode", "opencode.json")
+    ? join(homeDir(), ".config", "opencode", "opencode.json")
     : join(dir, "opencode.json");
 
   let content = await readFile(join(packageRoot, "opencode.json"), "utf8");
@@ -210,6 +246,113 @@ export async function writeOpencodeConfig({
   await mkdir(dirname(targetPath), { recursive: true });
   await writeFile(targetPath, content, "utf8");
   return { status: "written", path: targetPath };
+}
+
+export interface AgentConfigWriteResult {
+  readonly status: "written" | "would-write" | "kept" | "unchanged" | "skipped" | "invalid";
+  readonly path: string;
+  readonly agents?: number;
+  readonly error?: string;
+}
+
+function sortValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortValue);
+  if (isRecord(value)) {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value).sort()) out[key] = sortValue(value[key]);
+    return out;
+  }
+  return value;
+}
+
+/** The `agents` block an OpenCode config should carry for these settings. */
+export function buildAgentsBlock(settings: LoadedAgentSettings): Record<string, unknown> {
+  const block: Record<string, unknown> = {};
+  for (const name of Object.keys(settings.effective).sort()) {
+    const agent = settings.effective[name];
+    if (!agent || !agent.enabled) continue;
+    const model = resolveModelForTarget(agent.model, "opencode");
+    const entry: Record<string, unknown> = {};
+    if (model !== null) entry["model"] = model;
+    if (agent.fallback_models.length > 0) entry["fallback_models"] = [...agent.fallback_models];
+    if (Object.keys(entry).length > 0) block[name] = entry;
+  }
+  return block;
+}
+
+/** Copies the shipped example to `agents.json` when the user has none. */
+export async function writeAgentExample({
+  scope = "global",
+  dir = process.cwd(),
+  force = false,
+  dryRun = false,
+  packageRoot = PACKAGE_ROOT,
+}: {
+  readonly scope?: InstallScope;
+  readonly dir?: string;
+  readonly force?: boolean;
+  readonly dryRun?: boolean;
+  readonly packageRoot?: string;
+} = {}): Promise<AgentConfigWriteResult> {
+  // Project settings live next to the project marker, not under .config.
+  const target = scope === "project"
+    ? join(dir, ".junamis", "agents.json")
+    : join(configRoot("global"), "agents.json");
+  const source = join(packageRoot, "library", "agents.example.json");
+  if (existsSync(target) && !force) return { status: "kept", path: target };
+  if (dryRun) return { status: "would-write", path: target };
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, await readFile(source, "utf8"), "utf8");
+  return { status: "written", path: target };
+}
+
+/**
+ * Rewrites only the managed `agents` block of an existing opencode.json.
+ * Every other key is preserved. A `.bak` is written before the change.
+ */
+export async function syncAgents({
+  scope = "global",
+  dir = process.cwd(),
+  settings,
+  dryRun = false,
+}: {
+  readonly scope?: InstallScope;
+  readonly dir?: string;
+  readonly settings: LoadedAgentSettings;
+  readonly dryRun?: boolean;
+}): Promise<AgentConfigWriteResult> {
+  const path = scope === "global"
+    ? join(homeDir(), ".config", "opencode", "opencode.json")
+    : join(dir, "opencode.json");
+  if (!existsSync(path)) return { status: "skipped", path, agents: 0 };
+  const raw = await readFile(path, "utf8");
+  const parsed = parseJsonUnknown(raw);
+  if (!parsed.ok || !isRecord(parsed.value)) {
+    return { status: "invalid", path, error: parsed.ok ? "config must be a JSON object" : parsed.error.message };
+  }
+  const block = buildAgentsBlock(settings);
+  const next: Record<string, unknown> = { ...parsed.value };
+  delete next["agents"];
+  if (Object.keys(block).length > 0) next["agents"] = block;
+  if (JSON.stringify(sortValue(next)) === JSON.stringify(sortValue(parsed.value))) {
+    return { status: "unchanged", path, agents: Object.keys(block).length };
+  }
+  if (dryRun) return { status: "would-write", path, agents: Object.keys(block).length };
+  await writeFile(`${path}.bak`, raw, "utf8");
+  await writeFile(path, `${JSON.stringify(next, null, 2)}\n`, "utf8");
+  return { status: "written", path, agents: Object.keys(block).length };
+}
+
+function reportAgentConfig(result: AgentConfigWriteResult): void {
+  const c = palette();
+  const detail = result.error ? ` (${result.error})` : "";
+  const count = result.agents === undefined ? "" : `, ${String(result.agents)} agents`;
+  const label = result.status === "written" || result.status === "unchanged"
+    ? c.green(result.status)
+    : result.status === "invalid"
+      ? c.red(result.status)
+      : c.yellow(result.status);
+  console.log(`${c.cyan("agent settings:")} ${label} ${c.gray(result.path)}${count}${detail}`);
 }
 
 function palette(): Colors {
@@ -284,6 +427,8 @@ export interface InitArgs {
   readonly dir: string;
   readonly force: boolean;
   readonly dryRun: boolean;
+  readonly writeAgentConfig?: boolean;
+  readonly syncAgents?: boolean;
 }
 
 /** The external install tally plus the dry-run count. */
@@ -318,6 +463,8 @@ export async function runInit(args: InitArgs, deps: InitDeps = {}): Promise<Init
   const scope = resolvedScope(args.scope, "global");
   const c = palette();
   let exitCode = 0;
+  // Loaded once: the library render and the optional OpenCode sync must agree.
+  const settings = await loadAgentSettings({ packageRoot: PACKAGE_ROOT, projectDir: args.dir });
 
   // 1. Guide.
   if (args.dryRun) {
@@ -340,6 +487,13 @@ export async function runInit(args: InitArgs, deps: InitDeps = {}): Promise<Init
     }));
   }
 
+  if (args.writeAgentConfig) {
+    reportAgentConfig(await writeAgentExample({ scope, dir: args.dir, force: args.force, dryRun: args.dryRun }));
+  }
+  if (agent === "opencode" && args.syncAgents) {
+    reportAgentConfig(await syncAgents({ scope, dir: args.dir, settings, dryRun: args.dryRun }));
+  }
+
   // 3. Library.
   const version = await d.packageVersion();
   const files: LibraryPlan = await d.planLibraryInstall({
@@ -347,6 +501,7 @@ export async function runInit(args: InitArgs, deps: InitDeps = {}): Promise<Init
     agent,
     scope,
     projectDir: args.dir,
+    settings,
   });
   const libraryResult = await d.applyLibraryInstall({
     agent,
@@ -565,7 +720,7 @@ async function status(args: CliArgs): Promise<number> {
   // opencode.json validity for the selected scopes.
   const candidates: Array<{ readonly scope: InstallScope; readonly path: string }> = [
     { scope: "project", path: join(args.dir, "opencode.json") },
-    { scope: "global", path: join(homedir(), ".config", "opencode", "opencode.json") },
+    { scope: "global", path: join(homeDir(), ".config", "opencode", "opencode.json") },
   ];
   for (const candidate of candidates) {
     if (!scopes.includes(candidate.scope)) continue;
@@ -620,6 +775,28 @@ async function status(args: CliArgs): Promise<number> {
     `${c.cyan("SECURITY.md scan record:")} ${securityMonth ? `${c.gray(securityPath)} (last external scan ${securityMonth})` : c.yellow(`${securityPath} is missing or has no Last external scan line`)}`,
   );
 
+  if (args.showAgents) {
+    try {
+      const settings = await loadAgentSettings({ packageRoot: PACKAGE_ROOT, projectDir: args.dir });
+      console.log(c.cyan("agent settings:"));
+      for (const name of Object.keys(settings.effective).sort()) {
+        const agent = settings.effective[name];
+        if (!agent) continue;
+        const model = resolveModelForTarget(agent.model, "opencode") ?? "(target default)";
+        const fallback = agent.fallback_models.length > 0 ? ` +${String(agent.fallback_models.length)} fallback` : "";
+        console.log(`  ${agent.enabled ? c.green("on ") : c.gray("off")} ${name.padEnd(15)} ${agent.source.padEnd(8)} ${model}${fallback}`);
+      }
+      const routing = Object.entries(settings.routing);
+      if (routing.length > 0) {
+        console.log(`  routing: ${routing.map(([from, to]) => `${from}->${to}`).join(", ")}`);
+      }
+      console.log(`  files: ${settings.files.length > 0 ? settings.files.map((file) => file.path).join(", ") : "none"}`);
+    } catch (error) {
+      console.error(c.red(`✖ agent settings invalid: ${(error as Error).message}`));
+      failures.push("agent settings");
+    }
+  }
+
   const passed = failures.length === 0;
   console.log(`\n${c.cyan("status:")} ${passed ? c.green("ok") : c.yellow(`${failures.length} required check(s) failed`)}`);
   if (!passed) process.exitCode = 1;
@@ -636,12 +813,44 @@ export async function run(argv: readonly string[]): Promise<InitResult | number 
     }
     case "status":
       return status(args);
+    case "sandbox":
+      return runSandbox(args);
     case "help":
     case "--help":
     case "-h":
       console.log(HELP);
       return undefined;
     default:
-      throw new Error(`unknown command: ${args.command}. Use "init" or "status".`);
+      throw new Error(`unknown command: ${args.command}. Use "init", "status", or "sandbox".`);
   }
+}
+
+/** `sandbox enable|status|disable --dir <path>`. */
+export async function runSandbox(args: CliArgs): Promise<number> {
+  const c = palette();
+  const sub = args.subcommand ?? "status";
+  if (sub === "enable") {
+    const result = await enableSandbox({ dir: args.dir, force: args.force, adopt: args.adopt, dryRun: args.dryRun });
+    console.log(`${c.cyan("sandbox:")} ${result.status === "enabled" ? c.green("enabled") : c.yellow(result.status)} ${c.gray(result.dir)}`);
+    for (const action of result.actions) console.log(`  ${action}`);
+    if (result.status === "enabled" || result.status === "would-enable") {
+      console.log(c.yellow("  warning: every permission is allowed in this directory; use a disposable environment"));
+    }
+    return 0;
+  }
+  if (sub === "disable") {
+    const result = await disableSandbox({ dir: args.dir, force: args.force });
+    console.log(`${c.cyan("sandbox:")} ${result.status === "disabled" ? c.green("disabled") : c.gray(result.status)} ${c.gray(result.dir)}`);
+    for (const action of result.actions) console.log(`  ${action}`);
+    return 0;
+  }
+  if (sub === "status") {
+    const state = await sandboxState(args.dir);
+    console.log(`${c.cyan("sandbox:")} ${state.marker ? c.green("marked") : c.gray("not a sandbox")} ${c.gray(state.dir)}`);
+    console.log(`  profile:      ${state.profile ?? "none"}`);
+    console.log(`  unrestricted: ${state.unrestricted ? c.yellow("yes") : "no"}`);
+    console.log(`  config:       ${state.configPath}`);
+    return 0;
+  }
+  throw new Error(`unknown sandbox command "${sub}"; use enable, status, or disable`);
 }

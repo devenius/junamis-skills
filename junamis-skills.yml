@@ -7,7 +7,7 @@ Name: junamis-skills
 CLI: junamis-skills
 Bins: [junamis-skills, junamis-orchestrator, junamis-design-registry, junamis-reconcile]
 License: MIT
-Status: 1.1.x (Node 26+; ESM; external installs also need the system git CLI)
+Status: 1.2.x (Node 26+; ESM; external installs also need the system git CLI)
 
 Description: >
   Install and manage Agent Skills (SKILL.md workflows) for AI coding agents. The
@@ -70,6 +70,40 @@ Architecture:
     - "claude, opencode, cursor, windsurf, cline. External auto-install supports OpenCode and Claude Code only."
 
 Features:
+
+  AgentSettings:
+    Description: >
+      Optional per-agent overrides. Package defaults come from
+      library/agents/*.md frontmatter; the global agents.json and the project
+      .junamis/agents.json override them per key.
+    Precedence: "package default < ~/.config/junamis/skills/agents.json < <project>/.junamis/agents.json"
+    Keys: "model (string or per-target map), fallback_models, enabled, extends, source, description, skills; top-level routing maps a path or skill to an agent id"
+    Rules: "Unknown keys are errors. The orchestrator cannot be disabled or replaced. Routing must name an enabled agent."
+    Render: "Model and fallback are rendered into the agent Markdown for the target that accepts them; a plain string model is OpenCode-only."
+    CLI: "init --write-agent-config, init --sync-agents, status --agents"
+    Shadowing: "opencode.json no longer ships an agents block; an explicit entry would take precedence over the agent file."
+
+  Conformance:
+    Description: >
+      The orchestrator rule list is installed at the config root and loaded by
+      the existing instructions glob, and the state engine checks it.
+    Rules: "R-BRANCH, R-PREFLIGHT, R-BOOT, R-START-END, R-ONE-OWNER, R-DIFF, R-CAP, R-APPROVAL, R-PR, R-SANDBOX"
+    Preflight: "Checks the branch, the installed library, run state, the delegation plan, plan owners, allowed-file ownership, approvals, and the profile; journals one preflight event."
+    Gate: "start refuses to dispatch unless the latest preflight passed."
+    Diff: "verify-diff checks the changed set; end refuses a task with allowed_files and no verified diff."
+    Boundary: "pr-opened ends dispatch; later plan set, start, and resolve are refused."
+    Cap: "Eight dispatches per run; start --continue records the user's consent."
+    Drift: "agent_settings_sha256 is part of the environment fingerprint, so a settings change mid-run is BLOCKED_DRIFT."
+
+  Sandbox:
+    Description: >
+      A marker-gated disposable profile with one unrestricted permission rule
+      and a rules file that waives the approval gate inside the directory.
+    Command: "sandbox enable|status|disable --dir <path> [--adopt] [--force]"
+    Files: ".junamis/sandbox.json, .junamis/SANDBOX-RULES.md, opencode.json"
+    Guardrails: "Refuses a non-empty directory without --adopt, a non-sandbox opencode.json without --force, and the global OpenCode directory."
+    Limits: "OpenCode permissions match tool arguments, not syscalls; the profile is not a filesystem sandbox. Remote and registry actions stay gated."
+    Check: "check:sandbox validates the marker, the profile key, and the single allow rule."
 
   Init:
     Description: >
@@ -137,7 +171,7 @@ Features:
   Library:
     OwnedSkills: 20
     OwnedAgents: 9
-    SharedDocs: [HANDOFF.md, SAFETY.md, EXTERNAL.md, SECURITY.md, RESUME.md, RECONCILE.md]
+    SharedDocs: [HANDOFF.md, SAFETY.md, EXTERNAL.md, SECURITY.md, RESUME.md, RECONCILE.md, ORCHESTRATOR.md]
     CanonicalAgents: "Written once to <configRoot>/agents; linked into the target agents directory."
     LinkRules: "A correct link is unchanged; a missing link is created; an identical regular file is adopted; a differing file or wrong link is a conflict unless --force; a failed symlink falls back to a copy with a warning."
     ConflictRule: "Never overwrite a file the user edited unless --force."
@@ -233,19 +267,26 @@ Functionality:
     - "Fall back to copying a canonical agent when symlink creation fails with EPERM or EACCES, and report a warning."
 
 CLIOptions:
-  - "init [--agent opencode|claude] [--scope global|project] [--dir <path>] [--force] [--dry-run] : install guide, config, library, and every pinned external skill"
-  - "status [--dir <path>] [--scope global|project|all] : report install and security state; exits 1 when a required piece is missing"
+  - "init [--agent opencode|claude] [--scope global|project] [--dir <path>] [--force] [--dry-run] [--write-agent-config] [--sync-agents] : install guide, config, library, and every pinned external skill; optionally scaffold or sync agent settings"
+  - "status [--dir <path>] [--scope global|project|all] [--agents] : report install and security state, and the effective agent map"
+  - "sandbox enable|status|disable [--dir <path>] [--adopt] [--force] [--dry-run] : manage a marker-gated unrestricted profile"
   - "help, --help, -h : usage"
   - "--force : overwrite the guide, opencode.json, or edited library files"
   - "--dry-run : print the plan; no writes and no network"
   - "--dir : project directory (default: current directory)"
   - "--scope : global or project for init; global, project, or all for status"
+  - "--write-agent-config : write agents.json from the shipped example when absent"
+  - "--sync-agents : rewrite only the agents block of an existing opencode.json"
+  - "--agents : print the effective agent settings in status"
+  - "--adopt : mark a non-empty directory as a sandbox"
   - "removed commands : install-library, install-external, sync, doctor, init-config; each fails with a pointer to init/status"
 
 InstalledPaths:
   "~/.config/junamis/skills/skills": "internal (library) skills, OpenCode"
   "~/.config/junamis/skills/agents": "canonical agent definitions"
-  "~/.config/junamis/skills/*.md": "shared docs: HANDOFF.md, SAFETY.md, EXTERNAL.md, SECURITY.md, RESUME.md, RECONCILE.md"
+  "~/.config/junamis/skills/agents.json": "optional global agent settings"
+  "<project>/.junamis/agents.json": "optional project agent settings"
+  "~/.config/junamis/skills/*.md": "shared docs: HANDOFF.md, SAFETY.md, EXTERNAL.md, SECURITY.md, RESUME.md, RECONCILE.md, ORCHESTRATOR.md"
   "~/.config/junamis/skills/skills-lock.json": "installed external-skill manifest used by the state engine fingerprint"
   "~/.config/junamis/skills/installed/library-<agent>.json": "library install manifest"
   "~/.config/opencode/agents": "OpenCode agent links to the canonical files"
@@ -302,6 +343,8 @@ Decisions:
   - "0018: The orchestrator's authority ends at gh pr create; it never merges, uses --admin, pushes main, force-pushes, tags, or rebases/resets main, and the user reviews and merges. Every approval is single-use: one command in one prompt, consumed when that command runs or fails, never standing, never reused. gh pr merge, main pushes, HEAD:main, and --force-with-lease are hard-denied in opencode.json and mirrored in HARD_DENY_POLICIES."
   - "0019: The orchestrator checks git branch --show-current at the start of every prompt and creates task/<task-slug> from the latest default branch when on main or a detached HEAD. It works and commits in the project checkout on that branch, plans the delegation with one owner per file, gives each delegated task its own .worktrees/<task-slug>-<subtask> worktree and allowed-file list, merges each sub-branch back with git merge --no-ff, removes the worktree, and opens one pull request per approved batch. Sub-agents commit only their allocated files on their sub-branch, never merge, and never create a pull request. git switch/checkout main and git branch -d/-D main are hard-denied."
   - "0020: npmjs is the primary public registry for @devenius/junamis-skills and GitHub Packages is the mirror. The package name is already scoped, publishConfig sets access public and no registry, CI stages to npmjs through a GitHub Actions trusted publisher (publish.yml, environment npm-publish, OIDC with id-token write, npm stage publish) and a maintainer approves with 2FA. The agent never runs a registry mutation; pnpm publish:npm is a read-only checklist that prints the exact command."
+  - "0021: Agent model and fallback chain live in library/agents/*.md frontmatter. Optional agents.json (global then project) overrides per key; the orchestrator cannot be disabled or replaced. The shipped opencode.json drops its agents block so the file is authoritative. ORCHESTRATOR.md is installed at the config root and loaded globally, and the state engine enforces preflight, verify-diff, pr-opened, the dispatch cap, and agent-settings drift."
+  - "0022: The sandbox profile is marker-gated and separate from the reviewed profile. sandbox enable is the only new command; it refuses a non-empty directory without --adopt, a non-sandbox opencode.json without --force, and the global OpenCode directory. The profile is not a filesystem sandbox; remote and registry actions stay gated."
 
 Limitations:
   - "No third-party skill content is shipped; init needs network access to fetch and scan external skills."
@@ -316,12 +359,13 @@ Limitations:
   - "The handoff parser is a strict subset because a runtime YAML dependency is not allowed."
 
 Validation:
-  - "pnpm test (292 tests)"
+  - "pnpm test"
   - "pnpm lint"
   - "pnpm audit"
   - "pnpm run check:config"
   - "pnpm run check:skills-lock"
   - "pnpm run check:security"
+  - "pnpm run check:sandbox"
   - "pnpm run check:pins"
   - "pnpm run check:pack"
   - "pnpm run check:yaml"

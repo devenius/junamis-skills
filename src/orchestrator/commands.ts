@@ -51,6 +51,9 @@ import { crashPoint } from "./test-hooks.js";
 import { nowIso } from "./time.js";
 import { randomBytes } from "node:crypto";
 import { runReconcile } from "../reconcile/queue.js";
+import { diffViolations, dispatchCount, latestPreflight, prOpened, runPreflight } from "./conformance.js";
+import { loadAgentSettings } from "../agents/config.js";
+import { PACKAGE_ROOT } from "../guide.js";
 import { errorMessage, isRecord } from "../types/guards.js";
 import type {
   CommandResult,
@@ -126,6 +129,7 @@ async function currentFingerprint(ctx: OrchestratorContext): Promise<EnvFingerpr
     manifestPath: ctx.manifestPath,
     designRoot: ctx.designRoot,
     version: ctx.packageVersion,
+    projectDir: ctx.projectRoot,
   });
 }
 
@@ -289,6 +293,37 @@ function findTask(loaded: LoadedRun, taskId: string): TaskRecord {
   return task;
 }
 
+async function assertPlanOwners(ctx: OrchestratorContext, plan: PlanSnapshot): Promise<void> {
+  const settings = await loadAgentSettings({ packageRoot: PACKAGE_ROOT, projectDir: ctx.projectRoot });
+  const problems: string[] = [];
+  for (const task of plan.tasks) {
+    const agent = settings.effective[task.owner];
+    if (!agent) problems.push(`${task.task_id}: unknown owner "${task.owner}"`);
+    else if (!agent.enabled) problems.push(`${task.task_id}: owner "${task.owner}" is disabled`);
+  }
+  if (problems.length > 0) throw new UsageError(`plan owner validation failed: ${problems.join("; ")}`);
+}
+
+function assertPrBoundary(loaded: LoadedRun): void {
+  const url = prOpened(loaded);
+  if (url) {
+    throw new TransitionError(
+      `a pull request is already open (${url}); the run ended at gh pr create`,
+      { code: "pr_opened" },
+    );
+  }
+}
+
+function assertPreflightPassed(loaded: LoadedRun): void {
+  const latest = latestPreflight(loaded);
+  if (!latest || !latest.ok) {
+    throw new TransitionError(
+      "preflight has not passed; run `junamis-orchestrator preflight --project <p> --branch <current>`",
+      { code: "preflight_required" },
+    );
+  }
+}
+
 function dependenciesDone(loaded: LoadedRun, planTask: PlanTask): boolean {
   const byId = new Map(loaded.tasks.map((task) => [task.task_id, task]));
   return (planTask.depends_on ?? []).every((dep) => byId.get(dep)?.status === "done");
@@ -419,6 +454,7 @@ export interface PlanSetInput {
 export async function planSet(ctx: OrchestratorContext, { file, replace = false }: PlanSetInput): Promise<CommandResult> {
   if (!file) throw new UsageError("plan set needs --file <plan.json>");
   const loaded = await beginWrite(ctx);
+  assertPrBoundary(loaded);
   const current = await currentFingerprint(ctx);
   const diff = compareFingerprints(loaded.run?.env_fingerprint ?? null, current);
   if (!diff.match) return blockForDrift(ctx, loaded, { diff, current });
@@ -436,12 +472,15 @@ export async function planSet(ctx: OrchestratorContext, { file, replace = false 
     createdAt,
     envFingerprint: current,
   });
-  assertReplaceAllowed({
+  await assertReplaceAllowed({
     currentPlan: loaded.plan,
     currentTasks: loaded.tasks,
     newPlan: plan,
     replace,
   });
+  // Owner validation runs after the identity check, so replacing a done task
+  // still reports identity_change rather than an unknown-owner usage error.
+  await assertPlanOwners(ctx, plan);
 
   const hasPlanEvent = loaded.journal.events.some(
     (event) => event.type === "plan_created" || event.type === "plan_updated",
@@ -457,10 +496,12 @@ export async function planSet(ctx: OrchestratorContext, { file, replace = false 
   refreshLoaded(loaded);
   await saveLoaded(loaded, { status: runStatus(loaded) });
   await maybeAutoCheckpoint(loaded, { sessionId: ctx.sessionId });
+  const conformance = await runPreflight(ctx, loaded, ctx.branch ?? null);
+  refreshLoaded(loaded);
   return result(loaded, {
     status: runStatus(loaded),
     drift: diff,
-    extra: { checksum: plan.checksum, plan },
+    extra: { checksum: plan.checksum, plan, conformance },
   });
 }
 
@@ -484,9 +525,11 @@ export async function planShow(ctx: OrchestratorContext): Promise<CommandResult>
 
 export interface StartInput {
   readonly taskId: string | null | undefined;
+  /** Explicit user consent to continue past the 8-dispatch limit. */
+  readonly continueAfterLimit?: boolean;
 }
 
-export async function start(ctx: OrchestratorContext, { taskId }: StartInput): Promise<CommandResult> {
+export async function start(ctx: OrchestratorContext, { taskId, continueAfterLimit = false }: StartInput): Promise<CommandResult> {
   if (!taskId) throw new UsageError("start needs --task <task_id>");
   if (!isValidTaskId(taskId)) throw new UsageError(`invalid task id ${JSON.stringify(taskId)}`);
   const loaded = await beginWrite(ctx);
@@ -495,6 +538,15 @@ export async function start(ctx: OrchestratorContext, { taskId }: StartInput): P
   if (!diff.match) return blockForDrift(ctx, loaded, { diff, current });
   await clearDriftIfNeeded(ctx, loaded);
 
+  assertPrBoundary(loaded);
+  assertPreflightPassed(loaded);
+  const dispatched = dispatchCount(loaded);
+  if (dispatched >= 8 && !continueAfterLimit) {
+    throw new TransitionError(
+      `dispatch limit reached (${String(dispatched)}); ask the user, then pass --continue`,
+      { code: "dispatch_limit" },
+    );
+  }
   const planTask = findPlanTask(loaded, taskId);
   const task = findTask(loaded, taskId);
   if (task.status === "in_progress") throw new TransitionError(`task ${taskId} is already in progress`);
@@ -513,6 +565,15 @@ export async function start(ctx: OrchestratorContext, { taskId }: StartInput): P
     return blockForDrift(ctx, loaded, { diff: idemDiff, current });
   }
 
+  if (dispatched >= 8 && continueAfterLimit) {
+    await loaded.journal.append({
+      type: "dispatch_limit_override",
+      run_id: requireRun(loaded).run_id,
+      session_id: ctx.sessionId,
+      reason: "user_approved",
+    });
+    refreshLoaded(loaded);
+  }
   const attempt = (task.attempt ?? 0) + 1;
   const stepId = `${planTask.task_id}/${planTask.capability}/attempt-${attempt}`;
   await renew(ctx, ctx.stepTtl);
@@ -572,6 +633,18 @@ export async function end(ctx: OrchestratorContext, {
   const task = findTask(loaded, taskId);
   if (task.status !== "in_progress") {
     throw new TransitionError(`task ${taskId} is ${task.status}, not in_progress`);
+  }
+  const planTask = findPlanTask(loaded, taskId);
+  if ((planTask.allowed_files ?? []).length > 0) {
+    const verified = loaded.journal.events.some(
+      (event) => event.type === "diff_verified" && event["task_id"] === taskId,
+    );
+    if (!verified) {
+      throw new TransitionError(
+        `task ${taskId} declares allowed_files but has no verified diff; run verify-diff first`,
+        { code: "diff_unverified" },
+      );
+    }
   }
   if (task.current_step?.step_id !== stepId) {
     throw new TransitionError(`step ${stepId} is not the current step for ${taskId}`);
@@ -707,6 +780,7 @@ export async function resolveTask(ctx: OrchestratorContext, { taskId, decision }
   if (!taskId) throw new UsageError("resolve needs --task <task_id>");
   if (!decision || decision.trim().length === 0) throw new UsageError("resolve needs --decision <text>");
   const loaded = await beginWrite(ctx);
+  assertPrBoundary(loaded);
   const task = findTask(loaded, taskId);
   if (task.status !== "needs_review") {
     throw new TransitionError(`task ${taskId} is ${task.status}, not needs_review`);
@@ -921,4 +995,137 @@ export async function finish(ctx: OrchestratorContext): Promise<CommandResult> {
     drift: diff,
     reconciliation: emptyReconciliation(),
   });
+}
+
+export interface PreflightCommandInput {
+  readonly branch: string | null | undefined;
+}
+
+/** Re-runs the conformance checks and journals the result. */
+export async function preflight(
+  ctx: OrchestratorContext,
+  { branch }: PreflightCommandInput,
+): Promise<CommandResult> {
+  const loaded = await beginWrite(ctx);
+  const conformance = await runPreflight(ctx, loaded, branch ?? null);
+  refreshLoaded(loaded);
+  await saveLoaded(loaded, { status: runStatus(loaded) });
+  return result(loaded, {
+    status: conformance.ok ? "passed" : "failed",
+    exitCode: conformance.ok ? 0 : 5,
+    extra: { conformance, checks: conformance.checks },
+  });
+}
+
+export interface VerifyDiffInput {
+  readonly taskId: string | null | undefined;
+  readonly changedFiles: readonly string[];
+}
+
+/** Checks a task's changed files against its allowed-file list. */
+export async function verifyDiff(
+  ctx: OrchestratorContext,
+  { taskId, changedFiles }: VerifyDiffInput,
+): Promise<CommandResult> {
+  if (!taskId) throw new UsageError("verify-diff needs --task <task_id>");
+  if (changedFiles.length === 0) throw new UsageError("verify-diff needs at least one --changed <path>");
+  const loaded = await beginWrite(ctx);
+  const current = await currentFingerprint(ctx);
+  const diff = compareFingerprints(loaded.run?.env_fingerprint ?? null, current);
+  if (!diff.match) return blockForDrift(ctx, loaded, { diff, current });
+  await clearDriftIfNeeded(ctx, loaded);
+
+  const planTask = findPlanTask(loaded, taskId);
+  const allowed = planTask.allowed_files ?? [];
+  const violations = diffViolations(changedFiles, allowed);
+  if (violations.length > 0) {
+    return result(loaded, {
+      status: "rejected",
+      exitCode: 5,
+      drift: diff,
+      extra: { task: taskId, violations, allowed },
+    });
+  }
+
+  await renew(ctx, ctx.baseTtl);
+  await loaded.journal.append({
+    type: "diff_verified",
+    run_id: requireRun(loaded).run_id,
+    session_id: ctx.sessionId,
+    task_id: taskId,
+    changed_files: [...changedFiles],
+    allowed: allowed.length > 0,
+  });
+  refreshLoaded(loaded);
+  await saveLoaded(loaded, { status: runStatus(loaded) });
+  return result(loaded, {
+    status: "verified",
+    drift: diff,
+    extra: { task: taskId, changedFiles: [...changedFiles], allowed },
+  });
+}
+
+export interface PrOpenedInput {
+  readonly url: string | null | undefined;
+}
+
+/** Records the pull request. Dispatch is refused after this point. */
+export async function markPrOpened(ctx: OrchestratorContext, { url }: PrOpenedInput): Promise<CommandResult> {
+  if (!url) throw new UsageError("pr-opened needs --url <url>");
+  const loaded = await beginWrite(ctx);
+  const existing = prOpened(loaded);
+  if (existing) throw new TransitionError(`a pull request is already open (${existing})`, { code: "pr_opened" });
+  await renew(ctx, ctx.baseTtl);
+  await loaded.journal.append({
+    type: "pr_opened",
+    run_id: requireRun(loaded).run_id,
+    session_id: ctx.sessionId,
+    url,
+  });
+  refreshLoaded(loaded);
+  await saveLoaded(loaded, { status: runStatus(loaded) });
+  return result(loaded, { status: "pr_opened", extra: { url } });
+}
+
+export interface ApprovalInput {
+  readonly command: string | null | undefined;
+}
+
+/** Grants one approval for one exact command. */
+export async function approval(ctx: OrchestratorContext, { command }: ApprovalInput): Promise<CommandResult> {
+  if (!command) throw new UsageError("approval needs --command <exact command>");
+  const loaded = await beginWrite(ctx);
+  assertPrBoundary(loaded);
+  await renew(ctx, ctx.baseTtl);
+  await loaded.journal.append({
+    type: "approval_granted",
+    run_id: requireRun(loaded).run_id,
+    session_id: ctx.sessionId,
+    command,
+  });
+  refreshLoaded(loaded);
+  await saveLoaded(loaded, { status: runStatus(loaded) });
+  return result(loaded, { status: "granted", extra: { command } });
+}
+
+/** Consumes one approval. A second use of the same grant fails. */
+export async function approvalUse(ctx: OrchestratorContext, { command }: ApprovalInput): Promise<CommandResult> {
+  if (!command) throw new UsageError("approval-use needs --command <exact command>");
+  const loaded = await beginWrite(ctx);
+  const events = loaded.journal.events;
+  const granted = events.filter((event) => event.type === "approval_granted" && event["command"] === command).length;
+  const used = events.filter((event) => event.type === "approval_used" && event["command"] === command).length;
+  if (used >= granted) {
+    throw new TransitionError(`no unused approval for "${command}"; ask the user again`, { code: "approval_spent" });
+  }
+  await renew(ctx, ctx.baseTtl);
+  await loaded.journal.append({
+    type: "approval_used",
+    run_id: requireRun(loaded).run_id,
+    session_id: ctx.sessionId,
+    command,
+  });
+  refreshLoaded(loaded);
+  await saveLoaded(loaded, { status: runStatus(loaded) });
+  return result(loaded, { status: "used", extra: { command } });
 }

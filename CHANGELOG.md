@@ -2,16 +2,21 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-01
 
 ### Added
-- `opencode.json` ships an `agents` block assigning every library agent an OpenCode Go model with a non-empty `fallback_models` chain: orchestrator on paid `kimi-k3` (fallback `qwen3.8-max`), researcher on `beam-free`, and reviewer/context-keeper/maintainer/operator/frontend/nestjs/nextjs on high-volume `deepseek-v4.1-flash` or `glm-5.3-flash`. No subagent may use a paid model. Each `library/agents/*.md` frontmatter also records its model for readers; JSON is authoritative at dispatch.
-- The shipped `opencode.json` enables the `@ghilteras/opencode-model-fallback` plugin and the remote `upstash` MCP server (`mcp.servers.upstash`), and `check:config` validates the new `agents` shape.
+- Optional agent settings: `~/.config/junamis/skills/agents.json` and `<project>/.junamis/agents.json` can set a model per target, a fallback chain, `enabled`, `extends`, `source`, `description`, `skills`, and `routing`. Package defaults come from `library/agents/*.md`, then the global file, then the project file. New CLI flags: `init --write-agent-config`, `init --sync-agents`, and `status --agents`.
+- `library/ORCHESTRATOR.md` is installed at the config root, so the existing `instructions` glob loads the rule list (`R-BRANCH`, `R-PREFLIGHT`, `R-BOOT`, `R-START-END`, `R-ONE-OWNER`, `R-DIFF`, `R-CAP`, `R-APPROVAL`, `R-PR`, `R-SANDBOX`) for every session.
+- State-engine conformance: `preflight` (branch, library, run state, delegation, owners, allowed-file ownership, approvals, profile), `verify-diff`, `pr-opened`, `approval`, `approval-use`, and an eight-dispatch cap with `start --continue`. `start` refuses to dispatch unless the latest preflight passed; `end` refuses a task with `allowed_files` and no verified diff.
+- `sandbox enable|status|disable` writes a marker-gated disposable profile with one unrestricted permission rule and a scoped rules file. `check:sandbox` validates it.
+- The effective agent-settings fingerprint is part of the environment fingerprint, so a mid-run change is `BLOCKED_DRIFT`.
 
 ### Changed
-- `check-opencode-config` no longer requires `plugins` and `mcp.servers` to be empty; it allows only the reviewed fallback plugin and the reviewed `upstash` server, so an unreviewed addition still fails.
+- Agent model and fallback chain now live in `library/agents/*.md` frontmatter. The shipped `opencode.json` no longer carries an `agents` block, because an explicit entry shadows the file.
+- `boot` runs preflight and the resume report gains a `## Conformance` section. `plan set` validates every owner and accepts optional `allowed_files`.
 
 ### Fixed
+- `HOME` now wins over `os.homedir()`, so a redirected install or test home works on Windows.
 
 ## [1.1.0] - 2026-11-13
 

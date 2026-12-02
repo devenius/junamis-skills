@@ -193,6 +193,7 @@ export interface ResumeReportInput {
   readonly currentFingerprint?: EnvFingerprint | null;
   readonly sessionId?: string | null;
   readonly generatedAt?: string | null;
+  readonly conformance?: readonly { readonly id: string; readonly status: string; readonly detail: string }[] | null;
 }
 
 export function renderResumeReport({
@@ -206,6 +207,7 @@ export function renderResumeReport({
   currentFingerprint = null,
   sessionId = null,
   generatedAt = null,
+  conformance = null,
 }: ResumeReportInput): string {
   const resolvedStatus: RunStatus = status ?? run?.run_status ?? "NEW_RUN";
   const lines = [
@@ -234,6 +236,9 @@ export function renderResumeReport({
   lines.push("", ...renderEnvironment(run?.env_fingerprint, currentFingerprint, drift));
   const driftLines = renderDrift(drift);
   if (driftLines.length > 0) lines.push("", ...driftLines);
+  if (conformance && conformance.length > 0) {
+    lines.push("", "## Conformance", ...conformance.map((entry) => `- ${entry.id}: ${entry.status} - ${entry.detail}`));
+  }
   lines.push("", "## Recent events", ...renderEvents(events), "");
   return lines.join("\n");
 }
@@ -299,6 +304,7 @@ export interface RunReportsInput {
   readonly currentFingerprint?: EnvFingerprint | null;
   readonly sessionId?: string | null;
   readonly generatedAt?: string | null;
+  readonly conformance?: readonly { readonly id: string; readonly status: string; readonly detail: string }[] | null;
 }
 
 export async function writeRunReports({
@@ -313,6 +319,7 @@ export async function writeRunReports({
   currentFingerprint = null,
   sessionId = null,
   generatedAt = null,
+  conformance = null,
 }: RunReportsInput): Promise<string> {
   const stamp = generatedAt ?? new Date().toISOString().slice(0, 19) + "Z";
   const report = renderResumeReport({
@@ -326,6 +333,7 @@ export async function writeRunReports({
     currentFingerprint,
     sessionId,
     generatedAt: stamp,
+    conformance,
   });
   const stateMd = renderStateMd({ run, tasks, events, drift, generatedAt: stamp });
   const reportPath = await writeResumeReport(root, report);

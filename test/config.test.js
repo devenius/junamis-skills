@@ -21,7 +21,6 @@ test("opencode.json is V2-native with the reviewed top-level shape", () => {
     "instructions",
     "update",
     "formatter",
-    "agents",
     "plugins",
     "mcp",
     "permissions",
@@ -96,13 +95,27 @@ test("opencode.json ships only the reviewed MCP server and fallback plugin", () 
   assert.equal(config.formatter, false);
 });
 
-// The agents that ship as Markdown files under library/agents are the roster
-// that must be covered by the JSON `agents` block (Phase 5b).
+// The agents that ship as Markdown files under library/agents are the roster,
+// and their frontmatter is the source of truth for model and fallback chain.
+// opencode.json must not pin them: an explicit JSON entry would shadow the file.
 const AGENT_DIR = fileURLToPath(new URL("../library/agents", import.meta.url));
 const roster = readdirSync(AGENT_DIR)
   .filter((n) => n.endsWith(".md"))
   .map((n) => n.replace(/\.md$/, ""))
   .sort();
+
+function agentFrontmatter(name) {
+  const text = readFileSync(join(AGENT_DIR, `${name}.md`), "utf8");
+  const m = text.match(/^---\n([\s\S]*?)\n---\n/);
+  assert.ok(m, `${name}: missing frontmatter`);
+  const fields = {};
+  for (const line of m[1].split("\n")) {
+    const kv = line.match(/^([a-z_]+):\s*(.*)$/);
+    if (kv) fields[kv[1]] = kv[2].trim().replace(/^"(.*)"$/, "$1");
+  }
+  const list = (value) => (value ?? "").replace(/^\[|\]$/g, "").split(",").map((s) => s.trim()).filter(Boolean);
+  return { ...fields, fallback_models: list(fields.fallback_models), skills: list(fields.skills) };
+}
 
 // Paid models. Only the orchestrator may use these (invariant I1 / Phase 5c).
 const PAID_MODELS = new Set([
@@ -111,28 +124,26 @@ const PAID_MODELS = new Set([
   "opencode-go/qwen3.8-max",
 ]);
 
-test("every library agent has a JSON model and a non-empty fallback chain", () => {
+test("every library agent declares a model and a non-empty fallback chain", () => {
   assert.ok(roster.length >= 9, `expected the full roster, found ${roster.length}`);
   for (const name of roster) {
-    const agent = config.agents?.[name];
-    assert.ok(agent, `config.agents.${name} is missing (agent .md exists but JSON does not)`);
-    assert.match(agent.model, /^[^/]+\/.+$/, `${name}: model must be provider/model`);
-    assert.ok(Array.isArray(agent.fallback_models) && agent.fallback_models.length > 0,
-      `${name}: fallback_models must have at least one entry`);
+    const fm = agentFrontmatter(name);
+    assert.match(fm.model, /^[^/]+\/.+$/, `${name}: model must be provider/model`);
+    assert.ok(fm.fallback_models.length > 0, `${name}: fallback_models must have at least one entry`);
   }
-  assert.deepEqual(
-    Object.keys(config.agents).filter((n) => !roster.includes(n)),
-    [],
-    "config.agents has a key with no matching agent .md",
-  );
+});
+
+test("opencode.json does not pin agent models", () => {
+  assert.equal("agents" in config, false, "opencode.json must not shadow agent frontmatter");
 });
 
 test("no subagent uses a paid model, primary or fallback", () => {
-  const orchestratorModel = config.agents.orchestrator.model;
+  const orchestratorModel = agentFrontmatter("orchestrator").model;
   assert.ok(PAID_MODELS.has(orchestratorModel), "the orchestrator must run a paid model");
-  for (const [name, agent] of Object.entries(config.agents)) {
+  for (const name of roster) {
     if (name === "orchestrator") continue;
-    for (const model of [agent.model, ...agent.fallback_models]) {
+    const fm = agentFrontmatter(name);
+    for (const model of [fm.model, ...fm.fallback_models]) {
       assert.notEqual(model, orchestratorModel, `${name}: may not reuse the orchestrator model`);
       assert.equal(PAID_MODELS.has(model), false, `${name}: paid model "${model}" on a subagent`);
     }

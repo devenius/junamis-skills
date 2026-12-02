@@ -555,6 +555,7 @@ export async function runReconcile({
     manifestPath,
     designRoot,
     version: packageVersion,
+    projectDir: projectRoot,
   });
 
   let loaded: LoadedRun | null = providedLoaded;

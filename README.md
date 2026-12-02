@@ -75,6 +75,7 @@ The CLI has two working commands and `help`.
 |---|---|
 | `init [--agent opencode\|claude] [--scope global\|project] [--dir <path>] [--force] [--dry-run]` | In order: writes `junamis-skills-guide.md` and its marker; writes/refreshes `opencode.json` for OpenCode (only when missing, or with `--force`); installs the library; installs every pinned external skill non-interactively. Exits 1 only when an external install fails. |
 | `status [--dir <path>] [--scope global\|project\|all]` | Reports the guide, marker, per-target internal/external skill counts, canonical agents and link state, legacy leftovers (informational), library manifest validity, `opencode.json` validity, external skill coverage, and the `SECURITY.md` scan record. Exits 1 only when a detected target's manifest or config is invalid, or project JSON is malformed. Default scope: `global` (matching `init`). |
+| `sandbox enable\|status\|disable --dir <path> [--adopt] [--force]` | Writes or removes a marker-gated unrestricted profile. Never touches the global config. |
 | `help` | Prints usage. |
 
 ## Supported agents
@@ -97,6 +98,79 @@ Library installation supports all five targets. Scanned external installation (`
 The Windsurf target keeps project skills in the legacy `.windsurf/skills` directory and installs subagents using Devin's current `.devin/agents` format and locations.
 
 Other agents are added on request, one target file each under `src/targets/`.
+
+## Agent settings, conformance, and sandbox
+
+### Optional agent settings
+
+Every designated agent reads its defaults from `library/agents/<name>.md`. A
+user can override model and fallback chain, disable an agent, add a custom
+agent, or remap a path to a different owner. Precedence is package default,
+then the global file, then the project file:
+
+- global: `~/.config/junamis/skills/agents.json`
+- project: `<project>/.junamis/agents.json`
+
+```json
+{
+  "schema_version": 1,
+  "agents": {
+    "reviewer": {
+      "model": { "opencode": "opencode-go/deepseek-v4.1-flash", "claude": "sonnet" },
+      "fallback_models": ["opencode-go/glm-5.3-flash"]
+    },
+    "nestjs": { "enabled": false },
+    "security": { "extends": "reviewer", "description": "Security owner." }
+  },
+  "routing": { "security": "security" }
+}
+```
+
+- `init --write-agent-config` copies the shipped example when you have no
+  `agents.json`.
+- `init --sync-agents` rewrites only the managed `agents` block of an existing
+  `opencode.json` and keeps a `.bak`.
+- `status --agents` prints the effective map and where each value came from.
+- `opencode.json` no longer pins models. Agent frontmatter is the source; an
+  explicit `agents` entry would shadow it.
+
+### Conformance
+
+`library/ORCHESTRATOR.md` is installed at the config root, so the existing
+`instructions` glob loads it for every session. The state engine checks what it
+can:
+
+- `preflight` checks the branch, the installed library, run state, the
+  delegation plan, plan owners, allowed-file ownership, approvals, and the
+  profile. `start` refuses to dispatch unless the latest preflight passed.
+- `plan set` validates every `owner` and records optional `allowed_files`.
+- `verify-diff --task <id> --changed <path>` checks the changed set; `end`
+  refuses a task with `allowed_files` and no verified diff.
+- `pr-opened --url <url>` ends the run: later `plan set`, `start`, and `resolve`
+  are refused.
+- A run stops at eight dispatches; `start --continue` records the user's
+  consent.
+- A change to the effective agent settings mid-run is drift.
+
+### Sandbox profile
+
+`sandbox enable --dir <path>` creates a marker-gated disposable directory with
+one unrestricted permission rule and a rules file that waives the approval gate
+inside it:
+
+```bash
+junamis-skills sandbox enable --dir ./sandbox
+junamis-skills sandbox status --dir ./sandbox
+junamis-skills sandbox disable --dir ./sandbox
+```
+
+It refuses a non-empty directory without `--adopt`, refuses to overwrite a
+non-sandbox `opencode.json`, and never writes the global OpenCode config.
+
+**The profile is not a filesystem sandbox.** OpenCode permissions match tool
+arguments, not syscalls, so a shell command runs with your user's rights and can
+read secrets. Use it only inside a disposable container, VM, or copy. Remote and
+registry actions stay gated even there.
 
 ## Where things go
 

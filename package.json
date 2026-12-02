@@ -1,6 +1,6 @@
 {
   "name": "@devenius/junamis-skills",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Install and manage Agent Skills (SKILL.md workflows) for any AI coding agent. Pins third-party skills by manifest and copies them into each agent's global skills directory.",
   "keywords": [
     "agent-skills",
@@ -42,6 +42,7 @@
     "scripts/reconcile.mjs",
     "docs/design/_schema.md",
     "docs/RECONCILE.md",
+    "docs/sandbox.md",
     "!docs/design/README.md",
     "skills-lock.json",
     "SECURITY.md",
@@ -65,6 +66,7 @@
     "check:skills-lock": "node scripts/check-skills-lock.mjs",
     "check:pack": "pnpm build && node scripts/check-pack.mjs",
     "check:security": "node scripts/check-security.mjs",
+    "check:sandbox": "node scripts/check-sandbox.mjs",
     "check:pins": "node scripts/check-pins.mjs",
     "release:check": "pnpm build && node scripts/release-check.mjs",
     "publish:npm": "node scripts/publish-npm.mjs",

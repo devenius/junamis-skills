@@ -1,9 +1,10 @@
 // Command line parser, dispatcher, and stdout contract.
 
 import { existsSync, readFileSync } from "node:fs";
-import { homedir, hostname } from "node:os";
+import { hostname } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { randomBytes } from "node:crypto";
+import { homeDir } from "../paths.js";
 import {
   checkpoint,
   end,
@@ -14,9 +15,14 @@ import {
   leaseStatus,
   planSet,
   planShow,
+  approval,
+  approvalUse,
+  markPrOpened,
+  preflight,
   resolveTask,
   start,
   status,
+  verifyDiff,
 } from "./commands.js";
 import { boot } from "./boot.js";
 import { driftSummary } from "./drift.js";
@@ -30,12 +36,17 @@ import type { LeaseSummary } from "../types/orchestrator.js";
 const HELP = `junamis-orchestrator
 
 Usage:
-  junamis-orchestrator boot [common]
+  junamis-orchestrator boot [--branch <current>] [common]
+  junamis-orchestrator preflight --branch <current> [common]
   junamis-orchestrator plan set --file <plan.json> [--replace] [common]
   junamis-orchestrator plan show [common]
-  junamis-orchestrator start --task <task_id> [common]
+  junamis-orchestrator start --task <task_id> [--continue] [common]
   junamis-orchestrator end --task <task_id> --step <step_id> --handoff <path> [common]
   junamis-orchestrator end --task <task_id> --step <step_id> --status failed --reason <text> [common]
+  junamis-orchestrator verify-diff --task <task_id> --changed <path> [--changed <path>...] [common]
+  junamis-orchestrator pr-opened --url <url> [common]
+  junamis-orchestrator approval --command <exact> [common]
+  junamis-orchestrator approval-use --command <exact> [common]
   junamis-orchestrator resolve --task <task_id> --decision <text> [common]
   junamis-orchestrator status [common]
   junamis-orchestrator checkpoint [common]
@@ -70,9 +81,13 @@ const VALUE_OPTIONS = new Set([
   "--status",
   "--reason",
   "--decision",
+  "--branch",
+  "--url",
+  "--command",
+  "--changed",
 ]);
 
-const FLAG_OPTIONS = new Set(["--json", "--quiet", "--help", "--replace"]);
+const FLAG_OPTIONS = new Set(["--json", "--quiet", "--help", "--replace", "--continue"]);
 
 export interface ParsedOptions {
   json: boolean;
@@ -91,6 +106,11 @@ export interface ParsedOptions {
   status: string | null;
   reason: string | null;
   decision: string | null;
+  branch: string | null;
+  url: string | null;
+  command: string | null;
+  changed: string[];
+  continue: boolean;
 }
 
 export type ParsedArgs =
@@ -118,6 +138,11 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
     status: null,
     reason: null,
     decision: null,
+    branch: null,
+    url: null,
+    command: null,
+    changed: [],
+    continue: false,
   };
 
   const first = argv[0];
@@ -134,10 +159,15 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
   }
   const known = new Set([
     "boot",
+    "preflight",
     "plan set",
     "plan show",
     "start",
     "end",
+    "verify-diff",
+    "pr-opened",
+    "approval",
+    "approval-use",
     "resolve",
     "status",
     "checkpoint",
@@ -155,6 +185,7 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
       if (arg === "--json") options.json = true;
       else if (arg === "--quiet") options.quiet = true;
       else if (arg === "--replace") options.replace = true;
+      else if (arg === "--continue") options.continue = true;
       else return { help: true };
       continue;
     }
@@ -176,6 +207,10 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
         case "--status": options.status = value; break;
         case "--reason": options.reason = value; break;
         case "--decision": options.decision = value; break;
+        case "--branch": options.branch = value; break;
+        case "--url": options.url = value; break;
+        case "--command": options.command = value; break;
+        case "--changed": options.changed.push(value); break;
         default: break;
       }
       continue;
@@ -228,7 +263,7 @@ export function resolveContext(options: ParsedOptions, { env = process.env, cwd 
     if (existsSync(projectLibrary)) {
       libraryRoot = projectLibrary;
     } else {
-      const installed = join(homedir(), ".config", "junamis", "skills");
+      const installed = join(homeDir(), ".config", "junamis", "skills");
       if (existsSync(join(installed, "skills")) || existsSync(join(installed, "agents"))) {
         libraryRoot = installed;
       }
@@ -241,7 +276,7 @@ export function resolveContext(options: ParsedOptions, { env = process.env, cwd 
     if (existsSync(projectManifest)) {
       manifestPath = projectManifest;
     } else {
-      const installed = join(homedir(), ".config", "junamis", "skills", "skills-lock.json");
+      const installed = join(homeDir(), ".config", "junamis", "skills", "skills-lock.json");
       manifestPath = existsSync(installed) ? installed : null;
     }
   }
@@ -255,6 +290,7 @@ export function resolveContext(options: ParsedOptions, { env = process.env, cwd 
     libraryRoot,
     manifestPath,
     designRoot,
+    branch: options.branch ?? env["ORCH_BRANCH"] ?? null,
     baseTtl: positiveInteger(env["ORCH_LEASE_TTL_SECONDS"], 60),
     stepTtl: positiveInteger(env["ORCH_STEP_TTL_SECONDS"], 900),
     allowTmp: env["ORCH_TEST_ALLOW_TMP"] === "1",
@@ -275,7 +311,7 @@ async function dispatch(command: string, options: ParsedOptions, ctx: Orchestrat
     case "plan show":
       return planShow(ctx);
     case "start":
-      return start(ctx, { taskId: options.task });
+      return start(ctx, { taskId: options.task, continueAfterLimit: options.continue });
     case "end":
       return end(ctx, {
         taskId: options.task,
@@ -286,6 +322,16 @@ async function dispatch(command: string, options: ParsedOptions, ctx: Orchestrat
       });
     case "resolve":
       return resolveTask(ctx, { taskId: options.task, decision: options.decision });
+    case "preflight":
+      return preflight(ctx, { branch: options.branch });
+    case "verify-diff":
+      return verifyDiff(ctx, { taskId: options.task, changedFiles: options.changed });
+    case "pr-opened":
+      return markPrOpened(ctx, { url: options.url });
+    case "approval":
+      return approval(ctx, { command: options.command });
+    case "approval-use":
+      return approvalUse(ctx, { command: options.command });
     case "status":
       return status(ctx);
     case "checkpoint":
@@ -408,6 +454,35 @@ function emitHuman(command: string, res: CommandResult, ctx: OrchestratorContext
       lines.push(`task: ${res.task}`);
       lines.push(`decision: ${res.decision}`);
       lines.push("status: pending");
+      break;
+    case "preflight": {
+      lines.push(`status: ${res.status}`);
+      const checks = res["checks"];
+      if (Array.isArray(checks)) {
+        for (const entry of checks) {
+          if (isRecord(entry)) lines.push(`${String(entry["id"])}: ${String(entry["status"])} - ${String(entry["detail"])}`);
+        }
+      }
+      break;
+    }
+    case "verify-diff":
+      lines.push(`task: ${String(res["task"] ?? "")}`);
+      lines.push(`status: ${res.status}`);
+      if (Array.isArray(res["changedFiles"])) {
+        for (const file of res["changedFiles"]) lines.push(`changed: ${String(file)}`);
+      }
+      if (Array.isArray(res["violations"])) {
+        for (const file of res["violations"]) lines.push(`not allowed: ${String(file)}`);
+      }
+      break;
+    case "pr-opened":
+      lines.push(`url: ${String(res["url"] ?? "")}`);
+      lines.push("status: pr_opened");
+      break;
+    case "approval":
+    case "approval-use":
+      lines.push(`command: ${String(res["command"] ?? "")}`);
+      lines.push(`status: ${res.status}`);
       break;
     case "status":
       lines.push(`run: ${res.runId ?? "none"}`);

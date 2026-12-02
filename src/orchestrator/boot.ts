@@ -31,6 +31,7 @@ import {
 import { writeResumeReport, writeStateMd, writeRunReports } from "./report.js";
 import { runReconcile } from "../reconcile/queue.js";
 import { crashPoint } from "./test-hooks.js";
+import { runPreflight } from "./conformance.js";
 import { nowIso } from "./time.js";
 import { errorMessage } from "../types/guards.js";
 import type {
@@ -77,6 +78,7 @@ interface ReportsInput {
   readonly reconciliation: Partial<ReconciliationSummary>;
   readonly currentFingerprint: EnvFingerprint | null;
   readonly sessionId: string;
+  readonly conformance?: readonly { readonly id: string; readonly status: string; readonly detail: string }[] | null;
 }
 
 async function writeReports({
@@ -86,6 +88,7 @@ async function writeReports({
   reconciliation,
   currentFingerprint,
   sessionId,
+  conformance = null,
 }: ReportsInput): Promise<string> {
   const generatedAt = nowIso();
   const run = requireRun(loaded);
@@ -102,6 +105,7 @@ async function writeReports({
     currentFingerprint,
     sessionId,
     generatedAt,
+    conformance,
   });
 }
 
@@ -304,7 +308,7 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
   });
   crashPoint("after_lease");
 
-  const currentFingerprint = await computeFingerprint({ libraryRoot, manifestPath, designRoot, version: packageVersion });
+  const currentFingerprint = await computeFingerprint({ libraryRoot, manifestPath, designRoot, version: packageVersion, projectDir: projectRoot });
   const leaseEvent = { type: leaseEventFor(leaseResult.action), lease: leaseResult.lease };
 
   if (isNew) {
@@ -321,6 +325,8 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
     crashPoint("after_plan_journal");
     await saveLoaded(loaded, { status: "NEW_RUN" });
     const drift = compareFingerprints(requireRun(loaded).env_fingerprint, currentFingerprint);
+    const conformance = await runPreflight(ctx, loaded, ctx.branch ?? null);
+    refreshLoaded(loaded);
     await maybeAutoCheckpoint(loaded, { sessionId });
     const reportPath = await writeReports({
       loaded,
@@ -329,6 +335,7 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
       reconciliation: { interrupted: [], retried: [], escalated: [], malformedHandoffs: [] },
       currentFingerprint,
       sessionId,
+      conformance: conformance.checks,
     });
     // B7.5: establish the initial queue before B8 hands control to route.
     const reconcile = await runReconcile({
@@ -363,6 +370,7 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
       reconcileReportPath: reconcile.reportPath,
       reconcileStatus: reconcile.status,
       queueHead: reconcile.head,
+      conformance: { ok: conformance.ok, branch: conformance.branch, checks: conformance.checks },
     };
   }
 
@@ -563,6 +571,8 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
   // B7 and B8.
   const status = finalStatus(loaded);
   await saveLoaded(loaded, { status });
+  const conformance = await runPreflight(ctx, loaded, ctx.branch ?? null);
+  refreshLoaded(loaded);
   await maybeAutoCheckpoint(loaded, { sessionId });
   const reportPath = await writeReports({
     loaded,
@@ -571,6 +581,7 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
     reconciliation,
     currentFingerprint,
     sessionId,
+    conformance: conformance.checks,
   });
   // B7.5: B8 receives the queue, not raw signals.
   const reconcile = await runReconcile({
@@ -606,5 +617,6 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
     reconcileReportPath: reconcile.reportPath,
     reconcileStatus: reconcile.status,
     queueHead: reconcile.head,
+    conformance: { ok: conformance.ok, branch: conformance.branch, checks: conformance.checks },
   };
 }

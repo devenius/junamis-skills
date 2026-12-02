@@ -122,7 +122,7 @@ $ORCH_STATE_ROOT/
 ```
 
 **Event types (minimum):**
-`run_start`, `run_resume`, `lease_acquired`, `lease_taken_over`, `plan_created`, `step_start`, `step_end`, `task_status`, `drift_detected`, `reconcile_pass`, `queue_blocked`, `queue_stale`, `unknown_reason`, `run_stalled`, `priority_override`, `priority_override_rejected`, `checkpoint_written`, `escalation`, `run_complete`.
+`run_start`, `run_resume`, `lease_acquired`, `lease_taken_over`, `plan_created`, `preflight`, `step_start`, `step_end`, `task_status`, `diff_verified`, `pr_opened`, `approval_granted`, `approval_used`, `dispatch_limit_override`, `drift_detected`, `reconcile_pass`, `queue_blocked`, `queue_stale`, `unknown_reason`, `run_stalled`, `priority_override`, `priority_override_rejected`, `checkpoint_written`, `escalation`, `run_complete`.
 
 **Hash chaining:** each event carries `prev_hash` = hash of the previous event line. This makes truncation and tampering detectable during replay.
 
@@ -194,6 +194,7 @@ Read `ORCH_STATE_ROOT`. If absent, initialize a new run (§6a) and jump to B7.
 - Compute `skills_lock_sha256` from `skills-lock.json`.
 - Compute `library_overrides_sha256` from the resolved override map in `library/*`.
 - Compute `design_registry` (`index_sha256`, `surface_count`, `status_counts`) from `docs/design/`, covering `INDEX.md` and every surface file.
+- Compute `agent_settings_sha256` from the effective agent settings (package defaults, then the global `agents.json`, then the project `.junamis/agents.json`). A changed value is drift, because it can change a plan's `owner`.
 - Compare all three against `state.env_fingerprint`.
 - **On a missing recorded design fingerprint:** journal `design_baseline` and record the current value once. Do not block a run that predates the field.
 - **On mismatch:** journal `drift_detected` with the diff, set run status to `needs_review`, write `resume-report.md` (status = `BLOCKED_DRIFT`), and **stop**. Do not dispatch any skill. Emit the exact diff, including the changed design files, so the operator (or a review skill) can decide.
@@ -327,6 +328,10 @@ Generated at B7 and overwritten on every boot. Minimum content:
 | T-002 | architect | done | 1 | library/architect | internal |
 | T-003 | develop | in_progress | 2 | library/develop | internal |
 
+## Conformance
+- Preflight: pass | fail (branch <name>)
+- <check id>: <status> - <detail>
+
 ## Reconciliation
 - Interrupted tasks reconciled: 1 (T-003 → retry)
 - Escalated to needs_review: 0
@@ -423,7 +428,7 @@ This section names the reference implementation. It is not part of the normative
 - CLI source entry: `scripts/orchestrator-state.mjs`.
 - Installed command: `junamis-orchestrator`.
 - Default state root: `<project>/.orchestrator/`; `ORCH_STATE_ROOT` overrides it.
-- Commands: `boot`, `plan set`, `plan show`, `start`, `end`, `resolve`, `status`, `checkpoint`, `lease acquire|heartbeat|release|status`, and `finish`.
+- Commands: `boot`, `preflight`, `plan set`, `plan show`, `start`, `end`, `verify-diff`, `pr-opened`, `approval`, `approval-use`, `resolve`, `status`, `checkpoint`, `lease acquire|heartbeat|release|status`, and `finish`.
 - If `junamis-orchestrator` is not on `PATH`, run it through the package fallback: `npx --yes --package github:devenius/junamis-skills#main junamis-orchestrator ...`. The package's `prepare` script builds `dist/`, so the bin runs from built source.
 - Exit codes: `0` success, `1` usage or I/O, `2` lease held or lost, `3` drift, `4` corrupt state, and `5` invalid transition or handoff.
 

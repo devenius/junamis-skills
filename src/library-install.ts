@@ -1,18 +1,18 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, writeFile, rename, symlink } from "node:fs/promises";
-import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { getTarget } from "./targets/index.js";
+import { loadAgentSettings, resolveModelForTarget } from "./agents/config.js";
+import { renderAgent } from "./agents/render.js";
 import {
   configRoot,
   manifestPath,
   sharedDocsDir,
+  homeDir,
 } from "./paths.js";
 import { isRecord, parseJsonUnknown } from "./types/guards.js";
 import type {
-  AgentDefinition,
-  AgentFormat,
   InstallScope,
   LibraryAction,
   LibraryFile,
@@ -21,6 +21,7 @@ import type {
   LibraryManifest,
   LibraryManifestEntry,
   LibraryPlan,
+  LoadedAgentSettings,
   PlannedFile,
   PlannedLink,
 } from "./types/index.js";
@@ -34,7 +35,7 @@ export { manifestPath, sharedDocsDir };
 // Shared docs are read from library/, except SECURITY.md, which lives at the
 // package root because it is also the repository's public scan record, and
 // RECONCILE.md, which lives under docs/ because it ships with the design docs.
-export const SHARED_DOCS = ["HANDOFF.md", "SAFETY.md", "EXTERNAL.md", "SECURITY.md", "RESUME.md", "RECONCILE.md"];
+export const SHARED_DOCS = ["HANDOFF.md", "SAFETY.md", "EXTERNAL.md", "SECURITY.md", "RESUME.md", "RECONCILE.md", "ORCHESTRATOR.md"];
 // Shared data is read from the package root. The installed engine fingerprints
 // skills-lock.json, so the manifest must sit next to the installed docs.
 export const SHARED_DATA = ["skills-lock.json"];
@@ -66,46 +67,18 @@ async function walk(dir: string): Promise<string[]> {
   return out.sort();
 }
 
-// Parses the frontmatter we control. Returns { fields, body }.
-export function parseAgent(text: string, file: string): AgentDefinition {
-  const m = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  if (!m) throw new Error(`${file}: missing frontmatter`);
-  const fields: Record<string, string> = {};
-  for (const line of (m[1] ?? "").split("\n")) {
-    const kv = line.match(/^([a-z]+):\s*(.*)$/);
-    if (kv && kv[1] !== undefined && kv[2] !== undefined) fields[kv[1]] = kv[2].trim().replace(/^"(.*)"$/, "$1");
-  }
-  return { fields, body: m[2] ?? "" };
-}
-
-export interface RenderAgentOptions {
-  readonly name: string;
-  readonly format: AgentFormat;
-}
-
-// Rewrites an agent definition into the frontmatter the target expects.
-// Our internal keys (skills, version) are dropped: OpenCode would send them to the model.
-export function renderAgent(text: string, { name, format }: RenderAgentOptions): string {
-  const { fields, body } = parseAgent(text, `${name}.md`);
-  const rawDescription = fields["description"];
-  if (!rawDescription) throw new Error(`${name}.md: description is required`);
-  const description = JSON.stringify(rawDescription);
-  let header: string[];
-  if (format === "opencode") {
-    header = [`description: ${description}`, `mode: ${name === ORCHESTRATOR ? "primary" : "subagent"}`];
-  } else if (format === "claude") {
-    header = [`name: ${name}`, `description: ${description}`];
-  } else {
-    throw new Error(`unknown agent format: ${String(format)}`);
-  }
-  return `---\n${header.join("\n")}\n---\n${body}`;
-}
+// Frontmatter parsing and rendering live in src/agents/. Re-exported here so the
+// installer keeps its existing public surface.
+export { parseAgent } from "./agents/frontmatter.js";
+export { renderAgent } from "./agents/render.js";
 
 export interface PlanLibraryInstallOptions {
   readonly packageRoot: string;
   readonly agent: string;
   readonly scope?: InstallScope;
   readonly projectDir?: string;
+  /** Pre-loaded effective settings; defaults to the package agent files. */
+  readonly settings?: LoadedAgentSettings;
 }
 
 export async function planLibraryInstall({
@@ -113,6 +86,7 @@ export async function planLibraryInstall({
   agent,
   scope = "global",
   projectDir = process.cwd(),
+  settings: loadedSettings,
 }: PlanLibraryInstallOptions): Promise<LibraryPlan> {
   const target = getTarget(agent);
   if (!target) throw new Error(`unknown agent "${agent}"`);
@@ -136,15 +110,20 @@ export async function planLibraryInstall({
     }
   }
 
-  const agentsRoot = join(libDir, "agents");
-  for (const file of (await readdir(agentsRoot)).filter((f) => f.endsWith(".md")).sort()) {
-    const name = file.replace(/\.md$/, "");
-    const text = await readFile(join(agentsRoot, file), "utf8");
+  const settings = loadedSettings ?? await loadAgentSettings({ packageRoot, projectDir, includeUserFiles: false });
+  for (const name of Object.keys(settings.effective).sort()) {
+    const agent = settings.effective[name];
+    if (!agent || !agent.enabled) continue;
     const canonicalPath = join(canonicalDir, `${name}.md`);
-    files.push({
-      path: canonicalPath,
-      content: Buffer.from(renderAgent(text, { name, format: target.libraryAgentFormat }), "utf8"),
+    const model = resolveModelForTarget(agent.model, target.id);
+    const rendered = renderAgent(agent.text, {
+      name,
+      format: target.libraryAgentFormat,
+      model,
+      fallbackModels: target.id === "opencode" ? agent.fallback_models : [],
+      description: agent.description,
     });
+    files.push({ path: canonicalPath, content: Buffer.from(rendered, "utf8") });
     links.push({ path: join(agentsDir, `${name}.md`), target: canonicalPath });
   }
 
@@ -307,7 +286,7 @@ export function assertManagedRoots(
       }
     }
   } else {
-    const home = resolve(homedir());
+    const home = resolve(homeDir());
     const realHome = realpathOrNull(home) ?? home;
     for (const [index, actualRoot] of actualRoots.entries()) {
       if (actualRoot !== realHome && !isInside(realHome, actualRoot)) {
@@ -710,7 +689,7 @@ export async function applyLibraryInstall({
     await atomicWriteFile(mPath, JSON.stringify(manifest, null, 2) + "\n");
   } catch (error) {
     // Best-effort rollback to the pre-install state.
-    const root = scope === "project" ? projectDir : homedir();
+    const root = scope === "project" ? projectDir : homeDir();
     for (const [path, backup] of backups) {
       try {
         await restoreBackup(path, backup);

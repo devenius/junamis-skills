@@ -216,14 +216,14 @@ test("status exits 1 when a detected target has a malformed library manifest", (
   }
 });
 
-test("removed commands fail with a two-command pointer", () => {
+test("removed commands fail with a command pointer", () => {
   for (const command of ["install-library", "install-external", "sync", "doctor", "init-config"]) {
     const result = spawnSync(process.execPath, [CLI, command], { encoding: "utf8" });
     assert.equal(result.status, 1, `${command} must fail`);
     assert.match(
       result.stderr,
-      new RegExp(`unknown command: ${command}\\. Use "init" or "status"\\.`),
-      `${command} must point at init/status`,
+      new RegExp(`unknown command: ${command}\\. Use "init", "status", or "sandbox"\\.`),
+      `${command} must point at the current commands`,
     );
   }
 });

@@ -48,6 +48,14 @@ Decide the path for one request and state it in one line. Do no other work.
 
 External skills (for example `debug`, `architect`, `develop`, `tdd`, `grill-me`) are installed from the upstream manifest, not from this library. The full list and their owners are in `~/.config/junamis/skills/EXTERNAL.md`. If one is not installed, stop and tell the user. Do not substitute. `route-external` is never a path itself; it is the orchestrator's adapter step for an external first skill.
 
+## Agent settings
+
+The owner in the table is the default. The effective agent settings can remap a
+path or a skill to a different owner: read
+`~/.config/junamis/skills/agents.json` and `<project>/.junamis/agents.json`; the
+project `routing` map wins. A disabled agent is never a valid target. Record the
+resolved owner in the plan so the engine can validate it.
+
 ## Resume
 
 Read the resume report before scanning the request.

@@ -17,11 +17,19 @@ import type { InstallScope } from "./types/index.js";
 
 export const PROJECT_SEGMENT = "skills";
 
+// Resolve the user's home directory. `HOME` wins when it is set, so tests and
+// sandboxes can redirect the whole config tree; on Windows `os.homedir()` reads
+// USERPROFILE and would ignore `HOME`, which made the install paths untestable.
+export function homeDir(): string {
+  const fromEnv = process.env["HOME"];
+  return typeof fromEnv === "string" && fromEnv.length > 0 ? fromEnv : homedir();
+}
+
 export function configRoot(scope: InstallScope = "global", projectDir: string = process.cwd()): string {
   if (scope === "project") {
     return join(projectDir, ".config", "junamis", PROJECT_SEGMENT);
   }
-  return join(homedir(), ".config", "junamis", PROJECT_SEGMENT);
+  return join(homeDir(), ".config", "junamis", PROJECT_SEGMENT);
 }
 
 // The legacy root, before the nested layout. Used only to report leftovers;
@@ -30,7 +38,7 @@ export function legacyConfigParent(scope: InstallScope = "global", projectDir: s
   if (scope === "project") {
     return join(projectDir, ".config", "junamis");
   }
-  return join(homedir(), ".config", "junamis");
+  return join(homeDir(), ".config", "junamis");
 }
 
 export function internalSkillsDir(scope: InstallScope = "global", projectDir: string = process.cwd()): string {
@@ -47,4 +55,12 @@ export function sharedDocsDir(scope: InstallScope = "global", projectDir: string
 
 export function manifestPath(agentId: string, scope: InstallScope = "global", projectDir: string = process.cwd()): string {
   return join(configRoot(scope, projectDir), "installed", `library-${agentId}.json`);
+}
+
+// Optional per-agent settings. Global by default; a project file overrides it.
+export function agentSettingsPath(scope: InstallScope = "global", projectDir: string = process.cwd()): string {
+  if (scope === "project") {
+    return join(projectDir, ".junamis", "agents.json");
+  }
+  return join(configRoot("global"), "agents.json");
 }

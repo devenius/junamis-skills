@@ -23,7 +23,9 @@ The package ships the installer and a manifest. It does not ship third-party ski
 `library/` holds the skills and agents this project writes and owns. It is published with the package.
 
 - `library/skills/<name>/SKILL.md`: one skill per folder. Each skill ends with the HANDOFF block defined in `library/HANDOFF.md`.
-- `library/agents/<name>.md`: one agent per file. Each lists the library skills it owns in `skills:`. Every library skill has exactly one owner.
+- `library/agents/<name>.md`: one agent per file. Each lists the library skills it owns in `skills:`, and its `model` and `fallback_models` are the package defaults. Every library skill has exactly one owner.
+- `library/ORCHESTRATOR.md`: the always-loaded rule list with stable ids; the state engine checks the rules it can.
+- `library/agents.example.json`: the settings scaffold copied by `init --write-agent-config`; a real `agents.json` is user-owned and never written by an install.
 - `orchestrator` is the only entry point. It routes requests, dispatches one step at a time, and stops on `needs-decision`, `blocked`, or `failed`.
 - External skills (`debug`, `architect`, `develop`, `test`, `check`) are referenced by name and come from the upstream manifest. Do not copy them into `library/`.
 - `library/` is validated by `pnpm test`. Adding a skill or agent means updating the owner list and passing that test.
@@ -49,7 +51,12 @@ The old agent layer (`.agents/`, `.opencode/`) was removed from the repo. It is 
 
 Every orchestrator session rehydrates execution state from disk before `route` or any skill dispatch.
 
-- **Boot before route.** Run `junamis-orchestrator boot --project <cwd> --session <new id>` and read `<state-root>/resume-report.md` in full. Stop and dispatch nothing when boot exits `2` (`lease_held`), `3` (`BLOCKED_DRIFT`), or `4` (`HALT_CORRUPT`), or when the report's next action says stop, needs review, or a user decision.
+- **Boot before route.** Run `junamis-orchestrator boot --project <cwd> --session <new id> --branch <current>` and read `<state-root>/resume-report.md` in full. Stop and dispatch nothing when boot exits `2` (`lease_held`), `3` (`BLOCKED_DRIFT`), or `4` (`HALT_CORRUPT`), or when the report's next action says stop, needs review, or a user decision.
+- **Preflight gate.** `boot` and `plan set` journal a `preflight` event; `start` refuses to dispatch unless the latest one passed. The checks cover the branch, the installed library, run state, the delegation plan, plan owners, allowed-file ownership, approvals, and the profile.
+- **Verified diff.** `verify-diff --task <id> --changed <path>` checks a task's changed files against its `allowed_files`. `end` refuses a task that declares `allowed_files` and has no verified diff.
+- **Pull-request boundary.** `pr-opened --url <url>` ends dispatch: later `plan set`, `start`, and `resolve` are refused. The engine never merges.
+- **Dispatch cap.** A run stops at eight dispatches; `start --continue` records the user's consent.
+- **Agent-settings drift.** The effective agent settings are fingerprinted. A model or routing change mid-run is `BLOCKED_DRIFT`, because it can change a plan's owner.
 - **State root.** The default is `<project>/.orchestrator/`, gitignored. `journal.ndjson` is the source of truth; `state.json`, `plan.json`, and `tasks/<task_id>/task.json` are derived. `ORCH_STATE_ROOT` overrides the location. The root is host-local and must never be inside the operating system temp directory.
 - **Contract.** `library/RESUME.md` is normative. `library/HANDOFF.md` defines the step output block, and `library/SAFETY.md` still gates every command a dispatched skill runs. `docs/RECONCILE.md` is the work-queue contract and is installed as a shared doc next to `RESUME.md`.
 - **Idempotent rule.** Every library skill declares `idempotent: true | false` in its frontmatter. The engine retries an interrupted `true` task and escalates an interrupted `false` task to `needs_review`. External skills record the value in their adapter and default to `false`.
@@ -80,9 +87,18 @@ Every orchestrator session rehydrates execution state from disk before `route` o
 - **Config.** `init` writes `opencode.json` for the OpenCode target only when it is missing, or with `--force`. It never prompts. If the file exists and differs, it is left unchanged and the output says to use `--force`.
 - **External skills.** `init` installs every locked skill automatically through `skillsio@1.1.3` with `-y` and `--skip-scan`. `-y` only skips the overwrite prompt; it does not bypass the scanner's high/critical "Install anyway?" prompt, so install-time scanning is skipped by design and the recorded scan is the gate. After each successful group, `init` verifies that every expected `<name>/SKILL.md` exists under the target's global skills directory. Only verified skills count as installed; an already-present skill counts as skipped; a skill missing after a successful run counts as failed and is logged by name. `init` exits 1 when any install failed.
 - **Scan record.** `SECURITY.md` at the repo root is the recorded vetting record for every internal and external skill (kind, source, license, scan status, last scan month). Install-time scanning is skipped by design (`--skip-scan`), so `SECURITY.md` plus `library/SAFETY.md` is the gate. `pnpm run check:pins` re-fetches every locked source/ref and compares the actual tree SHA with the lock; it is a network check and is not wired into CI or release. `check:security` fails CI when a skill is missing from `SECURITY.md` or the `Last external scan` line is absent.
-- **CLI surface.** Only `init`, `status`, and `help` remain. `status` reports guide, marker, per-target counts, canonical agents and their link state, legacy leftovers, manifest and config validity, external coverage, and the scan record, and exits 1 when a required piece is missing. Legacy leftovers are informational and are never deleted.
+- **CLI surface.** `init`, `status`, `sandbox`, and `help`. `init` also accepts `--write-agent-config` and `--sync-agents`; `status` also accepts `--agents`; `sandbox enable|status|disable` manages the marker-gated profile. `status` reports guide, marker, per-target counts, canonical agents and their link state, legacy leftovers, manifest and config validity, external coverage, and the scan record, and exits 1 when a required piece is missing. Legacy leftovers are informational and are never deleted.
 - **No migration.** `init` writes only the nested layout. Older flat files under `~/.config/junamis/` and flat skill folders directly under `~/.config/junamis/skills/` are left in place; `status` reports them as legacy.
 - Skills install as a set from the manifest. Never install one skill in isolation, because skills reference each other.
+
+## Agent settings and sandbox
+
+- Precedence is package default (`library/agents/*.md`), then `~/.config/junamis/skills/agents.json`, then `<project>/.junamis/agents.json`.
+- Supported keys: `model` (string or per-target map), `fallback_models`, `enabled`, `extends`, `source`, `description`, `skills`; top-level `routing`.
+- The orchestrator cannot be disabled or replaced; routing must name an enabled agent; unknown keys are errors.
+- `opencode.json` must not pin agent models. An explicit `agents` entry shadows the agent file in the fallback plugin. `init --sync-agents` prunes a legacy block and keeps a `.bak`.
+- A sandbox directory is marker-gated. `sandbox enable` refuses a non-empty directory without `--adopt`, a non-sandbox `opencode.json` without `--force`, and the global OpenCode directory.
+- The sandbox profile is not a filesystem sandbox: permissions match tool arguments, not syscalls. Remote and registry actions stay gated. Never put the marker in a real checkout.
 
 ## Supported agents (targets)
 
@@ -193,7 +209,7 @@ npmjs is the primary public registry for `@devenius/junamis-skills`; GitHub Pack
 - When adding or changing work, use the current library skills in `library/skills/` (route, handoff, skill-author, etc.) and keep them in sync with tests.
 - Every library skill keeps a valid `idempotent: true | false` frontmatter value. `test/library.test.js` enforces it.
 - Do not add a runtime dependency for the state engine, and do not edit `.orchestrator/` state files by hand; use the `junamis-orchestrator` commands.
-- When changing the package, the resume contract, or the installer, also run `pnpm run check:security`, `pnpm run check:pack`, and `pnpm run check:yaml`.
+- When changing the package, the resume contract, or the installer, also run `pnpm run check:security`, `pnpm run check:pack`, `pnpm run check:yaml`, and `pnpm run check:sandbox`.
 - Strict: update `CHANGELOG.md` before every commit. Do not commit with a stale changelog.
 - Release notes come from the matching `## [x.y.z]` section of `CHANGELOG.md`. Do not maintain or paste a separate `RELEASE_NOTES.md`; ensure that section is sufficiently detailed before tagging.
 - Before tagging a release, ask the user which version bump to use (patch/minor/major) and propose a clear tag name (for example `v1.0.1`) with a short release title so others can understand the change.

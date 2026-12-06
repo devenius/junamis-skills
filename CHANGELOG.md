@@ -18,6 +18,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - `junamis-orchestrator plan inbox|inspect|adopt`. Every `boot` scans the plan directory with sha256, writes `.junamis/plans.index.json` only when something changed, journals `plans_scanned`, and adds a `## Plan inbox` section to `resume-report.md`. Preflight adds an advisory `plans` check. Adoption is explicit and idempotent, promotes the plan to `docs/plans/<slug>.md`, and never executes plan text. Plans stay `new` or `changed` until adopted.
 - `docs/runbooks/plans.md`, `test/plan-inbox.test.js`, and `test/orchestrator-plan-inbox.test.js` document and prove the hash transitions, path containment, worktree root resolution, corrupt-index rebuild, and the no-dispatch/no-model rule.
 
+### Fixed
+- CI: `pnpm/action-setup` now reads the pnpm version from `package.json` `packageManager` instead of a conflicting `12.15.0` input, so the job no longer fails before `pnpm install`.
+
+### Changed
+- Git identity and remote credentials are user-supplied for every command (`R-GIT-AUTH`). The orchestrator asks for the committer name and email before each commit, confirms the remote credential before each push or pull request, and never reads or writes `git config user.*`.
+
 ## [1.2.0] - 2026-12-06
 
 ### Added

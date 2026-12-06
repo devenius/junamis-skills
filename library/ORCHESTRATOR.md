@@ -97,6 +97,16 @@ Every gated command needs one approval for that exact command in this prompt.
 Record it with `approval`, consume it with `approval-use`, and ask again for a
 retry or a second command. A general go-ahead is not approval.
 
+## R-GIT-AUTH — git identity is supplied, never assumed
+
+Before any `git commit`, `git push`, or `gh pr create`, ask the user for the
+committer name and email and for confirmation that the remote credential is
+available. Never read them from `git config`, environment variables, earlier
+commits, a previous approval, or this rule list. Never write an identity into
+the repository or global git config. Pass the supplied identity to that one
+command only; the next commit, push, or pull request asks again. If the user
+does not answer, stop and commit nothing.
+
 ## R-PR — authority ends at the pull request
 
 The run ends when the pull request is created and reported. Record it with

@@ -244,6 +244,7 @@ npmjs is the primary public registry for `@devenius/junamis-skills`; GitHub Pack
 - Do not add dependencies without asking.
 - Do not run `npm publish`, `npm stage publish`, `npm deprecate`, `npm unpublish`, `npm dist-tag`, `npm owner`, `npm access`, or `pnpm publish` without an explicit, single-use user request naming the exact command. These are user actions and are gated by `library/SAFETY.md`. The agent prepares the command and stops.
 - Do not create a commit, push, or tag without an explicit request, and treat each request as single-use: it covers that one command in this prompt and is not standing permission (see "Approvals are single-use"). Stage changes only when asked. The orchestrator commits on `task/<task-slug>`. A sub-agent may commit only its allocated files on its assigned sub-branch when the delegation brief says so; it never commits to the task branch or `main`, never merges, and never opens a pull request. Tagging a release commit still requires the user's explicit request to commit/push/tag.
+- Git identity and remote credentials are user-supplied for every command. Before a commit, ask for the committer name and email; before a push or pull request, confirm the remote credential is available. Never read them from `git config`, environment variables, or an earlier command, never reuse an earlier answer, and never write an identity into the repository or global git config.
 
 ## Precedence
 

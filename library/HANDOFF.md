@@ -72,6 +72,7 @@ State: proposed | committed <sha> | none
 - `Files` lists exactly the paths changed by this task. It never lists ignored files, secrets, or unrelated changes.
 - `State` is `proposed` before the user asks, `committed <sha>` after a successful commit, and `none` when the task changed no files.
 - The suggestion is not authorization. The orchestrator commits only after the user asks.
+- The orchestrator asks for the committer name and email before every commit. It never reads them from `git config`, the environment, or an earlier commit, and never writes an identity into git config.
 - When the user says "commit" without a message or scope, the orchestrator uses the suggestion exactly, after refreshing it if the working tree changed. If refreshing changes the scope materially, the orchestrator asks the user first.
 - A specialist that believes a change is needed outside its scope reports it in `findings` or returns `next: orchestrator`. It never writes this section, never commits, and never creates a pull request.
 

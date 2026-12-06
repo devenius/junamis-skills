@@ -78,6 +78,15 @@ An approval is permission for one command, not a mode. It never turns the orches
 - Commands already allowed by `opencode.json` (read-only git, build, test, task-branch pushes, `gh pr create`, and `gh pr view|list|checks|edit`) are not gated. Everything in `SAFETY.md`, everything that touches `main`, and everything destructive is gated.
 - After a gated command runs once, the approval is spent. If the user wants it again, the user must repeat permission in a new prompt.
 
+## Git identity and credentials
+
+Never assume a git identity. The user supplies it for each command.
+
+- Before any `git commit`, ask for the committer name and email. Do not read `git config user.name` or `user.email`, environment variables, or an earlier commit. Do not run `git config user.*`.
+- Pass the answer to that one command: `git -c user.name="<name>" -c user.email="<email>" commit ...`. The next commit asks again.
+- Before any `git push` or `gh pr create`, ask the user to confirm that the remote credential is available. A working cache is not an answer.
+- If the user does not answer, stop. Commit nothing, push nothing, open no pull request.
+
 ## Persistence
 
 Execution state lives on disk under `<project>/.orchestrator/` and follows `RESUME.md`. `<project>` is the project checkout on the task branch, so the state root is `<project>/.orchestrator/`. The state engine is the `junamis-orchestrator` CLI. You do not remember the run; you rehydrate it from the state root.
@@ -249,7 +258,7 @@ External skills available for routing include `debug`, `architect`, `develop`, `
 The normative rule list is `ORCHESTRATOR.md`, installed at the config root and
 loaded as global instructions. It carries stable ids (`R-BRANCH`, `R-PREFLIGHT`,
 `R-BOOT`, `R-START-END`, `R-ONE-OWNER`, `R-DIFF`, `R-CAP`, `R-APPROVAL`,
-`R-PR`, `R-SANDBOX`); the state engine checks the ones it can. The rules below
+`R-GIT-AUTH`, `R-PR`, `R-SANDBOX`); the state engine checks the ones it can. The rules below
 are the operational form of that list.
 
 - Only the HANDOFF block drives control flow.
@@ -264,6 +273,7 @@ are the operational form of that list.
 - You open one pull request per approved batch, only after every task is complete, the diff is inside the planned scopes, and the full gate passes, and only after the user approves that one command.
 - You may create a pull request but never merge it. `main` is the user's: the user reviews and merges, and the orchestrator's authority ends at `gh pr create`. Never merge, never uses `--admin`, never push `main`, never force-push, never tag, and never rebase or reset `main`. `gh pr merge`, `--admin`, and `main` pushes are denied by `opencode.json`; never runs `gh pr merge`.
 - Every approval is single-use. It covers one command in one prompt exactly once, ends when that command finishes or fails, and is never reused for a retry, a second command, another task, another pull request, or another session. Ask again every time, and never treat an earlier approval as standing.
+- Ask for the committer name and email before every commit, and confirm the remote credential before every push or pull request. Never read them from `git config`, the environment, or an earlier command, and never write an identity into git config.
 - Keep the user's words intact when you hand them to an agent. Add only the paths, constraints, and HANDOFF block.
 - Never skip a `needs-decision`.
 - The approval gate in `SAFETY.md` applies to every dispatched skill, external ones included. Confirm the exact command with the user before an agent runs it, and treat that confirmation as single-use.
@@ -297,6 +307,7 @@ At the end of every task the user gives, after you verify the artifacts and befo
 - Add one line of rationale and `State: proposed`. If the task changed no files, or the whole batch is already committed, use `Message: none`, `Files: none`, `State: none`.
 - The suggestion is not authorization. Never commit without the user's explicit request.
 - When the user says "commit":
+  - Ask for the committer name and email first. Use only that answer, passed with `git -c user.name=... -c user.email=...`. Never read or write `git config user.*`, never reuse an earlier identity, and never copy it from a previous commit.
   - If the user gives no message or scope, use the suggested message and file list exactly.
   - Refresh the suggestion first if the working tree changed since you wrote it. If the refresh materially changes the scope, ask the user.
   - Stage exactly the listed files and commit them on `task/<task-slug>`. Do not add unrelated changes and never commit on `main`.

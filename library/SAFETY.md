@@ -47,7 +47,7 @@ approval gates in this file for work inside that directory.
 - Scripts inside a skill are commands. Read a script before running it. Running one that deletes or deploys needs the gate.
 - Deleting a temporary directory the same script created is still a deletion. Gate it.
 - Read-only commands (`git status`, `git log`, `git tag --list`, `vercel ls`, `npm view`) need no gate.
-- Registry mutations (`npm publish`, `npm stage publish`, `npm deprecate`, `npm unpublish`, `npm dist-tag`, `npm owner`, `npm access`) are production/publish actions. Show the exact command, what it changes, and what cannot be undone, and run it only after the user's explicit yes in this session. Each approval is single-use: ask again for a retry or a second command.
+- Git identity and remote credentials are supplied by the user for each command. Do not read them from `git config`, environment variables, or an earlier commit, and do not write an identity into git config.- Registry mutations (`npm publish`, `npm stage publish`, `npm deprecate`, `npm unpublish`, `npm dist-tag`, `npm owner`, `npm access`) are production/publish actions. Show the exact command, what it changes, and what cannot be undone, and run it only after the user's explicit yes in this session. Each approval is single-use: ask again for a retry or a second command.
 
 ## Agent permission changes
 

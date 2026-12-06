@@ -353,8 +353,8 @@ function sortValue(value: unknown): unknown {
 }
 
 /** The `agents` block an OpenCode config should carry for these settings. */
-export function buildAgentsBlock(settings: LoadedAgentSettings): Record<string, unknown> {
-  const block: Record<string, unknown> = {};
+export function buildAgentsBlock(settings: LoadedAgentSettings): Record<string, Record<string, unknown>> {
+  const block: Record<string, Record<string, unknown>> = {};
   for (const name of Object.keys(settings.effective).sort()) {
     const agent = settings.effective[name];
     if (!agent || !agent.enabled) continue;

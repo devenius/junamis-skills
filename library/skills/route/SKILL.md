@@ -73,6 +73,17 @@ Rules:
 | accessibility | "a11y", "screen reader", "keyboard focus", "contrast" | `a11y` | frontend |
 | ci | "CI", "pipeline", "GitHub Actions", "workflow" | `ci` | maintainer |
 | stack | "python", "go", "rust", "vue", "svelte", "which stack" | `stack-detect` | maintainer |
+| observability | "logs", "metrics", "traces", "alerts", "dashboards" | `observability` | operator |
+| infra | "Docker", "compose", "Terraform", "infrastructure" | `infra` | operator |
+| load-test | "load test", "stress test", "throughput", "p95 under load" | `load-test` | reviewer |
+| i18n | "localize", "translations", "RTL", "locale" | `i18n` | frontend |
+| mobile | "React Native", "Expo", "Flutter", "mobile app" | `mobile` | mobile |
+| db performance | "slow query", "index", "query plan", "database performance" | `db-perf` | maintainer |
+| auth | "login", "session", "authorization", "roles" | `auth` | maintainer |
+| payments | "Stripe", "billing", "checkout", "webhook" | `payments` | maintainer |
+| email | "transactional email", "templates", "deliverability" | `email` | maintainer |
+| search | "search index", "ranking", "filters" | `search` | maintainer |
+| realtime | "WebSocket", "SSE", "live updates", "presence" | `realtime` | nestjs |
 | skill | "make a skill", "update a skill", "agent for" | `skill-author` | maintainer |
 | grill | "grill me", "stress-test this plan", "challenge this design", "poke holes" | `grill-me` or `grill-with-docs` (external) | context-keeper |
 | research | "what's the latest", "how do I use X in v3", "compare X and Y", "is CVE-... affecting us", "docs for" | `research` | researcher |

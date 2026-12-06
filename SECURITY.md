@@ -49,6 +49,17 @@ The approval gate itself is in `library/SAFETY.md`.
 | a11y | internal | junamis-skills | MIT | first-party | 2026-12 | |
 | ci | internal | junamis-skills | MIT | first-party | 2026-12 | |
 | stack-detect | internal | junamis-skills | MIT | first-party | 2026-12 | |
+| observability | internal | junamis-skills | MIT | first-party | 2026-12 | |
+| infra | internal | junamis-skills | MIT | first-party | 2026-12 | |
+| load-test | internal | junamis-skills | MIT | first-party | 2026-12 | |
+| i18n | internal | junamis-skills | MIT | first-party | 2026-12 | |
+| mobile | internal | junamis-skills | MIT | first-party | 2026-12 | |
+| db-perf | internal | junamis-skills | MIT | first-party | 2026-12 | |
+| auth | internal | junamis-skills | MIT | first-party | 2026-12 | |
+| payments | internal | junamis-skills | MIT | first-party | 2026-12 | |
+| email | internal | junamis-skills | MIT | first-party | 2026-12 | |
+| search | internal | junamis-skills | MIT | first-party | 2026-12 | |
+| realtime | internal | junamis-skills | MIT | first-party | 2026-12 | |
 | agent-browser | external | vercel-labs/agent-browser | Apache-2.0 | flagged | 2026-10 | reviewed and accepted per SAFETY.md; global install and browser download are gated |
 | agent-rules | external | netresearch/agent-rules-skill | MIT OR CC-BY-SA-4.0 | flagged | 2026-10 | reviewed and accepted per SAFETY.md; 7 scanner findings (subprocess, --force); verify-commands and force runs are gated |
 | architect | external | JavaScript-Mastery-Pro/skills | MIT | pass | 2026-10 | no high or critical findings at install |

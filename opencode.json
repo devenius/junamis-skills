@@ -161,6 +161,21 @@
           "effect": "deny"
         }
       ]
+    },
+    "mobile": {
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
     }
   },
   "skills": [

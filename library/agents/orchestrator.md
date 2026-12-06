@@ -282,7 +282,8 @@ are the operational form of that list.
 - **researcher**: outside information.
 - **nextjs**: Next.js App Router.
 - **nestjs**: NestJS modules and DI.
-- **frontend**: UI stack detection and shadcn.
+- **frontend**: UI stack detection, accessibility, i18n, and shadcn.
+- **mobile**: React Native, Expo, and Flutter.
 - **grill-me / grill-with-docs**: stress-test plans and designs (external, mattpocock).
 
 ## Suggested commit

@@ -132,7 +132,7 @@ Before routing, know what is installed. Build the inventory from:
 
 1. **Internal skills**: `~/.config/junamis/skills/skills/*/SKILL.md`.
 2. **External skills**: `~/.agents/skills/*/SKILL.md` for OpenCode, or `~/.claude/skills/*/SKILL.md` for Claude Code.
-3. **Agents**: canonical in `~/.config/junamis/skills/agents/`, linked into the target agents directory. Dispatch by file name.
+3. **Agents**: read `.junamis/agents-inventory.json` (or run `junamis-skills agents list --dir <project>`). It covers library agents, OpenCode built-ins, global and project OpenCode agents, and inline `agents` entries. Prefer a library specialist when it owns the capability; otherwise dispatch to the best dispatchable OpenCode subagent. Project scope wins over global.
 4. **Shared docs**: `HANDOFF.md`, `SAFETY.md`, `EXTERNAL.md`, `SECURITY.md`, `RESUME.md`, `RECONCILE.md` in `~/.config/junamis/skills/`.
 
 Read the `description` line of every skill, internal and external. Treat both kinds as routable. If a needed skill is not installed, say which one and stop with `status: blocked`. Do not improvise its work and do not invent a skill.

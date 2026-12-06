@@ -19,6 +19,7 @@ import {
   targetFor,
 } from "./restrictions/index.js";
 import { checkRecords, newRecord, writeIndex, RECORD_KINDS } from "./records/index.js";
+import { checkAgents, collectAgents, explainAgent, routingFor, writeInventory } from "./agents/inventory.js";
 import { isOneOf, isRecord, parseJsonUnknown } from "./types/guards.js";
 import type {
   ExternalInstallResult,
@@ -1067,6 +1068,51 @@ export async function runRecords(args: CliArgs): Promise<number> {
   throw new Error(`unknown records command "${sub}"; use index, check, or new`);
 }
 
+/** `agents list|explain|check`. */
+export async function runAgents(args: CliArgs): Promise<number> {
+  const c = palette();
+  const sub = args.subcommand ?? "list";
+  if (sub === "list") {
+    const result = await writeInventory(args.dir, PACKAGE_ROOT);
+    if (args.json) {
+      console.log(JSON.stringify({ schema_version: 1, agents: result.agents }, null, 2));
+    } else {
+      console.log(`${c.cyan("agents:")} ${result.agents.length} discovered`);
+      for (const agent of result.agents) {
+        console.log(
+          `  ${agent.dispatchable ? c.green("on ") : c.gray("off")} ${agent.id.padEnd(20)} ` +
+          `${agent.mode.padEnd(8)} ${agent.source}`,
+        );
+      }
+      console.log(`  inventory: ${result.path}`);
+    }
+    return 0;
+  }
+  if (sub === "check") {
+    const agents = await collectAgents(args.dir, PACKAGE_ROOT);
+    const errors = checkAgents(agents);
+    if (errors.length === 0) {
+      console.log(c.green("✔ agent inventory valid"));
+      return 0;
+    }
+    for (const error of errors) console.error(c.red(`✖ ${error}`));
+    return 1;
+  }
+  if (sub === "explain") {
+    if (args.capability === null) throw new Error("agents explain needs --capability");
+    const agents = await collectAgents(args.dir, PACKAGE_ROOT);
+    const routing = await routingFor(args.dir);
+    const result = explainAgent(agents, routing, args.capability);
+    console.log(
+      `${c.cyan("agents explain:")} ${args.capability} -> ` +
+      `${result.preferred?.id ?? "no preferred agent"} ${c.gray(`(${result.preferred?.source ?? "none"})`)}`,
+    );
+    for (const agent of result.alternatives.slice(0, 5)) console.log(`  alternative: ${agent.id}`);
+    return 0;
+  }
+  throw new Error(`unknown agents command "${sub}"; use list, explain, or check`);
+}
+
 export async function run(argv: readonly string[]): Promise<InitResult | number | undefined> {
   const args = parseArgs(argv);
   switch (args.command) {
@@ -1083,6 +1129,8 @@ export async function run(argv: readonly string[]): Promise<InitResult | number 
       return runRestrictions(args);
     case "records":
       return runRecords(args);
+    case "agents":
+      return runAgents(args);
     case "help":
     case "--help":
     case "-h":

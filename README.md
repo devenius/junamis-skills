@@ -76,6 +76,9 @@ The CLI has two working commands and `help`.
 | `init [--agent opencode\|claude] [--scope global\|project] [--dir <path>] [--force] [--dry-run]` | In order: writes `junamis-skills-guide.md` and its marker; writes or merges `opencode.json` (always project scope; global for OpenCode); installs the library; installs every pinned external skill non-interactively. Exits 1 only when an external install fails. |
 | `status [--dir <path>] [--scope global\|project\|all]` | Reports the guide, marker, per-target internal/external skill counts, canonical agents and link state, legacy leftovers (informational), library manifest validity, `opencode.json` validity, external skill coverage, and the `SECURITY.md` scan record. Exits 1 only when a detected target's manifest or config is invalid, or project JSON is malformed. Default scope: `global` (matching `init`). |
 | `sandbox enable\|status\|disable --dir <path> [--adopt] [--force]` | Writes or removes a marker-gated unrestricted profile. Never touches the global config. |
+| `restrictions apply\|show\|explain\|check --dir <path>` | Compiles `opencode.restrictions.json` into per-agent permissions. Project wins over global; the mandatory guard cannot be weakened. |
+| `records index\|check\|new --dir <path>` | Maintains the standard `docs/records/` registry and deterministic `INDEX.md`. |
+| `agents list\|explain\|check --dir <path>` | Discovers library, OpenCode built-in, global/project, and inline agents into `.junamis/agents-inventory.json`. |
 | `help` | Prints usage. |
 
 ## Supported agents
@@ -187,6 +190,45 @@ non-sandbox `opencode.json`, and never writes the global OpenCode config.
 arguments, not syscalls, so a shell command runs with your user's rights and can
 read secrets. Use it only inside a disposable container, VM, or copy. Remote and
 registry actions stay gated even there.
+
+## Per-agent restrictions
+
+`opencode.restrictions.json` holds per-agent rules. Project scope wins over the
+global file at `~/.config/opencode/opencode.restrictions.json`. Compile it:
+
+```bash
+junamis-skills restrictions apply --dir .
+junamis-skills restrictions explain --dir . --agent orchestrator --action read --resource .env
+```
+
+The mandatory guard is appended last, so a restriction can grant a secret read
+to one agent but cannot grant edits to `opencode.json`, the global config, the
+state root, or `.junamis/`. Dangerous grants need `--allow-dangerous`.
+
+## Project records
+
+`docs/records/` is the standard summary registry. Every entry has the same
+layout. `context-keeper` owns it, and reader agents read `INDEX.md` plus one
+summary instead of the full artifact tree.
+
+```bash
+junamis-skills records index --dir .
+junamis-skills records check --dir .
+```
+
+`researcher` writes only under `docs/research/`.
+
+## Agent inventory
+
+```bash
+junamis-skills agents list --dir . --json
+junamis-skills agents explain --dir . --capability review
+```
+
+The inventory covers library agents, OpenCode built-ins (`build`, `plan`,
+`general`, `explore`), global/project OpenCode agents, and inline `agents`
+entries. Project scope wins. A library specialist is preferred when it owns the
+capability; otherwise the orchestrator may dispatch a user subagent.
 
 ## Where things go
 

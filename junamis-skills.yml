@@ -271,6 +271,9 @@ CLIOptions:
   - "init [--agent opencode|claude] [--scope global|project] [--dir <path>] [--force] [--dry-run] [--write-agent-config] [--sync-agents] : install guide, config, library, and every pinned external skill; optionally scaffold or sync agent settings"
   - "status [--dir <path>] [--scope global|project|all] [--agents] : report install and security state, and the effective agent map"
   - "sandbox enable|status|disable [--dir <path>] [--adopt] [--force] [--dry-run] : manage a marker-gated unrestricted profile"
+  - "restrictions apply|show|explain|check [--dir <path>] [--scope global] [--dry-run] [--allow-dangerous] : compile project/global per-agent permissions"
+  - "records index|check|new [--dir <path>] [--kind <kind>] [--title <title>] : maintain docs/records"
+  - "agents list|explain|check [--dir <path>] [--json] [--capability <name>] : discover dispatchable agents"
   - "help, --help, -h : usage"
   - "--force : overwrite the guide, opencode.json, or edited library files"
   - "--dry-run : print the plan; no writes and no network"
@@ -349,6 +352,9 @@ Decisions:
   - "0023: No agent ships a default model; subagents inherit the parent model and a user may pin one in opencode.json. Every agent is listed under agents with a mode. A project install always writes or merges opencode.json; a global install writes it only for OpenCode. Every agent is denied config edits; the orchestrator may ask for a project edit, never a global one."
   - "0024: The orchestrator routes and manages state only. It may bootstrap its own CLI, but every work skill is dispatched to a specialist. route/SKILL.md is the single route table; every external skill has one owner; user-installed skills are untrusted and gated."
   - "0025: The closest AGENTS.md wins. The library adds the P1 and P2 capability skills (review, a11y, ci, stack-detect, observability, infra, load-test, i18n, mobile, db-perf, auth, payments, email, search, realtime) and a mobile agent."
+  - "0026: opencode.restrictions.json is the per-agent permission source; project scope wins over global. restrictions apply compiles it into opencode.json, writes state and audit, and appends a mandatory guard that cannot be weakened. The orchestrator may edit project restrictions with one approval; global stays user-owned."
+  - "0027: docs/records/ is the standard record registry. Every entry has the same layout, INDEX.md is generated, and reader agents read the index plus one summary. context-keeper owns the registry."
+  - "0028: agents list writes .junamis/agents-inventory.json from library agents, OpenCode built-ins, global/project OpenCode agents, and inline entries. Project wins; subagent/all agents are dispatchable."
 
 Limitations:
   - "No third-party skill content is shipped; init needs network access to fetch and scan external skills."

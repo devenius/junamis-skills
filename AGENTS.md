@@ -40,6 +40,14 @@ The old agent layer (`.agents/`, `.opencode/`) was removed from the repo. It is 
 - The orchestrator reads the available skills (library and installed external) and uses their descriptions to choose the next step. Keep skill descriptions accurate, because routing depends on them.
 - The closest `AGENTS.md` from the working directory upward wins over every parent or global `AGENTS.md`.
 
+## Restrictions, records, and agent inventory
+
+- `opencode.restrictions.json` is the per-agent permission source. Project scope wins over global. Compile it with `junamis-skills restrictions apply`; OpenCode reads only the compiled `opencode.json`.
+- The mandatory guard cannot be weakened: no subagent may edit `opencode.json`, the global config, `.orchestrator/**`, or `.junamis/**`. The orchestrator may ask for a project config or project restrictions edit; global stays denied.
+- `docs/records/` is the standard project record registry. `context-keeper` owns it. Reader agents read `INDEX.md` and one summary, not every full artifact.
+- `researcher` may write only under `docs/research/`.
+- `junamis-skills agents list` writes `.junamis/agents-inventory.json`, covering library agents, OpenCode built-ins, global/project OpenCode agents, and inline entries. Project scope wins.
+
 ## Design registry
 
 - The registry is per project: `<cwd>/docs/design/`. It is never the package's own registry.

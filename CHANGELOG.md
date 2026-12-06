@@ -11,6 +11,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Added the standard project record registry under `docs/records/`: one layout, deterministic `INDEX.md`, summary-length limits, source hashes, and `junamis-skills records index|check|new`. Reader agents read the index and one summary.
 - The researcher may write only under `docs/research/`. The restriction is in the prompt, the research skill, and the default project restrictions applied by `init`.
 - Added `junamis-skills agents list|explain|check` and `.junamis/agents-inventory.json`: library agents, OpenCode built-ins, global/project OpenCode agents, and inline entries, with project scope winning and dispatchability marked.
+- Added decisions 0026 (restrictions), 0027 (project record registry), and 0028 (agent inventory), and updated `AGENTS.md`, `README.md`, and `junamis-skills.yml` for the new commands and precedence.
 
 
 ### Added

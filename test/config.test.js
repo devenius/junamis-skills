@@ -138,12 +138,25 @@ test("opencode.json lists every agent with a mode and no default model", () => {
   }
 });
 
-test("the built-in plan agent is read-only except docs/plans", () => {
+test("the built-in plan agent reads widely and writes only .opencode/plans", () => {
   const rules = [...config.permissions, ...config.agents.plan.permissions];
   assert.equal(effectFor(rules, "edit", "src/index.js"), "deny");
-  assert.equal(effectFor(rules, "edit", "docs/plans/example.md"), "allow");
+  assert.equal(effectFor(rules, "edit", ".opencode/plans/example.md"), "allow");
+  assert.equal(effectFor(rules, "glob", "src/**/*.ts"), "allow");
+  assert.equal(effectFor(rules, "grep", "TODO"), "allow");
+  assert.equal(effectFor(rules, "external_directory", "~/.opencode/plan/example.md"), "allow");
   assert.equal(effectFor(rules, "shell", "git status --short"), "allow");
   assert.equal(effectFor(rules, "shell", "git push origin main"), "deny");
+  assert.equal(effectFor(rules, "shell", "cat README.md"), "deny");
+  assert.equal(effectFor(rules, "subagent", "explore"), "allow");
+  assert.equal(effectFor(rules, "subagent", "general"), "deny");
+  assert.equal(
+    config.agents.plan.permissions.some(
+      (rule) => rule.action === "read" && rule.resource === "*" && rule.effect === "allow",
+    ),
+    false,
+    "plan must not re-allow read *; it would override the secret denies",
+  );
 });
 
 test("orchestrator asks for project config edits and every agent is denied the global config", () => {

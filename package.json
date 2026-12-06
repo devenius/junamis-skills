@@ -31,7 +31,8 @@
     "junamis-skills": "bin/junamis-skills.js",
     "junamis-orchestrator": "scripts/orchestrator-state.mjs",
     "junamis-design-registry": "scripts/design-registry.mjs",
-    "junamis-reconcile": "scripts/reconcile.mjs"
+    "junamis-reconcile": "scripts/reconcile.mjs",
+    "junamis-comm": "scripts/comm.mjs"
   },
   "files": [
     "bin",
@@ -41,6 +42,7 @@
     "scripts/orchestrator-state.mjs",
     "scripts/design-registry.mjs",
     "scripts/reconcile.mjs",
+    "scripts/comm.mjs",
     "docs/design/_schema.md",
     "docs/runbooks/RECONCILE.md",
     "docs/runbooks/sandbox.md",

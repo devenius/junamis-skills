@@ -319,14 +319,42 @@ export function validateConfig(config: unknown): unknown {
       if (effectFor(merged, "edit", "src/index.js") !== "deny") {
         fail("agents.plan.permissions must deny code edits");
       }
-      if (effectFor(merged, "edit", "docs/plans/example.md") !== "allow") {
-        fail("agents.plan.permissions must allow docs/plans");
+      if (effectFor(merged, "edit", ".opencode/plans/example.md") !== "allow") {
+        fail("agents.plan.permissions must allow .opencode/plans");
+      }
+      if (effectFor(merged, "glob", "src/**/*.ts") !== "allow") {
+        fail("agents.plan.permissions must allow glob discovery");
+      }
+      if (effectFor(merged, "grep", "TODO") !== "allow") {
+        fail("agents.plan.permissions must allow grep discovery");
+      }
+      if (effectFor(merged, "external_directory", "~/.opencode/plan/example.md") !== "allow") {
+        fail("agents.plan.permissions must allow external .opencode reads");
       }
       if (effectFor(merged, "shell", "git status --short") !== "allow") {
         fail("agents.plan.permissions must allow read-only git status");
       }
       if (effectFor(merged, "shell", "git push origin main") !== "deny") {
         fail("agents.plan.permissions must deny shell mutations");
+      }
+      if (effectFor(merged, "shell", "cat README.md") !== "deny") {
+        fail("agents.plan.permissions must deny shell file readers; use read/glob/grep");
+      }
+      if (effectFor(merged, "subagent", "explore") !== "allow") {
+        fail("agents.plan.permissions must allow the explore subagent");
+      }
+      if (effectFor(merged, "subagent", "general") !== "deny") {
+        fail("agents.plan.permissions must deny other subagents");
+      }
+      const reAllowsRead = isUnknownArray(planPermissions) && planPermissions.some(
+        (rule) =>
+          isRecord(rule) &&
+          rule["action"] === "read" &&
+          rule["resource"] === "*" &&
+          rule["effect"] === "allow",
+      );
+      if (reAllowsRead) {
+        fail("agents.plan.permissions must not re-allow read *; it would override the secret denies");
       }
     }
 

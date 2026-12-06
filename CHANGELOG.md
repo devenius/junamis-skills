@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- A local-first Central Agent Communication Center (`src/comm/`, `src/types/comm.ts`) behind the new `junamis-comm` bin. One SQLite store per project (`node:sqlite`, no runtime dependency) holds groups, assignments, execution leases, messages, deliveries, decisions, claims, owner requests, and handoff entries, with `PRAGMA user_version` migrations and a backup before an upgrade.
+- Targeted messaging with explicit recipients and an automatic orchestrator copy. A message is persisted once; each effective recipient gets one delivery row. Only a tried-and-true recipient that is `working` with a live lease and a matching fencing epoch receives a `.new` marker; offline, idle, suspended, and failed recipients keep a durable deferred delivery.
+- Fenced marker publication: the reconciler re-checks delivery state, membership, execution state, lease, and epoch in one transaction before writing a marker atomically. Offline, suspend, and stop increment the epoch and remove markers without losing unread messages.
+- Presence and lifecycle: `agent register|dispatch|resume|heartbeat|finish|suspend|stop` plus `orchestrator start`. Heartbeats are runtime actions; finishing the last assignment goes offline in one idempotent transaction and releases claims.
+- `owner.md` and `handoff.md` protocols. The owner queue is validated with the existing strict YAML subset (now supporting flow sequences of scalars), deduplicated by id and content hash, and never rewritten by the orchestrator. Handoff YAML and prose render from the same rows and publish atomically.
+- Revisioned decisions and advisory resource claims with overlap detection, expiry, and minimal conflict disclosure.
+- Append-only JSONL projections per group or channel with tail repair, duplicate reconciliation, and a database commit as the acceptance point.
+- The CACC contract at `docs/specs/cacc.md`, the plan at `docs/plans/cacc.md`, the operations runbook at `docs/runbooks/comm.md`, and the design surface `docs/design/other/cacc.md`.
+- `test/comm-core.test.js`, `test/comm-delivery.test.js`, `test/comm-owner.test.js`, `test/comm-e2e.test.js`, and `test/comm-cli.test.js` cover targeting, presence gating, the send/offline race, crash and partial-journal recovery, owner YAML, decisions, claims, CLI contracts, and a three-worker simulation that asserts the transport never invokes a model.
+- A project-level authored-plan inbox. The built-in `plan` agent keeps its own behaviour and writes free-form Markdown under `.opencode/plans/`; `opencode.json` now grants read discovery (`glob`, `grep`, `external_directory`), edit only under `.opencode/plans/**`, a read-only shell allowlist, and the `explore` subagent. `init`/`--sync-agents` applies the same capabilities to existing configs and preserves a user model.
+- `junamis-orchestrator plan inbox|inspect|adopt`. Every `boot` scans the plan directory with sha256, writes `.junamis/plans.index.json` only when something changed, journals `plans_scanned`, and adds a `## Plan inbox` section to `resume-report.md`. Preflight adds an advisory `plans` check. Adoption is explicit and idempotent, promotes the plan to `docs/plans/<slug>.md`, and never executes plan text. Plans stay `new` or `changed` until adopted.
+- `docs/runbooks/plans.md`, `test/plan-inbox.test.js`, and `test/orchestrator-plan-inbox.test.js` document and prove the hash transitions, path containment, worktree root resolution, corrupt-index rebuild, and the no-dispatch/no-model rule.
+
 ## [1.2.0] - 2026-12-06
 
 ### Added

@@ -9,6 +9,7 @@ import type {
   DriftDiff,
   EnvFingerprint,
   JournalEvent,
+  PlanInboxSnapshot,
   PlanSnapshot,
   ReconciliationSummary,
   RunStatus,
@@ -182,6 +183,23 @@ function renderReconciliation(reconciliation: Partial<ReconciliationSummary> = {
   return lines;
 }
 
+function renderPlanInbox(plans: PlanInboxSnapshot | null | undefined): string[] {
+  if (!plans) return [];
+  const lines = ["## Plan inbox", `- Root: ${plans.root}`];
+  const outstanding = plans.counts.new + plans.counts.changed + plans.counts.deleted;
+  for (const state of ["new", "changed", "deleted"] as const) {
+    const paths = plans.entries.filter((entry) => entry.state === state).map((entry) => entry.path);
+    if (paths.length === 0) continue;
+    lines.push(`- ${state}: ${String(paths.length)} (${paths.join(", ")})`);
+  }
+  if (outstanding === 0) lines.push("- Nothing new; no plan needs review.");
+  lines.push(`- Adopted: ${String(plans.counts.adopted)}`);
+  if (plans.skipped.length > 0) {
+    lines.push(`- Skipped: ${plans.skipped.map((entry) => `${entry.path} (${entry.reason})`).join(", ")}`);
+  }
+  return lines;
+}
+
 export interface ResumeReportInput {
   readonly run: StateSnapshot | null;
   readonly plan: PlanSnapshot | null;
@@ -194,6 +212,7 @@ export interface ResumeReportInput {
   readonly sessionId?: string | null;
   readonly generatedAt?: string | null;
   readonly conformance?: readonly { readonly id: string; readonly status: string; readonly detail: string }[] | null;
+  readonly plans?: PlanInboxSnapshot | null;
 }
 
 export function renderResumeReport({
@@ -208,6 +227,7 @@ export function renderResumeReport({
   sessionId = null,
   generatedAt = null,
   conformance = null,
+  plans = null,
 }: ResumeReportInput): string {
   const resolvedStatus: RunStatus = status ?? run?.run_status ?? "NEW_RUN";
   const lines = [
@@ -233,6 +253,8 @@ export function renderResumeReport({
   );
   lines.push("", "## Tasks", ...renderTasks(tasks));
   lines.push("", ...renderReconciliation(reconciliation));
+  const planLines = renderPlanInbox(plans);
+  if (planLines.length > 0) lines.push("", ...planLines);
   lines.push("", ...renderEnvironment(run?.env_fingerprint, currentFingerprint, drift));
   const driftLines = renderDrift(drift);
   if (driftLines.length > 0) lines.push("", ...driftLines);
@@ -305,6 +327,7 @@ export interface RunReportsInput {
   readonly sessionId?: string | null;
   readonly generatedAt?: string | null;
   readonly conformance?: readonly { readonly id: string; readonly status: string; readonly detail: string }[] | null;
+  readonly plans?: PlanInboxSnapshot | null;
 }
 
 export async function writeRunReports({
@@ -320,6 +343,7 @@ export async function writeRunReports({
   sessionId = null,
   generatedAt = null,
   conformance = null,
+  plans = null,
 }: RunReportsInput): Promise<string> {
   const stamp = generatedAt ?? new Date().toISOString().slice(0, 19) + "Z";
   const report = renderResumeReport({
@@ -334,6 +358,7 @@ export async function writeRunReports({
     sessionId,
     generatedAt: stamp,
     conformance,
+    plans,
   });
   const stateMd = renderStateMd({ run, tasks, events, drift, generatedAt: stamp });
   const reportPath = await writeResumeReport(root, report);

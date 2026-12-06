@@ -216,6 +216,11 @@ For each `tasks/<id>/handoffs/*.yaml`, validate against `HANDOFF.md`. Reject mal
 - Otherwise run the RECONCILE pass: read `$ORCH_STATE_ROOT/reconcile/detectors.yaml`, run the enabled detectors, and write `work-queue.json` plus `reconcile-report.md`. Journal `reconcile_pass`, including an empty queue.
 - Set `state.reconcile` to `ready` or `no_work` (or `blocked_drift`). Do not rewrite `plan.json`.
 
+**B7.6 — Plan inbox.**
+- Scan the project's authored-plan directory (`<main-checkout>/.opencode/plans/`; `JUN_PLANS_ROOT` overrides) and reconcile `<main-checkout>/.junamis/plans.index.json` by sha256.
+- Journal `plans_scanned` once per actual change. The report gains a `## Plan inbox` section.
+- Detection only: it never adopts a plan, dispatches an agent, or invokes a model.
+
 **B8 — Hand control to `route`.**
 Pass `$ORCH_STATE_ROOT/work-queue.json` (not raw signals) as starting context. Set `state.cursor` to the first task in the order: `pending`/`in_progress` (retryable) tasks in `plan.json` dependency order.
 
@@ -336,6 +341,11 @@ Generated at B7 and overwritten on every boot. Minimum content:
 - Interrupted tasks reconciled: 1 (T-003 → retry)
 - Escalated to needs_review: 0
 - Malformed handoffs: 0
+
+## Plan inbox
+- Root: <main-checkout>/.opencode/plans
+- new: 1 (checkout.md)
+- Adopted: 0
 
 ## Environment fingerprint
 - skills-lock.json: sha256:cd34… (matches recorded)

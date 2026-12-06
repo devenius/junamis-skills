@@ -7,6 +7,7 @@ import { getTarget, targets } from "./targets/index.js";
 import { installExternal, supportsExternalInstall, validateAgent, validateInstaller } from "./external.js";
 import { planLibraryInstall, applyLibraryInstall, manifestPath } from "./library-install.js";
 import { loadAgentSettings, resolveModelForTarget } from "./agents/config.js";
+import { planPermissions } from "./agents/plan-permissions.js";
 import { disableSandbox, enableSandbox, sandboxState } from "./sandbox.js";
 import { configRoot, homeDir, legacyConfigParent } from "./paths.js";
 import {
@@ -296,6 +297,13 @@ export function applyManagedAgents(config: Record<string, unknown>, settings: Lo
     }
     existing[name] = current;
   }
+  // The built-in plan agent is not a library agent, so it is not in `settings`.
+  // Apply only its capability rules and preserve a user model, system, or
+  // description. This is the migration path for existing configs too.
+  const plan = isPlainObject(existing["plan"]) ? { ...(existing["plan"] as Record<string, unknown>) } : {};
+  plan["mode"] = typeof plan["mode"] === "string" ? plan["mode"] : "primary";
+  plan["permissions"] = planPermissions();
+  existing["plan"] = plan;
   config["agents"] = existing;
 }
 

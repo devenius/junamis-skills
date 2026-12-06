@@ -282,6 +282,33 @@ The `junamis-orchestrator` bin also exposes `plan set`, `plan show`, `start`, `e
 
 The state engine lives under `src/orchestrator/`, uses only Node 26 built-in modules, and adds no runtime dependency.
 
+## Agent communication (CACC)
+
+`junamis-comm` is a local, durable coordination channel for agents working on one project. A message is a record, a `.new` file is a delivery signal, and a model call is a separate orchestrator action; the transport never invokes a model.
+
+```bash
+junamis-comm init
+junamis-comm group create --name checkout --members backend-01,frontend-01
+junamis-comm agent dispatch --agent frontend-01 --assignment T-001 --group checkout
+junamis-comm send --group checkout --to frontend-01 --type warning --message "The response contract is changing."
+junamis-comm inbox --json
+junamis-comm handoff publish
+```
+
+Only a targeted agent with a live `working` execution receives a marker. Offline, idle, suspended, and failed recipients keep a durable deferred delivery. The owner talks to the orchestrator through `owner.md` and reads `handoff.md`; the owner is never a group member. Runtime data lives at `<main-checkout>/.junamis/comm/` (or `JUN_COMM_ROOT`) and is never committed. The contract is [`docs/specs/cacc.md`](docs/specs/cacc.md) and the operations guide is [`docs/runbooks/comm.md`](docs/runbooks/comm.md).
+
+## Authored plans
+
+The built-in `plan` agent writes free-form Markdown under `.opencode/plans/`; this project imposes no format or content rules on it. Every `boot` scans that directory with sha256 and reports new or changed plans in `## Plan inbox`, without dispatching anything.
+
+```bash
+junamis-orchestrator plan inbox
+junamis-orchestrator plan inspect --file checkout.md
+junamis-orchestrator plan adopt --file checkout.md
+```
+
+Adoption is explicit: it records the hash and copies the plan to the committed archive at `docs/plans/`. A plan stays `new` or `changed` until adopted. See [`docs/runbooks/plans.md`](docs/runbooks/plans.md).
+
 ## External skills (manifest)
 
 These are installed from `skills-lock.json` into the agent's global skills directory on OpenCode and Claude Code.

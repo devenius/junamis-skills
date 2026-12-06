@@ -1,10 +1,10 @@
 // Strict, dependency-free YAML subset for design files and deltas.
 //
-// Supported: nested maps, block sequences, scalars, quoted strings, and the
-// literal block scalar (`|`, `|-`, `|+`). Rejected: multiple documents,
-// anchors, aliases, tags, flow collections, folded scalars, tabs, and odd
-// indentation. This is deliberately smaller than YAML so a malformed file
-// fails closed instead of being half-understood.
+// Supported: nested maps, block sequences, scalars, quoted strings, the literal
+// block scalar (`|`, `|-`, `|+`), and flow sequences of scalars (`[a, b]`).
+// Rejected: multiple documents, anchors, aliases, tags, flow mappings, folded
+// scalars, tabs, and odd indentation. This is deliberately smaller than YAML so
+// a malformed file fails closed instead of being half-understood.
 
 import { DesignError } from "./errors.js";
 import { isRecord } from "../types/guards.js";
@@ -40,7 +40,13 @@ export function parseScalar(raw: string, label = "value"): unknown {
   if (value.startsWith("&") || value.startsWith("*") || value.startsWith("!")) {
     fail(`${label} uses an unsupported YAML anchor, alias, or tag`);
   }
-  if (value.startsWith("[") || value.startsWith("{")) {
+  if (value.startsWith("[")) {
+    if (!value.endsWith("]")) fail(`${label} has an unterminated flow sequence`);
+    const inner = value.slice(1, -1).trim();
+    if (inner.length === 0) return [];
+    return inner.split(",").map((part) => parseScalar(part, `${label} item`));
+  }
+  if (value.startsWith("{")) {
     fail(`${label} uses an unsupported flow collection`);
   }
   if (value === "true") return true;

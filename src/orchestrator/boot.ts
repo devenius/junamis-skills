@@ -32,6 +32,7 @@ import { writeResumeReport, writeStateMd, writeRunReports } from "./report.js";
 import { runReconcile } from "../reconcile/queue.js";
 import { crashPoint } from "./test-hooks.js";
 import { runPreflight } from "./conformance.js";
+import { scanPlans } from "./plan-inbox.js";
 import { nowIso } from "./time.js";
 import { errorMessage } from "../types/guards.js";
 import type {
@@ -41,6 +42,7 @@ import type {
   JournalInfo,
   LoadedRun,
   OrchestratorContext,
+  PlanInboxSnapshot,
   ReconciliationSummary,
   RunState,
   RunStatus,
@@ -79,6 +81,16 @@ interface ReportsInput {
   readonly currentFingerprint: EnvFingerprint | null;
   readonly sessionId: string;
   readonly conformance?: readonly { readonly id: string; readonly status: string; readonly detail: string }[] | null;
+  readonly plans?: PlanInboxSnapshot | null;
+}
+
+/** A scan never blocks a boot; an unreadable inbox is reported as absent. */
+async function scanPlansSafe(projectDir: string): Promise<PlanInboxSnapshot | null> {
+  try {
+    return await scanPlans({ projectDir });
+  } catch {
+    return null;
+  }
 }
 
 async function writeReports({
@@ -89,6 +101,7 @@ async function writeReports({
   currentFingerprint,
   sessionId,
   conformance = null,
+  plans = null,
 }: ReportsInput): Promise<string> {
   const generatedAt = nowIso();
   const run = requireRun(loaded);
@@ -106,7 +119,27 @@ async function writeReports({
     sessionId,
     generatedAt,
     conformance,
+    plans,
   });
+}
+
+/** Journal a scan only when it produced a new, changed, or deleted plan. */
+async function recordPlanScan(
+  loaded: LoadedRun,
+  plans: PlanInboxSnapshot | null,
+  sessionId: string,
+): Promise<void> {
+  if (!plans || !plans.indexChanged) return;
+  await loaded.journal.append({
+    type: "plans_scanned",
+    run_id: requireRun(loaded).run_id,
+    session_id: sessionId,
+    root: plans.root,
+    aggregate_sha256: plans.aggregateSha256,
+    counts: plans.counts,
+    skipped: plans.skipped.length,
+  });
+  refreshLoaded(loaded);
 }
 
 async function releaseAfterHalt(
@@ -325,7 +358,9 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
     crashPoint("after_plan_journal");
     await saveLoaded(loaded, { status: "NEW_RUN" });
     const drift = compareFingerprints(requireRun(loaded).env_fingerprint, currentFingerprint);
-    const conformance = await runPreflight(ctx, loaded, ctx.branch ?? null);
+    const plans = await scanPlansSafe(projectRoot);
+    await recordPlanScan(loaded, plans, sessionId);
+    const conformance = await runPreflight(ctx, loaded, ctx.branch ?? null, plans);
     refreshLoaded(loaded);
     await maybeAutoCheckpoint(loaded, { sessionId });
     const reportPath = await writeReports({
@@ -336,6 +371,7 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
       currentFingerprint,
       sessionId,
       conformance: conformance.checks,
+      plans,
     });
     // B7.5: establish the initial queue before B8 hands control to route.
     const reconcile = await runReconcile({
@@ -371,6 +407,7 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
       reconcileStatus: reconcile.status,
       queueHead: reconcile.head,
       conformance: { ok: conformance.ok, branch: conformance.branch, checks: conformance.checks },
+      plans,
     };
   }
 
@@ -449,6 +486,7 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
     refreshLoaded(loaded);
     requireRun(loaded).run_status = "BLOCKED_DRIFT";
     await releaseAfterHalt(loaded, { sessionId, status: "BLOCKED_DRIFT" });
+    const plans = await scanPlansSafe(projectRoot);
     const reportPath = await writeReports({
       loaded,
       status: "BLOCKED_DRIFT",
@@ -456,6 +494,7 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
       reconciliation: { interrupted: [], retried: [], escalated: [], malformedHandoffs: [] },
       currentFingerprint,
       sessionId,
+      plans,
     });
     const reconcile = await runReconcile({
       stateRoot,
@@ -490,6 +529,7 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
       reconcileReportPath: reconcile.reportPath,
       reconcileStatus: reconcile.status,
       queueHead: reconcile.head,
+      plans,
     };
   }
 
@@ -504,6 +544,10 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
     });
     refreshLoaded(loaded);
   }
+
+  // Plan inbox: cheap, deterministic, and never a dispatch.
+  const plans = await scanPlansSafe(projectRoot);
+  await recordPlanScan(loaded, plans, sessionId);
 
   // B5 reconcile in-flight work.
   const reconciliation: MutableReconciliation = {
@@ -571,7 +615,7 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
   // B7 and B8.
   const status = finalStatus(loaded);
   await saveLoaded(loaded, { status });
-  const conformance = await runPreflight(ctx, loaded, ctx.branch ?? null);
+  const conformance = await runPreflight(ctx, loaded, ctx.branch ?? null, plans);
   refreshLoaded(loaded);
   await maybeAutoCheckpoint(loaded, { sessionId });
   const reportPath = await writeReports({
@@ -582,6 +626,7 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
     currentFingerprint,
     sessionId,
     conformance: conformance.checks,
+    plans,
   });
   // B7.5: B8 receives the queue, not raw signals.
   const reconcile = await runReconcile({
@@ -618,5 +663,6 @@ export async function boot(ctx: OrchestratorContext): Promise<BootResult> {
     reconcileStatus: reconcile.status,
     queueHead: reconcile.head,
     conformance: { ok: conformance.ok, branch: conformance.branch, checks: conformance.checks },
+    plans,
   };
 }

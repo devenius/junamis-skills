@@ -389,6 +389,55 @@ export interface OrchestratorContext {
   readonly quiet: boolean;
 }
 
+/** One authored plan seen by the plan inbox. */
+export type PlanInboxState = "new" | "seen" | "changed" | "adopted" | "deleted";
+
+export interface PlanInboxEntry {
+  readonly path: string;
+  readonly sha256: string;
+  readonly size: number;
+  readonly mtime: string;
+  readonly firstSeen: string;
+  readonly lastSeen: string;
+  readonly state: PlanInboxState;
+  readonly adoptedAt: string | null;
+}
+
+export interface PlanInboxCounts {
+  readonly new: number;
+  readonly seen: number;
+  readonly changed: number;
+  readonly adopted: number;
+  readonly deleted: number;
+}
+
+export interface PlanInboxSkipped {
+  readonly path: string;
+  readonly reason: string;
+}
+
+/** A scan of the project's authored-plan directory. Deterministic; no model. */
+export interface PlanInboxSnapshot {
+  readonly schemaVersion: 1;
+  readonly root: string;
+  readonly indexPath: string;
+  readonly scannedAt: string;
+  readonly aggregateSha256: string;
+  readonly entries: readonly PlanInboxEntry[];
+  readonly counts: PlanInboxCounts;
+  readonly skipped: readonly PlanInboxSkipped[];
+  readonly indexChanged: boolean;
+  readonly indexRebuilt: boolean;
+}
+
+export interface PlanAdoptResult {
+  readonly path: string;
+  readonly sha256: string;
+  readonly promotedPath: string | null;
+  readonly deduplicated: boolean;
+  readonly adoptedAt: string;
+}
+
 /** The object `boot` returns to the CLI. */
 export interface BootResult {
   readonly status: RunStatus;
@@ -410,6 +459,7 @@ export interface BootResult {
   readonly reconcileReportPath: string | null;
   readonly reconcileStatus: ReconcileQueueStatus | null;
   readonly queueHead: Candidate | null;
+  readonly plans?: PlanInboxSnapshot | null;
   readonly conformance?: {
     readonly ok: boolean;
     readonly branch: string | null;
@@ -443,6 +493,11 @@ export interface CommandResult {
   readonly reconcileReportPath?: string | null;
   readonly reconcileStatus?: ReconcileQueueStatus | null;
   readonly queueHead?: Candidate | null;
+  readonly plans?: PlanInboxSnapshot | null;
+  readonly planFile?: string;
+  readonly planHash?: string;
+  readonly planContent?: string;
+  readonly promotedPath?: string | null;
   readonly task?: string;
   readonly step?: string;
   readonly attempt?: number;

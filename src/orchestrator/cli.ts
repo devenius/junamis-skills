@@ -13,6 +13,9 @@ import {
   leaseHeartbeat,
   leaseRelease,
   leaseStatus,
+  planAdopt,
+  planInbox,
+  planInspect,
   planSet,
   planShow,
   approval,
@@ -32,7 +35,6 @@ import { PACKAGE_ROOT } from "../guide.js";
 import { isRecord } from "../types/guards.js";
 import type { CommandResult, OrchestratorContext, TaskSummary } from "../types/orchestrator.js";
 import type { LeaseSummary } from "../types/orchestrator.js";
-
 const HELP = `junamis-orchestrator
 
 Usage:
@@ -40,6 +42,9 @@ Usage:
   junamis-orchestrator preflight --branch <current> [common]
   junamis-orchestrator plan set --file <plan.json> [--replace] [common]
   junamis-orchestrator plan show [common]
+  junamis-orchestrator plan inbox [common]
+  junamis-orchestrator plan inspect --file <path> [common]
+  junamis-orchestrator plan adopt --file <path> [--force] [common]
   junamis-orchestrator start --task <task_id> [--continue] [common]
   junamis-orchestrator end --task <task_id> --step <step_id> --handoff <path> [common]
   junamis-orchestrator end --task <task_id> --step <step_id> --status failed --reason <text> [common]
@@ -87,7 +92,7 @@ const VALUE_OPTIONS = new Set([
   "--changed",
 ]);
 
-const FLAG_OPTIONS = new Set(["--json", "--quiet", "--help", "--replace", "--continue"]);
+const FLAG_OPTIONS = new Set(["--json", "--quiet", "--help", "--replace", "--continue", "--force"]);
 
 export interface ParsedOptions {
   json: boolean;
@@ -111,6 +116,7 @@ export interface ParsedOptions {
   command: string | null;
   changed: string[];
   continue: boolean;
+  force: boolean;
 }
 
 export type ParsedArgs =
@@ -143,13 +149,14 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
     command: null,
     changed: [],
     continue: false,
+    force: false,
   };
 
   const first = argv[0];
   let command: string | undefined = first;
   let index = 1;
   if (first === "plan") {
-    if (!argv[1]) throw new UsageError("plan needs set or show");
+    if (!argv[1]) throw new UsageError("plan needs set, show, inbox, inspect, or adopt");
     command = `plan ${argv[1]}`;
     index = 2;
   } else if (first === "lease") {
@@ -162,6 +169,9 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
     "preflight",
     "plan set",
     "plan show",
+    "plan inbox",
+    "plan inspect",
+    "plan adopt",
     "start",
     "end",
     "verify-diff",
@@ -186,6 +196,7 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
       else if (arg === "--quiet") options.quiet = true;
       else if (arg === "--replace") options.replace = true;
       else if (arg === "--continue") options.continue = true;
+      else if (arg === "--force") options.force = true;
       else return { help: true };
       continue;
     }
@@ -310,6 +321,12 @@ async function dispatch(command: string, options: ParsedOptions, ctx: Orchestrat
       return planSet(ctx, { file: options.file, replace: options.replace });
     case "plan show":
       return planShow(ctx);
+    case "plan inbox":
+      return planInbox(ctx);
+    case "plan inspect":
+      return planInspect(ctx, { file: options.file });
+    case "plan adopt":
+      return planAdopt(ctx, { file: options.file, force: options.force });
     case "start":
       return start(ctx, { taskId: options.task, continueAfterLimit: options.continue });
     case "end":
@@ -422,6 +439,9 @@ function emitHuman(command: string, res: CommandResult, ctx: OrchestratorContext
       if (res.drift && !res.drift.match) lines.push("drift: detected");
       lines.push(`status: ${res.status}`);
       lines.push(`queue: ${res.reconcileStatus ?? "none"}${res.queueHead ? ` (${res.queueHead.candidate_id})` : ""}`);
+      if (res.plans) {
+        lines.push(`plans: ${res.plans.counts.new} new, ${res.plans.counts.changed} changed, ${res.plans.counts.adopted} adopted`);
+      }
       lines.push(`report: ${res.reportPath}`);
       break;
     case "plan set":
@@ -435,6 +455,32 @@ function emitHuman(command: string, res: CommandResult, ctx: OrchestratorContext
       for (const task of res.plan?.tasks ?? []) {
         lines.push(`task: ${task.task_id} ${task.capability} -> ${task.resolved_skill}`);
       }
+      break;
+    case "plan inbox": {
+      const plans = res.plans;
+      lines.push(`root: ${plans?.root ?? "unknown"}`);
+      lines.push(`new: ${plans?.counts.new ?? 0}`);
+      lines.push(`changed: ${plans?.counts.changed ?? 0}`);
+      lines.push(`deleted: ${plans?.counts.deleted ?? 0}`);
+      lines.push(`adopted: ${plans?.counts.adopted ?? 0}`);
+      for (const entry of plans?.entries ?? []) {
+        if (entry.state === "new" || entry.state === "changed" || entry.state === "deleted") {
+          lines.push(`${entry.state}: ${entry.path} ${entry.sha256}`);
+        }
+      }
+      break;
+    }
+    case "plan inspect":
+      lines.push(`file: ${res.planFile ?? "none"}`);
+      lines.push(`sha256: ${res.planHash ?? "none"}`);
+      lines.push(`content:`);
+      lines.push(res.planContent ?? "");
+      break;
+    case "plan adopt":
+      lines.push(`file: ${res.planFile ?? "none"}`);
+      lines.push(`sha256: ${res.planHash ?? "none"}`);
+      lines.push(`promoted: ${res.promotedPath ?? "not promoted"}`);
+      lines.push(`status: ${res.status}`);
       break;
     case "start":
       lines.push(`task: ${res.task}`);
@@ -493,6 +539,7 @@ function emitHuman(command: string, res: CommandResult, ctx: OrchestratorContext
       lines.push(`drift: ${res.drift && !res.drift.match ? "detected" : "none"}`);
       lines.push(`checkpoint: ${res.checkpoint ?? "none"}`);
       lines.push(`journal: seq=${res.journalHead?.seq ?? 0}`);
+      if (res.plans) lines.push(`plans: ${res.plans.counts.new} new, ${res.plans.counts.changed} changed, ${res.plans.counts.adopted} adopted`);
       lines.push(`report: ${res.reportPath}`);
       break;
     case "checkpoint":
@@ -551,6 +598,12 @@ const JSON_EXTRA_KEYS = [
   "path",
   "seq",
   "action",
+  "plans",
+  "planFile",
+  "planHash",
+  "planContent",
+  "promotedPath",
+  "deduplicated",
 ] as const;
 
 function jsonResult(command: string | null, res: CommandResult | null, ctx: OrchestratorContext | null, error: OrchestratorError | null): Record<string, unknown> {

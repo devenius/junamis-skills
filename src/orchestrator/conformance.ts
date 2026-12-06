@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { loadAgentSettings } from "../agents/config.js";
 import { PACKAGE_ROOT } from "../guide.js";
 import { isSandbox } from "../sandbox.js";
-import type { LoadedRun, OrchestratorContext, PlanSnapshot } from "../types/orchestrator.js";
+import { scanPlans } from "./plan-inbox.js";
+import type { LoadedRun, OrchestratorContext, PlanInboxSnapshot, PlanSnapshot } from "../types/orchestrator.js";
 
 export type CheckStatus = "pass" | "fail" | "advisory";
 
@@ -132,6 +133,23 @@ function allowedFilesCheck(plan: PlanSnapshot | null): ConformanceCheck {
   return check("allowed-files", "pass", `${String(owners.size)} files`);
 }
 
+async function plansCheck(ctx: OrchestratorContext, provided?: PlanInboxSnapshot | null): Promise<ConformanceCheck> {
+  try {
+    const plans = provided ?? (await scanPlans({ projectDir: ctx.projectRoot }));
+    const outstanding = plans.counts.new + plans.counts.changed;
+    if (outstanding === 0) {
+      return check("plans", "advisory", `${String(plans.counts.adopted)} adopted; nothing new`);
+    }
+    return check(
+      "plans",
+      "advisory",
+      `${String(plans.counts.new)} new, ${String(plans.counts.changed)} changed; run plan inbox`,
+    );
+  } catch (error) {
+    return check("plans", "advisory", `unreadable: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
 function approvalsCheck(loaded: LoadedRun, sandbox: boolean): ConformanceCheck {
   if (sandbox) return check("approvals", "advisory", "waived in the sandbox");
   const events = loaded.journal.events;
@@ -153,6 +171,7 @@ export async function runPreflight(
   ctx: OrchestratorContext,
   loaded: LoadedRun,
   branch: string | null,
+  plans: PlanInboxSnapshot | null = null,
 ): Promise<PreflightResult> {
   const sandbox = isSandbox(ctx.projectRoot);
   // A command that was not given --branch inherits the branch the previous
@@ -166,6 +185,7 @@ export async function runPreflight(
     delegationCheck(ctx, plan),
     await agentsCheck(ctx, plan),
     allowedFilesCheck(plan),
+    await plansCheck(ctx, plans),
     approvalsCheck(loaded, sandbox),
     check("sandbox", "pass", sandbox ? "profile sandbox (unrestricted)" : "profile reviewed"),
   ];

@@ -61,6 +61,15 @@ Usage:
       installs the library project-scope. Refuses a non-empty directory without
       --adopt, and never writes the global OpenCode config.
 
+  junamis-skills restrictions apply|show|explain|check [--dir <path>] [--scope global] [--dry-run] [--allow-dangerous]
+      Compile project/global per-agent rules into opencode.json.
+
+  junamis-skills records index|check|new [--dir <path>] [--kind <kind>] [--title <title>]
+      Maintain docs/records/ and its generated INDEX.md.
+
+  junamis-skills agents list|explain|check [--dir <path>] [--json] [--capability <name>]
+      Discover library, OpenCode built-in, global/project, and inline agents.
+
   junamis-skills help
 
   --dir          project directory (default: current directory)
@@ -1137,7 +1146,7 @@ export async function run(argv: readonly string[]): Promise<InitResult | number 
       console.log(HELP);
       return undefined;
     default:
-      throw new Error(`unknown command: ${args.command}. Use "init", "status", or "sandbox".`);
+      throw new Error(`unknown command: ${args.command}. Use "init", "status", "sandbox", "restrictions", "records", or "agents".`);
   }
 }
 

@@ -224,7 +224,7 @@ test("removed commands fail with a command pointer", () => {
     assert.equal(result.status, 1, `${command} must fail`);
     assert.match(
       result.stderr,
-      new RegExp(`unknown command: ${command}\\. Use "init", "status", or "sandbox"\\.`),
+      new RegExp(`unknown command: ${command}\\. Use "init", "status", "sandbox"`),
       `${command} must point at the current commands`,
     );
   }

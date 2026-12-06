@@ -15,7 +15,29 @@ Decide the path for one request and state it in one line. Do no other work.
 - The user request, verbatim.
 - `.junamis/handoff.md` if it exists, for the current goal.
 - `docs/decisions/` titles, if the directory exists.
-- The installed skill inventory: internal skills under `~/.config/junamis/skills/skills/*/SKILL.md` and external skills under the target external skills directory (`~/.agents/skills/*/SKILL.md` for OpenCode, `~/.claude/skills/*/SKILL.md` for Claude Code).
+- The installed skill inventory, built by the mandatory step below.
+
+## Skill inventory
+
+Before classifying, build the inventory of every installed skill in both scopes.
+Never route from memory.
+
+Search order, highest precedence first:
+
+1. project internal: `<project>/.config/junamis/skills/skills/*/SKILL.md`
+2. global internal: `~/.config/junamis/skills/skills/*/SKILL.md`
+3. project external: `<project>/.agents/skills/*/SKILL.md`, `<project>/.claude/skills/*/SKILL.md`, `<project>/.opencode/skills/*/SKILL.md`
+4. global external: `~/.agents/skills/*/SKILL.md`, `~/.claude/skills/*/SKILL.md`, `~/.config/opencode/skills/*/SKILL.md`
+
+Rules:
+
+- Project scope beats global scope.
+- Internal beats external for the same capability.
+- Read the closest `AGENTS.md` first; it wins over every parent or global `AGENTS.md`.
+- Record every duplicate as `shadowed_by`; never silently drop it.
+- Write `.junamis/skills-inventory.json` with `name`, `description`, `scope`, `source` (`library|lock|user`), `path`, `sha256`, `idempotent`, and `shadowed_by`.
+- A skill installed outside `skills-lock.json` is `source: user` and is untrusted; `route-external` must gate it.
+- If no installed skill fits the request, stop and name the missing capability. Never improvise and never substitute a different skill.
 
 ## Paths
 

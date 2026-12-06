@@ -18,6 +18,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - The orchestrator is now a router and state machine only: it may bootstrap its own CLI and manage state, but every work skill is dispatched to a specialist. `document` moved to `context-keeper`, and `route/SKILL.md` is the single route table.
 - External ownership is explicit: `debug`, `develop`, `test`, and `tdd` belong to `maintainer`; `architect`, `scope`, `grill-*`, `doc-coauthoring`, `driftlock`, and `agent-rules` belong to `context-keeper`; `check` belongs to `operator`; external `document` is shadowed by the internal skill.
 - `opencode.json` denies code and state edits by the orchestrator, allows only `.orchestrator/**`, `.junamis/**`, and an approval-gated project config; subagents cannot edit the state root or `.junamis/`.
+- `route` now builds a mandatory inventory of global and project skills (`.junamis/skills-inventory.json`) before classifying, with project-over-global and internal-over-external precedence.
+- `route-external` adapts lock, project-scoped, and user-installed skills. User skills are untrusted, `idempotent: false`, and require the `SAFETY.md` gate.
 
 ## [1.2.0] - 2026-12-01
 

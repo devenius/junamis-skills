@@ -69,6 +69,10 @@ Rules:
 | incident | "prod is down", "users report", "spike", "outage" | `incident-response` | operator |
 | security | "is this safe", "audit", "secrets", "auth review" | `security-audit` | reviewer |
 | performance | "slow", "bundle size", "latency", "web vitals" | `perf-budget` | reviewer |
+| review | "review this diff", "check correctness", "is this change safe to merge" | `review` | reviewer |
+| accessibility | "a11y", "screen reader", "keyboard focus", "contrast" | `a11y` | frontend |
+| ci | "CI", "pipeline", "GitHub Actions", "workflow" | `ci` | maintainer |
+| stack | "python", "go", "rust", "vue", "svelte", "which stack" | `stack-detect` | maintainer |
 | skill | "make a skill", "update a skill", "agent for" | `skill-author` | maintainer |
 | grill | "grill me", "stress-test this plan", "challenge this design", "poke holes" | `grill-me` or `grill-with-docs` (external) | context-keeper |
 | research | "what's the latest", "how do I use X in v3", "compare X and Y", "is CVE-... affecting us", "docs for" | `research` | researcher |

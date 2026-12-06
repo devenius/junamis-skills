@@ -37,6 +37,10 @@ const IDEMPOTENT = {
   "route-external": true,
   "security-audit": true,
   "skill-author": false,
+  review: true,
+  a11y: true,
+  ci: false,
+  "stack-detect": true,
 };
 
 // Destructive or gated commands. Any hit in library prose must be a prohibition
@@ -93,7 +97,7 @@ const agentNames = agentFiles.map((f) => f.replace(/\.md$/, ""));
 const lockNames = Object.keys(LOCK.skills);
 
 test("library has the expected skills and agents", () => {
-  assert.equal(skillNames.length, 20);
+  assert.equal(skillNames.length, 24);
   assert.equal(agentNames.length, 9);
   assert.ok(existsSync(join(LIB, "HANDOFF.md")), "HANDOFF.md missing");
   assert.ok(existsSync(join(LIB, "SAFETY.md")), "SAFETY.md missing");

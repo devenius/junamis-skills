@@ -2,7 +2,7 @@
 name: reviewer
 version: "1.0.0"
 description: Read-only review of security and performance. Audits a diff, branch, or repo for secrets, vulnerable dependencies, missing authorization, unsafe input, and risky config, and measures performance against user-set budgets. Use when the orchestrator routes a security or performance request. Never edits code and never sends attack traffic.
-skills: [security-audit, perf-budget]
+skills: [security-audit, perf-budget, review]
 ---
 
 # reviewer

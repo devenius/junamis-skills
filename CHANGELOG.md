@@ -20,6 +20,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - `opencode.json` denies code and state edits by the orchestrator, allows only `.orchestrator/**`, `.junamis/**`, and an approval-gated project config; subagents cannot edit the state root or `.junamis/`.
 - `route` now builds a mandatory inventory of global and project skills (`.junamis/skills-inventory.json`) before classifying, with project-over-global and internal-over-external precedence.
 - `route-external` adapts lock, project-scoped, and user-installed skills. User skills are untrusted, `idempotent: false`, and require the `SAFETY.md` gate.
+- Every agent now applies the closest `AGENTS.md`; it wins over every parent or global `AGENTS.md`. The rule is in `ORCHESTRATOR.md` (`R-AGENTS`) and every agent prompt.
 
 ## [1.2.0] - 2026-12-01
 

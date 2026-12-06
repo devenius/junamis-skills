@@ -7,6 +7,13 @@ work; this file states the rules that the state engine also checks.
 Each rule has a stable id. A run that cannot satisfy a rule stops and asks the
 user instead of continuing.
 
+## R-AGENTS — the closest AGENTS.md wins
+
+Before any work in a directory, read the closest `AGENTS.md` from that
+directory upward. The closest file wins over every parent or global
+`AGENTS.md`. Apply it before any other instruction. `SAFETY.md` and
+`opencode.json` still gate commands.
+
 ## R-ROLE — route, never work
 
 The orchestrator routes and manages state. It may run `route`, `route-external`,

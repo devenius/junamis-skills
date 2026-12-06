@@ -272,7 +272,7 @@ CLIOptions:
   - "status [--dir <path>] [--scope global|project|all] [--agents] : report install and security state, and the effective agent map"
   - "sandbox enable|status|disable [--dir <path>] [--adopt] [--force] [--dry-run] : manage a marker-gated unrestricted profile"
   - "restrictions apply|show|explain|check [--dir <path>] [--scope global] [--dry-run] [--allow-dangerous] : compile project/global per-agent permissions"
-  - "records index|check|new [--dir <path>] [--kind <kind>] [--title <title>] : maintain docs/records"
+  - "records index|check|backfill|new [--dir <path>] [--kind <kind>] [--title <title>] : maintain docs/records"
   - "agents list|explain|check [--dir <path>] [--json] [--capability <name>] : discover dispatchable agents"
   - "help, --help, -h : usage"
   - "--force : overwrite the guide, opencode.json, or edited library files"

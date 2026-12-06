@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 
 export const RECORD_KINDS = [
   "decision",
@@ -199,6 +199,77 @@ function nextId(entries: readonly RecordEntry[], kind: RecordKind): string {
     .map((entry) => Number(entry.record_id.split("-").at(-1)) || 0);
   const next = String(Math.max(0, ...used) + 1).padStart(3, "0");
   return `${prefix}-${year}-${next}`;
+}
+
+const BACKFILL_SOURCES: ReadonlyArray<readonly [string, RecordKind]> = [
+  ["docs/decisions", "decision"],
+  ["docs/research", "research"],
+  ["docs/reviews", "review"],
+  ["docs/releases", "release"],
+  ["docs/perf", "performance"],
+  ["docs/incidents", "incident"],
+  ["docs/design", "design"],
+];
+
+/** Creates stub summaries for existing artifacts that have no record entry. */
+export async function backfillRecords(projectDir: string): Promise<{ created: string[] }> {
+  const root = resolve(projectDir);
+  const existing = new Set((await collectRecords(projectDir)).map((entry) => entry.source_path));
+  const created: string[] = [];
+  for (const [dir, kind] of BACKFILL_SOURCES) {
+    for (const file of await walk(join(root, dir))) {
+      if (basename(file).startsWith("_") || basename(file) === "README.md") continue;
+      const sourcePath = relative(root, file).replace(/\\/g, "/");
+      if (existing.has(sourcePath)) continue;
+      const entries = await collectRecords(projectDir);
+      const id = nextId(entries, kind);
+      const year = String(new Date().getUTCFullYear());
+      const path = join(root, "docs", "records", kind, year, `${id}.md`);
+      const sourceSha = sha256(await readFile(file));
+      const text = `---
+record_id: ${id}
+kind: ${kind}
+title: ${basename(file).replace(/\.md$/, "")}
+status: needs_review
+owner: context-keeper
+created: ${new Date().toISOString().slice(0, 10)}
+updated: ${new Date().toISOString().slice(0, 10)}
+source_path: ${sourcePath}
+source_sha256: ${sourceSha}
+tags: []
+summary_status: stub
+confidence: low
+sensitivity: internal
+---
+
+## Summary
+
+Pending summary. Read the full record until this is complete.
+
+## Key points
+
+- Pending.
+
+## Decision or finding
+
+- See the full record.
+
+## Consequences
+
+- See the full record.
+
+## Full record
+
+- \`${sourcePath}\`
+`;
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, text, "utf8");
+      existing.add(sourcePath);
+      created.push(path);
+    }
+  }
+  if (created.length > 0) await writeIndex(projectDir);
+  return { created };
 }
 
 export async function newRecord(projectDir: string, kind: RecordKind, title: string): Promise<{ path: string; id: string }> {

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkRecords, newRecord, validateRecord, writeIndex } from "../dist/records/index.js";
+import { backfillRecords, checkRecords, newRecord, validateRecord, writeIndex } from "../dist/records/index.js";
 
 const sha = (value) => createHash("sha256").update(value).digest("hex");
 
@@ -113,6 +113,20 @@ test("index and check are deterministic", async () => {
     assert.equal(readFileSync(first.path, "utf8"), before);
     const result = await checkRecords(dir);
     assert.equal(result.ok, true, result.errors.join("\n"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("backfill creates stubs for existing artifacts", async () => {
+  const { dir } = fixture();
+  try {
+    writeFileSync(join(dir, "docs", "decisions", "0002-another.md"), "# Another\n");
+    const result = await backfillRecords(dir);
+    assert.equal(result.created.length, 1);
+    const text = readFileSync(result.created[0], "utf8");
+    assert.match(text, /summary_status: stub/);
+    assert.match(text, /source_path: docs\/decisions\/0002-another.md/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

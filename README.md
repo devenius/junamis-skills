@@ -77,7 +77,7 @@ The CLI has two working commands and `help`.
 | `status [--dir <path>] [--scope global\|project\|all]` | Reports the guide, marker, per-target internal/external skill counts, canonical agents and link state, legacy leftovers (informational), library manifest validity, `opencode.json` validity, external skill coverage, and the `SECURITY.md` scan record. Exits 1 only when a detected target's manifest or config is invalid, or project JSON is malformed. Default scope: `global` (matching `init`). |
 | `sandbox enable\|status\|disable --dir <path> [--adopt] [--force]` | Writes or removes a marker-gated unrestricted profile. Never touches the global config. |
 | `restrictions apply\|show\|explain\|check --dir <path>` | Compiles `opencode.restrictions.json` into per-agent permissions. Project wins over global; the mandatory guard cannot be weakened. |
-| `records index\|check\|new --dir <path>` | Maintains the standard `docs/records/` registry and deterministic `INDEX.md`. |
+| `records index\|check\|backfill\|new --dir <path>` | Maintains the standard `docs/records/` registry and deterministic `INDEX.md`. |
 | `agents list\|explain\|check --dir <path>` | Discovers library, OpenCode built-in, global/project, and inline agents into `.junamis/agents-inventory.json`. |
 | `help` | Prints usage. |
 

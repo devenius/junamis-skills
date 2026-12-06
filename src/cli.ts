@@ -18,7 +18,7 @@ import {
   restrictionsPath,
   targetFor,
 } from "./restrictions/index.js";
-import { checkRecords, newRecord, writeIndex, RECORD_KINDS } from "./records/index.js";
+import { backfillRecords, checkRecords, newRecord, writeIndex, RECORD_KINDS } from "./records/index.js";
 import { checkAgents, collectAgents, explainAgent, routingFor, writeInventory } from "./agents/inventory.js";
 import { isOneOf, isRecord, parseJsonUnknown } from "./types/guards.js";
 import type {
@@ -64,7 +64,7 @@ Usage:
   junamis-skills restrictions apply|show|explain|check [--dir <path>] [--scope global] [--dry-run] [--allow-dangerous]
       Compile project/global per-agent rules into opencode.json.
 
-  junamis-skills records index|check|new [--dir <path>] [--kind <kind>] [--title <title>]
+  junamis-skills records index|check|backfill|new [--dir <path>] [--kind <kind>] [--title <title>]
       Maintain docs/records/ and its generated INDEX.md.
 
   junamis-skills agents list|explain|check [--dir <path>] [--json] [--capability <name>]
@@ -1065,6 +1065,12 @@ export async function runRecords(args: CliArgs): Promise<number> {
     for (const error of result.errors) console.error(c.red(`✖ ${error}`));
     return 1;
   }
+  if (sub === "backfill") {
+    const result = await backfillRecords(args.dir);
+    console.log(`${c.cyan("records:")} ${result.created.length} stub entr${result.created.length === 1 ? "y" : "ies"} created`);
+    for (const path of result.created) console.log(`  ${c.gray(path)}`);
+    return 0;
+  }
   if (sub === "new") {
     if (args.kind === null || args.title === null) throw new Error("records new needs --kind and --title");
     if (!RECORD_KINDS.includes(args.kind as (typeof RECORD_KINDS)[number])) {
@@ -1074,7 +1080,7 @@ export async function runRecords(args: CliArgs): Promise<number> {
     console.log(`${c.cyan("records:")} ${result.id} ${c.gray(result.path)}`);
     return 0;
   }
-  throw new Error(`unknown records command "${sub}"; use index, check, or new`);
+  throw new Error(`unknown records command "${sub}"; use index, check, backfill, or new`);
 }
 
 /** `agents list|explain|check`. */

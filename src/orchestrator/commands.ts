@@ -52,6 +52,7 @@ import { nowIso } from "./time.js";
 import { randomBytes } from "node:crypto";
 import { runReconcile } from "../reconcile/queue.js";
 import { diffViolations, dispatchCount, latestPreflight, prOpened, runPreflight } from "./conformance.js";
+import { adoptPlan, readPlan, scanPlans } from "./plan-inbox.js";
 import { loadAgentSettings } from "../agents/config.js";
 import { PACKAGE_ROOT } from "../guide.js";
 import { errorMessage, isRecord } from "../types/guards.js";
@@ -807,6 +808,7 @@ export async function status(ctx: OrchestratorContext): Promise<CommandResult> {
   const current = await currentFingerprint(ctx);
   const drift = loaded.run ? compareFingerprints(loaded.run.env_fingerprint, current) : null;
   const leases = summarizeLeases(await readLeases(ctx.stateRoot));
+  const plans = await scanPlans({ projectDir: ctx.projectRoot }).catch(() => null);
   const checkpoint = loaded.checkpoint
     ? `checkpoints/${checkpointName(loaded.checkpoint.seq)}`
     : loaded.run?.last_checkpoint ?? null;
@@ -820,8 +822,60 @@ export async function status(ctx: OrchestratorContext): Promise<CommandResult> {
       reportPath: loaded.paths.report,
       currentFingerprint: current,
       designRegistry: current.design_registry,
+      plans,
     },
   });
+}
+
+export interface PlanFileInput {
+  readonly file: string | null | undefined;
+}
+
+/** Scans the authored-plan directory. Deterministic; never dispatches. */
+export async function planInbox(ctx: OrchestratorContext): Promise<CommandResult> {
+  const plans = await scanPlans({ projectDir: ctx.projectRoot });
+  const outstanding = plans.counts.new + plans.counts.changed;
+  return {
+    status: outstanding === 0 ? "ok" : "attention",
+    exitCode: 0,
+    plans,
+  };
+}
+
+/** Reads one authored plan without adopting it. */
+export async function planInspect(ctx: OrchestratorContext, { file }: PlanFileInput): Promise<CommandResult> {
+  if (!file) throw new UsageError("plan inspect needs --file <path>");
+  const plan = await readPlan({ projectDir: ctx.projectRoot, path: file });
+  return {
+    status: "ok",
+    exitCode: 0,
+    planFile: plan.path,
+    planHash: plan.sha256,
+    planContent: plan.content,
+  };
+}
+
+export interface PlanAdoptCommandInput extends PlanFileInput {
+  readonly force?: boolean | undefined;
+}
+
+/** Marks a plan adopted and promotes it into docs/plans/. Explicit, idempotent. */
+export async function planAdopt(
+  ctx: OrchestratorContext,
+  { file, force = false }: PlanAdoptCommandInput,
+): Promise<CommandResult> {
+  if (!file) throw new UsageError("plan adopt needs --file <path>");
+  const adopted = await adoptPlan({ projectDir: ctx.projectRoot, path: file, force });
+  const plans = await scanPlans({ projectDir: ctx.projectRoot });
+  return {
+    status: "adopted",
+    exitCode: 0,
+    planFile: adopted.path,
+    planHash: adopted.sha256,
+    promotedPath: adopted.promotedPath,
+    plans,
+    deduplicated: adopted.deduplicated,
+  };
 }
 
 export async function checkpoint(ctx: OrchestratorContext): Promise<CommandResult> {

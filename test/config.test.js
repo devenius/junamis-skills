@@ -17,6 +17,7 @@ test("opencode.json is V2-native with the reviewed top-level shape", () => {
   assert.deepEqual(Object.keys(config), [
     "$schema",
     "default_agent",
+    "agents",
     "skills",
     "instructions",
     "update",
@@ -117,37 +118,60 @@ function agentFrontmatter(name) {
   return { ...fields, fallback_models: list(fields.fallback_models), skills: list(fields.skills) };
 }
 
-// Paid models. Only the orchestrator may use these (invariant I1 / Phase 5c).
-const PAID_MODELS = new Set([
-  "opencode-go/kimi-k3",
-  "opencode-go/glm-5.3",
-  "opencode-go/qwen3.8-max",
-]);
-
-test("every library agent declares a model and a non-empty fallback chain", () => {
+test("every library agent starts without a default model or fallback", () => {
   assert.ok(roster.length >= 9, `expected the full roster, found ${roster.length}`);
   for (const name of roster) {
     const fm = agentFrontmatter(name);
-    assert.match(fm.model, /^[^/]+\/.+$/, `${name}: model must be provider/model`);
-    assert.ok(fm.fallback_models.length > 0, `${name}: fallback_models must have at least one entry`);
+    assert.equal(fm.model, undefined, `${name}: model must be absent so it inherits the parent`);
+    assert.deepEqual(fm.fallback_models, [], `${name}: fallback_models must be absent`);
   }
 });
 
-test("opencode.json does not pin agent models", () => {
-  assert.equal("agents" in config, false, "opencode.json must not shadow agent frontmatter");
+test("opencode.json lists every agent with a mode and no default model", () => {
+  assert.ok(config.agents && typeof config.agents === "object", "agents block is required");
+  assert.deepEqual(Object.keys(config.agents).sort(), [...roster, "plan"].sort());
+  for (const [name, entry] of Object.entries(config.agents)) {
+    const expected = name === "orchestrator" || name === "plan" ? "primary" : "subagent";
+    assert.equal(entry.mode, expected, `${name}: wrong mode`);
+    assert.equal("model" in entry, false, `${name}: must not pin a model by default`);
+    assert.equal("fallback_models" in entry, false, `${name}: must not pin a fallback by default`);
+  }
 });
 
-test("no subagent uses a paid model, primary or fallback", () => {
-  const orchestratorModel = agentFrontmatter("orchestrator").model;
-  assert.ok(PAID_MODELS.has(orchestratorModel), "the orchestrator must run a paid model");
-  for (const name of roster) {
-    if (name === "orchestrator") continue;
-    const fm = agentFrontmatter(name);
-    for (const model of [fm.model, ...fm.fallback_models]) {
-      assert.notEqual(model, orchestratorModel, `${name}: may not reuse the orchestrator model`);
-      assert.equal(PAID_MODELS.has(model), false, `${name}: paid model "${model}" on a subagent`);
-    }
-  }
+test("the built-in plan agent reads widely and writes only .opencode/plans", () => {
+  const rules = [...config.permissions, ...config.agents.plan.permissions];
+  assert.equal(effectFor(rules, "edit", "src/index.js"), "deny");
+  assert.equal(effectFor(rules, "edit", ".opencode/plans/example.md"), "allow");
+  assert.equal(effectFor(rules, "glob", "src/**/*.ts"), "allow");
+  assert.equal(effectFor(rules, "grep", "TODO"), "allow");
+  assert.equal(effectFor(rules, "external_directory", "~/.opencode/plan/example.md"), "allow");
+  assert.equal(effectFor(rules, "shell", "git status --short"), "allow");
+  assert.equal(effectFor(rules, "shell", "git push origin main"), "deny");
+  assert.equal(effectFor(rules, "shell", "cat README.md"), "deny");
+  assert.equal(effectFor(rules, "subagent", "explore"), "allow");
+  assert.equal(effectFor(rules, "subagent", "general"), "deny");
+  assert.equal(
+    config.agents.plan.permissions.some(
+      (rule) => rule.action === "read" && rule.resource === "*" && rule.effect === "allow",
+    ),
+    false,
+    "plan must not re-allow read *; it would override the secret denies",
+  );
+});
+
+test("orchestrator asks for project config edits and every agent is denied the global config", () => {
+  const orchestratorRules = config.agents.orchestrator.permissions;
+  const merged = [...config.permissions, ...orchestratorRules];
+  assert.equal(effectFor(merged, "edit", "opencode.json"), "ask");
+  assert.equal(effectFor(merged, "edit", ".opencode/opencode.json"), "ask");
+  assert.equal(effectFor(merged, "edit", "~/.config/opencode/opencode.json"), "deny");
+  assert.equal(effectFor(config.permissions, "edit", "opencode.json"), "deny");
+  assert.equal(effectFor(config.permissions, "edit", "~/.config/opencode/opencode.json"), "deny");
+  assert.equal(effectFor(merged, "edit", "src/index.js"), "deny");
+  assert.equal(effectFor(merged, "edit", ".orchestrator/state.json"), "allow");
+  const maintainer = [...config.permissions, ...config.agents.maintainer.permissions];
+  assert.equal(effectFor(maintainer, "edit", ".orchestrator/state.json"), "deny");
+  assert.equal(effectFor(maintainer, "edit", "src/index.js"), "allow");
 });
 
 test("opencode.json carries the hard-deny policies", () => {

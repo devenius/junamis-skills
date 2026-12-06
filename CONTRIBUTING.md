@@ -23,51 +23,50 @@ git branch --show-current
 
 The orchestrator works in the project checkout on `task/<task-slug>` and commits there. The state root (`<project>/.orchestrator/`) and the design registry (`<project>/docs/design/`) live in that checkout. Do not edit, commit, tag, or push on `main`. Read-only work (questions, reviews, lookups) may run in the main checkout.
 
-## 2. Delegate sub-agent worktrees with file allocation
+## 2. One task worktree, parallel scopes
 
-Each delegated task gets a worktree under `.worktrees/<task-slug>-<subtask>` on branch `task/<task-slug>-<subtask>`, cut from the task branch:
-
-```bash
-git worktree add .worktrees/<task-slug>-<subtask> -b task/<task-slug>-<subtask> task/<task-slug>
-```
-
-- The brief names the worktree's absolute path, the branch, and an explicit allowed-file list. A sub-agent edits only those files and reads only what the brief allows. If it needs another file, it asks the orchestrator; it never checks out or edits outside its allocation.
-- The Delegation plan records one owner per file, so two active tasks never edit the same file.
-- The sub-agent works only in its worktree and on its branch, does not ask whether to use a worktree, and never touches `main`.
-- The sub-agent never creates a pull request and never merges.
-
-**Worktree limit: 8.** Before creating a new worktree, count the `git worktree list` entries under `.worktrees/`. At 8 or more, prune only a worktree whose branch is merged into the task branch and whose tracked and untracked working tree is clean (`git status --porcelain` empty):
+The orchestrator checks bootstrapped contents, understands the question, then creates one worktree from the default branch:
 
 ```bash
-git worktree remove .worktrees/<task-slug>-<subtask>
+git worktree add .worktrees/<task-slug> -b task/<task-slug> origin/main
 ```
 
-Use `git worktree remove`; never `rm -rf`. If no merged and clean worktree can be pruned, stop and ask the user which one to remove. Never remove an unmerged or dirty worktree.
+- The worktree is the project root for the session. State, design registry, records, config, commits, and the pull request all live there.
+- Every sub-agent uses that same worktree and the same `task/<task-slug>` branch. There are no sub-branches and no per-subtask worktrees.
+- The brief names the shared worktree, the shared branch, and an explicit directory/file scope. A sub-agent edits only that scope and reads only what the brief allows.
+- The Delegation plan records one owner per directory/file scope. Two active tasks never share a scope. Parallel dispatch is allowed only with disjoint scopes.
+- Sub-agents do not commit, merge, or open a pull request. The orchestrator is the only committer.
+
+**Worktree limit: 8.** Before creating a new worktree, count the `git worktree list` entries under `.worktrees/`. At 8 or more, remove only a worktree whose branch is merged and whose working tree is clean (`git status --porcelain` empty):
+
+```bash
+git worktree remove .worktrees/<task-slug>
+```
+
+Use `git worktree remove`; never `rm -rf`. If none qualifies, stop and ask the user which one to remove. Never remove an unmerged or dirty worktree.
 
 ## 3. Make the change
 
-- Read `AGENTS.md` and `docs/typescript.md` first. All runtime code is TypeScript under `src/`; `dist/` is built, never committed.
-- Each sub-agent edits only its allocated files on its assigned sub-branch; the orchestrator does not edit code itself.
+- Read `AGENTS.md` and `docs/runbooks/typescript.md` first. All runtime code is TypeScript under `src/`; `dist/` is built, never committed.
+- Each sub-agent edits only its scoped directories and files in the shared worktree; the orchestrator does not edit code itself.
 - Keep the change on one task branch. Do not mix unrelated work.
 - Update `CHANGELOG.md` in the same branch.
 - Use Conventional Commits: `type(scope): summary` under 72 characters.
 
-## 4. Merge back and clean up
+## 4. Review, verify, and commit
 
-When the sub-agent reports, verify and merge on the task branch:
+When the sub-agents report, verify the combined work in the shared worktree:
 
 ```bash
-git -C .worktrees/<task-slug>-<subtask> status --porcelain
-git diff --name-only task/<task-slug>...task/<task-slug>-<subtask>
-git merge --no-ff task/<task-slug>-<subtask>
-git worktree remove .worktrees/<task-slug>-<subtask>
-git branch -d task/<task-slug>-<subtask>
+git -C .worktrees/<task-slug> status --porcelain
+git -C .worktrees/<task-slug> diff --name-only
+git -C .worktrees/<task-slug> diff --stat
 ```
 
-- The working tree is clean, or the sub-agent committed its allocated files on its sub-branch.
-- The diff is a subset of the allowed files. A diff outside the allocation is a finding; do not merge.
-- Run the task checks before merging.
-- On conflict, run `git merge --abort`, stop, and ask the user. Never hand-edit a conflict and never force a merge.
+- Every changed path is inside the scope that task owned. A diff outside the scope is a finding; stop and report it.
+- Run the task checks and the full gate in the worktree.
+- The orchestrator commits the combined result on `task/<task-slug>`. Sub-agents never commit.
+- If two tasks need the same path, do not run them in parallel; serialize them or split the path.
 
 ## 5. Run the local gate
 
@@ -109,7 +108,7 @@ node scripts/design-registry.mjs index --check
 
 ## Reconcile
 
-`docs/RECONCILE.md` is the work-queue contract. The queue is derived on every pass, lives under the state root, and is never committed. If a change alters detectors, scoring, or the queue schema, update that contract and its tests.
+`docs/runbooks/RECONCILE.md` is the work-queue contract. The queue is derived on every pass, lives under the state root, and is never committed. If a change alters detectors, scoring, or the queue schema, update that contract and its tests.
 
 ## Never commit
 

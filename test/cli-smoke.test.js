@@ -68,7 +68,7 @@ test("status reports a malformed opencode.json without throwing a type error", (
       env: { ...process.env, HOME: home },
     });
     assert.equal(result.status, 1);
-    assert.match(result.stdout, /expected V2 permissions array, mcp\.servers object, and plugins array/);
+    assert.match(result.stdout, /expected V2 permissions array/);
     assert.doesNotMatch(result.stderr, /Cannot read properties/);
   } finally {
     rmSync(home, { recursive: true, force: true });
@@ -85,7 +85,7 @@ test("status reports a non-array permissions value without throwing a type error
       env: { ...process.env, HOME: home },
     });
     assert.equal(result.status, 1);
-    assert.match(result.stdout, /expected V2 permissions array, mcp\.servers object, and plugins array/);
+    assert.match(result.stdout, /expected V2 permissions array/);
     assert.doesNotMatch(result.stderr, /Cannot read properties/);
   } finally {
     rmSync(home, { recursive: true, force: true });
@@ -110,6 +110,25 @@ test("init --dry-run reports guide, config, library, and external plan without w
     assert.equal(existsSync(join(project, ".junamis", "junamis-skills.json")), false);
     assert.equal(existsSync(join(project, "opencode.json")), false);
     assert.equal(existsSync(join(project, ".config")), false);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+    rmSync(project, { recursive: true, force: true });
+  }
+});
+
+test("init --dry-run plans a library-only target and skips external install", () => {
+  const { home, project } = tempDirs();
+  try {
+    const result = spawnSync(process.execPath, [
+      CLI, "init", "--dry-run", "--agent", "cursor", "--scope", "global", "--dir", project,
+    ], {
+      encoding: "utf8",
+      env: { ...process.env, HOME: home },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /library for cursor/);
+    assert.match(result.stdout, /external: skipped \(no scanned installer for cursor\)/);
+    assert.doesNotMatch(result.stdout, /pinned skills would be installed/);
   } finally {
     rmSync(home, { recursive: true, force: true });
     rmSync(project, { recursive: true, force: true });
@@ -157,6 +176,8 @@ test("init --dir installs into a project directory that does not exist yet", asy
     assert.ok(existsSync(join(project, "junamis-skills-guide.md")));
     assert.ok(existsSync(join(project, ".junamis", "junamis-skills.json")));
     assert.ok(existsSync(join(project, "opencode.json")));
+    assert.ok(existsSync(join(project, "opencode.restrictions.json")));
+    assert.ok(existsSync(join(project, ".junamis", "schemas", "opencode.restrictions.schema.json")));
     assert.ok(existsSync(join(project, ".config", "junamis", "skills", "skills", "route", "SKILL.md")));
     assert.ok(existsSync(join(project, ".opencode", "agents", "orchestrator.md")));
     assert.ok(existsSync(join(project, ".config", "junamis", "skills", "installed", "library-opencode.json")));
@@ -222,7 +243,7 @@ test("removed commands fail with a command pointer", () => {
     assert.equal(result.status, 1, `${command} must fail`);
     assert.match(
       result.stderr,
-      new RegExp(`unknown command: ${command}\\. Use "init", "status", or "sandbox"\\.`),
+      new RegExp(`unknown command: ${command}\\. Use "init", "status", "sandbox"`),
       `${command} must point at the current commands`,
     );
   }

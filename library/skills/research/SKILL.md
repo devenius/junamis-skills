@@ -21,12 +21,18 @@ Answer one question with sources. Say what is verified and what is not.
 3. **Search.** Prefer, in order: official docs and changelogs, the package registry page, the source repository's release notes, then reputable articles. Use at least two independent sources for any claim that affects a decision.
 4. **Verify dates.** Record the publish or update date of every source. Mark anything older than the version in use as possibly stale.
 5. **Summarize.** Answer first, then evidence. Keep the summary under 300 words unless the user asks for depth.
-6. **Write** `docs/research/<YYYY-MM-DD>-<slug>.md`:
+6. **Write only** `docs/research/<YYYY-MM-DD>-<slug>.md`. That is the only writable path; everything else, including `docs/records/`, is read-only.
 
 ```markdown
 # <Question>
 
 Asked: <YYYY-MM-DD>   Version context: <what the project uses>
+
+## Summary
+<at most 120 words; this is what a reader agent reads first>
+
+## Key points
+- <up to five facts>
 
 ## Answer
 <two to five sentences>

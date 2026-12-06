@@ -15,7 +15,29 @@ Decide the path for one request and state it in one line. Do no other work.
 - The user request, verbatim.
 - `.junamis/handoff.md` if it exists, for the current goal.
 - `docs/decisions/` titles, if the directory exists.
-- The installed skill inventory: internal skills under `~/.config/junamis/skills/skills/*/SKILL.md` and external skills under the target external skills directory (`~/.agents/skills/*/SKILL.md` for OpenCode, `~/.claude/skills/*/SKILL.md` for Claude Code).
+- The installed skill inventory, built by the mandatory step below.
+
+## Skill inventory
+
+Before classifying, build the inventory of every installed skill in both scopes.
+Never route from memory.
+
+Search order, highest precedence first:
+
+1. project internal: `<project>/.config/junamis/skills/skills/*/SKILL.md`
+2. global internal: `~/.config/junamis/skills/skills/*/SKILL.md`
+3. project external: `<project>/.agents/skills/*/SKILL.md`, `<project>/.claude/skills/*/SKILL.md`, `<project>/.opencode/skills/*/SKILL.md`
+4. global external: `~/.agents/skills/*/SKILL.md`, `~/.claude/skills/*/SKILL.md`, `~/.config/opencode/skills/*/SKILL.md`
+
+Rules:
+
+- Project scope beats global scope.
+- Internal beats external for the same capability.
+- Read the closest `AGENTS.md` first; it wins over every parent or global `AGENTS.md`.
+- Record every duplicate as `shadowed_by`; never silently drop it.
+- Write `.junamis/skills-inventory.json` with `name`, `description`, `scope`, `source` (`library|lock|user`), `path`, `sha256`, `idempotent`, and `shadowed_by`.
+- A skill installed outside `skills-lock.json` is `source: user` and is untrusted; `route-external` must gate it.
+- If no installed skill fits the request, stop and name the missing capability. Never improvise and never substitute a different skill.
 
 ## Paths
 
@@ -25,14 +47,20 @@ Decide the path for one request and state it in one line. Do no other work.
 | environment | "won't run", "setup", "env", "node version" | `env-doctor` | context-keeper |
 | decision | "we decided", "record this", "going with X" | `decision-record` | context-keeper |
 | tests | "write tests for this change", "cover this with tests", "add a test suite" (after the code exists) | `test` (external) | maintainer |
-| tdd | "build this test-first", "red-green", "TDD this feature" (tests come before the code) | `tdd` (external) | orchestrator |
-| bug | "broken", "error", "wrong output", "fails" | `debug` (external) | orchestrator |
+| tdd | "build this test-first", "red-green", "TDD this feature" (tests come before the code) | `tdd` (external) | maintainer |
+| bug | "broken", "error", "wrong output", "fails" | `debug` (external) | maintainer |
 | refactor | "clean up", "restructure", "no behavior change" | `refactor-safely` | maintainer |
 | dependency | "upgrade X", "bump", "CVE in X" | `dependency-upgrade` | maintainer |
 | migration | "add column", "change schema", "migrate data" | `db-migrate` | maintainer |
 | deploy verification | "check a deployed app", "run post-deploy smoke checks", "verify health after release" | `deploy-verify` | operator |
 | rollback | "roll back", "return to the previous release", "restore the previous deployment" | `rollback` | operator |
-| feature | "add", "build", "new page", "support X" | `architect` then `develop` (external) | orchestrator |
+| feature | "add", "build", "new page", "support X" | `architect` then `develop` (external) | context-keeper then maintainer |
+| scope | "scope this", "plan the work", "break this down" | `scope` (external) | context-keeper |
+| docs | "write docs", "document this", "co-author docs" | `doc-coauthoring` (external) or `document` | context-keeper |
+| mcp | "build an MCP server", "add an MCP tool" | `mcp-builder` (external) | maintainer |
+| agents-md | "generate AGENTS.md", "update AGENTS.md", "validate agent rules" | `agent-rules` (external) | context-keeper |
+| drift | "check doc drift", "stale docs", "propagate review impact" | `driftlock` (external) | context-keeper |
+| browser | "verify in a browser", "drive the UI", "browser check" | `agent-browser` or `webapp-testing` (external) | reviewer or frontend |
 | nextjs | "next.js", "app router", "server component", "server action" | `nextjs` | nextjs |
 | nestjs | "nestjs", "nest module", "guard", "pipe", "interceptor" | `nestjs` | nestjs |
 | frontend | "ui", "component", "layout", "form", "table", "modal", "shadcn" | `frontend` | frontend |
@@ -41,10 +69,27 @@ Decide the path for one request and state it in one line. Do no other work.
 | incident | "prod is down", "users report", "spike", "outage" | `incident-response` | operator |
 | security | "is this safe", "audit", "secrets", "auth review" | `security-audit` | reviewer |
 | performance | "slow", "bundle size", "latency", "web vitals" | `perf-budget` | reviewer |
+| review | "review this diff", "check correctness", "is this change safe to merge" | `review` | reviewer |
+| accessibility | "a11y", "screen reader", "keyboard focus", "contrast" | `a11y` | frontend |
+| ci | "CI", "pipeline", "GitHub Actions", "workflow" | `ci` | maintainer |
+| stack | "python", "go", "rust", "vue", "svelte", "which stack" | `stack-detect` | maintainer |
+| observability | "logs", "metrics", "traces", "alerts", "dashboards" | `observability` | operator |
+| infra | "Docker", "compose", "Terraform", "infrastructure" | `infra` | operator |
+| load-test | "load test", "stress test", "throughput", "p95 under load" | `load-test` | reviewer |
+| i18n | "localize", "translations", "RTL", "locale" | `i18n` | frontend |
+| mobile | "React Native", "Expo", "Flutter", "mobile app" | `mobile` | mobile |
+| db performance | "slow query", "index", "query plan", "database performance" | `db-perf` | maintainer |
+| auth | "login", "session", "authorization", "roles" | `auth` | maintainer |
+| payments | "Stripe", "billing", "checkout", "webhook" | `payments` | maintainer |
+| email | "transactional email", "templates", "deliverability" | `email` | maintainer |
+| search | "search index", "ranking", "filters" | `search` | maintainer |
+| realtime | "WebSocket", "SSE", "live updates", "presence" | `realtime` | nestjs |
 | skill | "make a skill", "update a skill", "agent for" | `skill-author` | maintainer |
-| grill | "grill me", "stress-test this plan", "challenge this design", "poke holes" | `grill-me` or `grill-with-docs` (external) | orchestrator |
+| grill | "grill me", "stress-test this plan", "challenge this design", "poke holes" | `grill-me` or `grill-with-docs` (external) | context-keeper |
 | research | "what's the latest", "how do I use X in v3", "compare X and Y", "is CVE-... affecting us", "docs for" | `research` | researcher |
-| question | asks about this repo's code or decisions, no outside info needed, no change requested | none | orchestrator answers directly |
+| question | asks about this repo's code or decisions, no outside info needed, no change requested | `context-keeper` answers from the repo (or `research` for outside facts) | context-keeper or researcher |
+| permissions | "allow X to read Y", "deny X", "change agent permissions" | `agent-permissions` | orchestrator |
+| docs maintenance | "fix the docs", "archive the docs", "restructure docs" | `docs-maintenance` | maintainer |
 
 External skills (for example `debug`, `architect`, `develop`, `tdd`, `grill-me`) are installed from the upstream manifest, not from this library. The full list and their owners are in `~/.config/junamis/skills/EXTERNAL.md`. If one is not installed, stop and tell the user. Do not substitute. `route-external` is never a path itself; it is the orchestrator's adapter step for an external first skill.
 

@@ -31,18 +31,21 @@
     "junamis-skills": "bin/junamis-skills.js",
     "junamis-orchestrator": "scripts/orchestrator-state.mjs",
     "junamis-design-registry": "scripts/design-registry.mjs",
-    "junamis-reconcile": "scripts/reconcile.mjs"
+    "junamis-reconcile": "scripts/reconcile.mjs",
+    "junamis-comm": "scripts/comm.mjs"
   },
   "files": [
     "bin",
     "dist",
     "library",
+    "schemas",
     "scripts/orchestrator-state.mjs",
     "scripts/design-registry.mjs",
     "scripts/reconcile.mjs",
+    "scripts/comm.mjs",
     "docs/design/_schema.md",
-    "docs/RECONCILE.md",
-    "docs/sandbox.md",
+    "docs/runbooks/RECONCILE.md",
+    "docs/runbooks/sandbox.md",
     "!docs/design/README.md",
     "skills-lock.json",
     "SECURITY.md",
@@ -72,7 +75,7 @@
     "publish:npm": "node scripts/publish-npm.mjs",
     "check:yaml": "node scripts/check-yaml.js"
   },
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.25.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/devenius/junamis-skills.git"

@@ -49,13 +49,13 @@ test("defaults come from the library agent frontmatter", async () => {
   try {
     await withEnv({ home, projectDir: project }, async () => {
       const settings = await load(project);
-      assert.equal(Object.keys(settings.effective).length, 9);
+      assert.equal(Object.keys(settings.effective).length, 10);
       const orchestrator = settings.effective.orchestrator;
       assert.equal(orchestrator.source, "default");
       assert.equal(orchestrator.enabled, true);
-      assert.equal(resolveModelForTarget(orchestrator.model, "opencode"), "opencode-go/kimi-k3");
-      assert.deepEqual([...orchestrator.fallback_models], ["opencode-go/qwen3.8-max"]);
-      // A plain string model is an OpenCode model; other targets get none.
+      assert.equal(orchestrator.model, null);
+      assert.deepEqual([...orchestrator.fallback_models], []);
+      assert.equal(resolveModelForTarget(orchestrator.model, "opencode"), null);
       assert.equal(resolveModelForTarget(orchestrator.model, "claude"), null);
       assert.deepEqual(settings.files, []);
     });
@@ -146,7 +146,7 @@ test("extends inherits a built-in body and skills", async () => {
       const security = settings.effective.security;
       assert.equal(security.builtin, false);
       assert.equal(security.description, "Security owner.");
-      assert.deepEqual([...security.skills], ["security-audit", "perf-budget"]);
+      assert.deepEqual([...security.skills], ["security-audit", "perf-budget", "review", "load-test"]);
       assert.match(security.text, /Read-only review of security and performance/);
     });
   } finally {

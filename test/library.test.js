@@ -37,6 +37,23 @@ const IDEMPOTENT = {
   "route-external": true,
   "security-audit": true,
   "skill-author": false,
+  review: true,
+  a11y: true,
+  ci: false,
+  "stack-detect": true,
+  observability: false,
+  infra: false,
+  "load-test": true,
+  i18n: false,
+  mobile: false,
+  "db-perf": true,
+  auth: false,
+  payments: false,
+  email: false,
+  search: false,
+  realtime: false,
+  "agent-permissions": false,
+  "docs-maintenance": false,
 };
 
 // Destructive or gated commands. Any hit in library prose must be a prohibition
@@ -93,8 +110,8 @@ const agentNames = agentFiles.map((f) => f.replace(/\.md$/, ""));
 const lockNames = Object.keys(LOCK.skills);
 
 test("library has the expected skills and agents", () => {
-  assert.equal(skillNames.length, 20);
-  assert.equal(agentNames.length, 9);
+  assert.equal(skillNames.length, 37);
+  assert.equal(agentNames.length, 10);
   assert.ok(existsSync(join(LIB, "HANDOFF.md")), "HANDOFF.md missing");
   assert.ok(existsSync(join(LIB, "SAFETY.md")), "SAFETY.md missing");
   assert.ok(existsSync(join(LIB, "EXTERNAL.md")), "EXTERNAL.md missing");
@@ -263,13 +280,13 @@ test("orchestrator owns the suggested commit", () => {
   assert.match(text, /Never let a specialist/i, "orchestrator must forbid specialist commits");
 });
 
-test("specialist agents commit only their allocated files on their sub-branch", () => {
+test("specialist agents work in the shared worktree and never commit", () => {
   for (const name of agentNames.filter((n) => n !== "orchestrator")) {
     const text = readFileSync(join(AGENTS_DIR, `${name}.md`), "utf8");
     assert.ok(text.includes("## File allocation"), `${name}: missing File allocation section`);
-    assert.match(text, /Commit only your allocated files on your assigned sub-branch/i, `${name}: must limit commits to its sub-branch`);
+    assert.match(text, /shared task worktree/i, `${name}: must work in the shared worktree`);
+    assert.match(text, /Do not commit/i, `${name}: must not commit`);
     assert.match(text, /Do not create a pull request/i, `${name}: must forbid creating a pull request`);
-    assert.match(text, /never commit to the task branch or `main`/i, `${name}: must forbid committing to the task branch or main`);
   }
 });
 
@@ -289,15 +306,21 @@ test("every specialist agent can ask the orchestrator during work", () => {
   }
 });
 
-test("route covers research and operator paths", () => {
+test("route covers research, operator, and project-scope capability paths", () => {
   const route = readFileSync(join(SKILLS_DIR, "route", "SKILL.md"), "utf8");
+  for (const path of ["research", "deploy verification", "rollback", "scope", "docs", "mcp", "agents-md", "drift", "browser"]) {
+    assert.ok(route.includes(`| ${path} |`), `route SKILL.md has no ${path} path`);
+  }
   const orch = readFileSync(join(AGENTS_DIR, "orchestrator.md"), "utf8");
-  assert.ok(route.includes("| research |"), "route SKILL.md has no research path");
-  assert.ok(orch.includes("| research | research | researcher |"), "orchestrator table has no research row");
-  assert.ok(route.includes("| deploy verification |"), "route SKILL.md has no deploy verification path");
-  assert.ok(orch.includes("| deploy verification | deploy-verify | operator |"), "orchestrator table has no deploy verification row");
-  assert.ok(route.includes("| rollback |"), "route SKILL.md has no rollback path");
-  assert.ok(orch.includes("| rollback | rollback | operator |"), "orchestrator table has no rollback row");
+  assert.ok(orch.includes("single authoritative route table"), "orchestrator must not duplicate the route table");
+  assert.equal(orch.includes("| tests | test (external) | orchestrator runs it directly |"), false);
+});
+
+test("orchestrator owns only meta skills", () => {
+  const fm = frontmatter(readFileSync(join(AGENTS_DIR, "orchestrator.md"), "utf8"), "orchestrator");
+  assert.deepEqual(agentSkills(fm).sort(), ["agent-permissions", "handoff", "route", "route-external"]);
+  const context = frontmatter(readFileSync(join(AGENTS_DIR, "context-keeper.md"), "utf8"), "context-keeper");
+  assert.ok(agentSkills(context).includes("document"));
 });
 
 test("destructive commands in library prose are prohibitions or gated", () => {

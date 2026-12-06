@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import type { InstallScope } from "./types/index.js";
 
 // Single source of truth for where this package writes.
@@ -63,4 +64,26 @@ export function agentSettingsPath(scope: InstallScope = "global", projectDir: st
     return join(projectDir, ".junamis", "agents.json");
   }
   return join(configRoot("global"), "agents.json");
+}
+
+/** The shared Git directory, whose parent is the primary checkout. */
+export function sharedGitDir(projectDir: string): string | null {
+  const result = spawnSync("git", ["-C", projectDir, "rev-parse", "--path-format=absolute", "--git-common-dir"], {
+    encoding: "utf8",
+    timeout: 10_000,
+  });
+  if (result.status !== 0) return null;
+  const text = (result.stdout ?? "").trim();
+  if (text.length === 0) return null;
+  return resolve(text);
+}
+
+/**
+ * The main checkout that owns the shared Git directory, or the project itself
+ * when it is not a Git repository. Plans authored in the main checkout stay
+ * visible to a session running in a linked worktree.
+ */
+export function mainCheckout(projectDir: string): string {
+  const gitDir = sharedGitDir(projectDir);
+  return gitDir ? dirname(gitDir) : resolve(projectDir);
 }

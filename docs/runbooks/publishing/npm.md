@@ -21,29 +21,28 @@ This is the maintainer runbook for the npmjs release of `@devenius/junamis-skill
 
 ## Current state
 
-- The package is bootstrapped with a placeholder, `1.0.0-placeholder.0`, published under the `placeholder` tag.
-- `latest` still points at `0.0.0-stage`, so `npx @devenius/junamis-skills@latest` does not run a working installer yet.
-- The release candidate is **`1.1.0`**: `package.json` is `1.1.0`, `CHANGELOG.md` has `## [1.1.0] - 2026-11-13`, and `docs/releases/1.1.0.md` is the release note.
+- The package was bootstrapped with a placeholder, `1.0.0-placeholder.0`, published under the `placeholder` tag.
+- The previous release tag is `v1.1.0`. The current release to ship is **`1.2.0`**: `package.json` is `1.2.0`, `CHANGELOG.md` has `## [1.2.0] - 2026-12-06`, and `docs/releases/1.2.0.md` is the release note.
 - A GitHub Actions trusted publisher is configured for this repository. **Assumed values:** workflow `publish.yml`, environment `npm-publish`. Confirm these on npmjs.com under the package's **Publishing → Trusted publisher** settings; if the real workflow filename or environment differs, update it there (the file name here is documentation, not a second source of truth).
-- The first usable release is **`1.1.0`**. There is no real npm `1.0.0`: the GitHub tag/release `v1.0.0` already exists and is not an npm release.
+- `latest` moves to `1.2.0` only after the staged release is approved. Until then, use the GitHub install in the README or the published version that `latest` currently names.
 
 ## The 48-hour validation window
 
 Configure the trusted publisher only when a release is ready. After the trusted publisher is first saved, the first successful publish must happen within 48 hours or the trust configuration expires and must be set up again; do not configure it early. This is the general rule. If the existing trusted publisher has already been validated by a successful publish, the window no longer applies and you can go straight to the tagged release.
 
-## First usable release (`1.1.0`)
+## Release flow for `1.2.0`
 
-1. **Bump and notes (agent).** `release-prep` sets `package.json` to `1.1.0`, adds `## [1.1.0] - 2026-11-13` to `CHANGELOG.md`, and writes `docs/releases/1.1.0.md` as the release note. It produces the release candidate and does not tag.
+1. **Bump and notes (agent).** `release-prep` confirms `package.json` is `1.2.0`, keeps `## [1.2.0] - 2026-12-06` in `CHANGELOG.md`, and writes `docs/releases/1.2.0.md` as the release note. It produces the release candidate and does not tag.
 2. **Merge, then tag (user).** Merge the release pull request and pull `main`, then create and push the tag. The tag and the commit are user actions:
 
    ```bash
    git switch main && git pull
-   git tag v1.1.0
-   git push origin v1.1.0
+   git tag v1.2.0
+   git push origin v1.2.0
    ```
 
-3. **CI stages npmjs and publishes GitHub Packages.** The `publish.yml` tag workflow runs. Its `publish-github` job publishes the package to GitHub Packages with `GITHUB_TOKEN` and `packages: write`. Its `publish-npm` job uses OIDC (`id-token: write`), the `npm-publish` environment, and `npm stage publish` to stage `1.1.0` to npmjs; staging does not make it public.
-4. **Approve on npmjs.com (user).** A maintainer opens the package's **Staged publishing** page on npmjs.com, reviews the staged `1.1.0`, and approves it with 2FA. Approval is what makes `1.1.0` public and moves `latest` to it.
+3. **CI stages npmjs and publishes GitHub Packages.** The `publish.yml` tag workflow runs. Its `publish-github` job publishes the package to GitHub Packages with `GITHUB_TOKEN` and `packages: write`. Its `publish-npm` job uses OIDC (`id-token: write`), the `npm-publish` environment, and `npm stage publish` to stage `1.2.0` to npmjs; staging does not make it public.
+4. **Approve on npmjs.com (user).** A maintainer opens the package's **Staged publishing** page on npmjs.com, reviews the staged `1.2.0`, and approves it with 2FA. Approval is what makes `1.2.0` public and moves `latest` to it.
 5. **Verify the dist-tag (user).**
 
    ```bash
@@ -51,14 +50,14 @@ Configure the trusted publisher only when a release is ready. After the trusted 
    npx @devenius/junamis-skills@latest status
    ```
 
-   `latest` must now be `1.1.0`. The npmjs path in the README is safe from this point.
-6. **Deprecate the placeholder (user).** With `1.1.0` live, deprecate `1.0.0-placeholder.0` so nobody installs it. Use the dedicated npmjs userconfig from [Prerequisites](#prerequisites) so the `@devenius` scope mapping does not redirect the command:
+   `latest` must now be `1.2.0`. The npmjs path in the README is safe from this point.
+6. **Deprecate the placeholder (user).** With `1.2.0` live, deprecate `1.0.0-placeholder.0` so nobody installs it. Use the dedicated npmjs userconfig from [Prerequisites](#prerequisites) so the `@devenius` scope mapping does not redirect the command:
 
    ```bash
-   npm deprecate "@devenius/junamis-skills@1.0.0-placeholder.0" "Placeholder; use 1.1.0 or newer" --userconfig ~/.config/npmjs/npmrc
+   npm deprecate "@devenius/junamis-skills@1.0.0-placeholder.0" "Placeholder; use 1.2.0 or newer" --userconfig ~/.config/npmjs/npmrc
    ```
 
-   Deprecation does not change a dist-tag; keep `latest` on `1.1.0`.
+   Deprecation does not change a dist-tag; keep `latest` on `1.2.0`.
 
 ## Trusted publisher fields
 
@@ -81,7 +80,7 @@ Deprecation is preferred over unpublish. A deprecation message must name the rea
 | Situation | Action | Example command |
 |---|---|---|
 | Normal release | Publish; move `latest` with the release. | `npm publish` (via CI) |
-| Bad release | Publish the fix first, then deprecate the narrowest affected range. | `npm deprecate "@devenius/junamis-skills@<1.1.0" "Broken install; use >=1.1.0"` |
+| Bad release | Publish the fix first, then deprecate the narrowest affected range. | `npm deprecate "@devenius/junamis-skills@<1.2.0" "Broken install; use >=1.2.0"` |
 | Bad release and no fix yet | Move `latest` to the last good version as a stopgap, then deprecate. | `npm dist-tag add "@devenius/junamis-skills@<good>" latest` |
 | Abandoned or renamed | Deprecate the whole package with a pointer to the successor. Never unpublish. | `npm deprecate "@devenius/junamis-skills" "Superseded by <successor>"` |
 | Accidental publish | Unpublish only within npm's 72-hour / no-dependents window and only with explicit user approval; otherwise deprecate. | `npm unpublish "@devenius/junamis-skills@<version>"` |

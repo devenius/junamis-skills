@@ -9,16 +9,40 @@ description: Use when the orchestrator is about to dispatch an external skill an
 
 You are the orchestrator's adapter maker. You take one installed external skill and give it this project's reporting contract without changing the upstream skill.
 
+## Adapter fields
+
+Every adapter records:
+
+```yaml
+skill: <name>
+scope: project | global
+source: lock | user
+installed_path: <path>
+ref: <40-char commit>        # lock only
+tree_sha: <40-char tree>     # lock only
+license: <license>
+skill_sha256: <hash of SKILL.md>
+idempotent: true | false
+trust: recorded | untrusted
+safety_status: recorded | required
+owner: <agent>
+```
+
+- A lock skill keeps its pinned ref and tree and its `SAFETY.md` row.
+- A user-installed skill has no pin: `trust: untrusted`, `idempotent: false`, `safety_status: required`. Show the user the path and ask before dispatch; every gated command still needs the normal approval.
+- One adapter per skill and scope: `.junamis/adapters/project-<name>.md` or `.junamis/adapters/global-<name>.md`.
+
 ## Inputs
 
-- The external skill name and its installed `SKILL.md` path.
+- The external skill name and its installed `SKILL.md` path, with its scope and source from `.junamis/skills-inventory.json`.
 - The user request, verbatim.
-- The matching row in `library/SAFETY.md` and entry in `skills-lock.json`.
+- For a locked skill: the matching row in `library/SAFETY.md` and entry in `skills-lock.json`.
+- For a user-installed skill: no lock entry; mark it untrusted and require a safety review.
 - The HANDOFF contract in `~/.config/junamis/skills/HANDOFF.md`.
 
 ## Steps
 
-1. **Locate.** Find `<name>/SKILL.md` under `~/.agents/skills/` (OpenCode) or `~/.claude/skills/` (Claude Code). If it is missing, stop with `status: blocked` and name it. Do not install it yourself.
+1. **Locate.** Use the inventory entry. Project scope comes first, then global; search `~/.agents/skills/`, `~/.claude/skills/`, `~/.config/opencode/skills/`, `<project>/.agents/skills/`, `<project>/.claude/skills/`, and `<project>/.opencode/skills/`. If it is missing, stop with `status: blocked` and name it. Do not install it yourself.
 2. **Read only.** Read the external `SKILL.md` and any file it says is required. Do not edit it and do not copy its body into the adapter. Quote at most the short trigger or done line you need.
 3. **Extract.** Record in your own words:
    - its definition of done and the evidence it produces;
@@ -31,7 +55,7 @@ You are the orchestrator's adapter maker. You take one installed external skill 
    - a question only the user can answer -> `needs-decision`
    - a missing tool, dependency, install, or red baseline -> `blocked`
    - it ran and did not reach its done -> `failed`
-5. **Write the adapter** to `.junamis/adapters/<name>.md` with:
+5. **Write the adapter** to `.junamis/adapters/<scope>-<name>.md` with:
    - upstream source and pinned ref from `skills-lock.json`, and the installed path;
    - the task in the user's words;
    - the short run brief: read the external `SKILL.md`, follow it, stop at the gates, end with one HANDOFF block;
@@ -59,7 +83,7 @@ agent: route-external
 job: adapt external skill <name>
 status: complete | blocked | needs-decision
 artifacts:
-  - path: .junamis/adapters/<name>.md
+  - path: .junamis/adapters/<scope>-<name>.md
     kind: created | updated
 findings: []
 decisions_owed: []

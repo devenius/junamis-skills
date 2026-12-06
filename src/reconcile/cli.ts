@@ -45,6 +45,7 @@ function parseArgs(argv: readonly string[]): ReconcileParsedArgs {
     json: false,
     quiet: false,
     replace: false,
+    force: false,
     project: null,
     stateRoot: null,
     session: null,

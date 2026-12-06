@@ -131,7 +131,7 @@ export async function planLibraryInstall({
     const source = doc === "SECURITY.md"
       ? join(packageRoot, "SECURITY.md")
       : doc === "RECONCILE.md"
-        ? join(packageRoot, "docs", "RECONCILE.md")
+        ? join(packageRoot, "docs", "runbooks", "RECONCILE.md")
         : join(libDir, doc);
     files.push({ path: join(sharedDocsDir(scope, projectDir), doc), content: await readFile(source) });
   }

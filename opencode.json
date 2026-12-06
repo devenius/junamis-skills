@@ -1,6 +1,273 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "orchestrator",
+  "agents": {
+    "orchestrator": {
+      "mode": "primary",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "opencode.json",
+          "effect": "ask"
+        },
+        {
+          "action": "edit",
+          "resource": "opencode.jsonc",
+          "effect": "ask"
+        },
+        {
+          "action": "edit",
+          "resource": ".opencode/opencode.json",
+          "effect": "ask"
+        },
+        {
+          "action": "edit",
+          "resource": ".opencode/opencode.jsonc",
+          "effect": "ask"
+        }
+      ]
+    },
+    "context-keeper": {
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
+    },
+    "frontend": {
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
+    },
+    "maintainer": {
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
+    },
+    "nestjs": {
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
+    },
+    "nextjs": {
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
+    },
+    "operator": {
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
+    },
+    "researcher": {
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
+    },
+    "reviewer": {
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
+    },
+    "mobile": {
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
+    },
+    "plan": {
+      "mode": "primary",
+      "permissions": [
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".opencode/plans/**",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "ls *",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "find *",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "tree *",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git status *",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git diff *",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git log *",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git show *",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git branch --show-current",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git rev-parse *",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "explore",
+          "effect": "allow"
+        }
+      ]
+    }
+  },
   "skills": [
     "{env:HOME}/.config/junamis/skills/skills",
     "{env:HOME}/.agents/skills"
@@ -10,7 +277,9 @@
   ],
   "update": "notify",
   "formatter": false,
-  "plugins": ["@ghilteras/opencode-model-fallback"],
+  "plugins": [
+    "@ghilteras/opencode-model-fallback"
+  ],
   "mcp": {
     "servers": {
       "upstash": {
@@ -5784,6 +6053,36 @@
       "action": "experimental_image_generate",
       "resource": "*",
       "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "opencode.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "opencode.jsonc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/opencode.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/opencode.jsonc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.config/opencode/opencode.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.config/opencode/opencode.jsonc",
+      "effect": "deny"
     }
   ],
   "policies": [

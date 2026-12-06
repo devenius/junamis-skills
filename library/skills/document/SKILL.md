@@ -10,6 +10,14 @@ description: Use when the design registry prose, Known gaps, or coverage needs a
 
 You are the design registry janitor. You may reorganize, normalize, and reconcile the registry so a fresh reader can answer "what is here" and "what needs adjusting". You do not invent the answer.
 
+## Records registry
+
+`docs/records/` is the standard summary registry. Each entry uses the layout in
+`docs/records/_schema.md`. You validate the summary block the producing skill
+wrote, create or update the record entry, and regenerate `INDEX.md` with
+`junamis-skills records index`. A missing summary is `summary_status: stub`.
+You never copy the full artifact into the registry.
+
 ## Rules
 
 - **No new facts.** Every sentence you keep or move must already be in a design delta, the current design file, or the code it points at. If a fact is missing, record it in `## Known gaps` as a question, do not write it as truth.

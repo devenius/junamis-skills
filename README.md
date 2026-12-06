@@ -218,6 +218,22 @@ junamis-skills records check --dir .
 
 `researcher` writes only under `docs/research/`.
 
+## Docs structure
+
+`docs/_standards.md` defines one layout per folder:
+
+- `docs/records/` — summaries and `INDEX.md`
+- `docs/design/` — design registry
+- `docs/architecture/` — current system areas
+- `docs/specs/` — build specs
+- `docs/reviews/` — reviews
+- `docs/plans/` — plans written by the built-in `plan` agent
+- `docs/runbooks/` — runbooks and contracts
+- `docs/archive/` — read-only history
+
+The built-in `plan` agent is read-only everywhere except `docs/plans/**`, where
+it follows `docs/plans/_template.md`.
+
 ## Agent inventory
 
 ```bash
@@ -297,7 +313,7 @@ These are installed from `skills-lock.json` into the agent's global skills direc
 | `theme-factory` | [anthropics/skills](https://github.com/anthropics/skills) | Apache-2.0 |
 | `webapp-testing` | [anthropics/skills](https://github.com/anthropics/skills) | Apache-2.0 |
 
-Each lock entry pins an upstream commit and skill tree SHA. Maintainers should follow the [external skill review and pinning procedure](docs/operations/external-skills-maintenance.md) when changing this manifest.
+Each lock entry pins an upstream commit and skill tree SHA. Maintainers should follow the [external skill review and pinning procedure](docs/runbooks/external-skills-maintenance.md) when changing this manifest.
 
 ## Security record (`SECURITY.md`)
 
@@ -326,7 +342,7 @@ A GitHub personal access token with `read:packages` (and `write:packages` for pu
 
 ## Maintainers: publishing
 
-npmjs (`@devenius/junamis-skills`) is the primary public registry and GitHub Packages is the mirror. The release mechanics, trusted publisher setup, staged approval, and deprecation policy live in [`docs/operations/publishing/npm.md`](docs/operations/publishing/npm.md).
+npmjs (`@devenius/junamis-skills`) is the primary public registry and GitHub Packages is the mirror. The release mechanics, trusted publisher setup, staged approval, and deprecation policy live in [`docs/runbooks/publishing/npm.md`](docs/runbooks/publishing/npm.md).
 
 **The user runs every publish and deprecate command.** The agent prepares the exact command and the release metadata and stops there. It never runs `npm publish`, `npm stage publish`, `npm deprecate`, `npm unpublish`, `npm dist-tag`, `npm owner`, or `npm access`; those are user actions gated by `library/SAFETY.md` and single-use approvals.
 
@@ -350,7 +366,7 @@ pnpm typecheck  # source check, then the compiled consumer contract
 pnpm test       # build, typecheck, then the full Node test suite
 ```
 
-Consumers import the package root (`@devenius/junamis-skills`) or the `./types` subpath; both resolve to `dist/`. `dist/` is generated and gitignored, so contributors never commit it. See [`docs/operations/typescript.md`](docs/operations/typescript.md) for the build outputs, strict compiler settings, and the `unknown`-at-the-boundary rules.
+Consumers import the package root (`@devenius/junamis-skills`) or the `./types` subpath; both resolve to `dist/`. `dist/` is generated and gitignored, so contributors never commit it. See [`docs/runbooks/typescript.md`](docs/runbooks/typescript.md) for the build outputs, strict compiler settings, and the `unknown`-at-the-boundary rules.
 
 `main` is protected and read-only. Work on a task branch in its own worktree, run the gate above, push the branch, and open a pull request; never push directly to `main` and never self-merge. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`.github/pull_request_template.md`](.github/pull_request_template.md) for the checklist.
 

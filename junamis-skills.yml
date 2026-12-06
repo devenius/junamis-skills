@@ -28,7 +28,7 @@ Architecture:
     - "src/targets/ is the only place that knows agent-specific paths and agent-definition formats."
     - "library/ holds owned skills, agents, and shared docs; it is published with the package."
     - "library/RESUME.md is the normative persistence and resume contract."
-    - "docs/operations/RECONCILE.md is the work-queue contract and installs as a shared doc next to RESUME.md."
+    - "docs/runbooks/RECONCILE.md is the work-queue contract and installs as a shared doc next to RESUME.md."
     - "skills-lock.json is the single source of truth for external skills."
     - "SECURITY.md is the scan record for every internal and external skill."
   WorkIsolation:
@@ -95,6 +95,13 @@ Features:
     Boundary: "pr-opened ends dispatch; later plan set, start, and resolve are refused."
     Cap: "Eight dispatches per run; start --continue records the user's consent."
     Drift: "agent_settings_sha256 is part of the environment fingerprint, so a settings change mid-run is BLOCKED_DRIFT."
+
+  PlanAgent:
+    Description: >
+      The OpenCode built-in plan agent is read-only everywhere except docs/plans.
+      Every plan uses the layout in docs/plans/_template.md.
+    Permissions: "edit * deny; edit docs/plans/** allow; shell read-only allowlist; subagent * deny"
+    Layout: "Summary, Goal, Non-goals, Context, Phases, Risks, Verification, Open questions"
 
   Sandbox:
     Description: >

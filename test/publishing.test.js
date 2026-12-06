@@ -53,7 +53,7 @@ test("the route table has a publish row", () => {
 });
 
 test("the npm runbook and decision record exist", () => {
-  assert.ok(existsSync(join(ROOT, "docs", "operations", "publishing", "npm.md")));
+  assert.ok(existsSync(join(ROOT, "docs", "runbooks", "publishing", "npm.md")));
   assert.ok(existsSync(join(ROOT, "docs", "archive", "decisions", "0020-npm-publication.md")));
 });
 

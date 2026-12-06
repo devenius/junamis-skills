@@ -303,6 +303,33 @@ export function validateConfig(config: unknown): unknown {
       }
     }
 
+    const plan = agents["plan"];
+    if (isRecord(plan)) {
+      const planPermissions = plan["permissions"];
+      const merged = [
+        ...permissions,
+        ...(isUnknownArray(planPermissions)
+          ? planPermissions.filter(isRecord).map((rule) => ({
+            action: isString(rule["action"]) ? rule["action"] : "",
+            resource: isString(rule["resource"]) ? rule["resource"] : "",
+            effect: isString(rule["effect"]) ? rule["effect"] : "",
+          }))
+          : []),
+      ];
+      if (effectFor(merged, "edit", "src/index.js") !== "deny") {
+        fail("agents.plan.permissions must deny code edits");
+      }
+      if (effectFor(merged, "edit", "docs/plans/example.md") !== "allow") {
+        fail("agents.plan.permissions must allow docs/plans");
+      }
+      if (effectFor(merged, "shell", "git status --short") !== "allow") {
+        fail("agents.plan.permissions must allow read-only git status");
+      }
+      if (effectFor(merged, "shell", "git push origin main") !== "deny") {
+        fail("agents.plan.permissions must deny shell mutations");
+      }
+    }
+
     const specialist = agents["maintainer"];
     if (isRecord(specialist)) {
       const specialistPermissions = specialist["permissions"];

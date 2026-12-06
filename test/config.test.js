@@ -129,12 +129,21 @@ test("every library agent starts without a default model or fallback", () => {
 
 test("opencode.json lists every agent with a mode and no default model", () => {
   assert.ok(config.agents && typeof config.agents === "object", "agents block is required");
-  assert.deepEqual(Object.keys(config.agents).sort(), roster.sort());
+  assert.deepEqual(Object.keys(config.agents).sort(), [...roster, "plan"].sort());
   for (const [name, entry] of Object.entries(config.agents)) {
-    assert.equal(entry.mode, name === "orchestrator" ? "primary" : "subagent", `${name}: wrong mode`);
+    const expected = name === "orchestrator" || name === "plan" ? "primary" : "subagent";
+    assert.equal(entry.mode, expected, `${name}: wrong mode`);
     assert.equal("model" in entry, false, `${name}: must not pin a model by default`);
     assert.equal("fallback_models" in entry, false, `${name}: must not pin a fallback by default`);
   }
+});
+
+test("the built-in plan agent is read-only except docs/plans", () => {
+  const rules = [...config.permissions, ...config.agents.plan.permissions];
+  assert.equal(effectFor(rules, "edit", "src/index.js"), "deny");
+  assert.equal(effectFor(rules, "edit", "docs/plans/example.md"), "allow");
+  assert.equal(effectFor(rules, "shell", "git status --short"), "allow");
+  assert.equal(effectFor(rules, "shell", "git push origin main"), "deny");
 });
 
 test("orchestrator asks for project config edits and every agent is denied the global config", () => {

@@ -28,8 +28,9 @@ On every prompt, read the repository root and the `docs/` tree. When the
 standard structure is missing or the docs are stale, dispatch `maintainer` with
 `docs-maintenance`. The maintainer archives the current docs under
 `docs/archive/<date>/`, creates `docs/records/`, `docs/design/`,
-`docs/operations/`, and `docs/archive/`, and backfills record summaries. Never
-delete a document; archive it.
+`docs/architecture/`, `docs/specs/`, `docs/reviews/`, `docs/plans/`,
+`docs/runbooks/`, and `docs/archive/`, adds `docs/_standards.md`, and backfills
+record summaries. Never delete a document; archive it.
 
 ## R-ROLE — route, never work
 

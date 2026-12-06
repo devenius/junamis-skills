@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { createColors, colorsEnabled, type Colors } from "./color.js";
 import { PACKAGE_ROOT, GUIDE_NAME, MARKER_PATH, writeGuide } from "./guide.js";
 import { getTarget, targets } from "./targets/index.js";
-import { installExternal, validateAgent, validateInstaller } from "./external.js";
+import { installExternal, supportsExternalInstall, validateAgent, validateInstaller } from "./external.js";
 import { planLibraryInstall, applyLibraryInstall, manifestPath } from "./library-install.js";
 import { loadAgentSettings, resolveModelForTarget } from "./agents/config.js";
 import { disableSandbox, enableSandbox, sandboxState } from "./sandbox.js";
@@ -36,13 +36,13 @@ import type {
 const HELP = `junamis-skills
 
 Usage:
-  junamis-skills init [--agent opencode|claude] [--scope global|project] [--dir <path>] [--force] [--dry-run]
+  junamis-skills init [--agent opencode|claude|cursor|windsurf|cline] [--scope global|project] [--dir <path>] [--force] [--dry-run]
                      [--write-agent-config] [--sync-agents]
       Install everything this package provides:
         1. write ${GUIDE_NAME} into the project;
         2. write or merge opencode.json (always for project scope; global for OpenCode);
         3. install the library skills, canonical agents, links, and shared docs;
-        4. install every pinned external skill from skills-lock.json.
+        4. install every pinned external skill from skills-lock.json for OpenCode and Claude Code.
       Existing config or library files are merged; use --force for a clean replace.
       --dry-run prints the plan without writing or using the network.
       --write-agent-config writes agents.json once when you have none.
@@ -52,8 +52,8 @@ Usage:
       Report the guide, marker, per-target internal/external skill counts, canonical
       agents and link state, legacy leftovers, library manifests, opencode.json
       validity, external skill coverage, and the SECURITY.md scan record. Exits 1
-      only when a detected target's manifest or config is invalid. Default scope:
-      global (matching init).
+      when a required piece is missing or a detected target's manifest or config is
+      invalid. Default scope: global (matching init).
 
   junamis-skills sandbox enable|status|disable [--dir <path>] [--adopt] [--force] [--dry-run]
       Enable an unrestricted, disposable profile in <path>: writes
@@ -75,7 +75,7 @@ Usage:
   --dir          project directory (default: current directory)
   --force        overwrite the guide, opencode.json, or edited library files
   --dry-run      print the install plan without writing anything
-  --agent        opencode (default) or claude
+  --agent        opencode (default), claude, cursor, windsurf, or cline
   --scope        global or project for init; global, project, or all for status
   --write-agent-config  write agents.json from the shipped example when absent
   --sync-agents  rewrite only the agents block of an existing opencode.json
@@ -85,7 +85,7 @@ Usage:
 
 const INSTALL_SCOPES = ["global", "project"] as const;
 const ALL_SCOPES = ["global", "project", "all"] as const;
-const INIT_AGENTS = ["opencode", "claude"] as const;
+const INIT_AGENTS = targets.map((target) => target.id);
 
 export interface CliArgs {
   readonly command: string;
@@ -618,7 +618,7 @@ export async function runInit(args: InitArgs, deps: InitDeps = {}): Promise<Init
   };
   const agent = args.agent ?? "opencode";
   if (!isOneOf(agent, INIT_AGENTS)) {
-    throw new Error(`unknown agent "${agent}"; expected opencode or claude`);
+    throw new Error(`unknown agent "${agent}"; expected one of: ${INIT_AGENTS.join(", ")}`);
   }
   const scope = resolvedScope(args.scope, "global");
   const c = palette();
@@ -684,9 +684,13 @@ export async function runInit(args: InitArgs, deps: InitDeps = {}): Promise<Init
   });
   exitCode ||= reportLibrary(args, scope, libraryResult, version);
 
-  // 4. Every pinned external skill, non-interactively.
+  // 4. Every pinned external skill, non-interactively, for targets with a
+  // verified scanned installer. Library-only targets skip this step.
+  const externalSupported = supportsExternalInstall(agent);
   let external: InitExternalSummary = { groups: 0, installed: 0, skipped: 0, failed: 0, planned: 0 };
-  if (args.dryRun) {
+  if (!externalSupported) {
+    console.log(`${c.cyan("external:")} skipped (no scanned installer for ${agent})`);
+  } else if (args.dryRun) {
     const names = await lockSkillNames();
     external = { ...external, planned: names.length };
     console.log(`${c.cyan("external:")} ${names.length} pinned skills would be installed with skillsio`);
@@ -707,7 +711,7 @@ export async function runInit(args: InitArgs, deps: InitDeps = {}): Promise<Init
   console.log(`  ${c.gray("guide:")}    ${args.dryRun ? c.yellow("planned") : c.green("done")}`);
   console.log(`  ${c.gray("config:")}   ${writesConfig ? (args.dryRun ? c.yellow("planned") : c.green("done")) : "skipped"}`);
   console.log(`  ${c.gray("library:")}  ${args.dryRun ? c.yellow("planned") : c.green("done")} (${scope})`);
-  console.log(`  ${c.gray("external:")} ${args.dryRun ? c.yellow(`planned (${String(external.planned)})`) : `${external.installed} installed, ${external.skipped} skipped, ${external.failed} failed`}`);
+  console.log(`  ${c.gray("external:")} ${!externalSupported ? "skipped" : args.dryRun ? c.yellow(`planned (${String(external.planned)})`) : `${external.installed} installed, ${external.skipped} skipped, ${external.failed} failed`}`);
   console.log(`  ${c.gray("exit:")}     ${exitCode === 0 ? c.green("ok") : c.yellow("needs attention")}`);
 
   return { exitCode, scope, external };

@@ -29,17 +29,17 @@ test("package metadata targets the public npmjs registry", () => {
   );
 });
 
-test("README documents the npx install and the 1.1.0 status", () => {
+test("README documents the npx install and the 1.2.0 release", () => {
   const text = read("README.md");
   assert.match(text, /npx @devenius\/junamis-skills@latest/);
-  assert.match(text, /1\.1\.0/);
+  assert.match(text, /1\.2\.0/);
 });
 
 test("AGENTS.md documents the npm publication policy", () => {
   const text = read("AGENTS.md");
   assert.match(text, /## Publishing and deprecation/);
   assert.match(text, /The agent never runs registry mutations/);
-  assert.match(text, /1\.1\.0/);
+  assert.match(text, /1\.2\.0/);
 });
 
 test("SAFETY.md gates the npm registry commands", () => {
@@ -54,6 +54,7 @@ test("the route table has a publish row", () => {
 
 test("the npm runbook and decision record exist", () => {
   assert.ok(existsSync(join(ROOT, "docs", "runbooks", "publishing", "npm.md")));
+  assert.ok(existsSync(join(ROOT, "docs", "releases", "1.2.0.md")));
   assert.ok(existsSync(join(ROOT, "docs", "archive", "decisions", "0020-npm-publication.md")));
 });
 

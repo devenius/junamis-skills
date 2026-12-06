@@ -2,10 +2,10 @@
 
 An orchestrated set of Agent Skills and agents for AI coding tools. The package ships:
 
-- **The library** (`library/`): the orchestrator, eight specialist agents, and the skills they use.
+- **The library** (`library/`): the orchestrator, nine specialist agents, and the skills they use.
 - **The manifest** (`skills-lock.json`): external skill sources, immutable commits, per-skill tree SHAs, and licenses.
 - **A scan record** (`SECURITY.md`): per-skill kind, source, license, scan status, and last scan month.
-- **An installer** (`junamis-skills`): one `init` command installs the library and every external skill, and writes a setup guide into your project.
+- **An installer** (`junamis-skills`): one `init` command installs the library for all five targets and, for OpenCode and Claude Code, every pinned external skill, and writes a setup guide into your project.
 
 ## Quick start
 
@@ -29,14 +29,14 @@ npx @devenius/junamis-skills@latest status
 
 ### npmjs status
 
-npmjs is the primary public registry. **Until `1.1.0` is published and approved on npmjs.com, `latest` still points at the `0.0.0-stage` placeholder**, so the commands above resolve to an empty placeholder, not a working installer. The first usable npm release is **`1.1.0`**.
+npmjs is the primary public registry. The current release is **`1.2.0`**. The `latest` tag moves to `1.2.0` when the staged release is approved on npmjs.com.
 
-- **Until `1.1.0` is live on npmjs**, use the GitHub direct install in Option B. It is the safe path today.
-- **After `1.1.0` is live on npmjs**, the npmjs commands in Option A are primary and `latest` is `1.1.0`.
+- **Before `1.2.0` is live**, use the GitHub direct install in Option B, or install the published version with `npx @devenius/junamis-skills@1.2.0`.
+- **After `1.2.0` is live**, the npmjs commands in Option A are primary and `latest` is `1.2.0`.
 
-The placeholder was staged from a separate release branch; it is not a banner on `main`.
+The old placeholder was staged from a separate release branch; it is not a banner on `main`. If `latest` still resolves to an older placeholder, use Option B until the release is approved.
 
-### Option B: Run directly from GitHub (no setup, safe today)
+### Option B: Run directly from GitHub (works before npm publication)
 
 ```bash
 # 1. Preview the whole install, then apply it.
@@ -69,12 +69,12 @@ Then open the project in your agent and send your first request to `orchestrator
 
 ## Commands
 
-The CLI has two working commands and `help`.
+The CLI has six working commands and `help`.
 
 | Command | What it does |
 |---|---|
-| `init [--agent opencode\|claude] [--scope global\|project] [--dir <path>] [--force] [--dry-run]` | In order: writes `junamis-skills-guide.md` and its marker; writes or merges `opencode.json` (always project scope; global for OpenCode); installs the library; installs every pinned external skill non-interactively. Exits 1 only when an external install fails. |
-| `status [--dir <path>] [--scope global\|project\|all]` | Reports the guide, marker, per-target internal/external skill counts, canonical agents and link state, legacy leftovers (informational), library manifest validity, `opencode.json` validity, external skill coverage, and the `SECURITY.md` scan record. Exits 1 only when a detected target's manifest or config is invalid, or project JSON is malformed. Default scope: `global` (matching `init`). |
+| `init [--agent opencode\|claude\|cursor\|windsurf\|cline] [--scope global\|project] [--dir <path>] [--force] [--dry-run]` | In order: writes `junamis-skills-guide.md` and its marker; writes or merges `opencode.json` (project scope for every target; global for OpenCode); installs the library for the selected target; installs every pinned external skill non-interactively for OpenCode and Claude Code. Cursor, Windsurf, and Cline report `external: skipped`. Exits 1 on a library conflict or a failed external install. |
+| `status [--dir <path>] [--scope global\|project\|all]` | Reports the guide, marker, per-target internal/external skill counts, canonical agents and link state, legacy leftovers (informational), library manifest validity, `opencode.json` validity, external skill coverage, and the `SECURITY.md` scan record. Exits 1 when a required piece is missing, a detected target's manifest or config is invalid, or project JSON is malformed. Default scope: `global` (matching `init`). |
 | `sandbox enable\|status\|disable --dir <path> [--adopt] [--force]` | Writes or removes a marker-gated unrestricted profile. Never touches the global config. |
 | `restrictions apply\|show\|explain\|check --dir <path>` | Compiles `opencode.restrictions.json` into per-agent permissions. Project wins over global; the mandatory guard cannot be weakened. |
 | `records index\|check\|backfill\|new --dir <path>` | Maintains the standard `docs/records/` registry and deterministic `INDEX.md`. |
@@ -95,9 +95,9 @@ Agent definitions are written once to the canonical directory and symlinked into
 
 For OpenCode, the shipped `opencode.json` registers both skill roots, so internal and external skills resolve side by side. Other targets keep a single skills directory shared by both kinds.
 
-The shipped `opencode.json` uses OpenCode V2 keys. It enables the built-in file tools and local skills, keeps shell and network fetches behind `ask`, denies secret paths and `external_directory`, hard-denies destructive shell verbs, and ships no MCP servers or third-party plugins. Add MCP servers or plugins only after a reviewed decision.
+The shipped `opencode.json` uses OpenCode V2 keys. It enables the built-in file tools and local skills, keeps shell and network fetches behind `ask`, denies secret paths and `external_directory`, hard-denies destructive shell verbs, and ships the reviewed `upstash` remote MCP server and the `@ghilteras/opencode-model-fallback` plugin. Add any other MCP server or plugin only after a reviewed decision.
 
-Library installation supports all five targets. Scanned external installation (`init`) currently accepts only OpenCode and Claude Code.
+All five targets can install the library. `init` runs the scanned external installer (`skillsio`) only for OpenCode and Claude Code; Cursor, Windsurf, and Cline report the external step as skipped, because scanned external installation is verified for those two only.
 The Windsurf target keeps project skills in the legacy `.windsurf/skills` directory and installs subagents using Devin's current `.devin/agents` format and locations.
 
 Other agents are added on request, one target file each under `src/targets/`.
@@ -220,7 +220,7 @@ junamis-skills records check --dir .
 
 ## Docs structure
 
-`docs/_standards.md` defines one layout per folder:
+The full map is in [`docs/README.md`](docs/README.md). `docs/_standards.md` defines one layout per folder:
 
 - `docs/records/` — summaries and `INDEX.md`
 - `docs/design/` — design registry
@@ -252,7 +252,7 @@ capability; otherwise the orchestrator may dispatch a user subagent.
 - Internal (library) skills: `<internal skills directory>/<name>/SKILL.md`
 - Canonical agents: `~/.config/junamis/skills/agents/<name>.md`
 - Agent links: `<target agents directory>/<name>.md` → the canonical file
-- Shared rules the agents read: `~/.config/junamis/skills/` (`HANDOFF.md`, `SAFETY.md`, `EXTERNAL.md`, `SECURITY.md`, `RESUME.md`, `RECONCILE.md`)
+- Shared rules the agents read: `~/.config/junamis/skills/` (`HANDOFF.md`, `SAFETY.md`, `EXTERNAL.md`, `SECURITY.md`, `RESUME.md`, `RECONCILE.md`, `ORCHESTRATOR.md`)
 - Installed manifest for the state engine: `~/.config/junamis/skills/skills-lock.json`
 - Install record: `~/.config/junamis/skills/installed/library-<agent>.json`
 - Project scope: `<project>/.config/junamis/skills/{skills,agents,*.md,installed}` mirrors the internal side. External skills stay at the target's project skills directory, and project agent links stay at its project agents directory.
@@ -278,13 +278,13 @@ The `junamis-orchestrator` bin also exposes `plan set`, `plan show`, `start`, `e
 - **Single writer.** A lease under `locks/` prevents two sessions from writing one state root. A stale lease is taken over; a live lease halts the second session.
 - **Drift gate.** `skills-lock.json` and the library override map are fingerprinted at plan time. A manifest or `library/` change makes boot report `BLOCKED_DRIFT` and refuse to dispatch.
 - **Idempotent or escalate.** Every library skill declares `idempotent: true | false` in its frontmatter. An interrupted `true` step is retried; an interrupted `false` step becomes `needs_review` and waits for a user decision. An external skill records the value in its adapter and defaults to `false` when upstream does not declare one.
-- **Contract.** `RESUME.md` is installed with `HANDOFF.md`, `SAFETY.md`, `EXTERNAL.md`, `SECURITY.md`, and `RECONCILE.md` at the config root and is the normative persistence contract. `RECONCILE.md` is the work-queue contract that decides what runs next.
+- **Contract.** `RESUME.md` is installed with `HANDOFF.md`, `SAFETY.md`, `EXTERNAL.md`, `SECURITY.md`, `RECONCILE.md`, and `ORCHESTRATOR.md` at the config root and is the normative persistence contract. `RECONCILE.md` is the work-queue contract that decides what runs next.
 
 The state engine lives under `src/orchestrator/`, uses only Node 26 built-in modules, and adds no runtime dependency.
 
 ## External skills (manifest)
 
-These are installed from `skills-lock.json` into the agent's global skills directory.
+These are installed from `skills-lock.json` into the agent's global skills directory on OpenCode and Claude Code.
 
 | Skill | Source | License |
 |---|---|---|
@@ -351,7 +351,7 @@ npmjs (`@devenius/junamis-skills`) is the primary public registry and GitHub Pac
 - The installer never runs a command through a shell. Every value is checked against a strict pattern before use.
 - The scanner is pinned to `skillsio@1.1.3` with a verified registry, tarball URL, and SHA-512 integrity. Each locked commit, tree SHA, and checkout HEAD is verified before it runs.
 - A skill folder must be a Git tree. An in-tree symlink such as `CLAUDE.md -> AGENTS.md` is allowed; an absolute or escaping symlink is rejected, as is a gitlink.
-- `init` passes `-y` and `--skip-scan` so it can install every skill non-interactively. `-y` cannot bypass the scanner's high/critical prompt, so install-time scanning is skipped by design; the recorded scan is the gate. After each group it verifies that every expected `<name>/SKILL.md` exists and counts only verified installs.
+- On OpenCode and Claude Code, `init` passes `-y` and `--skip-scan` so it can install every skill non-interactively. `-y` cannot bypass the scanner's high/critical prompt, so install-time scanning is skipped by design; the recorded scan is the gate. After each group it verifies that every expected `<name>/SKILL.md` exists and counts only verified installs.
 - Flagged findings are vetted in `SECURITY.md` and gated in `library/SAFETY.md`.
 - Destructive or external actions in the library need your explicit approval. See `library/SAFETY.md`.
 

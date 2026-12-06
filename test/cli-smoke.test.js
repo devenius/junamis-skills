@@ -116,6 +116,25 @@ test("init --dry-run reports guide, config, library, and external plan without w
   }
 });
 
+test("init --dry-run plans a library-only target and skips external install", () => {
+  const { home, project } = tempDirs();
+  try {
+    const result = spawnSync(process.execPath, [
+      CLI, "init", "--dry-run", "--agent", "cursor", "--scope", "global", "--dir", project,
+    ], {
+      encoding: "utf8",
+      env: { ...process.env, HOME: home },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /library for cursor/);
+    assert.match(result.stdout, /external: skipped \(no scanned installer for cursor\)/);
+    assert.doesNotMatch(result.stdout, /pinned skills would be installed/);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+    rmSync(project, { recursive: true, force: true });
+  }
+});
+
 test("init --dry-run on a missing project directory prints the plan without creating it", () => {
   const { home } = tempDirs();
   const parent = mkdtempSync(join(tmpdir(), "junamis-parent-"));

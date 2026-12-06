@@ -22,6 +22,7 @@ Generated from `docs/records/**` frontmatter. Reader agents read this file and o
 | DES-2026-006 | design | rationale | needs_review | context-keeper | 2026-12-06 | internal | `docs/archive/specs/0001-orchestrator-resume-state/rationale.md` |
 | REL-2026-001 | release | 1.0.0 | needs_review | context-keeper | 2026-12-06 | internal | `docs/archive/releases/1.0.0.md` |
 | REL-2026-002 | release | 1.1.0 | needs_review | context-keeper | 2026-12-06 | internal | `docs/archive/releases/1.1.0.md` |
+| REL-2026-003 | release | 1.2.0 | accepted | context-keeper | 2026-12-06 | internal | `docs/releases/1.2.0.md` |
 | RES-2026-001 | research | 2026-11-02-agent-targets | needs_review | context-keeper | 2026-12-06 | internal | `docs/archive/research/2026-11-02-agent-targets.md` |
 | RES-2026-002 | research | 2026-11-02-external-installers | needs_review | context-keeper | 2026-12-06 | internal | `docs/archive/research/2026-11-02-external-installers.md` |
 | RES-2026-003 | research | 2026-11-09-opencode-capabilities | needs_review | context-keeper | 2026-12-06 | internal | `docs/archive/research/2026-11-09-opencode-capabilities.md` |

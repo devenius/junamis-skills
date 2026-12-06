@@ -169,6 +169,11 @@ export function validateAgent(agent: string): string {
   return mapped;
 }
 
+/** True when the scanned external installer has a skillsio adapter for this target. */
+export function supportsExternalInstall(agent: string): boolean {
+  return SKILLSIO_AGENT.has(agent);
+}
+
 export function validateInstaller(installer: string): string {
   installerRunner(installer);
   return installer;

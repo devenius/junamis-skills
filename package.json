@@ -72,7 +72,7 @@
     "publish:npm": "node scripts/publish-npm.mjs",
     "check:yaml": "node scripts/check-yaml.js"
   },
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.25.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/devenius/junamis-skills.git"

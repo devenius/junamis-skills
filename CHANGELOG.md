@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- Normalized tracked text files to LF so the frontmatter parsers and tests run on this checkout.
+- Updated the development package manager to pnpm 12.25.1.
+
 ## [1.2.0] - 2026-12-01
 
 ### Added

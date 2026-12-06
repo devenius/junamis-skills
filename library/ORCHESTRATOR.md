@@ -7,6 +7,15 @@ work; this file states the rules that the state engine also checks.
 Each rule has a stable id. A run that cannot satisfy a rule stops and asks the
 user instead of continuing.
 
+## R-ROLE — route, never work
+
+The orchestrator routes and manages state. It may run `route`, `route-external`,
+`handoff`, the state CLI, worktree and pull-request commands, and the
+`npx --package` fallback for its own CLI. It never edits code, tests, docs,
+skills, or decisions, never runs an external skill, never edits the global
+`opencode.json`, and edits the project `opencode.json` only with single-use
+user approval. Every work skill is dispatched to a specialist.
+
 ## R-BRANCH — work on a task branch
 
 At the start of every prompt, read the current branch before anything else. On

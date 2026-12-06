@@ -145,6 +145,11 @@ test("orchestrator asks for project config edits and every agent is denied the g
   assert.equal(effectFor(merged, "edit", "~/.config/opencode/opencode.json"), "deny");
   assert.equal(effectFor(config.permissions, "edit", "opencode.json"), "deny");
   assert.equal(effectFor(config.permissions, "edit", "~/.config/opencode/opencode.json"), "deny");
+  assert.equal(effectFor(merged, "edit", "src/index.js"), "deny");
+  assert.equal(effectFor(merged, "edit", ".orchestrator/state.json"), "allow");
+  const maintainer = [...config.permissions, ...config.agents.maintainer.permissions];
+  assert.equal(effectFor(maintainer, "edit", ".orchestrator/state.json"), "deny");
+  assert.equal(effectFor(maintainer, "edit", "src/index.js"), "allow");
 });
 
 test("opencode.json carries the hard-deny policies", () => {

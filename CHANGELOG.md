@@ -15,6 +15,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Agents inherit the selected parent model by default; `library/agents/*.md` no longer pins models or fallback chains.
 - `init` merges the managed agents block and guard into an existing config, preserves user model keys, and writes a `.bak`; `--force` still replaces the file.
 - `status` reports a missing project-scope `opencode.json` as a failure.
+- The orchestrator is now a router and state machine only: it may bootstrap its own CLI and manage state, but every work skill is dispatched to a specialist. `document` moved to `context-keeper`, and `route/SKILL.md` is the single route table.
+- External ownership is explicit: `debug`, `develop`, `test`, and `tdd` belong to `maintainer`; `architect`, `scope`, `grill-*`, `doc-coauthoring`, `driftlock`, and `agent-rules` belong to `context-keeper`; `check` belongs to `operator`; external `document` is shadowed by the internal skill.
+- `opencode.json` denies code and state edits by the orchestrator, allows only `.orchestrator/**`, `.junamis/**`, and an approval-gated project config; subagents cannot edit the state root or `.junamis/`.
 
 ## [1.2.0] - 2026-12-01
 

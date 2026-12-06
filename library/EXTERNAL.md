@@ -15,20 +15,31 @@ The orchestrator runs `route-external` before dispatching any external skill, so
 
 Routing between `test` and `tdd` is in `library/skills/route/SKILL.md`. Both are installed; the route decides which runs.
 
-External skills assigned to library agents (by reference, not ownership):
+External skills assigned to library agents (by reference, not ownership). Every
+external skill is dispatched to a specialist; the orchestrator owns none.
 
-- `scope`, `document` → orchestrator (workflow planning and release documentation)
-- `find-skills` → maintainer agent (skill discovery and installation)
-- `mcp-builder`, `skill-creator` → maintainer agent (MCP servers, skill authoring)
-- `shadcn`, `shadcn-component-discovery`, `shadcn-component-review` → frontend agent (UI components)
-- `frontend-design`, `theme-factory` → frontend agent (design guidance)
-- `webapp-testing` → frontend agent (browser-based UI testing)
-- `nestjs-best-practices` → nestjs agent (deep NestJS patterns)
-- `agent-browser` → reviewer agent (browser-based verification)
-- `driftlock` → context-keeper agent (documentation governance)
-- `agent-rules` → context-keeper agent (AGENTS.md generation and maintenance)
-- `grill-me`, `grill-with-docs` → architect agent (stress-testing plans and designs)
-- `doc-coauthoring` → orchestrator (structured documentation workflow)
+| External skill | Owner | Used for |
+|---|---|---|
+| `debug` | maintainer | bug path: reproduce, root cause, minimal fix |
+| `architect` | context-keeper | feature path: decision and build spec |
+| `develop` | maintainer | feature path: build from spec |
+| `test` | maintainer | tests written after a change |
+| `tdd` | maintainer | test-first red-green |
+| `check` | operator / release-prep | release-diff review before tagging |
+| `scope` | context-keeper | workflow planning |
+| `doc-coauthoring` | context-keeper | structured documentation |
+| `document` | context-keeper (shadowed by the internal `document` skill) | never routed while the internal skill exists |
+| `grill-me`, `grill-with-docs` | context-keeper | stress-test plans and designs |
+| `find-skills` | maintainer | skill discovery |
+| `mcp-builder` | maintainer | MCP servers |
+| `skill-creator` | maintainer | skill authoring |
+| `shadcn`, `shadcn-component-discovery`, `shadcn-component-review` | frontend | UI components |
+| `frontend-design`, `theme-factory` | frontend | design guidance |
+| `webapp-testing` | frontend | browser-based UI testing |
+| `nestjs-best-practices` | nestjs | deep NestJS patterns |
+| `agent-browser` | reviewer | browser-based verification |
+| `driftlock` | context-keeper | documentation drift |
+| `agent-rules` | context-keeper | AGENTS.md generation and validation |
 
 Their licenses and safety status are in `skills-lock.json` and `~/.config/junamis/skills/SAFETY.md`.
 

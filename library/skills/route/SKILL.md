@@ -25,14 +25,20 @@ Decide the path for one request and state it in one line. Do no other work.
 | environment | "won't run", "setup", "env", "node version" | `env-doctor` | context-keeper |
 | decision | "we decided", "record this", "going with X" | `decision-record` | context-keeper |
 | tests | "write tests for this change", "cover this with tests", "add a test suite" (after the code exists) | `test` (external) | maintainer |
-| tdd | "build this test-first", "red-green", "TDD this feature" (tests come before the code) | `tdd` (external) | orchestrator |
-| bug | "broken", "error", "wrong output", "fails" | `debug` (external) | orchestrator |
+| tdd | "build this test-first", "red-green", "TDD this feature" (tests come before the code) | `tdd` (external) | maintainer |
+| bug | "broken", "error", "wrong output", "fails" | `debug` (external) | maintainer |
 | refactor | "clean up", "restructure", "no behavior change" | `refactor-safely` | maintainer |
 | dependency | "upgrade X", "bump", "CVE in X" | `dependency-upgrade` | maintainer |
 | migration | "add column", "change schema", "migrate data" | `db-migrate` | maintainer |
 | deploy verification | "check a deployed app", "run post-deploy smoke checks", "verify health after release" | `deploy-verify` | operator |
 | rollback | "roll back", "return to the previous release", "restore the previous deployment" | `rollback` | operator |
-| feature | "add", "build", "new page", "support X" | `architect` then `develop` (external) | orchestrator |
+| feature | "add", "build", "new page", "support X" | `architect` then `develop` (external) | context-keeper then maintainer |
+| scope | "scope this", "plan the work", "break this down" | `scope` (external) | context-keeper |
+| docs | "write docs", "document this", "co-author docs" | `doc-coauthoring` (external) or `document` | context-keeper |
+| mcp | "build an MCP server", "add an MCP tool" | `mcp-builder` (external) | maintainer |
+| agents-md | "generate AGENTS.md", "update AGENTS.md", "validate agent rules" | `agent-rules` (external) | context-keeper |
+| drift | "check doc drift", "stale docs", "propagate review impact" | `driftlock` (external) | context-keeper |
+| browser | "verify in a browser", "drive the UI", "browser check" | `agent-browser` or `webapp-testing` (external) | reviewer or frontend |
 | nextjs | "next.js", "app router", "server component", "server action" | `nextjs` | nextjs |
 | nestjs | "nestjs", "nest module", "guard", "pipe", "interceptor" | `nestjs` | nestjs |
 | frontend | "ui", "component", "layout", "form", "table", "modal", "shadcn" | `frontend` | frontend |
@@ -42,9 +48,9 @@ Decide the path for one request and state it in one line. Do no other work.
 | security | "is this safe", "audit", "secrets", "auth review" | `security-audit` | reviewer |
 | performance | "slow", "bundle size", "latency", "web vitals" | `perf-budget` | reviewer |
 | skill | "make a skill", "update a skill", "agent for" | `skill-author` | maintainer |
-| grill | "grill me", "stress-test this plan", "challenge this design", "poke holes" | `grill-me` or `grill-with-docs` (external) | orchestrator |
+| grill | "grill me", "stress-test this plan", "challenge this design", "poke holes" | `grill-me` or `grill-with-docs` (external) | context-keeper |
 | research | "what's the latest", "how do I use X in v3", "compare X and Y", "is CVE-... affecting us", "docs for" | `research` | researcher |
-| question | asks about this repo's code or decisions, no outside info needed, no change requested | none | orchestrator answers directly |
+| question | asks about this repo's code or decisions, no outside info needed, no change requested | `context-keeper` answers from the repo (or `research` for outside facts) | context-keeper or researcher |
 
 External skills (for example `debug`, `architect`, `develop`, `tdd`, `grill-me`) are installed from the upstream manifest, not from this library. The full list and their owners are in `~/.config/junamis/skills/EXTERNAL.md`. If one is not installed, stop and tell the user. Do not substitute. `route-external` is never a path itself; it is the orchestrator's adapter step for an external first skill.
 

@@ -295,6 +295,33 @@ export function validateConfig(config: unknown): unknown {
       if (effectFor(merged, "edit", "~/.config/opencode/opencode.json") !== "deny") {
         fail("agents.orchestrator.permissions must leave the global opencode.json denied");
       }
+      if (effectFor(merged, "edit", "src/index.js") !== "deny") {
+        fail("agents.orchestrator.permissions must deny code edits");
+      }
+      if (effectFor(merged, "edit", ".orchestrator/state.json") !== "allow") {
+        fail("agents.orchestrator.permissions must allow state-root edits");
+      }
+    }
+
+    const specialist = agents["maintainer"];
+    if (isRecord(specialist)) {
+      const specialistPermissions = specialist["permissions"];
+      const merged = [
+        ...permissions,
+        ...(isUnknownArray(specialistPermissions)
+          ? specialistPermissions.filter(isRecord).map((rule) => ({
+            action: isString(rule["action"]) ? rule["action"] : "",
+            resource: isString(rule["resource"]) ? rule["resource"] : "",
+            effect: isString(rule["effect"]) ? rule["effect"] : "",
+          }))
+          : []),
+      ];
+      if (effectFor(merged, "edit", ".orchestrator/state.json") !== "deny") {
+        fail("agents.maintainer.permissions must deny state-root edits");
+      }
+      if (effectFor(merged, "edit", "src/index.js") !== "allow") {
+        fail("agents.maintainer.permissions must allow worktree code edits");
+      }
     }
   }
   if (config["update"] !== "notify") fail('update must be "notify"');

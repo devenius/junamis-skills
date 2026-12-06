@@ -289,15 +289,21 @@ test("every specialist agent can ask the orchestrator during work", () => {
   }
 });
 
-test("route covers research and operator paths", () => {
+test("route covers research, operator, and project-scope capability paths", () => {
   const route = readFileSync(join(SKILLS_DIR, "route", "SKILL.md"), "utf8");
+  for (const path of ["research", "deploy verification", "rollback", "scope", "docs", "mcp", "agents-md", "drift", "browser"]) {
+    assert.ok(route.includes(`| ${path} |`), `route SKILL.md has no ${path} path`);
+  }
   const orch = readFileSync(join(AGENTS_DIR, "orchestrator.md"), "utf8");
-  assert.ok(route.includes("| research |"), "route SKILL.md has no research path");
-  assert.ok(orch.includes("| research | research | researcher |"), "orchestrator table has no research row");
-  assert.ok(route.includes("| deploy verification |"), "route SKILL.md has no deploy verification path");
-  assert.ok(orch.includes("| deploy verification | deploy-verify | operator |"), "orchestrator table has no deploy verification row");
-  assert.ok(route.includes("| rollback |"), "route SKILL.md has no rollback path");
-  assert.ok(orch.includes("| rollback | rollback | operator |"), "orchestrator table has no rollback row");
+  assert.ok(orch.includes("single authoritative route table"), "orchestrator must not duplicate the route table");
+  assert.equal(orch.includes("| tests | test (external) | orchestrator runs it directly |"), false);
+});
+
+test("orchestrator owns only meta skills", () => {
+  const fm = frontmatter(readFileSync(join(AGENTS_DIR, "orchestrator.md"), "utf8"), "orchestrator");
+  assert.deepEqual(agentSkills(fm).sort(), ["handoff", "route", "route-external"]);
+  const context = frontmatter(readFileSync(join(AGENTS_DIR, "context-keeper.md"), "utf8"), "context-keeper");
+  assert.ok(agentSkills(context).includes("document"));
 });
 
 test("destructive commands in library prose are prohibitions or gated", () => {

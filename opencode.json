@@ -7,6 +7,21 @@
       "permissions": [
         {
           "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
           "resource": "opencode.json",
           "effect": "ask"
         },
@@ -28,28 +43,124 @@
       ]
     },
     "context-keeper": {
-      "mode": "subagent"
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
     },
     "frontend": {
-      "mode": "subagent"
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
     },
     "maintainer": {
-      "mode": "subagent"
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
     },
     "nestjs": {
-      "mode": "subagent"
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
     },
     "nextjs": {
-      "mode": "subagent"
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
     },
     "operator": {
-      "mode": "subagent"
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
     },
     "researcher": {
-      "mode": "subagent"
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
     },
     "reviewer": {
-      "mode": "subagent"
+      "mode": "subagent",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": ".orchestrator/**",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": ".junamis/**",
+          "effect": "deny"
+        }
+      ]
     }
   },
   "skills": [
@@ -61,7 +172,9 @@
   ],
   "update": "notify",
   "formatter": false,
-  "plugins": ["@ghilteras/opencode-model-fallback"],
+  "plugins": [
+    "@ghilteras/opencode-model-fallback"
+  ],
   "mcp": {
     "servers": {
       "upstash": {

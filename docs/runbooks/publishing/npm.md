@@ -23,6 +23,7 @@ This is the maintainer runbook for the npmjs release of `@devenius/junamis-skill
 
 - The package was bootstrapped with a placeholder, `1.0.0-placeholder.0`, published under the `placeholder` tag.
 - The previous release tag is `v1.1.0`. The current release to ship is **`1.2.0`**: `package.json` is `1.2.0`, `CHANGELOG.md` has `## [1.2.0] - 2026-12-06`, and `docs/releases/1.2.0.md` is the release note.
+- Once `1.2.0` is approved, every published version below it is deprecated: `1.1.0`, `1.0.0-placeholder.0`, and any earlier stage. `latest` stays on `1.2.0`.
 - A GitHub Actions trusted publisher is configured for this repository. **Assumed values:** workflow `publish.yml`, environment `npm-publish`. Confirm these on npmjs.com under the package's **Publishing → Trusted publisher** settings; if the real workflow filename or environment differs, update it there (the file name here is documentation, not a second source of truth).
 - `latest` moves to `1.2.0` only after the staged release is approved. Until then, use the GitHub install in the README or the published version that `latest` currently names.
 
@@ -51,13 +52,18 @@ Configure the trusted publisher only when a release is ready. After the trusted 
    ```
 
    `latest` must now be `1.2.0`. The npmjs path in the README is safe from this point.
-6. **Deprecate the placeholder (user).** With `1.2.0` live, deprecate `1.0.0-placeholder.0` so nobody installs it. Use the dedicated npmjs userconfig from [Prerequisites](#prerequisites) so the `@devenius` scope mapping does not redirect the command:
+6. **Deprecate every earlier version (user).** With `1.2.0` live, deprecate the whole range below it: `1.1.0`, `1.0.0-placeholder.0`, and any earlier stage. Use the dedicated npmjs userconfig from [Prerequisites](#prerequisites) so the `@devenius` scope mapping does not redirect the command:
 
    ```bash
-   npm deprecate "@devenius/junamis-skills@1.0.0-placeholder.0" "Placeholder; use 1.2.0 or newer" --userconfig ~/.config/npmjs/npmrc
+   npm deprecate "@devenius/junamis-skills@<1.2.0" "Superseded by 1.2.0; upgrade to >=1.2.0" --userconfig ~/.config/npmjs/npmrc
    ```
 
-   Deprecation does not change a dist-tag; keep `latest` on `1.2.0`.
+   Deprecation does not change a dist-tag; keep `latest` on `1.2.0`. Verify with:
+
+   ```bash
+   npm view @devenius/junamis-skills@1.1.0 deprecated --registry=https://registry.npmjs.org/
+   npm view @devenius/junamis-skills@1.0.0-placeholder.0 deprecated --registry=https://registry.npmjs.org/
+   ```
 
 ## Trusted publisher fields
 

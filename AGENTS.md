@@ -48,7 +48,7 @@ The old agent layer (`.agents/`, `.opencode/`) was removed from the repo. It is 
 - `researcher` may write only under `docs/research/`.
 - `junamis-skills agents list` writes `.junamis/agents-inventory.json`, covering library agents, OpenCode built-ins, global/project OpenCode agents, and inline entries. Project scope wins.
 - Docs use the standard layout in `docs/_standards.md`: `records/`, `design/`, `architecture/`, `specs/`, `reviews/`, `plans/`, `runbooks/`, and `archive/`.
-- The built-in `plan` agent is read-only except `docs/plans/**`; every plan uses `docs/plans/_template.md`.
+- The built-in `plan` agent is free-form and writes only under `.opencode/plans/`; `docs/plans/` is the committed archive, written when a plan is adopted.
 
 ## Design registry
 
@@ -209,8 +209,8 @@ Every approval covers exactly one command, in exactly one prompt, exactly once. 
 npmjs is the primary public registry for `@devenius/junamis-skills`; GitHub Packages is the mirror. The package name is already scoped (`@devenius/junamis-skills`), so no rename is needed. The CLI binary stays `junamis-skills`.
 
 - **The agent never runs registry mutations.** `npm publish`, `npm stage publish`, `npm deprecate`, `npm unpublish`, `npm dist-tag`, `npm owner`, and `npm access` are user actions. They are gated by `library/SAFETY.md` and require a single-use approval that names the exact command. The agent may prepare the exact command and the release metadata and then stops at the user.
-- **First publish history.** The package was bootstrapped with `npm stage publish` and a placeholder (`1.0.0-placeholder.0`, published under the `placeholder` tag) because a trusted publisher needs an existing package. Do not plan a real npm `1.0.0`, because the GitHub tag/release `v1.0.0` already exists and is not an npm release. The previous release tag is `v1.1.0`; the current release to ship is `1.2.0`.
-- **Release flow for `1.2.0`.** Merge the release pull request, then the user pulls `main` and creates and pushes the tag `v1.2.0`. The `publish.yml` tag workflow stages `1.2.0` to npmjs (`npm stage publish`, OIDC, the `npm-publish` environment) and publishes the GitHub Packages mirror. The user approves the staged `1.2.0` on npmjs.com with 2FA, then deprecates the `1.0.0-placeholder.0` placeholder. The agent never runs any of these registry mutations; it prepares the metadata and stops.
+- **First publish history.** The package was bootstrapped with `npm stage publish` and a placeholder (`1.0.0-placeholder.0`, published under the `placeholder` tag) because a trusted publisher needs an existing package. Do not plan a real npm `1.0.0`, because the GitHub tag/release `v1.0.0` already exists and is not an npm release. The previous release tag is `v1.1.0`; the current release to ship is `1.2.0`. With `1.2.0`, every published version below it is deprecated (see the release flow below).
+- **Release flow for `1.2.0`.** Merge the release pull request, then the user pulls `main` and creates and pushes the tag `v1.2.0`. The `publish.yml` tag workflow stages `1.2.0` to npmjs (`npm stage publish`, OIDC, the `npm-publish` environment) and publishes the GitHub Packages mirror. The user approves the staged `1.2.0` on npmjs.com with 2FA, then deprecates every published version below it (`1.1.0`, `1.0.0-placeholder.0`, and any earlier stage) so nothing older is installed. The agent never runs any of these registry mutations; it prepares the metadata and stops.
 - **CI.** One `publish.yml` workflow runs two jobs: a GitHub Packages job and an npmjs job. The npmjs job uses `id-token: write`, the `npm-publish` environment, and `npm stage publish`; a maintainer then approves the staged version on npmjs.com with 2FA. The GitHub Packages job uses `GITHUB_TOKEN` and `packages: write`.
 - **Deprecation policy.** Preferred over unpublish.
 

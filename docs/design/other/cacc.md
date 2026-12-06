@@ -1,8 +1,8 @@
 ---
 surface_id: other/cacc
 kind: other
-status: draft
-version: 0.1.0
+status: active
+version: 1.0.0
 owner: library/document
 code_paths:
   - src/comm/**
@@ -11,7 +11,7 @@ code_paths:
 depends_on: []
 related_tasks: []
 last_reviewed: 2026-12-06
-design_checksum: sha256:ce5eaf39ae0168cb736af1c2fda81b269361be27279332e5ad8cc4fbac7d7d0b
+design_checksum: sha256:778e8aa0ea74e56f8dfad9ba650be95cdcdf1bfdcfb6e09242ad61915a768e53
 ---
 
 ## Intent
@@ -38,4 +38,5 @@ Identity is a token from `JUN_COMM_TOKEN` or `JUN_COMM_INSTANCE`; there is no `-
 
 ## Change log
 
+- 2026-12-06 · v1.0.0 · Promoted to active for the 1.2.0 release · library/document
 - 2026-12-06 · v0.1.0 · Created the CACC service, CLI, tests, and contracts · PLAN-2026-001 · library/document

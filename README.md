@@ -31,10 +31,10 @@ npx @devenius/junamis-skills@latest status
 
 npmjs is the primary public registry. The current release is **`1.2.0`**. The `latest` tag moves to `1.2.0` when the staged release is approved on npmjs.com.
 
-- **Before `1.2.0` is live**, use the GitHub direct install in Option B, or install the published version with `npx @devenius/junamis-skills@1.2.0`.
+- **Before `1.2.0` is live**, use the GitHub direct install in Option B, or install the latest published version (`1.1.0`).
 - **After `1.2.0` is live**, the npmjs commands in Option A are primary and `latest` is `1.2.0`.
 
-The old placeholder was staged from a separate release branch; it is not a banner on `main`. If `latest` still resolves to an older placeholder, use Option B until the release is approved.
+The old placeholder was staged from a separate release branch; it is not a banner on `main`. If `latest` still resolves to an older placeholder, use Option B until the release is approved. Once `1.2.0` is approved, every published version below it is deprecated.
 
 ### Option B: Run directly from GitHub (works before npm publication)
 
@@ -227,12 +227,14 @@ The full map is in [`docs/README.md`](docs/README.md). `docs/_standards.md` defi
 - `docs/architecture/` — current system areas
 - `docs/specs/` — build specs
 - `docs/reviews/` — reviews
-- `docs/plans/` — plans written by the built-in `plan` agent
+- `docs/plans/` — committed archive of adopted plans
 - `docs/runbooks/` — runbooks and contracts
 - `docs/archive/` — read-only history
 
-The built-in `plan` agent is read-only everywhere except `docs/plans/**`, where
-it follows `docs/plans/_template.md`.
+The built-in `plan` agent is free-form: it writes only under `.opencode/plans/`
+and follows no template. A plan reaches `docs/plans/` only when it is adopted
+with `junamis-orchestrator plan adopt`; `docs/plans/_template.md` is the layout
+for that archive.
 
 ## Agent inventory
 

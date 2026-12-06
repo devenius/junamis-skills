@@ -1,6 +1,6 @@
 ---
 title: Central Agent Communication Center (CACC)
-status: draft
+status: active
 owner: maintainer
 updated: 2026-12-06
 ---

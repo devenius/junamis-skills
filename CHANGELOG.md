@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-06
 
 ### Added
 - A local-first Central Agent Communication Center (`src/comm/`, `src/types/comm.ts`) behind the new `junamis-comm` bin. One SQLite store per project (`node:sqlite`, no runtime dependency) holds groups, assignments, execution leases, messages, deliveries, decisions, claims, owner requests, and handoff entries, with `PRAGMA user_version` migrations and a backup before an upgrade.
@@ -17,18 +17,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - A project-level authored-plan inbox. The built-in `plan` agent keeps its own behaviour and writes free-form Markdown under `.opencode/plans/`; `opencode.json` now grants read discovery (`glob`, `grep`, `external_directory`), edit only under `.opencode/plans/**`, a read-only shell allowlist, and the `explore` subagent. `init`/`--sync-agents` applies the same capabilities to existing configs and preserves a user model.
 - `junamis-orchestrator plan inbox|inspect|adopt`. Every `boot` scans the plan directory with sha256, writes `.junamis/plans.index.json` only when something changed, journals `plans_scanned`, and adds a `## Plan inbox` section to `resume-report.md`. Preflight adds an advisory `plans` check. Adoption is explicit and idempotent, promotes the plan to `docs/plans/<slug>.md`, and never executes plan text. Plans stay `new` or `changed` until adopted.
 - `docs/runbooks/plans.md`, `test/plan-inbox.test.js`, and `test/orchestrator-plan-inbox.test.js` document and prove the hash transitions, path containment, worktree root resolution, corrupt-index rebuild, and the no-dispatch/no-model rule.
-
-### Fixed
-- CI: `pnpm/action-setup` now reads the pnpm version from `package.json` `packageManager` instead of a conflicting `12.15.0` input, so the job no longer fails before `pnpm install`.
-
-### Changed
-- Git identity and remote credentials are user-supplied for every command (`R-GIT-AUTH`). The orchestrator asks for the committer name and email before each commit, confirms the remote credential before each push or pull request, and never reads or writes `git config user.*`.
-
-## [1.2.0] - 2026-12-06
-
-### Added
 - Optional agent settings: `~/.config/junamis/skills/agents.json` and `<project>/.junamis/agents.json` can set a model per target, a fallback chain, `enabled`, `extends`, `source`, `description`, `skills`, and `routing`. Package defaults come from `library/agents/*.md`, then the global file, then the project file. New CLI flags: `init --write-agent-config`, `init --sync-agents`, and `status --agents`.
-- `library/ORCHESTRATOR.md` is installed at the config root, so the existing `instructions` glob loads the rule list (`R-BRANCH`, `R-PREFLIGHT`, `R-BOOT`, `R-START-END`, `R-ONE-OWNER`, `R-DIFF`, `R-CAP`, `R-APPROVAL`, `R-PR`, `R-SANDBOX`) for every session.
+- `library/ORCHESTRATOR.md` is installed at the config root, so the existing `instructions` glob loads the rule list (`R-BRANCH`, `R-PREFLIGHT`, `R-BOOT`, `R-START-END`, `R-ONE-OWNER`, `R-DIFF`, `R-CAP`, `R-APPROVAL`, `R-GIT-AUTH`, `R-PR`, `R-SANDBOX`) for every session.
 - State-engine conformance: `preflight` (branch, library, run state, delegation, owners, allowed-file ownership, approvals, profile), `verify-diff`, `pr-opened`, `approval`, `approval-use`, and an eight-dispatch cap with `start --continue`. `start` refuses to dispatch unless the latest preflight passed; `end` refuses a task with `allowed_files` and no verified diff.
 - `sandbox enable|status|disable` writes a marker-gated disposable profile with one unrestricted permission rule and a scoped rules file. `check:sandbox` validates it.
 - The effective agent-settings fingerprint is part of the environment fingerprint, so a mid-run change is `BLOCKED_DRIFT`.
@@ -49,6 +39,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Added decisions 0023 (agent config and model inheritance), 0024 (orchestrator-only routing and skill inventory), 0025 (AGENTS.md precedence and capability batch), 0026 (restrictions), 0027 (project record registry), 0028 (agent inventory), and 0029 (one worktree, parallel scopes).
 
 ### Changed
+- Git identity and remote credentials are user-supplied for every command. The orchestrator asks for the committer name and email before each commit, confirms the remote credential before each push or pull request, and never reads or writes `git config user.*`.
 - All five registered targets can install the library: OpenCode, Claude Code, Cursor, Windsurf, and Cline. Scanned external installation still runs only for OpenCode and Claude Code; the other targets report the external step as skipped.
 - Normalized tracked text files to LF so the frontmatter parsers and tests run on this checkout.
 - Updated the development package manager to pnpm 12.25.1.
@@ -68,6 +59,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Updated `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, and `junamis-skills.yml` for the new routing, inventory, config, precedence, ownership, capability, docs, and release rules.
 
 ### Fixed
+- CI: `pnpm/action-setup` now reads the pnpm version from `package.json` `packageManager` instead of a conflicting `12.15.0` input, so the job no longer fails before `pnpm install`.
 - `HOME` wins over `os.homedir()`, so a redirected install or test home works on Windows.
 - Release documentation now names the current `1.2.0` release consistently across the changelog, README, npm runbook, release note, and package reference.
 

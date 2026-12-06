@@ -68,7 +68,7 @@ test("status reports a malformed opencode.json without throwing a type error", (
       env: { ...process.env, HOME: home },
     });
     assert.equal(result.status, 1);
-    assert.match(result.stdout, /expected V2 permissions array, mcp\.servers object, and plugins array/);
+    assert.match(result.stdout, /expected V2 permissions array/);
     assert.doesNotMatch(result.stderr, /Cannot read properties/);
   } finally {
     rmSync(home, { recursive: true, force: true });
@@ -85,7 +85,7 @@ test("status reports a non-array permissions value without throwing a type error
       env: { ...process.env, HOME: home },
     });
     assert.equal(result.status, 1);
-    assert.match(result.stdout, /expected V2 permissions array, mcp\.servers object, and plugins array/);
+    assert.match(result.stdout, /expected V2 permissions array/);
     assert.doesNotMatch(result.stderr, /Cannot read properties/);
   } finally {
     rmSync(home, { recursive: true, force: true });

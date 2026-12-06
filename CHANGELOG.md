@@ -4,9 +4,17 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+- Every agent is listed in the shipped `opencode.json` with a mode (orchestrator primary, specialists subagent) and no default model, so users can add or remove a model per agent.
+- Project-scope installs always write or merge `opencode.json`, including Claude installs; global config remains OpenCode-only.
+- A config guard denies edits to project and global `opencode.json` for every agent, with a single-use `ask` exception for the orchestrator on the project file.
+
 ### Changed
 - Normalized tracked text files to LF so the frontmatter parsers and tests run on this checkout.
 - Updated the development package manager to pnpm 12.25.1.
+- Agents inherit the selected parent model by default; `library/agents/*.md` no longer pins models or fallback chains.
+- `init` merges the managed agents block and guard into an existing config, preserves user model keys, and writes a `.bak`; `--force` still replaces the file.
+- `status` reports a missing project-scope `opencode.json` as a failure.
 
 ## [1.2.0] - 2026-12-01
 

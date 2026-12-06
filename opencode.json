@@ -1,6 +1,57 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "orchestrator",
+  "agents": {
+    "orchestrator": {
+      "mode": "primary",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": "opencode.json",
+          "effect": "ask"
+        },
+        {
+          "action": "edit",
+          "resource": "opencode.jsonc",
+          "effect": "ask"
+        },
+        {
+          "action": "edit",
+          "resource": ".opencode/opencode.json",
+          "effect": "ask"
+        },
+        {
+          "action": "edit",
+          "resource": ".opencode/opencode.jsonc",
+          "effect": "ask"
+        }
+      ]
+    },
+    "context-keeper": {
+      "mode": "subagent"
+    },
+    "frontend": {
+      "mode": "subagent"
+    },
+    "maintainer": {
+      "mode": "subagent"
+    },
+    "nestjs": {
+      "mode": "subagent"
+    },
+    "nextjs": {
+      "mode": "subagent"
+    },
+    "operator": {
+      "mode": "subagent"
+    },
+    "researcher": {
+      "mode": "subagent"
+    },
+    "reviewer": {
+      "mode": "subagent"
+    }
+  },
   "skills": [
     "{env:HOME}/.config/junamis/skills/skills",
     "{env:HOME}/.agents/skills"
@@ -5784,6 +5835,36 @@
       "action": "experimental_image_generate",
       "resource": "*",
       "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "opencode.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "opencode.jsonc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/opencode.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": ".opencode/opencode.jsonc",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.config/opencode/opencode.json",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "~/.config/opencode/opencode.jsonc",
+      "effect": "deny"
     }
   ],
   "policies": [

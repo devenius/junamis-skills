@@ -225,25 +225,75 @@ export function validateConfig(config: unknown): unknown {
     }
   }
 
-  // Per-agent model allocation. Every agent names a primary model and a
-  // non-empty fallback chain so the fallback plugin can recover.
+  // Per-agent configuration. A model is optional: an agent without one
+  // inherits the parent session model. When a model is present it must be a
+  // provider/model string (or the expanded object form OpenCode accepts).
   const agents = config["agents"];
   if (agents !== undefined) {
     if (!isRecord(agents)) fail("agents must be an object");
     for (const [name, rawAgent] of Object.entries(agents)) {
       if (!isRecord(rawAgent)) fail(`agents.${name} must be an object`);
+      const mode = rawAgent["mode"];
+      if (mode !== undefined && mode !== "primary" && mode !== "subagent" && mode !== "all") {
+        fail(`agents.${name}.mode must be primary, subagent, or all`);
+      }
       const model = rawAgent["model"];
-      if (!isString(model) || !MODEL_REF.test(model)) {
-        fail(`agents.${name}.model must be a provider/model string`);
+      if (model !== undefined) {
+        if (isString(model)) {
+          if (!MODEL_REF.test(model)) fail(`agents.${name}.model must be a provider/model string`);
+        } else if (isRecord(model)) {
+          if (!isString(model["providerID"]) || !isString(model["model"])) {
+            fail(`agents.${name}.model object needs providerID and model strings`);
+          }
+        } else {
+          fail(`agents.${name}.model must be a provider/model string or an object`);
+        }
       }
       const fallbacks = rawAgent["fallback_models"];
-      if (!isUnknownArray(fallbacks) || fallbacks.length === 0) {
-        fail(`agents.${name}.fallback_models must be a non-empty array`);
-      }
-      for (const [index, candidate] of fallbacks.entries()) {
-        if (!isString(candidate) || !MODEL_REF.test(candidate)) {
-          fail(`agents.${name}.fallback_models[${index}] must be a provider/model string`);
+      if (fallbacks !== undefined) {
+        if (!isUnknownArray(fallbacks) || fallbacks.length === 0) {
+          fail(`agents.${name}.fallback_models must be a non-empty array`);
         }
+        for (const [index, candidate] of fallbacks.entries()) {
+          if (!isString(candidate) || !MODEL_REF.test(candidate)) {
+            fail(`agents.${name}.fallback_models[${index}] must be a provider/model string`);
+          }
+        }
+      }
+      const agentPermissions = rawAgent["permissions"];
+      if (agentPermissions !== undefined) {
+        if (!isUnknownArray(agentPermissions)) fail(`agents.${name}.permissions must be an array`);
+        for (const [index, rawRule] of agentPermissions.entries()) {
+          if (!isRecord(rawRule)) fail(`agents.${name}.permissions[${index}] must be an object`);
+          if (!isString(rawRule["action"]) || !isString(rawRule["resource"])) {
+            fail(`agents.${name}.permissions[${index}] needs action and resource strings`);
+          }
+          const effect = rawRule["effect"];
+          if (!isString(effect) || !EFFECTS.has(effect)) {
+            fail(`agents.${name}.permissions[${index}].effect must be allow, ask, or deny`);
+          }
+        }
+      }
+    }
+
+    const orchestrator = agents["orchestrator"];
+    if (isRecord(orchestrator)) {
+      const orchestratorPermissions = orchestrator["permissions"];
+      const merged = [
+        ...permissions,
+        ...(isUnknownArray(orchestratorPermissions)
+          ? orchestratorPermissions.filter(isRecord).map((rule) => ({
+            action: isString(rule["action"]) ? rule["action"] : "",
+            resource: isString(rule["resource"]) ? rule["resource"] : "",
+            effect: isString(rule["effect"]) ? rule["effect"] : "",
+          }))
+          : []),
+      ];
+      if (effectFor(merged, "edit", "opencode.json") !== "ask") {
+        fail("agents.orchestrator.permissions must ask before editing the project opencode.json");
+      }
+      if (effectFor(merged, "edit", "~/.config/opencode/opencode.json") !== "deny") {
+        fail("agents.orchestrator.permissions must leave the global opencode.json denied");
       }
     }
   }

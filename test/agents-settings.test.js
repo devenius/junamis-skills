@@ -53,9 +53,9 @@ test("defaults come from the library agent frontmatter", async () => {
       const orchestrator = settings.effective.orchestrator;
       assert.equal(orchestrator.source, "default");
       assert.equal(orchestrator.enabled, true);
-      assert.equal(resolveModelForTarget(orchestrator.model, "opencode"), "opencode-go/kimi-k3");
-      assert.deepEqual([...orchestrator.fallback_models], ["opencode-go/qwen3.8-max"]);
-      // A plain string model is an OpenCode model; other targets get none.
+      assert.equal(orchestrator.model, null);
+      assert.deepEqual([...orchestrator.fallback_models], []);
+      assert.equal(resolveModelForTarget(orchestrator.model, "opencode"), null);
       assert.equal(resolveModelForTarget(orchestrator.model, "claude"), null);
       assert.deepEqual(settings.files, []);
     });

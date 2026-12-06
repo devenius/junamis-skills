@@ -33,13 +33,13 @@ test("writeOpencodeConfig writes opencode.json in project scope", async () => {
   }
 });
 
-test("writeOpencodeConfig leaves a different existing file unchanged without force", async () => {
+test("writeOpencodeConfig leaves malformed JSON unchanged without force", async () => {
   const { home, project } = tempDirs();
   try {
     const target = join(project, "opencode.json");
     writeFileSync(target, "EXISTING\n");
     const result = await writeOpencodeConfig({ dir: project, scope: "project" });
-    assert.equal(result.status, "kept");
+    assert.equal(result.status, "invalid");
     assert.equal(readFileSync(target, "utf8"), "EXISTING\n");
   } finally {
     rmSync(home, { recursive: true, force: true });

@@ -29,10 +29,10 @@ Usage:
                      [--write-agent-config] [--sync-agents]
       Install everything this package provides:
         1. write ${GUIDE_NAME} into the project;
-        2. write opencode.json (OpenCode only) when it is missing, or always with --force;
+        2. write or merge opencode.json (always for project scope; global for OpenCode);
         3. install the library skills, canonical agents, links, and shared docs;
         4. install every pinned external skill from skills-lock.json.
-      Existing config or library files you edited are left unchanged unless --force.
+      Existing config or library files are merged; use --force for a clean replace.
       --dry-run prints the plan without writing or using the network.
       --write-agent-config writes agents.json once when you have none.
       --sync-agents rewrites only the managed agents block of an existing opencode.json.
@@ -194,7 +194,68 @@ function resolvedScope(scope: string | null | undefined, fallback: InstallScope)
   return scope;
 }
 
-export type ConfigStatus = "written" | "unchanged" | "kept" | "would-write" | "would-replace";
+export type ConfigStatus = "written" | "unchanged" | "kept" | "invalid" | "would-write" | "would-replace";
+
+// Every agent is denied edits to the OpenCode configuration by default. The
+// orchestrator may request a project-level edit; the global config stays denied
+// for every agent, including the orchestrator.
+export const PROJECT_CONFIG_EDIT_RESOURCES: readonly string[] = [
+  "opencode.json",
+  "opencode.jsonc",
+  ".opencode/opencode.json",
+  ".opencode/opencode.jsonc",
+];
+export const GLOBAL_CONFIG_EDIT_RESOURCES: readonly string[] = [
+  "~/.config/opencode/opencode.json",
+  "~/.config/opencode/opencode.jsonc",
+];
+const ALL_CONFIG_EDIT_RESOURCES: readonly string[] = [
+  ...PROJECT_CONFIG_EDIT_RESOURCES,
+  ...GLOBAL_CONFIG_EDIT_RESOURCES,
+];
+
+function agentMode(name: string): "primary" | "subagent" {
+  return name === "orchestrator" ? "primary" : "subagent";
+}
+
+function editRules(resources: readonly string[], effect: "allow" | "ask" | "deny"): Array<Record<string, unknown>> {
+  return resources.map((resource) => ({ action: "edit", resource, effect }));
+}
+
+function withoutConfigEditRules(value: unknown): unknown[] {
+  const rules = Array.isArray(value) ? value : [];
+  const managed = new Set(ALL_CONFIG_EDIT_RESOURCES);
+  return rules.filter((rule) => !(isPlainObject(rule) && rule["action"] === "edit" && managed.has(String(rule["resource"]))));
+}
+
+/** Applies the managed agents block, preserving user model and fallback keys. */
+export function applyManagedAgents(config: Record<string, unknown>, settings: LoadedAgentSettings): void {
+  const existing = isPlainObject(config["agents"]) ? { ...config["agents"] } : {};
+  const desired = buildAgentsBlock(settings);
+  for (const [name, agent] of Object.entries(settings.effective)) {
+    if (!agent.enabled && name in existing) delete existing[name];
+  }
+  for (const [name, desiredEntry] of Object.entries(desired)) {
+    const current = isPlainObject(existing[name]) ? { ...(existing[name] as Record<string, unknown>) } : {};
+    current["mode"] = desiredEntry["mode"];
+    if (name === "orchestrator") {
+      current["permissions"] = [
+        ...withoutConfigEditRules(current["permissions"]),
+        ...editRules(PROJECT_CONFIG_EDIT_RESOURCES, "ask"),
+      ];
+    }
+    existing[name] = current;
+  }
+  config["agents"] = existing;
+}
+
+/** Ensures the top-level config guard is present and last. */
+export function applyConfigGuard(config: Record<string, unknown>): void {
+  config["permissions"] = [
+    ...withoutConfigEditRules(config["permissions"]),
+    ...editRules(ALL_CONFIG_EDIT_RESOURCES, "deny"),
+  ];
+}
 
 export interface OpencodeConfigResult {
   readonly status: ConfigStatus;
@@ -207,16 +268,29 @@ export interface OpencodeConfigOptions {
   readonly force?: boolean;
   readonly dryRun?: boolean;
   readonly packageRoot?: string;
+  readonly settings?: LoadedAgentSettings;
 }
 
-// Write or refresh opencode.json for the OpenCode target. No prompts: when the
-// file exists without --force it is left alone and the caller reports why.
+function renderConfig(content: string, settings: LoadedAgentSettings): string {
+  const parsed = parseJsonUnknown(content);
+  if (!parsed.ok || !isRecord(parsed.value)) {
+    throw new Error(`invalid opencode.json template: ${parsed.ok ? "expected a JSON object" : parsed.error.message}`);
+  }
+  const config: Record<string, unknown> = { ...parsed.value };
+  applyManagedAgents(config, settings);
+  applyConfigGuard(config);
+  return `${JSON.stringify(config, null, 2)}\n`;
+}
+
+// Write or merge opencode.json for the OpenCode target. The managed agent
+// entries and config guard are always present; unrelated user keys are kept.
 export async function writeOpencodeConfig({
   dir = process.cwd(),
   scope = "global",
   force = false,
   dryRun = false,
   packageRoot = PACKAGE_ROOT,
+  settings: providedSettings,
 }: OpencodeConfigOptions = {}): Promise<OpencodeConfigResult> {
   if (!isOneOf(scope, INSTALL_SCOPES)) {
     throw new Error(`unknown scope "${scope}"; expected global or project`);
@@ -224,27 +298,40 @@ export async function writeOpencodeConfig({
   const targetPath = scope === "global"
     ? join(homeDir(), ".config", "opencode", "opencode.json")
     : join(dir, "opencode.json");
+  const settings = providedSettings ?? await loadAgentSettings({ packageRoot, projectDir: dir, includeUserFiles: false });
 
-  let content = await readFile(join(packageRoot, "opencode.json"), "utf8");
-  // Project-scope installs live under the project directory, so rewrite the
-  // global paths in the template to project-relative ones.
+  let template = await readFile(join(packageRoot, "opencode.json"), "utf8");
   if (scope === "project") {
-    content = content
+    template = template
       .replace(/"\{env:HOME\}\/\.config\/junamis\/skills\/skills"/g, '"./.config/junamis/skills/skills"')
       .replace(/"\{env:HOME\}\/\.config\/junamis\/skills\/\*\.md"/g, '"./.config/junamis/skills/*.md"')
       .replace(/"\{env:HOME\}\/\.agents\/skills"/g, '"./.agents/skills"');
   }
+  const desired = renderConfig(template, settings);
 
   if (existsSync(targetPath) && !force) {
-    const existing = await readFile(targetPath, "utf8");
-    return { status: existing === content ? "unchanged" : "kept", path: targetPath };
+    const raw = await readFile(targetPath, "utf8");
+    const parsed = parseJsonUnknown(raw);
+    if (!parsed.ok || !isRecord(parsed.value)) {
+      return { status: "invalid", path: targetPath };
+    }
+    const merged: Record<string, unknown> = { ...parsed.value };
+    applyManagedAgents(merged, settings);
+    applyConfigGuard(merged);
+    if (JSON.stringify(sortValue(merged)) === JSON.stringify(sortValue(parsed.value))) {
+      return { status: "unchanged", path: targetPath };
+    }
+    if (dryRun) return { status: "would-write", path: targetPath };
+    await writeFile(`${targetPath}.bak`, raw, "utf8");
+    await writeFile(targetPath, `${JSON.stringify(merged, null, 2)}\n`, "utf8");
+    return { status: "written", path: targetPath };
   }
   if (dryRun) {
     return { status: existsSync(targetPath) ? "would-replace" : "would-write", path: targetPath };
   }
 
   await mkdir(dirname(targetPath), { recursive: true });
-  await writeFile(targetPath, content, "utf8");
+  await writeFile(targetPath, desired, "utf8");
   return { status: "written", path: targetPath };
 }
 
@@ -271,11 +358,9 @@ export function buildAgentsBlock(settings: LoadedAgentSettings): Record<string, 
   for (const name of Object.keys(settings.effective).sort()) {
     const agent = settings.effective[name];
     if (!agent || !agent.enabled) continue;
-    const model = resolveModelForTarget(agent.model, "opencode");
-    const entry: Record<string, unknown> = {};
-    if (model !== null) entry["model"] = model;
-    if (agent.fallback_models.length > 0) entry["fallback_models"] = [...agent.fallback_models];
-    if (Object.keys(entry).length > 0) block[name] = entry;
+    const entry: Record<string, unknown> = { mode: agentMode(name) };
+    if (name === "orchestrator") entry["permissions"] = editRules(PROJECT_CONFIG_EDIT_RESOURCES, "ask");
+    block[name] = entry;
   }
   return block;
 }
@@ -332,8 +417,8 @@ export async function syncAgents({
   }
   const block = buildAgentsBlock(settings);
   const next: Record<string, unknown> = { ...parsed.value };
-  delete next["agents"];
-  if (Object.keys(block).length > 0) next["agents"] = block;
+  applyManagedAgents(next, settings);
+  applyConfigGuard(next);
   if (JSON.stringify(sortValue(next)) === JSON.stringify(sortValue(parsed.value))) {
     return { status: "unchanged", path, agents: Object.keys(block).length };
   }
@@ -380,6 +465,7 @@ function reportConfig(result: OpencodeConfigResult): void {
   if (result.status === "written") console.log(`${c.cyan("config:")} wrote ${c.gray(result.path)}`);
   else if (result.status === "unchanged") console.log(`${c.cyan("config:")} unchanged (${c.gray(result.path)})`);
   else if (result.status === "kept") console.log(`${c.yellow("config:")} left unchanged; use --force (${c.gray(result.path)})`);
+  else if (result.status === "invalid") console.log(`${c.red("config:")} invalid JSON; left unchanged (${c.gray(result.path)})`);
   else if (result.status === "would-write") console.log(`${c.cyan("config:")} would write ${c.gray(result.path)}`);
   else if (result.status === "would-replace") console.log(`${c.cyan("config:")} would replace ${c.gray(result.path)} (--force)`);
   else console.log(`${c.cyan("config:")} ${String(result.status)} (${c.gray(result.path)})`);
@@ -475,22 +561,25 @@ export async function runInit(args: InitArgs, deps: InitDeps = {}): Promise<Init
     reportGuide(await d.writeGuide({ projectDir: args.dir, force: args.force }), args.dir);
   }
 
-  // 2. opencode.json for OpenCode only.
-  if (agent !== "opencode") {
-    console.log(`${c.cyan("config:")} skipped (opencode.json is OpenCode only)`);
+  // 2. opencode.json. A project install always gets one; a global install
+  // writes the OpenCode config only for the OpenCode target.
+  const writesConfig = scope === "project" || agent === "opencode";
+  if (!writesConfig) {
+    console.log(`${c.cyan("config:")} skipped (global config is OpenCode-only)`);
   } else {
     reportConfig(await d.writeOpencodeConfig({
       dir: args.dir,
       scope,
       force: args.force,
       dryRun: args.dryRun,
+      settings,
     }));
   }
 
   if (args.writeAgentConfig) {
     reportAgentConfig(await writeAgentExample({ scope, dir: args.dir, force: args.force, dryRun: args.dryRun }));
   }
-  if (agent === "opencode" && args.syncAgents) {
+  if (writesConfig && args.syncAgents) {
     reportAgentConfig(await syncAgents({ scope, dir: args.dir, settings, dryRun: args.dryRun }));
   }
 
@@ -535,7 +624,7 @@ export async function runInit(args: InitArgs, deps: InitDeps = {}): Promise<Init
   // 5. Summary.
   console.log(`\n${c.cyan("summary:")}`);
   console.log(`  ${c.gray("guide:")}    ${args.dryRun ? c.yellow("planned") : c.green("done")}`);
-  console.log(`  ${c.gray("config:")}   ${agent === "opencode" ? (args.dryRun ? c.yellow("planned") : c.green("done")) : "skipped"}`);
+  console.log(`  ${c.gray("config:")}   ${writesConfig ? (args.dryRun ? c.yellow("planned") : c.green("done")) : "skipped"}`);
   console.log(`  ${c.gray("library:")}  ${args.dryRun ? c.yellow("planned") : c.green("done")} (${scope})`);
   console.log(`  ${c.gray("external:")} ${args.dryRun ? c.yellow(`planned (${String(external.planned)})`) : `${external.installed} installed, ${external.skipped} skipped, ${external.failed} failed`}`);
   console.log(`  ${c.gray("exit:")}     ${exitCode === 0 ? c.green("ok") : c.yellow("needs attention")}`);
@@ -725,7 +814,11 @@ async function status(args: CliArgs): Promise<number> {
   for (const candidate of candidates) {
     if (!scopes.includes(candidate.scope)) continue;
     if (!existsSync(candidate.path)) {
-      console.log(`config (${candidate.scope}): missing (${candidate.path})`);
+      if (candidate.scope === "project") {
+        check("config (project)", false, `missing ${candidate.path}`);
+      } else {
+        console.log(`config (${candidate.scope}): missing (${candidate.path})`);
+      }
       continue;
     }
     const parsed = await readJsonObject(candidate.path);
@@ -736,18 +829,20 @@ async function status(args: CliArgs): Promise<number> {
     const permissions = parsed.value["permissions"];
     const mcp = parsed.value["mcp"];
     const plugins = parsed.value["plugins"];
+    const agents = parsed.value["agents"];
     const valid = parsed.value["permission"] === undefined
       && Array.isArray(permissions)
       && permissions.length > 0
       && isPlainObject(mcp)
       && isPlainObject(mcp["servers"])
-      && Array.isArray(plugins);
+      && Array.isArray(plugins)
+      && (agents === undefined || isPlainObject(agents));
     check(
       `config (${candidate.scope})`,
       valid,
       valid
-        ? `${candidate.path} V2 permissions, mcp, and plugins present`
-        : `${candidate.path}: expected V2 permissions array, mcp.servers object, and plugins array`,
+        ? `${candidate.path} V2 permissions, mcp, plugins, and agents present`
+        : `${candidate.path}: expected V2 permissions array, mcp.servers object, plugins array, and an optional agents object`,
     );
   }
 

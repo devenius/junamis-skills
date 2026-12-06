@@ -124,7 +124,7 @@ test("CLI status reports guide and agents without writing anything", () => {
   const dir = tempProject();
   const home = mkdtempSync(join(tmpdir(), "junamis-home-"));
   try {
-    const result = spawnSync(process.execPath, [CLI, "status", "--dir", dir, "--scope", "project"], {
+    const result = spawnSync(process.execPath, [CLI, "status", "--dir", dir, "--scope", "global"], {
       encoding: "utf8",
       env: { ...process.env, HOME: home, NO_COLOR: "1" },
     });

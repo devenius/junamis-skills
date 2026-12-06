@@ -18,6 +18,7 @@ import {
   restrictionsPath,
   targetFor,
 } from "./restrictions/index.js";
+import { checkRecords, newRecord, writeIndex, RECORD_KINDS } from "./records/index.js";
 import { isOneOf, isRecord, parseJsonUnknown } from "./types/guards.js";
 import type {
   ExternalInstallResult,
@@ -1033,6 +1034,36 @@ export async function runRestrictions(args: CliArgs): Promise<number> {
   throw new Error(`unknown restrictions command "${sub}"; use apply, show, explain, or check`);
 }
 
+/** `records index|check|new`. */
+export async function runRecords(args: CliArgs): Promise<number> {
+  const c = palette();
+  const sub = args.subcommand ?? "check";
+  if (sub === "index") {
+    const result = await writeIndex(args.dir);
+    console.log(`${c.cyan("records:")} wrote ${c.gray(result.path)} (${result.count} entries)`);
+    return 0;
+  }
+  if (sub === "check") {
+    const result = await checkRecords(args.dir);
+    if (result.ok) {
+      console.log(c.green("✔ records valid"));
+      return 0;
+    }
+    for (const error of result.errors) console.error(c.red(`✖ ${error}`));
+    return 1;
+  }
+  if (sub === "new") {
+    if (args.kind === null || args.title === null) throw new Error("records new needs --kind and --title");
+    if (!RECORD_KINDS.includes(args.kind as (typeof RECORD_KINDS)[number])) {
+      throw new Error(`unknown record kind "${args.kind}"`);
+    }
+    const result = await newRecord(args.dir, args.kind as (typeof RECORD_KINDS)[number], args.title);
+    console.log(`${c.cyan("records:")} ${result.id} ${c.gray(result.path)}`);
+    return 0;
+  }
+  throw new Error(`unknown records command "${sub}"; use index, check, or new`);
+}
+
 export async function run(argv: readonly string[]): Promise<InitResult | number | undefined> {
   const args = parseArgs(argv);
   switch (args.command) {
@@ -1047,6 +1078,8 @@ export async function run(argv: readonly string[]): Promise<InitResult | number 
       return runSandbox(args);
     case "restrictions":
       return runRestrictions(args);
+    case "records":
+      return runRecords(args);
     case "help":
     case "--help":
     case "-h":

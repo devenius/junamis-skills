@@ -8,6 +8,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - `opencode.restrictions.json` for project and global per-agent permissions, with project scope winning over global. `junamis-skills restrictions apply|show|explain|check` compiles it into `opencode.json`, writes a state file and audit line, and refuses dangerous grants without `--allow-dangerous`.
 - The restrictions schema ships in `schemas/` and `init --scope project` copies it plus a default restrictions file.
 - Added the `agent-permissions` meta skill and `permissions` route. The orchestrator validates, requests one approval, applies project restrictions, and verifies the winning rule; the global restrictions file stays user-owned.
+- Added the standard project record registry under `docs/records/`: one layout, deterministic `INDEX.md`, summary-length limits, source hashes, and `junamis-skills records index|check|new`. Reader agents read the index and one summary.
 
 
 ### Added

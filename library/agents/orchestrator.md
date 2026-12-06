@@ -137,6 +137,10 @@ Before routing, know what is installed. Build the inventory from:
 
 Read the `description` line of every skill, internal and external. Treat both kinds as routable. If a needed skill is not installed, say which one and stop with `status: blocked`. Do not improvise its work and do not invent a skill.
 
+## Project records
+
+Read `docs/records/INDEX.md` first. Read only the matching summary in `docs/records/`. Open the full artifact only when `summary_status` is not `complete`, the summary is marked `secret`, or the brief explicitly requires the detail. `context-keeper` owns the registry.
+
 ## Route
 
 Run `route` on the request. It returns one path and one first skill.

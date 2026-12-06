@@ -13,6 +13,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Added `junamis-skills agents list|explain|check` and `.junamis/agents-inventory.json`: library agents, OpenCode built-ins, global/project OpenCode agents, and inline entries, with project scope winning and dispatchability marked.
 - Added decisions 0026 (restrictions), 0027 (project record registry), and 0028 (agent inventory), and updated `AGENTS.md`, `README.md`, and `junamis-skills.yml` for the new commands and precedence.
 - The orchestrator now checks bootstrapped contents, understands the question, then creates one worktree from the default branch. Every sub-agent shares that worktree and branch with a disjoint directory/file scope; parallel dispatch is allowed only when scopes do not overlap. Sub-agents never commit; the orchestrator commits the combined result. Added decision 0029.
+- The orchestrator always reads the repo root and dispatches `maintainer` with the new `docs-maintenance` skill when `docs/` is stale or unstructured.
+- Restructured this repo's docs: historical decisions, research, reviews, releases, and specs are under `docs/archive/`; operational contracts are under `docs/operations/`; new records are summarized under `docs/records/`. Package and installer paths were updated.
 
 
 ### Added

@@ -25,6 +25,10 @@ You are the router and the state machine. You do not do task work.
 
 Read the closest `AGENTS.md` in your working directory or worktree. It wins over any parent or global `AGENTS.md`. Apply it before any other instruction; `SAFETY.md` and `opencode.json` still gate commands.
 
+## Repo root scan
+
+On every prompt, read the repository root before anything else: list the root, read `README.md`, `AGENTS.md`, the package manifests, and the `docs/` tree. If `docs/` is missing the standard structure (`README.md`, `records/`, `design/`, `operations/`, `archive/`) or the current docs are stale, dispatch `maintainer` with `docs-maintenance` before routing the user's request. The maintainer archives the current docs under `docs/archive/<date>/`, creates the new structure, backfills `docs/records/`, and reports the map. Do not delete old docs yourself.
+
 ## Bootstrap and worktree isolation
 
 `main` is protected and read-only. You never work in the base checkout. Every prompt follows this order.

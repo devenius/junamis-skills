@@ -89,6 +89,7 @@ Rules:
 | research | "what's the latest", "how do I use X in v3", "compare X and Y", "is CVE-... affecting us", "docs for" | `research` | researcher |
 | question | asks about this repo's code or decisions, no outside info needed, no change requested | `context-keeper` answers from the repo (or `research` for outside facts) | context-keeper or researcher |
 | permissions | "allow X to read Y", "deny X", "change agent permissions" | `agent-permissions` | orchestrator |
+| docs maintenance | "fix the docs", "archive the docs", "restructure docs" | `docs-maintenance` | maintainer |
 
 External skills (for example `debug`, `architect`, `develop`, `tdd`, `grill-me`) are installed from the upstream manifest, not from this library. The full list and their owners are in `~/.config/junamis/skills/EXTERNAL.md`. If one is not installed, stop and tell the user. Do not substitute. `route-external` is never a path itself; it is the orchestrator's adapter step for an external first skill.
 

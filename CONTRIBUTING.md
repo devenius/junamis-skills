@@ -47,7 +47,7 @@ Use `git worktree remove`; never `rm -rf`. If none qualifies, stop and ask the u
 
 ## 3. Make the change
 
-- Read `AGENTS.md` and `docs/typescript.md` first. All runtime code is TypeScript under `src/`; `dist/` is built, never committed.
+- Read `AGENTS.md` and `docs/operations/typescript.md` first. All runtime code is TypeScript under `src/`; `dist/` is built, never committed.
 - Each sub-agent edits only its scoped directories and files in the shared worktree; the orchestrator does not edit code itself.
 - Keep the change on one task branch. Do not mix unrelated work.
 - Update `CHANGELOG.md` in the same branch.
@@ -108,7 +108,7 @@ node scripts/design-registry.mjs index --check
 
 ## Reconcile
 
-`docs/RECONCILE.md` is the work-queue contract. The queue is derived on every pass, lives under the state root, and is never committed. If a change alters detectors, scoring, or the queue schema, update that contract and its tests.
+`docs/operations/RECONCILE.md` is the work-queue contract. The queue is derived on every pass, lives under the state root, and is never committed. If a change alters detectors, scoring, or the queue schema, update that contract and its tests.
 
 ## Never commit
 

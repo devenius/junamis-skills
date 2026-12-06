@@ -53,6 +53,7 @@ const IDEMPOTENT = {
   search: false,
   realtime: false,
   "agent-permissions": false,
+  "docs-maintenance": false,
 };
 
 // Destructive or gated commands. Any hit in library prose must be a prohibition
@@ -109,7 +110,7 @@ const agentNames = agentFiles.map((f) => f.replace(/\.md$/, ""));
 const lockNames = Object.keys(LOCK.skills);
 
 test("library has the expected skills and agents", () => {
-  assert.equal(skillNames.length, 36);
+  assert.equal(skillNames.length, 37);
   assert.equal(agentNames.length, 10);
   assert.ok(existsSync(join(LIB, "HANDOFF.md")), "HANDOFF.md missing");
   assert.ok(existsSync(join(LIB, "SAFETY.md")), "SAFETY.md missing");

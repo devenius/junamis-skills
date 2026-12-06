@@ -131,7 +131,8 @@ export async function collectRecords(projectDir: string): Promise<RecordEntry[]>
   const entries: RecordEntry[] = [];
   const seen = new Set<string>();
   for (const file of files) {
-    if (relative(join(root, "docs", "records"), file).startsWith("_")) continue;
+    const rel = relative(join(root, "docs", "records"), file);
+    if (rel.startsWith("_") || rel === "README.md" || rel === "INDEX.md") continue;
     const entry = validateRecord(relative(root, file), await readFile(file, "utf8"));
     if (seen.has(entry.record_id)) throw new Error(`duplicate record_id ${entry.record_id}`);
     seen.add(entry.record_id);
@@ -209,6 +210,12 @@ const BACKFILL_SOURCES: ReadonlyArray<readonly [string, RecordKind]> = [
   ["docs/perf", "performance"],
   ["docs/incidents", "incident"],
   ["docs/design", "design"],
+  ["docs/specs", "design"],
+  ["docs/archive/decisions", "decision"],
+  ["docs/archive/research", "research"],
+  ["docs/archive/reviews", "review"],
+  ["docs/archive/releases", "release"],
+  ["docs/archive/specs", "design"],
 ];
 
 /** Creates stub summaries for existing artifacts that have no record entry. */

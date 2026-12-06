@@ -16,7 +16,7 @@ The package ships the installer and a manifest. It does not ship third-party ski
 - Every manifest entry must pin a 40-character upstream commit in `ref` and a 40-character Git tree SHA for its skill directory in `treeSha`.
 - Nested clones in this repo are not part of the package and must never be added to `files`: `skills/` (JavaScript-Mastery-Pro/skills, MIT) and `nestjs-agent-skills/` (MIT).
 - Keep `skills-lock.json` as the single source of truth for what gets installed.
-- Follow `docs/external-skills-maintenance.md` when reviewing or updating upstream skill pins.
+- Follow `docs/operations/external-skills-maintenance.md` when reviewing or updating upstream skill pins.
 
 ## Our library: `library/`
 
@@ -69,7 +69,7 @@ Every orchestrator session rehydrates execution state from disk before `route` o
 - **Dispatch cap.** A run stops at eight dispatches; `start --continue` records the user's consent.
 - **Agent-settings drift.** The effective agent settings are fingerprinted. A model or routing change mid-run is `BLOCKED_DRIFT`, because it can change a plan's owner.
 - **State root.** The default is `<project>/.orchestrator/`, gitignored. `journal.ndjson` is the source of truth; `state.json`, `plan.json`, and `tasks/<task_id>/task.json` are derived. `ORCH_STATE_ROOT` overrides the location. The root is host-local and must never be inside the operating system temp directory.
-- **Contract.** `library/RESUME.md` is normative. `library/HANDOFF.md` defines the step output block, and `library/SAFETY.md` still gates every command a dispatched skill runs. `docs/RECONCILE.md` is the work-queue contract and is installed as a shared doc next to `RESUME.md`.
+- **Contract.** `library/RESUME.md` is normative. `library/HANDOFF.md` defines the step output block, and `library/SAFETY.md` still gates every command a dispatched skill runs. `docs/operations/RECONCILE.md` is the work-queue contract and is installed as a shared doc next to `RESUME.md`.
 - **Idempotent rule.** Every library skill declares `idempotent: true | false` in its frontmatter. The engine retries an interrupted `true` task and escalates an interrupted `false` task to `needs_review`. External skills record the value in their adapter and default to `false`.
 - **Engine paths.** `src/orchestrator/` holds the state engine. `scripts/orchestrator-state.mjs` is the thin launcher over `dist/orchestrator/cli.js`, and `package.json` exposes it as the `junamis-orchestrator` bin. The installer CLI keeps `init`, `status`, and `help`; the state engine is a separate bin.
 - **No new dependency.** The engine uses only Node 26 built-in modules. Do not add a runtime dependency. `js-yaml` stays a dev dependency for `scripts/check-yaml.js` only.
@@ -200,7 +200,7 @@ npmjs is the primary public registry for `@devenius/junamis-skills`; GitHub Pack
 - **Deprecation message.** It must name the reason, the fixed version or range, and the action the user should take. Example: `npm deprecate "@devenius/junamis-skills@<1.1.0" "Broken install; use >=1.1.0"`.
 - **Dist-tag policy.** `latest` is the stable release. Prereleases use a non-`latest` tag (`next`, `beta`, `rc`, or `placeholder`). Never publish a prerelease to `latest`.
 - **Detection.** A request that mentions publish, release, stage, deprecate, unpublish, dist-tag, or the npm registry is the `release` path. The orchestrator routes it to `release-prep` and the operator, which prepare the release and stop at the user-run registry command.
-- **Secrets.** Never put a token in the repository, the README, or a committed `.npmrc`. The runbook is [`docs/publishing/npm.md`](docs/publishing/npm.md).
+- **Secrets.** Never put a token in the repository, the README, or a committed `.npmrc`. The runbook is [`docs/operations/publishing/npm.md`](docs/operations/publishing/npm.md).
 
 ## Working rules
 

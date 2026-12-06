@@ -1,0 +1,5 @@
+{
+  "$schema": "./.junamis/schemas/opencode.restrictions.schema.json",
+  "schema_version": 1,
+  "agents": {}
+}

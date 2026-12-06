@@ -9,6 +9,15 @@ import { planLibraryInstall, applyLibraryInstall, manifestPath } from "./library
 import { loadAgentSettings, resolveModelForTarget } from "./agents/config.js";
 import { disableSandbox, enableSandbox, sandboxState } from "./sandbox.js";
 import { configRoot, homeDir, legacyConfigParent } from "./paths.js";
+import {
+  applyRestrictions,
+  explain as explainRestriction,
+  mergeRestrictions,
+  readRestrictions,
+  restrictionsCheck,
+  restrictionsPath,
+  targetFor,
+} from "./restrictions/index.js";
 import { isOneOf, isRecord, parseJsonUnknown } from "./types/guards.js";
 import type {
   ExternalInstallResult,
@@ -79,11 +88,20 @@ export interface CliArgs {
   readonly syncAgents: boolean;
   readonly showAgents: boolean;
   readonly adopt: boolean;
+  readonly json: boolean;
+  readonly allowDangerous: boolean;
+  readonly action: string | null;
+  readonly resource: string | null;
+  readonly capability: string | null;
+  readonly kind: string | null;
+  readonly title: string | null;
 }
+
+const SUBCOMMANDS = new Set(["sandbox", "restrictions", "records", "agents"]);
 
 function parseArgs(argv: readonly string[]): CliArgs {
   const command = argv[0] ?? "help";
-  const isSandbox = command === "sandbox";
+  const hasSubcommand = SUBCOMMANDS.has(command);
   const args: {
     command: string;
     subcommand: string | null;
@@ -96,9 +114,16 @@ function parseArgs(argv: readonly string[]): CliArgs {
     syncAgents: boolean;
     showAgents: boolean;
     adopt: boolean;
+    json: boolean;
+    allowDangerous: boolean;
+    action: string | null;
+    resource: string | null;
+    capability: string | null;
+    kind: string | null;
+    title: string | null;
   } = {
     command,
-    subcommand: isSandbox ? (argv[1] ?? "status") : null,
+    subcommand: hasSubcommand ? (argv[1] ?? "status") : null,
     force: false,
     dryRun: false,
     dir: process.cwd(),
@@ -108,8 +133,15 @@ function parseArgs(argv: readonly string[]): CliArgs {
     syncAgents: false,
     showAgents: false,
     adopt: false,
+    json: false,
+    allowDangerous: false,
+    action: null,
+    resource: null,
+    capability: null,
+    kind: null,
+    title: null,
   };
-  for (let i = isSandbox ? 2 : 1; i < argv.length; i++) {
+  for (let i = hasSubcommand ? 2 : 1; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--force") args.force = true;
     else if (a === "--dry-run") args.dryRun = true;
@@ -117,9 +149,16 @@ function parseArgs(argv: readonly string[]): CliArgs {
     else if (a === "--sync-agents") args.syncAgents = true;
     else if (a === "--agents") args.showAgents = true;
     else if (a === "--adopt") args.adopt = true;
+    else if (a === "--json") args.json = true;
+    else if (a === "--allow-dangerous") args.allowDangerous = true;
     else if (a === "--dir") args.dir = resolve(requireValue(argv, ++i, a));
     else if (a === "--agent") args.agent = requireValue(argv, ++i, a);
     else if (a === "--scope") args.scope = requireValue(argv, ++i, a);
+    else if (a === "--action") args.action = requireValue(argv, ++i, a);
+    else if (a === "--resource") args.resource = requireValue(argv, ++i, a);
+    else if (a === "--capability") args.capability = requireValue(argv, ++i, a);
+    else if (a === "--kind") args.kind = requireValue(argv, ++i, a);
+    else if (a === "--title") args.title = requireValue(argv, ++i, a);
     else throw new Error(`unknown option: ${String(a)}`);
   }
   return args;
@@ -333,6 +372,30 @@ export async function writeOpencodeConfig({
   await mkdir(dirname(targetPath), { recursive: true });
   await writeFile(targetPath, desired, "utf8");
   return { status: "written", path: targetPath };
+}
+
+/** Copies the restrictions schema and default project file when absent. */
+export async function writeRestrictionsTemplate({
+  dir,
+  force = false,
+  dryRun = false,
+  packageRoot = PACKAGE_ROOT,
+}: {
+  readonly dir: string;
+  readonly force?: boolean;
+  readonly dryRun?: boolean;
+  readonly packageRoot?: string;
+}): Promise<void> {
+  const pairs = [
+    [join(packageRoot, "schemas", "opencode.restrictions.schema.json"), join(dir, ".junamis", "schemas", "opencode.restrictions.schema.json")],
+    [join(packageRoot, "library", "opencode.restrictions.json"), join(dir, "opencode.restrictions.json")],
+  ] as const;
+  for (const [source, target] of pairs) {
+    if (existsSync(target) && !force) continue;
+    if (dryRun) continue;
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, await readFile(source, "utf8"), "utf8");
+  }
 }
 
 export interface AgentConfigWriteResult {
@@ -574,6 +637,10 @@ export async function runInit(args: InitArgs, deps: InitDeps = {}): Promise<Init
       dryRun: args.dryRun,
       settings,
     }));
+  }
+
+  if (scope === "project") {
+    await writeRestrictionsTemplate({ dir: args.dir, force: args.force, dryRun: args.dryRun });
   }
 
   if (args.writeAgentConfig) {
@@ -898,6 +965,74 @@ async function status(args: CliArgs): Promise<number> {
   return passed ? 0 : 1;
 }
 
+/** `restrictions apply|show|explain|check`. */
+export async function runRestrictions(args: CliArgs): Promise<number> {
+  const c = palette();
+  const sub = args.subcommand ?? "show";
+  const scope: "project" | "global" = args.scope === "global" ? "global" : "project";
+  const globalFile = await readRestrictions(restrictionsPath("global", args.dir));
+  const projectFile = scope === "project" ? await readRestrictions(restrictionsPath("project", args.dir)) : null;
+  const effective = mergeRestrictions(globalFile, projectFile);
+
+  if (sub === "apply") {
+    const result = await applyRestrictions({
+      projectDir: args.dir,
+      scope,
+      dryRun: args.dryRun,
+      allowDangerous: args.allowDangerous,
+    });
+    if (result.status === "invalid") {
+      console.error(c.red(`restrictions: invalid or missing ${result.path}`));
+      return 1;
+    }
+    console.log(
+      `${c.cyan("restrictions:")} ${result.status} ${c.gray(result.path)} ` +
+      `(${result.changed.length} agent${result.changed.length === 1 ? "" : "s"} changed)`,
+    );
+    if (result.changed.length > 0) console.log(`  ${result.changed.join(", ")}`);
+    return 0;
+  }
+
+  if (sub === "show") {
+    if (args.json) {
+      console.log(JSON.stringify({ global: globalFile, project: projectFile, effective }, null, 2));
+      return 0;
+    }
+    console.log(`${c.cyan("restrictions:")} ${c.gray(scope)}`);
+    for (const [name, rules] of Object.entries(effective.agents)) {
+      console.log(`  ${name} (${effective.sources[name] ?? "default"})`);
+      for (const rule of rules) console.log(`    ${rule.action} ${rule.resource} -> ${rule.effect}`);
+    }
+    if (Object.keys(effective.agents).length === 0) console.log("  no agent restrictions");
+    return 0;
+  }
+
+  if (sub === "explain") {
+    if (args.action === null || args.resource === null) {
+      throw new Error("restrictions explain needs --action and --resource");
+    }
+    const target = targetFor(scope, args.dir);
+    const parsed = existsSync(target.path) ? parseJsonUnknown(await readFile(target.path, "utf8")) : null;
+    if (!parsed || !parsed.ok || !isRecord(parsed.value)) {
+      throw new Error(`cannot read ${target.path}`);
+    }
+    const result = explainRestriction(parsed.value, effective, args.agent, args.action, args.resource);
+    console.log(
+      `${c.cyan("restrictions explain:")} ${args.agent} ${args.action} ${args.resource} -> ` +
+      `${result.effect ?? "no match"} ${c.gray(`(${result.source})`)}`,
+    );
+    return 0;
+  }
+
+  if (sub === "check") {
+    const result = await restrictionsCheck(args.dir);
+    console.log(`${result.ok ? c.green("✔") : c.red("✖")} ${result.reason}`);
+    return result.ok ? 0 : 1;
+  }
+
+  throw new Error(`unknown restrictions command "${sub}"; use apply, show, explain, or check`);
+}
+
 export async function run(argv: readonly string[]): Promise<InitResult | number | undefined> {
   const args = parseArgs(argv);
   switch (args.command) {
@@ -910,6 +1045,8 @@ export async function run(argv: readonly string[]): Promise<InitResult | number 
       return status(args);
     case "sandbox":
       return runSandbox(args);
+    case "restrictions":
+      return runRestrictions(args);
     case "help":
     case "--help":
     case "-h":

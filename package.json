@@ -37,6 +37,7 @@
     "bin",
     "dist",
     "library",
+    "schemas",
     "scripts/orchestrator-state.mjs",
     "scripts/design-registry.mjs",
     "scripts/reconcile.mjs",

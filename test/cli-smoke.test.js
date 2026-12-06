@@ -157,6 +157,8 @@ test("init --dir installs into a project directory that does not exist yet", asy
     assert.ok(existsSync(join(project, "junamis-skills-guide.md")));
     assert.ok(existsSync(join(project, ".junamis", "junamis-skills.json")));
     assert.ok(existsSync(join(project, "opencode.json")));
+    assert.ok(existsSync(join(project, "opencode.restrictions.json")));
+    assert.ok(existsSync(join(project, ".junamis", "schemas", "opencode.restrictions.schema.json")));
     assert.ok(existsSync(join(project, ".config", "junamis", "skills", "skills", "route", "SKILL.md")));
     assert.ok(existsSync(join(project, ".opencode", "agents", "orchestrator.md")));
     assert.ok(existsSync(join(project, ".config", "junamis", "skills", "installed", "library-opencode.json")));

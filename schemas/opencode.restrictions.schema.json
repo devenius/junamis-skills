@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/devenius/junamis-skills/schemas/opencode.restrictions.schema.json",
+  "title": "junamis-skills OpenCode restrictions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "agents"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": 1 },
+    "agents": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inherit": { "enum": ["replace", "global"] },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["action", "resource", "effect"],
+              "properties": {
+                "action": { "type": "string", "minLength": 1 },
+                "resource": { "type": "string", "minLength": 1 },
+                "effect": { "enum": ["allow", "ask", "deny"] }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

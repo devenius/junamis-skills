@@ -5,6 +5,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 ## [Unreleased]
 
 ### Added
+- `opencode.restrictions.json` for project and global per-agent permissions, with project scope winning over global. `junamis-skills restrictions apply|show|explain|check` compiles it into `opencode.json`, writes a state file and audit line, and refuses dangerous grants without `--allow-dangerous`.
+- The restrictions schema ships in `schemas/` and `init --scope project` copies it plus a default restrictions file.
+
+
+### Added
 - Every agent is listed in the shipped `opencode.json` with a mode (orchestrator primary, specialists subagent) and no default model, so users can add or remove a model per agent.
 - Project-scope installs always write or merge `opencode.json`, including Claude installs; global config remains OpenCode-only.
 - A config guard denies edits to project and global `opencode.json` for every agent, with a single-use `ask` exception for the orchestrator on the project file.

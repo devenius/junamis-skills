@@ -18,5 +18,6 @@ New full artifacts still live in their kind folder (`docs/decisions/`,
 `docs/research/`, `docs/releases/`). The summary entry in `docs/records/` points
 at the full artifact.
 
-`docs/plans/` is the only writable path for the built-in `plan` agent. It is
-read-only everywhere else.
+`docs/plans/` is the committed archive of adopted plans. The built-in `plan`
+agent writes free-form Markdown under `.opencode/plans/`; a plan reaches
+`docs/plans/` only through explicit adoption.

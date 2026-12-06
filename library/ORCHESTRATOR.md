@@ -7,6 +7,14 @@ work; this file states the rules that the state engine also checks.
 Each rule has a stable id. A run that cannot satisfy a rule stops and asks the
 user instead of continuing.
 
+## R-PERMISSIONS — project restrictions are approval-gated
+
+Only the orchestrator may edit the project `opencode.restrictions.json`, and
+only after one single-use approval and a `restrictions apply` run. The global
+restrictions file is user/installer-owned and is never edited by an agent. The
+mandatory guard cannot be weakened: config edits, global config edits,
+`.orchestrator/**`, and `.junamis/**` stay denied.
+
 ## R-AGENTS — the closest AGENTS.md wins
 
 Before any work in a directory, read the closest `AGENTS.md` from that

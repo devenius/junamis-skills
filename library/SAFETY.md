@@ -49,6 +49,13 @@ approval gates in this file for work inside that directory.
 - Read-only commands (`git status`, `git log`, `git tag --list`, `vercel ls`, `npm view`) need no gate.
 - Registry mutations (`npm publish`, `npm stage publish`, `npm deprecate`, `npm unpublish`, `npm dist-tag`, `npm owner`, `npm access`) are production/publish actions. Show the exact command, what it changes, and what cannot be undone, and run it only after the user's explicit yes in this session. Each approval is single-use: ask again for a retry or a second command.
 
+## Agent permission changes
+
+Changing `opencode.restrictions.json` or the compiled agent permissions is a
+gated action. Show the exact per-agent diff and the command, then run it only
+after one approval. A secret read, `shell *`, or `webfetch *` allow needs an
+explicit danger acknowledgement. The mandatory guard is never weakened.
+
 ## User-installed skills
 
 A skill found in a project or global skills directory but not listed in

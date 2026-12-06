@@ -170,7 +170,7 @@ Features:
     Tests: "R-T1 through R-T12: determinism, stable ids, scoring, drift guard, shadow safety, dependency closure, dedup, triggers, empty queue, stalled queue, crash recovery, and override audit."
 
   Library:
-    OwnedSkills: 35
+    OwnedSkills: 36
     OwnedAgents: 10
     SharedDocs: [HANDOFF.md, SAFETY.md, EXTERNAL.md, SECURITY.md, RESUME.md, RECONCILE.md, ORCHESTRATOR.md]
     CanonicalAgents: "Written once to <configRoot>/agents; linked into the target agents directory."
@@ -187,7 +187,7 @@ Features:
     FailureRule: "init exits 1 only when failed > 0; a declined or missing install is a failure and is not retried."
 
   Security:
-    Record: "SECURITY.md lists kind, source, license, scan status, and last review month for all 59 skill rows (35 internal + 24 external; document has one row of each kind)."
+    Record: "SECURITY.md lists kind, source, license, scan status, and last review month for all 60 skill rows (36 internal + 24 external; document has one row of each kind)."
     Scanner: "skillsio 1.1.3 (Trust Hub, Socket, Snyk)"
     Gate: "Install-time scanning is skipped by design (--skip-scan); SECURITY.md and library/SAFETY.md define the gate, and flagged findings are reviewed there."
     PinCheck: "pnpm run check:pins fetches each locked source/ref and compares the actual tree SHA; network check, not in CI/release."

@@ -52,6 +52,7 @@ const IDEMPOTENT = {
   email: false,
   search: false,
   realtime: false,
+  "agent-permissions": false,
 };
 
 // Destructive or gated commands. Any hit in library prose must be a prohibition
@@ -108,7 +109,7 @@ const agentNames = agentFiles.map((f) => f.replace(/\.md$/, ""));
 const lockNames = Object.keys(LOCK.skills);
 
 test("library has the expected skills and agents", () => {
-  assert.equal(skillNames.length, 35);
+  assert.equal(skillNames.length, 36);
   assert.equal(agentNames.length, 10);
   assert.ok(existsSync(join(LIB, "HANDOFF.md")), "HANDOFF.md missing");
   assert.ok(existsSync(join(LIB, "SAFETY.md")), "SAFETY.md missing");
@@ -316,7 +317,7 @@ test("route covers research, operator, and project-scope capability paths", () =
 
 test("orchestrator owns only meta skills", () => {
   const fm = frontmatter(readFileSync(join(AGENTS_DIR, "orchestrator.md"), "utf8"), "orchestrator");
-  assert.deepEqual(agentSkills(fm).sort(), ["handoff", "route", "route-external"]);
+  assert.deepEqual(agentSkills(fm).sort(), ["agent-permissions", "handoff", "route", "route-external"]);
   const context = frontmatter(readFileSync(join(AGENTS_DIR, "context-keeper.md"), "utf8"), "context-keeper");
   assert.ok(agentSkills(context).includes("document"));
 });

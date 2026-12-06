@@ -40,7 +40,7 @@ test("SECURITY.md covers every internal skill", () => {
   const internal = readdirSync(join(ROOT, "library", "skills"))
     .filter((name) => statSync(join(ROOT, "library", "skills", name)).isDirectory())
     .sort();
-  assert.equal(internal.length, 35);
+  assert.equal(internal.length, 36);
   const names = tableNames();
   for (const name of internal) assert.ok(names.has(name), `SECURITY.md has no row for internal skill ${name}`);
 });
@@ -58,10 +58,10 @@ test("SECURITY.md covers every external skill with its locked source and license
   }
 });
 
-test("SECURITY.md total coverage is 35 internal + 24 external rows", () => {
+test("SECURITY.md total coverage is 36 internal + 24 external rows", () => {
   const internal = readdirSync(join(ROOT, "library", "skills"))
     .filter((name) => statSync(join(ROOT, "library", "skills", name)).isDirectory());
-  assert.equal(internal.length + Object.keys(LOCK.skills).length, 59);
+  assert.equal(internal.length + Object.keys(LOCK.skills).length, 60);
   assert.ok(tableRows().length >= 44, "SECURITY.md must list at least 44 skill rows");
   assert.equal(tableRows().filter((name) => name === "document").length, 2, "document must have an internal and an external row");
 });

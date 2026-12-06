@@ -642,6 +642,9 @@ export async function runInit(args: InitArgs, deps: InitDeps = {}): Promise<Init
 
   if (scope === "project") {
     await writeRestrictionsTemplate({ dir: args.dir, force: args.force, dryRun: args.dryRun });
+    if (!args.dryRun) {
+      await applyRestrictions({ projectDir: args.dir, scope: "project" });
+    }
   }
 
   if (args.writeAgentConfig) {

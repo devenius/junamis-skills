@@ -1,5 +1,13 @@
 {
   "$schema": "./.junamis/schemas/opencode.restrictions.schema.json",
   "schema_version": 1,
-  "agents": {}
+  "agents": {
+    "researcher": {
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "docs/research/**", "effect": "allow" },
+        { "action": "edit", "resource": "docs/records/**", "effect": "deny" }
+      ]
+    }
+  }
 }

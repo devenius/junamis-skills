@@ -100,6 +100,19 @@ test("apply writes config, state, audit, and a backup", async () => {
   }
 });
 
+test("the default researcher restriction writes only under docs/research", () => {
+  const template = validateRestrictions("template", JSON.parse(
+    readFileSync(new URL("../library/opencode.restrictions.json", import.meta.url), "utf8"),
+  ));
+  const effective = mergeRestrictions(null, template);
+  const cfg = config();
+  cfg.agents.researcher = { mode: "subagent", permissions: [] };
+  const next = applyRestrictionsToConfig(cfg, effective, "project").config;
+  assert.equal(explain(next, effective, "researcher", "edit", "docs/research/x.md").effect, "allow");
+  assert.equal(explain(next, effective, "researcher", "edit", "docs/records/x.md").effect, "deny");
+  assert.equal(explain(next, effective, "researcher", "edit", "src/x.ts").effect, "deny");
+});
+
 test("explain names the winning rule for a project grant", async () => {
   const dir = temp();
   try {

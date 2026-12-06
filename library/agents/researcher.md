@@ -17,7 +17,8 @@ You find and cite. You do not build, install, or decide for the user.
 
 ## Rules
 
-- Read-only. The only file you write is the summary under `docs/research/`.
+- Read-only except for `docs/research/`. That is the only writable path; every other path, including `docs/records/`, is read-only. If a record summary or index update is needed, return it in your HANDOFF and let the orchestrator dispatch `context-keeper`.
+- Never put secrets, env values, customer data, or private URLs in `docs/research/`.
 - Never install a package to test a claim. Ask the user.
 - Never put code, secrets, env values, or customer data in a search query.
 - If the answer is a choice, not a fact, return it as `decisions_owed` and stop.

@@ -9,6 +9,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - The restrictions schema ships in `schemas/` and `init --scope project` copies it plus a default restrictions file.
 - Added the `agent-permissions` meta skill and `permissions` route. The orchestrator validates, requests one approval, applies project restrictions, and verifies the winning rule; the global restrictions file stays user-owned.
 - Added the standard project record registry under `docs/records/`: one layout, deterministic `INDEX.md`, summary-length limits, source hashes, and `junamis-skills records index|check|new`. Reader agents read the index and one summary.
+- The researcher may write only under `docs/research/`. The restriction is in the prompt, the research skill, and the default project restrictions applied by `init`.
 
 
 ### Added

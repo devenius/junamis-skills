@@ -12,6 +12,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - The researcher may write only under `docs/research/`. The restriction is in the prompt, the research skill, and the default project restrictions applied by `init`.
 - Added `junamis-skills agents list|explain|check` and `.junamis/agents-inventory.json`: library agents, OpenCode built-ins, global/project OpenCode agents, and inline entries, with project scope winning and dispatchability marked.
 - Added decisions 0026 (restrictions), 0027 (project record registry), and 0028 (agent inventory), and updated `AGENTS.md`, `README.md`, and `junamis-skills.yml` for the new commands and precedence.
+- The orchestrator now checks bootstrapped contents, understands the question, then creates one worktree from the default branch. Every sub-agent shares that worktree and branch with a disjoint directory/file scope; parallel dispatch is allowed only when scopes do not overlap. Sub-agents never commit; the orchestrator commits the combined result. Added decision 0029.
 
 
 ### Added

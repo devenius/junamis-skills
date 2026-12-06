@@ -142,35 +142,25 @@ Do not hardcode agent names anywhere outside `src/targets/`.
 - The orchestrator works in the project checkout on `task/<task-slug>` and commits there. The state root (`<project>/.orchestrator/`) and the design registry (`<project>/docs/design/`) live in that checkout.
 - Read-only work (questions, reviews, lookups) may run in the main checkout.
 
-### Delegation worktrees
+### One task worktree, parallel scopes
 
-Every delegated task runs in its own worktree inside the project: `<project>/.worktrees/<task-slug>-<subtask>` on branch `task/<task-slug>-<subtask>`, cut from the task branch.
+The orchestrator checks bootstrapped contents first, understands the question, then creates one worktree from the default branch:
 
 ```bash
-git worktree add .worktrees/<task-slug>-<subtask> -b task/<task-slug>-<subtask> task/<task-slug>
+git worktree add .worktrees/<task-slug> -b task/<task-slug> origin/main
 ```
 
-- The brief names the worktree's absolute path, the branch, and an explicit allowed-file list. The sub-agent edits only those files and reads only what the brief allows. If it needs another file, it asks the orchestrator; it never checks out or edits outside its allocation.
-- The Delegation plan records one owner per file, so two active tasks never edit the same file.
-- Specialists work only in the worktree path the orchestrator gives them. They do not ask whether to use a worktree, do not leave it, and never touch `main`.
-- **Limit: 8 worktrees.** Before creating a new one, count the `git worktree list` entries under `<project-root>/.worktrees/`. At 8 or more, prune only a worktree whose branch is merged into the task branch and whose tracked and untracked working tree is clean (`git status --porcelain` empty). Use `git worktree remove <path>`; never `rm -rf`. If no merged and clean worktree can be pruned, stop and ask the user which one to remove. Never remove an unmerged or dirty worktree.
-
-### Merge back
-
-When a sub-agent finishes:
-
-1. `git -C <worktree> status --porcelain` is empty, or the sub-agent committed its allocated files on its sub-branch.
-2. `git diff --name-only task/<task-slug>...task/<task-slug>-<subtask>` is a subset of the allowed files. A diff outside the allocation is a finding; do not merge.
-3. Run the task checks in the worktree.
-4. On the task branch, merge with `git merge --no-ff task/<task-slug>-<subtask>`.
-5. On conflict, run `git merge --abort`, stop, and ask the user. Never hand-edit a conflict and never force a merge.
-6. Then `git worktree remove <worktree>` and `git branch -d task/<task-slug>-<subtask>`.
-
-Sub-agents never create a pull request and never merge.
+- The worktree is the project root for the session: state root, design registry, records, config, commits, and the pull request all live there.
+- Every sub-agent is dispatched into that same worktree and the same `task/<task-slug>` branch. There are no sub-branches and no per-subtask worktrees.
+- The brief names the shared worktree path, the shared branch, and an explicit directory/file scope. The sub-agent edits only that scope and reads only what the brief allows.
+- The Delegation plan records one owner per directory/file scope. Two active tasks never share a scope. A generated artifact has one owner.
+- Parallel dispatch is allowed only when scopes are disjoint. For example, one agent researches, one builds components, one reviews migrations, and one tests error handling, each in a different scope.
+- Sub-agents do not commit, merge, or open a pull request. The orchestrator reviews the combined diff, runs the checks, and commits on the shared task branch.
+- **Limit: 8 worktrees.** Before creating a new one, count the `git worktree list` entries under `<project-root>/.worktrees/`. At 8 or more, remove only a worktree whose branch is merged and whose working tree is clean (`git status --porcelain` empty). Use `git worktree remove <path>`; never `rm -rf`. If none qualifies, stop and ask the user which one to remove. Never remove an unmerged or dirty worktree.
 
 ### Pull requests
 
-- One pull request per approved batch. After every task is merged into `task/<task-slug>` and the full gate passes, the orchestrator summarizes the work and asks the user to approve opening the pull request.
+- One pull request per approved batch. After every task is complete in the shared worktree and the full gate passes, the orchestrator summarizes the work and asks the user to approve opening the pull request.
 - On approval: commit any remaining orchestrator changes on the task branch, `git push -u origin task/<task-slug>`, open one pull request with `gh pr create`, report the URL, and stop. The agent's authority ends at `gh pr create`.
 - The orchestrator never merges, never uses `--admin`, never pushes `main`, never force-pushes, never tags, and never rebases or resets `main`. The user reviews and merges; the orchestrator never does. `gh pr merge`, `--admin`, and `main` pushes are denied in `opencode.json`.
 - No self-merge. No bypass. No direct push to `main`, even for the repository owner. `git push origin main`, force pushes, and `--no-verify` commits stay denied.

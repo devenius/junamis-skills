@@ -72,23 +72,22 @@ test("the pull request template records that the agent created but did not merge
   assert.match(TEMPLATE, /no approval was reused/i);
 });
 
-test("the orchestrator checks the branch and designs the delegation", () => {
-  assert.match(ORCHESTRATOR, /## Branch and worktree isolation/);
-  assert.match(ORCHESTRATOR, /git branch --show-current/);
-  assert.match(ORCHESTRATOR, /git switch -c task\/<task-slug>/);
+test("the orchestrator bootstraps, understands, then creates one worktree", () => {
+  assert.match(ORCHESTRATOR, /## Bootstrap and worktree isolation/);
+  assert.match(ORCHESTRATOR, /git worktree add <project>\/\.worktrees\/<task-slug>/);
   assert.match(ORCHESTRATOR, /## Delegation plan/);
-  assert.match(ORCHESTRATOR, /allowed files/i);
-  assert.match(ORCHESTRATOR, /git merge --no-ff/);
+  assert.match(ORCHESTRATOR, /scope/i);
+  assert.match(ORCHESTRATOR, /parallel/i);
   assert.match(ORCHESTRATOR, /one pull request/i);
   assert.match(ORCHESTRATOR, /the user merges/i);
 });
 
-test("AGENTS.md and CONTRIBUTING.md record the branch-per-prompt and worktree merge-back flow", () => {
+test("AGENTS.md and CONTRIBUTING.md record the one-worktree, parallel-scope flow", () => {
   for (const text of [AGENTS, CONTRIBUTING]) {
-    assert.match(text, /git branch --show-current/);
-    assert.match(text, /git switch -c task\/<task-slug>/);
-    assert.match(text, /allowed files/i);
-    assert.match(text, /git merge --no-ff/);
+    assert.match(text, /one worktree/i);
+    assert.match(text, /same worktree/i);
+    assert.match(text, /scope/i);
+    assert.match(text, /parallel/i);
     assert.match(text, /one pull request/i);
     assert.match(text, /The user reviews and merges; the orchestrator never does\./);
   }

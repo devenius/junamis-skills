@@ -1,6 +1,6 @@
 # 0021 — Agent settings and runtime conformance
 
-**Status:** accepted
+**Status:** accepted; model-surface and `agents`-block clauses superseded by 0023
 **Date:** 2026-12-01
 
 ## Context

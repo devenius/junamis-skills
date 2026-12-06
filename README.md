@@ -53,7 +53,7 @@ npx github:devenius/junamis-skills init --scope project
 npx github:devenius/junamis-skills status
 ```
 
-`init` writes the setup guide, writes `opencode.json` when it is missing (OpenCode only), installs the library, and installs every pinned external skill. Use `--force` to overwrite a guide, config, or library file you edited.
+`init` writes the setup guide, writes or merges `opencode.json` (always for a project install; global for OpenCode), installs the library, and installs every pinned external skill. An existing config keeps your keys and gets the managed agents block and config guard; use `--force` to replace it.
 
 ### Option C: Install from GitHub Packages (mirror)
 
@@ -73,7 +73,7 @@ The CLI has two working commands and `help`.
 
 | Command | What it does |
 |---|---|
-| `init [--agent opencode\|claude] [--scope global\|project] [--dir <path>] [--force] [--dry-run]` | In order: writes `junamis-skills-guide.md` and its marker; writes/refreshes `opencode.json` for OpenCode (only when missing, or with `--force`); installs the library; installs every pinned external skill non-interactively. Exits 1 only when an external install fails. |
+| `init [--agent opencode\|claude] [--scope global\|project] [--dir <path>] [--force] [--dry-run]` | In order: writes `junamis-skills-guide.md` and its marker; writes or merges `opencode.json` (always project scope; global for OpenCode); installs the library; installs every pinned external skill non-interactively. Exits 1 only when an external install fails. |
 | `status [--dir <path>] [--scope global\|project\|all]` | Reports the guide, marker, per-target internal/external skill counts, canonical agents and link state, legacy leftovers (informational), library manifest validity, `opencode.json` validity, external skill coverage, and the `SECURITY.md` scan record. Exits 1 only when a detected target's manifest or config is invalid, or project JSON is malformed. Default scope: `global` (matching `init`). |
 | `sandbox enable\|status\|disable --dir <path> [--adopt] [--force]` | Writes or removes a marker-gated unrestricted profile. Never touches the global config. |
 | `help` | Prints usage. |
@@ -131,8 +131,24 @@ then the global file, then the project file:
 - `init --sync-agents` rewrites only the managed `agents` block of an existing
   `opencode.json` and keeps a `.bak`.
 - `status --agents` prints the effective map and where each value came from.
-- `opencode.json` no longer pins models. Agent frontmatter is the source; an
-  explicit `agents` entry would shadow it.
+- `opencode.json` lists every agent with a mode. No agent ships a model; the
+  orchestrator and every subagent inherit the selected parent model. Add a
+  `model` to an agent entry to pin it. `--sync-agents` preserves it.
+
+### Routing and skill discovery
+
+The orchestrator is a router and state machine, not a worker. It may run its own
+state CLI and bootstrap its own CLI, but every work skill, internal or external,
+is dispatched to a specialist.
+
+Before classifying a request, `route` inventories project and global skills and
+writes `.junamis/skills-inventory.json`. Project scope wins over global, internal
+wins over external, and a duplicate records `shadowed_by`. An external skill is
+adapted by `route-external`; a skill installed outside `skills-lock.json` is
+untrusted and requires the `SAFETY.md` gate.
+
+Every agent reads the closest `AGENTS.md` from its working directory upward. It
+wins over every parent or global `AGENTS.md`.
 
 ### Conformance
 
@@ -183,6 +199,7 @@ registry actions stay gated even there.
 - Install record: `~/.config/junamis/skills/installed/library-<agent>.json`
 - Project scope: `<project>/.config/junamis/skills/{skills,agents,*.md,installed}` mirrors the internal side. External skills stay at the target's project skills directory, and project agent links stay at its project agents directory.
 - Session state and the guide marker stay in `.junamis/` (`handoff.md`, `junamis-skills.json`).
+- OpenCode config: `~/.config/opencode/opencode.json` globally, or `<project>/opencode.json` for a project install. Every agent is denied edits; the orchestrator may request a project edit with single-use approval.
 
 For OpenCode the split is: internal skills in `~/.config/junamis/skills/skills`, canonical agents in `~/.config/junamis/skills/agents`, shared docs in `~/.config/junamis/skills/*.md`, the install manifest in `~/.config/junamis/skills/installed/library-opencode.json`, links in `~/.config/opencode/agents`, and external skills in `~/.agents/skills`. Other targets keep one skills directory for both kinds.
 

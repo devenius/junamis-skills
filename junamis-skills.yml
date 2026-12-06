@@ -74,14 +74,15 @@ Features:
   AgentSettings:
     Description: >
       Optional per-agent overrides. Package defaults come from
-      library/agents/*.md frontmatter; the global agents.json and the project
-      .junamis/agents.json override them per key.
+      library/agents/*.md; the global agents.json and the project
+      .junamis/agents.json override them per key. No agent ships a model.
     Precedence: "package default < ~/.config/junamis/skills/agents.json < <project>/.junamis/agents.json"
     Keys: "model (string or per-target map), fallback_models, enabled, extends, source, description, skills; top-level routing maps a path or skill to an agent id"
     Rules: "Unknown keys are errors. The orchestrator cannot be disabled or replaced. Routing must name an enabled agent."
-    Render: "Model and fallback are rendered into the agent Markdown for the target that accepts them; a plain string model is OpenCode-only."
+    Render: "Model and fallback are rendered into the agent Markdown when a user sets them; a plain string model is OpenCode-only."
     CLI: "init --write-agent-config, init --sync-agents, status --agents"
-    Shadowing: "opencode.json no longer ships an agents block; an explicit entry would take precedence over the agent file."
+    ConfigBlock: "opencode.json lists every agent with mode primary or subagent. It ships no model; a user may add one, and --sync-agents preserves it."
+    Guard: "Every agent is denied project and global opencode.json edits. The orchestrator may request a project edit with a single-use ask; global stays denied."
 
   Conformance:
     Description: >
@@ -111,7 +112,7 @@ Features:
       OpenCode config, library, then every pinned external skill.
     Order:
       - "writeGuide writes junamis-skills-guide.md and .junamis/junamis-skills.json once."
-      - "writeOpencodeConfig writes opencode.json only when missing, or with --force; no prompt."
+      - "writeOpencodeConfig always writes or merges opencode.json for project scope (every target) and for a global OpenCode install; it preserves user keys and writes a .bak."
       - "planLibraryInstall/applyLibraryInstall copy skills and shared docs, write canonical agents, and link them into the target agents directory."
       - "installExternal installs every lock entry through the pinned scanner."
     DryRun: "init --dry-run reports all four steps and writes nothing, with no network."
@@ -245,9 +246,9 @@ Functionality:
     - "Summary: prints guide, config, library, external counts, and the exit state."
 
   StatusChecks:
-    - "Guide and marker are required when the project scope is selected."
+    - "A project-scope opencode.json is required; a guide alone is not enough. The guide and marker stay informational."
     - "At least one target must have a valid library manifest per selected scope."
-    - "An existing opencode.json must use V2 permissions, policies, mcp.servers, and plugins; a malformed or V1-only file fails."
+    - "An existing opencode.json must use V2 permissions, policies, mcp.servers, plugins, and an optional agents object; a malformed or V1-only file fails."
     - "External coverage is required when the global scope is selected."
     - "SECURITY.md and its Last external scan line are always required."
 
@@ -343,8 +344,11 @@ Decisions:
   - "0018: The orchestrator's authority ends at gh pr create; it never merges, uses --admin, pushes main, force-pushes, tags, or rebases/resets main, and the user reviews and merges. Every approval is single-use: one command in one prompt, consumed when that command runs or fails, never standing, never reused. gh pr merge, main pushes, HEAD:main, and --force-with-lease are hard-denied in opencode.json and mirrored in HARD_DENY_POLICIES."
   - "0019: The orchestrator checks git branch --show-current at the start of every prompt and creates task/<task-slug> from the latest default branch when on main or a detached HEAD. It works and commits in the project checkout on that branch, plans the delegation with one owner per file, gives each delegated task its own .worktrees/<task-slug>-<subtask> worktree and allowed-file list, merges each sub-branch back with git merge --no-ff, removes the worktree, and opens one pull request per approved batch. Sub-agents commit only their allocated files on their sub-branch, never merge, and never create a pull request. git switch/checkout main and git branch -d/-D main are hard-denied."
   - "0020: npmjs is the primary public registry for @devenius/junamis-skills and GitHub Packages is the mirror. The package name is already scoped, publishConfig sets access public and no registry, CI stages to npmjs through a GitHub Actions trusted publisher (publish.yml, environment npm-publish, OIDC with id-token write, npm stage publish) and a maintainer approves with 2FA. The agent never runs a registry mutation; pnpm publish:npm is a read-only checklist that prints the exact command."
-  - "0021: Agent model and fallback chain live in library/agents/*.md frontmatter. Optional agents.json (global then project) overrides per key; the orchestrator cannot be disabled or replaced. The shipped opencode.json drops its agents block so the file is authoritative. ORCHESTRATOR.md is installed at the config root and loaded globally, and the state engine enforces preflight, verify-diff, pr-opened, the dispatch cap, and agent-settings drift."
+  - "0021: Agent model and fallback chain live in library/agents/*.md frontmatter. Optional agents.json (global then project) overrides per key; the orchestrator cannot be disabled or replaced. ORCHESTRATOR.md is installed at the config root and loaded globally, and the state engine enforces preflight, verify-diff, pr-opened, the dispatch cap, and agent-settings drift. Model-surface and agents-block clauses superseded by 0023."
   - "0022: The sandbox profile is marker-gated and separate from the reviewed profile. sandbox enable is the only new command; it refuses a non-empty directory without --adopt, a non-sandbox opencode.json without --force, and the global OpenCode directory. The profile is not a filesystem sandbox; remote and registry actions stay gated."
+  - "0023: No agent ships a default model; subagents inherit the parent model and a user may pin one in opencode.json. Every agent is listed under agents with a mode. A project install always writes or merges opencode.json; a global install writes it only for OpenCode. Every agent is denied config edits; the orchestrator may ask for a project edit, never a global one."
+  - "0024: The orchestrator routes and manages state only. It may bootstrap its own CLI, but every work skill is dispatched to a specialist. route/SKILL.md is the single route table; every external skill has one owner; user-installed skills are untrusted and gated."
+  - "0025: The closest AGENTS.md wins. The library adds the P1 and P2 capability skills (review, a11y, ci, stack-detect, observability, infra, load-test, i18n, mobile, db-perf, auth, payments, email, search, realtime) and a mobile agent."
 
 Limitations:
   - "No third-party skill content is shipped; init needs network access to fetch and scan external skills."

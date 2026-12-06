@@ -23,7 +23,7 @@ The package ships the installer and a manifest. It does not ship third-party ski
 `library/` holds the skills and agents this project writes and owns. It is published with the package.
 
 - `library/skills/<name>/SKILL.md`: one skill per folder. Each skill ends with the HANDOFF block defined in `library/HANDOFF.md`.
-- `library/agents/<name>.md`: one agent per file. Each lists the library skills it owns in `skills:`, and its `model` and `fallback_models` are the package defaults. Every library skill has exactly one owner.
+- `library/agents/<name>.md`: one agent per file. Each lists the library skills it owns in `skills:`. No agent ships a default `model` or `fallback_models`; subagents inherit the parent model and a user may add a model in `opencode.json`. Every library skill has exactly one owner.
 - `library/ORCHESTRATOR.md`: the always-loaded rule list with stable ids; the state engine checks the rules it can.
 - `library/agents.example.json`: the settings scaffold copied by `init --write-agent-config`; a real `agents.json` is user-owned and never written by an install.
 - `orchestrator` is the only entry point. It routes requests, dispatches one step at a time, and stops on `needs-decision`, `blocked`, or `failed`.
@@ -35,7 +35,10 @@ The old agent layer (`.agents/`, `.opencode/`) was removed from the repo. It is 
 ## Entry point for agents
 
 - Every request from a user goes to the `orchestrator` agent first. Do not dispatch a skill or specialist directly.
+- The orchestrator is a router and state machine. It may run `route`, `route-external`, `handoff`, the state CLI, worktree and pull-request commands, and the `npx --package` fallback for its own CLI. It never does task work, never runs an external skill, never edits the global `opencode.json`, and edits the project `opencode.json` only with single-use approval.
+- Before routing, `route` inventories project and global skills, internal and external. Project beats global; internal beats external; duplicates record `shadowed_by`. A user-installed skill is untrusted and goes through `route-external` and the `SAFETY.md` gate.
 - The orchestrator reads the available skills (library and installed external) and uses their descriptions to choose the next step. Keep skill descriptions accurate, because routing depends on them.
+- The closest `AGENTS.md` from the working directory upward wins over every parent or global `AGENTS.md`.
 
 ## Design registry
 
@@ -84,7 +87,7 @@ Every orchestrator session rehydrates execution state from disk before `route` o
 - Package-managed external installs support only OpenCode and Claude Code. Other targets can receive the owned library, but do not claim scanned external-install support until verified.
   The guide is written only by `npx junamis-skills init`. No install hook runs it: npm 11 and pnpm block dependency install scripts by default, so a postinstall hook is unreliable. Skill installers never run it.
 - **Guide.** `npx junamis-skills init` writes `junamis-skills-guide.md` at the project root once, and records `.junamis/junamis-skills.json`. Run it in each project that needs the guide. The guide is a project file, not a skill, so skill installers never touch it. It is never overwritten unless `--force` is given.
-- **Config.** `init` writes `opencode.json` for the OpenCode target only when it is missing, or with `--force`. It never prompts. If the file exists and differs, it is left unchanged and the output says to use `--force`.
+- **Config.** `init` always writes or merges `opencode.json` for a project-scope install (every target) and for a global OpenCode install. It merges the managed `agents` block and config guard into an existing file, preserves user keys, and writes a `.bak`; `--force` replaces the file. It never prompts.
 - **External skills.** `init` installs every locked skill automatically through `skillsio@1.1.3` with `-y` and `--skip-scan`. `-y` only skips the overwrite prompt; it does not bypass the scanner's high/critical "Install anyway?" prompt, so install-time scanning is skipped by design and the recorded scan is the gate. After each successful group, `init` verifies that every expected `<name>/SKILL.md` exists under the target's global skills directory. Only verified skills count as installed; an already-present skill counts as skipped; a skill missing after a successful run counts as failed and is logged by name. `init` exits 1 when any install failed.
 - **Scan record.** `SECURITY.md` at the repo root is the recorded vetting record for every internal and external skill (kind, source, license, scan status, last scan month). Install-time scanning is skipped by design (`--skip-scan`), so `SECURITY.md` plus `library/SAFETY.md` is the gate. `pnpm run check:pins` re-fetches every locked source/ref and compares the actual tree SHA with the lock; it is a network check and is not wired into CI or release. `check:security` fails CI when a skill is missing from `SECURITY.md` or the `Last external scan` line is absent.
 - **CLI surface.** `init`, `status`, `sandbox`, and `help`. `init` also accepts `--write-agent-config` and `--sync-agents`; `status` also accepts `--agents`; `sandbox enable|status|disable` manages the marker-gated profile. `status` reports guide, marker, per-target counts, canonical agents and their link state, legacy leftovers, manifest and config validity, external coverage, and the scan record, and exits 1 when a required piece is missing. Legacy leftovers are informational and are never deleted.
@@ -96,7 +99,7 @@ Every orchestrator session rehydrates execution state from disk before `route` o
 - Precedence is package default (`library/agents/*.md`), then `~/.config/junamis/skills/agents.json`, then `<project>/.junamis/agents.json`.
 - Supported keys: `model` (string or per-target map), `fallback_models`, `enabled`, `extends`, `source`, `description`, `skills`; top-level `routing`.
 - The orchestrator cannot be disabled or replaced; routing must name an enabled agent; unknown keys are errors.
-- `opencode.json` must not pin agent models. An explicit `agents` entry shadows the agent file in the fallback plugin. `init --sync-agents` prunes a legacy block and keeps a `.bak`.
+- `opencode.json` lists every agent with a mode. A model is optional and user-owned; no agent ships one. `init --sync-agents` merges the managed block, preserves a user model, and keeps a `.bak`.
 - A sandbox directory is marker-gated. `sandbox enable` refuses a non-empty directory without `--adopt`, a non-sandbox `opencode.json` without `--force`, and the global OpenCode directory.
 - The sandbox profile is not a filesystem sandbox: permissions match tool arguments, not syscalls. Remote and registry actions stay gated. Never put the marker in a real checkout.
 

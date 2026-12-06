@@ -24,6 +24,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Added the P1 capability skills: `review` (reviewer), `a11y` (frontend), `ci` (maintainer), and `stack-detect` (maintainer), with route rows and SECURITY.md rows.
 - Added the P2 capability skills: `observability` and `infra` (operator), `load-test` (reviewer), `i18n` (frontend), `mobile` (new mobile agent), `db-perf`, `auth`, `payments`, `email`, and `search` (maintainer), and `realtime` (nestjs), each with a route row and a SECURITY.md row.
 - Added the `mobile` subagent for React Native, Expo, and Flutter; the roster is now 10 agents and 35 internal skills.
+- Added decisions 0023 (agent config and model inheritance), 0024 (orchestrator-only routing and skill inventory), and 0025 (AGENTS.md precedence and capability batch). Decision 0021 is marked superseded for its model/config clauses.
+- Updated `AGENTS.md`, `README.md`, and `junamis-skills.yml` for the new routing, inventory, config, precedence, ownership, and capability rules.
 
 ## [1.2.0] - 2026-12-01
 

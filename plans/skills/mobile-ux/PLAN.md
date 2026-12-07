@@ -78,6 +78,8 @@ The outcome is a screen that remains usable on a small phone, a large phone, a t
 - Failure/security: a screen reader reads the masked password and the analytics event includes the typed value. Expect a security escalation to `mobile-security`, redaction and a verification test.
 - Rubric: the response must name the failing constraint (inset, height, focus, target size, state), cover both platforms and themes, include large text and keyboard evidence, and state which device combinations remain unverified.
 
+- Completion criteria: the screen is usable at the smallest supported width, large text, keyboard open, both themes and with a screen reader; remaining device gaps are listed.
+
 ## Related first-party skills
 
 - `mobile` — parent family and platform constraints.

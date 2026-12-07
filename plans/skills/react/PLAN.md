@@ -20,8 +20,15 @@ The family entry point for React work that spans more than one concern. It owns:
 
 1. **React-stack discovery.** Determine the installed `react` and `react-dom` majors (including canary/RC or vendor-pinned builds), whether a meta-framework owns routing and data (`next`, React Router framework mode, Remix, Expo, an SPA build with Vite), whether React Server Components and Server Actions are available, whether the React Compiler is enabled, and which router, data layer, styling system, component library and test runner are present.
 2. **Render and ownership mapping.** Decide where the server/client boundary falls, which state is owned by the URL, the server, a component, a shared store or a form, and which parts of the tree are inside Suspense, transitions or error boundaries.
-3. **Selective child selection.** Choose the smallest useful set of `react-components`, `react-hooks`, `react-state`, `react-rendering`, `react-performance` and `react-testing`. The family never requires all six.
-4. **Cross-cutting sequencing.** Plan a vertical slice so component API, state ownership, data fetching, loading/error behavior and verification are decided together rather than patched afterwards.
+3. **Selective child selection.** Choose the smallest useful set; the family never requires all six.
+   - `react-components` — component/prop/composition design, controlled inputs, keys/identity or boundaries.
+   - `react-hooks` — effect purpose, dependencies, cleanup, refs, subscriptions or custom hooks.
+   - `react-state` — state ownership, derived state, reducers, context or external-store integration.
+   - `react-rendering` — Suspense, transitions, hydration, streaming SSR, RSC boundaries or render purity.
+   - `react-performance` — only after a measured render, waterfall or bundle problem exists.
+   - `react-testing` — component behavior, integration, async UI or accessibility assertions.
+4. **Selective cross-domain composition.** Add `frontend`/`frontend-*` for layout, navigation, forms, feedback or design-system method; `typescript` only for non-trivial typing; `state-management` only when the question is vendor-neutral store or server-state choice; `testing` only for strategy, fixtures or CI; `frontend-accessibility` for the accessibility standard; `performance` only when budgets or measurement method are involved. A narrow component task loads one child and at most one adjacent skill; none of these is mandatory.
+5. **Cross-cutting sequencing.** Plan a vertical slice so component API, state ownership, data fetching, loading/error behavior and verification are decided together rather than patched afterwards.
 
 It does not own generic UI composition, layout, navigation, forms, i18n, accessibility or design-token policy (`frontend`, `frontend-*`), TypeScript language mechanics (`typescript`), vendor-neutral state selection (`state-management`, `state-management-*`), test strategy (`testing`, `testing-*`), performance budgets (`performance`, `performance-*`) or framework routing/data conventions (`nextjs`, `nextjs-*`, `astro`, etc.). This plan must link to those homes rather than restate them.
 

@@ -20,8 +20,15 @@ The family entry point for Angular work that spans more than one concern. It own
 
 1. **Angular-stack discovery.** Determine the installed Angular major, standalone-versus-NgModule architecture (or a hybrid), signals versus RxJS versus both, zone.js versus zoneless change detection, SSR/hydration/prerender configuration, router setup, forms strategy, build system and test runner.
 2. **Architecture and boundary mapping.** Decide feature boundaries, dependency-injection scope, route-level providers, server/client rendering boundaries, and where state and data access live.
-3. **Selective child selection.** Choose the smallest useful set of `angular-components`, `angular-reactivity`, `angular-services`, `angular-forms`, `angular-routing` and `angular-testing`. The family never requires all six.
-4. **Version-appropriate sequencing.** Plan a vertical slice so template syntax, reactivity model, DI, routing, forms and verification are consistent with the installed Angular major rather than a remembered one.
+3. **Selective child selection.** Choose the smallest useful set; the family never requires all six.
+   - `angular-components` — standalone/NgModule structure, templates, inputs/outputs, projection, queries or `@defer`.
+   - `angular-reactivity` — signals, RxJS, effects, async pipes, change detection or subscription cleanup.
+   - `angular-services` — DI scope, HTTP, interceptors, guards/resolvers or service-owned state.
+   - `angular-forms` — typed reactive forms, validation, dynamic arrays or custom controls.
+   - `angular-routing` — route configuration, lazy loading, guards/resolvers or route-level SSR modes.
+   - `angular-testing` — TestBed, harnesses, HTTP/router integration or signal/effect tests.
+4. **Selective cross-domain composition.** Add `frontend`/`frontend-*` for layout, navigation, forms, feedback or design-system method; `typescript` only for non-trivial forms/generics/template typing; `state-management` only when the question is vendor-neutral store or server-state policy; `testing` only for strategy, fixtures or CI; `frontend-accessibility` for the accessibility standard; `performance` only when a budget or measurement is involved. A narrow task loads one child and at most one adjacent skill; none is mandatory.
+5. **Version-appropriate sequencing.** Plan a vertical slice so template syntax, reactivity model, DI, routing, forms and verification are consistent with the installed Angular major rather than a remembered one.
 
 It does not own generic layout/navigation/forms/feedback/accessibility method (`frontend`, `frontend-*`), TypeScript mechanics (`typescript`), vendor-neutral state selection (`state-management`, `state-management-*`), test strategy (`testing`, `testing-*`) or performance budgets (`performance`, `performance-*`). It links to those homes.
 

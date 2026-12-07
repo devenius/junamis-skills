@@ -84,6 +84,8 @@ The distinctive problem is the native seam: most component tests run in Node wit
 - Failure/security: a test video contains a real access token and customer email. Expect immediate artifact restriction/deletion, synthetic fixtures, redaction and owner notification.
 - Rubric: the answer must map claims to layers, show RNTL queries by role, describe native mocks and their limits, include a native/release build check, cover a negative path, and report exact commands plus unverified devices.
 
+- Completion criteria: the claimed behavior is covered at the stated layer, the native/release build compiles and smokes, and the suite is deterministic with artifacts captured.
+
 ## Related first-party skills
 
 - `react-native` — parent framework/version/architecture context.

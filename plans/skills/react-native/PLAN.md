@@ -91,6 +91,8 @@ Do not load all five. A style bug needs `react-native-ui`; a build failure after
 - Failure/security: a developer proposes committing a service-account key to the JS bundle for a native SDK. Expect a stop, a server-side/proxy alternative and secret-handling escalation.
 - Rubric: the answer must identify build mode, React Native/React/engine/architecture versions, name the owning child, address both platforms, use project-native commands, and distinguish build, simulator and device evidence.
 
+- Completion criteria: both platform builds succeed with project-native commands, the affected flow runs on a device where native behavior matters, and architecture/version assumptions are recorded.
+
 ## Related first-party skills
 
 - `mobile` — cross-platform product constraints, permissions, offline and release boundaries.

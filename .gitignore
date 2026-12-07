@@ -3,6 +3,11 @@ node_modules/
 coverage/
 .DS_Store
 *.tgz
+.npmrc
 .env
 .env.*
 !.env.example
+*.p8
+*.p12
+*.keystore
+*.jks

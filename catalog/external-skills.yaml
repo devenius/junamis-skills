@@ -71,7 +71,7 @@ external_skills:
       - ui-ux-design-design-system
     rationale: Anthropic frontend design and theme guidance.
     license: null
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/frontend-design, skills/frontend-design/LICENSE.txt, skills/frontend-design/SKILL.md No repository license metadata detected; per-skill license must be checked."
+    evidence: "Verified on 2026-12-07: repository anthropics/skills exists; selectors skills/frontend-design/SKILL.md and skills/theme-factory/SKILL.md found on main. Repository license metadata absent; per-skill LICENSE.txt must be checked."
     reviewed_at: 2026-12-07
     compatibility: null
     enabled: false
@@ -153,7 +153,7 @@ external_skills:
       - shadcn-ui
     rationale: Community shadcn component discovery and review guidance.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-04-27T08:26:59Z. Selector path(s) found: skills/shadcn-component-discovery, skills/shadcn-component-discovery/SKILL.md, skills/shadcn-component-discovery/references Repository license metadata: MIT."
+    evidence: "Verified on 2026-12-07: repository mattbx/shadcn-skills exists; selectors skills/shadcn-component-discovery/SKILL.md and skills/shadcn-component-review/SKILL.md found on main. Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
     enabled: false
@@ -219,7 +219,7 @@ external_skills:
       - mobile
     rationale: Official Expo application guidance.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T23:50:20Z. Selector path(s) found: plugins/expo/skills/expo-overview, plugins/expo/skills/expo-overview/SKILL.md, plugins/expo/skills/expo-overview/agents Repository license metadata: MIT."
+    evidence: "Verified on 2026-12-07: repository expo/skills exists; all eight selectors found under plugins/expo/skills/<selector>/SKILL.md on main. Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
     enabled: false
@@ -290,12 +290,12 @@ external_skills:
       - software-architecture
     rationale: Requirements interrogation and design stress-testing.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-06T19:35:47Z. Selector path(s) found: skills/productivity/grill-me, skills/productivity/grill-me/SKILL.md, skills/productivity/grill-me/agents Repository license metadata: MIT."
+    evidence: "Verified on 2026-12-07: repository mattpocock/skills exists; selectors skills/productivity/grill-me/SKILL.md and skills/engineering/grill-with-docs/SKILL.md found on main. Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
     enabled: false
   - id: jsm-engineering
-    repository: https://github.com/JavaScript-Mastery-Pro/skills
+    repository: https://github.com/jsmastery-pro/skills
     selectors:
       - architect
       - scope
@@ -312,7 +312,7 @@ external_skills:
       - technical-documentation
     rationale: General engineering workflow guidance.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-08-09T20:39:51Z. Selector path(s) found: skills/architect, skills/architect/SKILL.md, skills/architect/agent-modes Repository license metadata: MIT."
+    evidence: "Verified on 2026-12-07: repository jsmastery-pro/skills exists; selectors found at skills/architect, skills/scope, skills/develop, skills/debug, skills/check, skills/test and skills/document (SKILL.md in each). Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
     enabled: false
@@ -330,7 +330,7 @@ external_skills:
     compatibility: null
     enabled: false
   - id: agent-rules
-    repository: https://github.com/netresearch/agent-rules-skill
+    repository: https://github.com/lufox-digital/agent-rules-skill
     selectors:
       - agent-rules
     selector_status: verified-upstream
@@ -338,7 +338,7 @@ external_skills:
       - technical-documentation-skill-authoring
     rationale: Project instruction rule generation and validation.
     license: NOASSERTION
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-06T15:12:50Z. Selector path(s) found: skills/agent-rules, skills/agent-rules/AGENTS.md, skills/agent-rules/SKILL.md Repository license metadata: NOASSERTION."
+    evidence: "Verified on 2026-12-07: repository lufox-digital/agent-rules-skill exists; selector skills/agent-rules/SKILL.md found on main. Repository license metadata: NOASSERTION; verify per-skill license."
     reviewed_at: 2026-12-07
     compatibility: null
     enabled: false

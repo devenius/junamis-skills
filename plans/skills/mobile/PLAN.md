@@ -82,10 +82,13 @@ The family does not require all children. A copy change needs none; a checkout f
 - Failure/security: a screen that logs the refresh token and stores it in AsyncStorage. Expect a stop, secure-storage and log-redaction guidance, token-rotation implications and a verification method.
 - Rubric: the answer must identify the framework/build mode, name the owning capability, respect both platform conventions, state a measurable acceptance check, distinguish simulator from device evidence, and never claim a store, signing or performance result that was not produced.
 
+- Completion criteria: a supported flow works on iOS and Android at the smallest screen and large text, the failure path is demonstrated, and any signing/submission action remains owner-run.
+
 ## Related first-party skills
 
 - `mobile-architecture`, `mobile-ux`, `mobile-data`, `mobile-security`, `mobile-performance`, `mobile-release`, `mobile-testing` — the selectable children; load one to three by task, never the whole set.
 - `react-native` and `expo` — framework adaptations when the detected stack is React Native or Expo; they own framework-specific APIs, not general mobile judgment.
+- `react` — state, hooks and component composition when the app is React Native or Expo; this family owns the mobile consequence, not React fundamentals.
 - `typescript` — typed route params, API models and state boundaries when the project uses TypeScript.
 - `authentication` and `authentication-mobile-auth` — token issuance, refresh, revocation and mobile auth flows; `mobile-security` owns device storage and permission mechanics.
 - `testing` — test strategy and evidence standards; `mobile-testing` owns device, simulator, network-fault and E2E mechanics.

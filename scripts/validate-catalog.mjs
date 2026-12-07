@@ -1,9 +1,12 @@
-import { loadCatalog, loadCategories, loadExternal, loadSchemas, schemaErrors, expectedPath, exists, abs, listDirs, reportErrors } from './lib/common.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadCatalog, loadCategories, loadExternal, loadSchemas, schemaErrors, expectedPath, exists, abs, listDirs, listFiles, reportErrors } from './lib/common.mjs';
 
 const errors = [];
 const schemas = loadSchemas();
 const catalog = loadCatalog();
 const categories = loadCategories();
+for (const err of schemaErrors(schemas.categories, categories)) errors.push(`categories: ${err}`);
 const external = loadExternal();
 const catIds = new Set(categories.categories.map(c => c.id));
 const extIds = new Set(external.external_skills.map(e => e.id));
@@ -50,6 +53,15 @@ const skillDirs = listDirs(abs('skills'));
 for (const d of skillDirs) if (!byId.has(d)) errors.push(`orphan skills/${d}`);
 const planDirs = listDirs(abs('plans', 'skills'));
 for (const d of planDirs) if (!byId.has(d)) errors.push(`orphan plans/skills/${d}`);
+for (const root of ['skills','plans/skills']) {
+  for (const f of listFiles(abs(root))) {
+    const st = fs.lstatSync(f);
+    if (st.isSymbolicLink()) {
+      const real = fs.realpathSync(f);
+      if (!real.startsWith(fs.realpathSync(abs(root)) + path.sep)) errors.push(`symlink escapes ${root}: ${f}`);
+    }
+  }
+}
 
 reportErrors('catalog', errors);
 if (errors.length) process.exit(1);

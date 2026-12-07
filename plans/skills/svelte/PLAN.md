@@ -20,8 +20,12 @@ The family entry point for Svelte work that spans more than one concern. It owns
 
 1. **Svelte-stack discovery.** Determine the installed Svelte major and syntax generation (runes versus legacy `$:`/`export let`), whether SvelteKit or a plain Vite SPA owns routing/SSR, the adapter/deployment target, the store and data-loading conventions, TypeScript setup and test runner.
 2. **Component and reactivity mapping.** Decide component boundaries, prop/event/snippet contracts, where runes or stores own state, and which code runs on the server versus the client.
-3. **Selective child selection.** Choose the smallest useful set of `svelte-components`, `svelte-reactivity` and `svelte-testing`. The family never requires all three.
-4. **Version-matched planning.** Keep Svelte 4 legacy syntax and Svelte 5 runes separate; keep SvelteKit routing/data/SSR conventions in the SvelteKit skill rather than duplicating them here.
+3. **Selective child selection.** Choose the smallest useful set; the family never requires all three.
+   - `svelte-components` — props, bindable values, snippets/slots, events, context or composition.
+   - `svelte-reactivity` — runes versus legacy syntax, stores, effects, cleanup or SSR reactivity.
+   - `svelte-testing` — component, store, SvelteKit data or SSR/hydration tests.
+4. **Selective cross-domain composition.** Add `frontend`/`frontend-*` for layout, navigation, forms, feedback or design-system method; `typescript` only for non-trivial typed props/generics; `state-management` only when the question is vendor-neutral store or server-state policy; `testing` only for strategy, fixtures or CI; `frontend-accessibility` for the accessibility standard; `performance` only when a budget or measurement is involved. A single-component task loads one child and at most one adjacent skill; none is mandatory.
+5. **Version-matched planning.** Keep Svelte 4 legacy syntax and Svelte 5 runes separate; keep SvelteKit routing/data/SSR conventions in the SvelteKit skill rather than duplicating them here.
 
 It does not own generic layout, navigation, forms, feedback, i18n or accessibility method (`frontend`, `frontend-*`), TypeScript mechanics (`typescript`), vendor-neutral state selection (`state-management`, `state-management-*`), test strategy (`testing`, `testing-*`), performance budgets (`performance`, `performance-*`) or SvelteKit-specific routing/adapter conventions (`sveltekit`, `sveltekit-*` when present). It links to those homes.
 

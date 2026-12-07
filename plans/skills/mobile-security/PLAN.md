@@ -84,6 +84,8 @@ Mobile-specific reality: the device is lost or shared, backups may be extracted,
 - Failure/security: a debug build logs the refresh token and the app switcher shows the account screen. Expect an immediate redaction fix, snapshot masking and evidence from a device, plus escalation if tokens may have leaked.
 - Rubric: the answer must classify data, choose platform-backed storage, define refresh and logout semantics, inventory permissions with denial paths, address logs/backups/screenshots/deep links, separate app security from signing credentials, and never claim a store/privacy approval was obtained.
 
+- Completion criteria: secrets are absent from plain storage and logs, refresh is single-flight, denied permissions recover, and a device check confirms the session lifecycle.
+
 ## Related first-party skills
 
 - `mobile` — parent family and framework detection.

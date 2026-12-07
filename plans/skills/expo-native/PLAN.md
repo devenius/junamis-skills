@@ -85,6 +85,8 @@ It does not own UI (`expo-frontend`), API/data behavior (`expo-networking`) or E
 - Failure/security: a deep link `myapp://auth?token=...` logs the token and auto-logs-in. Expect the link treated as untrusted, no token in URLs/logs, validation and escalation to `mobile-security`.
 - Rubric: the answer must explain why Expo Go is insufficient, verify SDK/library compatibility, put native intent in config/plugins, cover permission denial and link/notification cold starts, require a device test, and distinguish dev/preview/production binaries.
 
+- Completion criteria: a development build on a real device shows the module, permission and link/notification paths working, including denial and cold start.
+
 ## Related first-party skills
 
 - `expo` — parent family and mode selection.
@@ -118,7 +120,7 @@ Unbundled and advisory; official Expo docs and the library's current install ins
 - https://docs.expo.dev/versions/latest/sdk/dev-client/ — verify current expo-dev-client behavior.
 - https://docs.expo.dev/config-plugins/introduction/ — verify current config-plugin/prebuild behavior.
 - https://docs.expo.dev/linking/into-your-app/ — verify current deep-link/linking guidance.
-- https://docs.expo.dev/linking/universal-links/ — verify current universal-link setup.
+- https://developer.apple.com/documentation/xcode/supporting-associated-domains — verify current universal-link/associated-domain setup.
 - https://docs.expo.dev/push-notifications/overview/ — verify current notification behavior.
 - https://developer.android.com/training/app-links/verify-android-applinks — verify Android app-link verification.
 

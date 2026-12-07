@@ -82,6 +82,8 @@ It does not own component styling (`expo-frontend`), API/data behavior (`expo-ne
 - Failure/security: an `app.config.ts` injects a private API key into `extra` for runtime use. Expect removal, rotation, a server/proxy design and an explanation that the bundle is public.
 - Rubric: the answer must name the SDK/mode/prebuild state, separate JS-update from native-binary changes, use config over generated edits, resolve monorepo duplicates at the root, and include doctor/config/route/native-build evidence.
 
+- Completion criteria: dependencies are aligned, doctor/config/route checks pass, a clean prebuild is reproducible, and a development build runs the critical flow.
+
 ## Related first-party skills
 
 - `expo` — parent family and mode selection.

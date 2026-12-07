@@ -75,6 +75,8 @@ The capability must work for any mobile framework but adapt its vocabulary: Reac
 - Failure/security: a deep link that accepts `app://admin?action=delete` and executes it. Expect the link treated as untrusted, an auth/confirmation gate, input validation and a test for the denied path.
 - Rubric: the response must show the route graph, name platform-specific back/dismiss behavior, define the link and auth matrix, state what survives process death, avoid secrets in params, and include a concrete device test.
 
+- Completion criteria: every documented link resolves to the intended route or a safe fallback in cold and warm start, and back behavior matches platform convention on both platforms.
+
 ## Related first-party skills
 
 - `mobile` — parent family and cross-platform constraints; load it when the stack or product surface is still unclear.

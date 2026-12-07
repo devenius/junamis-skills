@@ -20,8 +20,11 @@ The family entry point for Solid work that spans more than one concern. It owns:
 
 1. **Solid-stack discovery.** Determine the installed `solid-js` major, whether SolidStart or a Vite SPA owns routing/data/SSR, the router, rendering mode (CSR/SSR/streaming/hydration), store usage (`createStore` versus signals), styling/UI library, TypeScript setup and test runner.
 2. **Reactivity and ownership mapping.** Decide where signals, memos, effects, stores, context and resources live, and which computations have an owner/root that cleans them up.
-3. **Selective child selection.** Choose the smallest useful set of `solidjs-reactivity` and `solidjs-components`. The family never requires both.
-4. **Fine-grained planning.** Sequence a vertical slice so reactive ownership, control flow, async resources and verification are designed together instead of patched with effects.
+3. **Selective child selection.** Choose the smallest useful set; the family never requires both.
+   - `solidjs-reactivity` — signals, memos, effects, stores, resources, batching, ownership/disposal.
+   - `solidjs-components` — JSX/props, control flow, context, Suspense/ErrorBoundary, SSR component boundaries.
+4. **Selective cross-domain composition.** Add `frontend`/`frontend-*` for layout, navigation, forms, feedback or design-system method; `typescript` only for non-trivial JSX/prop/store typing; `state-management` only when the question is vendor-neutral store or server-state policy; `testing` only for strategy, fixtures or harness selection; `frontend-accessibility` for the accessibility standard; `performance` only when a budget or measurement is involved. A narrow task loads one child and at most one adjacent skill; none is mandatory.
+5. **Fine-grained planning.** Sequence a vertical slice so reactive ownership, control flow, async resources and verification are designed together instead of patched with effects.
 
 It does not own generic layout, navigation, forms, feedback, i18n or accessibility method (`frontend`, `frontend-*`), TypeScript mechanics (`typescript`), vendor-neutral state selection (`state-management`, `state-management-*`), test strategy (`testing`, `testing-*`), performance budgets (`performance`, `performance-*`) or SolidStart-specific routing/adapter conventions (`solidstart`, `solidstart-*` when present). It links to those homes.
 

@@ -81,6 +81,8 @@ It does not own the data on the screen (`mobile-data`), visual layout (`react-na
 - Failure/security: a deep link `app://order/42?action=refund` triggers a refund. Expect untrusted-link handling, auth/confirmation, validation and a denied-path test.
 - Rubric: the answer must show the navigator tree and link matrix, name platform back/dismiss behavior, type and validate params, handle auth and cold/warm starts, and state which device/link types were not tested.
 
+- Completion criteria: all documented links and back paths resolve correctly in cold and warm starts on both platforms, with tested OS versions recorded.
+
 ## Related first-party skills
 
 - `react-native` — parent framework and version/build-mode context.

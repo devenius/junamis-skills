@@ -137,7 +137,7 @@ Do not cite a source as reviewed until it has been opened and its version and re
 
 ## Legacy knowledge to preserve
 
-None specific. Preserve the v1.2.0 infrastructure rule that credentials stay in the platform secret store and never in a committed file, and the general safety rule to stop before destructive or access-affecting changes. The v1.2.0 `agent-permissions` skill informed the least-privilege posture but is not a host-security procedure.
+None specific. Preserve the v1.2.0 infrastructure rule that credentials stay in the platform secret store and never in a committed file, and the general safety rule to stop before destructive or access-affecting changes. The v1.2.0 permission meta skill informed the least-privilege posture but is not a host-security procedure.
 
 ## Open questions
 

@@ -115,3 +115,43 @@ test('negative fixture: legacy manifest with no files is invalid', () => {
   const fixture = JSON.parse(read('scripts/fixtures/negative/legacy-missing.json'));
   assert.notEqual(fixture.files.length, 344);
 });
+
+import { spawnSync } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
+
+function tempRepo() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-validator-'));
+  fs.cpSync(root, dir, {
+    recursive: true,
+    filter: (src) => !/[\\/](node_modules|\.git|\.build|coverage)([\\/]|$)/.test(src)
+  });
+  fs.symlinkSync(path.join(root, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
+  return dir;
+}
+
+function runValidator(dir, script) {
+  return spawnSync(process.execPath, [path.join(dir, 'scripts', script)], { cwd: dir, encoding: 'utf8' });
+}
+
+test('integration: external validator rejects an enabled recommendation', () => {
+  const dir = tempRepo();
+  const file = path.join(dir, 'catalog', 'external-skills.yaml');
+  const data = YAML.parse(fs.readFileSync(file, 'utf8'));
+  data.external_skills[0].enabled = true;
+  fs.writeFileSync(file, YAML.stringify(data, { lineWidth: 0 }));
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /disabled by default/);
+});
+
+test('integration: catalog validator rejects a duplicate ID', () => {
+  const dir = tempRepo();
+  const file = path.join(dir, 'catalog', 'skills.yaml');
+  const data = YAML.parse(fs.readFileSync(file, 'utf8'));
+  data.skills.push(data.skills[0]);
+  fs.writeFileSync(file, YAML.stringify(data, { lineWidth: 0 }));
+  const result = runValidator(dir, 'validate-catalog.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /duplicate id/);
+});

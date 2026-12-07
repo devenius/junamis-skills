@@ -84,6 +84,8 @@ It is not a generic "optimize React" skill and not a backend-latency investigati
 - Failure/security: a profiling session captures request headers with a session token. Expect redaction, a test account and escalation to `mobile-security` if a real token was exposed.
 - Rubric: the answer must name the phase/thread, use a release build and physical device, show a baseline and measured delta, make a targeted change, preserve accessibility/correctness, and state untested devices and variance.
 
+- Completion criteria: a before/after trace on a stated release build and device shows the target metric, with variance, confounders and untested devices recorded.
+
 ## Related first-party skills
 
 - `react-native` — parent framework/version/architecture context.

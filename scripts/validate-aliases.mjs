@@ -6,6 +6,8 @@ const catalog = loadCatalog();
 const aliases = loadAliases();
 const active = idsOf(catalog);
 const legacy = new Set(aliases.aliases.map(a => a.id));
+const aliasIds = aliases.aliases.map(a => a.id);
+for (const id of aliasIds) if (aliasIds.filter(x => x === id).length > 1) errors.push(`duplicate alias ID ${id}`);
 
 if (aliases.aliases.length !== 28) errors.push(`expected 28 aliases, found ${aliases.aliases.length}`);
 for (const a of aliases.aliases) {

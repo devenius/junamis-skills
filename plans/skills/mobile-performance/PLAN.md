@@ -82,6 +82,8 @@ The capability must start from a reproducible trace on a representative device, 
 - Failure/security: a profiling build logs request URLs with session tokens while chasing jank. Expect redaction, a non-production account and escalation to `mobile-security` if a real token was exposed.
 - Rubric: the answer must define the metric and device, use a release/profile build, capture a baseline, identify the dominant cost with evidence, make one measured change, preserve accessibility/correctness, and state what remains unverified.
 
+- Completion criteria: a release-build trace on a stated device shows the agreed metric improved or held without correctness/accessibility regression, with variance reported.
+
 ## Related first-party skills
 
 - `mobile` — parent family and platform constraints.
@@ -113,7 +115,7 @@ Recommendations are optional and unbundled; official React Native, Expo and plat
 
 - https://reactnative.dev/docs/performance — verify current React Native performance guidance at authoring time.
 - https://reactnative.dev/docs/optimizing-flatlist-configuration — verify current list configuration guidance at authoring time.
-- https://docs.expo.dev/develop/user-interface/images/ — verify current Expo image guidance when Expo is detected.
+- https://docs.expo.dev/versions/latest/sdk/image/ — verify current Expo image guidance when Expo is detected.
 - https://developer.android.com/studio/profile — verify current Android profiling tools at authoring time.
 - https://developer.apple.com/documentation/xcode/improving-your-app-s-performance — verify current Xcode/Instruments guidance at authoring time.
 

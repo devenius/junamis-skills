@@ -203,19 +203,19 @@
     {
       "path": "docs/archive/reviews/security-2026-11-05.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "skills/security-auditing/references/audit-method.md",
+      "destination": "skills/security-auditing/references/source-review-checklist.md",
       "owner": "R05"
     },
     {
       "path": "docs/archive/reviews/security-2026-11-06-final.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "skills/security-auditing/references/audit-method.md",
+      "destination": "skills/security-auditing/references/source-review-checklist.md",
       "owner": "R05"
     },
     {
       "path": "docs/archive/reviews/security-2026-11-06.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "skills/security-auditing/references/audit-method.md",
+      "destination": "skills/security-auditing/references/source-review-checklist.md",
       "owner": "R05"
     },
     {
@@ -593,7 +593,7 @@
     {
       "path": "library/RESUME.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "skills/technical-documentation-technical-handoff/references/persistence.md",
+      "destination": "skills/technical-documentation-technical-handoff/references/resuming.md",
       "owner": "R02"
     },
     {

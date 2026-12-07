@@ -84,6 +84,8 @@ It does not own general test strategy (`testing`), React Native component-test m
 - Failure/security: a test recording shows a real user's session token and order history. Expect immediate artifact restriction/deletion, synthetic data, redaction and owner notification.
 - Rubric: the answer must name the claim, choose an environment that can prove it, pin the binary/runtime, cover permission/offline/link/update failures, test the upgrade path, capture evidence safely, and report exact unverified surfaces.
 
+- Completion criteria: the claim is proven in an environment capable of proving it, the binary/runtime is pinned, upgrade/update paths are tested, and gaps are listed.
+
 ## Related first-party skills
 
 - `expo` — parent family and mode selection.

@@ -84,6 +84,8 @@ The central rule: simulators are fast but not evidence for camera, Bluetooth, bi
 - Failure/security: a test failure video shows a real customer's order and email. Expect immediate artifact restriction/deletion, redaction, synthetic data and a report to the owner.
 - Rubric: the answer must map risks to test layers, name the environment for each claim, include offline/permission/lifecycle/upgrade cases, use deterministic waits and stable selectors, capture artifacts safely, and report exact evidence and gaps.
 
+- Completion criteria: covered risks pass at the stated layer and environment, failure artifacts are captured, and unverified devices/paths are explicitly listed.
+
 ## Related first-party skills
 
 - `mobile` — parent family and platform detection.

@@ -85,6 +85,8 @@ It is not a general iOS/Android SDK tutorial. It is the integration layer: the J
 - Failure/security: a native module logs the user's camera frame and accepts arbitrary file paths from JS. Expect input validation, log removal, sandboxed paths and a security escalation.
 - Rubric: the answer must justify native code, identify architecture/build mode, define the JS/native contract and permission model, address both platforms/build systems, test denial and release builds, and state device/version evidence.
 
+- Completion criteria: the JS/native contract works in a release build on a real device, denial and unavailable-hardware paths recover, and the dependency/approval is documented.
+
 ## Related first-party skills
 
 - `react-native` — parent framework, architecture and upgrade context.

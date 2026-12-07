@@ -8,10 +8,13 @@ for (const f of manifest.files) {
   if (!dispositions.has(f.disposition)) errors.push(`${f.path}: invalid disposition ${f.disposition}`);
   if (f.disposition === 'DEFER') errors.push(`${f.path}: deferred disposition remains`);
   if (!f.owner) errors.push(`${f.path}: missing owner`);
+  if (['REMOVE','EXTRACT_KNOWLEDGE','REFACTOR'].includes(f.disposition) && exists(abs(f.path))) {
+    errors.push(`${f.path}: ${f.disposition} path still exists`);
+  }
   if (f.destination && f.destination !== '—' && !/^https?:/.test(f.destination)) {
     const dest = f.destination.replace(/`/g,'').trim();
-    const match = dest.match(/(?:^|[^a-z])(skills\/[a-z0-9-]+|plans\/skills\/[a-z0-9-]+)/);
-    if (match && !exists(abs(match[1]))) errors.push(`${f.path}: migrated destination does not exist: ${match[1]}`);
+    const first = dest.split(',')[0].trim().split(/\s+/)[0].replace(/\`/g,'');
+    if (/^(skills|plans\/skills)\//.test(first) && !exists(abs(first))) errors.push(`${f.path}: migrated destination does not exist: ${first}`);
   }
 }
 const inventory = abs('docs','refactor-inventory.md');

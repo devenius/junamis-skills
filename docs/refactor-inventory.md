@@ -86,9 +86,9 @@ The following legacy identifiers are reused as family entry points, not aliases:
 | `docs/archive/research/2026-11-02-agent-targets.md` | REMOVE | `provider-specific research` | I03 |
 | `docs/archive/research/2026-11-02-external-installers.md` | EXTRACT_KNOWLEDGE | `docs/external-recommendations.md` | F05 |
 | `docs/archive/research/2026-11-09-opencode-capabilities.md` | REMOVE | `provider-specific research` | I03 |
-| `docs/archive/reviews/security-2026-11-05.md` | EXTRACT_KNOWLEDGE | `skills/security-auditing/references/audit-method.md` | R05 |
-| `docs/archive/reviews/security-2026-11-06-final.md` | EXTRACT_KNOWLEDGE | `skills/security-auditing/references/audit-method.md` | R05 |
-| `docs/archive/reviews/security-2026-11-06.md` | EXTRACT_KNOWLEDGE | `skills/security-auditing/references/audit-method.md` | R05 |
+| `docs/archive/reviews/security-2026-11-05.md` | EXTRACT_KNOWLEDGE | `skills/security-auditing/references/source-review-checklist.md` | R05 |
+| `docs/archive/reviews/security-2026-11-06-final.md` | EXTRACT_KNOWLEDGE | `skills/security-auditing/references/source-review-checklist.md` | R05 |
+| `docs/archive/reviews/security-2026-11-06.md` | EXTRACT_KNOWLEDGE | `skills/security-auditing/references/source-review-checklist.md` | R05 |
 | `docs/archive/specs/0001-orchestrator-resume-state/index.md` | REMOVE | `historical; preserved at v1.2.0` | I03 |
 | `docs/archive/specs/0001-orchestrator-resume-state/rationale.md` | REMOVE | `historical; preserved at v1.2.0` | I03 |
 | `docs/decisions/README.md` | REMOVE | `runtime records` | I03 |
@@ -151,7 +151,7 @@ The following legacy identifiers are reused as family entry points, not aliases:
 | `library/EXTERNAL.md` | EXTRACT_KNOWLEDGE | `catalog/external-skills.yaml, docs/external-recommendations.md` | F05 |
 | `library/HANDOFF.md` | REFACTOR | `skills/technical-documentation-technical-handoff/SKILL.md` | R02 |
 | `library/ORCHESTRATOR.md` | EXTRACT_KNOWLEDGE | `skills/software-engineering/references/safe-operations.md` | R01 |
-| `library/RESUME.md` | EXTRACT_KNOWLEDGE | `skills/technical-documentation-technical-handoff/references/persistence.md` | R02 |
+| `library/RESUME.md` | EXTRACT_KNOWLEDGE | `skills/technical-documentation-technical-handoff/references/resuming.md` | R02 |
 | `library/SAFETY.md` | EXTRACT_KNOWLEDGE | `skills/software-engineering/references/safe-operations.md` | R01 |
 | `library/agents.example.json` | REMOVE | `provider config` | I03 |
 | `library/agents/context-keeper.md` | REMOVE | `agent definition; not a skill` | I03 |

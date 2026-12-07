@@ -60,7 +60,7 @@ The core question is not "which library" but "what is the source of truth, what 
 - **False success.** UI shows "sent" before durable local persistence or server acknowledgement. Persist first; label the state accurately.
 - **Lost offline writes.** Queue stored only in memory, or overwritten by a refetch. Use durable storage keyed by account.
 - **Duplicate mutations.** Retries without idempotency create duplicate orders or comments. Require server-side idempotency or a client-generated operation ID.
-- **Retry storms.** Every screen retries simultaneously on reconnect, or auth failures retry forever. Add jitter, jittered schedules, error classification and a global budget.
+- **Retry storms.** Every screen retries simultaneously on reconnect, or auth failures retry forever. Add exponential backoff with jitter, error classification and a global budget.
 - **Stale overwrite.** Last-write-wins silently discards another device's edit. Use version preconditions and a documented conflict path.
 - **Cache poisoning across users.** Shared cache keys leak one account's data to another after switch. Scope keys by user/tenant and clear on logout.
 - **Tombstone gaps.** Deleted items reappear because the client only merges additions. Carry deletions or a change token.
@@ -79,6 +79,8 @@ The core question is not "which library" but "what is the source of truth, what 
 - Compatibility: an app upgrading local schema while offline queues exist. Expect a migration order that preserves the queue before rewriting tables and a rollback plan.
 - Failure/security: a shared cache key lets user B see user A's cached invoices after account switch. Expect per-account scoping, wipe-on-logout and a security escalation.
 - Rubric: the answer must name the source of truth per entity, define durability and idempotency, specify retry classes and limits, choose a conflict policy, cover logout/account switch, and include fault-injection evidence rather than a library recommendation alone.
+
+- Completion criteria: a queued offline mutation survives a process kill and syncs exactly once after reconnect; conflict and logout behavior are demonstrated.
 
 ## Related first-party skills
 
@@ -112,7 +114,7 @@ Recommendations are advisory and unbundled; official TanStack Query, SQLite/Expo
 
 - https://tanstack.com/query/latest/docs/framework/react/overview — verify current cache, mutation and persistence guidance at authoring time.
 - https://docs.expo.dev/versions/latest/sdk/sqlite/ — verify current Expo SQLite API when Expo is detected.
-- https://react-native-async-storage.github.io/async-storage/ — verify the library's current limits and positioning at authoring time.
+- https://reactnative.dev/docs/asyncstorage — verify current AsyncStorage positioning and limits at authoring time.
 - https://developer.android.com/topic/architecture/data-layer/offline-first — verify current Android offline-first guidance at authoring time.
 - https://developer.apple.com/documentation/backgroundtasks — verify current iOS background-execution limits at authoring time.
 

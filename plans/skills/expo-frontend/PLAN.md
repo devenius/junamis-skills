@@ -83,6 +83,8 @@ It does not own routing structure (`expo-architecture`), data fetching (`expo-ne
 - Failure/security: an order skeleton/screenshot shows a previous user's cached address after account switch. Expect cache clearing, redaction and escalation to `mobile-security`/`mobile-data`.
 - Rubric: the answer must identify the styling/theme system, fix at token/component level, cover all UI states, verify both themes and large text, include a production-build check, and state platform/web gaps.
 
+- Completion criteria: the screen passes both themes, small/large width, large text, keyboard and screen reader, and styles survive a production build.
+
 ## Related first-party skills
 
 - `expo` — parent family and mode selection.

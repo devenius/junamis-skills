@@ -20,8 +20,13 @@ The family entry point for Vue work that spans more than one concern. It owns:
 
 1. **Vue-stack discovery.** Determine the installed Vue major (Vue 2 versus Vue 3, and whether a compatibility build or migration shim is present), whether the project uses Options API, Composition API with `<script setup>`, or a mix; whether Nuxt or another meta-framework owns routing, data and SSR; and which router, store, UI library, styling system and test runner are installed.
 2. **Composition and boundary mapping.** Decide component boundaries, where reactivity lives, which state is local/URL/server/store, and where SSR/hydration, routing and data fetching interact.
-3. **Selective child selection.** Choose the smallest useful set of `vue-components`, `vue-reactivity`, `vue-routing-state` and `vue-testing`. The family never requires all four.
-4. **Version-matched planning.** Keep Vue 2 and Vue 3 advice separate, and keep Nuxt-specific conventions in the Nuxt skill rather than duplicating them here.
+3. **Selective child selection.** Choose the smallest useful set; the family never requires all four.
+   - `vue-components` — SFC structure, props/emits, `v-model`, slots, fallthrough attributes or composables.
+   - `vue-reactivity` — ref/reactive choice, computed, watcher timing, cleanup, effect scope or store reactivity.
+   - `vue-routing-state` — Vue Router, navigation guards, URL state, Pinia/Vuex or SSR state.
+   - `vue-testing` — component, router/store integration or SSR compatibility tests.
+4. **Selective cross-domain composition.** Add `frontend`/`frontend-*` for layout, navigation, forms, feedback or design-system method; `typescript` only for non-trivial SFC/route/store typing; `state-management` only when the question is vendor-neutral store or server-state policy; `testing` only for strategy, fixtures or CI; `frontend-accessibility` for the accessibility standard; `performance` only when a budget or measurement is involved. A single-component task loads one child and at most one adjacent skill; none is mandatory.
+5. **Version-matched planning.** Keep Vue 2 and Vue 3 advice separate, and keep Nuxt-specific conventions in the Nuxt skill rather than duplicating them here.
 
 It does not own generic composition, layout, navigation, forms, feedback, i18n or accessibility method (`frontend`, `frontend-*`), TypeScript mechanics (`typescript`), vendor-neutral state selection (`state-management`, `state-management-*`), test strategy (`testing`, `testing-*`), performance budgets (`performance`, `performance-*`) or Nuxt conventions (`nuxt`, `nuxt-*` when present). This plan links to those homes.
 

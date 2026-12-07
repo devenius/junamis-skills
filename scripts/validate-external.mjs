@@ -14,7 +14,7 @@ for (const x of external.external_skills) {
   seen.add(x.id);
   for (const id of x.applies_to) if (!ids.has(id)) errors.push(`${x.id}: applies_to ${id} is not a catalog ID`);
   if (x.enabled !== false) errors.push(`${x.id}: recommendations must be disabled by default`);
-  if (/curl|wget|npm install|pnpm add|git clone/i.test(x.rationale + ' ' + x.evidence)) errors.push(`${x.id}: recommendation contains an install command`);
+  if (/curl|wget|npm\s+(install|i|add)|pnpm\s+(install|add|dlx)|yarn\s+add|git\s+clone|npx\s+/i.test([x.rationale,x.evidence,x.compatibility||'',...x.selectors].join(' '))) errors.push(`${x.id}: recommendation contains an install command`);
   if (!x.reviewed_at && x.license) {
     // An unverified review may still record a historical license, but the field must be explicitly qualified in evidence.
     if (!/historical|inventory|not.*verified|unverified/i.test(x.evidence)) errors.push(`${x.id}: license without review evidence`);

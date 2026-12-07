@@ -93,10 +93,13 @@ Do not load all six. A NativeWind theme change needs `expo-frontend`; an SDK bum
 - Failure/security: a developer puts a payment provider secret in `EXPO_PUBLIC_`. Expect immediate removal, key rotation, a server/proxy alternative and an explanation that the bundle is public.
 - Rubric: the answer must identify SDK/mode/prebuild status, name the owning child, distinguish JS-update from native-binary changes, use config over generated edits, test on a development build/device, and avoid any unverified build/store/OTA claim.
 
+- Completion criteria: the change is verified in the correct build mode, a JS update versus a new binary is explicit, and the owner retains signing, submission and update promotion.
+
 ## Related first-party skills
 
 - `react-native` — component/runtime primitives and native architecture; Expo builds on it.
 - `mobile` — cross-platform product, permission, offline and release constraints.
+- `react` — hooks, state and component composition inside Expo screens; Expo owns the platform adaptation.
 - `typescript` — typed routes, config and API models.
 - `testing` — test strategy; `expo-testing` owns Expo device/dev-client specifics.
 - `authentication` — token/session semantics consumed by the Expo app.

@@ -142,7 +142,7 @@ Do not cite a source as reviewed until it has been opened and its version and re
 
 ## Legacy knowledge to preserve
 
-None specific. Preserve the v1.2.0 `library/skills/infra/SKILL.md` rule that credentials live in the platform secret store and never in a committed file, and the `agent-permissions` lesson to grant the minimum authority. Do not copy application authorization procedure into cluster security.
+None specific. Preserve the v1.2.0 infra guidance that credentials live in the platform secret store and never in a committed file, and the historical permission-boundary lesson to grant the minimum authority. Do not copy application authorization procedure into cluster security.
 
 ## Open questions
 

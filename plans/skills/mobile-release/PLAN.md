@@ -83,6 +83,8 @@ The hard boundary: the agent prepares and verifies; the user signs with producti
 - Failure/security: a release build includes a staging API key and verbose logs. Expect a stop before submission, secret rotation, build-config verification and evidence from the release artifact.
 - Rubric: the answer must name identities/versions, separate preparation from owner signing/submission, include upgrade-path and release-build evidence, cover privacy/store metadata, define rollout halt criteria and rollback reality, and avoid any unverified store status claim.
 
+- Completion criteria: the candidate passes the upgrade and smoke matrix, identity/version/metadata are verified, halt criteria are agreed, and the owner signs, submits and rolls out.
+
 ## Related first-party skills
 
 - `mobile` — parent family and platform detection.

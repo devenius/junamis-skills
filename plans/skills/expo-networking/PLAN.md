@@ -83,6 +83,8 @@ It does not own token issuance or server authorization (`authentication`), the v
 - Failure/security: a developer adds an API secret to `EXPO_PUBLIC_API_KEY` to call a third-party service. Expect removal, rotation, a server/proxy design and an explanation of bundle visibility.
 - Rubric: the answer must define per-data cache policy, auth refresh concurrency, retry classification/backoff, offline detection, mutation durability/idempotency, logout cache clearing, and include fault-injection evidence without exposing secrets.
 
+- Completion criteria: auth refresh is single-flight, offline/captive-portal/retry paths behave as specified under fault injection, and no secret is present in public config.
+
 ## Related first-party skills
 
 - `expo` — parent family and mode selection.

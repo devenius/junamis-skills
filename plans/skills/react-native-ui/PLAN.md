@@ -83,6 +83,8 @@ The distinctive judgment is knowing which behavior comes from a native view, whi
 - Failure/security: a custom modal renders over the login screen but the screen reader can still reach the password field behind it. Expect focus containment, background accessibility hiding and a security-relevant test.
 - Rubric: the answer must reason about Yoga constraints, choose the correct primitive, preserve gesture/scroll/back behavior, include full accessibility semantics, test both platforms and large text, and avoid claiming visual parity without device evidence.
 
+- Completion criteria: layout, gesture and accessibility behavior pass on both platforms at small width and large text, with no scroll, back or focus regression observed.
+
 ## Related first-party skills
 
 - `react-native` — parent framework/version/build mode.

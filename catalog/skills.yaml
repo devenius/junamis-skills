@@ -684,8 +684,8 @@ skills:
     kind: language
     category: languages
     family: javascript
-    status: planned
-    path: plans/skills/javascript
+    status: ready
+    path: skills/javascript
     scope: Implement modern JavaScript in browser and server environments
     related:
       - typescript
@@ -699,8 +699,8 @@ skills:
     kind: capability
     category: languages
     family: javascript
-    status: planned
-    path: plans/skills/javascript-browser-runtime
+    status: ready
+    path: skills/javascript-browser-runtime
     scope: event loop, DOM, fetch, workers and storage
     related:
       - javascript
@@ -712,8 +712,8 @@ skills:
     kind: capability
     category: languages
     family: javascript
-    status: planned
-    path: plans/skills/javascript-language
+    status: ready
+    path: skills/javascript-language
     scope: modules, promises, iterators, scope and error handling
     related:
       - javascript
@@ -725,8 +725,8 @@ skills:
     kind: capability
     category: languages
     family: javascript
-    status: planned
-    path: plans/skills/javascript-server-runtime
+    status: ready
+    path: skills/javascript-server-runtime
     scope: asynchronous I/O, streams, cancellation and module resolution
     related:
       - javascript
@@ -792,8 +792,8 @@ skills:
     kind: language
     category: languages
     family: nodejs
-    status: planned
-    path: plans/skills/nodejs
+    status: ready
+    path: skills/nodejs
     scope: Build reliable Node.js applications and services
     related:
       - javascript
@@ -808,8 +808,8 @@ skills:
     kind: capability
     category: languages
     family: nodejs
-    status: planned
-    path: plans/skills/nodejs-packaging
+    status: ready
+    path: skills/nodejs-packaging
     scope: ESM, CJS interoperability, package exports and dependency resolution
     related:
       - backend
@@ -822,8 +822,8 @@ skills:
     kind: capability
     category: languages
     family: nodejs
-    status: planned
-    path: plans/skills/nodejs-performance
+    status: ready
+    path: skills/nodejs-performance
     scope: profiling, memory, event-loop lag and graceful shutdown
     related:
       - backend
@@ -836,8 +836,8 @@ skills:
     kind: capability
     category: languages
     family: nodejs
-    status: planned
-    path: plans/skills/nodejs-runtime
+    status: ready
+    path: skills/nodejs-runtime
     scope: event loop, workers, streams, process lifecycle and signals
     related:
       - backend
@@ -1190,8 +1190,8 @@ skills:
     kind: language
     category: languages
     family: typescript
-    status: planned
-    path: plans/skills/typescript
+    status: ready
+    path: skills/typescript
     scope: Use sound TypeScript types and safe runtime boundaries
     related:
       - javascript
@@ -1205,8 +1205,8 @@ skills:
     kind: capability
     category: languages
     family: typescript
-    status: planned
-    path: plans/skills/typescript-configuration
+    status: ready
+    path: skills/typescript-configuration
     scope: strictness, module resolution, declaration output and project references
     related:
       - javascript
@@ -1218,8 +1218,8 @@ skills:
     kind: capability
     category: languages
     family: typescript
-    status: planned
-    path: plans/skills/typescript-contracts
+    status: ready
+    path: skills/typescript-contracts
     scope: schema validation, DTOs, unknown inputs and type-safe APIs
     related:
       - javascript
@@ -1231,8 +1231,8 @@ skills:
     kind: capability
     category: languages
     family: typescript
-    status: planned
-    path: plans/skills/typescript-type-system
+    status: ready
+    path: skills/typescript-type-system
     scope: generics, unions, narrowing, inference and utility types
     related:
       - javascript

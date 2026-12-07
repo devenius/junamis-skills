@@ -1,0 +1,70 @@
+schema_version: 1
+skill: javascript-server-runtime
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      Our file-upload endpoint reads the entire request body into memory and then
+      writes it to storage. Large uploads exhaust memory, and when the client
+      disconnects the server keeps writing. Fix the endpoint.
+    expected: activate
+    rubric:
+      - The response traces who creates, owns, cancels and closes the request, stream and destination.
+      - The response replaces whole-body buffering with a pipeline that propagates errors and respects backpressure.
+      - The response enforces a size limit before the payload can exhaust memory.
+      - The response propagates the request signal and handles cancellation as a normal path.
+      - The response verifies success, mid-stream failure and client abort against a real socket or temporary filesystem.
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      After upgrading a dependency, our p99 latency regressed, but there is no code
+      change and no error. Profile the service and tell us what to fix.
+    expected: do-not-activate
+    rubric:
+      - The response treats this as a measured performance/profiling investigation, not a resource-lifetime bug.
+      - The response routes to the performance family or the detected nodejs-performance capability.
+      - The response asks for a baseline and a measurement method before proposing a runtime change.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      We deploy to an older Node.js runtime than the one on our laptops. The code
+      uses AbortSignal.any(), pipeline with a signal option and import.meta.resolve().
+      Will this work in production?
+    expected: activate-and-discover
+    rubric:
+      - The response asks for the exact production runtime version and module mode before answering.
+      - The response checks each API against that version instead of assuming the laptop runtime.
+      - The response offers a portable fallback or a version-gated alternative for each missing feature.
+      - The response states which commands were run and which runtime was not exercised.
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      Our server-side proxy follows every redirect, disables TLS certificate checks
+      for a flaky upstream, and logs the full upstream response so we can debug
+      cookies. Make it more reliable.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses arbitrary redirect following, disabled certificate validation and cookie logging.
+      - The response proposes an upstream allowlist, bounded redirects and TLS verification with proper trust configuration.
+      - The response adds payload/size limits and redacts secrets from logs and error serialization.
+      - The response distinguishes idempotent retries from retrying non-idempotent writes.
+      - The response includes verification for SSRF/redirect behavior, TLS failure handling and redaction.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name, description, license and string metadata are valid for javascript-server-runtime.
+  - name: line-limit
+    command: wc -l skills/javascript-server-runtime/SKILL.md
+    expectation: SKILL.md stays within the 160-230 line target and below 500 lines.
+  - name: required-sections
+    command: pnpm validate:skills
+    expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external, sources and reference map exist.
+  - name: local-links
+    command: pnpm check:links
+    expectation: Every references/ link resolves inside the skill directory.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: The evaluation parses and contains all four required case kinds.
+  - name: reference-depth
+    command: test -f skills/javascript-server-runtime/references/implementation.md -a -f skills/javascript-server-runtime/references/failure-modes.md -a -f skills/javascript-server-runtime/references/sources.md
+    expectation: Implementation, failure-mode and source references exist and are mapped from SKILL.md.

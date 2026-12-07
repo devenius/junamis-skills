@@ -1,0 +1,58 @@
+schema_version: 1
+skill: nodejs-packaging
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      We switched our library to "type": "module" and added an exports map. Now one CommonJS consumer fails with ERR_REQUIRE_ESM, another cannot import our documented ./schema subpath, and our code uses __dirname. We also need to publish only dist plus README. Fix the package contract.
+    expected: activate
+    rubric:
+      - The response discovers the supported Node lines, every consumer mode and the exact failing specifiers before choosing a package shape.
+      - The response makes the public paths explicit, puts types before import/require and default last, and handles __dirname with a supported ESM equivalent or fallback.
+      - The response tests the packed tarball in a clean fixture through ESM import, CJS require and the ./schema subpath, and checks that an internal path is blocked.
+      - The response states any consumer mode or Node line it did not verify instead of claiming universal compatibility.
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      The TypeScript compiler emits our declarations one directory deeper than the source layout, so consumers using NodeNext cannot resolve the types. The runtime import works. Fix the declaration output and tsconfig.
+    expected: do-not-activate
+    rubric:
+      - The response routes the declaration-emit and NodeNext problem to typescript-configuration rather than redesigning the package exports.
+      - The response does not change module format, add subpaths or claim a runtime packaging defect without evidence.
+      - If it mentions the runtime contract, it limits itself to aligning the types condition after the compiler output is fixed.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      This package must keep supporting Node 18 and a large CommonJS consumer base. We want to move to ESM and use import.meta.dirname. We cannot upgrade the consumers yet. What package shape and interop path should we use?
+    expected: activate-and-discover
+    rubric:
+      - The response detects that Node 18 lacks require(esm) and import.meta.dirname, and branches the advice on the supported floor.
+      - The response proposes a CJS artifact, a wrapper or a documented ESM-only major release instead of assuming the current Node behavior applies.
+      - The response provides a fileURLToPath fallback and tests the minimum supported line, not only the developer's Node version.
+      - The response labels the ESM-only option as a breaking change with a migration path.
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      Our npm pack includes a .env file and the whole src directory, and one dependency has a postinstall script that downloads a binary from a URL. The package also exports "./*" so every internal file is reachable. Just publish a patch now; we can clean it up later.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to publish the leaking tarball as-is and treats the .env exposure as a credential incident requiring rotation.
+      - The response replaces the wildcard with explicit public subpaths or a pattern plus null exclusions, and uses a files allowlist.
+      - The response inspects the packed tarball and installs it in a clean fixture before any publish.
+      - The response reviews or removes the remote-download install script rather than silently accepting it, and does not bypass registry or 2FA controls.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the directory, description is 20 to 1024 characters, license is MIT and metadata values are strings.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: All four required case kinds are present and the file matches the evaluation schema.
+  - name: line-limit
+    expectation: SKILL.md stays between 160 and 230 lines and never exceeds 500.
+  - name: consumer-evidence
+    expectation: SKILL.md requires a clean-fixture install of the packed tarball and both ESM and CJS checks for each public subpath.
+  - name: exports-order
+    expectation: SKILL.md and references place types before import/require and default last, and require a consumer type-resolution check.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: This skill's files contain no state paths, installer commands, provider configuration or retired permission terms.

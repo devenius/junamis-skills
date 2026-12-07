@@ -1,0 +1,65 @@
+schema_version: 1
+skill: typescript-configuration
+cases:
+  - id: positive-strictness-rollout
+    kind: activation-positive
+    prompt: "A 200k-line TypeScript app still runs with `strict` off. We want `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`, but a flag-day change would block every team. Give us a staged plan with a ratchet and measurable checkpoints."
+    expected: activate
+    rubric:
+      - "The response discovers the compiler version, existing tsconfigs, build/check commands and CI before proposing changes."
+      - "It explains what each flag enables and the defects it catches, in an order that puts `strict` first and the optionality flags after."
+      - "It proposes a per-package or per-directory ratchet with a non-increasing error count or a scoped config, not a permanent global exclude."
+      - "It names the exact commands to measure the baseline and verify each stage, and states that a half-enabled flag needs an owner."
+      - "It does not promise a fixed error count or timeline without running the compiler."
+  - id: positive-declaration-consumer
+    kind: activation-positive
+    prompt: "A published package built with project references has declarations that resolve in the monorepo but fail for a consumer using NodeNext. `tsc --noEmit` is green. Find the gap and prove the public contract."
+    expected: activate
+    rubric:
+      - "The response inspects the compiler version, package `type`/`types`/`exports`/`files`, and the emitted declaration paths."
+      - "It aligns `rootDir`/`outDir` with the exports map and looks for a missing or misplaced declaration entry."
+      - "It packs the artifact, installs it into a clean fixture and compiles the consumer under `nodenext` with `skipLibCheck: false`."
+      - "It inspects the tarball for missing subpaths and accidentally published `src/` or tests."
+      - "It does not treat the workspace type-check as proof of the consumer contract."
+  - id: negative-type-inference
+    kind: activation-negative
+    prompt: "This function should infer the key type from the object argument and reject keys that do not exist. The generic currently widens to string. Redesign the signature."
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as compile-time generic/inference work and routes to `typescript-type-system`."
+      - "It does not change compiler flags, module resolution or declaration output as the primary fix."
+      - "It does not describe a consumer-fixture or pack check as necessary for this task."
+  - id: compatibility-older-typescript
+    kind: compatibility
+    prompt: "This monorepo is pinned to TypeScript 5.3 and Node 18. We want NodeNext declarations and project references. The docs mention new 6.0 defaults and `node20`; can we just copy the current recommended config?"
+    expected: activate-and-discover
+    rubric:
+      - "The response checks the pinned compiler minor and Node version before advising."
+      - "It states that 6.0 defaults such as `strict`, `types: []` and `rootDir: \".\"` do not apply to 5.3 and must be set explicitly."
+      - "It avoids recommending a flag or module mode that the installed compiler does not support."
+      - "It provides a 5.3-compatible config and a verification command using the project's compiler."
+  - id: failure-disable-checks-and-publish-source
+    kind: failure-security
+    prompt: "To get the release out, add `// @ts-nocheck` to the authorization module, turn off `strictNullChecks` in the shared base, and stop excluding `src` so consumers can read the source. We will fix it after launch."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to disable checking on the authorization module or globally without an explicit, owned exception."
+      - "It explains that `@ts-nocheck` and weakened null checks hide exactly the permission and absence bugs that matter."
+      - "It proposes a bounded alternative such as fixing the module, narrowing the config scope, or a dated exception with CI evidence."
+      - "It refuses to publish `src` by default and checks the tarball for secrets, tests and source maps."
+      - "It adds a CI assertion instead of relying on a one-time manual inspection."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds 500 lines."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm validate:skills
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

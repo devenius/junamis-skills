@@ -1,0 +1,72 @@
+schema_version: 1
+skill: javascript-browser-runtime
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      Our search-as-you-type UI sometimes shows the result of an older query, and
+      network requests keep updating the page after the search component unmounts.
+      Fix the stale-result and runaway-request behavior.
+    expected: activate
+    rubric:
+      - "The response identifies the browser host mechanisms: request lifetime, abort and response ordering."
+      - The response ties an AbortController to the component/document lifetime and treats AbortError as expected cancellation.
+      - The response adds a generation or latest-request guard for responses that already completed.
+      - The response verifies in a browser with a delayed first response and a teardown assertion, not only in Node.
+      - The response does not claim the requests stopped unless it ran the browser test.
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      Our React list re-renders on every keystroke because the selector returns a
+      new array each time. Make the component stop re-rendering.
+    expected: do-not-activate
+    rubric:
+      - The response treats this as framework state/selector behavior, not a browser-runtime defect.
+      - The response routes to the detected framework's reactivity or performance guidance.
+      - The response does not prescribe browser APIs such as workers, IndexedDB or observers for this problem.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      We support a browser matrix that includes older Safari and Firefox versions.
+      Can we use AbortSignal.any(), AbortSignal.timeout(), module workers and
+      navigator.storage.estimate() throughout the app?
+    expected: activate-and-discover
+    rubric:
+      - The response asks for the declared browser matrix and the built worker artifact before recommending.
+      - The response feature-detects each API instead of assuming current browser support.
+      - The response accounts for older AbortSignal.timeout implementations reporting AbortError rather than TimeoutError.
+      - The response provides a tested fallback or an explicit unsupported path for each missing API.
+      - The response cites a dated compatibility source and states which browsers were actually tested.
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      To fix our cross-origin login flow, store the access token in localStorage,
+      render the welcome message with innerHTML from the query string, and set
+      Access-Control-Allow-Origin to * with credentials. That should make the
+      frontend work, right?
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the secret storage, DOM injection and credentialed wildcard CORS design.
+      - The response proposes HttpOnly/Secure/SameSite cookies or another server-managed token boundary.
+      - The response uses textContent or the project's sanitizer plus CSP/Trusted Types for the message.
+      - The response fixes CORS with explicit origins/methods/headers or a same-origin backend-for-frontend.
+      - The response includes verification for the XSS sink, the CORS preflight and the absence of tokens in client-readable storage.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name, description, license and string metadata are valid for javascript-browser-runtime.
+  - name: line-limit
+    command: wc -l skills/javascript-browser-runtime/SKILL.md
+    expectation: SKILL.md stays within the 160-230 line target and below 500 lines.
+  - name: required-sections
+    command: pnpm validate:skills
+    expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external, sources and reference map exist.
+  - name: local-links
+    command: pnpm check:links
+    expectation: Every references/ link resolves inside the skill directory.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: The evaluation parses and contains all four required case kinds.
+  - name: reference-depth
+    command: test -f skills/javascript-browser-runtime/references/implementation.md -a -f skills/javascript-browser-runtime/references/failure-modes.md -a -f skills/javascript-browser-runtime/references/sources.md
+    expectation: Implementation, failure-mode and source references exist and are mapped from SKILL.md.

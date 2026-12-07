@@ -40,6 +40,42 @@ skills:
   - id: technical-documentation-technical-handoff
     path: skills/technical-documentation-technical-handoff
     description: completed work, evidence, limitations and next steps
+  - id: javascript
+    path: skills/javascript
+    description: Implement modern JavaScript in browser and server environments
+  - id: javascript-browser-runtime
+    path: skills/javascript-browser-runtime
+    description: event loop, DOM, fetch, workers and storage
+  - id: javascript-language
+    path: skills/javascript-language
+    description: modules, promises, iterators, scope and error handling
+  - id: javascript-server-runtime
+    path: skills/javascript-server-runtime
+    description: asynchronous I/O, streams, cancellation and module resolution
+  - id: nodejs
+    path: skills/nodejs
+    description: Build reliable Node.js applications and services
+  - id: nodejs-packaging
+    path: skills/nodejs-packaging
+    description: ESM, CJS interoperability, package exports and dependency resolution
+  - id: nodejs-performance
+    path: skills/nodejs-performance
+    description: profiling, memory, event-loop lag and graceful shutdown
+  - id: nodejs-runtime
+    path: skills/nodejs-runtime
+    description: event loop, workers, streams, process lifecycle and signals
+  - id: typescript
+    path: skills/typescript
+    description: Use sound TypeScript types and safe runtime boundaries
+  - id: typescript-configuration
+    path: skills/typescript-configuration
+    description: strictness, module resolution, declaration output and project references
+  - id: typescript-contracts
+    path: skills/typescript-contracts
+    description: schema validation, DTOs, unknown inputs and type-safe APIs
+  - id: typescript-type-system
+    path: skills/typescript-type-system
+    description: generics, unions, narrowing, inference and utility types
   - id: database
     path: skills/database
     description: Design and operate data persistence systems

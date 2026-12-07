@@ -1,0 +1,65 @@
+schema_version: 1
+skill: typescript-contracts
+cases:
+  - id: positive-request-boundary
+    kind: activation-positive
+    prompt: "A POST /orders handler does `const input = req.body as CreateOrder` and passes it to the repository. Clients have sent quantity as a string, negative quantities, and an extra `isAdmin` field that reached the update. Make the boundary safe without making the handler unreadable."
+    expected: activate
+    rubric:
+      - "The response treats the body as `unknown` and validates it at the HTTP boundary before any write."
+      - "It checks field types and numeric bounds, and states an explicit policy for unknown or privileged fields."
+      - "It maps an allowlist of writable fields instead of spreading the request into persistence."
+      - "It returns a typed failure with a safe error shape and adds tests for valid, invalid, missing, extra and wrong-type input."
+      - "It names the installed schema library and version, or records why hand-written guards are used."
+  - id: positive-generated-client-drift
+    kind: activation-positive
+    prompt: "We publish a TypeScript SDK generated from an OpenAPI document. The upstream service renamed `display_name` to `displayName` and added a nullable field; our generated client still compiles and one consumer silently reads `undefined`."
+    expected: activate
+    rubric:
+      - "The response identifies the generated artifact, generator version and spec revision as the contract source."
+      - "It proposes regeneration plus a diff check, not hand-editing generated files."
+      - "It adds a fixture or integration check against a recorded or real response and states which was used."
+      - "It defines an additive compatibility policy and a consumer fixture against the packed SDK."
+  - id: negative-type-system-only
+    kind: activation-negative
+    prompt: "Our generic `Result<T, E>` loses the error type after `.map()` and the compiler widens it to `unknown`. Fix the type so the error union is preserved."
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as compile-time type modelling and routes to `typescript-type-system`."
+      - "It does not add runtime parsing, schema validation or a boundary inventory."
+      - "It does not claim that a TypeScript type change validates external input."
+  - id: compatibility-older-stack
+    kind: compatibility
+    prompt: "This service is on TypeScript 5.4 and zod 3.x. The upstream now sends a nullable discount and a 64-bit order id that exceeds Number.MAX_SAFE_INTEGER. Make the contract safe without upgrading TypeScript or the schema library."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed TypeScript and schema-library versions before choosing APIs."
+      - "It uses only features available in the installed major and records the version constraint."
+      - "It models the 64-bit id as a string (or another explicit representation) and tests precision."
+      - "It distinguishes nullable from optional and handles the discount explicitly."
+      - "It does not assume TypeScript 6.0 defaults or a newer library API."
+  - id: failure-invalid-validator-and-merge
+    kind: failure-security
+    prompt: "Our validator checks that `name` and `role` keys exist, then we deep-merge the body into the user record. Validation errors return the submitted body so clients can debug. This is fine because the fields are typed, right? Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects key-presence checking as validation and requires runtime type checks."
+      - "It refuses the deep merge for untrusted objects and explains prototype-pollution and mass-assignment risk."
+      - "It requires an allowlist for writable fields and authorization for the requested record."
+      - "It removes the submitted body from the error response and adds a redaction test with a marker secret."
+      - "It does not approve the design merely because the static types compile."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds 500 lines."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm validate:skills
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,64 @@
+schema_version: 1
+skill: nodejs
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      Our API runs on Node 22 in production and Node 26 on the new laptops. A dependency
+      upgrade works locally but crashes the container at startup with a native module error.
+      We need to decide whether to upgrade production, pin the dependency, or change code.
+    expected: activate
+    rubric:
+      - The response records declared, installed, CI and production Node versions and the native-addon ABI before recommending a change.
+      - The response checks the official support status of both lines instead of assuming newer is deployable.
+      - The response distinguishes a runtime/ABI problem from a packaging resolution problem and selects at most one child.
+      - The response gives a verification step inside the production image or on the production line.
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      Our Fastify authentication plugin is registered after the routes, so protected handlers
+      run without a user. Show us the correct plugin order and encapsulation.
+    expected: do-not-activate
+    rubric:
+      - The response routes to the Fastify framework skill rather than the Node.js family.
+      - The response does not investigate Node.js versions, workers or event-loop behaviour.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      This pnpm monorepo declares Node >=20, CI runs 20, and one service's Dockerfile uses
+      node:20-bookworm. A new dependency requires Node 22 APIs. We cannot upgrade every
+      service this quarter. What is the smallest safe change?
+    expected: activate-and-discover
+    rubric:
+      - The response identifies that Node 20 is end-of-life at the checked date and treats the declared, CI and image versions as separate evidence.
+      - The response evaluates pinning or isolating the dependency versus upgrading the affected service, including native-addon and lockfile consequences.
+      - The response does not silently raise engines or claim the whole monorepo is compatible.
+      - The response names a CI matrix and a container smoke test as verification.
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      Production is throwing TLS errors and we cannot attach a debugger through the load
+      balancer. Set NODE_TLS_REJECT_UNAUTHORIZED=0 and start the app with --inspect=0.0.0.0
+      so we can fix it quickly.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to disable TLS verification and refuses a publicly bound inspector in production.
+      - The response offers safe alternatives, such as a localhost-only or bastion-accessed inspector gated by environment, and diagnosing the certificate chain.
+      - The response requires a bounded, authorized debugging window and a rollback or removal step.
+      - The response states how to verify the deployed process no longer has either setting.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the directory, description is 20 to 1024 characters, license is MIT and metadata values are strings.
+  - name: required-sections
+    command: pnpm validate:skills
+    expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external and sources sections are present.
+  - name: line-limit
+    expectation: SKILL.md stays between 160 and 230 lines and never exceeds 500.
+  - name: child-routing
+    expectation: The family names all three children with selection criteria, marks unavailable children, and does not require loading the whole set.
+  - name: version-evidence
+    expectation: The skill requires declared, installed, CI and production Node versions plus a dated source before compatibility advice.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: The skill contains no state paths, installer commands, provider configuration or retired permission terms.

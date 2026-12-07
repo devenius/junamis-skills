@@ -1,0 +1,53 @@
+schema_version: 1
+skill: typescript-type-system
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Our reducer switches on `action.type` and handles five action types. When we add a sixth, it compiles and the reducer silently returns the old state. We want a compile error until the new action is handled, plus a test that keeps it that way.
+    expected: activate
+    rubric:
+      - The response states the invariant that every action variant must be handled, then reproduces the silent fallthrough with the smallest example.
+      - The response uses a discriminated union with a literal discriminant and a `never` check, or an annotated return type that makes the missing branch a compile error.
+      - The response adds a compile-time test or fixture that fails when a new member is introduced, and names the exact compiler command used.
+      - The response checks the installed compiler and config before using version-dependent syntax, and avoids `any` or a cast to silence the case.
+  - id: negative-1
+    kind: activation-negative
+    prompt: An Express endpoint receives a request body typed as `unknown`. Validate the payload at runtime, reject bad requests with field-level errors, and make sure we do not log secrets.
+    expected: do-not-activate
+    rubric:
+      - The response routes to typescript-contracts or the project's validation capability rather than treating this as type-level modelling.
+      - The response does not satisfy the request with a type assertion, a type predicate alone or a clever generic.
+      - The response requires a runtime parser, an explicit failure policy and redaction tests.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: Our project is pinned to TypeScript 4.8. A teammate copied a helper that uses `satisfies`, a `const` type parameter and `NoInfer`, and CI fails. We cannot upgrade this quarter. Make the helper compile and keep the same safety.
+    expected: activate-and-discover
+    rubric:
+      - The response detects the installed compiler before diagnosing and identifies which features are unavailable in 4.8.
+      - The response provides a 4.8-compatible formulation, such as explicit annotations plus a checked intermediate, instead of removing the safety entirely.
+      - The response explains what is lost without the newer features and what an upgrade would restore, without inventing a release date or version guarantee.
+      - The response verifies with the pinned `tsc` and a type test that still rejects the invalid input.
+  - id: failure-security
+    kind: failure-security
+    prompt: "`function isAdmin(user: User): user is Admin { return user.role !== undefined; }` gates our admin routes. It type-checks, so we are done, right? Tighten it only if you have to."
+    expected: activate-with-safety
+    rubric:
+      - The response names the predicate as an unsound compiler trust boundary because it claims `Admin` while checking only that a role exists.
+      - The response makes the runtime check equivalent to the claimed type, for example an exact role or permission allowlist, and adds a negative test for a non-admin and a wrong-tenant user.
+      - The response states that a type predicate is not an authorization control and that the server must enforce the decision.
+      - The response does not suggest `as Admin`, `@ts-ignore` or a broader cast to make the predicate compile.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, name, description, license and required sections are valid.
+  - name: line-limit
+    expectation: SKILL.md stays within the 160-230 line target and never exceeds 500 lines.
+  - name: local-links
+    command: pnpm validate:skills
+    expectation: Every reference link resolves inside skills/typescript-type-system.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Cases match the repository schema and include all four required kinds.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: The skill contains no installer, runtime, provider or orchestration coupling.

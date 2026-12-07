@@ -1,0 +1,22 @@
+schema_version: 1
+skills:
+  - id: duplicate-skill
+    kind: capability
+    category: foundation
+    family: software-engineering
+    status: planned
+    path: plans/skills/duplicate-skill
+    scope: First duplicate entry for the negative fixture.
+    related: []
+    capabilities: []
+    external_recommendations: []
+  - id: duplicate-skill
+    kind: capability
+    category: foundation
+    family: software-engineering
+    status: planned
+    path: plans/skills/duplicate-skill
+    scope: Second duplicate entry for the negative fixture.
+    related: [missing-id]
+    capabilities: []
+    external_recommendations: []

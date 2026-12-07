@@ -1,0 +1,2070 @@
+{
+  "baseline": "v1.2.0",
+  "commit": "3b3edda1413be371f5d3806b0f5914b501ba2c5c",
+  "files": [
+    {
+      "path": ".github/pull_request_template.md",
+      "disposition": "REPLACE",
+      "destination": ".github/pull_request_template.md",
+      "owner": "I03"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "disposition": "REPLACE",
+      "destination": ".github/workflows/validate.yml",
+      "owner": "I03"
+    },
+    {
+      "path": ".github/workflows/publish.yml",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": ".gitignore",
+      "disposition": "REPLACE",
+      "destination": ".gitignore",
+      "owner": "I03"
+    },
+    {
+      "path": ".npmrc.example",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "AGENTS.md",
+      "disposition": "REPLACE",
+      "destination": "AGENTS.md",
+      "owner": "I01"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "disposition": "KEEP",
+      "destination": "CHANGELOG.md; add Unreleased",
+      "owner": "I01"
+    },
+    {
+      "path": "CLAUDE.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "disposition": "REPLACE",
+      "destination": "CONTRIBUTING.md",
+      "owner": "I01"
+    },
+    {
+      "path": "LICENSE",
+      "disposition": "KEEP",
+      "destination": "LICENSE",
+      "owner": "I01"
+    },
+    {
+      "path": "README.md",
+      "disposition": "REPLACE",
+      "destination": "README.md",
+      "owner": "I01"
+    },
+    {
+      "path": "SECURITY.md",
+      "disposition": "REPLACE",
+      "destination": "SECURITY.md",
+      "owner": "I01"
+    },
+    {
+      "path": "bin/junamis-skills.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/README.md",
+      "disposition": "REPLACE",
+      "destination": "docs/README.md",
+      "owner": "I02"
+    },
+    {
+      "path": "docs/_standards.md",
+      "disposition": "REPLACE",
+      "destination": "docs/authoring.md",
+      "owner": "F01"
+    },
+    {
+      "path": "docs/architecture/README.md",
+      "disposition": "REPLACE",
+      "destination": "docs/architecture.md",
+      "owner": "F01"
+    },
+    {
+      "path": "docs/archive/README.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/decisions/0020-npm-publication.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/decisions/0021-agent-settings-and-conformance.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/decisions/0022-sandbox-profile.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/decisions/0023-agent-config-and-model-inheritance.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/decisions/0024-orchestrator-only-routing.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/decisions/0025-skill-inventory-and-capability-batch.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/decisions/0026-opencode-restrictions.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/decisions/0027-project-record-registry.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/decisions/0028-agent-inventory-and-dispatch.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/decisions/0029-one-worktree-parallel-scopes.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/releases/1.0.0.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/releases/1.1.0.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/research/2026-11-02-agent-targets.md",
+      "disposition": "REMOVE",
+      "destination": "provider-specific research",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/research/2026-11-02-external-installers.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "docs/external-recommendations.md",
+      "owner": "F05"
+    },
+    {
+      "path": "docs/archive/research/2026-11-09-opencode-capabilities.md",
+      "disposition": "REMOVE",
+      "destination": "provider-specific research",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/reviews/security-2026-11-05.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "skills/security-auditing/references/source-review-checklist.md",
+      "owner": "R05"
+    },
+    {
+      "path": "docs/archive/reviews/security-2026-11-06-final.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "skills/security-auditing/references/source-review-checklist.md",
+      "owner": "R05"
+    },
+    {
+      "path": "docs/archive/reviews/security-2026-11-06.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "skills/security-auditing/references/source-review-checklist.md",
+      "owner": "R05"
+    },
+    {
+      "path": "docs/archive/specs/0001-orchestrator-resume-state/index.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/archive/specs/0001-orchestrator-resume-state/rationale.md",
+      "disposition": "REMOVE",
+      "destination": "historical; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/decisions/README.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/design/INDEX.md",
+      "disposition": "REMOVE",
+      "destination": "runtime design registry",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/design/README.md",
+      "disposition": "REMOVE",
+      "destination": "runtime design registry",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/design/_registry.json",
+      "disposition": "REMOVE",
+      "destination": "runtime design registry",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/design/_schema.md",
+      "disposition": "REMOVE",
+      "destination": "runtime design registry",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/design/api/get-user.md",
+      "disposition": "REMOVE",
+      "destination": "runtime design registry",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/design/cli/overview.md",
+      "disposition": "REMOVE",
+      "destination": "runtime design registry",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/design/other/cacc.md",
+      "disposition": "REMOVE",
+      "destination": "runtime design registry",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/design/other/project.md",
+      "disposition": "REMOVE",
+      "destination": "runtime design registry",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/design/web/homepage.md",
+      "disposition": "REMOVE",
+      "destination": "runtime design registry",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/plans/README.md",
+      "disposition": "REMOVE",
+      "destination": "runtime plans",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/plans/_template.md",
+      "disposition": "REMOVE",
+      "destination": "runtime plans",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/plans/cacc.md",
+      "disposition": "REMOVE",
+      "destination": "runtime plans",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/INDEX.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/README.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/_schema.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/decision/2026/DEC-2026-001.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/decision/2026/DEC-2026-002.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/decision/2026/DEC-2026-003.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/decision/2026/DEC-2026-004.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/decision/2026/DEC-2026-005.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/decision/2026/DEC-2026-006.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/decision/2026/DEC-2026-007.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/decision/2026/DEC-2026-008.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/decision/2026/DEC-2026-009.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/decision/2026/DEC-2026-010.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/design/2026/DES-2026-001.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/design/2026/DES-2026-002.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/design/2026/DES-2026-003.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/design/2026/DES-2026-004.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/design/2026/DES-2026-005.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/design/2026/DES-2026-006.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/release/2026/REL-2026-001.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/release/2026/REL-2026-002.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/release/2026/REL-2026-003.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/research/2026/RES-2026-001.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/research/2026/RES-2026-002.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/research/2026/RES-2026-003.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/review/2026/REV-2026-001.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/review/2026/REV-2026-002.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/records/review/2026/REV-2026-003.md",
+      "disposition": "REMOVE",
+      "destination": "runtime records",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/releases/1.2.0.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "docs/upgrading-from-v1.md",
+      "owner": "I02"
+    },
+    {
+      "path": "docs/releases/README.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/research/README.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/reviews/README.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/runbooks/README.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/runbooks/RECONCILE.md",
+      "disposition": "REMOVE",
+      "destination": "runtime runbook",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/runbooks/comm.md",
+      "disposition": "REMOVE",
+      "destination": "runtime runbook",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/runbooks/external-skills-maintenance.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "docs/external-recommendations.md",
+      "owner": "F05"
+    },
+    {
+      "path": "docs/runbooks/plans.md",
+      "disposition": "REMOVE",
+      "destination": "runtime runbook",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/runbooks/publishing/npm.md",
+      "disposition": "REMOVE",
+      "destination": "runtime runbook",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/runbooks/sandbox.md",
+      "disposition": "REMOVE",
+      "destination": "runtime runbook",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/runbooks/typescript.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/typescript-configuration/PLAN.md",
+      "owner": "P04"
+    },
+    {
+      "path": "docs/specs/README.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "docs/specs/cacc.md",
+      "disposition": "REMOVE",
+      "destination": "runtime spec",
+      "owner": "I03"
+    },
+    {
+      "path": "eslint.config.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "junamis-skills.yml",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "library/EXTERNAL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "catalog/external-skills.yaml, docs/external-recommendations.md",
+      "owner": "F05"
+    },
+    {
+      "path": "library/HANDOFF.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/technical-documentation-technical-handoff/SKILL.md",
+      "owner": "R02"
+    },
+    {
+      "path": "library/ORCHESTRATOR.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "skills/software-engineering/references/safe-operations.md",
+      "owner": "R01"
+    },
+    {
+      "path": "library/RESUME.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "skills/technical-documentation-technical-handoff/references/resuming.md",
+      "owner": "R02"
+    },
+    {
+      "path": "library/SAFETY.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "skills/software-engineering/references/safe-operations.md",
+      "owner": "R01"
+    },
+    {
+      "path": "library/agents.example.json",
+      "disposition": "REMOVE",
+      "destination": "provider config",
+      "owner": "I03"
+    },
+    {
+      "path": "library/agents/context-keeper.md",
+      "disposition": "REMOVE",
+      "destination": "agent definition; not a skill",
+      "owner": "I03"
+    },
+    {
+      "path": "library/agents/frontend.md",
+      "disposition": "REMOVE",
+      "destination": "agent definition; not a skill",
+      "owner": "I03"
+    },
+    {
+      "path": "library/agents/maintainer.md",
+      "disposition": "REMOVE",
+      "destination": "agent definition; not a skill",
+      "owner": "I03"
+    },
+    {
+      "path": "library/agents/mobile.md",
+      "disposition": "REMOVE",
+      "destination": "agent definition; not a skill",
+      "owner": "I03"
+    },
+    {
+      "path": "library/agents/nestjs.md",
+      "disposition": "REMOVE",
+      "destination": "agent definition; not a skill",
+      "owner": "I03"
+    },
+    {
+      "path": "library/agents/nextjs.md",
+      "disposition": "REMOVE",
+      "destination": "agent definition; not a skill",
+      "owner": "I03"
+    },
+    {
+      "path": "library/agents/operator.md",
+      "disposition": "REMOVE",
+      "destination": "agent definition; not a skill",
+      "owner": "I03"
+    },
+    {
+      "path": "library/agents/orchestrator.md",
+      "disposition": "REMOVE",
+      "destination": "agent definition; not a skill",
+      "owner": "I03"
+    },
+    {
+      "path": "library/agents/researcher.md",
+      "disposition": "REMOVE",
+      "destination": "agent definition; not a skill",
+      "owner": "I03"
+    },
+    {
+      "path": "library/agents/reviewer.md",
+      "disposition": "REMOVE",
+      "destination": "agent definition; not a skill",
+      "owner": "I03"
+    },
+    {
+      "path": "library/opencode.restrictions.json",
+      "disposition": "REMOVE",
+      "destination": "provider config",
+      "owner": "I03"
+    },
+    {
+      "path": "library/sandbox/SANDBOX-RULES.md",
+      "disposition": "REMOVE",
+      "destination": "runtime sandbox",
+      "owner": "I03"
+    },
+    {
+      "path": "library/sandbox/opencode.json",
+      "disposition": "REMOVE",
+      "destination": "runtime sandbox",
+      "owner": "I03"
+    },
+    {
+      "path": "library/skills/a11y/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/frontend-accessibility",
+      "owner": "P09"
+    },
+    {
+      "path": "library/skills/agent-permissions/SKILL.md",
+      "disposition": "REMOVE",
+      "destination": "retired; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "library/skills/auth/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/authentication",
+      "owner": "P25"
+    },
+    {
+      "path": "library/skills/ci/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/devops-ci-cd",
+      "owner": "P30"
+    },
+    {
+      "path": "library/skills/db-migrate/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/database-migrations",
+      "owner": "R04"
+    },
+    {
+      "path": "library/skills/db-perf/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/database-performance",
+      "owner": "P21"
+    },
+    {
+      "path": "library/skills/decision-record/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/software-architecture-architecture-decisions",
+      "owner": "R03"
+    },
+    {
+      "path": "library/skills/dependency-upgrade/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/software-engineering-dependency-management",
+      "owner": "R01"
+    },
+    {
+      "path": "library/skills/deploy-verify/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/devops-deployment",
+      "owner": "R08"
+    },
+    {
+      "path": "library/skills/docs-maintenance/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/technical-documentation-documentation-maintenance",
+      "owner": "R02"
+    },
+    {
+      "path": "library/skills/document/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/technical-documentation-documentation-maintenance",
+      "owner": "R02"
+    },
+    {
+      "path": "library/skills/email/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/email",
+      "owner": "P27"
+    },
+    {
+      "path": "library/skills/env-doctor/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/project-discovery-compatibility",
+      "owner": "R09"
+    },
+    {
+      "path": "library/skills/frontend/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/frontend",
+      "owner": "P09"
+    },
+    {
+      "path": "library/skills/handoff/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/technical-documentation-technical-handoff",
+      "owner": "R02"
+    },
+    {
+      "path": "library/skills/i18n/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/frontend-internationalization",
+      "owner": "P09"
+    },
+    {
+      "path": "library/skills/incident-response/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/reliability-incident-response",
+      "owner": "R07"
+    },
+    {
+      "path": "library/skills/infra/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/devops-infrastructure",
+      "owner": "P30"
+    },
+    {
+      "path": "library/skills/load-test/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/testing-load",
+      "owner": "P29"
+    },
+    {
+      "path": "library/skills/mobile/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/mobile",
+      "owner": "P19"
+    },
+    {
+      "path": "library/skills/nestjs/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/nestjs",
+      "owner": "P16"
+    },
+    {
+      "path": "library/skills/nextjs/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/nextjs",
+      "owner": "P13"
+    },
+    {
+      "path": "library/skills/observability/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/observability",
+      "owner": "P33"
+    },
+    {
+      "path": "library/skills/payments/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/payments",
+      "owner": "P27"
+    },
+    {
+      "path": "library/skills/perf-budget/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/performance-budgets",
+      "owner": "R06"
+    },
+    {
+      "path": "library/skills/realtime/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/realtime",
+      "owner": "P26"
+    },
+    {
+      "path": "library/skills/refactor-safely/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/software-engineering-refactoring",
+      "owner": "R01"
+    },
+    {
+      "path": "library/skills/release-prep/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/devops-release",
+      "owner": "R08"
+    },
+    {
+      "path": "library/skills/research/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/technical-documentation-research",
+      "owner": "R02"
+    },
+    {
+      "path": "library/skills/review/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/software-engineering-code-review",
+      "owner": "R01"
+    },
+    {
+      "path": "library/skills/rollback/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/reliability-rollback",
+      "owner": "R07"
+    },
+    {
+      "path": "library/skills/route-external/SKILL.md",
+      "disposition": "REMOVE",
+      "destination": "retired; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "library/skills/route/SKILL.md",
+      "disposition": "REMOVE",
+      "destination": "retired; preserved at v1.2.0",
+      "owner": "I03"
+    },
+    {
+      "path": "library/skills/search/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/search",
+      "owner": "P23"
+    },
+    {
+      "path": "library/skills/security-audit/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/security-auditing",
+      "owner": "R05"
+    },
+    {
+      "path": "library/skills/skill-author/SKILL.md",
+      "disposition": "REFACTOR",
+      "destination": "skills/technical-documentation-skill-authoring",
+      "owner": "R02"
+    },
+    {
+      "path": "library/skills/stack-detect/SKILL.md",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "plans/skills/project-discovery-stack-detection",
+      "owner": "P01"
+    },
+    {
+      "path": "opencode.json",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "package.json",
+      "disposition": "REPLACE",
+      "destination": "private dev-only package.json",
+      "owner": "I03"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "disposition": "REPLACE",
+      "destination": "regenerated lockfile",
+      "owner": "I03"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "schemas/opencode.restrictions.schema.json",
+      "disposition": "REMOVE",
+      "destination": "new catalog schemas replace it",
+      "owner": "F02"
+    },
+    {
+      "path": "scripts/check-opencode-config.mjs",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "scripts/check-pack.mjs",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "scripts/check-pins.mjs",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "optional link checker",
+      "owner": "F04"
+    },
+    {
+      "path": "scripts/check-sandbox.mjs",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "scripts/check-security.mjs",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "external-recommendation validator",
+      "owner": "F04"
+    },
+    {
+      "path": "scripts/check-skills-lock.mjs",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "external-recommendation validator",
+      "owner": "F04"
+    },
+    {
+      "path": "scripts/check-skills-sync.mjs",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "catalog consistency validator",
+      "owner": "F04"
+    },
+    {
+      "path": "scripts/check-yaml.js",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "validator scaffold",
+      "owner": "F04"
+    },
+    {
+      "path": "scripts/comm.mjs",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "scripts/design-registry.mjs",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "scripts/orchestrator-state.mjs",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "scripts/publish-npm.mjs",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "scripts/reconcile.mjs",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "scripts/release-check.mjs",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "skills-lock.json",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "catalog/external-skills.yaml",
+      "owner": "F03"
+    },
+    {
+      "path": "src/agents/config.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/agents/defaults.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/agents/frontmatter.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/agents/inventory.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/agents/plan-permissions.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/agents/render.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/cli.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/color.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/claims.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/cli.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/decisions.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/delivery.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/errors.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/groups.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/handoff.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/identity.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/ids.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/index.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/messages.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/owner.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/paths.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/presence.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/service.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/store.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/comm/view.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/design/atomic.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/design/bootstrap.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/design/cli.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/design/delta.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/design/drift.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/design/errors.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/design/events.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/design/fingerprint.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/design/index-gen.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/design/schema.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/design/yaml.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/external.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/guide.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/index.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/install-external.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/library-install.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/boot.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/cli.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/commands.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/compaction.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/conformance.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/drift.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/errors.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/frontmatter.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/fsx.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/handoff.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/hash.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/journal.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/lease.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/plan-inbox.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/plan.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/report.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/state.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/store.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/test-hooks.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/orchestrator/time.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/paths.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/pinned-source.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/reconcile/cli.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/reconcile/detectors.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/reconcile/manifest.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/reconcile/queue.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/reconcile/score.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/records/index.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/restrictions/index.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/sandbox.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/scripts/check-opencode-config.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/scripts/check-pack.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/scripts/check-pins.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/scripts/check-sandbox.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/scripts/check-security.ts",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "external validator rules",
+      "owner": "F04"
+    },
+    {
+      "path": "src/scripts/check-skills-lock.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/scripts/check-skills-sync.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/scripts/check-yaml.ts",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "validator scaffold",
+      "owner": "F04"
+    },
+    {
+      "path": "src/scripts/publish-npm.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/scripts/release-check.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/scripts/support.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/targets/claude.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/targets/cline.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/targets/cursor.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/targets/index.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/targets/opencode.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/targets/windsurf.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/types/README.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/types/agents.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/types/comm.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/types/common.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/types/design.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/types/guards.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/types/handoff.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/types/index.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/types/orchestrator.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "src/types/reconcile.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/agents-inventory.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/agents-md-precedence.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/agents-settings.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/cli-smoke.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/color.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/comm-cli.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/comm-core.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/comm-delivery.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/comm-e2e.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/comm-owner.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/config.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/design-bootstrap-project.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/design-helpers.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/design-load.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/design-orchestrator.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/design-registry.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/design-resume.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/docs-structure.test.js",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "docs structure tests",
+      "owner": "F04"
+    },
+    {
+      "path": "test/external.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/artifacts/T-001.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/artifacts/T-002.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/artifacts/T-003.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/handoffs/T-001.yaml",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/handoffs/T-002.yaml",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/handoffs/T-003.yaml",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/library/agents/orchestrator.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/library/skills/develop/SKILL.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/library/skills/release-prep/SKILL.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/library/skills/route/SKILL.md",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/plan.json",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/fixtures/orchestrator/project/skills-lock.json",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/guide.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/helpers/comm.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/helpers/orchestrator.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/init-config.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/library-install.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/library.test.js",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "skill frontmatter/structure tests",
+      "owner": "F04"
+    },
+    {
+      "path": "test/orchestrator-boot.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-commands.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-conformance.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-core.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-drift.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-helpers.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-lease.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-plan-inbox.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-plan.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-policy.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-resume.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-simulation.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-t1-crash.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-t2-replay.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-t3-drift.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-t4-drift.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-t5-lease.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-t6-escalation.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/orchestrator-t7-torn-write.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/pinned-source.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/plan-inbox.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/publishing.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/reconcile-determinism.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/reconcile-extended.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/reconcile-triggers.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/records.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/release.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/restrictions.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/rollback.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/sandbox.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/security.test.js",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "external coverage tests",
+      "owner": "F04"
+    },
+    {
+      "path": "test/skill-inventory.test.js",
+      "disposition": "EXTRACT_KNOWLEDGE",
+      "destination": "catalog relationship tests",
+      "owner": "F04"
+    },
+    {
+      "path": "test/sync-agents.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/targets.test.js",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "test/types/consumer.ts",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "tsconfig.build.json",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "tsconfig.json",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    },
+    {
+      "path": "tsconfig.types.json",
+      "disposition": "REMOVE",
+      "destination": "—",
+      "owner": "I03"
+    }
+  ]
+}

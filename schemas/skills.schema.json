@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/devenius/junamis-skills/schemas/skills.schema.json",
+  "title": "Junamis skills catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skills"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/skill" }
+    }
+  },
+  "$defs": {
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "category", "family", "status", "path", "scope", "related", "capabilities", "external_recommendations"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "minLength": 1, "maxLength": 64 },
+        "kind": { "enum": ["language", "framework", "integration", "domain", "workflow", "capability"] },
+        "category": { "enum": ["foundation", "languages", "web-frontend", "full-stack", "backend", "mobile-desktop", "data-persistence", "security-identity", "product-integrations", "testing-quality", "infrastructure-devops", "developer-tooling"] },
+        "family": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "status": { "enum": ["ready", "planned"] },
+        "path": { "type": "string", "pattern": "^(skills|plans/skills)/[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "scope": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "related": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "capabilities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "external_recommendations": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/devenius/junamis-skills/schemas/external-skills.schema.json",
+  "title": "Junamis external skill recommendations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "external_skills"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "external_skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "repository", "selectors", "selector_status", "applies_to", "rationale", "evidence", "reviewed_at", "license", "compatibility", "enabled"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "repository": { "type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+          "selectors": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true },
+          "selector_status": { "enum": ["verified-upstream", "existing-inventory", "verified-repository-discover-selectors"] },
+          "applies_to": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "rationale": { "type": "string", "minLength": 10 },
+          "evidence": { "type": "string", "minLength": 10 },
+          "reviewed_at": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "license": { "type": ["string", "null"] },
+          "compatibility": { "type": ["string", "null"] },
+          "enabled": { "const": false }
+        }
+      }
+    }
+  }
+}

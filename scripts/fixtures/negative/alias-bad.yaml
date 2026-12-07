@@ -1,0 +1,7 @@
+schema_version: 1
+aliases:
+  - id: old-skill
+    disposition: renamed
+    successors: [missing-successor]
+    active: false
+    note: Successor does not exist.

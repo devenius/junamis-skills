@@ -1,0 +1,13 @@
+schema_version: 1
+external_skills:
+  - id: empty-selector
+    repository: https://github.com/example/skills
+    selectors: []
+    selector_status: discover
+    applies_to: []
+    rationale: No selector.
+    evidence: Unverified.
+    reviewed_at: null
+    license: null
+    compatibility: null
+    enabled: false

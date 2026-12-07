@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/devenius/junamis-skills/schemas/plan-frontmatter.schema.json",
+  "title": "Junamis planned skill frontmatter",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "status", "kind", "category", "family", "title", "updated"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64 },
+    "status": { "const": "planned" },
+    "kind": { "enum": ["language", "framework", "integration", "domain", "workflow", "capability"] },
+    "category": { "enum": ["foundation", "languages", "web-frontend", "full-stack", "backend", "mobile-desktop", "data-persistence", "security-identity", "product-integrations", "testing-quality", "infrastructure-devops", "developer-tooling"] },
+    "family": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "title": { "type": "string", "minLength": 5, "maxLength": 300 },
+    "updated": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+  }
+}

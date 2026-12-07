@@ -31,6 +31,9 @@ for (const e of planned) {
   if (fm.family !== e.family) errors.push(`${e.id}: family mismatch`);
   if (fm.kind !== e.kind) errors.push(`${e.id}: kind mismatch`);
   if (fm.category !== e.category) errors.push(`${e.id}: category mismatch`);
+  const deep = text.includes('IMPLEMENTATION-READY PLAN —');
+  const scoped = text.includes('SCOPED OUTLINE —');
+  if (deep === scoped) errors.push(`${e.id}: Status must contain exactly one plan-depth marker`);
   if (lineCount(text) < 35) errors.push(`${e.id}: plan is too short (${lineCount(text)} lines)`);
   for (const [label, re] of sections) if (!re.test(body(text))) errors.push(`${e.id}: missing ${label} section`);
   if (exists(abs('plans', 'skills', e.id, 'SKILL.md'))) errors.push(`${e.id}: plan directory contains SKILL.md`);

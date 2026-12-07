@@ -134,8 +134,8 @@ Complete when every in-scope category has a purpose, owner, storage map and rete
 - `database-security` (planned) — row-level access, roles and encryption at rest.
 - `backend-background-work` — scheduled deletion, retries and idempotent cleanup jobs.
 - `api-design` — export and deletion endpoints, idempotency and error semantics.
-- `observability` (planned), `observability-logging` (planned) — pipeline operation; this skill defines the field allowlist and retention requirement.
-- `testing` (planned) — synthetic subjects and deletion verification as permanent tests.
+- `observability`, `observability-logging` — pipeline operation; this skill defines the field allowlist and retention requirement.
+- `testing` — synthetic subjects and deletion verification as permanent tests.
 - `reliability-incident-response` — containment, evidence preservation and breach-support facts.
 
 Load only the stores and flows in scope; a retention question does not require the whole data platform catalog.

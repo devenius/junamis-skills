@@ -191,8 +191,8 @@ All six children are ready; never require the whole family. Load this family whe
 - `database`, `database-migrations` — user, membership and session tables, uniqueness and transactional transitions.
 - `api-design`, `api-design-rest`, `api-design-webhooks` — error semantics, contracts and provider callbacks.
 - `frontend` and the detected framework (`nextjs-authentication`, `react`) — login UI and route integration; client guards are not enforcement.
-- `testing` (planned), `testing-integration` (planned), `testing-end-to-end` (planned) — strategy and the allowed/denied test matrix.
-- `observability` (planned) — auth audit events, alerting and redaction.
+- `testing`, `testing-integration`, `testing-end-to-end` — strategy and the allowed/denied test matrix.
+- `observability` — auth audit events, alerting and redaction.
 - `devops-deployment` — secret injection, environment parity and rollout.
 
 ## External recommendations

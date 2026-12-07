@@ -797,7 +797,7 @@
     {
       "path": "library/skills/load-test/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/testing-load",
+      "destination": "skills/testing-load",
       "owner": "P29"
     },
     {
@@ -821,7 +821,7 @@
     {
       "path": "library/skills/observability/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/observability",
+      "destination": "skills/observability",
       "owner": "P33"
     },
     {

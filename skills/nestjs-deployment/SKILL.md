@@ -38,7 +38,7 @@ The task belongs here when the question is **what starts, what it exposes, how i
 | Business invariants and transaction boundaries | `nestjs-persistence`, `backend-business-logic` |
 | Authentication protocol, sessions, CSRF and authorization policy | `authentication`, `authentication-sessions`, `nestjs-security` |
 | Kubernetes cluster operations, ingress and node lifecycle | `kubernetes-workloads` (planned), `devops` |
-| Metrics/tracing backend selection and alert routing | `observability` (planned) |
+| Metrics/tracing backend selection and alert routing | `observability` |
 
 ## Project discovery
 
@@ -196,7 +196,7 @@ Load only what the task needs. All NestJS siblings are ready; cross-domain plans
 | `backend-configuration` | The environment schema or secret boundary is the question | Config architecture |
 | `backend-resilience` | Timeouts, readiness and graceful degradation are the dominant risk | Failure containment |
 | `nodejs` | Process signals, event loop, memory or container behavior is unclear | Runtime mechanics |
-| `observability` (planned) | Logs, metrics and traces need a backend and alert policy | Telemetry platform |
+| `observability` | Logs, metrics and traces need a backend and alert policy | Telemetry platform |
 | `security-supply-chain` | Image and dependency hardening policy is required | Supply chain |
 
 ## External recommendations

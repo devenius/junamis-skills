@@ -172,7 +172,7 @@ Load only what the task needs.
 | `security` | Object/field authorization, abuse or data classification dominates | Security review |
 | `database` | Filtering, sorting or pagination must map to indexes and queries | Storage design |
 | `devops-deployment` | A versioned surface is rolled out or retired | Deployment and rollback |
-| `testing` (planned), `observability` (planned) | Test strategy or telemetry is missing | Name the gap, do not invent |
+| `testing`, `observability` | Test strategy or telemetry is missing | Name the gap, do not invent |
 
 ## External recommendations
 

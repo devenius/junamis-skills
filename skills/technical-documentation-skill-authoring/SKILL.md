@@ -111,7 +111,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `technical-documentation` — load when the skill includes substantial documentation or the task is ordinary docs, not skill authoring.
 - `technical-documentation-research` — load when a factual claim in the skill needs a current, cited source.
 - `software-engineering-code-review` — load for an independent review of the skill as a change, especially safety and clarity.
-- `testing` (planned) — load when designing evaluation cases beyond the minimum four.
+- `testing` — load when designing evaluation cases beyond the minimum four.
 - `project-discovery` — load to detect the repository's actual conventions before adding files.
 
 ## External recommendations

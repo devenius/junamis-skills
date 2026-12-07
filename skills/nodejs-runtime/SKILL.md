@@ -186,8 +186,8 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `javascript-server-runtime`: portable server I/O and cancellation patterns across runtimes.
 - `backend-resilience`: timeout, retry and circuit-breaker policy above the runtime.
 - `backend-background-work` / queue skills: durable job semantics; this capability owns execution only.
-- `observability` (planned): metrics, traces and dashboards for lag, memory, handles and shutdown state.
-- `testing-integration` (planned): real socket, file and process test design.
+- `observability`: metrics, traces and dashboards for lag, memory, handles and shutdown state.
+- `testing-integration`: real socket, file and process test design.
 - `security-secrets` / `security-web-security`: command injection, deserialisation and inspector exposure.
 - `docker` (planned) / `kubernetes` (planned) / `devops-deployment`: termination grace periods and probe semantics.
 

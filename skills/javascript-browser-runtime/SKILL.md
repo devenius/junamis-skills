@@ -170,7 +170,7 @@ Load only what the task needs; this capability does not require the whole JavaSc
 - `typescript` — when the browser code is typed or a change alters public types; do not duplicate compiler or type-modelling guidance here.
 - `frontend-performance` (planned) — when the browser behavior is part of a measured rendering or interaction budget.
 - `security-web-security`; `frontend-security` (planned) — when XSS, CSP, CORS or client-side trust boundaries are central.
-- `testing-end-to-end` (planned) and the detected `playwright`/`cypress` skill (planned) — for browser-test strategy; this capability defines what to assert.
+- `testing-end-to-end` and the detected `playwright`/`cypress` skill (planned) — for browser-test strategy; this capability defines what to assert.
 - `frontend-data-fetching` — when the question is cache/state strategy for server data rather than fetch mechanics.
 - `html-css` and `frontend-accessibility` — when DOM changes affect semantics, focus or assistive technology.
 - `package-managers` (planned) and the detected bundler skill — when workers or polyfills fail because of build configuration.

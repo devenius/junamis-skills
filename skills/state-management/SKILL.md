@@ -175,7 +175,7 @@ Load only what the task needs. The whole family is not a transitive dependency.
 | `frontend-forms` | Field UX, validation or submission behavior is central | Form implementation |
 | `frontend-accessibility` | Focus, announcement or keyboard behavior needs review | Accessibility verification |
 | `performance` | A measured budget or regression crosses state boundaries | Measurement method |
-| `testing` (planned) | A test strategy or level is missing | Test pyramid and tooling |
+| `testing` | A test strategy or level is missing | Test pyramid and tooling |
 | `security`, `security-web-security` | Storage, URL or client-state trust boundaries are at stake | Security controls |
 
 ## External recommendations

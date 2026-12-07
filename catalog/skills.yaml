@@ -7680,8 +7680,8 @@ skills:
     kind: workflow
     category: testing-quality
     family: testing
-    status: planned
-    path: plans/skills/testing
+    status: ready
+    path: skills/testing
     scope: Design risk-based software testing
     related:
       - software-engineering
@@ -7704,8 +7704,8 @@ skills:
     kind: capability
     category: testing-quality
     family: testing
-    status: planned
-    path: plans/skills/testing-contract
+    status: ready
+    path: skills/testing-contract
     scope: schema, consumer compatibility and provider verification
     related:
       - performance
@@ -7718,8 +7718,8 @@ skills:
     kind: capability
     category: testing-quality
     family: testing
-    status: planned
-    path: plans/skills/testing-end-to-end
+    status: ready
+    path: skills/testing-end-to-end
     scope: critical journeys, stable selectors and deterministic state
     related:
       - performance
@@ -7733,8 +7733,8 @@ skills:
     kind: capability
     category: testing-quality
     family: testing
-    status: planned
-    path: plans/skills/testing-integration
+    status: ready
+    path: skills/testing-integration
     scope: real dependencies, containers, transactions and cleanup
     related:
       - performance
@@ -7747,8 +7747,8 @@ skills:
     kind: capability
     category: testing-quality
     family: testing
-    status: planned
-    path: plans/skills/testing-load
+    status: ready
+    path: skills/testing-load
     scope: workload, percentiles, saturation and bottlenecks
     related:
       - performance
@@ -7761,8 +7761,8 @@ skills:
     kind: capability
     category: testing-quality
     family: testing
-    status: planned
-    path: plans/skills/testing-property
+    status: ready
+    path: skills/testing-property
     scope: invariants, randomized inputs and shrinking
     related:
       - performance
@@ -7775,8 +7775,8 @@ skills:
     kind: capability
     category: testing-quality
     family: testing
-    status: planned
-    path: plans/skills/testing-regression
+    status: ready
+    path: skills/testing-regression
     scope: reproduction, test selection and coverage of failure paths
     related:
       - performance
@@ -7789,8 +7789,8 @@ skills:
     kind: capability
     category: testing-quality
     family: testing
-    status: planned
-    path: plans/skills/testing-test-data
+    status: ready
+    path: skills/testing-test-data
     scope: factories, seeds, privacy-safe fixtures and determinism
     related:
       - performance
@@ -7803,8 +7803,8 @@ skills:
     kind: capability
     category: testing-quality
     family: testing
-    status: planned
-    path: plans/skills/testing-unit
+    status: ready
+    path: skills/testing-unit
     scope: isolation, behavior, boundaries and fixtures
     related:
       - performance
@@ -7818,8 +7818,8 @@ skills:
     kind: capability
     category: testing-quality
     family: testing
-    status: planned
-    path: plans/skills/testing-visual
+    status: ready
+    path: skills/testing-visual
     scope: screenshots, accessibility and responsive regressions
     related:
       - performance
@@ -8653,8 +8653,8 @@ skills:
     kind: domain
     category: infrastructure-devops
     family: observability
-    status: planned
-    path: plans/skills/observability
+    status: ready
+    path: skills/observability
     scope: Instrument and understand production systems
     related:
       - reliability
@@ -8669,8 +8669,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: observability
-    status: planned
-    path: plans/skills/observability-logging
+    status: ready
+    path: skills/observability-logging
     scope: structured logs, correlation IDs, redaction and retention
     related:
       - devops
@@ -8682,8 +8682,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: observability
-    status: planned
-    path: plans/skills/observability-metrics
+    status: ready
+    path: skills/observability-metrics
     scope: RED or USE, dashboards and alert design
     related:
       - devops
@@ -8695,8 +8695,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: observability
-    status: planned
-    path: plans/skills/observability-reliability
+    status: ready
+    path: skills/observability-reliability
     scope: SLI, SLO, error budgets and incident evidence
     related:
       - devops
@@ -8708,8 +8708,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: observability
-    status: planned
-    path: plans/skills/observability-tracing
+    status: ready
+    path: skills/observability-tracing
     scope: OpenTelemetry, context propagation and sampling
     related:
       - devops

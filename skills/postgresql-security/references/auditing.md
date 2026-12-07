@@ -2,7 +2,7 @@
 
 ## When to load this reference
 
-Load when configuring `pgaudit`, deciding which statements to log, separating audit records from the audited role, redacting parameters, or proving that an audited role cannot read or delete its own records. Generic log pipelines and SIEM routing belong to `observability` (planned).
+Load when configuring `pgaudit`, deciding which statements to log, separating audit records from the audited role, redacting parameters, or proving that an audited role cannot read or delete its own records. Generic log pipelines and SIEM routing belong to `observability`.
 
 ## What auditing is for
 

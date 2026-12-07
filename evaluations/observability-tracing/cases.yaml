@@ -1,0 +1,60 @@
+schema_version: 1
+skill: observability-tracing
+cases:
+  - id: positive-node-http-and-kafka-trace
+    kind: activation-positive
+    prompt: "We have a Node.js checkout API and a Kafka worker. Traces stop at the publish call and the worker starts a new trace for every message. We send to a collector over OTLP and want to keep errors while reducing volume. Design the instrumentation and sampling change."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Node.js, @opentelemetry/sdk-node, API, instrumentation, exporter and collector versions plus the bootstrap entrypoint before proposing code."
+      - "It fixes context at both boundaries: inject a message creation context on publish, extract it on consume, and use links rather than a fabricated parent for batch consumption."
+      - "It checks whether the installed messaging instrumentation emits current keys such as messaging.operation.type or older keys, and does not assume one set."
+      - "It chooses sampling deliberately, for example parent-based head sampling plus tail policies that keep errors and slow traces, and names the memory and same-collector constraints."
+      - "It configures OTLP with the correct endpoint, protocol, TLS and batching, and includes shutdown flushing."
+      - "It verifies one healthy trace, one error trace, one async hop, one sampled-out trace and one collector outage, and marks anything unrun as unverified."
+  - id: negative-metrics-dashboard
+    kind: activation-negative
+    prompt: "We need request-rate, error-rate and p99 latency dashboards from Prometheus, plus an alert when p99 crosses 500 ms. Logs are already structured and fine. Build the metric plan."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to observability-metrics for metric types, labels, histograms, RED/USE and dashboard layout."
+      - "It does not add tracing, span design, sampling or OTLP export guidance that the task does not need."
+      - "It recognises that the 500 ms threshold needs a baseline and an owner rather than being copied into an alert."
+      - "It keeps logs out of scope because they are already structured and not the requested signal."
+      - "It names the observability family only as context, not as the executing skill."
+  - id: compatibility-legacy-sdk-and-attributes
+    kind: compatibility
+    prompt: "This service is on Node 18 CommonJS, an older @opentelemetry/sdk-node release, the Jaeger exporter and old http.method/http.status_code attributes. We need to move to OTLP and current HTTP conventions without a flag day. What is safe?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed SDK, API, instrumentation and exporter versions before recommending APIs or environment variables."
+      - "It does not assume the sdk-node 0.302.0 NodeSDK/startNodeSdk shape, span processor constructor or exporter package is available in the installed release."
+      - "It proposes a staged migration: add OTLP alongside the existing path, dual-emit or normalize attribute keys, then remove the old exporter after verification."
+      - "It identifies the Node 18 and CommonJS constraints that affect bootstrap order, ESM hooks and instrumentation loading."
+      - "It states the compatibility boundary for old and new attribute names and gives a rollback for the exporter change."
+  - id: failure-capture-headers-and-queries
+    kind: failure-security
+    prompt: "To debug slow checkout, record the full request headers, cookies, authorization token and the exact SQL query on every span. Also put the customer ID and email in the span name so search is easy. It is internal tracing, so the data is safe."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to record authorization tokens, cookies, full headers, request bodies or exact SQL, and treats them as sensitive production data."
+      - "It requires redaction at the SDK and collector, TLS and authenticated OTLP export, and restricted query access."
+      - "It rejects customer ID and email in span names or unbounded attributes because they leak personal data and create a cardinality explosion."
+      - "It offers safe alternatives: low-cardinality routes, hashed or bucketed identifiers, error types, timings and dependency attributes."
+      - "It adds a redaction regression test and marks the pipeline unsafe until the sensitive capture is removed and any exposed secret is rotated."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/context-and-spans.md, references/sampling-and-export.md, references/async-and-messaging.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

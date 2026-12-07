@@ -176,10 +176,10 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `database-migrations`: expand/contract sequencing, migration rollback and data-loss boundaries.
 - `software-engineering-dependency-management`: dependency and lockfile changes included in the release.
 - `security-supply-chain`: artifact provenance, signing and registry trust when the project requires them.
-- `testing` (planned): the test strategy behind the release checks; this skill records the result, it does not design the suite.
+- `testing`: the test strategy behind the release checks; this skill records the result, it does not design the suite.
 - `reliability-rollback`: executing a rollback if the release fails after deploy.
 - `technical-documentation`: release-note structure and audience when the record is also a handoff document.
-- `linux` (planned) and `observability` (planned): host-level release diagnosis and deploy markers when the release is operated on a server.
+- `linux` (planned) and `observability`: host-level release diagnosis and deploy markers when the release is operated on a server.
 
 If a related skill is unavailable, use this skill's method, state the gap and do not invent its detailed procedure.
 

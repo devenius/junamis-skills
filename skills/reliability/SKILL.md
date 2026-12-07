@@ -30,7 +30,7 @@ This family routes. Load one child for execution; do not load all four.
 
 - **Production is failing now.** Use `reliability-incident-response` immediately. Do not run a design review mid-outage.
 - **A specific deployed release must be reverted.** Use `reliability-rollback`; it owns the confirmation gate and verification.
-- **You need metrics, traces, logs or alert routing built.** Use `observability` (planned). This skill consumes those signals; it does not instrument them.
+- **You need metrics, traces, logs or alert routing built.** Use `observability`. This skill consumes those signals; it does not instrument them.
 - **You need deployment mechanics: pipelines, environments, release strategy.** Use `devops-deployment`.
 - **The concern is backups, replication, failover or restore of the database itself.** Use `database-reliability` (planned).
 - **The event is a security compromise.** Use `security` and `reliability-incident-response` together; evidence handling and disclosure rules come from security.
@@ -145,7 +145,7 @@ Family children — select by need, never load all:
 - `reliability-disaster-recovery` (planned) — RPO/RTO, restore drills and failover. Use for loss of a region, data store or primary site. **Planned; not yet available.**
 - `reliability-resilience-testing` (planned) — dependency faults, timeouts, load and recovery experiments. Use to prove failure behaviour before relying on it. **Planned; not yet available.**
 
-Cross-domain, only when the task requires them: `observability` (planned) (SLIs, metrics, traces, alerting), `devops-deployment` (pipelines, environments, release strategy), `database-reliability` (planned) (backup, replication, restore), `security` (compromise, access, disclosure), `software-engineering` (safe operations and the approval gate), `performance` (latency, throughput, capacity).
+Cross-domain, only when the task requires them: `observability` (SLIs, metrics, traces, alerting), `devops-deployment` (pipelines, environments, release strategy), `database-reliability` (planned) (backup, replication, restore), `security` (compromise, access, disclosure), `software-engineering` (safe operations and the approval gate), `performance` (latency, throughput, capacity).
 
 If a related skill is unavailable, use this skill's method and state the gap rather than inventing that skill's guidance.
 

@@ -169,7 +169,7 @@ Complete when the flow uses the system browser and PKCE; redirects are verified 
 | `mobile`, `mobile-security`, `mobile-data` (planned) | App architecture, local data or platform hardening dominates | This skill stays on authentication. |
 | `ios-platform`, `android-platform` (planned) | Keychain, Keystore, app links, backup rules or OS version constraints need platform depth | This skill sets the requirement; the platform skill implements it. |
 | `react-native` (planned) | The detected framework is React Native and native modules or storage plugins are involved | This skill is framework-neutral. |
-| `testing`, `mobile-testing`, `testing-end-to-end` (planned) | A device lab or end-to-end strategy must be built | This skill names the auth scenarios. |
+| `testing`, `mobile-testing`, `testing-end-to-end` | A device lab or end-to-end strategy must be built | This skill names the auth scenarios. |
 
 Load only the platform and flow in scope. A web-only application should not load this skill.
 

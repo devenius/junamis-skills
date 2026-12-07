@@ -182,7 +182,7 @@ Complete when every entry point has a named authentication and authorization rul
 | `security` | The threat model or control selection is unclear | This skill implements the Nest control. |
 | `security-web-security` | CSP, CSRF, CORS or browser policy needs deeper review | This skill configures Nest and the adapter. |
 | `api-design-rest` | Error status or envelope semantics are still being chosen | This skill normalizes them. |
-| `observability-logging` (planned) | Audit events, request IDs or redaction are missing | This skill names the security signals. |
+| `observability-logging` | Audit events, request IDs or redaction are missing | This skill names the security signals. |
 
 ## External recommendations
 

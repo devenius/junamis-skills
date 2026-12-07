@@ -35,8 +35,8 @@ Outcome: a named bottleneck supported by profiler or trace evidence, one reversi
 - The task is CPU, allocation or lock analysis inside one process with no service-level question: use `performance-profiling` (planned).
 - The query plan, missing index or schema is the suspected cause: use `database-performance` (planned) or `database`.
 - The task is node sizing, autoscaling policy, cluster capacity or cost: use `devops` or `reliability`; this skill supplies evidence, not the scaling decision.
-- The task is to design or run a load-test harness from scratch: use `testing-load` (planned); this skill consumes its results and may add a targeted reproducer.
-- The task is telemetry platform setup, dashboard design or retention: use `observability` (planned).
+- The task is to design or run a load-test harness from scratch: use `testing-load`; this skill consumes its results and may add a targeted reproducer.
+- The task is telemetry platform setup, dashboard design or retention: use `observability`.
 - Users are failing right now: stabilise, shed load and roll back with `reliability-incident-response`; diagnose performance afterwards.
 - The change would trade correctness or security for speed: stop; a fast wrong answer is a regression.
 
@@ -141,9 +141,9 @@ Load only what the task needs.
 - `devops`, `devops-deployment` — replicas, resource limits, rollout and canary mechanics.
 - `nodejs`, `typescript` — runtime-specific profiling and typed instrumentation when the stack is Node.js.
 - `security` — authorization and safe boundaries for load tests and profile artifacts.
-- `observability` (planned) — metrics, traces and continuous profiling infrastructure.
+- `observability` — metrics, traces and continuous profiling infrastructure.
 - `performance-profiling` (planned), `performance-capacity` (planned), `performance-optimization` (planned) — deeper single-process, capacity and change work.
-- `testing-load` (planned) — load-test design and execution.
+- `testing-load` — load-test design and execution.
 - `database-performance` (planned) — query and index tuning.
 
 ## External recommendations

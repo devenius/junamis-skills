@@ -166,7 +166,7 @@ Load only the boundaries the design changes; this is not a mandate to load the p
 - `database` — transactions, constraints and least-privilege roles; `database-security` (planned) for row-level policy detail.
 - `api-design` — idempotency, quotas and error semantics at the contract.
 - `devops-deployment`, `reliability-incident-response`, `reliability-rollback` — rollout, break-glass operations and recovery; `devops-infrastructure` (planned) and `kubernetes` (planned) for network policy and admission.
-- `observability` (planned) — detection of degraded and deny paths; record the gap rather than inventing telemetry.
+- `observability` — detection of degraded and deny paths; record the gap rather than inventing telemetry.
 
 ## External recommendations
 

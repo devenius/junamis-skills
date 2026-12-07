@@ -39,7 +39,7 @@ The task belongs here when the question is **what shape and range of data is all
 - **Transaction boundaries, domain invariants and cross-aggregate rules.** Use `backend-business-logic`.
 - **Browser form behaviour and client-side validation UX.** Use `frontend-forms`; client validation is convenience, never the boundary.
 - **Transport hardening, CSRF, CSP, SSRF policy and secret storage.** Use `security-web-security` and `security-secrets`; this skill validates URLs and files, but the control policy lives there.
-- **Generic test strategy or tool setup.** Use `testing` (planned) and `backend-testing`; this skill names the boundary cases.
+- **Generic test strategy or tool setup.** Use `testing` and `backend-testing`; this skill names the boundary cases.
 
 ## Project discovery
 
@@ -182,7 +182,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `security-secrets` | Secret storage, rotation or redaction is the issue | Secret lifecycle. |
 | `frontend-forms` | Client-side validation, error display or form UX is the target | Client checks are convenience only. |
 | `backend-testing` | The boundary needs an integration or contract harness | Test implementation. |
-| `testing` (planned) | Test strategy or a new level is missing | This skill names the cases. |
+| `testing` | Test strategy or a new level is missing | This skill names the cases. |
 | `typescript` | Types, generics or schema inference need review | Type-level mechanics. |
 
 ## External recommendations

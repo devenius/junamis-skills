@@ -201,7 +201,7 @@ Load only what the task needs. All five `api-design-*` capabilities are ready in
 | `backend-testing` | Interop or fault tests need a harness | Test implementation |
 | `security` | mTLS, threat modelling or data classification dominates | Security review |
 | `reliability` | Deadline, retry and cascading-failure behaviour is the question | Failure behavior |
-| `testing` (planned), `observability` (planned) | Test strategy or telemetry is missing | Name the gap; do not invent |
+| `testing`, `observability` | Test strategy or telemetry is missing | Name the gap; do not invent |
 
 ## External recommendations
 

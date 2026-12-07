@@ -194,9 +194,9 @@ Load only the ecosystems and delivery stages in scope.
 - `docker` (planned) and `kubernetes` (planned) — image construction, digest pinning and admission policy.
 - `package-managers` (planned) — lockfile semantics, workspaces and registry resolution for the detected ecosystem.
 - `git` (planned) and `github-actions` (planned) — commit identity, protected branches, action pinning and workflow permissions.
-- `observability` (planned) — runtime detection of unexpected component behavior.
+- `observability` — runtime detection of unexpected component behavior.
 - `reliability-incident-response` — containment when a dependency is actively malicious.
-- `testing` (planned) and `testing-regression` (planned) — behavior checks before and after a forced upgrade.
+- `testing` and `testing-regression` — behavior checks before and after a forced upgrade.
 
 ## External recommendations
 

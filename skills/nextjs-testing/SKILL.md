@@ -32,8 +32,8 @@ Outcome: a risk-to-layer map, direct contract tests for actions and handlers, br
 
 - The question is React component queries, user-event, providers, fake timers or axe on a component: use `react-testing`; this skill adds Next.js seams, not a second RTL guide.
 - The task is installing or configuring Vitest, Jest, Playwright or Cypress: use `vitest-setup` (planned), `jest-setup` (planned), `playwright-setup` (planned) or the project's tool guide; fall back to the official tool documentation.
-- The task is overall test strategy, coverage policy or pyramid debate: use `testing` (planned); this skill maps that strategy onto Next.js.
-- The task is load, stress or property-based testing: use `testing-load` (planned) or `testing-property` (planned).
+- The task is overall test strategy, coverage policy or pyramid debate: use `testing`; this skill maps that strategy onto Next.js.
+- The task is load, stress or property-based testing: use `testing-load` or `testing-property`.
 - The task is designing roles, sessions or tenant authorization: use `nextjs-authentication`; this skill proves the resulting cases.
 - The task is proving Pages-to-App parity during a move: use `nextjs-migration`; testing supplies the layers.
 - The task is a database migration rollback: use `database-migrations`.
@@ -199,7 +199,7 @@ Complete when:
 - `react-testing` — component queries, user-event, providers, async UI and axe mechanics.
 - `database-migrations` — real migration application and rollback for test databases.
 - `frontend-accessibility` — keyboard, focus and WCAG expectations beyond automated checks.
-- `testing` (planned), `testing-unit` (planned), `testing-integration` (planned), `testing-end-to-end` (planned), `testing-test-data` (planned), `testing-regression` (planned) — canonical strategy and technique; report the gap if unavailable.
+- `testing`, `testing-unit`, `testing-integration`, `testing-end-to-end`, `testing-test-data`, `testing-regression` — canonical strategy and technique; report the gap if unavailable.
 - `playwright-setup` (planned), `playwright-flows` (planned), `vitest-setup` (planned), `jest-setup` (planned), `cypress` (planned) — installation and tool-specific patterns; use official docs meanwhile.
 - `security-web-security`; `frontend-testing` (planned) — deeper security and browser-matrix practice.
 

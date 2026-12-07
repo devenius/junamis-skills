@@ -147,7 +147,7 @@ Load only what the task needs; none is mandatory.
 - `frontend-performance` (planned): measured Web Vitals, bundles or rendering budgets.
 - `frontend-components`: component contracts. `frontend-navigation` (planned): routing behavior.
 - `software-engineering`: risk, verification and reporting discipline when the change is part of a larger engineering task.
-- `testing-end-to-end` (planned): browser-test strategy and stable selectors when the acceptance path needs automation.
+- `testing-end-to-end`: browser-test strategy and stable selectors when the acceptance path needs automation.
 
 When a named skill is planned or unavailable, apply this family's method and record the gap.
 

@@ -34,7 +34,7 @@ Activate when the task is to:
 - **Database schema, transaction isolation and query performance.** Use `nestjs-persistence`, `database` and `database-migrations`.
 - **HTTP contract design for a job-status endpoint.** Use `api-design-rest` and `nestjs-controllers`.
 - **Platform cron, OS backups or infrastructure jobs.** Use `devops`; an application worker is not an OS scheduler.
-- **Observability backend, dashboards and alert routing.** Use `observability` (planned); this skill names the required signals.
+- **Observability backend, dashboards and alert routing.** Use `observability`; this skill names the required signals.
 - **A live incident with user harm.** Use `reliability-incident-response` before redesigning the queue.
 
 ## Project discovery
@@ -179,7 +179,7 @@ Do not claim a test passed unless it ran. Mark untested broker or shutdown behav
 | `backend-resilience` | Timeouts and backoff on synchronous calls made by jobs dominate | Failure budgets |
 | `message-queues` (planned), `message-queues-design` (planned), `message-queues-consumers` (planned) | Broker choice, topology, delivery or consumer mechanics dominate | Broker depth |
 | `bullmq`, `bullmq-jobs`, `bullmq-reliability`, `bullmq-operations` (planned) | BullMQ is installed and needs broker-specific tuning | Queue configuration |
-| `observability` (planned), `observability-metrics` (planned) | Queue telemetry needs a backend or alert route | Telemetry |
+| `observability`, `observability-metrics` | Queue telemetry needs a backend or alert route | Telemetry |
 | `reliability` | Asynchronous freshness has an SLO or error budget | Reliability targets |
 | `devops-deployment` | Rollout and rollback of worker releases dominate | Deployment execution |
 

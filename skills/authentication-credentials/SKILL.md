@@ -150,8 +150,8 @@ Complete when storage uses a maintained implementation with recorded parameters 
 - `backend-http-api` — status codes, headers, body limits and rate-limit mechanics.
 - `database-migrations` — credential columns, uniqueness, encryption and zero-downtime schema changes.
 - `api-design` — error contracts that do not leak account existence.
-- `testing` (planned), `backend-testing` — abuse, replay and recovery scenarios.
-- `observability-logging` (planned) — security events without credential material.
+- `testing`, `backend-testing` — abuse, replay and recovery scenarios.
+- `observability-logging` — security events without credential material.
 - `security-privacy` — retention of authentication logs and account deletion.
 
 Load only the mechanism in scope; a passkey question does not require the reset or OAuth guidance.

@@ -156,11 +156,11 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `git` (planned): branch, tag and history safety for the change record.
 - `linux` (planned): process, service, permission and host-level diagnosis when a deployment fails below the application layer.
 - `security`: threat framing for delivery and infrastructure changes.
-- `observability` (planned): metrics, logs, traces, deploy markers and alert routing.
+- `observability`: metrics, logs, traces, deploy markers and alert routing.
 - `reliability`: SLOs, failure isolation and recovery design; `reliability-rollback` owns executing a rollback.
 - `software-engineering`: the safe change workflow for the application code being delivered.
 - `database-migrations`: expand/contract and rollback limits when a release includes schema change.
-- `testing` (planned): the test strategy that pipeline gates should enforce.
+- `testing`: the test strategy that pipeline gates should enforce.
 
 If a related skill is unavailable, use this skill's method, state the gap and do not invent its detailed procedure.
 

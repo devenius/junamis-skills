@@ -183,8 +183,8 @@ Do not claim a scan or test ran unless it did. Mark unverified environments and 
 - `devops-environments` (planned) — environment parity and separation.
 - `database` — connection-string and pool semantics behind configuration keys.
 - `nodejs`, `typescript` or the detected runtime skill — environment variable and process behavior.
-- `observability` (planned) — redaction, logging and drift alerting.
-- `testing` (planned) — broader test strategy for configuration matrices.
+- `observability` — redaction, logging and drift alerting.
+- `testing` — broader test strategy for configuration matrices.
 
 Load only what the task needs. Do not restate secret-store or deployment procedure here.
 

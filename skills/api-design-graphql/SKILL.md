@@ -188,7 +188,7 @@ Load only what the task needs. All five `api-design-*` capabilities are ready in
 | `security` | Threat modelling, abuse controls or data classification dominates | Security review |
 | `database` | Field cost maps to indexes, joins or query plans | Storage design |
 | `reliability` | Timeouts, overload or partial-failure behaviour is the question | Failure behavior |
-| `testing` (planned), `observability` (planned) | Strategy or telemetry is missing | Name the gap; do not invent |
+| `testing`, `observability` | Strategy or telemetry is missing | Name the gap; do not invent |
 
 ## External recommendations
 

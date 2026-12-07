@@ -187,7 +187,7 @@ Complete when every non-human caller has a distinct principal, owner and least-p
 | `database` | Key tables, hashing indexes, tenant filters or least-privilege roles are involved | This skill owns the credential model. |
 | `devops-deployment` | Credential injection, rollout, rotation orchestration or platform identity setup is needed | This skill defines the requirement and verification. |
 | `devops-ci-cd` (planned), `kubernetes` (planned) | CI federation or workload identity configuration is the task | This skill selects the mechanism and the validation. |
-| `observability` (planned) | Per-principal metrics, denied calls or anomaly alerts must be built | This skill names the signals. |
+| `observability` | Per-principal metrics, denied calls or anomaly alerts must be built | This skill names the signals. |
 
 ## External recommendations
 

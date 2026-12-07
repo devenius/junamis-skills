@@ -202,7 +202,7 @@ Complete when every changed control has a correct name, role and state; the keyb
 - `frontend-accessibility` — dedicated audit and assistive-technology test plan.
 - `frontend-components` — reusable component contracts, controlled inputs and framework composition.
 - `security-web-security` — XSS, CSRF, CSP and secure form handling.
-- `testing-end-to-end` (planned) — browser tests for the completed flow.
+- `testing-end-to-end` — browser tests for the completed flow.
 - `software-engineering` — scoped change and evidence discipline.
 
 ## External recommendations

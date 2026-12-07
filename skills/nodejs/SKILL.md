@@ -192,9 +192,9 @@ Cross-domain, only when the task needs them:
 - `typescript` / `typescript-configuration`: typed source, declaration output and `NodeNext` packaging rules.
 - `backend`, `backend-http-api`, `backend-resilience`: service architecture, HTTP semantics and retry policy above the runtime.
 - `nestjs`: framework routing, DI, guards and lifecycle hooks; `express` and `fastify` (planned): the same concerns for those frameworks.
-- `testing` (planned), `testing-integration` (planned), `testing-load` (planned): test and load strategy beyond the Node-specific reproduction.
+- `testing`, `testing-integration`, `testing-load`: test and load strategy beyond the Node-specific reproduction.
 - `security` and `security-supply-chain`, `security-secrets`: dependency provenance, command injection and secret handling.
-- `observability` (planned): metrics, logs and traces after this family defines what Node can expose.
+- `observability`: metrics, logs and traces after this family defines what Node can expose.
 - `devops-deployment`, `docker` (planned), `kubernetes` (planned): images, probes, grace periods and rollout.
 
 ## External recommendations

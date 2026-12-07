@@ -47,7 +47,7 @@ Load when checking which standard or regulator page supports a privacy engineeri
 - Credential storage, key management and secret redaction: `security-secrets`.
 - Threat modeling method: `security-threat-modeling`.
 - Audit evidence standards and severity: `security-auditing`.
-- Logging pipeline operation and backend retention mechanics: `observability` (planned), `observability-logging` (planned).
+- Logging pipeline operation and backend retention mechanics: `observability`, `observability-logging`.
 - Incident command and notification decisions: `reliability-incident-response` and counsel.
 
 ## Sources

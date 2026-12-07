@@ -202,7 +202,7 @@ Load only what the task needs. Planned cross-domain skills are marked `(planned)
 | `backend-testing` | The real-database, concurrency or fault test harness is missing | Test implementation |
 | `api-design-rest` | The error contract or status mapping must match a public API | Contract design |
 | `security` | Sensitive data, audit or abuse controls cross the use case | Security review |
-| `observability` (planned) | Duplicate, retry and outbox signals need instrumentation | Telemetry |
+| `observability` | Duplicate, retry and outbox signals need instrumentation | Telemetry |
 
 ## External recommendations
 

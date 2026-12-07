@@ -33,7 +33,7 @@ Activate when the task is to:
 - **Token format, session lifetime or policy semantics.** Use `nestjs-security`, `authentication` and `authentication-authorization`; this skill owns enforcement points, not identity design.
 - **GraphQL subscriptions.** Use `api-design-graphql` and the GraphQL transport; do not reuse Socket.IO room assumptions.
 - **Load-balancer, ingress or autoscaler configuration.** Use `devops-deployment`; this skill states the requirement and the verification.
-- **Observability backend or alert routing.** Use `observability` (planned); this skill names the connection and delivery signals.
+- **Observability backend or alert routing.** Use `observability`; this skill names the connection and delivery signals.
 - **A public event schema shared with non-browser clients.** Use `api-design` and `api-design-versioning` for the contract; this skill applies it on the gateway.
 
 ## Project discovery
@@ -182,7 +182,7 @@ Do not claim a test passed unless it ran. Mark untested transport or scaling beh
 | `api-design`, `api-design-versioning` | The socket contract is public or versioned | Contract design |
 | `backend-http-api` | SSE, upgrade handling or HTTP edge behavior dominates | HTTP mechanics |
 | `security-web-security` | Origin, TLS and browser threat modeling dominate | Web security depth |
-| `observability` (planned) | Connection and delivery telemetry needs a backend | Telemetry |
+| `observability` | Connection and delivery telemetry needs a backend | Telemetry |
 | `reliability` | Delivery freshness has an SLO or error budget | Reliability targets |
 
 Load only what the task needs. Do not duplicate token verification or policy design here.

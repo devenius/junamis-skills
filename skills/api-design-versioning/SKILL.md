@@ -158,7 +158,7 @@ Load only what the task needs.
 | `devops-deployment` | Canary, rollout, feature flags and rollback are needed | Deployment |
 | `backend-testing` | Contract tests need a harness or CI layer | Test implementation |
 | `security` | A vulnerability forces an accelerated retirement | Risk decision |
-| `testing` (planned), `observability` (planned) | Strategy or usage telemetry is missing | Name the gap, do not invent |
+| `testing`, `observability` | Strategy or usage telemetry is missing | Name the gap, do not invent |
 
 ## External recommendations
 

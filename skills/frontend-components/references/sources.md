@@ -46,7 +46,7 @@ Load when you need to confirm the standard or article behind a component rule, c
 - Visual language, tokens and interaction design: use `ui-ux-design` (planned).
 - Framework-specific component mechanics: use the matching framework skill.
 - XSS, URL handling and sanitization policy beyond component defaults: use `security`.
-- Test strategy and visual regression: use `testing` and `testing-visual` (planned).
+- Test strategy and visual regression: use `testing` and `testing-visual`.
 
 ## Maintenance note
 

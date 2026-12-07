@@ -154,7 +154,7 @@ Load only what the task needs.
 - `frontend-feedback`: loading, empty, error and announcement patterns outside forms.
 - `react` and `nextjs`: SSR/hydration, client boundaries and framework test setup.
 - `security-supply-chain` and `security-web-security`: dependency provenance and sink-specific security review.
-- `testing` (planned): overall test strategy; this skill supplies the shadcn/ui matrix.
+- `testing`: overall test strategy; this skill supplies the shadcn/ui matrix.
 
 ## External recommendations
 

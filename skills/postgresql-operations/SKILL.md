@@ -143,7 +143,7 @@ Complete when:
 - `database-security` (planned) — backup encryption, retention and access classification.
 - `database-migrations` and `devops-deployment` — maintenance windows, deploy ordering and change approval.
 - `security` — access, compromise and evidence handling when a backup or replica is exposed.
-- `observability` (planned) — dashboards, metrics pipelines and alert routing.
+- `observability` — dashboards, metrics pipelines and alert routing.
 
 ## External recommendations
 

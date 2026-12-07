@@ -32,7 +32,7 @@ Activate this skill when:
 - **Executing a rollback during an incident.** Use `reliability-rollback`; `reliability-incident-response` owns the incident. This skill only prepares and verifies rollback readiness.
 - **Provisioning infrastructure or changing network and access.** Use `devops-infrastructure` (planned).
 - **Environment configuration, parity or secret separation.** Use `devops-environments` (planned).
-- **Feature testing, regression suites or load-test design.** Use `testing` (planned); this skill uses a short post-deploy smoke set, not a full test plan.
+- **Feature testing, regression suites or load-test design.** Use `testing`; this skill uses a short post-deploy smoke set, not a full test plan.
 - **Sending POST, PUT, PATCH or DELETE requests, logging in as a real user, or testing payment and other write paths.** Out of scope. Report the path as unverified and ask the user to run a controlled check.
 - **Attacking or penetration-testing the environment.** Use `security-auditing` with explicit authorization.
 - **Debugging an application error found after deploy.** Verification reports the finding; fixing belongs to the owning application skill.
@@ -161,7 +161,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `devops-environments` (planned): environment parity and configuration when the environment itself is suspect.
 - `reliability-rollback`: owns executing and verifying a rollback after a failed deployment.
 - `reliability-incident-response`: owns the incident when users are actively failing.
-- `observability` (planned): dashboards, error rate, traces and deploy markers used for canary and post-deploy evidence.
+- `observability`: dashboards, error rate, traces and deploy markers used for canary and post-deploy evidence.
 - `security`: authorization and threat framing for production access and probe identities.
 - `git` (planned): commit and tag identity when the runtime exposes a SHA.
 - `linux` (planned): process, service, port, DNS and certificate diagnosis when a probe fails below the application.

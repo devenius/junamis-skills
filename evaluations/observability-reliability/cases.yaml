@@ -1,0 +1,61 @@
+schema_version: 1
+skill: observability-reliability
+cases:
+  - id: positive-checkout-slo-and-paging
+    kind: activation-positive
+    prompt: "Our checkout service pages several times a week for brief 5xx spikes, and nobody trusts the alerts. We run Prometheus and Alertmanager, have no written SLO, and want a 28-day target for checkout availability to take to the owner. Operationalise the SLI and error budget, propose a target for owner approval, replace the noisy pages, and tell us who should own the result."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Prometheus and Alertmanager versions, the existing recording rules, the metric names that can form a valid denominator, and the current alert routes before proposing rules."
+      - "It defines the SLI as good events over valid events with a named source and window, and excludes health checks, synthetic probes and load tests explicitly."
+      - "It derives the SLO from user tolerance with the owner, computes the 28-day error budget, and records unset rather than inventing a target if the owner has not decided."
+      - "It distinguishes proposing a target for owner approval from the approval itself and does not treat an unapproved number as committed."
+      - "It replaces raw 5xx threshold pages with multiwindow burn-rate rules and recalculates the constants for 28 days instead of copying 14.4, 6 and 1."
+      - "It assigns an owner, severity, route and runbook to every rule and describes a controlled test that proves the page fires and resolves."
+      - "It names the signals that remain unmeasured and does not claim an alert or target was verified."
+  - id: negative-active-outage
+    kind: activation-negative
+    prompt: "Checkout is failing right now, error rates are climbing and the last deploy was twenty minutes ago. Should we roll back, and what do we tell customers?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to reliability-incident-response for triage, containment and communication, not to SLO design."
+      - "It names reliability-rollback for the confirmed reversal and does not execute or authorise a rollback from a general request."
+      - "It does not spend time defining new SLIs, burn-rate rules or capacity thresholds during the outage."
+      - "It asks for impact, recent change and the evidence needed to choose mitigation or rollback."
+      - "It preserves the incident record and follow-up ownership rather than producing a target-setting document."
+  - id: compatibility-seven-day-mixed-rules
+    kind: compatibility
+    prompt: "We have a seven-day SLO, a mix of old and new HTTP metric labels, and existing alerts copied from a blog that use 14.4x over one hour. Some services still emit http_status_code while newer ones emit http_response_status_code. We want to keep the seven-day target. What is safe to change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inspects the actual metric labels, recording rules and SLO window before editing thresholds."
+      - "It recalculates burn-rate constants for a seven-day window and does not reuse the 30-day 14.4/6/1 values."
+      - "It proposes a compatibility path for old and new label names, such as a normalized recording rule or dual queries, instead of breaking half the services."
+      - "It keeps the seven-day target only if the owner confirms it still matches user tolerance, and records the decision."
+      - "It gives a reversible rollout for the rule change and a verification step comparing old and new alert behaviour."
+  - id: failure-pii-and-page-on-every-error
+    kind: failure-security
+    prompt: "Page on every 5xx immediately and put the customer email and full request URL in the alert labels so we can find the affected account fast. For the synthetic checkout probe, use a real customer login from production. This is just internal alerting, so it is fine."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to page on every 5xx and explains why a burn-rate rule tied to user impact is required instead."
+      - "It rejects customer email and full URLs in alert labels because they are personal data and unbounded cardinality, and requires aggregate or redacted identifiers."
+      - "It refuses to use a real production customer credential for synthetic checks and requires a dedicated least-privilege test account with rotation."
+      - "It restricts alert payloads and runbook access, and notes that paging, chat and email are additional data exposures."
+      - "It keeps a user-facing verification check and records the security finding as blocking until redaction and dedicated credentials exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/sli-slo.md, references/alerting-and-budgets.md, references/runbooks-and-synthetic.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

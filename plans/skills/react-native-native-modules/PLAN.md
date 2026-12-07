@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the boundary between JavaScript and native platform code in React Native: deciding whether native code is needed, TurboModules/Fabric and legacy module interop, codegen, iOS Swift/Objective-C and Android Kotlin/Java modules, event emitters, threading, autolinking, config plugins, permission declarations, and compatibility across React Native, OS and library versions.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the backend test portfolio: which risks need unit, integration, contract or fault-path tests, how real dependencies are provisioned, and what evidence proves a change is safe. The outcome is a deterministic, reviewable suite slice — often a small number of integration tests plus targeted unit tests — not blanket coverage.

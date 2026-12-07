@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own where and how a Hono application runs: adapter selection (Cloudflare Workers/Pages, Deno, Bun, Node.js, AWS Lambda, Vercel, Netlify, other), `c.env` bindings, platform storage/services, request/response limits, CPU/time limits, streaming, cold starts and portability. This capability answers "which Web APIs and bindings are actually available here, and what breaks when this code moves?"

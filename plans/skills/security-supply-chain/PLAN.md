@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the trust path from source to running artifact: which third-party code and build inputs enter the system, how their identity and integrity are established, what evidence accompanies an artifact, and how a compromised or vulnerable component is detected, contained and replaced. It covers dependency inventory, lockfiles and resolution, registry and maintainer trust, typosquatting and dependency confusion, build isolation, SBOMs, provenance attestations, signing and verification, and patch or exception policy.

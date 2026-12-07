@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the SQLite file over its lifetime: consistent backup and restore, integrity and foreign-key checks, vacuum and space reclamation, page and WAL settings, corruption diagnosis, and shipping a database inside an application. The outcome is a restorable backup, a verified file, and a distribution path that does not overwrite user data or ship `-wal`/`-shm` files.

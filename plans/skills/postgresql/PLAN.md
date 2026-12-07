@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Entry point for PostgreSQL work that spans more than one concern: schema, query performance, concurrency, security and operations. It establishes the real server version, extensions, deployment topology and access path, then selects the minimum set of child capabilities. It also holds the PostgreSQL-specific rules that must stay consistent across children: transactional DDL, MVCC and autovacuum, `search_path` and extension safety, and WAL-based durability.

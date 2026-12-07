@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns durability and recovery: what data loss is acceptable (RPO), how long recovery may take (RTO), which backup and replication mechanisms deliver that, and the rehearsal that proves it. The central artifact is a restore or failover that was actually performed and timed, plus the runbook and monitoring that keep it true.

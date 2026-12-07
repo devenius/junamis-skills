@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the persistence layer of a Go web service: `database/sql` pool configuration, context-aware queries and cancellation, row scanning and sentinel errors, explicit transactions and isolation choices, schema migrations and their deployment ordering, and typed error mapping from driver failures to domain outcomes. It excludes HTTP handlers, middleware and response encoding (`go-web-api`), process lifecycle and deployment (`go-web-operations`), and the family entry point is `go-web`. The observable outcome is a repository whose queries are parameterized, whose rows and transactions are always closed on every path, whose migrations are reviewed and reversible or forward-only by decision, and whose caller can distinguish not-found, conflict and transient failures with `errors.Is`/`errors.As`.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the FastAPI application as a whole: routing structure, Pydantic-typed request and response models, dependency composition, async boundaries, security dependency wiring, data-session lifecycle and test/deploy shape. It is the family entry point that selects the right child and prevents a narrow task from loading the entire framework surface.

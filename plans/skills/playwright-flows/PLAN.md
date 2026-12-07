@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Writing the body of a reliable browser test: choosing user-facing locators, relying on auto-waiting and actionability instead of arbitrary delays, using web-first assertions that retry, and controlling network behavior deliberately. This capability owns locator strategy, strictness and filtering, actionability semantics, assertion choice, request interception and API-assisted setup within a flow. It does not own projects, auth state or context isolation (`playwright-setup`), trace/CI/flake operations (`playwright-operations`), or journey selection (`testing-end-to-end`).

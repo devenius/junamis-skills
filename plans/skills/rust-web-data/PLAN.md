@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 This capability owns the persistence layer of a Rust web service: choosing or following SQLx versus Diesel, configuring the connection pool, scoping transactions and executors, running migrations, and mapping database errors into the service's error types. It excludes Axum/Actix extractors and HTTP response mapping (`rust-web-api`), async runtime/cancellation semantics (`rust-async`), language ownership and trait design (`rust-language`), deployment and observability (`rust-web-operations`), and dialect-level query authoring (`sql-queries`). The observable outcome is a repository layer that never exhausts the pool, holds a transaction only for the intended unit of work, applies migrations reproducibly, and returns typed errors instead of panicking.

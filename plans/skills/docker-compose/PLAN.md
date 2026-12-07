@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns multi-container composition for local development and single-host deployments: service definitions, user-defined networks, published versus internal ports, named volumes and bind mounts, environment files and secrets, `depends_on` health conditions, health checks, restart policies, profiles and resource settings. It makes a Compose stack reviewable and predictable.

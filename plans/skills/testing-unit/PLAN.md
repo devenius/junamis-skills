@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Fast, isolated tests of a unit's observable behavior: a function, module, class or small composition, with every collaborator that is not under test replaced deliberately. This capability owns the decisions that make a unit test trustworthy — what the unit is, where its seams are, which boundaries to exercise, which doubles are legitimate, how to keep time/randomness/IO out, and how to write fixtures that are explicit and disposable. It does not own runner configuration (`vitest-setup`, `jest-setup`), end-to-end journeys, database/container integration or suite-level strategy.

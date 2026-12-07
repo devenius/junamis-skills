@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and independently reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own JavaScript's behaviour as a browser host capability: the task/microtask/render event-loop model, DOM and observer APIs, network access through `fetch`, workers, and client-side storage. The focus is safe, measurable runtime behaviour, not visual design, framework component architecture or build configuration.

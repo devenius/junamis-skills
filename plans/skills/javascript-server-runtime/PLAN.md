@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and independently reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own server-side JavaScript runtime behaviour that is portable across Node.js, Deno and Bun at the language and API-shape level: asynchronous I/O composition, streaming and backpressure, cancellation, filesystem/network resource lifetime, and module resolution as the runtime performs it.

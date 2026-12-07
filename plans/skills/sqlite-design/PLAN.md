@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns SQLite schema and transaction design: type affinity, `STRICT` tables, `WITHOUT ROWID`, foreign-key enforcement, constraints, indexes, the `user_version` migration mechanism, and the table-rebuild procedure forced by SQLite's limited `ALTER TABLE`. The outcome is a schema whose rules are enforced by the file and whose migrations run safely on existing user data.

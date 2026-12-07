@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The design of a small, high-value end-to-end suite: choose the few user journeys whose failure would be unacceptable, drive them through the real deployed topology (browser or API), locate elements by user-facing semantics, establish deterministic state, and make failures diagnosable. This capability owns journey selection, selector policy, state setup through supported seams, test isolation across users and tenants, and the boundary between E2E and lower levels. It does not own Playwright configuration, locator mechanics or trace operations — those belong to the `playwright` family — and it does not own visual/accessibility criteria or load.

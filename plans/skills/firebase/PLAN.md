@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The framework entry point for applications built on Firebase: project setup, SDK initialisation, service selection, security rules and the local emulator workflow. It covers how Firebase services fit together and where responsibility ends, leaving identity, persistence and production operations to the narrower Firebase capabilities.

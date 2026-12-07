@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own schema evolution with Alembic: environment configuration, autogenerate and manual revisions, SQL review, upgrade/downgrade, drift, baselining, branching/merging, expand-contract and backfills. This capability is the migration side of SQLAlchemy; it does not own mappings (`sqlalchemy-models`) or runtime queries (`sqlalchemy-queries`).

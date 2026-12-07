@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own TypeORM schema evolution: `migration:generate`, `migration:create`, `migration:run`, `migration:revert`, `schema:log`, migration table/history, transaction mode, drift, baselining, expand-contract and backfills. This capability turns entity changes into safe database changes and keeps `synchronize` out of production.

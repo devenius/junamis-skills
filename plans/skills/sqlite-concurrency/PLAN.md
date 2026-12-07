@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns SQLite's concurrency and durability behavior: the single-writer model, WAL versus rollback journals, read and write snapshots, `SQLITE_BUSY` handling, busy timeouts, `BEGIN IMMEDIATE`, checkpointing, synchronous modes, and multi-thread/multi-process access. The outcome is an application where concurrent readers and a writer coexist without user-visible lock errors and with a stated durability guarantee.

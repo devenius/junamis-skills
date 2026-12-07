@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the Express request path: `app`/`Router` composition, mounting and prefixes, middleware registration order, parameter and body parsing, route matching, async handler behavior, validation placement, 404 handling and the transition to error middleware. This capability answers "which code runs for this request, in what order, and with what parsed input?"

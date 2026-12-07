@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the ORM-neutral mapping model: entity versus table versus DTO, identity, object lifecycle, unit of work and identity map, change tracking, aggregate/relationship ownership, cascade, optimistic concurrency, soft delete and the mapping boundary to serialization. It explains the concepts and how to recognize them in a concrete ORM; it does not teach one ORM's decorators (use `typeorm-entities`, `sqlalchemy-models`, `prisma-schema` or `drizzle-schema` for API detail).

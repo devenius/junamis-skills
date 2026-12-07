@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns MongoDB document design: which data is embedded, which is referenced, how documents grow, how the model is validated, and how it evolves. The starting point is the access pattern, not the entity diagram. The outcome is a document shape that serves the top reads and writes without unbounded arrays, cross-document joins or schema drift.

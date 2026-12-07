@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns cluster traffic paths: Service types and selectors, EndpointSlices, kube-proxy or eBPF datapath behavior, CoreDNS, Ingress and Gateway API routing, TLS termination at the edge, and NetworkPolicy with its CNI enforcement. It diagnoses "the Service has no endpoints", "Ingress returns 502", "DNS resolves but the connection times out" and "the policy looks right but traffic is allowed".

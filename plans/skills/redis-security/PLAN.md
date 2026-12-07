@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Secure access to Redis: network exposure, TLS, authentication, ACL users and command/key/channel permissions, dangerous-command restrictions, secret storage and rotation, tenant isolation and audit signals. This capability owns *who can reach which keys and commands, and over what channel*. It does not own application data modeling (`redis-data-model`), cache policy (`redis-caching`), script correctness (`redis-atomicity`) or server capacity/persistence (`redis-operations`), though each creates assets and permissions this capability must constrain.

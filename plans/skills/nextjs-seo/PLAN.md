@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 How a Next.js route declares its metadata and discoverability signals: titles, descriptions, canonical URLs, alternates, robots directives, sitemaps, structured data and social images, using the App Router Metadata API or the Pages Router `next/head` equivalent.

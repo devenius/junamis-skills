@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the Better Auth-specific integration path: identifying the installed version and runtime, selecting the server configuration and adapter, generating and migrating the schema, mounting the handler, creating the client for the detected framework, and choosing the plugins and security settings that match the installed release. The family is the entry point when the task is "use Better Auth" or when the boundary between configuration, sessions and security behavior is unclear.

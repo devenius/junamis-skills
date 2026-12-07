@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns MySQL/InnoDB physical and logical DDL: the clustered primary key, secondary-index structure, data types, constraints, index design, partitioning, character sets and collations, and the online-DDL profile of each change. The outcome is a schema that enforces its invariants, has a deliberate primary key, and can be altered without an unplanned table rebuild.

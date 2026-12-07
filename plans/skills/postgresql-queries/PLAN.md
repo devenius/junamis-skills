@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns PostgreSQL query analysis: collecting evidence with `EXPLAIN`, interpreting plan nodes and estimated-versus-actual rows, diagnosing planner statistics, choosing or removing indexes for a specific query, fixing joins and pagination, and understanding prepared-statement plan caching. The deliverable is a plan-backed diagnosis and the smallest change, proposed for the owner to apply.

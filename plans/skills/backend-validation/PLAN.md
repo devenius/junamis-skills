@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the trust boundary between untrusted input and application logic: request and command schemas, type and coercion rules, unknown-field handling, size and shape limits, normalization, validation error contracts, and allowlisted output serialization. The outcome is a schema at every entry point, a documented error shape, and tests proving malformed, oversized and unexpected input are rejected without leaking internals.

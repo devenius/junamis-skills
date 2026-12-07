@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 This capability owns the concurrency and lifecycle behavior of a FastAPI application: which endpoints are truly asynchronous, where blocking work is offloaded, how dependencies acquire and release resources, how the lifespan manages pools and clients, and how background work is bounded and observed. It excludes router/Pydantic contract design (`fastapi-api`), OAuth and authorization dependencies (`fastapi-security`), deployment topology and test harnessing (`fastapi-testing-deployment`), and Python-level async semantics (`python-concurrency`). It also leaves SQLAlchemy query design to `sqlalchemy-queries` and transaction policy to `database-transactions`. The observable outcome is an app whose event loop stays responsive, whose resources are released on shutdown, and whose duplicate or cancelled work is bounded and testable.

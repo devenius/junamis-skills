@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Writing and debugging Vitest tests: `vi` mocks and module mocking, fixtures and lifecycle, fake timers and async coordination, snapshots, and component integration with a simulated DOM. This capability owns test-level mechanics that depend on Vitest's Vite-powered module system — including hoisting, ESM live bindings and per-file isolation. It does not own config, environments, aliases or coverage policy (`vitest-setup`), the component's implementation, or the unit-test design itself (`testing-unit`).

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and independently reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 JavaScript is the family entry point for writing and reviewing JavaScript that runs in more than one host. It owns the shared language decisions that cross the browser/server divide: which ECMAScript edition and host APIs are actually available, how code is split into modules and bundled, how asynchronous work is composed and cancelled, how values and errors cross boundaries, and how one repository serves both a browser bundle and a server process without silently assuming the wrong globals.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns React Native-specific evidence: Jest with React Native preset, React Native Testing Library queries and accessibility assertions, mocking native modules and navigation, integration tests against a controlled API, Detox/Maestro E2E on simulator/emulator/device, native build verification and release-build smoke tests. It does not own general test strategy (`testing`), business-flow risk selection (`mobile-testing`) or performance profiling (`react-native-performance`).

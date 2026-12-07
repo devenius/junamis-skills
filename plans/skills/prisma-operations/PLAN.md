@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own Prisma at runtime and across releases: connection pooling and pool math, serverless versus long-lived processes, `PrismaClient` instantiation and shutdown, external poolers, engine/driver-adapter configuration, build/deploy artifacts, observability, error codes and version upgrades. This capability answers "will this Prisma client behave correctly at the deployed concurrency and survive an upgrade?" It does not own schema design, query shape or migration content.

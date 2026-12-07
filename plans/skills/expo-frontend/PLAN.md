@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the Expo-specific UI layer: Expo UI/native components, NativeWind/Tailwind configuration, theme and design-token wiring, dark mode, fonts, images, splash, skeletons, safe areas and adaptive screens that must work on phones, tablets and web where Expo supports it. It applies `mobile-ux` and `ui-ux-design` through Expo's toolchain rather than restating them.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the Linux host access and isolation boundary: SSH server and client policy, host keys, user keys and certificates, sudo and privilege separation, service accounts, PAM basics, patch and vulnerability posture, Linux security modules, filesystem isolation and host hardening. It reviews a host or a proposed change for least privilege and recoverability.

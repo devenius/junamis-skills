@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 This capability owns application-level authorization and request-safety behavior in Laravel: policy and gate design, FormRequest validation, guard/session lifecycle, CSRF protection, mass-assignment boundaries and rate limiting on authenticated routes. It excludes Laravel architecture and container/provider design (`laravel-architecture`), Eloquent modeling and transactions (`laravel-data`), queues/events/mail (`laravel-background`), Blade/Inertia/frontend delivery (`laravel-frontend-deploy`), and protocol-level identity integration (`authentication-oauth-oidc`, `authentication-sessions`). The observable outcome is a deny-by-default endpoint: every action checks the right ability for the right resource, untrusted input is validated before use, and session/CSRF behavior is verified for allowed and denied paths.

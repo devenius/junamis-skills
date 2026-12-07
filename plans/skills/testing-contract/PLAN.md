@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Verifying that independently deployed parts still agree on their interface: consumer-driven contracts (Pact or equivalent), provider verification against published contracts, OpenAPI/JSON Schema compatibility, event schema evolution (Avro, Protobuf, JSON Schema), and the CI gate that prevents a breaking change from reaching a consumer. This capability owns compatibility direction (backward, forward, full), the consumer/provider matrix, and the boundary between a contract check and a true integration/E2E test. It does not own HTTP API design, database schema migrations, or the mechanics of deploying either side.

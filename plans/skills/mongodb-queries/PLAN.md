@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns MongoDB read performance: index design, `explain` interpretation, aggregation pipeline construction and optimization, pagination, sort and collation behavior, and query rewrites. The outcome is a query whose `explain` shows bounded keys and documents examined, backed by an index designed for the actual predicate and sort.

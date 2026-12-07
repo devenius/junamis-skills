@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The family entry point for server application work: it decides which backend concerns a task actually touches, in what order they should change, and what evidence proves the change is safe. It owns the end-to-end request path, the placement of trust boundaries, and the selection and sequencing of its children rather than the deep implementation of any single one.

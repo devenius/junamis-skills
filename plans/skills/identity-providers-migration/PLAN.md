@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns moving existing identities from one authentication system to another: inventorying users, credentials, MFA factors, organizations and sessions; mapping identities without merging the wrong accounts; importing password hashes or forcing re-authentication; dual-running old and new token validation; cutting over DNS, redirect URIs, sessions and webhooks; and rolling back safely. It covers Clerk, Auth0, Firebase Auth, Supabase Auth and a self-hosted or Better Auth target as detected.

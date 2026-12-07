@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns DynamoDB table and index design driven by access patterns: partition-key and sort-key selection, item-collection layout, single-table versus multi-table tradeoffs, global and local secondary index overloading and projections, sparse indexes, and the query shapes and capacity estimates that follow. It excludes table operations such as backups, PITR, autoscaling and stream consumers (`dynamodb-operations`) and general AWS account/network concerns (`aws`); the family entry point is `dynamodb`. The observable outcome is a written access-pattern matrix with one key schema and index set that answers every pattern without a `Scan`, plus a per-pattern query and an estimated read/write cost at the expected item sizes.

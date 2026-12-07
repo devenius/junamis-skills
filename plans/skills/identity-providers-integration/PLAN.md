@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns a single managed identity provider integration in the detected stack: configuring the provider application or tenant, wiring the client and server SDKs, validating tokens or sessions at the server boundary, mapping provider identities into local records, handling organizations and roles, receiving webhooks, and operating logout and revocation. It provides provider-specific guidance for Clerk, Auth0, Firebase Authentication and Supabase Auth while keeping one shared trust-boundary method.

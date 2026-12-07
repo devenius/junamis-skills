@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The framework entry point for building Laravel applications and APIs with Laravel's own conventions: the service container, service providers, routing, middleware, Eloquent entry points, Blade/API responses, Artisan and the testing helpers. It sets the application shape that the narrower Laravel capabilities extend.

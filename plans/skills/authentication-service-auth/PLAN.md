@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns authentication and authorization between non-human principals: services, jobs, CI pipelines, partner integrations, CLI tools and third-party callers. It covers API-key design, machine identity (workload identity, mTLS, SPIFFE-style identities), OAuth client credentials, scoped service tokens, signed requests, audience restriction, rotation, revocation and the least-privilege model for each caller.

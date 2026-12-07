@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns Kubernetes identity and admission: RBAC roles and bindings, service accounts, token projection, Secrets and encryption at rest, external secret stores, Pod Security Standards and Pod Security Admission, security context, seccomp, AppArmor, admission policy and image pull trust. It reviews who can do what, what a pod can access and what the cluster admits.

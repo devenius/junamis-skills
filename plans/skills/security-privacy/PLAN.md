@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the engineering lifecycle of personal and sensitive data after the decision to collect it has been made: what is collected, why, where it is copied, how long each copy lives, how it is deleted, and how logs and analytics avoid becoming a shadow data store. It produces a data inventory, a retention schedule, deletion paths that reach derived systems, and evidence that the paths work.

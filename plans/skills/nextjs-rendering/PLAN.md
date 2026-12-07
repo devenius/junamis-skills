@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 How a Next.js route becomes HTML and an RSC payload: which parts render on the server, which ship to the browser, when a route can be prerendered, what forces request-time rendering, where Suspense boundaries stream, and how hydration attaches interactivity without mismatches.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Turning a defect into durable protection: reproduce it with a failing test before changing code, minimize the reproduction to the real cause, choose the right level for the regression, select which existing tests must run for a change, and verify that adjacent failure paths are covered. This capability owns the defect-to-test loop, impact-based test selection, mutation-style checks that assertions can actually fail, and the maintenance policy that keeps a regression suite from growing without bound. It does not own suite strategy, unit isolation, container setup, contract semantics or load testing.

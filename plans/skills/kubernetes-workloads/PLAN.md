@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the pod and workload contract: choosing Deployment, StatefulSet, DaemonSet, Job or CronJob; pod template, labels and selectors; container command, ports and environment; startup, readiness and liveness probes; resource requests and limits; security context basics; termination grace and preStop; Service type and endpoint selection; disruption budgets and scheduling constraints.

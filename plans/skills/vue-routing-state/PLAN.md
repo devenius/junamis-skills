@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the integration of **Vue Router and Pinia/Vuex with Vue**: route records, lazy loading, navigation guards, typed params, scroll behavior, route-driven state, store structure, SSR state serialization and caching/invalidation at the client boundary. It is the navigation and shared-state glue for a Vue application.

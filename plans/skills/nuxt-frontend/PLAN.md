@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 pages, layouts, composables, components and hydration. This capability is part of the `nuxt` family in the `full-stack` category. It is independently selectable and does not require the whole family.

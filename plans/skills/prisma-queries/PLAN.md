@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own how Prisma Client reads and writes data: filters, `select` versus `include`, relation loading, pagination, ordering, aggregation, raw SQL, and `$transaction` usage. This capability is responsible for the SQL and query count a request actually produces, even though Prisma generates it. It does not own the schema (`prisma-schema`), migration history (`prisma-migrations`) or pool/client lifecycle (`prisma-operations`).

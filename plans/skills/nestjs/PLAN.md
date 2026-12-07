@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The family entry point for NestJS work: triage a request against the installed NestJS application, identify the pieces that actually exist, and route to the smallest useful set of children. It owns stack discovery, child selection, cross-domain composition and a baseline review of module, transport and data-access decisions. It does not restate the detailed mechanics owned by `nestjs-architecture`, `nestjs-controllers`, `nestjs-security`, `nestjs-persistence`, `nestjs-workers`, `nestjs-realtime`, `nestjs-testing` or `nestjs-deployment`.

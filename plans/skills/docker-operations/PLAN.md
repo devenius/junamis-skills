@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the running container: CPU, memory, pids and file-descriptor limits, OOM behavior, logging drivers and rotation, health and restart policy, stop signals and grace periods, volume backup and restore, and routine runtime recovery. It answers "why was it killed", "why did it take 30 seconds to stop", "where did the logs go" and "can we restore the volume".

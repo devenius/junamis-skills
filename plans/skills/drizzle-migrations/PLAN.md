@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the Drizzle migration workflow: `drizzle-kit generate`, the SQL and metadata it produces, `drizzle-kit migrate`, `push` for local prototyping, `pull`/introspection, `check`, drift detection, baselining, expand-contract and data backfills. This capability turns a schema change into a safe, ordered database change. It does not own the schema model (`drizzle-schema`) or runtime query behavior (`drizzle-queries`).

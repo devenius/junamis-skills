@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own SQLAlchemy statement execution and loading: 2.0 `select()`, joins, filters, ordering, projections, loader options, pagination, aggregation, transactions/savepoints, raw SQL, pooling and query-plan review, in both sync and async styles. This capability is responsible for the SQL and number of round trips a Python request produces.

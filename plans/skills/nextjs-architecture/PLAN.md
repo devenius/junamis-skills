@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The shape of a Next.js application before individual pages are written: which router governs which URL, how the route tree is segmented, where layouts and route groups sit, which segments are public or authenticated, how parallel and intercepting routes are used, and how feature code is colocated without turning the route tree into the module system.

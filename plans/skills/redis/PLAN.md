@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Redis is a networked data-structure server with its own durability, memory, eviction, replication and authorization model. This family owns the decision of *what role Redis plays* in a system and routes to the child that owns the technique. It does not own the system of record, the HTTP cache, the client library's full API, or the application's transaction semantics.

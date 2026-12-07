@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own **Angular-specific verification**: `TestBed` setup, standalone component testing, fixture lifecycle and change detection, HTTP testing, router testing, component harnesses, async/fake-time handling, signal/effect assertions and DOM accessibility checks. It covers the harness and the scenarios Angular applications need.

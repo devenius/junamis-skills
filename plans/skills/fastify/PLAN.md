@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The family entry point for Fastify work: discover the installed Fastify major, plugin ecosystem versions, schema/type provider, logger, runtime and deployment shape, then route to `fastify-architecture`, `fastify-contracts` or `fastify-operations`. Fastify's defining behavior is encapsulation plus schema-driven validation/serialization, so the family must avoid generic Express-style advice or treating plugins as unordered middleware.

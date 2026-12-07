@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Entry point for MongoDB work that spans modeling, query/index design and operations. It establishes the deployment shape — standalone, replica set, sharded cluster or Atlas — plus server and driver versions, because transactions, write concern, read concern, backup and failover all depend on it. It selects the minimum child capability and holds the shared document-database rules: model from access patterns, bound document growth, use write concern deliberately, and validate what the application relies on.

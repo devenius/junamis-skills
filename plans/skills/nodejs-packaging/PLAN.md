@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and independently reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the Node.js package boundary: how a package declares its module format, how Node resolves specifiers through `exports`/`imports`, how ESM and CommonJS interoperate, how subpaths and types are exposed, and how the published file set and dependency graph behave for consumers.

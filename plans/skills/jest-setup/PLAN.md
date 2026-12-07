@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The Jest harness: configuration precedence, transform chain, module resolution, CommonJS/ESM compatibility, setup layering, execution and coverage. This capability owns the decisions that determine whether a file can even load under Jest and whether reported coverage reflects the code that ran. It does not own mock/async/fixture technique (`jest-tests`), application module semantics (`javascript`/`typescript`), or the unit-test design (`testing-unit`).

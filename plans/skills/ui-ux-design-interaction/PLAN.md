@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 focus, motion, touch, error prevention and feedback. This capability is part of the `ui-ux-design` family in the `web-frontend` category. It is independently selectable and does not require the whole family.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the policy question after identity is established: what a subject may do to a resource, in which tenant, under which conditions, and how that decision is enforced and tested. It covers RBAC, ABAC and relationship-based models, permission naming, resource ownership, object-level checks, tenant isolation, admin and support paths, delegation, field-level restrictions, policy caching and policy tests.

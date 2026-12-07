@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns PostgreSQL-native access control and data protection: role attributes and membership, privilege grants and default privileges, schema and `search_path` hardening, row-level security and tenant isolation, `SECURITY DEFINER` functions, client authentication (`pg_hba`), TLS, per-role connection limits, and auditing with `pgaudit`. The outcome is a deny-by-default role model whose restrictions are demonstrated, not asserted.

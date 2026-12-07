@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Measure and improve the delivered performance of a Next.js application at the framework boundaries: what ships to the browser, how images and fonts are served, how server data access is sequenced, how streaming affects perceived speed, and which Web Vitals the route actually fails.

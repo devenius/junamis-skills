@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns measured device performance: startup to first meaningful frame and to interactive, list scroll smoothness, image decode and memory, animation frame budget, JS-thread stalls, cache behavior and app size where it affects startup. It does not own general backend latency (`performance`), visual design (`mobile-ux`) or release configuration (`mobile-release`), though it may prove that a release build is required for valid measurement.

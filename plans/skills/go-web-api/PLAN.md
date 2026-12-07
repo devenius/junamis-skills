@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 This capability owns the HTTP surface of a Go service: router selection and route patterns, middleware order, request context propagation, decoding/validation boundaries, status/error mapping, server timeouts and graceful shutdown. It excludes Go language and module design (`go-language`), goroutine/channel correctness beyond request context (`go-concurrency`), SQL and transaction policy (`go-web-data`, `sql-transactions`), profiling and deployment (`go-web-operations`), and resource/API contract design (`api-design-rest`). The observable outcome is a handler chain that honors cancellation and deadlines, returns consistent errors, survives malformed traffic, and shuts down without dropping in-flight requests.

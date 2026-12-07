@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the security-facing request path of a FastAPI service: OAuth 2.0 and OpenID Connect flows, access-token verification, dependency-based authentication and authorization, request-schema validation for security-sensitive input, and the boundary between safe client errors and internal diagnostics. It excludes route structure and OpenAPI metadata (`fastapi-api`), background task and async execution concerns (`fastapi-concurrency`), SQLAlchemy session and query design, and deployment hardening; the family entry point is `fastapi`. The observable outcome is a protected route whose token checks (signature, issuer, audience, expiry, scopes), error responses and negative-path tests are explicit, with no secret or internal detail exposed to clients.

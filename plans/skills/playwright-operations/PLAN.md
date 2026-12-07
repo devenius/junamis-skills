@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Running a Playwright suite as an operational system: capturing traces, screenshots and video; publishing reports; sharding and parallelism in CI; retry and timeout policy; and diagnosing flaky tests from evidence rather than guesswork. This capability owns artifact configuration, CI execution shape, failure triage and quarantine policy. It does not own harness/auth configuration (`playwright-setup`), locator/assertion technique (`playwright-flows`), journey selection, or the application race that a flake may reveal.

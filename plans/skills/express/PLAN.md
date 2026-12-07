@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The family entry point for Express work: discover the installed Express major, runtime, module system, validation, auth, data layer and deployment shape, then route to `express-routing`, `express-security` or `express-production` as the task requires. Express is a minimal HTTP framework; most production behavior comes from middleware choices, so the family's main job is to prevent generic advice from ignoring the project's actual middleware stack.

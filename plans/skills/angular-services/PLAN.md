@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own Angular **dependency injection and service-layer mechanics**: provider scope, `inject()`, injection tokens, HTTP client configuration, functional interceptors, guards/resolvers as services, error normalization, caching/retry at the HTTP boundary and service-owned state. It is the seam between components/routes and the outside world.

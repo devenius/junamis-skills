@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the ORM-neutral query model: generated SQL, N+1 detection, eager versus lazy versus explicit loading, join versus separate-query strategies, batching, projections, pagination, transaction scope and the raw-SQL escape hatch. It explains how to diagnose and fix query behavior in any ORM while naming the concrete tool's mechanism.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Writing and debugging Jest tests: function and module mocks, async and timer behavior, fixtures and lifecycle, snapshots, and integration-level tests that use a real boundary such as an HTTP handler or database. This capability owns Jest-specific mechanics — mock hoisting, the module registry, manual mocks, modern fake timers and `done`/promise pitfalls — and how they interact with a test's isolation. It does not own transforms, ESM configuration or coverage policy (`jest-setup`), the unit-test design (`testing-unit`), or container provisioning (`testing-integration`).

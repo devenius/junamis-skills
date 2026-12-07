@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns cross-platform mobile product work regardless of framework: how a screen becomes a navigable, offline-tolerant, permission-aware, store-shippable app. It is a family entry point, not a framework manual. It establishes the platform contract first (iOS/Android conventions, lifecycle, distribution constraints), then selects only the capabilities the task needs.

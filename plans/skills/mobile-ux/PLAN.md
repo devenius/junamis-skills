@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the ergonomics of a mobile screen: safe-area insets, touch target size and spacing, keyboard and input behavior, font scaling and dynamic type, focus and screen-reader order, loading/empty/error states, dark mode, motion preferences, orientation and adaptive layouts for tablets and foldables. It does not own the design system's brand language (`ui-ux-design`), the router (`mobile-architecture`) or the data cache (`mobile-data`).

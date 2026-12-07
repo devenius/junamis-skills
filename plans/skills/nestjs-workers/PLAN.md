@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own work that runs outside the request path in NestJS: queue producers and consumers, scheduled tasks, interval/timeout jobs, in-process events, outbox publication, retry and dead-letter behavior, worker process lifecycle and graceful shutdown. This capability answers "what executes this work, how many times may it run, and what happens when it fails or the process stops?"

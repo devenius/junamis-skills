@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns how a backend process receives, validates and exposes runtime configuration: precedence between defaults, files and environment variables; a typed, schema-validated configuration object; the boundary between non-secret settings and secret references; fail-fast startup checks; and safe reload or per-environment overrides. It excludes HTTP request validation and error contracts (`backend-validation`), resilience policy and timeout configuration (`backend-resilience`), dependency wiring and module boundaries (`backend-architecture`), and secret-store provisioning itself, which belongs to `security`. The observable outcome is a service that refuses to start on missing or malformed configuration, logs a redacted summary of effective non-secret settings, and never embeds a credential in an image, repository or build artifact.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Design Vue component structure and contracts: single-file components, `<script setup>`, props and emits, `v-model`, slots, fallthrough attributes, `provide`/`inject`, dynamic/async components and composable extraction. This capability owns the shape of a Vue component and its reusable public API.

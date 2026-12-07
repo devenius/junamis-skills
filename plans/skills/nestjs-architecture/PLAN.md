@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the static and runtime structure of a NestJS application: the module graph, provider registration, injection tokens, provider scopes, exports/imports, dynamic modules, lifecycle hooks and the dependency direction between features. This capability answers "where does this code belong, who may depend on whom, and how is it constructed?" It does not own HTTP route design, guards, ORM queries, queue processing or deployment.

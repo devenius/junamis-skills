@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own running Fastify in production: Pino logging and redaction, request IDs and correlation, graceful shutdown and `onClose`, health/readiness, security plugin configuration, server limits and trust proxy, and credible benchmarks. This capability answers "what does the service expose, how does it stop, what does it log, and can its performance claims be trusted?"

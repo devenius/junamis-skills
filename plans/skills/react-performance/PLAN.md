@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own **measured React performance work**: profiling render cost, identifying unnecessary re-renders, fixing request waterfalls and bundle weight, and choosing memoization or virtualization only after evidence. The capability is deliberately diagnostic-first: no optimization is recommended without a measurement, a reproduction and a target.

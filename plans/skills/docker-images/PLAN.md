@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns image construction: Dockerfile structure, multi-stage builds, build context and `.dockerignore`, layer order and cache reuse, base-image choice, package installation, file ownership, entrypoint and command, non-root runtime, image size and reproducibility. It produces an image whose contents and identity can be reviewed and traced to a commit.

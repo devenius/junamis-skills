@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the HTTP and browser attack surface: how untrusted request data reaches a dangerous sink, which origin and cookie rules apply, and which response headers reduce impact. It covers XSS (stored, reflected and DOM-based), CSRF, SSRF, SQL/NoSQL/command/template/LDAP injection, unsafe deserialization, path traversal, open redirect, file upload and preview, CORS misconfiguration, clickjacking, and the practical deployment of CSP, HSTS, cookie attributes and related headers.

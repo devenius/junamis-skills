@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the container security boundary: daemon access, rootless and user namespaces, Linux capabilities, seccomp, AppArmor or SELinux profiles, read-only filesystems, device and socket exposure, runtime secrets, image trust and provenance. It reviews a running container or a proposed configuration for escape risk, excessive privilege and supply-chain integrity.

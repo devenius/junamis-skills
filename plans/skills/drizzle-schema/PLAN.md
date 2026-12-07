@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the TypeScript schema definition in Drizzle: table and column builders, dialect-specific types, defaults, generated/identity columns, primary keys, unique/check/foreign-key constraints, indexes, relation declarations and inferred types. This capability decides how the database is represented in code and what DDL `drizzle-kit` will generate. It does not own query construction (`drizzle-queries`) or migration rollout (`drizzle-migrations`).

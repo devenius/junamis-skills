@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Running a Symfony application after the code is written: asynchronous messages through Messenger, console commands, environment and cache handling, deployment steps and the testing tools that exercise the real kernel. It connects application code to workers, schedulers and release procedures.

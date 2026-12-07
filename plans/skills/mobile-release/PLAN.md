@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the path from a tested build to a store binary and a controlled rollout: app identity, version/build numbering, signing material ownership, release build configuration, store metadata and policy compliance, review preparation, staged rollout, monitoring and rollback/halt decisions. It does not own feature code, binary performance tuning (`mobile-performance`) or the security design of the app (`mobile-security`), though it consumes their evidence.

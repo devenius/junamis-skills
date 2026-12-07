@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the semantics of asynchronous work inside an application, independent of the queue product: the job contract, at-least-once delivery, idempotency, retry classification and backoff, scheduled and delayed work, cancellation and graceful shutdown, visibility/leases, and dead-letter triage and replay. The outcome is a written job contract plus a policy table (attempts, timeouts, idempotency key, terminal state) and evidence that duplicate, slow, cancelled and poison jobs behave as designed.

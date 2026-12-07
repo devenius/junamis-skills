@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own Solid component construction and composition: JSX compiled once, prop getters, `children`, control-flow components (`Show`, `For`, `Index`, `Switch`/`Match`, `Dynamic`, `Portal`), context, `Suspense`, `ErrorBoundary`, resource rendering and SSR/hydration boundaries. It owns how a Solid component is shaped and how the reactive graph meets the DOM.

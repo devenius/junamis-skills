@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns who can reach the data and what they can do with it: role and privilege design, authentication to the database, tenant isolation enforced in the data layer, encryption in transit and at rest, auditing, and the handling of sensitive data inside the database. The outcome is a deny-by-default model with tests proving both the allowed and the denied paths.

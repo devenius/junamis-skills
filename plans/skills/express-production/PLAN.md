@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own running an Express service in production: graceful shutdown and signal handling, health/readiness, structured logging and correlation, configuration and startup validation, HTTP tests that exercise the real app, process/cluster scaling, timeouts and operational observability. This capability answers "what happens to this service under load, during a deploy and when a dependency fails?"

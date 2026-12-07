@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the lifecycle and correctness of React hooks: effect purpose, dependency arrays, cleanup, refs, subscriptions, async work, custom-hook design and the rules of hooks. This is the debugging and design capability for "why does this run twice / never / with stale data / after unmount".

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the Fastify instance graph: plugin registration and encapsulation, `fastify-plugin`, decorators, hook scopes and ordering, prefixes, route contexts, error/not-found handlers per scope and the startup/shutdown lifecycle. This capability answers "which instance sees this decorator, which hooks run for this route, and in what order?"

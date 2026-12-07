@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the path from a schema change to a safe database change with Prisma Migrate: development versus production commands, migration SQL review, shadow database, drift detection and resolution, baselining, expand-contract sequencing, data backfills, locking and rollback posture. This capability is about *change safety over time*; it does not own the schema design (`prisma-schema`) or runtime pooling (`prisma-operations`).

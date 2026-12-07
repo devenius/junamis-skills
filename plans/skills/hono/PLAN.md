@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The family entry point for Hono work: discover the runtime target (Cloudflare Workers/Pages, Deno, Bun, Node.js, AWS Lambda, Vercel, Netlify or another adapter), the installed Hono major, middleware/validator/client setup and platform bindings, then route to `hono-routing`, `hono-runtime` or `hono-security-testing`. Hono is a Web-Standards router that runs in many environments; the same code can be portable or accidentally coupled to one runtime.

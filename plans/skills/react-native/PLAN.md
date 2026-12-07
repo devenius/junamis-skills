@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns React Native as a framework: how JavaScript/TypeScript, React, the native runtime and platform projects fit together; which architecture generation the app uses; how it is built, upgraded and debugged; and which framework capability to load for a given problem. It is the family entry point, not a restatement of React or of general mobile product guidance.

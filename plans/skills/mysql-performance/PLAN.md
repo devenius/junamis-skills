@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns MySQL/InnoDB query and concurrency performance: `EXPLAIN` output, optimizer statistics and histograms, buffer-pool and index behavior, lock waits and gap locking, transaction isolation, and connection pooling. The outcome is a plan-backed diagnosis and the smallest change, with the InnoDB-specific locking and clustering effects made explicit.

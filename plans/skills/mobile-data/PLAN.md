@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns what happens to data between the server and a device that can be suspended, killed, offline, on a captive portal, or running an old app version. This includes cache ownership, local persistence, offline reads, queued mutations, retry policy, synchronization, pagination and conflict resolution. It does not own authentication protocol details (`authentication`), UI state presentation (`mobile-ux`) or network transport tuning alone (`expo-networking`/`react-native` networking).

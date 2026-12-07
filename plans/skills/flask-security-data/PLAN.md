@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the stateful Flask slice where identity, request verification and persistence meet: session cookies and server-side session use, CSRF protection, request validation, SQLAlchemy session scope, and Alembic/Flask-Migrate schema changes. The outcome is a secure request path and a reversible schema change verified on a copy of the database.

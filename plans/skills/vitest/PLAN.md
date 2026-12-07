@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The family entry point for Vitest work: discover whether tests run through Vite, which config layer is authoritative, which environment and pool are in use, and whether the task is about harness configuration or test technique. Vitest reuses the Vite transform and resolution pipeline, so build configuration, aliases, plugins, environment and dependency optimization are part of the testing behavior. The family's main job is to prevent advice that treats Vitest as a Jest clone and ignores that coupling.

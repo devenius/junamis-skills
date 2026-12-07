@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own test architecture for NestJS: `TestingModule` construction, provider overrides, unit tests for services/guards/pipes/interceptors, integration tests with real infrastructure, HTTP E2E tests per adapter, test database lifecycle, queue/scheduler fakes and global setup/teardown. This capability answers "what level of test proves this behavior, and how do we construct just enough of the Nest graph to run it?"

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the inbound and outbound HTTP contract in NestJS: controller routing, request extraction, DTO and pipe design, validation policy, parameter coercion, response shaping/serialization, status codes, pagination/filtering and OpenAPI generation. This capability answers "what does the endpoint accept, what does it return, and how is that enforced?"

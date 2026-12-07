@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The domain entry point for asynchronous messaging: how a producer hands work to a broker, how a consumer acknowledges it, and how the system behaves when either side fails. It covers delivery semantics, ordering, retries, dead letters, backlog control and the transactional boundary between a database and a queue.

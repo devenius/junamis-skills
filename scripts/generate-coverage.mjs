@@ -4,7 +4,7 @@ import fsx from 'node:fs';
 const check = process.argv.includes('--check');
 const catalog = loadCatalog();
 const plannedEntries = catalog.skills.filter(e=>e.status==='planned');
-const deep = plannedEntries.filter(e=>{const f=abs('plans','skills',e.id,'PLAN.md'); return fsx.existsSync(f) && !fsx.readFileSync(f,'utf8').includes('Technology anchors to verify');}).length;
+const deep = plannedEntries.filter(e=>{const f=abs('plans','skills',e.id,'PLAN.md'); return fsx.existsSync(f) && fsx.readFileSync(f,'utf8').includes('IMPLEMENTATION-READY PLAN —');}).length;
 const scoped = plannedEntries.length - deep;
 const cats = ['foundation','languages','web-frontend','full-stack','backend','mobile-desktop','data-persistence','security-identity','product-integrations','testing-quality','infrastructure-devops','developer-tooling'];
 const rows = cats.map(c=>{

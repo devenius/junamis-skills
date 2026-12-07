@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns cost and capacity reasoning for delivered systems: cost model, attribution, budgets, utilization, egress, storage lifecycle, idle and over-provisioned resources, commitments and the reliability floor below which a saving is not acceptable. It turns billing and usage evidence into a reviewable change proposal with an expected delta and guardrails.

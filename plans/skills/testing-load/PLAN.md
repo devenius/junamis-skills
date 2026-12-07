@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Measuring how a system behaves under a defined workload: model traffic, choose scenarios and durations, measure throughput and latency percentiles, find saturation points and bottlenecks, and report the method with its limits. This capability owns load-profile design, measurement validity, safety of the target, and interpretation of results. It does not own application performance optimization, capacity planning as a business decision, production monitoring, or functional load testing of the UI. It also does not own setting product performance budgets, which belongs to `performance`.

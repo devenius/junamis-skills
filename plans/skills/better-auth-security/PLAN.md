@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the security policy applied through Better Auth: which origins may initiate auth and receive callbacks, whether and how accounts are linked, how second factors and passkeys are required, which plugin roles and permissions are trusted, how API keys are scoped, and where application authorization must exist outside the auth library. It covers the security review of a Better Auth configuration and the concrete changes that reduce account takeover, CSRF, callback abuse and privilege escalation.

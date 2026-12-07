@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the persistence layer of an ASP.NET Core application: `DbContext` lifetime and model configuration, EF Core relationship loading and projections, schema migrations and deployment ordering, explicit transactions and optimistic concurrency, and query-plan-driven performance work. It stops at the HTTP boundary: routing, model binding and filter pipelines belong to `aspnet-core-web`; token validation, Identity and authorization policies belong to `aspnet-core-security`; health checks, hosting and release mechanics belong to `aspnet-core-operations`; the family entry point is `aspnet-core`. The observable outcome is a reviewed migration and a persistence change whose generated SQL, transaction boundaries and query plans have been inspected, with rollback or forward-fix evidence recorded.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Entry point for SQLite as an embedded database inside an application: mobile, desktop, CLI, edge, tests or a small single-node service. It establishes the library version and compile options, the journal and synchronization mode, the process/thread concurrency model, and the file lifecycle — because SQLite's behavior is determined by the application that embeds it, not by a server administrator.

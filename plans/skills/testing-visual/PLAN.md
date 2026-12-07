@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Detecting unintended visual and accessibility change: screenshot baselines for components and pages, responsive breakpoints, locale/RTL and theme variants, plus automated accessibility checks and the manual checks automation cannot replace. This capability owns baseline policy, rendering determinism, diff thresholds, review and update governance, the viewport/theme matrix, and accessibility rule selection. It does not own browser harness configuration, journey selection, or the accessibility implementation in the component — those belong to the Playwright family, `testing-end-to-end` and `frontend-accessibility`.

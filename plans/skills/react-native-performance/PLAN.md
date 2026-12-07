@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns React Native performance causes and measurement: JS-thread work, UI-thread rendering, React render/commit cost, bridge traffic on legacy architecture, list virtualization, image decode and caching, animation scheduling, startup, bundle size and memory. It consumes the general measurement discipline from `performance` but names the React Native-specific tools and failure modes.

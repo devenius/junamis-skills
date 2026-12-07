@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the shape of the delivery pipeline: triggers, checkout, build, test, artifact publication, promotion, approval gates and the deployment stage that hands off to `devops-deployment`. It decides what evidence each stage produces, how one immutable artifact is promoted between environments, and which identities and permissions a pipeline may use.

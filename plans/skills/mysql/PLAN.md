@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Entry point for MySQL-family work that spans schema, performance and operations. It establishes which server is actually in use — MySQL 8.0/8.4/9.x, MariaDB, Percona Server, Aurora MySQL or another compatible service — because that changes DDL, replication, privilege and optimizer behavior. It selects the minimum child capabilities and holds the shared MySQL rules: InnoDB as the transactional engine, `utf8mb4`, strict `sql_mode`, clustered primary keys, and non-transactional DDL.

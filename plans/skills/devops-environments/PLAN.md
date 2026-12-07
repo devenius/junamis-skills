@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns environment identity and parity: which environments exist, what must be identical across them, what may differ, how configuration is layered, where secrets come from and how a single artifact runs unchanged from development through production. It covers ephemeral preview environments, configuration precedence, startup validation and configuration drift as a delivery concern.

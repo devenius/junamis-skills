@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the native edge of an Expo app: when Expo Go is no longer sufficient, how to create and distribute a development build, how Expo modules and third-party native libraries are installed and registered, how permissions are declared and requested, and how custom schemes, universal links and app intents route into the app. It covers app config/plugins only where they configure native behavior; SDK alignment and monorepo structure belong to `expo-architecture`.

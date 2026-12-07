@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Turning a built Next.js application into a running service on a specific target, and proving that the target preserves the features the app relies on. It treats deployment as a compatibility and verification problem, not as a platform preference.

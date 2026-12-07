@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the structural wiring of a Symfony application: service definitions and autowiring, container compilation and decoration, tagged services and compiler passes, bundle registration and extension configuration, routing across attributes and files, and environment-specific parameters. It excludes Doctrine mapping and query design (`symfony-data-security`), runtime cache/cache-clear and deployment (`symfony-operations`), and the family entry point is `symfony`. The observable outcome is a container whose services are explicit, lazily instantiated where intended, route and configuration changes are visible through `debug:container`/`debug:router`, and no service relies on hidden global state or an accidentally public service.

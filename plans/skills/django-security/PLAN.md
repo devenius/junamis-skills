@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Security configuration and authorization behavior inside a Django project: settings hardening, middleware order, sessions, CSRF, authentication backends, permissions and the admin surface. It reviews the project as deployed, not a generic web security checklist.

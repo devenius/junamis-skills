@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own running a NestJS application in a real environment: HTTP adapter selection and bootstrap, configuration and secret boundaries, structured logging, health/readiness, graceful shutdown, container build, process model, TLS/proxy behavior and release-time migration coordination. This capability answers "what exactly starts, what does it expose, and how does it stop safely?"

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the Fastify route contract: JSON Schema for params, body, querystring, headers and responses; Ajv configuration and coercion; response serialization; shared schema references; schema-to-TypeScript generation; error shape; and OpenAPI/Swagger output. This capability answers "what input is accepted, what output is guaranteed, and does the generated API document match both?"

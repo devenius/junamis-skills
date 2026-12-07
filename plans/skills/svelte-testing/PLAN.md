@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own **Svelte-specific verification**: rendering components with Testing Library for Svelte, providing stores/context, asserting props/snippets/events, handling runes versus legacy timing, and smoke-testing SvelteKit load/form-action behavior and SSR/hydration. It covers the Svelte harness and the scenarios Svelte components need.

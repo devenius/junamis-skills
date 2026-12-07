@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Structuring a Flask application so that configuration, routing, request handling and extensions compose without import cycles: the application factory, blueprints, application/request contexts, extension initialisation and error handling.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Property-based testing: state an invariant or model that must hold for all valid inputs, generate inputs from a distribution, let a library shrink a failure to a minimal counterexample, and preserve that counterexample as a regression. This capability owns property formulation, generator design, shrinking and reproduction, and the decision of when properties beat example-based tests. It does not own unit isolation, load or end-to-end mechanics, or the runner's basic assertion API.

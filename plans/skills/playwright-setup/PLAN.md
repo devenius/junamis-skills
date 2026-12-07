@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The Playwright harness: configuration, projects, browser/device matrix, context and fixture isolation, and authentication state. This capability owns how a test run is composed — which config is authoritative, which browsers and environments run, how each test gets a clean context, how roles log in without repeating UI work, and how parallel workers avoid sharing state. It does not own locator/assertion technique (`playwright-flows`) or trace/CI/flake operations (`playwright-operations`), nor journey selection (`testing-end-to-end`).

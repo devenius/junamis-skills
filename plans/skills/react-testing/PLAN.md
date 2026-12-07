@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own **React-specific verification**: rendering components under test, querying by user-visible behavior, simulating interaction, handling async UI, providing real-ish providers, mocking at the network boundary, and asserting accessibility in component and integration tests. It also owns the React testing seams that make tests deterministic: StrictMode, Suspense, transitions, timers, external stores and SSR/hydration smoke checks.

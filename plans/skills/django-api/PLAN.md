@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the HTTP API surface built with Django REST Framework: serializer validation and representation, view and viewset composition, queryset optimization, pagination, filtering and ordering, throttling, exception-to-response mapping and OpenAPI schema generation. It excludes model design, migrations and database access strategy (`django-data`), authentication and permission policy depth (`django-security`), project layout and settings modules (`django-architecture`), and release configuration (`django-deployment`); the family entry point is `django`. The observable outcome is an endpoint whose serializer contract, queryset query count, throttle scope and generated schema agree, with tests covering validation errors and pagination boundaries.

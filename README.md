@@ -18,7 +18,7 @@ Related skills are advisory. Copy the ones the task needs; a client that has no 
 | Path | Purpose |
 |---|---|
 | `skills/` | 25 ready first-party skills. |
-| `plans/skills/` | 577 scoped implementation plans. Priority families are deeply authored; the remaining plans are technology-anchored outlines to be expanded during implementation. They are not discoverable as ready skills. |
+| `plans/skills/` | 577 scoped plans: 247 implementation-ready plans and 330 technology-anchored outlines to expand during implementation. They are not discoverable as ready skills. |
 | `catalog/` | Static metadata for 602 skill IDs, categories, aliases, external recommendations and the generated ready manifest. |
 | `schemas/` | Strict JSON Schemas for catalog, plan and evaluation data. |
 | `templates/` | Non-discoverable authoring templates. |
@@ -38,7 +38,7 @@ Related skills are advisory. Copy the ones the task needs; a client that has no 
 | Planned | 577 |
 | External recommendations | 24 |
 
-A ready skill has a `SKILL.md`, supporting references where needed, sources and an evaluation. A planned skill has only a `PLAN.md` under `plans/skills/<id>/`; it is not a finished skill and must not be presented as one. Plan depth is not uniform: priority batches are implementation-ready plans, while the remaining scoped outlines name the technology anchors, failure points and evaluation cases to elaborate. The exact inventory is in `catalog/skills.yaml` and `docs/skill-coverage.md`.
+A ready skill has a `SKILL.md`, supporting references where needed, sources and an evaluation. A planned skill has only a `PLAN.md` under `plans/skills/<id>/`; it is not a finished skill and must not be presented as one. Plan depth is not uniform: each plan states its own depth in the Status section. Implementation-ready plans are capability-specific; scoped outlines name the technology anchors, failure points and evaluation cases to elaborate. The exact inventory is in `catalog/skills.yaml` and `docs/skill-coverage.md`.
 
 ## Legacy v1.2.0
 

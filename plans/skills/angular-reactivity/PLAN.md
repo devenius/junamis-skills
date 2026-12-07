@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own Angular's reactive model: signals (`signal`, `computed`, `effect`, `linkedSignal`, `resource` where available), RxJS observables and operators, the `async` pipe, `toSignal`/`toObservable`, subscription lifecycle, change-detection interaction and cleanup. This capability answers "what updates when, why did it not, and how do I avoid leaks and loops".

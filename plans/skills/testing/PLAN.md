@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The strategy layer for software testing: convert product and engineering risk into a deliberate, affordable test portfolio, then route execution to the capability that owns it. This workflow owns risk ranking, level selection, determinism policy, suite economics and the definition of sufficient evidence. It does not own the mechanics of any single level — isolation and doubles, containers and cleanup, user journeys, contract verification, load generation, visual baselines or property generators — and it does not own framework APIs. Those belong to the children below and to the `vitest`, `jest` and `playwright` families.

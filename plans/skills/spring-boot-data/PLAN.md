@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The persistence layer of a Spring Boot service: JPA entity mapping, repository abstractions, transaction boundaries and schema migration, including how Spring's proxies and the persistence context change what the code actually does.

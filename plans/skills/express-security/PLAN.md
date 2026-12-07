@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the Express trust boundary and failure behavior: authentication and authorization middleware, CORS policy, body and upload limits, trusted proxy configuration, secure cookies, CSRF, security headers, rate limiting and the centralized error handler that turns failures into safe responses. This capability answers "who is allowed to call this, what may they send, and what does the client learn when it fails?"

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The family entry point for Linux host operations. It establishes the distribution, kernel, init system, service model, package manager, filesystem layout, access model, network stack and observability before work is routed to one of four children. It owns host-level reasoning that spans capabilities: boot and recovery, package and kernel lifecycle, configuration management, host hardening baseline, capacity and host roles.

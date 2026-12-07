@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and independently reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 TypeScript is the family entry point for using the type system to make JavaScript programs safer without pretending types exist at runtime. It owns the connection between three things that are often taught separately: type-level modelling, runtime validation at untrusted boundaries, and the compiler/build configuration that determines whether declarations and module resolution match reality.

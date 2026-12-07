@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Prisma is a TypeScript/Node ORM built around a declarative `schema.prisma`, generated Prisma Client code, and Prisma Migrate. This family owns the end-to-end operating model: which Prisma generation and engine configuration is in use, how schema changes reach the database, how client queries map to SQL, and how the client behaves in a deployed process. It routes to children for depth and deliberately does not duplicate general database, transaction or testing guidance.

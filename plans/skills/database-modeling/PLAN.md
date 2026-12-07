@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the durable shape of the data: entities, keys, relationships, nullability, types, constraints, ownership, and the decision to normalize or deliberately denormalize. The output is a schema whose invariants are enforced by the database and can survive concurrent writers, not merely a diagram.

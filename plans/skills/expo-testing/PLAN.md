@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns evidence for Expo apps across development clients, Expo Go, simulators/emulators, physical devices, internal EAS builds, updates and SDK upgrades. It covers what each environment can prove, how to install and test the right binary, how to validate native modules/permissions/deep links, and how to regression-test an SDK or runtime upgrade.

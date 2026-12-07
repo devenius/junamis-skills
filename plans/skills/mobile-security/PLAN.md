@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the device-side trust boundary: where credentials and personal data live, how sessions are established, refreshed, revoked and wiped, how OS permissions are requested and explained, and what the app declares to users, stores and regulators. It does not own server-side token issuance or authorization policy (`authentication` / `authentication-authorization`), general secret management (`security-secrets`), or transport configuration as a whole.

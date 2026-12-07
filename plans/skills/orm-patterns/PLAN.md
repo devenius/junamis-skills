@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 This is the ORM-neutral domain: how object/relational mapping, unit of work, identity, loading strategy, transaction boundaries and schema evolution behave across Prisma, Drizzle, TypeORM and SQLAlchemy. It owns the reasoning that survives an ORM swap and the questions to ask before trusting generated SQL.

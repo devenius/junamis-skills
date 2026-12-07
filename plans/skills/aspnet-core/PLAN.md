@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 This family entry point owns the cross-cutting decisions for an ASP.NET Core application: which hosting model and target framework are actually in use, how the request pipeline, dependency-injection lifetimes and configuration sources compose, and which child capability should carry the work. It explicitly excludes deep web routing and model binding (`aspnet-core-web`), EF Core query tuning and migrations (`aspnet-core-data`), identity and token mechanics (`aspnet-core-security`), and deployment/health/observability (`aspnet-core-operations`). C# language details stay in `csharp`; database-engine behavior stays in `database`; protocol-level identity stays in `authentication`. The observable outcome is a version-aware routing decision plus a minimal, tested integration change that does not duplicate a child skill.

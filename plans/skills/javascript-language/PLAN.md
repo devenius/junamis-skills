@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and independently reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the host-independent semantics of JavaScript: how modules are declared and linked, how asynchronous work is scheduled and composed, how iteration and generator cleanup work, how scope and closures determine what a callback sees and retains, and how errors are created, propagated and observed.

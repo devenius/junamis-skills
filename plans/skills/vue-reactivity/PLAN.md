@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own Vue's reactivity system: `ref`, `reactive`, `shallowRef`/`shallowReactive`, `computed`, `watch`/`watchEffect`, watcher flush timing, cleanup, `effectScope`, `toRef`/`toRefs`, `readonly`, `markRaw`, `nextTick` and the rules that preserve or break dependency tracking. This capability answers "why did this update, why did it not, and what is the cheapest correct dependency model".

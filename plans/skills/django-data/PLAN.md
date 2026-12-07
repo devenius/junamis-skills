@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Django's database layer: model and queryset behaviour, transaction boundaries, migration strategy and measured query performance. It treats the ORM as a system with observable SQL, not as an abstraction to be trusted blindly.

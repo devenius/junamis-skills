@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and independently reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the runtime edge of TypeScript: everything that enters the program from outside its control and everything that leaves it. This includes `unknown` input, schema validation, DTO-to-domain mapping, branded identifiers, serialization, error envelopes, generated clients and contract tests.

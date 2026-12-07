@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and independently reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own Node.js runtime behaviour: how the event loop schedules work, how asynchronous I/O and the libuv pool behave, how streams and backpressure carry data, how worker threads and child processes provide parallelism, and how the process starts, handles signals and exits.

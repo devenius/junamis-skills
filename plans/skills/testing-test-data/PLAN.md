@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Creating and managing the data tests run on: factories and builders, deterministic seeds, referential integrity, per-test scoping, synthetic and privacy-safe fixtures, golden files, and cleanup. This capability owns the data lifecycle and the fidelity/privacy trade — what may be copied, what must be synthesized, how identifiers and relationships are generated, and how to reproduce a failing dataset exactly. It does not own test strategy, container provisioning, or the mechanics of assertions.

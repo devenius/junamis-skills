@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The client-facing layer of an App Router application once the route tree and rendering strategy exist: where `"use client"` begins, how interactive components receive server data, how navigation and prefetching behave, how forms submit to Server Actions, how pending and optimistic states are shown, how client state is scoped, and how loading, error and empty states feel to a user.

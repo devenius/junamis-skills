@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns running MongoDB: multi-document transactions and their error handling, replica-set topology, elections and failover, write/read concern, sharding, backup and point-in-time recovery, authentication/authorization/TLS/encryption, upgrades and monitoring. The outcome is a deployment whose durability, failover and restore behavior are known and tested.

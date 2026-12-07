@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the Hono trust boundary and verification: bearer/basic/cookie authentication middleware, JWT/JWKS verification, authorization and tenant checks, CORS and preflight, CSRF for cookie auth, secure headers, body limits, `HTTPException`/`onError`/`notFound` behavior, and `app.request`-based tests for success, denial and failure. This capability answers "who may call this, what may they send, and what does the client learn when it fails?"

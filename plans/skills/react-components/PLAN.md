@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Design and review React component APIs: prop contracts, composition, identity, controlled/uncontrolled behavior, refs and component boundaries. This capability owns the shape of a component and the decisions that are expensive to reverse later: what a component accepts, what it renders, who owns state, how it fails, and how it composes with siblings.

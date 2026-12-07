@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Logic that runs in front of the route tree and before rendering: the file convention currently named `middleware` or `proxy` depending on version, its matcher, its runtime, and the narrow set of jobs it should do.

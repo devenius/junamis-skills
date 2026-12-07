@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns running MySQL over time: binary-log replication and GTID, backups and point-in-time recovery, privileges and account security, online schema-change operations, and major-version upgrades. The outcome is a server whose restore has been timed, whose replica lag and failover behavior are known, and whose accounts follow least privilege.

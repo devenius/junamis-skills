@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the persistence of an authenticated identity across requests: opaque server sessions, cookie-based session identifiers, signed session tokens, refresh-token rotation and the lifecycle rules that decide when a session is created, renewed, rotated, revoked or expired. It covers fixation, idle and absolute expiry, concurrent devices, logout, admin revocation, privilege-change invalidation, CSRF interaction and the storage and caching model behind the session lookup.

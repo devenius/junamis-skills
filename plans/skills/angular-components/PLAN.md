@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own Angular component structure and contracts: standalone components and NgModule declarations, templates and control flow, inputs/outputs and two-way models, host bindings, content projection, view/content queries, lifecycle, change-detection strategy and component-level accessibility. It owns the shape of a component and its public template API.

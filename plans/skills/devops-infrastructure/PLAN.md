@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns infrastructure change as a reviewable artifact: provisioning, networking, identity and access, state, modules, policy and drift. It covers Terraform/OpenTofu, Pulumi, CloudFormation, Bicep, Ansible and cloud-native APIs only to the extent that the change can be expressed, planned and reviewed before apply.

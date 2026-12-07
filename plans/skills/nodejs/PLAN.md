@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and independently reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Node.js is the family entry point for building and operating JavaScript on the Node runtime. It covers the decisions that are specific to Node rather than to JavaScript or to a web framework: which runtime line and module system the project uses, how asynchronous I/O and streams behave under load, how worker threads and process lifecycle affect reliability, how packages are published and resolved, and how to measure and diagnose event-loop and memory behaviour.

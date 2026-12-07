@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The externally visible HTTP contract of a backend service: resource naming, method and status-code semantics, collection pagination, error representation, conditional requests, idempotency and versioning. It is about the shape and behaviour clients depend on, not the internal layering that produces it.

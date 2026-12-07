@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 Build durable object storage and file delivery. This integration is part of the `object-storage` family in the `data-persistence` category. It is a family entry point that selects children and relevant cross-domain capabilities.

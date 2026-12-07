@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns navigation in React Native: native stack versus JS stack, tab/drawer/modal composition, typed route params, header configuration, Android hardware/predictive back, iOS swipe-back and dismissal, navigation state persistence, screen tracking, and app/universal-link routing. It covers both React Navigation and Expo Router as consumers, but Expo Router's file-based conventions and config live in `expo-architecture`.

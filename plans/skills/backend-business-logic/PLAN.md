@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 This capability owns the use-case layer between transport and storage: where domain invariants are enforced, where a transaction begins and ends, how a service contract expresses success and typed failure, and how retries and concurrent writes avoid duplicate side effects. It excludes HTTP resource modeling, status codes and pagination (`api-design-rest`), the identity and permission model (`authentication-authorization`), database isolation and locking mechanics (`database-transactions`), framework-specific routing and DI (`backend-http-api`, `django`, `aspnet-core`), and observability instrumentation (`observability-*`). The observable outcome is a use case that preserves its invariants under concurrency and retry, with an explicit transaction boundary, typed errors, and tests that prove the denied and duplicate paths.

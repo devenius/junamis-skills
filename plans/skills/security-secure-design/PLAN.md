@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns architecture-time security decisions: which abuse cases the design must survive, where enforcement points sit, how components are isolated, what happens when a dependency fails, and which default applies when configuration is missing. It turns principles such as deny-by-default, least privilege, complete mediation, fail-closed, separation of duties and blast-radius reduction into concrete decisions and tests for the system being built.

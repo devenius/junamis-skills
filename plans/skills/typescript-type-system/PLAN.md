@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and independently reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own compile-time modelling in TypeScript: how values are inferred, how unions are narrowed, how generics and conditional/mapped types express relationships, how utility types transform shapes, and how to make illegal states unrepresentable without turning the codebase into a type-level puzzle.

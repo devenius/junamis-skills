@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and independently reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own measurement and improvement of Node.js runtime performance and shutdown reliability: event-loop delay and utilisation, CPU and heap profiles, garbage-collection pressure, retained-memory analysis, handle/request counts, load-test design, and graceful draining under deployment pressure.

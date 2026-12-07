@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The HTTP surface of an ASP.NET Core application: how a request travels from Kestrel through endpoint routing and the middleware pipeline to a minimal-API delegate or MVC controller, how arguments are bound and validated, and how results, status codes and errors are shaped.

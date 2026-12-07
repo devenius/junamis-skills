@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns correctness under concurrency: where a transaction begins and ends, which isolation level and locks protect each invariant, how anomalies (lost update, write skew, phantom, read skew) are prevented, and which errors are retried with what policy. The outcome is a transaction boundary and retry contract that holds under real concurrent load.

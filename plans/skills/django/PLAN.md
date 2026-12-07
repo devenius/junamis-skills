@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 This family entry point owns the selection and composition decisions for a Django project: the real Django version and settings module, the app/URL/ORM structure, and which child capability should implement the requested slice. It excludes app layout and view/template design (`django-architecture`), ORM query optimization and migrations (`django-data`), middleware/session/CSRF/permission details (`django-security`), DRF serializer/viewset design (`django-api`), and WSGI/ASGI/static/worker deployment (`django-deployment`). Python language behavior stays in `python`; database-engine and transaction mechanics stay in `database`. The observable outcome is a version-aware routing decision plus a small tested integration that follows the project's existing Django conventions.

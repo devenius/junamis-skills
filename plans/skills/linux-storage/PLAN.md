@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns block devices and filesystems: partition and LVM layout, RAID and mdadm, mount configuration, disk and inode pressure, quotas, swap, snapshots, encryption at rest, backup jobs and restore drills. It answers "what is using the space", "why will it not mount", "can this volume grow safely" and "can this backup actually be restored".

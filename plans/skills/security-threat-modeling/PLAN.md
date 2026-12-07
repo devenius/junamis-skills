@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the structured reasoning step that turns a system description into a small, defensible threat model: what is worth protecting, where trust changes, who can act on each boundary, what can go wrong, which control mitigates it, and what risk remains. The output is an artifact a delivery team can act on — a data-flow sketch, a boundary table, ranked threats with abuse cases, mapped mitigations and owners — not a list of every weakness in a taxonomy.

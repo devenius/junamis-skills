@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own TypeORM entity mapping: decorators, column types and options, primary keys, timestamps and soft delete, version columns, indices and constraints, relations and join configuration, eager versus lazy loading, cascade/orphan behavior, embedded entities and inheritance. This capability decides how relational data becomes TypeScript objects and what relationship graph TypeORM will load by default.

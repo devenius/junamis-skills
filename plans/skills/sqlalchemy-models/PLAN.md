@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own SQLAlchemy declarative mapping and the session/unit-of-work model: `DeclarativeBase`, `Mapped`/`mapped_column`, types, keys, relationships and cascade, constraint naming, session configuration, identity map, flush/commit/expire, and sync versus async sessions. This capability decides how Python objects map to tables and how long they live inside a session.

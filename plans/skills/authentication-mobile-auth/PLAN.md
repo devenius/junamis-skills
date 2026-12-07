@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns authentication on native and cross-platform mobile clients: how the user is sent to the identity provider, how the authorization response returns through an app or universal link, where tokens and keys are stored, how refresh and revocation work across app restarts and devices, and how sensitive actions are gated locally. It also covers the mobile-specific threats of malicious apps registering the same custom scheme, backup extraction, screenshots, clipboard leakage and stolen devices.

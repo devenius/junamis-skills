@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The framework entry point for building Flask applications and JSON APIs with Flask's own primitives: the application factory, blueprints, request context, configuration, extensions, error handling, CLI commands and test client. It establishes the application skeleton and conventions that the sibling capabilities then deepen.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the choice and integration model for a managed identity service: Clerk, Auth0, Firebase Authentication or Supabase Auth as detected in the project, plus the generic decision of when a managed provider is appropriate. It covers provider discovery, tenant and application configuration, frontend/backend SDK boundaries, token and session models, user mapping, webhooks and the operational obligations that come with outsourcing identity.

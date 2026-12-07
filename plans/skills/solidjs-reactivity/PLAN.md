@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own Solid's fine-grained reactive graph: `createSignal`, `createMemo`, `createEffect`, `createRenderEffect`, `createComputed`, `on`, `onMount`, `onCleanup`, `batch`, `untrack`, `createRoot`/ownership, `createResource` and `createStore`/`produce`. It explains how tracking works, why components run once, and how to build derivations, effects and resources without leaks or duplicated state.

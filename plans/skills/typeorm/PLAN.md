@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 TypeORM is a TypeScript/JavaScript ORM with decorator-based entities, repositories, a query builder, a DataSource, and migrations for relational databases. This family owns its operating model in Node and NestJS applications: entity mapping and loading, repository/query-builder behavior, transactions and migrations. It routes to children and does not duplicate general database, TypeScript or NestJS guidance.

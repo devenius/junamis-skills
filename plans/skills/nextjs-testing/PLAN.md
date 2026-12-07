@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Choosing and building the test layers that actually exercise Next.js behaviour: pure logic, client components, Server Components, Server Actions, Route Handlers, data access, caching and full browser flows, plus the framework-specific harness and mocking decisions each requires.

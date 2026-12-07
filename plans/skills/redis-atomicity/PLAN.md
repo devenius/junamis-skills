@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own server-side atomicity and coordination: single-command guarantees, `MULTI`/`EXEC` with `WATCH`, Lua scripting, Redis Functions, pipelines, optimistic concurrency, and the narrow cases where a distributed lock is legitimate. This capability also owns the caveats: a transaction is not rollback, a pipeline is not a transaction, a lock without fencing is not mutual exclusion, and a long script blocks the server.

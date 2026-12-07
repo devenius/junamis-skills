@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 This family entry point owns the composition decisions for a Symfony application: the actual Symfony/PHP version, bundle and service configuration, the request-to-controller path, and which child capability should carry the implementation. It excludes service/DI/bundle architecture (`symfony-architecture`), Doctrine modeling plus security voters (`symfony-data-security`), and Messenger/cache/deployment operations (`symfony-operations`). PHP language details stay in `php`; database-engine behavior stays in `database`; HTTP contract design stays in `api-design-rest`. The observable outcome is a version-aware routing decision plus a small, container-validated integration that follows the project's existing bundle and configuration conventions.

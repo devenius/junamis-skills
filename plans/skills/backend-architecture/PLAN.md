@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the shape of a server codebase: module boundaries, service responsibilities, dependency direction, and where framework, transport and persistence concerns are allowed to appear. The outcome is a small, reviewable dependency-rule change — an extracted port, an inverted import, a moved transaction boundary — plus evidence that behavior did not change.

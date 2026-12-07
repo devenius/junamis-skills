@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns PostgreSQL concurrency semantics: how MVCC snapshots and tuple versions work, which isolation level prevents which anomaly, how row and table locks are acquired, how deadlocks form and are retried, and how long-running transactions interact with vacuum. The outcome is a transaction and locking design that stays correct and responsive under contention.

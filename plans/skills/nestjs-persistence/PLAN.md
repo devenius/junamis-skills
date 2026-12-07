@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own how a NestJS application talks to its database: provider/module wiring for the chosen ORM or query layer, repository and query boundaries, transaction propagation, migration workflow, connection-pool lifecycle, tenant scoping and data-access testing. This capability answers "where is the database boundary, what is the unit of work, and how does schema change safely?"

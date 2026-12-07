@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the Hono request pipeline and contract: route definition and grouping, middleware order/scope, `c.next()`, typed context variables (`Variables`/`c.set`/`c.get`), validators for JSON/query/param/header/form, response helpers, error/not-found composition and the `hc` typed client. This capability answers "which middleware runs for this route, what shape does it see, and does the client type match the server?"

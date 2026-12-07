@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The Vitest harness: which config is authoritative, how Vite resolution and plugins apply to tests, which environment and pool run the code, how setup files and projects are layered, and how coverage is collected and gated. This capability owns configuration decisions and their effect on correctness and speed. It does not own mock/timer/component technique (`vitest-tests`), the application's Vite build (`vite`), or TypeScript project semantics (`typescript`).

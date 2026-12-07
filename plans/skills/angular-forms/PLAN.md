@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own Angular form implementation: typed reactive forms, `FormControl`/`FormGroup`/`FormArray`, builders, synchronous and asynchronous validators, cross-field and dynamic validation, submission state, `ControlValueAccessor` integration and accessible error presentation. It owns the form model and its template contract.

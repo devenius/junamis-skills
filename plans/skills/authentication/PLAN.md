@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the end-to-end identity decision for an application: who the subject is, how that claim is established, how it persists across requests, what it is allowed to do, and how it ends. The family is the entry point when the task is broad ("add login", "we need SSO", "review our auth") or when the mechanism has not been identified. It selects one or more child capabilities, defines the account and session lifecycle, and ensures the server-side enforcement boundary is explicit.

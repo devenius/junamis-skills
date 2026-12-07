@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The upload path into object storage: how a client obtains permission to write, how bytes are transferred, how the object is validated, and how size, type and lifetime are bounded. It covers signed URLs, presigned POST policies, multipart uploads, checksums and quarantine, regardless of provider.

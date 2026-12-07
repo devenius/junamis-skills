@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The family entry point for Jest work: discover the installed major and environment, the transform chain, module system (CommonJS or ESM), test layout, mocking conventions and coverage configuration, then route to the capability that owns the task. Jest's behavior is largely determined by configuration — transform, `testEnvironment`, `moduleNameMapper`, `setupFilesAfterEnv`, fake-timer defaults and the multi-project runner — so a generic "write a test" answer frequently targets the wrong runtime.

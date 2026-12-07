@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+SCOPED OUTLINE — technology-anchored and not implementation-ready; expand during implementation.
+
 ## Distinctive scope
 
 Deploy and optimize applications on Vercel. This framework is part of the `vercel` family in the `infrastructure-devops` category. It is a family entry point that selects children and relevant cross-domain capabilities.

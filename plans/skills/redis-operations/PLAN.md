@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Operate the Redis server: capacity and memory policy, eviction, persistence and backup/restore, replication, Sentinel/Cluster failover, upgrades, connection limits, latency and monitoring. This capability answers "will it stay available and what do we lose when it does not?" It does not design application keys (`redis-data-model`), choose cache invalidation (`redis-caching`), write atomic scripts (`redis-atomicity`) or configure ACL/TLS (`redis-security`).

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns React Native's native rendering surface: Yoga/Flexbox layout, `StyleSheet`, safe areas, `Pressable`/touch feedback, gesture-handler composition, list primitives (`FlatList`, `SectionList`, `FlashList`), platform-specific components, text scaling, RTL and accessibility semantics. It does not own the design system's visual language (`ui-ux-design`/`mobile-ux`), deep-link/route structure (`react-native-navigation`) or raw performance profiling (`react-native-performance`).

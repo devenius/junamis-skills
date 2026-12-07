@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Operate Redis as a cache in front of a system of record. This capability owns read/write policy (cache-aside, read-through, write-through, write-behind or refresh-ahead), expiry, invalidation, negative caching, stampede and penetration protection, and the consistency contract the application exposes. It does not own the key/type model (`redis-data-model`), atomic primitives (`redis-atomicity`), server eviction and persistence (`redis-operations`) or access control (`redis-security`).

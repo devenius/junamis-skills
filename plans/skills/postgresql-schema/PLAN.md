@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns PostgreSQL physical and logical DDL: type selection, keys and relationships, constraint forms, index types and operator classes, table storage and TOAST behavior, partitioning, and the lock profile of each DDL operation. The outcome is a schema that enforces its invariants and can be changed on a live system without an unbounded lock.

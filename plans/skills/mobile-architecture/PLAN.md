@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the shape of a mobile app above the component level: the route tree, the navigation container, back-stack semantics, deep-link entry points, authentication gates, state restoration, and the seams between feature modules and the platform shell. It does not own visual styling (`mobile-ux`), persistence (`mobile-data`) or store release (`mobile-release`).

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Drizzle is a TypeScript ORM/query builder that keeps schema definitions in TypeScript and generates SQL-shaped queries rather than hiding SQL behind an object graph. This family owns the Drizzle operating model: typed schema and relations, query construction and transactions, and `drizzle-kit` migrations across Postgres, MySQL and SQLite dialects. It routes to children and does not duplicate general database or TypeScript guidance.

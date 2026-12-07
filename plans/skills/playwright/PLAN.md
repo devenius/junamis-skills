@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The family entry point for Playwright work: discover which Playwright product and version the project uses, how the runner is configured, which browsers and environments matter, and whether the task is about harness setup, interaction flows or CI operations. Playwright spans several bindings (`@playwright/test` for TypeScript/JavaScript, plus Python, Java and .NET) and two very different modes — the test runner and the library — so the family's main job is to prevent generic browser-automation advice from ignoring the actual setup.

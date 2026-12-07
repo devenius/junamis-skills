@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The family entry point for Kubernetes workload operations. It establishes cluster and API version, context and namespace, workload controllers, service model, policy stack, packaging tool and observability before routing to a child. It owns framework-level reasoning that crosses capabilities: desired-state reconciliation, labels and selectors, namespace and cluster boundaries, API deprecation, GitOps and the difference between cluster administration and workload operation.

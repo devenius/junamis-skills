@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns how an Expo app talks to APIs and keeps working when the network does not: environment/API configuration, authenticated requests, token attachment and refresh integration, request cancellation, retry/backoff, offline detection, query caching, cache persistence, optimistic mutations and cache invalidation. It sits between Expo's runtime/config (`expo-architecture`, `expo-native`) and the general data model (`mobile-data`).

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns building and extending a Ruby on Rails application or API: application layout, MVC request flow, Active Record associations and validations, migrations, strong parameters, routing, controllers and background jobs. It is the family entry point for `rails`; deeper persistence decisions (query tuning, isolation, replication) belong to `database`, authentication and session policy to `authentication`, and test strategy depth to `testing`. The observable outcome is a working vertical slice: a route, controller action, permitted parameters, model validation, migration and request/system test that agree with each other and with the Rails version in use.

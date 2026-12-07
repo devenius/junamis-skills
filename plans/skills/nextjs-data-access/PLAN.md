@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The server-only path between a Next.js component, action or handler and the data store. It owns where the database client lives, how it is instantiated per runtime and per process, how queries are wrapped in a repository or data access layer, what shape of data crosses into the RSC payload, and how connections behave under serverless concurrency and self-hosting.

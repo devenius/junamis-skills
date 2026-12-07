@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The request-security boundary of an ASP.NET Core application: who the caller is, what that caller may do, which browser origins may call the API, and which state-changing requests must carry an antiforgery token. It covers ASP.NET Core Identity, cookie and JWT bearer authentication, authorization policies and requirements, CORS policies, antiforgery validation, and the configuration and key material those depend on.

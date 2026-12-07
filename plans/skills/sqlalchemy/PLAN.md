@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 SQLAlchemy is a Python SQL toolkit and ORM with a 2.0-style API, a session/unit-of-work model, sync and async engines, and Alembic migrations. This family owns its operating model in Python applications: declarative mappings and relationships, session lifetime, select/loading strategy, transactions, dialect/driver choice and schema evolution. It routes to children and does not duplicate general Python, database or web-framework guidance.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Ranking quality in a search system: how analyzers, synonyms, typo handling, boosting and reranking change the order of results, and how that order is measured rather than guessed. It operates on an existing index and query layer.

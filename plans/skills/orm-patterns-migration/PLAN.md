@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the ORM-neutral migration model: how tooling compares code metadata to the database, why generated SQL must be reviewed, drift and baselining, expand-contract, backfills, destructive changes, lock/rewrite risk, compatibility across app versions and rollback posture. It explains the common method and names how Prisma Migrate, Drizzle Kit, TypeORM migrations and Alembic differ.

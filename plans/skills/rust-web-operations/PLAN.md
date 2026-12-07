@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the operational shell around a Rust web service: Tokio runtime selection, graceful shutdown, structured tracing and log filtering, timeout/concurrency/body-size layers, security headers and rate limiting, and the integration-test harness that exercises the router without a network. It excludes route handlers, extractors and response types (`rust-web-api`) and SQLx/connection-pool and migration work (`rust-web-data`); the family entry point is `rust-web`. The observable outcome is a service that drains in-flight requests on SIGTERM, emits correlated spans and structured errors, rejects abusive payloads and connections within explicit limits, and has an integration test proving shutdown and limit behavior.

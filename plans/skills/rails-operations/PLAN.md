@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Running a Rails application in production: background jobs through Active Job and a queue adapter, caching layers and key strategy, test-suite execution in CI, and a repeatable deployment with migrations and asset builds.

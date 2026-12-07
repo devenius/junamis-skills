@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Getting a command-line tool onto a user's machine and keeping it working: artifacts, package-manager channels, signatures, update behaviour, compatibility promises and removal that does not destroy user data. It starts after the CLI interface and configuration are defined.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the credential itself: how a password or authenticator secret is enrolled, stored, verified, rehashed, reset and revoked. It covers password policy, hashing parameters, timing-safe verification, breach checks, rate limiting and enumeration-resistant errors, reset and email-verification tokens, TOTP and WebAuthn/passkey enrollment, recovery codes, step-up authentication and the invalidation that follows a credential change.

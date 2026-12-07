@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Tests that exercise real boundaries — a database, HTTP server, message broker, cache, filesystem or third-party SDK — without driving the whole product through a browser. This capability owns the fidelity/isolation trade: which dependency must be real, how to provision it deterministically (containers, ephemeral schemas, in-process servers, sandboxes), how to seed and clean up, how to run tests in parallel without collisions, and how to keep teardown from becoming the flakiest part of the suite. It does not own unit isolation, end-to-end journeys, contract semantics or runner configuration.

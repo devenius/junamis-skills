@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns running a PostgreSQL instance over time: autovacuum and bloat, transaction-ID wraparound, backup and point-in-time recovery, streaming replication and failover, monitoring and alerting, capacity, and major-version upgrades. The outcome is an operationally proven database: a restore that has been timed, vacuum that keeps up, and replication whose lag and failover behavior are known.

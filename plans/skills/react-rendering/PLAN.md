@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own React's **rendering model**: render purity, reconciliation and keys, client versus server rendering, streaming SSR, hydration, Suspense boundaries, transitions and concurrent rendering behavior, plus React Server Components at the boundary where they change what can render where.

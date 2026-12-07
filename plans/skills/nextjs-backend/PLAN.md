@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 The server-side request surface of a Next.js app: choosing between Route Handlers and Server Functions, defining their contracts, validating input at the boundary, returning correct status codes and error shapes, and handling the operational concerns of webhooks, uploads, streaming responses and post-response work.

@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own the `schema.prisma` data model and its generation step: datasource/generator blocks, models and fields, scalar and native types, identifiers, relations and referential actions, uniqueness and indexes, database mappings, enums, multi-schema/views where supported, and `prisma generate`. This capability decides what the database schema should be and how Prisma represents it; it does not own query shape (`prisma-queries`), migration rollout (`prisma-migrations`) or runtime pooling (`prisma-operations`).

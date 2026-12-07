@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the OAuth 2.0 and OpenID Connect protocol work on the relying-party side: choosing the flow for the client type, generating and validating `state`, `nonce` and PKCE, registering and matching redirect URIs exactly, exchanging the authorization code, validating ID and access tokens, managing scopes and audiences, and handling refresh, logout and provider errors. It also covers the security decisions around implicit and password grants (avoid), token storage, mix-up attacks and provider metadata.

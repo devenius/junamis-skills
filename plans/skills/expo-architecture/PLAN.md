@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the structural decisions in an Expo project: which SDK and package versions belong together, how Expo Router defines the route tree, how `app.config.*` and config plugins shape the native project, how prebuild/continuous native generation works, and how a monorepo is resolved by Metro and EAS. It is the capability that prevents "it works in Expo Go but not in a build" and "the native folder changed itself".

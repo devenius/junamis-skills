@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns the initial and structural Better Auth integration: installing a compatible set of packages, initializing the server, choosing a database adapter, generating and applying the schema, mounting the request handler, creating the framework client and separating server-only configuration from client code. It also owns version upgrades that change these structural pieces.

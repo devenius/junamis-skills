@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Rails' persistence and integrity layer: Active Record modelling, associations, validations, callbacks, transactions, locking and schema migrations. It is concerned with correctness of data under concurrent requests and with safe schema evolution, not with controllers or routing.

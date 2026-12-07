@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own TypeORM data access: repository find options, `QueryBuilder`, joins and relation loading, projections, pagination, N+1, transactions, locking, raw SQL and query-plan review. This capability is responsible for the SQL a TypeORM application actually executes, regardless of how convenient the repository API looks.

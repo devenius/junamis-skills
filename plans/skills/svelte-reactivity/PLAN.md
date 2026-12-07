@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own Svelte's reactivity: runes (`$state`, `$derived`, `$effect`, `$props`, `$bindable`) and legacy syntax (`let`, `$:`, stores) as **version-specific alternatives**, plus stores (writable/readable/derived/custom), context, lifecycle, cleanup, SSR safety and the rules that make updates predictable. It answers "why did this update, why not, and which reactivity generation should this code use".

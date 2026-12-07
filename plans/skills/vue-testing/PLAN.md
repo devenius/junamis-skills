@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Own **Vue-specific verification**: mounting components with Vue Test Utils, providing router/store/plugin context, asserting props/emits/slots and user-visible behavior, handling async updates, and smoke-testing SSR/hydration. It covers the Vue harness and the scenarios Vue components need; it does not own the overall test strategy.

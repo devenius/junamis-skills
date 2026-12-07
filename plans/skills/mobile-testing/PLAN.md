@@ -14,6 +14,8 @@ updated: 2026-12-07
 
 PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
 
+IMPLEMENTATION-READY PLAN — capability-specific and ready for implementation review.
+
 ## Distinctive scope
 
 Owns how mobile behavior is proven: the test pyramid adapted to devices, simulator/emulator versus physical-device trade-offs, deterministic component and integration tests, end-to-end flow automation, network-fault and lifecycle injection, permission and push/deep-link scenarios, upgrade testing and CI device execution. It does not own test strategy in general (`testing`), the feature's implementation, or release signing/submission (`mobile-release`).

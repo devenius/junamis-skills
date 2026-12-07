@@ -143,7 +143,7 @@ The following legacy identifiers are reused as family entry points, not aliases:
 | `docs/runbooks/plans.md` | REMOVE | `runtime runbook` | I03 |
 | `docs/runbooks/publishing/npm.md` | REMOVE | `runtime runbook` | I03 |
 | `docs/runbooks/sandbox.md` | REMOVE | `runtime runbook` | I03 |
-| `docs/runbooks/typescript.md` | EXTRACT_KNOWLEDGE | `plans/skills/typescript-configuration/PLAN.md` | P04 |
+| `docs/runbooks/typescript.md` | EXTRACT_KNOWLEDGE | `skills/typescript-configuration/SKILL.md` | P04 |
 | `docs/specs/README.md` | REMOVE | `—` | I03 |
 | `docs/specs/cacc.md` | REMOVE | `runtime spec` | I03 |
 | `eslint.config.js` | REMOVE | `—` | I03 |
@@ -405,4 +405,4 @@ The following legacy identifiers are reused as family entry points, not aliases:
 - **Retired (3):** `route`, `route-external` and `agent-permissions` were runtime routing, adapter and permission mechanisms with no portable engineering successor. They remain available at `v1.2.0`.
 - **Reused identifiers (9):** `frontend`, `nextjs`, `nestjs`, `mobile`, `observability`, `payments`, `email`, `search` and `realtime` are family entry points now. Their old runtime content is retired; their portable guidance is in the family and child plans.
 
-No existing usable skill was downgraded merely to meet a count. The 25 ready skills are the minimum approved seed; additional planned capabilities can be promoted later after implementation and review.
+No existing usable skill was downgraded merely to meet a count. The initial 25 ready skills were the approved seed; the current ready count is generated in `docs/skill-coverage.md` as planned capabilities are implemented and reviewed.

@@ -545,7 +545,7 @@
     {
       "path": "docs/runbooks/typescript.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/typescript-configuration/PLAN.md",
+      "destination": "skills/typescript-configuration/SKILL.md",
       "owner": "P04"
     },
     {

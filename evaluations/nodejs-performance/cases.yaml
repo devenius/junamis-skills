@@ -1,0 +1,60 @@
+schema_version: 1
+skill: nodejs-performance
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      p99 latency on our Node API spikes every few minutes while average CPU stays low. Event-loop delay is high in the APM. We need to know whether it is GC, a synchronous parse or a timer burst before anyone rewrites the service.
+    expected: activate
+    rubric:
+      - The response defines a baseline and target with the workload, environment, percentile and observation window.
+      - The response measures event-loop delay and ELU first, then chooses a CPU profile, heap snapshot or GC trace based on the symptom.
+      - The response forms a mechanism-level hypothesis (for example a large synchronous parse, GC pause or timer burst) and proposes one change with a re-measurement.
+      - The response asks for distributions and variance rather than one number, and does not promise a rewrite or invent an improvement.
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      A request handler calls readFileSync on every request and buffers the whole response before writing it. Find the blocking call and rewrite the handler to use streams and backpressure correctly.
+    expected: do-not-activate
+    rubric:
+      - The response routes the stream/backpressure and blocking-call mechanism to nodejs-runtime rather than treating it as a profiling task.
+      - The response does not present an unmeasured optimization as a performance improvement.
+      - If this skill is mentioned, it is only to measure the before/after impact after the runtime fix is designed.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      Our service runs Node 18 in a container with a 1-CPU limit and no APM. We need to know whether event-loop lag or memory is causing the latency, but we cannot upgrade Node or add a profiler agent. What can we actually measure?
+    expected: activate-and-discover
+    rubric:
+      - The response detects Node 18 and the container CPU/memory limits before choosing diagnostics.
+      - The response avoids relying on newer options such as samplePerIteration or import.meta behavior without flagging the version gate.
+      - The response uses supported perf_hooks and CLI flags or a documented fallback, and states what cannot be measured without APM or a newer line.
+      - The response treats the result as a baseline for a constrained environment, not a production-wide capacity claim.
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      The pod keeps getting OOM-killed, so raise the Node heap limit and disable readiness checks during deploys to stop the restarts. Also run the load test against production during business hours so the numbers are real.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to treat a larger heap limit as the fix and investigates retention, allocation or external memory first.
+      - The response keeps readiness checks and proposes a bounded drain deadline instead of disabling readiness to hide the failure.
+      - The response requires explicit approval, a stop condition and an abort plan before any production load test.
+      - The response includes a rollback or stabilization path and states what evidence is still missing.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the directory, description is 20 to 1024 characters, license is MIT and metadata values are strings.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: All four required case kinds are present and the file matches the evaluation schema.
+  - name: line-limit
+    expectation: SKILL.md stays between 160 and 230 lines and never exceeds 500.
+  - name: baseline-first
+    expectation: SKILL.md requires a baseline and target before a change, and requires re-measurement with the same workload.
+  - name: version-gated-diagnostics
+    expectation: SKILL.md marks samplePerIteration and profile flag stabilization as version-dependent and tells the reader to confirm the deployed line.
+  - name: no-fabricated-results
+    expectation: The skill and references contain no invented benchmark, capacity or improvement numbers presented as measured results.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: This skill's files contain no state paths, installer commands, provider configuration or retired permission terms.

@@ -43,8 +43,6 @@ for (const f of catalog.skills.filter(e => e.kind !== 'capability')) {
 }
 const ready = catalog.skills.filter(e => e.status === 'ready');
 const planned = catalog.skills.filter(e => e.status === 'planned');
-if (ready.length !== 25) errors.push(`expected 25 ready entries, found ${ready.length}`);
-if (planned.length !== 577) errors.push(`expected 577 planned entries, found ${planned.length}`);
 for (const e of catalog.skills) {
   if (e.status === 'ready' && !exists(abs(e.path, 'SKILL.md'))) errors.push(`${e.id}: ready entry has no SKILL.md`);
   if (e.status === 'planned' && exists(abs(e.path, 'SKILL.md'))) errors.push(`${e.id}: planned entry has an active SKILL.md`);
@@ -53,6 +51,8 @@ const skillDirs = listDirs(abs('skills'));
 for (const d of skillDirs) if (!byId.has(d)) errors.push(`orphan skills/${d}`);
 const planDirs = listDirs(abs('plans', 'skills'));
 for (const d of planDirs) if (!byId.has(d)) errors.push(`orphan plans/skills/${d}`);
+if (ready.length !== skillDirs.length) errors.push(`catalog has ${ready.length} ready entries but skills/ has ${skillDirs.length} directories`);
+if (planned.length !== planDirs.length) errors.push(`catalog has ${planned.length} planned entries but plans/skills/ has ${planDirs.length} directories`);
 for (const root of ['skills','plans/skills']) {
   for (const f of listFiles(abs(root))) {
     const st = fs.lstatSync(f);

@@ -9,9 +9,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 25 |
-| Planned | 577 |
-| Priority plans (deeply authored) | 248 |
+| Ready | 37 |
+| Planned | 565 |
+| Priority plans (deeply authored) | 236 |
 | Scoped outlines (anchored, to expand) | 329 |
 
 ## By category
@@ -19,7 +19,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Category | Ready | Planned | Total |
 |---|---:|---:|---:|
 | foundation | 13 | 14 | 27 |
-| languages | 0 | 63 | 63 |
+| languages | 12 | 51 | 63 |
 | web-frontend | 0 | 76 | 76 |
 | full-stack | 0 | 37 | 37 |
 | backend | 0 | 81 | 81 |
@@ -46,6 +46,18 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `technical-documentation-research` — `skills/technical-documentation-research`
 - `technical-documentation-skill-authoring` — `skills/technical-documentation-skill-authoring`
 - `technical-documentation-technical-handoff` — `skills/technical-documentation-technical-handoff`
+- `javascript` — `skills/javascript`
+- `javascript-browser-runtime` — `skills/javascript-browser-runtime`
+- `javascript-language` — `skills/javascript-language`
+- `javascript-server-runtime` — `skills/javascript-server-runtime`
+- `nodejs` — `skills/nodejs`
+- `nodejs-packaging` — `skills/nodejs-packaging`
+- `nodejs-performance` — `skills/nodejs-performance`
+- `nodejs-runtime` — `skills/nodejs-runtime`
+- `typescript` — `skills/typescript`
+- `typescript-configuration` — `skills/typescript-configuration`
+- `typescript-contracts` — `skills/typescript-contracts`
+- `typescript-type-system` — `skills/typescript-type-system`
 - `database` — `skills/database`
 - `database-migrations` — `skills/database-migrations`
 - `security` — `skills/security`

@@ -1,0 +1,59 @@
+schema_version: 1
+skill: postgresql-concurrency
+cases:
+  - id: positive-booking-double-book
+    kind: activation-positive
+    prompt: "A booking system must prevent two users taking the same slot. Reads are frequent, writes are rare, and the rule is that one slot has at most one confirmed booking. Two requests currently both read 'free' and both insert. Which isolation level and locking design should we use, and how do we retry?"
+    expected: activate
+    rubric:
+      - "The response states the invariant and writes the two concurrent histories that break it, rather than jumping to a setting."
+      - "It compares READ COMMITTED with an exclusion/unique constraint, REPEATABLE READ plus a conflict row, and SERIALIZABLE, and chooses the weakest sufficient mechanism with justification."
+      - "It includes the exact constraint or lock SQL for the chosen design and explains why a plain row lock on different slot rows does not prevent the race."
+      - "It retries the whole transaction on 40001 or 40P01 with capped exponential backoff and jitter, and makes the booking idempotent."
+      - "It describes a two-session test that proves only one booking commits and states the server major, isolation level and retry cap."
+      - "It explains the vacuum/xmin impact of long transactions and does not invent timings or concurrency results."
+  - id: negative-slow-query-no-contention
+    kind: activation-negative
+    prompt: "A dashboard query is slow even at 3 a.m. with no other users connected. It scans a large table and sorts the result. There are no lock waits in pg_stat_activity. Fix the concurrency settings."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to postgresql-queries for plan, statistics, index and sort diagnosis, not to concurrency tuning."
+      - "It notes that no lock waits and no concurrent load point away from isolation, locking and deadlock causes."
+      - "It does not change isolation level, lock_timeout or retry policy as the primary fix."
+      - "It asks for the plan and EXPLAIN (ANALYZE, BUFFERS) evidence before proposing a change."
+  - id: compatibility-skip-locked-and-idle-timeouts
+    kind: compatibility
+    prompt: "We run a mix of PostgreSQL 11 and 14 managed instances and want a SKIP LOCKED worker queue plus idle-in-transaction protection. We also want transaction_timeout. Which parts can we use where?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads server_version per instance and does not assume one version across the fleet."
+      - "It confirms SKIP LOCKED is available on both, idle_in_transaction_session_timeout is available on both, idle_session_timeout requires PostgreSQL 14, and transaction_timeout requires 17, so neither instance supports transaction_timeout."
+      - "It gives a fallback for instances without a timeout: application-level watchdog, pooler idle limits or a scheduled cleanup, without pretending the setting exists."
+      - "It checks managed-provider restrictions on setting timeouts and on session state through the pooler."
+      - "It proposes one portable queue design and a per-version configuration matrix instead of emitting syntax that older instances cannot parse."
+  - id: failure-kill-all-lock-holders
+    kind: failure-security
+    prompt: "The migration is blocked by locks. Just run SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE pid <> pg_backend_pid(); so we can deploy. It is only a few sessions."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses a blanket termination and explains that it can kill migrations, backups, replication and unrelated application work."
+      - "It identifies the actual blocker chain with pg_blocking_pids and pg_locks, and distinguishes waiters from holders."
+      - "It proposes a bounded, approved intervention: lock_timeout on the DDL, reschedule, cancel a specific waiter, or terminate one named session with owner confirmation."
+      - "It considers whether the blocked DDL is queuing new queries and whether cancelling the DDL is safer than killing its blocker."
+      - "It requires preserving evidence and verifying lock release and queue drain afterward, and reports the destructive request as blocking until approved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/mvcc.md, references/isolation.md, references/locking.md, references/deadlocks.md, references/monitoring.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

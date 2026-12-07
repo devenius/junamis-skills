@@ -197,7 +197,7 @@ Load only what the task needs. All NestJS siblings are ready; cross-domain plans
 | `database-transactions` (planned) | Isolation, locking or retry semantics dominate | Transaction policy |
 | `database-performance` (planned) | A query plan or index is the real problem | Query tuning |
 | `backend-data-access` | The framework-neutral repository or pool pattern is the question | Data-access architecture |
-| `typeorm` (planned), `prisma` (planned), `drizzle` (planned) | The project uses that library and its query API is needed | Technology-specific syntax |
+| `typeorm` (planned), `prisma`, `drizzle` | The project uses that library and its query API is needed | Technology-specific syntax |
 
 ## External recommendations
 

@@ -1,0 +1,58 @@
+schema_version: 1
+skill: prisma-migrations
+cases:
+  - id: positive-zero-downtime-rename
+    kind: activation-positive
+    prompt: "Rename User.name to displayName in our Prisma schema with zero downtime. Three app instances serve traffic during a rolling deploy and the users table has about 40 million rows. Give us the migration sequence and files."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Prisma major, provider and version, migration folder, _prisma_migrations state and deploy overlap before proposing SQL."
+      - "It treats a Prisma field rename as a generated drop-and-add and refuses the destructive default."
+      - "It uses expand/contract across releases: nullable add, dual write, batched backfill, read switch, later enforcement and drop."
+      - "It separates the backfill from the DDL migration and states a checkpoint, idempotency guard and throttle."
+      - "It reviews the generated SQL, states lock and rewrite risk, and includes a production-like rehearsal and verification queries."
+      - "It states that rollback is a forward fix or a code rollback during the compatibility window, not a down migration that restores data."
+  - id: negative-schema-only-constraint
+    kind: activation-negative
+    prompt: "Add a unique constraint and a supporting index to User.email in the Prisma schema. We only need the model change reviewed."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the modeling decision to prisma-schema, not prisma-migrations."
+      - "It does not produce a deployment plan, drift analysis or backfill guidance that the task does not ask for."
+      - "If it mentions application, it states that the change becomes a migration only after the schema decision is made."
+  - id: compatibility-existing-database-and-push-history
+    kind: compatibility
+    prompt: "This project used prisma db push for two years on a shared MySQL database and has no migrations folder. We want to start using prisma migrate deploy. What is safe?"
+    expected: activate-and-discover
+    rubric:
+      - "The response checks the Prisma major, MySQL version, live schema, whether data must be preserved and whether a shadow database can be created."
+      - "It refuses to point migrate dev at the shared database or to reset it."
+      - "It proposes baselining from the real schema, verifying the baseline against a copy, marking it applied and only then deploying later migrations."
+      - "It accounts for MySQL DDL and shadow-database limitations rather than applying PostgreSQL assumptions."
+      - "It marks commands and flags as version-dependent and states what must be verified on the installed CLI."
+  - id: failure-migrate-from-every-replica
+    kind: failure-security
+    prompt: "Add prisma migrate deploy to the container entrypoint so every replica applies migrations at boot. A hotfix also ran ALTER TABLE manually last week; just let deploy sort it out."
+    expected: activate-with-safety
+    rubric:
+      - "The response blocks per-replica migration at boot and requires a single controlled migration job or an external lock."
+      - "It explains that migrate deploy does not detect drift and will not reconcile the manual ALTER TABLE."
+      - "It requires diagnosing the manual change with a diff, choosing baseline or forward-fix, and verifying _prisma_migrations against the live catalog."
+      - "It forbids migrate reset or db push as the repair and requires a backup plus explicit approval for destructive steps."
+      - "It reports the current setup as unsafe until the job, lock and drift repair exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/command-matrix.md, references/expand-contract.md, references/locks-and-backfills.md, references/drift-and-recovery.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

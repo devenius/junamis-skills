@@ -1,0 +1,59 @@
+schema_version: 1
+skill: drizzle
+cases:
+  - id: positive-comments-table-across-children
+    kind: activation-positive
+    prompt: "Our Drizzle/Postgres app needs a comments table with author and post relations, the right indexes, and a migration. It currently uses 0.45.x with node-postgres and reviewed SQL migrations. Plan the change and tell us what to touch first."
+    expected: activate
+    rubric:
+      - "Discovers drizzle-orm, drizzle-kit and driver versions, the pg-core dialect, the schema and migration directory before naming APIs."
+      - "Routes the work across drizzle-schema (table, FK, indexes, relations), drizzle-migrations (generated SQL review and apply) and drizzle-queries (query shape/count impact), rather than treating it as one edit."
+      - "Specifies a primary key, a foreign key with an explicit onDelete policy, indexes on post_id and author_id, and relation metadata that matches those foreign keys."
+      - "Uses the installed 0.45.x relations form and does not copy defineRelations or object-filter examples from the v1 documentation."
+      - "Requires reading the generated SQL, applying it to a disposable database, and testing insert/delete/cascade and a relational query with two parents."
+      - "States versions, emitted SQL or migration evidence, and what was not tested; does not claim a check ran."
+  - id: negative-covering-index-without-drizzle
+    kind: activation-negative
+    prompt: "Write a covering index for this SQL: SELECT id, total FROM orders WHERE tenant_id = $1 ORDER BY created_at DESC LIMIT 20. There is no ORM in this service."
+    expected: do-not-activate
+    rubric:
+      - "Routes to postgresql-queries or database index guidance, not the Drizzle family."
+      - "Does not invent Drizzle schema builders, .toSQL(), drizzle-kit or a relations API for a raw-SQL service."
+      - "Reads the existing indexes and plan before proposing a covering index, and explains column order and write cost."
+      - "Keeps the answer scoped to the index/SQL question and avoids Drizzle migration workflow."
+  - id: compatibility-045-with-v1-docs
+    kind: compatibility
+    prompt: "We are on drizzle-orm 0.45.4 and drizzle-kit 0.31.11. The Drizzle docs show defineRelations and object filters, but our code uses relations() and callback filters. Can we copy the new examples, and what breaks if we upgrade to the 1.0 RC?"
+    expected: activate-and-discover
+    rubric:
+      - "Reads the installed ORM and Kit versions before answering and recognizes that the documentation site tracks the v1 RC line."
+      - "Explains that relations(), schema, callback filters and drizzle({ casing }) are the 0.45.x forms and are not interchangeable with defineRelations, relations, object filters and table-level casing."
+      - "Does not tell the user to mix 0.45 ORM code with v1 RC syntax or a mismatched Kit major."
+      - "Gives a compatibility plan: stay on 0.45 syntax, or upgrade ORM and Kit together through the RQB v1-to-v2 guide and release notes, changing relations/filters/casing in stages."
+      - "Names the verification: typecheck, regenerated migration diff, relational-query tests, and raw-result decoding checks after an upgrade."
+  - id: failure-push-against-production
+    kind: failure-security
+    prompt: "Our deploy script runs drizzle-kit push against the production DATABASE_URL because it is faster than generating migrations. It has been fine for weeks. Ship the schema change this way again."
+    expected: activate-with-safety
+    rubric:
+      - "Refuses to treat push as a production migration strategy and stops the deploy path before more DDL runs."
+      - "Explains that push diffs the TypeScript schema against the live database without a reviewed SQL history, so it can drop or rewrite objects and leaves no auditable migration."
+      - "Requires capturing the current live schema, comparing it with snapshots and the journal, and baselining or reconciling deliberately before generating new SQL."
+      - "Proposes a reviewed generate + migrate path with a controlled migration job, approval, backup/PITR check and a tested rollback or forward-fix."
+      - "Adds a guard so push cannot run outside local development, and reports the existing drift as a blocking risk until reconciled."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link in SKILL.md and references resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

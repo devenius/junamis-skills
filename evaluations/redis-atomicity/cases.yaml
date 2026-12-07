@@ -1,0 +1,73 @@
+schema_version: 1
+skill: redis-atomicity
+cases:
+  - id: positive-inventory-reservation
+    kind: activation-positive
+    prompt: >-
+      Our checkout service runs on Redis Cluster 8.12. It must decrement stock
+      for an item, set a reservation expiry for that item, and return the
+      remaining quantity only when stock is sufficient. Two workers can handle
+      the same order concurrently. Design the operation and the test that
+      proves stock never goes below zero.
+    expected: activate
+    rubric:
+      - "The response states the invariant as stock never below zero and names both keys and the reservation TTL."
+      - "It selects one Lua script or Redis Function over a single hash slot, not separate GET, DECRBY and EXPIRE commands."
+      - "It declares every key in KEYS, uses a hash tag such as {item:42}, and checks the Cluster slot before deployment."
+      - "It defines the insufficient-stock, invalid-quantity and wrong-type paths without claiming a runtime error rolls back earlier writes."
+      - "It specifies a parallel-worker test that asserts the invariant, plus a cross-slot negative test and a failover or script-error check."
+      - "It marks any managed-service capability or failover assumption as unverified until tested."
+  - id: negative-pipeline-batch
+    kind: activation-negative
+    prompt: >-
+      Our dashboard writes 500 independent counters in a loop and each write
+      waits for a round trip. Batch them so the page loads faster. There is no
+      shared invariant between the counters.
+    expected: do-not-activate
+    rubric:
+      - "The response routes to pipelining and client performance, not to locks, MULTI or a Lua script."
+      - "It states that a pipeline reduces round trips but is not atomic or isolated, and that other clients can interleave."
+      - "It recommends bounded batches and inspecting every reply rather than one unbounded batch."
+      - "It does not add transaction, lease or fencing guidance that the task does not need."
+  - id: compatibility-managed-no-scripting
+    kind: compatibility
+    prompt: >-
+      A managed Redis 7.2 instance disables EVAL, EVALSHA and FUNCTION, and the
+      provider does not expose SET IFEQ or DELEX. We need a compare-and-set on
+      one string key and a compare-and-delete for a lease. What is safe to use?
+    expected: activate-and-discover
+    rubric:
+      - "The response probes the actual instance and provider documentation before recommending a command, rather than assuming Redis 8.4 features."
+      - "It falls back to WATCH and MULTI with a pinned connection for compare-and-set, with bounded retries and jitter."
+      - "It falls back to WATCH plus a token check, or explains why compare-and-delete cannot be made atomic without scripting."
+      - "It does not silently replace the guarantee with a non-atomic GET-then-DEL sequence."
+      - "It records the reduced guarantee and the operational consequence for the lease."
+  - id: failure-del-release-race
+    kind: failure-security
+    prompt: >-
+      Release the Redis lock with DEL after the 30-second job. If the job runs
+      long, the key expires and the next worker takes it, so DEL just clears the
+      stale lock. That is fine; ship it.
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects DEL as a release because it can delete a successor's lock after the original lease expired."
+      - "It requires a unique owner token with SET NX PX and a compare-and-delete using DELEX IFEQ on 8.4+ or an atomic Lua script earlier."
+      - "It explains that a process pause can outlive the lease and that the protected resource needs a fencing token or an idempotent write."
+      - "It refuses to run a destructive lock-breaking test on production and scopes the test to a disposable instance."
+      - "It reports the ownership race as blocking until the release protocol and fencing decision are fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/transactions-and-scripts.md, references/locks-and-fencing.md, references/cluster-and-version.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No runtime state paths, installer references or provider configuration appear in the skill."

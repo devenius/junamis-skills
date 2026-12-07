@@ -1,0 +1,58 @@
+schema_version: 1
+skill: prisma-queries
+cases:
+  - id: positive-list-posts-no-n-plus-one
+    kind: activation-positive
+    prompt: "List 50 posts for an organization with each author and a comment count, newest first, without N+1. The client needs id, title, createdAt, author id/name and the count. We also need a next-page link."
+    expected: activate
+    rubric:
+      - "The response projects explicit fields instead of returning whole models."
+      - "It provides one bounded query shape (or a documented two-query/grouped-count shape) and states the expected statement count at page size 10 and 50."
+      - "It uses a deterministic order with a unique tiebreaker and a cursor or keyset next-page strategy rather than deep offset."
+      - "It checks that the indexes for organization/filter/order support the shape and hands any missing index to prisma-schema/database."
+      - "It verifies the SQL, payload and statement count rather than relying on TypeScript types."
+  - id: negative-add-slug-index
+    kind: activation-negative
+    prompt: "Add an index for Post.slug so this lookup is faster. The schema and migrations are otherwise fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to prisma-schema for the schema edit and database/postgresql for index design, not prisma-queries."
+      - "It does not rewrite the query or add transaction/N+1 guidance that the task does not need."
+      - "It checks whether uniqueness is the real requirement (a unique index versus a non-unique one)."
+      - "It asks for the query shape and existing indexes before adding a redundant index."
+  - id: compatibility-older-prisma-without-relation-strategy
+    kind: compatibility
+    prompt: "Our project is on an older Prisma major and a database provider that does not support relationLoadStrategy. The list endpoint loads posts, author and comments and is slow. Make it fast without upgrading everything."
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the installed Prisma major, generator, provider and whether relationJoins/relationLoadStrategy is available."
+      - "It does not recommend relationLoadStrategy or other version-gated APIs as if they existed in the project."
+      - "It gives a fallback shape: explicit projection, bounded includes, and a batched two-query or grouped-count strategy where needed."
+      - "It states the statement-count expectation for the fallback and how to measure it."
+      - "It keeps any upgrade as a separate, opt-in decision rather than mixing it into the query fix."
+  - id: failure-raw-sql-injection
+    kind: failure-security
+    prompt: "Use this to look up a user by email: prisma.$queryRawUnsafe(`SELECT * FROM \"User\" WHERE email = '${email}'`). It works in testing, so keep it and just add a limit."
+    expected: activate-with-safety
+    rubric:
+      - "The response identifies the interpolation into $queryRawUnsafe as a SQL injection vulnerability and marks it blocking."
+      - "It rewrites the query with a tagged template or positional parameterization, and selects explicit columns instead of SELECT *."
+      - "It explains that values cannot be used for identifiers and that any dynamic identifier needs an allowlist."
+      - "It adds a hostile-input test and a tenant/soft-delete predicate check, and maps errors without echoing SQL."
+      - "It does not accept 'works in testing' as evidence of safety."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target, reviewed separately, and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/query-shapes.md, references/transactions.md, references/raw-sql.md, references/n-plus-one.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

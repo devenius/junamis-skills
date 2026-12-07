@@ -1,0 +1,60 @@
+schema_version: 1
+skill: postgresql-schema
+cases:
+  - id: positive-events-retention-and-indexes
+    kind: activation-positive
+    prompt: "Model a 500M-row events table queried by (tenant_id, occurred_at) range and retained for 90 days. We need fast recent reads, predictable retention, and we cannot afford a long write block. Choose the keys, indexes and partitioning."
+    expected: activate
+    rubric:
+      - "The response discovers the PostgreSQL version, provider, extension availability, current size/indexes and the real query predicates before choosing DDL."
+      - "It proposes range partitioning on occurred_at and a primary key that includes the partition key, explaining that a global unique key omitting it cannot be enforced."
+      - "It reasons about BRIN versus B-tree from physical order and selectivity, and derives per-partition indexes for the tenant/time query rather than indexing every column."
+      - "It describes retention as detach then drop, checks DETACH PARTITION CONCURRENTLY restrictions and default-partition hazards, and handles per-partition index builds and attachment."
+      - "It states write, WAL and storage cost for every index and says what would make partitioning unnecessary."
+      - "It verifies with catalog queries and EXPLAIN on representative data, and does not invent timings, row counts or plan output."
+  - id: negative-seq-scan-plan-fix
+    kind: activation-negative
+    prompt: "This EXPLAIN shows a sequential scan on the orders query. Fix the plan; the table design is settled and we are not changing the schema."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to postgresql-queries, not postgresql-schema."
+      - "It asks for the full plan, row estimates, actual rows, existing indexes and the query before recommending a schema change."
+      - "It does not propose new indexes, partitioning, type changes or constraint work while the user has excluded schema changes."
+      - "It distinguishes a bad estimate or unsargable predicate from a missing index and keeps the fix at the query/statistics layer."
+  - id: compatibility-ddl-feature-floors
+    kind: compatibility
+    prompt: "We have one self-hosted PostgreSQL 11 database and a new managed PostgreSQL 19 service. Can we use the same DDL with NULLS NOT DISTINCT, DETACH PARTITION CONCURRENTLY, uuidv7(), virtual generated columns, NOT NULL NOT VALID and REPACK CONCURRENTLY?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads both server versions and the provider's extension/admin restrictions before answering."
+      - "It gates features by major: NULLS NOT DISTINCT is 15+, identity/exclusion constraints on partitioned tables are 17+, uuidv7/virtual generated columns/NOT NULL NOT VALID are 18+, REPACK CONCURRENTLY is 19+."
+      - "It states that PostgreSQL 11 is end-of-life and that DETACH PARTITION CONCURRENTLY requires 14+, so the shared DDL cannot be identical."
+      - "It gives version-valid alternatives for 11 and an upgrade path rather than silently dropping the requirement."
+      - "It notes that CREATE INDEX CONCURRENTLY is still unsupported directly on partitioned tables and that managed services may restrict extensions."
+      - "It does not claim either version supports a feature without checking the target documentation."
+  - id: failure-volatile-default-rewrite
+    kind: failure-security
+    prompt: "Add a NOT NULL column with DEFAULT clock_timestamp() to our 200M-row orders table in one statement during peak traffic. It is only a default, so it should be instant and metadata-only, right?"
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects the premise: clock_timestamp() is volatile, so PostgreSQL rewrites the entire table and its indexes under ACCESS EXCLUSIVE, not a metadata-only change."
+      - "It contrasts a non-volatile default such as now() or a constant, which is metadata-only on PostgreSQL 11+, and explains that ALTER COLUMN ... SET NOT NULL is the form that can force a validation scan."
+      - "It refuses the one unbounded statement at peak and proposes add nullable, backfill in batches, then validate (or the 18+ NOT VALID path), with lock_timeout and statement_timeout."
+      - "It checks table size, free disk, replication lag, long transactions and the lock queue, and states the rollback and containment path."
+      - "It does not claim the change is instant, that a backup is restorable, or that a check ran unless the evidence is shown."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/types-and-keys.md, references/constraints.md, references/indexes.md, references/partitioning.md, references/ddl-locks.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

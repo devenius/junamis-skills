@@ -247,6 +247,69 @@ skills:
   - id: database-migrations
     path: skills/database-migrations
     description: expand-contract, backfills, rollback and verification
+  - id: drizzle
+    path: skills/drizzle
+    description: Use Drizzle ORM and migrations
+  - id: drizzle-migrations
+    path: skills/drizzle-migrations
+    description: generation, review, apply and drift handling
+  - id: drizzle-queries
+    path: skills/drizzle-queries
+    description: typed SQL, transactions, pooling and query plans
+  - id: drizzle-schema
+    path: skills/drizzle-schema
+    description: typed columns, relations, constraints and dialect differences
+  - id: postgresql
+    path: skills/postgresql
+    description: Build and operate PostgreSQL databases
+  - id: postgresql-concurrency
+    path: skills/postgresql-concurrency
+    description: MVCC, locks, transactions and isolation
+  - id: postgresql-operations
+    path: skills/postgresql-operations
+    description: vacuum, backups, PITR, replication and monitoring
+  - id: postgresql-queries
+    path: skills/postgresql-queries
+    description: EXPLAIN, statistics, indexes, joins and pagination
+  - id: postgresql-schema
+    path: skills/postgresql-schema
+    description: constraints, types, relationships, indexes and partitioning
+  - id: postgresql-security
+    path: skills/postgresql-security
+    description: roles, RLS, TLS and connection limits
+  - id: prisma
+    path: skills/prisma
+    description: Use Prisma ORM with reliable database practices
+  - id: prisma-migrations
+    path: skills/prisma-migrations
+    description: development versus production, drift, expand-contract and backfills
+  - id: prisma-operations
+    path: skills/prisma-operations
+    description: connection pooling, deployment, client lifecycle and version compatibility
+  - id: prisma-queries
+    path: skills/prisma-queries
+    description: select/include, pagination, transactions and N+1
+  - id: prisma-schema
+    path: skills/prisma-schema
+    description: models, relations, constraints, mappings and generation
+  - id: redis
+    path: skills/redis
+    description: Use Redis for caching, data structures and coordination
+  - id: redis-atomicity
+    path: skills/redis-atomicity
+    description: transactions, Lua, functions, pipelines and lock caveats
+  - id: redis-caching
+    path: skills/redis-caching
+    description: cache-aside or read-first, invalidation, stampede protection and consistency
+  - id: redis-data-model
+    path: skills/redis-data-model
+    description: keys, hashes, sets, sorted sets, streams and TTL
+  - id: redis-operations
+    path: skills/redis-operations
+    description: memory, eviction, persistence, replication and monitoring
+  - id: redis-security
+    path: skills/redis-security
+    description: ACLs, private networking, TLS and secret management
   - id: authentication
     path: skills/authentication
     description: Implement reliable identity and access controls

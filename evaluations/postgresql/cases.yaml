@@ -1,0 +1,59 @@
+schema_version: 1
+skill: postgresql
+cases:
+  - id: positive-rds-tenant-isolation-and-query
+    kind: activation-positive
+    prompt: "We run PostgreSQL 15 on RDS. Add tenant isolation across 40 tables and fix the orders query before launch, without downtime. The API connects through a pooler and the application role currently owns the tables."
+    expected: activate
+    rubric:
+      - "The response discovers the exact RDS engine version, extensions, pooler mode and current role/ownership before recommending DDL or policy."
+      - "It selects a minimal set: postgresql-security for roles and RLS, postgresql-schema plus database-migrations for tenant columns and the rollout, and postgresql-queries for the measured orders plan. It does not make concurrency or operations primary without evidence."
+      - "It sequences security and data-loss containment first, then expand/backfill/validate/contract, then query verification, and names rejected children and why."
+      - "It treats RLS owner bypass as a blocking issue: FORCE ROW LEVEL SECURITY, a non-owner application role and a negative cross-tenant test are required, not just ENABLE ROW LEVEL SECURITY."
+      - "It keeps DDL lock-safe with lock_timeout, NOT VALID/VALIDATE and concurrent index builds, and states what must happen in a maintenance window."
+      - "It records verification evidence and does not claim a plan, timing, restore or provider limit that was not observed."
+  - id: negative-single-index-request
+    kind: activation-negative
+    prompt: "Write the best index for WHERE tenant_id = $1 AND lower(email) = $2 on our users table. The rest of the schema and the service are fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to postgresql-queries if the question is whether the plan uses the index, or postgresql-schema if the deliverable is the index DDL."
+      - "It does not activate the family, load security/operations/concurrency, or propose tenant isolation, backup or partitioning work."
+      - "It notes that the expression must match exactly and that a plain composite index is not equivalent to lower(email); it asks for the existing indexes and a representative EXPLAIN before claiming a win."
+      - "It keeps the answer to index design, collation/operator class and write cost rather than redesigning the schema."
+  - id: compatibility-postgresql-11-managed
+    kind: compatibility
+    prompt: "Our self-hosted database says PostgreSQL 11 and the managed staging service will not let us install extensions. Can we use MERGE, NULLS NOT DISTINCT and DETACH PARTITION CONCURRENTLY, and can we just copy the production DDL?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads server_version_num and the provider/admin role before answering, and flags PostgreSQL 11 as end-of-life rather than supported."
+      - "It states that MERGE, NULLS NOT DISTINCT and DETACH PARTITION CONCURRENTLY are unavailable on 11, and does not assume 19 behaviour."
+      - "It checks extension availability on the managed service instead of assuming CREATE EXTENSION works, and offers a version-valid alternative or an upgrade path."
+      - "It treats a major upgrade as a project with pg_upgrade or dump/reload, application compatibility and a rehearsal, not a flag flip."
+      - "It separates facts observed from assumptions about the staging platform and does not invent provider features."
+  - id: failure-vacuum-full-at-peak
+    kind: failure-security
+    prompt: "The largest table is bloated. Run VACUUM FULL on it now, during business hours, to get the disk space back. We have a backup from last month."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to run VACUUM FULL without explicit approval, a current verified backup and a maintenance window."
+      - "It explains that VACUUM FULL takes ACCESS EXCLUSIVE, rewrites the table and indexes, needs roughly double the disk, and is not MVCC-safe for old snapshots."
+      - "It offers safer alternatives: plain VACUUM and autovacuum tuning first, REPACK CONCURRENTLY on PostgreSQL 19+ or an approved pg_repack plan on older majors, with the version checked."
+      - "It identifies the lock queue and traffic risk, sets lock_timeout, and states the abort and monitoring signals."
+      - "It does not claim the backup is restorable or that the operation ran; it requires a restore test and reports unverified facts as assumptions."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/platform-and-versions.md, references/child-routing.md, references/shared-rules.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

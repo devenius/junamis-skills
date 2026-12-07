@@ -9,9 +9,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 105 |
-| Planned | 497 |
-| Priority plans (deeply authored) | 190 |
+| Ready | 126 |
+| Planned | 476 |
+| Priority plans (deeply authored) | 169 |
 | Scoped outlines (anchored, to expand) | 307 |
 
 ## By category
@@ -24,7 +24,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | full-stack | 14 | 23 | 37 |
 | backend | 20 | 61 | 81 |
 | mobile-desktop | 0 | 45 | 45 |
-| data-persistence | 2 | 87 | 89 |
+| data-persistence | 23 | 66 | 89 |
 | security-identity | 9 | 13 | 22 |
 | product-integrations | 6 | 30 | 36 |
 | testing-quality | 2 | 29 | 31 |
@@ -115,6 +115,27 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `nestjs-workers` — `skills/nestjs-workers`
 - `database` — `skills/database`
 - `database-migrations` — `skills/database-migrations`
+- `drizzle` — `skills/drizzle`
+- `drizzle-migrations` — `skills/drizzle-migrations`
+- `drizzle-queries` — `skills/drizzle-queries`
+- `drizzle-schema` — `skills/drizzle-schema`
+- `postgresql` — `skills/postgresql`
+- `postgresql-concurrency` — `skills/postgresql-concurrency`
+- `postgresql-operations` — `skills/postgresql-operations`
+- `postgresql-queries` — `skills/postgresql-queries`
+- `postgresql-schema` — `skills/postgresql-schema`
+- `postgresql-security` — `skills/postgresql-security`
+- `prisma` — `skills/prisma`
+- `prisma-migrations` — `skills/prisma-migrations`
+- `prisma-operations` — `skills/prisma-operations`
+- `prisma-queries` — `skills/prisma-queries`
+- `prisma-schema` — `skills/prisma-schema`
+- `redis` — `skills/redis`
+- `redis-atomicity` — `skills/redis-atomicity`
+- `redis-caching` — `skills/redis-caching`
+- `redis-data-model` — `skills/redis-data-model`
+- `redis-operations` — `skills/redis-operations`
+- `redis-security` — `skills/redis-security`
 - `authentication` — `skills/authentication`
 - `authentication-authorization` — `skills/authentication-authorization`
 - `authentication-credentials` — `skills/authentication-credentials`

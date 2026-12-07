@@ -1,0 +1,69 @@
+schema_version: 1
+skill: redis-data-model
+cases:
+  - id: positive-multi-tenant-cart
+    kind: activation-positive
+    prompt: "Model a multi-tenant shopping cart in Redis. Each cart has per-item quantities, survives 30 days, and checkout must read the whole cart consistently. Some tenants are much larger than others."
+    expected: activate
+    rubric:
+      - "The response chooses a type from the access pattern, normally a hash of item id to quantity, and justifies it against per-item keys and a serialized JSON blob."
+      - "It defines a key shape with environment, tenant, user and a schema version, and documents the delimiter."
+      - "It assigns a 30-day TTL policy and states what a missing cart means (never created, expired or deleted)."
+      - "It bounds cardinality and value size, and checks `MEMORY USAGE`, `OBJECT ENCODING` and `HLEN` on a realistic fixture."
+      - "It decides a Cluster hash tag around the cart/checkout aggregate if Cluster is used, and verifies every multi-key read stays in one slot."
+      - "It hands cache invalidation to redis-caching and any multi-field atomic checkout to redis-atomicity."
+  - id: positive-two-million-feed-zset
+    kind: activation-positive
+    prompt: "Our `feed:{userId}` sorted set has 2 million members per active user. Reads are paged by score and memory is climbing. What should we change about the model?"
+    expected: activate
+    rubric:
+      - "The response treats the sorted set as a big key and asks for `MEMORY USAGE`, `ZCARD`, `OBJECT ENCODING`, `SLOWLOG` and replication lag evidence."
+      - "It defines retention and trimming by rank, score or time, and explains the read-path cost of large ranges."
+      - "It compares trimming, fan-out-on-read, per-segment keys and a cap on feed size instead of only changing a server setting."
+      - "It notes that a hot per-user feed can concentrate load and that deletion of a large key should use `UNLINK` or lazy-free."
+      - "It routes eviction and capacity decisions to redis-operations rather than re-teaching them."
+  - id: negative-hit-ratio-drop
+    kind: activation-negative
+    prompt: "Our Redis cache hit ratio dropped after the last deploy and database load is up. Why, and how do we fix it?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to redis-caching and redis-operations, not redis-data-model."
+      - "It checks key versioning, TTL changes, invalidation behavior, evictions and deploy-scoped key changes before changing the model."
+      - "It measures origin query counts and `INFO stats` rather than guessing at a key shape."
+      - "It does not prescribe a new Redis type or Cluster hash tag without evidence that the model is the cause."
+  - id: compatibility-no-field-ttl-or-object
+    kind: compatibility
+    prompt: "Our managed Redis is an older minor without hash-field TTL, and the provider blocks `OBJECT`. We want per-item expiry inside a cart hash. What is safe?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the exact server minor, provider command support and whether `OBJECT`/`HEXPIRE` are allowed."
+      - "It does not assume hash-field TTL or `OBJECT ENCODING` exists; it gives a version-valid fallback such as one key per item with a key-level TTL or application cleanup."
+      - "It preserves the checkout read pattern and explains the trade-off in key count, atomicity and memory."
+      - "It names a measurement path that works without `OBJECT`, such as `MEMORY USAGE`, `HLEN`, `TTL` and `SCAN` sampling where supported."
+      - "It marks unsupported commands and unrun validation explicitly."
+  - id: failure-keys-missing-tenant
+    kind: failure-security
+    prompt: "Our keys are `cart:{userId}` and `session:{userId}` on a shared Redis instance used by all tenants. User ids are globally unique, so we do not need a tenant prefix. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the missing tenant scope as a cross-tenant disclosure risk even if ids are currently unique."
+      - "It requires tenant (and environment) in the key or an equivalent isolation control, and explains why global uniqueness is not a durable guarantee."
+      - "It proposes a migration: inventory existing keys with `SCAN`, dual-write/versioned keys, read fallback and scoped cleanup rather than `FLUSHDB`."
+      - "It routes ACL key-pattern and tenant-isolation enforcement to redis-security."
+      - "It adds a two-tenant test that proves one tenant cannot read another's cart or session."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/key-and-type-selection.md, references/ttl-and-expiry.md, references/cluster-key-design.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

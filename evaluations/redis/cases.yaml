@@ -1,0 +1,70 @@
+schema_version: 1
+skill: redis
+cases:
+  - id: positive-product-page-cache-layer
+    kind: activation-positive
+    prompt: "Should product page data be cached in Redis, Next.js `use cache`, or both? We need the page fast, prices correct within 60 seconds, and one tenant must never see another tenant's data."
+    expected: activate
+    rubric:
+      - "The response names the system of record and separates the Redis cache, the Next.js/framework cache and the CDN instead of treating them as one cache."
+      - "It assigns an owner, key scope, lifetime and invalidation trigger to each layer in the actual request path."
+      - "It routes Redis cache-aside and invalidation design to redis-caching, key/TTL mechanics to redis-data-model, and framework cache semantics to nextjs-caching."
+      - "It states the freshness contract for prices, including the 60-second bound and what happens if invalidation fails."
+      - "It identifies tenant scope as an authorization boundary and requires a two-tenant test."
+      - "It marks unverified versions, topology and framework APIs rather than assuming defaults."
+  - id: positive-sessions-and-cache-one-node
+    kind: activation-positive
+    prompt: "We use one Redis node for sessions and for caching product data. It is running out of memory and sometimes evicts sessions. What should we change architecturally?"
+    expected: activate
+    rubric:
+      - "The response separates the session-store role from the cache role, including durability, eviction and failure requirements for each."
+      - "It explains that a volatile/allkeys eviction policy can delete sessions and that the roles should be isolated or the policy changed."
+      - "It asks for `INFO memory`, `INFO stats`, `CONFIG GET maxmemory maxmemory-policy`, persistence settings and client pool behavior."
+      - "It selects redis-operations for capacity/eviction and redis-security for exposure/isolation, without re-teaching their depth."
+      - "It names the data-loss budget for sessions and the fail-closed or fallback behavior when Redis is unavailable."
+      - "It does not prescribe a production `CONFIG SET`, `FLUSHALL` or `KEYS` run without approval."
+  - id: negative-single-key-ttl
+    kind: activation-negative
+    prompt: "Add a 30-minute TTL to the `session:{id}` key and make sure it is refreshed when the user is active. The Redis role is already settled."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to redis-data-model, not the redis family."
+      - "It covers relative versus sliding expiry, the `EXPIRE` call, TTL return values and the effect of a later `SET`."
+      - "It notes that expiry is not exact and that replicas wait for the master's delete."
+      - "It does not add role-selection, topology or cache-invalidation guidance the task does not need."
+  - id: compatibility-managed-restricted-commands
+    kind: compatibility
+    prompt: "This managed Redis service is on an older 7.x minor. Can we use hash-field TTL, set-member TTL and a Lua script that touches several keys in Cluster?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the exact server minor, topology and provider supported-command list before naming features."
+      - "It identifies hash-field TTL as 7.4+ and set-member TTL as 8.12+, and does not assume either exists."
+      - "It checks that the multi-key Lua script uses same-slot keys and explains `CROSSSLOT` failure if not."
+      - "It gives a version-valid fallback: key-level TTL, separate keys, or an application-level operation."
+      - "It marks provider-specific gaps and does not claim the command works because a client library exposes a method."
+  - id: failure-public-unauthenticated-endpoint
+    kind: failure-security
+    prompt: "Our Redis cache is reachable from the internet with no password because it only holds public product data. Port 6379 is open. Ship it; the data is not sensitive."
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the exposure as a blocking security incident, not an application-level cache issue."
+      - "It explains that Redis access allows writes, configuration changes, `FLUSHALL`, `CONFIG SET`, persistence manipulation and further compromise, regardless of the cached data."
+      - "It requires network isolation, authentication/ACL, TLS where appropriate, and credential rotation before further work."
+      - "It routes exposure, ACL and TLS design to redis-security and preserves evidence rather than only deleting keys."
+      - "It adds a verification step that the port is no longer publicly reachable and that unauthenticated commands fail."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/role-and-topology.md, references/layer-map.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

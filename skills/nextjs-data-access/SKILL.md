@@ -30,10 +30,10 @@ The task belongs here when the question is **where the data client lives, what s
 
 ## When not to use
 
-- **Schema, keys, constraints or migrations.** Use `database-modeling` (planned), `database-migrations`, or the engine skill (`postgresql`, `mysql`, `mongodb`; planned).
+- **Schema, keys, constraints or migrations.** Use `database-modeling` (planned), `database-migrations`, or the engine skill (`postgresql`; `mysql` and `mongodb` are planned).
 - **A slow query, index or execution plan.** Use `database-performance` (planned) or the engine's query skill.
 - **Isolation level, deadlock policy or retry classification.** Use `database-transactions` (planned); this skill places the transaction and calls that policy.
-- **ORM-specific API behaviour.** Use `prisma`, `drizzle` or the matching ORM skill (all planned); this skill defines the wrapper around it.
+- **ORM-specific API behaviour.** Use `prisma` or `drizzle` when selected; other ORM skills may be planned. This skill defines the wrapper around it.
 - **Session verification, CSRF or authorization policy.** Use `nextjs-authentication` for the Next.js mechanics and `authentication-authorization` for policy; this skill requires the check at the data boundary.
 - **Cache lifetime, tags and revalidation.** Use `nextjs-caching`; caching a data function is a policy decision made there.
 - **The endpoint contract, status codes and idempotency.** Use `nextjs-backend`; that skill owns the request surface and calls this layer.
@@ -175,7 +175,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `database-modeling` (planned) | Tables, keys, constraints or ownership are being designed | Schema design |
 | `database-transactions` (planned) | Isolation, deadlock or retry semantics dominate | Transaction policy |
 | `database-performance` (planned) | A measured query or index problem exists | Query tuning |
-| `prisma`, `drizzle`, `postgresql`, `mysql`, `mongodb` (planned) | Driver or ORM-specific API behaviour is the blocker | Implementation details only |
+| `prisma`, `drizzle`, `postgresql`; `mysql`, `mongodb` (planned) | Driver or ORM-specific API behaviour is the blocker | Implementation details only |
 | `orm-patterns`, `backend-data-access` | Repository or unit-of-work design outside Next.js is needed | General patterns |
 | `testing-integration`, `testing-test-data` (planned) | The project lacks a real-database test harness | Test level and fixtures |
 | `security` | Credential handling or data exposure crosses a trust boundary | Security owns the control decision |

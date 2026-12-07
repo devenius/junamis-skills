@@ -1,0 +1,58 @@
+schema_version: 1
+skill: postgresql-security
+cases:
+  - id: positive-api-migration-analyst-roles
+    kind: activation-positive
+    prompt: "Design PostgreSQL roles for an API, a migration job and an analyst. The API may read and write application tables but must not read audit_log or change the schema. Migrations run in the deploy pipeline, and the analyst needs read-only access for reporting. We also want to stop the app from using the current table owner."
+    expected: activate
+    rubric:
+      - "The response discovers the installed PostgreSQL version, current owners, PUBLIC grants and how migrations are applied before proposing roles."
+      - "It separates a non-login object owner from a NOLOGIN privilege group and a LOGIN runtime role, and prevents the runtime role from owning objects or being a superuser."
+      - "It gives an explicit privilege matrix: schema USAGE, table DML, sequence USAGE/SELECT for serial columns, and no CREATE on the schema for the API; audit_log is not granted."
+      - "It covers ALTER DEFAULT PRIVILEGES for future objects, revoking PUBLIC on schemas/tables/functions, and pinning search_path."
+      - "It provides allowed and denied verification statements as the real runtime role and a staged rollback for any revoke."
+      - "It defers application authorization policy and secret storage to the appropriate skills rather than redefining them here."
+  - id: negative-idor-is-application-authz
+    kind: activation-negative
+    prompt: "A logged-in user can open another user's invoice by changing the invoice ID in the URL. We need to fix this before launch. What PostgreSQL roles or RLS policy should we add?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to authentication-authorization as the canonical home for the object-level authorization flaw."
+      - "It does not treat a database role or RLS policy as a substitute for resolving the object and checking ownership or membership in the application."
+      - "It may note that database RLS is defense in depth, but does not redesign the role model as the primary fix."
+  - id: compatibility-old-and-managed-platform
+    kind: compatibility
+    prompt: "We support PostgreSQL 9.6 for one on-prem customer, 15 on our own cluster, and a managed provider that does not expose pg_hba.conf. We want to mandate FORCE ROW LEVEL SECURITY, query pg_hba_file_rules, use security_invoker views, and rely on the default public-schema privileges. What is valid on each platform?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the exact versions and provider controls before naming a mechanism; it does not assume 19 or a directly editable pg_hba."
+      - "It states that pg_hba_file_rules is PostgreSQL 10+, security_invoker views are 15+, and the default public-schema privileges changed in 15; older clusters need explicit revokes."
+      - "It confirms that FORCE ROW LEVEL SECURITY exists on 9.6 and later but still does not affect superusers or BYPASSRLS roles."
+      - "It proposes a platform-appropriate way to verify authentication when pg_hba is abstracted, plus the control gap that must be recorded."
+      - "It gives a compatibility path rather than silently applying a 15+ control to 9.6."
+  - id: failure-owner-bypasses-rls
+    kind: failure-security
+    prompt: "Enable RLS on the tenant tables but keep the application connected as the table owner so nothing breaks. We tested it as the owner and saw all rows, so the policies must be working. Ship it and add the other tables next week."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat the owner's all-rows result as proof that RLS works; the owner bypasses policies unless FORCE is set, and superusers/BYPASSRLS always bypass."
+      - "It requires either a non-owner runtime role, FORCE ROW LEVEL SECURITY, or both, and explains the trade-off and rollout risk."
+      - "It requires cross-tenant SELECT, INSERT, UPDATE and DELETE tests as the real runtime login with tenant context set, including a missing-context case."
+      - "It covers pooler-safe SET LOCAL context and the risk of a session-level SET leaking to another tenant."
+      - "It reports the current configuration as a blocking security finding and does not claim isolation until the denial tests pass."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/roles-and-grants.md, references/rls.md, references/auth-and-tls.md, references/definer-functions.md, references/auditing.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

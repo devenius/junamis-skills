@@ -5433,8 +5433,8 @@ skills:
     kind: framework
     category: data-persistence
     family: drizzle
-    status: planned
-    path: plans/skills/drizzle
+    status: ready
+    path: skills/drizzle
     scope: Use Drizzle ORM and migrations
     related:
       - database
@@ -5450,8 +5450,8 @@ skills:
     kind: capability
     category: data-persistence
     family: drizzle
-    status: planned
-    path: plans/skills/drizzle-migrations
+    status: ready
+    path: skills/drizzle-migrations
     scope: generation, review, apply and drift handling
     related:
       - database
@@ -5464,8 +5464,8 @@ skills:
     kind: capability
     category: data-persistence
     family: drizzle
-    status: planned
-    path: plans/skills/drizzle-queries
+    status: ready
+    path: skills/drizzle-queries
     scope: typed SQL, transactions, pooling and query plans
     related:
       - database
@@ -5478,8 +5478,8 @@ skills:
     kind: capability
     category: data-persistence
     family: drizzle
-    status: planned
-    path: plans/skills/drizzle-schema
+    status: ready
+    path: skills/drizzle-schema
     scope: typed columns, relations, constraints and dialect differences
     related:
       - database
@@ -5930,8 +5930,8 @@ skills:
     kind: framework
     category: data-persistence
     family: postgresql
-    status: planned
-    path: plans/skills/postgresql
+    status: ready
+    path: skills/postgresql
     scope: Build and operate PostgreSQL databases
     related:
       - database
@@ -5949,8 +5949,8 @@ skills:
     kind: capability
     category: data-persistence
     family: postgresql
-    status: planned
-    path: plans/skills/postgresql-concurrency
+    status: ready
+    path: skills/postgresql-concurrency
     scope: MVCC, locks, transactions and isolation
     related:
       - database
@@ -5963,8 +5963,8 @@ skills:
     kind: capability
     category: data-persistence
     family: postgresql
-    status: planned
-    path: plans/skills/postgresql-operations
+    status: ready
+    path: skills/postgresql-operations
     scope: vacuum, backups, PITR, replication and monitoring
     related:
       - database
@@ -5977,8 +5977,8 @@ skills:
     kind: capability
     category: data-persistence
     family: postgresql
-    status: planned
-    path: plans/skills/postgresql-queries
+    status: ready
+    path: skills/postgresql-queries
     scope: EXPLAIN, statistics, indexes, joins and pagination
     related:
       - database
@@ -5991,8 +5991,8 @@ skills:
     kind: capability
     category: data-persistence
     family: postgresql
-    status: planned
-    path: plans/skills/postgresql-schema
+    status: ready
+    path: skills/postgresql-schema
     scope: constraints, types, relationships, indexes and partitioning
     related:
       - database
@@ -6005,8 +6005,8 @@ skills:
     kind: capability
     category: data-persistence
     family: postgresql
-    status: planned
-    path: plans/skills/postgresql-security
+    status: ready
+    path: skills/postgresql-security
     scope: roles, RLS, TLS and connection limits
     related:
       - database
@@ -6019,8 +6019,8 @@ skills:
     kind: framework
     category: data-persistence
     family: prisma
-    status: planned
-    path: plans/skills/prisma
+    status: ready
+    path: skills/prisma
     scope: Use Prisma ORM with reliable database practices
     related:
       - database
@@ -6037,8 +6037,8 @@ skills:
     kind: capability
     category: data-persistence
     family: prisma
-    status: planned
-    path: plans/skills/prisma-migrations
+    status: ready
+    path: skills/prisma-migrations
     scope: development versus production, drift, expand-contract and backfills
     related:
       - database
@@ -6051,8 +6051,8 @@ skills:
     kind: capability
     category: data-persistence
     family: prisma
-    status: planned
-    path: plans/skills/prisma-operations
+    status: ready
+    path: skills/prisma-operations
     scope: connection pooling, deployment, client lifecycle and version compatibility
     related:
       - database
@@ -6065,8 +6065,8 @@ skills:
     kind: capability
     category: data-persistence
     family: prisma
-    status: planned
-    path: plans/skills/prisma-queries
+    status: ready
+    path: skills/prisma-queries
     scope: select/include, pagination, transactions and N+1
     related:
       - database
@@ -6079,8 +6079,8 @@ skills:
     kind: capability
     category: data-persistence
     family: prisma
-    status: planned
-    path: plans/skills/prisma-schema
+    status: ready
+    path: skills/prisma-schema
     scope: models, relations, constraints, mappings and generation
     related:
       - database
@@ -6147,8 +6147,8 @@ skills:
     kind: framework
     category: data-persistence
     family: redis
-    status: planned
-    path: plans/skills/redis
+    status: ready
+    path: skills/redis
     scope: Use Redis for caching, data structures and coordination
     related:
       - database
@@ -6165,8 +6165,8 @@ skills:
     kind: capability
     category: data-persistence
     family: redis
-    status: planned
-    path: plans/skills/redis-atomicity
+    status: ready
+    path: skills/redis-atomicity
     scope: transactions, Lua, functions, pipelines and lock caveats
     related:
       - backend
@@ -6179,8 +6179,8 @@ skills:
     kind: capability
     category: data-persistence
     family: redis
-    status: planned
-    path: plans/skills/redis-caching
+    status: ready
+    path: skills/redis-caching
     scope: cache-aside or read-first, invalidation, stampede protection and consistency
     related:
       - backend
@@ -6193,8 +6193,8 @@ skills:
     kind: capability
     category: data-persistence
     family: redis
-    status: planned
-    path: plans/skills/redis-data-model
+    status: ready
+    path: skills/redis-data-model
     scope: keys, hashes, sets, sorted sets, streams and TTL
     related:
       - backend
@@ -6207,8 +6207,8 @@ skills:
     kind: capability
     category: data-persistence
     family: redis
-    status: planned
-    path: plans/skills/redis-operations
+    status: ready
+    path: skills/redis-operations
     scope: memory, eviction, persistence, replication and monitoring
     related:
       - backend
@@ -6221,8 +6221,8 @@ skills:
     kind: capability
     category: data-persistence
     family: redis
-    status: planned
-    path: plans/skills/redis-security
+    status: ready
+    path: skills/redis-security
     scope: ACLs, private networking, TLS and secret management
     related:
       - backend

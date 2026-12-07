@@ -34,7 +34,7 @@ The task belongs here when the question is **what is stored, under which identit
 - A waterfall, bundle or measured Web Vitals problem, or the data function/query/DTO design: use `nextjs-performance` or `nextjs-data-access`.
 - Session, role and authorization policy: use `nextjs-authentication`; this skill enforces the cache consequence.
 - Multi-instance topology, CDN configuration or runtime selection: use `nextjs-deployment`.
-- Redis cluster operation, eviction policy, persistence or query tuning: use `redis` / `redis-caching` (planned) or `database-performance` (planned); this skill owns only the Next.js handler contract.
+- Redis cluster operation, eviction policy, persistence or query tuning: use `redis` or `redis-caching`; use `database-performance` (planned) for engine query performance. This skill owns only the Next.js handler contract.
 
 ## Project discovery
 
@@ -203,7 +203,7 @@ All `nextjs-*` siblings are ready. Load only what the task needs.
 | `nextjs-deployment` | Replicas, handlers, CDN or deploy scoping dominate | Infrastructure |
 | `nextjs-testing` | Cross-user or cross-instance cache tests need a harness | Test implementation |
 | `nextjs-migration` | An upgrade changes cache defaults or API signatures | Migration mechanics |
-| `redis` / `redis-caching` (planned) | The shared store itself needs design or operations | External store |
+| `redis` / `redis-caching` | The shared store itself needs design or operations | External store |
 
 ## External recommendations
 

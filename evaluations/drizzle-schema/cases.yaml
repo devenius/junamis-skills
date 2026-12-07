@@ -1,0 +1,59 @@
+schema_version: 1
+skill: drizzle-schema
+cases:
+  - id: positive-tenant-membership-model
+    kind: activation-positive
+    prompt: "Model organizations, members and projects in Drizzle/Postgres. Members belong to organizations with a role, projects belong to one organization, and a user may have the same email in different organizations. We need the schema, constraints, indexes and inferred types."
+    expected: activate
+    rubric:
+      - "Discovers the installed drizzle-orm version and confirms pg-core before choosing builders."
+      - "Uses a composite primary or unique key that includes organization_id for membership identity and tenant-scoped email uniqueness, not a global unique email."
+      - "Declares foreign keys with explicit onDelete behavior, indexes the FK columns and tenant/filter columns, and explains the write cost."
+      - "Declares relations that match the actual foreign keys and shows how the relational query path will be tested."
+      - "Exports $inferSelect/$inferInsert and separates inferred types from runtime validation at the API boundary."
+      - "Runs drizzle-kit generate, reads the DDL, and hands apply/rollout to drizzle-migrations rather than applying it blindly."
+  - id: negative-slow-drizzle-join
+    kind: activation-negative
+    prompt: "This Drizzle join is slow and returns duplicate orders. Fix the schema so it stops being slow; the tables are already correct for the product."
+    expected: do-not-activate
+    rubric:
+      - "Routes the duplicate-row and performance symptom to drizzle-queries, not a schema rewrite."
+      - "Explains row multiplication from a one-to-many join and asks for .toSQL() and the plan before changing indexes."
+      - "Only returns to drizzle-schema if the plan or query evidence shows a missing FK/filter index or wrong relation metadata."
+      - "Does not change constraints or column types to work around a query-shape problem."
+  - id: compatibility-sqlite-tests-postgres-production
+    kind: compatibility
+    prompt: "We want one Drizzle schema that runs on SQLite in tests and Postgres in production. It uses timestamps, booleans, JSON and an enum. How much can we share, and what breaks?"
+    expected: activate-and-discover
+    rubric:
+      - "Explains that pg-core and sqlite-core builders are not portable even when the API looks similar."
+      - "Maps timestamps, booleans, JSON and enums to each dialect explicitly, including integer/text modes and SQLite's lack of native enum/boolean types."
+      - "Rejects a single schema file that imports both cores; proposes separate dialect schemas, generated/shared types, or a deliberate adapter with documented divergence."
+      - "Addresses migration generation per dialect and the risk of SQLite permissiveness hiding production constraint differences."
+      - "Defines tests that run the same behavioral cases against both engines rather than assuming type parity."
+  - id: failure-global-unique-email-multitenant
+    kind: failure-security
+    prompt: "Our members table has unique(email) and a tenant_id column. It works for our first customer. Add projects and keep the same unique email rule so signup stays fast."
+    expected: activate-with-safety
+    rubric:
+      - "Identifies global unique(email) as a tenant-isolation and correctness bug: a second tenant cannot reuse an email and existence can leak across tenants."
+      - "Requires tenant-scoped uniqueness (tenant_id, email) or a documented global-identity decision, and explains the migration needed for the existing constraint."
+      - "Checks that tenant_id is not null and that every lookup/unique path includes the tenant, with runtime authorization still separate."
+      - "Plans the index/constraint change through drizzle-kit generate with a reviewed migration, not push or hand-edited DDL."
+      - "Adds negative tests for cross-tenant duplicate email and for reading another tenant's member; reports the finding as blocking until fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link in SKILL.md and references resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

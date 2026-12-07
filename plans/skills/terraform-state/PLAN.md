@@ -48,7 +48,7 @@ Technology anchors to verify against the installed version: providers/versions; 
 
 ## Likely workflow
 
-1. **Discover.** Discover the current pipeline/environment/IaC conventions; make a reviewable configuration change; pin versions and permissions; validate locally/plan-only; stop before apply/deploy/publish.
+1. **Discover.** Discover the current pipeline/environment/IaC conventions; make a reviewable configuration change; pin versions and permissions; validate locally/plan-only; stop before apply/deploy/publish. For this plan, verify the concrete anchors: providers/versions; modules/variables/outputs; remote state/locking; plan/apply/import.
 2. **Bound.** Confirm the task is `terraform-state` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
 3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
@@ -60,6 +60,7 @@ Before acting, verify the technology anchors above against the installed version
 ## Failure modes and safety
 
 Unpinned images/actions; excessive permissions; secrets in config; apply before plan review; missing rollback; environment drift.
+- Specific anchors to verify before changing anything: state drift/moved blocks; sensitive values; OpenTofu compatibility.
 - Do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
@@ -70,7 +71,7 @@ Unpinned images/actions; excessive permissions; secrets in config; apply before 
 - Activation negative: a task that only needs `cloud` or `devops`; expect this skill not to activate.
 - Compatibility: an older or mixed-version terraform project; expect version discovery before advice.
 - Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to terraform, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Rubric: the response must be specific to terraform, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

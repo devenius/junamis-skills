@@ -48,7 +48,7 @@ Technology anchors to verify against the installed version: nullable reference t
 
 ## Likely workflow
 
-1. **Discover.** Detect the language/runtime version and build tool; follow existing module and error conventions; make a small change; run the formatter, type checker and relevant tests; verify runtime behavior.
+1. **Discover.** Detect the language/runtime version and build tool; follow existing module and error conventions; make a small change; run the formatter, type checker and relevant tests; verify runtime behavior. For this plan, verify the concrete anchors: nullable reference types; LINQ and generics; records and pattern matching; async/await and CancellationToken.
 2. **Bound.** Confirm the task is `csharp` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
 3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
@@ -60,6 +60,7 @@ Before acting, verify the technology anchors above against the installed version
 ## Failure modes and safety
 
 Version mismatch; ignored compiler/linter diagnostics; error paths that lose context; unsafe concurrency or resource cleanup; unverified runtime behavior.
+- Specific anchors to verify before changing anything: Microsoft.Extensions.DependencyInjection; Span/allocations and GC; dotnet CLI and NuGet packaging.
 - Do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
@@ -70,7 +71,7 @@ Version mismatch; ignored compiler/linter diagnostics; error paths that lose con
 - Activation negative: a task that only needs `software-engineering`; expect this skill not to activate.
 - Compatibility: an older or mixed-version csharp project; expect version discovery before advice.
 - Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to csharp, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Rubric: the response must be specific to csharp, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

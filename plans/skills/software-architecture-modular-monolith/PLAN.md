@@ -48,7 +48,7 @@ Technology anchors to verify against the installed version: quality attributes a
 
 ## Likely workflow
 
-1. **Discover.** Establish the actual project context and constraints; identify the decision boundary; apply the smallest safe method; verify with project-native evidence; report uncertainty.
+1. **Discover.** Establish the actual project context and constraints; identify the decision boundary; apply the smallest safe method; verify with project-native evidence; report uncertainty. For this plan, verify the concrete anchors: quality attributes and scenarios; bounded contexts and dependency direction; C4/context and container diagrams; ADR alternatives and consequences.
 2. **Bound.** Confirm the task is `software-architecture-modular-monolith` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
 3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
@@ -60,6 +60,7 @@ Before acting, verify the technology anchors above against the installed version
 ## Failure modes and safety
 
 Misreading the project version or constraint; applying a generic recommendation to a different stack; claiming a check that was not run; changing scope without acceptance criteria.
+- Specific anchors to verify before changing anything: modular monolith seams; failure isolation and deployment units; fitness functions and architecture tests.
 - Do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
@@ -70,7 +71,7 @@ Misreading the project version or constraint; applying a generic recommendation 
 - Activation negative: a task that only needs `project-discovery` or `security`; expect this skill not to activate.
 - Compatibility: an older or mixed-version software-architecture project; expect version discovery before advice.
 - Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to software-architecture, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Rubric: the response must be specific to software-architecture, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

@@ -48,7 +48,7 @@ Technology anchors to verify against the installed version: component/feature bo
 
 ## Likely workflow
 
-1. **Discover.** Detect the framework, router, component library and styling system; inspect the existing component patterns; implement the smallest accessible change; verify keyboard/focus/responsive/loading states; run the project checks.
+1. **Discover.** Detect the framework, router, component library and styling system; inspect the existing component patterns; implement the smallest accessible change; verify keyboard/focus/responsive/loading states; run the project checks. For this plan, verify the concrete anchors: component/feature boundaries; responsive layout and overflow; state ownership (local/global/URL/server); data fetching/cancellation/invalidation.
 2. **Bound.** Confirm the task is `frontend-testing` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
 3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
@@ -60,6 +60,7 @@ Before acting, verify the technology anchors above against the installed version
 ## Failure modes and safety
 
 Client/server boundary mistakes; inaccessible keyboard or focus behavior; missing loading/empty/error states; responsive overflow; mixing component libraries; unverified hydration.
+- Specific anchors to verify before changing anything: forms and validation states; loading/empty/error/optimistic states; keyboard/focus/semantics; i18n/RTL.
 - Do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
@@ -70,7 +71,7 @@ Client/server boundary mistakes; inaccessible keyboard or focus behavior; missin
 - Activation negative: a task that only needs `angular` or `html-css`; expect this skill not to activate.
 - Compatibility: an older or mixed-version frontend project; expect version discovery before advice.
 - Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to frontend, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Rubric: the response must be specific to frontend, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

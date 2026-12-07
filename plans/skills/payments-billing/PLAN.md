@@ -48,7 +48,7 @@ Technology anchors to verify against the installed version: PaymentIntent/checko
 
 ## Likely workflow
 
-1. **Discover.** Identify the provider, API version and event model; use test mode/sandbox; implement idempotent, verified integration paths; cover failure/replay/reconciliation; never use live credentials in tests.
+1. **Discover.** Identify the provider, API version and event model; use test mode/sandbox; implement idempotent, verified integration paths; cover failure/replay/reconciliation; never use live credentials in tests. For this plan, verify the concrete anchors: PaymentIntent/checkout state machine; pricing integrity/server authority; webhook signatures/idempotency/reconciliation; subscriptions/invoices/refunds/dunning.
 2. **Bound.** Confirm the task is `payments-billing` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
 3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
@@ -60,6 +60,7 @@ Before acting, verify the technology anchors above against the installed version
 ## Failure modes and safety
 
 Unverified webhook signatures; duplicate charges/messages; out-of-order events; live credentials in tests; missing reconciliation.
+- Specific anchors to verify before changing anything: provider abstraction Stripe/Paystack/Flutterwave; PCI scope/test mode; failed payments.
 - Do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
@@ -70,7 +71,7 @@ Unverified webhook signatures; duplicate charges/messages; out-of-order events; 
 - Activation negative: a task that only needs `api-design-webhooks` or `backend`; expect this skill not to activate.
 - Compatibility: an older or mixed-version payments project; expect version discovery before advice.
 - Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to payments, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Rubric: the response must be specific to payments, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

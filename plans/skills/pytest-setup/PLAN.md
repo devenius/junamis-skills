@@ -48,7 +48,7 @@ Technology anchors to verify against the installed version: fixtures/conftest/sc
 
 ## Likely workflow
 
-1. **Discover.** Identify the risk and behavior under test; choose the smallest test level that proves it; make the test deterministic; verify failure diagnostics; run the suite and report what was not covered.
+1. **Discover.** Identify the risk and behavior under test; choose the smallest test level that proves it; make the test deterministic; verify failure diagnostics; run the suite and report what was not covered. For this plan, verify the concrete anchors: fixtures/conftest/scope; parametrize/markers; monkeypatch/mock; pytest-asyncio.
 2. **Bound.** Confirm the task is `pytest-setup` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
 3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
@@ -60,6 +60,7 @@ Before acting, verify the technology anchors above against the installed version
 ## Failure modes and safety
 
 Flaky tests; mocked behavior that does not match production; missing failure-path coverage; nondeterministic time/network; false confidence from a single run.
+- Specific anchors to verify before changing anything: database fixtures/transactions; coverage/xdist; plugins.
 - Do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
@@ -70,7 +71,7 @@ Flaky tests; mocked behavior that does not match production; missing failure-pat
 - Activation negative: a task that only needs `python` or `testing-unit`; expect this skill not to activate.
 - Compatibility: an older or mixed-version pytest project; expect version discovery before advice.
 - Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to pytest, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Rubric: the response must be specific to pytest, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

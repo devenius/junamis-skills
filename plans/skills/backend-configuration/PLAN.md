@@ -48,7 +48,7 @@ Technology anchors to verify against the installed version: layering and depende
 
 ## Likely workflow
 
-1. **Discover.** Detect the framework, transport, validation and data layer; define the request/response contract; implement the smallest server path; cover denied and failure paths; run unit/integration checks.
+1. **Discover.** Detect the framework, transport, validation and data layer; define the request/response contract; implement the smallest server path; cover denied and failure paths; run unit/integration checks. For this plan, verify the concrete anchors: layering and dependency direction; HTTP semantics/status/errors; input validation and output shaping; authn/authz boundaries.
 2. **Bound.** Confirm the task is `backend-configuration` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
 3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
@@ -60,6 +60,7 @@ Before acting, verify the technology anchors above against the installed version
 ## Failure modes and safety
 
 Missing input validation or authorization; unbounded queries; lost errors; non-idempotent retries; connection pool exhaustion; ungraceful shutdown.
+- Specific anchors to verify before changing anything: repositories and transactions; background work/idempotency; timeouts/retries/circuit breakers; config/secrets/startup validation.
 - Do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
@@ -70,7 +71,7 @@ Missing input validation or authorization; unbounded queries; lost errors; non-i
 - Activation negative: a task that only needs `api-design` or `authentication`; expect this skill not to activate.
 - Compatibility: an older or mixed-version backend project; expect version discovery before advice.
 - Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to backend, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Rubric: the response must be specific to backend, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

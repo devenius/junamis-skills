@@ -48,7 +48,7 @@ Technology anchors to verify against the installed version: index/mapping/tokeni
 
 ## Likely workflow
 
-1. **Discover.** Detect the database/engine version, schema and access path; measure or inspect the current behavior; apply the smallest safe change; verify with a copy or fixture; document rollback and data loss.
+1. **Discover.** Detect the database/engine version, schema and access path; measure or inspect the current behavior; apply the smallest safe change; verify with a copy or fixture; document rollback and data loss. For this plan, verify the concrete anchors: index/mapping/tokenization; ranking/relevance; filters/facets/pagination; outbox/incremental indexing/reindex.
 2. **Bound.** Confirm the task is `search-engines` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
 3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
@@ -60,6 +60,7 @@ Before acting, verify the technology anchors above against the installed version
 ## Failure modes and safety
 
 Destructive migration; missing backup/rollback; lock contention; N+1 queries; tenant isolation gaps; unverified query plans.
+- Specific anchors to verify before changing anything: engine selection (Postgres FTS/OpenSearch/Elasticsearch/Meilisearch); evaluation metrics; permission-filtered results.
 - Do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
@@ -70,7 +71,7 @@ Destructive migration; missing backup/rollback; lock contention; N+1 queries; te
 - Activation negative: a task that only needs `backend` or `database`; expect this skill not to activate.
 - Compatibility: an older or mixed-version search project; expect version discovery before advice.
 - Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to search, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Rubric: the response must be specific to search, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

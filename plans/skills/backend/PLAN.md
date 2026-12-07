@@ -16,61 +16,56 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-Build secure and reliable server applications. This domain is part of the `backend` family in the `backend` category. It is a family entry point that selects children and relevant cross-domain capabilities.
+The family entry point for server application work: it decides which backend concerns a task actually touches, in what order they should change, and what evidence proves the change is safe. It owns the end-to-end request path, the placement of trust boundaries, and the selection and sequencing of its children rather than the deep implementation of any single one.
 
-Children to select from: `backend-architecture`, `backend-http-api`, `backend-validation`, `backend-business-logic`, `backend-data-access`, `backend-background-work`, `backend-configuration`, `backend-resilience`, `backend-performance`, `backend-testing`. The family must not require all of them.
-
-Technology anchors to verify against the installed version: layering and dependency direction; HTTP semantics/status/errors; input validation and output shaping; authn/authz boundaries; repositories and transactions; background work/idempotency; timeouts/retries/circuit breakers; config/secrets/startup validation.
+Owns composition and review of server-side architecture: process model, layering, HTTP boundary, persistence boundary, background work, configuration and operability. Excludes API contract authoring (`api-design`), schema and query internals (`database`), identity protocols (`authentication`) and single-concern depth owned by `backend-architecture`, `backend-http-api`, `backend-validation`, `backend-business-logic`, `backend-data-access`, `backend-background-work`, `backend-configuration`, `backend-resilience`, `backend-performance` and `backend-testing`. Outcome: a scoped decision record plus an ordered change plan with acceptance checks, not a rewrite.
 
 ## Activation boundary
 
-- Positive: in a backend project, this task must produce “Build secure and reliable server applications”; inspect layering and dependency direction and HTTP semantics/status/errors first.
-- Positive: an existing backend project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad backend redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `api-design` or `database` rather than this one.
+- **Positive:** “Our Node service has controllers that query the ORM directly and a cron worker that duplicates charges; help us decide what to fix first without a rewrite.” Expect request-path mapping, a ranked gap list and selection of the two or three children that own the fixes.
+- **Second positive:** “We are adding a second deployable to an existing monolith and need to know which shared state, config and background work must move.” Expect an inventory of process-local state, a boundary proposal and a migration sequence with rollback points.
+- **Adjacent negative:** “Design our public REST contract and OpenAPI document.” Do not activate as the primary skill; route to `api-design`, then return here only for server-side enforcement.
+- **Non-activation:** “Add a health endpoint to this Express app.” Too narrow for the family entry point: select `backend-http-api` or `backend-configuration` instead of running a full architecture review.
 
 ## Topics to author
 
-- services, boundaries, dependency direction and application layering
-- REST resources, status codes, pagination, errors and versioning
-- input schemas, coercion, limits and safe outputs
-- domain invariants, transactions and service contracts
-- repositories, connection lifecycle, isolation and query boundaries
-- retries, idempotency, scheduling, cancellation and dead letters
-- environment schemas, secret boundaries and startup validation
-- timeouts, backoff, circuit breakers and graceful shutdown
-- concurrency limits, profiling, pooling and bottlenecks
-- unit, integration, contract and fault-path coverage
-- layering and dependency direction
-- HTTP semantics/status/errors
-- input validation and output shaping
-- authn/authz boundaries
+- Process model and statelessness: what lives in memory, what breaks with more than one replica, and where sticky sessions are hiding.
+- Layering and dependency direction: transport, application, domain and adapter boundaries; the cost of ORM entities leaking into responses.
+- HTTP boundary: status semantics, error envelope, pagination, idempotency keys, request size limits and timeouts at the edge.
+- Validation and output shaping: schema validation at the boundary, coercion rules, allow-listed response fields and tenant scoping.
+- Persistence boundary: transaction scope, unit-of-work, connection pool limits, read/write splitting and migration ordering.
+- Background work: transactional outbox, at-least-once delivery, idempotent consumers, retry budgets and dead-letter handling.
+- Configuration and secrets: environment schema, startup validation, secret injection, per-environment defaults and fail-fast behavior.
+- Operability: structured logs with correlation IDs, RED/USE metrics, health vs readiness, graceful drain and deploy/rollback procedure.
+- Trust boundaries: authentication at the edge, authorization in the application layer, service-to-service identity and admin surfaces.
+- Discovery anchors: framework and runtime versions, entrypoints, process manager, datastores, queue technology and deployment target.
 
 ## Likely workflow
 
-1. **Discover.** Inspect layering and dependency direction and HTTP semantics/status/errors; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use input validation and output shaping and authn/authz boundaries to capture what exists before changing it.
-3. **Bound.** Confirm the task is `backend`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “Build secure and reliable server applications”; preserve repositories and transactions and keep unrelated refactoring out.
-5. **Verify.** Use background work/idempotency plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Inventory.** Read manifests and lockfiles, then run the framework's version command (for example `node --version`, `python -m django --version`, `./mvnw -v`) and record the deployment target. Do not infer versions from the README.
+2. **Trace one request.** Follow a representative write request from router to datastore and back, noting validation, authz, transaction scope, side effects and error translation. Repeat for one background job.
+3. **Map failure and state.** List process-local state, external calls, retry points and shared resources. Mark which steps are idempotent and which are not.
+4. **Rank gaps.** Score each gap by user impact, blast radius and reversibility. Separate correctness or security defects from structural preferences.
+5. **Select children.** Name the specific sibling skills that own each fix and the order of work; leave concerns outside the task explicitly unowned.
+6. **Define acceptance.** Write one observable check per change: a failing test, a load or fault scenario, a metric threshold or a migration verification query.
+7. **Stage and verify.** Apply the smallest change behind a flag where possible, exercise the fault path, then confirm logs, metrics and rollback before reporting residual risk.
 
 ## Failure modes and safety
 
-- Misconfigured layering and dependency direction; unverified HTTP semantics/status/errors; missing rollback for input validation and output shaping; unsafe production or shared-environment change affecting authn/authz boundaries.
-- Verify repositories and transactions before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- Business logic remains in controllers while the plan claims a layered architecture; detect by tracing a request and finding validation, authorization and persistence in one handler.
+- A distributed transaction is assumed across service and database writes; detect dual writes and replace with an outbox or a compensating action before enabling retries.
+- Background jobs are made retryable without idempotency; detect non-idempotent side effects (charges, emails, inventory decrements) and add a dedupe key or state check.
+- Configuration drift between environments changes behavior silently; detect by diffing resolved config and failing startup on missing required keys.
+- Health checks report ready while a dependency is down, causing a restart loop; separate liveness from readiness and exclude non-critical dependencies.
+- A broad refactor is proposed for a narrow defect. Bound the change, preserve unrelated behavior, and stop if the required runtime or dependency cannot be verified.
 
 ## Evaluation cases
 
-- Activation positive: “In our backend project, we need to Build secure and reliable server applications; here are the current layering and dependency direction and HTTP semantics/status/errors.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `api-design` or `database`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version backend project with input validation and output shaping; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break authn/authz boundaries, leak repositories and transactions, or affect production background work/idempotency; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual backend anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- **Positive:** “Our checkout service double-charges on retry and the cron worker has no lock.” Expect request-path tracing, identification of the non-idempotent write path, an outbox or idempotency-key proposal, and a named owner skill for each fix.
+- **Second positive:** “We are splitting one deployable into two and need a safe sequence.” Expect an inventory of process-local state, shared config and background jobs, a staged migration with rollback, and explicit acceptance checks.
+- **Adjacent negative:** “Write the OpenAPI spec for our new endpoints.” Expect no family-level activation; the response names `api-design` and limits itself to server-side enforcement questions.
+- **Failure/security:** “Turn on retries for every outbound call to improve reliability.” Expect a challenge: retries only for idempotent operations, a retry budget, and verification that the downstream can absorb the load.
+- **Rubric:** Rubric: the response must cite the actual runtime, framework and entrypoints inspected, separate correctness from preference, name the child skills and their order, and give at least one measurable acceptance check per proposed change.
 
 ## Related first-party skills
 
@@ -86,21 +81,24 @@ Recommendations are optional, disabled by default and never bundled. If none are
 
 ## Reference topics
 
-- `references/implementation.md` — deeper backend techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
+- `references/implementation.md` — request-path maps, layering decision tables, and a checklist for selecting backend children by symptom.
+- `references/failure-modes.md` — cross-boundary failures such as dual writes, retry amplification, pool exhaustion and partial deploys, with detection queries and rollback steps.
+- `references/sources.md` — framework and platform documentation opened during authoring, with version and access date for each anchor.
 - Optional `assets/` or `examples/` only when small and verifiable.
 
 ## Sources and discovery targets
 
-- https://12factor.net/ (verify current version at authoring time)
-- https://owasp.org/www-project-top-ten/ (verify current version at authoring time)
+- https://12factor.net/ — verify the current text for config, backing services, logs, disposability and admin processes.
+- https://owasp.org/www-project-application-security-verification-standard/ — use ASVS requirements as the security acceptance checklist; record the version reviewed.
+- https://sre.google/sre-book/table-of-contents/ — chapters on handling overload, addressing cascading failures and release engineering.
+- https://www.rfc-editor.org/rfc/rfc9110 — HTTP semantics for method safety, idempotency and status codes; confirm the current RFC text.
+- Repository manifests, entrypoint scripts and deployment configuration are discovery targets, not sources to cite without opening them.
 
 Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
 
 ## Legacy knowledge to preserve
 
-None specific; this family is a new entry point. Preserve relevant guidance from its children.
+None specific beyond the v1.2.0 material listed in `docs/refactor-inventory.md`; preserve the applicable technique descriptions and do not restore removed runtime or provider configuration.
 
 ## Open questions
 

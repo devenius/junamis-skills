@@ -16,61 +16,55 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-async boundaries, lifespan, background tasks and pooling. This capability is part of the `fastapi` family in the `backend` category. It is independently selectable and does not require the whole family.
+This capability owns the concurrency and lifecycle behavior of a FastAPI application: which endpoints are truly asynchronous, where blocking work is offloaded, how dependencies acquire and release resources, how the lifespan manages pools and clients, and how background work is bounded and observed. It excludes router/Pydantic contract design (`fastapi-api`), OAuth and authorization dependencies (`fastapi-security`), deployment topology and test harnessing (`fastapi-testing-deployment`), and Python-level async semantics (`python-concurrency`). It also leaves SQLAlchemy query design to `sqlalchemy-queries` and transaction policy to `database-transactions`. The observable outcome is an app whose event loop stays responsive, whose resources are released on shutdown, and whose duplicate or cancelled work is bounded and testable.
 
-
-
-Technology anchors to verify against the installed version: APIRouter and Pydantic models; dependency injection/yield; async vs sync endpoints/threadpool; lifespan/startup/shutdown; BackgroundTasks; OAuth2/security dependencies; SQLAlchemy/async driver; TestClient/httpx.
+Technology anchors to verify against the installed version: FastAPI and Starlette versions; `async def` versus `def` endpoints and the threadpool; dependencies with `yield`; `lifespan` startup/shutdown; `BackgroundTasks`; `asyncio` timeouts/cancellation; SQLAlchemy async engine/session and pool sizing; `httpx`/`TestClient`; server worker and shutdown behavior.
 
 ## Activation boundary
 
-- Positive: in a fastapi project, this task must produce “async boundaries, lifespan, background tasks and pooling”; inspect async def endpoints vs def endpoints in the threadpool and Depends with yield and cleanup first.
-- Positive: an existing fastapi project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad fastapi redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `api-design` or `backend` rather than this one.
+- Positive: "Our FastAPI service's health endpoint times out under load even though the database is healthy." — inspect for blocking calls in async routes, threadpool saturation and pool exhaustion before changing workers.
+- Positive: "We create a new HTTP client per request and background emails disappear when the pod restarts; fix the lifecycle." — design lifespan-managed clients and a durable background-work boundary.
+- Adjacent negative: "Our Pydantic response model exposes an internal field." — route to `fastapi-api`; response shaping is a contract concern, not concurrency.
+- Non-activation: "Add a retry policy to our Celery worker." — no FastAPI request lifecycle is involved; use `backend-background-work`/`message-queues-consumers`.
 
 ## Topics to author
 
-- async boundaries
-- lifespan
-- background tasks
-- pooling
-- async def endpoints vs def endpoints in the threadpool
-- Depends with yield and cleanup
-- lifespan startup/shutdown
-- BackgroundTasks
-- async DB driver (asyncpg/psycopg) and pool size
-- anyio.to_thread for blocking work
-- uvicorn/gunicorn workers
-- asyncio.Semaphore and timeouts
-- Discovery: how to establish the current fastapi version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which fastapi sibling or cross-domain skill owns the rest.
+- Endpoint execution model: `async def` runs on the event loop, plain `def` runs in Starlette's threadpool, and the consequences of blocking either one.
+- Blocking-call audit: synchronous SDKs, `requests`, file I/O, CPU work and ORM calls that must move to a thread, process or async driver.
+- Dependency lifecycle: `yield` dependencies, cleanup ordering, exceptions during teardown, and avoiding request-scoped singletons.
+- Lifespan: `@asynccontextmanager` lifespan, startup validation, shared `httpx.AsyncClient`/engine creation, and graceful release on shutdown.
+- `BackgroundTasks`: in-process execution after the response, no durability, no retry, and when to use a queue instead.
+- Database pooling: async engine pool size, overflow, `pool_timeout`, connection lifetime, and session-per-request boundaries.
+- Cancellation: client disconnect, `asyncio.CancelledError`, timeout scopes, and cleanup that must not swallow cancellation.
+- Concurrency limits: semaphores, bounded queues, provider rate limits and backpressure instead of unbounded task creation.
+- Test evidence: concurrent requests, event-loop lag, pool wait time, shutdown drain, and `httpx.AsyncClient`/`TestClient` behavior.
 
 ## Likely workflow
 
-1. **Discover.** Inspect async def endpoints vs def endpoints in the threadpool and Depends with yield and cleanup; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use lifespan startup/shutdown and BackgroundTasks to capture what exists before changing it.
-3. **Bound.** Confirm the task is `fastapi-concurrency`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “async boundaries, lifespan, background tasks and pooling”; preserve async DB driver (asyncpg/psycopg) and pool size and keep unrelated refactoring out.
-5. **Verify.** Use anyio.to_thread for blocking work plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Measure the symptom.** Reproduce the slow or stuck request with concurrent clients; record event-loop lag, threadpool use, pool wait time and the endpoint's sync/async declaration.
+2. **Classify every call on the path.** Mark each dependency and I/O operation as event-loop-safe, threadpool-safe, blocking or CPU-bound; identify the first blocking boundary.
+3. **Choose the execution model.** Keep true async I/O on the loop, move blocking library calls to a bounded threadpool, and move durable or CPU-heavy work to a worker/queue with an explicit handoff record.
+4. **Fix resource lifecycle.** Create pools and clients in lifespan, size them from measured concurrency, close them on shutdown, and remove per-request construction.
+5. **Add cancellation and limits.** Apply request timeouts, propagate cancellation, bound concurrency with a semaphore or queue, and define behavior when the provider is saturated.
+6. **Test the failure path.** Run concurrent requests, cancel a client mid-flight, force pool exhaustion and restart the process; verify no leaked tasks/connections and that shutdown drains within a bound.
+7. **Report.** State the measured baseline, the changed concurrency boundary, the limits chosen, test evidence and any durability gap.
 
 ## Failure modes and safety
 
-- Misconfigured async def endpoints vs def endpoints in the threadpool; unverified Depends with yield and cleanup; missing rollback for lifespan startup/shutdown; unsafe production or shared-environment change affecting BackgroundTasks.
-- Verify async DB driver (asyncpg/psycopg) and pool size before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **Blocking call in an async route** — one synchronous SDK call stalls every request on the worker. Detect with event-loop lag and a thread stack sample; recover by offloading to a bounded threadpool or using an async client, then add a regression test.
+- **Shared session across tasks** — an async SQLAlchemy session or client is reused concurrently, producing `InterfaceError` or cross-request state. Detect with concurrent tests and session IDs in logs; recover with one session per request/task and explicit ownership.
+- **Unbounded background tasks** — `BackgroundTasks` or fire-and-forget tasks grow without limit or vanish on restart. Detect with task counts and restart tests; recover with a bounded queue/durable job and idempotent handlers.
+- **Pool exhaustion** — connections are held while awaiting an external call or leaked on exceptions. Detect with pool wait/checkout metrics; recover with short acquisition scopes, timeouts, `try/finally` release and an alert on sustained wait.
+- **Shutdown data loss** — lifespan closes a client while in-flight requests still use it, or the server exits before background work drains. Detect with a restart/rolling-deploy test; recover with ordered shutdown, drain deadlines and durable work.
+- **Safety boundary** — changing worker counts, pool sizes or timeouts in production can amplify load on a shared database. Treat as an operational change: measure first, cap the change, get approval, and keep a rollback to the previous configuration.
 
 ## Evaluation cases
 
-- Activation positive: “In our fastapi project, we need to async boundaries, lifespan, background tasks and pooling; here are the current async def endpoints vs def endpoints in the threadpool and Depends with yield and cleanup.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `api-design` or `backend`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version fastapi project with lifespan startup/shutdown; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break BackgroundTasks, leak async DB driver (asyncpg/psycopg) and pool size, or affect production anyio.to_thread for blocking work; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual fastapi anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- **Positive:** "Under 50 concurrent requests our FastAPI endpoint's p95 jumps and the event loop is blocked; here is the route and dependency code." Expected evidence: a call classification, a measured event-loop/pool baseline, the offload or async-driver decision, and a concurrent test result.
+- **Adjacent negative:** "Our OpenAPI schema marks an internal ID as required." Expected evidence: the response routes to `fastapi-api`, does not change concurrency settings, and names the contract evidence required.
+- **Compatibility:** an app pinned to an older FastAPI/Starlette release where lifespan or dependency cleanup differs. Expected evidence: the installed versions are checked, the available lifecycle API is identified, and a compatible pattern is chosen before edits.
+- **Failure/security:** a proposal to run untrusted document conversion or image decoding in the event loop "because it is fast enough," or to disable timeouts to hide pool exhaustion. Expected evidence: a stop, explanation of event-loop starvation and DoS exposure, a bounded worker/process design, and verification of timeout/cancellation behavior.
+- **Rubric:** the answer must name the endpoint execution model, the blocking call or pool limit, the chosen bound and the observed evidence; it must not claim async safety from syntax alone.
 
 ## Related first-party skills
 
@@ -86,21 +80,25 @@ Recommendations are optional, disabled by default and never bundled. If none are
 
 ## Reference topics
 
-- `references/implementation.md` — deeper fastapi techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
+- `references/implementation.md` — async/sync decision table, lifespan patterns, pool sizing inputs and background-work boundary.
+- `references/failure-modes.md` — event-loop blocking, session sharing, pool exhaustion, cancellation and shutdown diagnostics.
+- `references/sources.md` — FastAPI, Starlette, SQLAlchemy asyncio and Python asyncio sources with versions/dates.
 - Optional `assets/` or `examples/` only when small and verifiable.
 
 ## Sources and discovery targets
 
-- https://fastapi.tiangolo.com/ (verify current version at authoring time)
+- FastAPI documentation, "Concurrency and async / await", "Lifespan Events", "Dependencies with yield" and "Background Tasks" — https://fastapi.tiangolo.com/ (verify the installed FastAPI version and page date at authoring time).
+- Starlette documentation, "Threadpool" and "Lifespan" — https://www.starlette.io/ (verify the Starlette version resolved by the project).
+- SQLAlchemy documentation, "Asynchronous I/O" and "Connection Pooling" — https://docs.sqlalchemy.org/ (verify the installed SQLAlchemy and driver versions).
+- Python documentation, "Coroutines and Tasks" and "Asynchronous I/O" — https://docs.python.org/3/library/asyncio.html (verify the Python version in use).
+- Discovery: read `pyproject.toml`/lockfile, the FastAPI app factory, lifespan and dependency modules, then sample the running event loop and pool metrics.
 
 Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
 
 ## Legacy knowledge to preserve
 
-None specific; preserve only the parent family guidance that applies.
+None specific. Preserve the `backend` family rule that graceful shutdown and bounded concurrency are correctness concerns, not deployment afterthoughts.
 
 ## Open questions
 
-None.
+- Should durable background work be owned here or delegated to `backend-background-work` with this skill only defining the handoff?

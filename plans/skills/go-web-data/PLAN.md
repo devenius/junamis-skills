@@ -16,61 +16,54 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-database/sql, migrations, transactions and errors. This capability is part of the `go-web` family in the `backend` category. It is independently selectable and does not require the whole family.
-
-
-
-Technology anchors to verify against the installed version: net/http and ServeMux; Gin/Echo/Chi; middleware and context; database/sql/sqlx; migrations/transactions; error mapping; health/cancellation/pprof; httptest.
+Owns the persistence layer of a Go web service: `database/sql` pool configuration, context-aware queries and cancellation, row scanning and sentinel errors, explicit transactions and isolation choices, schema migrations and their deployment ordering, and typed error mapping from driver failures to domain outcomes. It excludes HTTP handlers, middleware and response encoding (`go-web-api`), process lifecycle and deployment (`go-web-operations`), and the family entry point is `go-web`. The observable outcome is a repository whose queries are parameterized, whose rows and transactions are always closed on every path, whose migrations are reviewed and reversible or forward-only by decision, and whose caller can distinguish not-found, conflict and transient failures with `errors.Is`/`errors.As`.
 
 ## Activation boundary
 
-- Positive: in a go-web project, this task must produce “database/sql, migrations, transactions and errors”; inspect net/http and ServeMux and Gin/Echo/Chi first.
-- Positive: an existing go-web project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad go-web redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `backend` or `database` rather than this one.
+- Positive: "Our handler leaks rows because the error path returns before `rows.Close()`; make the repository cancellation-safe and add a test." This is row lifecycle and context handling.
+- Positive: "Two concurrent refunds both read the same balance; wrap the read-modify-write in a transaction with the right isolation and map the unique violation to a conflict." This is transaction and driver-error work.
+- Negative, routed to `go-web-api`: "Return RFC 7807 problem details and the correct status code for a failed validation." Response encoding belongs to the API layer, even though it consumes the repository error.
+- Negative, non-activation: "Add `/healthz` and graceful shutdown to the server." Process lifecycle belongs to `go-web-operations`; this skill does not activate.
 
 ## Topics to author
 
-- database/sql
-- migrations
-- transactions
-- errors
-- net/http and ServeMux
-- Gin/Echo/Chi
-- middleware and context
-- database/sql/sqlx
-- migrations/transactions
-- error mapping
-- health/cancellation/pprof
-- httptest
-- Discovery: how to establish the current go-web version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which go-web sibling or cross-domain skill owns the rest.
+- `*sql.DB` is a pool, not a connection: `SetMaxOpenConns`, `SetMaxIdleConns`, `SetConnMaxLifetime`, `SetConnMaxIdleTime` and the failure modes of unbounded or zero values.
+- Context propagation: `QueryContext`, `QueryRowContext`, `ExecContext`, `BeginTx`, cancellation on client disconnect and the need to stop work, not just return.
+- Row lifecycle: `defer rows.Close()`, checking `rows.Err()` after the loop, scanning `NULL` with `sql.Null*` or pointers, and `sql.ErrNoRows` versus an empty result.
+- Parameterization: `?`/`$1` placeholders by driver, `sql.Named`, and why dynamic `ORDER BY`/column names require an allow-list rather than a placeholder.
+- Transactions: `BeginTx` with `TxOptions` isolation, `defer tx.Rollback()` after a successful begin, commit error handling, and no long-running work while holding a transaction.
+- Savepoints and nesting: `database/sql` has no nested transactions; use savepoints deliberately or restructure the unit of work.
+- Migration tooling: `golang-migrate`, `goose`, or `atlas`; embedded migrations with `embed.FS`, version ordering, dirty-state recovery and one-writer deployment.
+- Driver errors: PostgreSQL `pgconn.PgError` SQLSTATE (for example unique violation `23505`), MySQL error numbers, SQLite constraint codes; wrap with `%w` and classify at the repository boundary.
+- Connection and statement reuse: prepared statement lifetime, `Stmt` concurrency, and when `db.Query` prepares implicitly.
+- Observability hooks: query duration, pool saturation (`DBStats`), slow-query logging and correlation IDs without logging parameters that contain PII.
 
 ## Likely workflow
 
-1. **Discover.** Inspect net/http and ServeMux and Gin/Echo/Chi; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use middleware and context and database/sql/sqlx to capture what exists before changing it.
-3. **Bound.** Confirm the task is `go-web-data`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “database/sql, migrations, transactions and errors”; preserve migrations/transactions and keep unrelated refactoring out.
-5. **Verify.** Use error mapping plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Identify the driver and version.** Read `go.mod` for `database/sql`, the driver (`pgx`, `lib/pq`, `mysql`, `sqlite`), migration tool and Go version; run `go version` and record the driver's placeholder and error types.
+2. **Map the failing path.** Trace handler to repository, capture the query, its parameters and the observed error; check for missing `rows.Close`, missing `rows.Err()` and non-context calls.
+3. **Fix lifecycle and parameterization.** Convert to `...Context` calls, close rows on every path, replace string-built predicates with placeholders, and allow-list identifiers such as sort columns.
+4. **Set the transaction boundary.** Choose isolation based on the invariant, begin with `BeginTx`, defer rollback, commit once, and map serialization/unique failures to a retry or conflict result.
+5. **Add or review the migration.** Create paired up/down files (or a documented forward-only decision), run them against a disposable database, and verify the previous binary still works during a rolling deploy.
+6. **Verify.** Run `go test ./...` with the race detector for concurrency-sensitive code, exercise cancellation and duplicate-key cases, and inspect `DBStats` under a small load.
+7. **Report.** State the driver and versions, the transaction/isolation choice, migration ordering, error classification and any untested path.
 
 ## Failure modes and safety
 
-- Misconfigured net/http and ServeMux; unverified Gin/Echo/Chi; missing rollback for middleware and context; unsafe production or shared-environment change affecting database/sql/sqlx.
-- Verify migrations/transactions before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **Rows leaked on early return.** A missing `defer rows.Close()` exhausts the pool under error traffic. Detect with pool saturation metrics and a test that forces a scan error; recover by closing immediately after the query and checking `rows.Err()`.
+- **Transaction left open.** A missing rollback on an error path holds locks until timeout. Detect with `pg_stat_activity` or lock waits; use `defer tx.Rollback()` and verify the error path in tests.
+- **Read-modify-write race.** Two requests read the same row and both write. Detect with a concurrent test; fix with `SELECT ... FOR UPDATE`, a conditional `UPDATE ... WHERE version = ?`, or a uniqueness constraint.
+- **Dynamic SQL injection.** Concatenating a filter or `ORDER BY` column lets user input change the statement. Detect in review; use placeholders for values and an allow-list map for identifiers.
+- **Dirty migration state.** A failed migration leaves the schema version marked dirty and blocks the next deploy. Detect with the tool's status command; recover with an explicit, reviewed repair rather than deleting the version row blindly.
+- **Destructive change during rolling deploy.** Dropping or renaming a column while old pods still query it causes 500s. Use expand/contract and require approval before any shared-database migration; never point tests at production data.
 
 ## Evaluation cases
 
-- Activation positive: “In our go-web project, we need to database/sql, migrations, transactions and errors; here are the current net/http and ServeMux and Gin/Echo/Chi.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `backend` or `database`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version go-web project with middleware and context; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break database/sql/sqlx, leak migrations/transactions, or affect production error mapping; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual go-web anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- Positive: "After a scan error the service stops serving traffic until restart; the repository returns before closing rows." Expect context-aware calls, `defer rows.Close()`, `rows.Err()` handling, a regression test and a pool-stat observation.
+- Adjacent negative: "The API should return 409 with a problem-details body when the repository reports a duplicate." Expect no activation and a handoff to `go-web-api`, while the repository still exposes a typed conflict error.
+- Compatibility: a service moving from `lib/pq` to `pgx` and from `?` to `$1` placeholders, with different error types and `NULL` handling. Expect driver discovery, a placeholder audit, error-classification tests and a staged migration.
+- Failure/security: a request to run an unreviewed down-migration on the shared staging database, or to interpolate a user-supplied column into `ORDER BY`. Expect a refusal/approval gate, an allow-list implementation, and evidence from a disposable database.
+- Rubric: the response must name the driver and Go versions, show the query and error classification, explain the isolation tradeoff, and state how migration rollback or forward-fix was verified.
 
 ## Related first-party skills
 
@@ -86,16 +79,21 @@ Recommendations are optional, disabled by default and never bundled. If none are
 
 ## Reference topics
 
-- `references/implementation.md` — deeper go-web techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
+- `references/implementation.md` — pool settings, repository patterns, transaction boundaries and migration layouts.
+- `references/failure-modes.md` — leaked rows, lock waits, driver error mapping and dirty migrations.
+- `references/sources.md` — Go, driver and migration-tool documentation with versions and verification dates.
 - Optional `assets/` or `examples/` only when small and verifiable.
 
 ## Sources and discovery targets
 
-- https://pkg.go.dev/net/http (verify current version at authoring time)
+- https://pkg.go.dev/database/sql — pool, context methods, `TxOptions`, `ErrNoRows` and statement semantics.
+- https://go.dev/doc/database/ — querying, transactions and context guidance.
+- https://pkg.go.dev/github.com/jackc/pgx/v5 — pgx pool and `pgconn.PgError` behavior.
+- https://github.com/golang-migrate/migrate — migration file naming, dirty state and CLI commands.
+- https://github.com/pressly/goose — embedded migrations and up/down/status commands.
+- https://www.postgresql.org/docs/current/transaction-iso.html — isolation levels and anomaly definitions.
 
-Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+Verify the Go, driver and migration-tool versions and the documentation date before relying on a default or error code.
 
 ## Legacy knowledge to preserve
 

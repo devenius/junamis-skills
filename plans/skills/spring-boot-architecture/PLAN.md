@@ -16,61 +16,69 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-configuration, beans, dependency injection and profiles. This capability is part of the `spring-boot` family in the `backend` category. It is independently selectable and does not require the whole family.
+Spring Boot's application wiring: how configuration becomes typed properties, how beans are discovered and injected, how auto-configuration is ordered and excluded, and how profiles change the object graph between environments. It is the composition layer beneath web, data, security and operations concerns.
 
+It owns:
+- Configuration sources and precedence: `application.properties`/`application.yml`, profile-specific files, environment variables, command-line arguments, `spring.config.import` and external config locations.
+- Typed configuration: `@ConfigurationProperties`, relaxed binding, validation with Jakarta Bean Validation, constructor binding, nested maps/lists and immutable property records.
+- Bean definition: `@Component`, `@Service`, `@Repository`, `@Configuration`/`@Bean`, `@ComponentScan`, `@Import`, conditional beans (`@ConditionalOnProperty`, `@ConditionalOnMissingBean`, `@Profile`).
+- Dependency injection: constructor injection, `@Qualifier`, `@Primary`, `ObjectProvider`, optional dependencies, scopes (`singleton`, `prototype`, request/session) and lifecycle callbacks.
+- Auto-configuration: what Boot auto-configures, the conditions report, `@SpringBootApplication` exclusions, and overriding a default without disabling the whole starter.
+- Profiles and environments: profile groups, activation order, `spring.profiles.active`/`default`, secrets per environment, and testing profiles.
+- Bean initialization order: `@DependsOn`, `ApplicationRunner`/`CommandLineRunner`, `@PostConstruct` caveats, lazy initialization, and circular dependency resolution.
+- Testing seams: `@SpringBootTest` versus slice tests, `@MockBean`/`@MockitoBean`, `@TestConfiguration`, context caching and profile-specific test config.
+- Packaging and AOT: executable jar/war layout, layered jars, native-image hints, and the limits of runtime reflection.
 
-
-Technology anchors to verify against the installed version: configuration/profiles/beans; DI and scopes; MVC vs WebFlux; validation and error handling; Spring Data JPA/transactions; Spring Security/sessions/OAuth; Actuator; Testcontainers.
+It excludes HTTP endpoint design (`spring-boot-web`), persistence and transactions (`spring-boot-data`), security configuration (`spring-boot-security`), and deployment, metrics and health (`spring-boot-operations`). The outcome is a predictable object graph in every profile, configuration that fails fast when invalid, and tests that can prove which beans and properties are active.
 
 ## Activation boundary
 
-- Positive: in a spring-boot project, this task must produce “configuration, beans, dependency injection and profiles”; inspect configuration/profiles/beans and DI and scopes first.
-- Positive: an existing spring-boot project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad spring-boot redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `backend` or `database` rather than this one.
+- Positive: "Our service reads 30 `@Value` keys and fails when a profile overrides one; move them to validated `@ConfigurationProperties`." Expect typed binding, validation, metadata and a context test per profile.
+- Positive: "Two implementations of `PaymentGateway` are injected and startup fails with `NoUniqueBeanDefinitionException`." Expect `@Primary`/`@Qualifier` or conditional bean design, plus a test that selects the intended one.
+- Positive: "The `prod` profile still creates the local seed-data bean." Expect conditional bean analysis, profile groups and an assertion on the active bean set.
+- Adjacent negative: "Add a `@RestController` with validation and problem-details errors." Use `spring-boot-web`.
+- Adjacent negative: "Configure Hikari pool sizing, JPA repositories and transaction boundaries." Use `spring-boot-data`.
+- Non-activation: "Why does the container fail to start in Kubernetes with an unknown property?" If the fix is configuration binding or bean conditions, this capability applies; if it is probe/health topology, use `spring-boot-operations`.
 
 ## Topics to author
 
-- configuration
-- beans
-- dependency injection
-- profiles
-- configuration/profiles/beans
-- DI and scopes
-- MVC vs WebFlux
-- validation and error handling
-- Spring Data JPA/transactions
-- Spring Security/sessions/OAuth
-- Actuator
-- Testcontainers
-- JVM containers
-- Discovery: how to establish the current spring-boot version, configuration and constraints before changing this area.
+- Property precedence: the documented order from defaults through config files, environment variables, system properties and command-line args; how `spring.config.import` and profile documents interact.
+- `@ConfigurationProperties`: prefix rules, kebab-case binding, constructor binding, nested objects, `Map<String, ...>`, validation annotations, `@Validated`, and configuration metadata generation.
+- Profile mechanics: `spring.profiles.active`, `spring.profiles.include`, profile groups, multi-document YAML (`---`, `spring.config.activate.on-profile`) and invalid profile combinations.
+- Bean discovery: component scanning boundaries, `@SpringBootApplication` package placement, `@Bean` method visibility, proxying and `@Configuration(proxyBeanMethods = false)`.
+- Conditional configuration: `@ConditionalOnProperty`, `@ConditionalOnClass`, `@ConditionalOnMissingBean`, custom `Condition`, and reading the condition evaluation report.
+- Injection design: constructor injection for required collaborators, `ObjectProvider` for optional/lazy beans, avoiding field injection, and breaking circular dependencies by redesign rather than `@Lazy`.
+- Scopes and lifecycle: singleton thread-safety, prototype injection pitfalls, request-scoped proxies, `@PostConstruct`/`@PreDestroy` and `SmartLifecycle`.
+- Auto-configuration control: `@EnableAutoConfiguration` exclusions, `spring.autoconfigure.exclude`, overriding a starter's bean, and the risk of excluding too much.
+- Testing the graph: `ApplicationContextRunner`, `@SpringBootTest(properties=...)`, slice annotations, context cache keys and avoiding test pollution from profile changes.
+- Secrets: environment/secret-manager injection, never committing credentials, encrypted config only with a documented key source, and fail-fast on missing secrets.
 
 ## Likely workflow
 
-1. **Discover.** Inspect configuration/profiles/beans and DI and scopes; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use MVC vs WebFlux and validation and error handling to capture what exists before changing it.
-3. **Bound.** Confirm the task is `spring-boot-architecture`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “configuration, beans, dependency injection and profiles”; preserve Spring Data JPA/transactions and keep unrelated refactoring out.
-5. **Verify.** Use Spring Security/sessions/OAuth plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Discover.** Record the Boot and Java/Kotlin versions, starters, `@SpringBootApplication` location, config files, active profiles and the startup failure or ambiguous injection.
+2. **Inspect the condition report.** Run with debug logging for the auto-configuration report and list which beans are created, skipped and why.
+3. **Model configuration.** Group related keys into typed properties, add validation and defaults, and document precedence for each environment.
+4. **Resolve the graph.** Choose constructor injection, qualifiers, primary beans or conditions; remove circular dependencies by extracting a collaborator where possible.
+5. **Constrain profiles.** Make environment-specific beans conditional, keep production defaults safe, and ensure a missing profile fails rather than silently using dev settings.
+6. **Verify.** Start the context with each profile, run `ApplicationContextRunner` or slice tests asserting bean presence/absence, and print effective properties without secrets.
+7. **Report.** State the property sources, bean conditions, profiles tested, startup evidence and any remaining environment-specific risk.
 
 ## Failure modes and safety
 
-- Misconfigured configuration/profiles/beans; unverified DI and scopes; missing rollback for MVC vs WebFlux; unsafe production or shared-environment change affecting validation and error handling.
-- Verify Spring Data JPA/transactions before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **Ambiguous or missing bean.** Two candidates or a condition that never matches causes startup failure. Detection: `NoUniqueBeanDefinitionException`/`NoSuchBeanDefinitionException` and condition report; recovery: explicit qualifier/primary or corrected condition.
+- **Profile leakage.** Dev-only beans or defaults activate in production because a profile is missing or included. Detection: context test per profile; recovery: explicit profile groups, fail-fast required properties.
+- **Property drift.** Config keys exist in one environment but not another, or relaxed binding maps an unexpected name. Detection: `@ConfigurationProperties` validation and startup failure; recovery: canonical kebab-case keys and per-environment tests.
+- **Circular dependency masked by `@Lazy`.** Startup succeeds but behavior depends on initialization order. Detection: dependency graph review; recovery: extract a service or use events.
+- **Over-broad exclusion.** Excluding an auto-configuration removes a required bean and surfaces later as a runtime failure. Detection: context and integration tests; recovery: exclude narrowly or override the bean.
+- **Safety boundaries.** Do not disable configuration validation to make startup pass; do not commit secrets or production connection strings; activating a production profile or changing bean conditions in a shared environment requires explicit approval and a rollback path.
 
 ## Evaluation cases
 
-- Activation positive: “In our spring-boot project, we need to configuration, beans, dependency injection and profiles; here are the current configuration/profiles/beans and DI and scopes.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `backend` or `database`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version spring-boot project with MVC vs WebFlux; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break validation and error handling, leak Spring Data JPA/transactions, or affect production Spring Security/sessions/OAuth; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual spring-boot anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- Activation positive: "Move five `@Value` fields into a validated properties class and prove startup fails when a required key is absent." Expect typed binding, validation, metadata and a failing-context test.
+- Activation positive: "A test configuration leaks into other tests and changes which gateway bean is active." Expect context-cache analysis, profile/property isolation and a test-order-independent assertion.
+- Adjacent negative: "Design the JPA entities and repository queries for orders." Expect routing to `spring-boot-data`.
+- Failure/security: "Exclude `DataSourceAutoConfiguration` because the app starts without a database in CI." Expect a warning about masked production failure, a test-profile-scoped solution and evidence for both profiles.
+- Rubric: the answer must name the Boot/Java versions, config files, profiles, bean definitions and conditions inspected; show the active bean set per profile; explain precedence; and provide a context test or startup command as measurable evidence.
 
 ## Related first-party skills
 
@@ -93,7 +101,12 @@ Recommendations are optional, disabled by default and never bundled. If none are
 
 ## Sources and discovery targets
 
-- https://docs.spring.io/spring-boot/ (verify current version at authoring time)
+- `https://docs.spring.io/spring-boot/` — official reference documentation; select the installed Boot version, not the current snapshot.
+- Externalized configuration, `@ConfigurationProperties`, profiles, auto-configuration and testing chapters in the Spring Boot reference; confirm the property names for the installed version.
+- `https://docs.spring.io/spring-framework/reference/` — bean scopes, dependency injection, lifecycle and `@Conditional` semantics.
+- `https://docs.spring.io/spring-boot/docs/current/reference/html/configuration-metadata.html` (or the versioned equivalent) for configuration metadata generation.
+- Spring Boot API documentation for annotations and `ApplicationContextRunner` in the installed version.
+- Local discovery: `./mvnw spring-boot:run` or `./gradlew bootRun`, build file dependency versions, `application*.yml`, and the startup auto-configuration report.
 
 Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
 

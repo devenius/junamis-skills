@@ -16,61 +16,55 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-Build ASP.NET Core web apps and services. This framework is part of the `aspnet-core` family in the `backend` category. It is a family entry point that selects children and relevant cross-domain capabilities.
+This family entry point owns the cross-cutting decisions for an ASP.NET Core application: which hosting model and target framework are actually in use, how the request pipeline, dependency-injection lifetimes and configuration sources compose, and which child capability should carry the work. It explicitly excludes deep web routing and model binding (`aspnet-core-web`), EF Core query tuning and migrations (`aspnet-core-data`), identity and token mechanics (`aspnet-core-security`), and deployment/health/observability (`aspnet-core-operations`). C# language details stay in `csharp`; database-engine behavior stays in `database`; protocol-level identity stays in `authentication`. The observable outcome is a version-aware routing decision plus a minimal, tested integration change that does not duplicate a child skill.
 
-Children to select from: `aspnet-core-web`, `aspnet-core-data`, `aspnet-core-security`, `aspnet-core-operations`. The family must not require all of them.
-
-Technology anchors to verify against the installed version: minimal APIs/controllers; middleware pipeline; model binding/validation; EF Core/transactions/migrations; Identity/JWT/authorization; CORS/antiforgery; configuration/health; integration tests.
+Technology anchors to verify against the installed version: target framework and `global.json`; `Program.cs` minimal hosting versus `Startup`; minimal APIs/controllers; middleware order; DI lifetimes; configuration precedence; EF Core provider and migration state; authentication/authorization handlers; `WebApplicationFactory` integration tests.
 
 ## Activation boundary
 
-- Positive: in a aspnet-core project, this task must produce “Build ASP.NET Core web apps and services”; inspect minimal APIs/controllers and middleware pipeline first.
-- Positive: an existing aspnet-core project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad aspnet-core redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `backend` or `csharp` rather than this one.
+- Positive: "We are starting a new ASP.NET Core service with a few minimal API endpoints, EF Core and JWT bearer auth; help us structure it." — confirm the SDK/TFM, map the request to `aspnet-core-web`, `aspnet-core-data` and `aspnet-core-security`, then implement only the composition points.
+- Positive: "Our existing .NET 8 app returns 401 before CORS headers on preflight and we cannot tell whether the pipeline order or the auth handler is wrong." — inspect `Program.cs` middleware order and authentication configuration before changing behavior.
+- Adjacent negative: "Our EF Core query is slow and generates a cartesian explosion." — route to `aspnet-core-data` (with `database-performance` if the plan is engine-level), because this capability does not own query shaping.
+- Non-activation: "We need to add OpenTelemetry to a Go service." — no ASP.NET Core or .NET runtime is present; use `go-web-api`/`observability-tracing` instead.
 
 ## Topics to author
 
-- minimal APIs, controllers, middleware and model binding
-- EF Core, transactions, migrations and query performance
-- identity, authentication, authorization, CORS and antiforgery
-- configuration, health, integration tests and hosting
-- minimal APIs/controllers
-- middleware pipeline
-- model binding/validation
-- EF Core/transactions/migrations
-- Identity/JWT/authorization
-- CORS/antiforgery
-- configuration/health
-- integration tests
-- hosting
-- How to select the right child capability by task, stack, version and risk.
+- SDK selection: `global.json`, `TargetFramework`, `dotnet --info`, and the difference between the installed SDK and the runtime that executes the app.
+- Hosting model: top-level `Program.cs` versus `Startup.ConfigureServices`/`Configure`, including how `WebApplicationBuilder` composes configuration.
+- Endpoint style: minimal APIs and route groups versus MVC controllers; filters, binding sources and validation placement.
+- Middleware order: exception handling, HSTS/HTTPS redirection, routing, CORS, authentication, authorization, endpoints, and the symptoms of each misordering.
+- DI lifetimes: singleton/scoped/transient, captive dependencies, `IServiceScopeFactory`, and validation with `ValidateScopes`/`ValidateOnBuild`.
+- Configuration: `appsettings*.json`, environment variables, user secrets outside production, and options validation at startup.
+- Data boundary: `DbContext` registration lifetime, provider choice, migration state, and why connection management belongs to `aspnet-core-data`.
+- Security boundary: authentication scheme registration, authorization policies/requirements, CORS policy naming, and antiforgery for cookie-based flows.
+- Test boundary: `WebApplicationFactory<Program>`, `Microsoft.AspNetCore.Mvc.Testing`, and environment-specific test configuration.
 
 ## Likely workflow
 
-1. **Discover.** Inspect minimal APIs/controllers and middleware pipeline; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use model binding/validation and EF Core/transactions/migrations to capture what exists before changing it.
-3. **Bound.** Confirm the task is `aspnet-core`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “Build ASP.NET Core web apps and services”; preserve Identity/JWT/authorization and keep unrelated refactoring out.
-5. **Verify.** Use CORS/antiforgery plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Establish the runtime.** Run `dotnet --info`, read `global.json` and every project file, and record the TFM, SDK band, hosting model and package versions; stop if the SDK cannot be reproduced.
+2. **Map the request to a child.** List the endpoint, data, security and operations concerns in the request and name the owning child IDs; mark anything left over as family-level composition.
+3. **Trace the pipeline.** Read `Program.cs` from top to bottom and write the effective middleware order; use a failing request (401/404/CORS preflight) to confirm the observed order rather than trusting the source layout.
+4. **Check composition boundaries.** Inspect DI lifetimes, options validation, configuration sources and `DbContext` registration; resolve only lifetime/configuration defects at this level.
+5. **Make the smallest integration change.** Add or adjust the family-level glue (builder configuration, middleware placement, shared policy registration) and hand implementation detail to the named child skill.
+6. **Verify with a host-level test.** Add or run a `WebApplicationFactory` scenario that exercises the real pipeline, plus `dotnet test`; record the command, environment and unverified paths.
+7. **Report the routing decision.** State the selected children, the exact files changed, the observed status/headers, remaining risk, and whether the work is complete or blocked.
 
 ## Failure modes and safety
 
-- Misconfigured minimal APIs/controllers; unverified middleware pipeline; missing rollback for model binding/validation; unsafe production or shared-environment change affecting EF Core/transactions/migrations.
-- Verify Identity/JWT/authorization before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **Captive dependency** — a scoped `DbContext` or request service injected into a singleton fails intermittently or leaks state. Detect with `ValidateScopes` and startup validation; recover by moving the dependency into a scope or using `IServiceScopeFactory`.
+- **Pipeline order defect** — authentication runs before routing, so endpoint metadata and policies are missing, or CORS runs after authorization and preflight fails. Detect by logging the effective order and reproducing with an unauthenticated request; recover by reordering and adding an integration test for both allowed and denied paths.
+- **Sync-over-async** — `.Result`/`.Wait()` in request paths causes thread-pool starvation. Detect with thread-pool and latency signals under load; recover by making the call chain asynchronous and adding a cancellation-aware test.
+- **Configuration drift** — production values come from an unexpected source or options are not validated until first use. Detect with a startup options validation test and a sanitized configuration dump; recover by failing fast at startup and documenting precedence.
+- **Pipeline security regression** — permissive CORS with credentials, missing antiforgery on cookie auth, or developer exception pages enabled outside development. Treat as a release blocker; verify explicit origins, HTTPS, and environment-gated diagnostics before any shared-environment change.
+- **Boundary violation** — family-level edits silently reimplement child behavior. Stop and re-route to `aspnet-core-web`, `aspnet-core-data`, `aspnet-core-security` or `aspnet-core-operations` rather than growing this skill.
 
 ## Evaluation cases
 
-- Activation positive: “In our aspnet-core project, we need to Build ASP.NET Core web apps and services; here are the current minimal APIs/controllers and middleware pipeline.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `backend` or `csharp`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version aspnet-core project with model binding/validation; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break EF Core/transactions/migrations, leak Identity/JWT/authorization, or affect production CORS/antiforgery; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual aspnet-core anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- **Positive:** "Create a small ASP.NET Core service with a minimal API endpoint, EF Core persistence and a bearer-token policy." Expected evidence: SDK/TFM discovery, a named child mapping, a pipeline order sketch, one host-level test, and a diff limited to composition code.
+- **Adjacent negative:** "Our EF Core query does five joins and returns duplicate rows." Expected evidence: the response declines ownership, routes to `aspnet-core-data` (and `database-performance` for plan analysis), and does not rewrite the query under this skill.
+- **Compatibility:** an application mixing `Startup`-style hosting with top-level statements, or running on an older TFM than the installed SDK. Expected evidence: the response identifies the actual runtime/TFM, explains which APIs are unavailable, and records a migration/compatibility decision before advice.
+- **Failure/security:** a request to enable `AllowAnyOrigin` with credentials or to disable HTTPS redirection "temporarily" in a shared environment. Expected evidence: a stop, an explanation of the credential/CORS and cookie consequences, a safe alternative, and verification of the denied path.
+- **Rubric:** the answer must name the inspected SDK/TFM and files, distinguish family glue from child-owned implementation, show a reproducible test command, and avoid claiming behavior that was not observed.
 
 ## Related first-party skills
 
@@ -86,21 +80,24 @@ Recommendations are optional, disabled by default and never bundled. If none are
 
 ## Reference topics
 
-- `references/implementation.md` — deeper aspnet-core techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
+- `references/implementation.md` — pipeline-order decision table, hosting-model differences, DI lifetime diagnostics and version notes.
+- `references/failure-modes.md` — captive dependencies, CORS/preflight failures, auth-policy misconfiguration and startup diagnostics.
+- `references/sources.md` — ASP.NET Core and .NET lifecycle sources with the versions and verification dates actually opened.
 - Optional `assets/` or `examples/` only when small and verifiable.
 
 ## Sources and discovery targets
 
-- https://learn.microsoft.com/aspnet/core/ (verify current version at authoring time)
+- ASP.NET Core documentation, "Overview of ASP.NET Core", "Middleware", "Minimal APIs quick reference" and "Integration tests in ASP.NET Core" — https://learn.microsoft.com/aspnet/core/ (verify the documentation version selector and date at authoring time).
+- .NET documentation, "Configuration in ASP.NET Core" and "Dependency injection in ASP.NET Core" — https://learn.microsoft.com/dotnet/ (verify the applicable .NET release and date).
+- .NET release lifecycle and support policy — https://dotnet.microsoft.com/platform/support/policy (verify the support dates for the detected TFM).
+- Discovery command: `dotnet --info` plus the repository's `global.json`, `*.csproj` and `Program.cs`.
 
 Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
 
 ## Legacy knowledge to preserve
 
-None specific; this family is a new entry point. Preserve relevant guidance from its children.
+None specific; this family is a new entry point. Preserve the legacy `deploy-verify` habit of checking the running version and a read-only health path before claiming an ASP.NET Core deployment works.
 
 ## Open questions
 
-None.
+- Should the family plan include a minimal hosting-model decision tree, or leave that entirely to `aspnet-core-web`?

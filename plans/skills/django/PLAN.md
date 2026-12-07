@@ -16,61 +16,55 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-Build Django applications and APIs. This framework is part of the `django` family in the `backend` category. It is a family entry point that selects children and relevant cross-domain capabilities.
+This family entry point owns the selection and composition decisions for a Django project: the real Django version and settings module, the app/URL/ORM structure, and which child capability should implement the requested slice. It excludes app layout and view/template design (`django-architecture`), ORM query optimization and migrations (`django-data`), middleware/session/CSRF/permission details (`django-security`), DRF serializer/viewset design (`django-api`), and WSGI/ASGI/static/worker deployment (`django-deployment`). Python language behavior stays in `python`; database-engine and transaction mechanics stay in `database`. The observable outcome is a version-aware routing decision plus a small tested integration that follows the project's existing Django conventions.
 
-Children to select from: `django-architecture`, `django-data`, `django-security`, `django-api`, `django-deployment`. The family must not require all of them.
-
-Technology anchors to verify against the installed version: apps/models/views/templates; settings and environment; ORM/QuerySet/select_related/prefetch_related; transactions and migrations; middleware/sessions/CSRF; permissions/admin; DRF serializers/viewsets/throttling; WSGI/ASGI/static/workers.
+Technology anchors to verify against the installed version: Django version and settings module; `INSTALLED_APPS` and app registry; URLconf and namespaces; models/QuerySets and `select_related`/`prefetch_related`; migrations; middleware, sessions and CSRF; permissions/admin; DRF serializers/viewsets/throttling; WSGI/ASGI, static files and workers.
 
 ## Activation boundary
 
-- Positive: in a django project, this task must produce “Build Django applications and APIs”; inspect apps/models/views/templates and settings and environment first.
-- Positive: an existing django project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad django redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `backend` or `python` rather than this one.
+- Positive: "Add a Django app with a model, an admin registration and a JSON endpoint for a new support ticket type." — identify the settings module and project layout, then route to `django-architecture`/`django-data`/`django-api` as needed.
+- Positive: "Our Django site works in development but returns CSRF 403 behind the load balancer; help us diagnose it." — inspect `CSRF_TRUSTED_ORIGINS`, proxy headers and cookie settings before changing security configuration.
+- Adjacent negative: "Our DRF list endpoint issues one query per row; optimize it." — route to `django-data` (with `database-performance` for plan/index analysis), because this entry point does not own query optimization.
+- Non-activation: "Add a FastAPI dependency for database sessions." — no Django project or Django version is present; use `fastapi-concurrency`/`sqlalchemy`.
 
 ## Topics to author
 
-- apps, models, views, templates and settings
-- ORM, transactions, migrations and query optimization
-- middleware, sessions, permissions, CSRF and admin
-- Django REST Framework serializers, views, throttling and schema
-- WSGI or ASGI, static files, workers and tests
-- apps/models/views/templates
-- settings and environment
-- ORM/QuerySet/select_related/prefetch_related
-- transactions and migrations
-- middleware/sessions/CSRF
-- permissions/admin
-- DRF serializers/viewsets/throttling
-- WSGI/ASGI/static/workers
-- pytest-django
+- Version and settings discovery: `python -m django --version`, `DJANGO_SETTINGS_MODULE`, split settings packages, and environment-specific overrides.
+- App structure: `INSTALLED_APPS`, `AppConfig.ready`, app registry side effects, URLconf inclusion and namespace collisions.
+- Request path: WSGI versus ASGI, middleware order, view functions/classes, template rendering and context processors.
+- ORM boundary: model managers, QuerySet laziness, `select_related`/`prefetch_related`, `only`/`defer`, and when to hand off to `django-data`.
+- Migrations: `makemigrations --check`, `showmigrations`, `sqlmigrate`, migration dependencies and the difference between schema and data migrations.
+- Security configuration: `SECRET_KEY` sourcing, `DEBUG`, `ALLOWED_HOSTS`, HTTPS/cookie flags, `CSRF_TRUSTED_ORIGINS`, sessions and password validators.
+- DRF boundary: serializers, viewsets, permissions, throttling and schema generation; why API policy belongs to `django-api`.
+- Static/media and deployment: `collectstatic`, storage backends, worker model, and health/readiness expectations owned by `django-deployment`.
+- Test boundary: `django.test.TestCase`/`TransactionTestCase`, `pytest-django`, fixture databases and `manage.py check`.
 
 ## Likely workflow
 
-1. **Discover.** Inspect apps/models/views/templates and settings and environment; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use ORM/QuerySet/select_related/prefetch_related and transactions and migrations to capture what exists before changing it.
-3. **Bound.** Confirm the task is `django`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “Build Django applications and APIs”; preserve middleware/sessions/CSRF and keep unrelated refactoring out.
-5. **Verify.** Use permissions/admin plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Identify the runtime and settings.** Run `python -m django --version`, print `DJANGO_SETTINGS_MODULE`, and read the settings package, `manage.py` and dependency manifest; record the Python/Django pair.
+2. **Map the project.** Read `INSTALLED_APPS`, root URLconf, app boundaries and representative views/models; note existing conventions for services, serializers and templates.
+3. **Select the owning child.** Break the request into architecture, data, security, API and deployment concerns and name the child for each; keep only cross-cutting integration here.
+4. **Trace the failing or requested path.** Follow URL → middleware → view → form/serializer → model/transaction; reproduce with a test client request before editing.
+5. **Apply the smallest integration change.** Adjust settings, URL inclusion or shared configuration; do not reimplement a child's query, auth or deployment logic.
+6. **Verify with Django-native checks.** Run `python manage.py check`, `makemigrations --check --dry-run`, the focused tests and a request-level assertion; record which environment was used.
+7. **Report.** State the detected versions, selected children, changed files, observed status/response and any migration or security risk left open.
 
 ## Failure modes and safety
 
-- Misconfigured apps/models/views/templates; unverified settings and environment; missing rollback for ORM/QuerySet/select_related/prefetch_related; unsafe production or shared-environment change affecting transactions and migrations.
-- Verify middleware/sessions/CSRF before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **Wrong settings module** — commands run against a development or stale settings package, so migrations and security flags differ from production. Detect by printing the resolved settings module and comparing key flags; recover with an explicit `--settings` and a documented environment mapping.
+- **Unreviewed migration** — `makemigrations` creates a destructive or blocking schema change. Detect with `sqlmigrate` and `makemigrations --check`; recover with an expand/contract plan, a backup and a rehearsal on a copy before applying.
+- **N+1 or unbounded queryset** — a template or serializer iterates a relation or returns all rows. Detect with query-count assertions or `connection.queries` in a test; recover with `select_related`/`prefetch_related`, pagination and a regression test.
+- **CSRF/proxy misconfiguration** — the app rejects legitimate form posts or trusts forged origins. Detect by reproducing through the real proxy path and inspecting cookie/header flags; recover with explicit trusted origins and secure cookie settings, never by disabling CSRF globally.
+- **Secret or debug exposure** — `SECRET_KEY`, database credentials or `DEBUG` traces are committed or enabled. Treat as a release blocker; rotate exposed secrets, redact evidence, and verify settings by environment before any shared deployment.
+- **Async/ORM mismatch** — synchronous ORM calls inside an async view block the event loop. Detect with async test coverage and event-loop lag; recover by using the supported async ORM path or moving the call to a sync thread.
 
 ## Evaluation cases
 
-- Activation positive: “In our django project, we need to Build Django applications and APIs; here are the current apps/models/views/templates and settings and environment.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `backend` or `python`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version django project with ORM/QuerySet/select_related/prefetch_related; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break transactions and migrations, leak middleware/sessions/CSRF, or affect production permissions/admin; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual django anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- **Positive:** "Add a new Django app with a model, admin page and a read-only JSON endpoint." Expected evidence: detected Django/Python versions, named child routing, a migration check, a focused request test and a diff that follows existing app conventions.
+- **Adjacent negative:** "Our DRF serializer is slow because of nested relationships." Expected evidence: the response routes to `django-data`/`django-api`, does not tune queries under the family skill, and names the query-count evidence required.
+- **Compatibility:** a project on an older Django release using `url()`-style routing or a pre-`CSRF_TRUSTED_ORIGINS` setting. Expected evidence: the actual version is established, the unsupported API is identified, and a compatible migration path is proposed before edits.
+- **Failure/security:** a request to set `DEBUG = True` in production or to add `'*'` to allowed hosts/CSRF origins to "make it work." Expected evidence: a stop, explanation of information disclosure and CSRF/origin consequences, a safe environment-specific configuration, and verification of the denied path.
+- **Rubric:** the answer must name the settings module and Django/Python versions, separate family glue from child-owned work, show `manage.py check` and test evidence, and state which migration or security behavior was not verified.
 
 ## Related first-party skills
 
@@ -86,21 +80,24 @@ Recommendations are optional, disabled by default and never bundled. If none are
 
 ## Reference topics
 
-- `references/implementation.md` — deeper django techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
+- `references/implementation.md` — app/settings layout, URL/ORM decision tables, DRF boundary and version notes.
+- `references/failure-modes.md` — settings drift, migration hazards, CSRF/proxy failures and N+1 diagnostics.
+- `references/sources.md` — Django documentation pages with the release and date actually verified.
 - Optional `assets/` or `examples/` only when small and verifiable.
 
 ## Sources and discovery targets
 
-- https://docs.djangoproject.com/ (verify current version at authoring time)
+- Django documentation, "Settings", "Applications", "URL dispatcher", "Migrations" and "Deployment checklist" — https://docs.djangoproject.com/ (select the matching Django release and verify the date at authoring time).
+- Django REST framework documentation, "Serializers", "Viewsets" and "Permissions" — https://www.django-rest-framework.org/ (verify the version compatible with the detected Django release).
+- Django supported-versions table — https://www.djangoproject.com/download/ (verify support dates for the detected version).
+- Discovery commands: `python -m django --version`, `python manage.py check` and `python manage.py showmigrations`.
 
 Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
 
 ## Legacy knowledge to preserve
 
-None specific; this family is a new entry point. Preserve relevant guidance from its children.
+None specific; this family is a new entry point. Preserve the legacy `stack-detect` rule of reading the manifest and settings before trusting a framework name in the request.
 
 ## Open questions
 
-None.
+- Should the family plan define a default settings-layout convention, or defer entirely to `django-architecture` and the existing project?

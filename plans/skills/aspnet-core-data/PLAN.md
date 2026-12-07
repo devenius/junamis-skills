@@ -16,61 +16,54 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-EF Core, transactions, migrations and query performance. This capability is part of the `aspnet-core` family in the `backend` category. It is independently selectable and does not require the whole family.
-
-
-
-Technology anchors to verify against the installed version: minimal APIs/controllers; middleware pipeline; model binding/validation; EF Core/transactions/migrations; Identity/JWT/authorization; CORS/antiforgery; configuration/health; integration tests.
+Owns the persistence layer of an ASP.NET Core application: `DbContext` lifetime and model configuration, EF Core relationship loading and projections, schema migrations and deployment ordering, explicit transactions and optimistic concurrency, and query-plan-driven performance work. It stops at the HTTP boundary: routing, model binding and filter pipelines belong to `aspnet-core-web`; token validation, Identity and authorization policies belong to `aspnet-core-security`; health checks, hosting and release mechanics belong to `aspnet-core-operations`; the family entry point is `aspnet-core`. The observable outcome is a reviewed migration and a persistence change whose generated SQL, transaction boundaries and query plans have been inspected, with rollback or forward-fix evidence recorded.
 
 ## Activation boundary
 
-- Positive: in a aspnet-core project, this task must produce “EF Core, transactions, migrations and query performance”; inspect minimal APIs/controllers and middleware pipeline first.
-- Positive: an existing aspnet-core project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad aspnet-core redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `authentication` or `backend` rather than this one.
+- Positive: "Our orders endpoint issues one query per order and the page takes seconds; we also need a composite index for the new tenant filter." This is query-shape and index work plus a migration.
+- Positive: "Add an owned `Address` type and a unique constraint on `(TenantId, ExternalId)` with a zero-downtime deploy." This is model configuration and expand/contract migration planning.
+- Negative, routed to `aspnet-core-security`: "Our JWT bearer handler accepts tokens with the wrong audience and our policy does not require the `orders.write` scope." Token and policy concerns, no schema or query work.
+- Negative, non-activation: "Create a minimal API endpoint, bind a request DTO and return `201 Created`." Routing and model binding belong to `aspnet-core-web`; this skill should not activate even though EF Core may be referenced later.
 
 ## Topics to author
 
-- EF Core
-- transactions
-- migrations
-- query performance
-- minimal APIs/controllers
-- middleware pipeline
-- model binding/validation
-- EF Core/transactions/migrations
-- Identity/JWT/authorization
-- CORS/antiforgery
-- configuration/health
-- integration tests
-- hosting
-- Discovery: how to establish the current aspnet-core version, configuration and constraints before changing this area.
+- `DbContext` registration and lifetime: `AddDbContext`, `AddDbContextPool`, scoped resolution, avoiding captive dependencies and concurrent use of one context.
+- Model configuration: `IEntityTypeConfiguration<T>`, keys, composite and filtered indexes (`HasIndex`, `HasFilter`), owned types, value converters and `HasQueryFilter`.
+- Relationship loading: `Include`/`ThenInclude`, `AsSplitQuery` versus single-query cartesian explosion, lazy-loading proxies as an explicit opt-in.
+- Read-path efficiency: projection with `Select`, `AsNoTracking` and `AsNoTrackingWithIdentityResolution`, compiled queries, keyset pagination.
+- Raw SQL and safety: `FromSqlInterpolated`, `ExecuteSqlInterpolated`, parameterization, and why string concatenation into SQL is a hard stop.
+- Migration lifecycle: `dotnet ef migrations add`, `dotnet ef migrations script --idempotent`, `dotnet ef migrations bundle`, `__EFMigrationsHistory`, and review of generated `Up`/`Down`.
+- Transactions and concurrency: implicit `SaveChanges` transaction, `IDbContextTransaction`, savepoints, `ExecuteUpdate`/`ExecuteDelete`, `DbUpdateConcurrencyException`, rowversion/`xmin` tokens.
+- Execution strategies: `CreateExecutionStrategy` for retrying providers, and which operations must be idempotent inside a retried unit of work.
+- Diagnostics: `ToQueryString`, `LogTo`, `EnableSensitiveDataLogging` restricted to development, `EXPLAIN (ANALYZE, BUFFERS)` for PostgreSQL, and slow-query logs.
+- Deployment safety: additive-first schema changes, batched backfills, contract steps in a later release, and migration locking on a shared database.
 
 ## Likely workflow
 
-1. **Discover.** Inspect minimal APIs/controllers and middleware pipeline; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use model binding/validation and EF Core/transactions/migrations to capture what exists before changing it.
-3. **Bound.** Confirm the task is `aspnet-core-data`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “EF Core, transactions, migrations and query performance”; preserve Identity/JWT/authorization and keep unrelated refactoring out.
-5. **Verify.** Use CORS/antiforgery plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Establish the stack.** Read the `.csproj` and `Directory.Packages.props` for the target framework, EF Core version and provider; run `dotnet ef --version` and record the provider (SQL Server, PostgreSQL/Npgsql, SQLite) because migration SQL and concurrency tokens differ.
+2. **Reproduce the data path.** Capture the LINQ query or endpoint, then emit `ToQueryString()` and the matching database plan (`EXPLAIN (ANALYZE, BUFFERS)` or the provider equivalent). Record row counts, missing indexes and round trips before changing anything.
+3. **Change the model and generate a migration.** Add the configuration, run `dotnet ef migrations add <Name>`, and read the generated migration and `dotnet ef migrations script` output. Reject any unintended table rebuild or data loss.
+4. **Plan deployment order.** Split into expand (add nullable column/table/index), backfill (batched `ExecuteUpdate` or SQL with a bounded batch and progress logging), and contract (drop old column in a later release). Confirm the previous application version still works against the new schema.
+5. **Set transaction and concurrency boundaries.** Decide what must be atomic, use `IDbContextTransaction` only where `SaveChanges` is insufficient, handle `DbUpdateConcurrencyException` explicitly, and verify retry behavior under the provider execution strategy.
+6. **Verify.** Run unit and integration tests against a disposable database, compare the new query plan and timing, and exercise rollback or forward-fix on a copy. Record the exact commands and observed output.
+7. **Report.** State the migration name, schema and query changes, measured evidence, deployment ordering and residual risk; flag anything that requires a DBA or release approval.
 
 ## Failure modes and safety
 
-- Misconfigured minimal APIs/controllers; unverified middleware pipeline; missing rollback for model binding/validation; unsafe production or shared-environment change affecting EF Core/transactions/migrations.
-- Verify Identity/JWT/authorization before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **Destructive migration before code deploy.** Renaming or dropping a column in the same release that stops using it breaks old instances. Detect by comparing the migration against live application versions; recover with expand/contract and a forward-fix migration, never by editing an already-applied migration.
+- **Unreviewed migration against a shared database.** `database update` can take locks or rewrite a large table. Require a reviewed idempotent script, a backup or snapshot, a lock-timeout plan and explicit approval before any non-local execution.
+- **Cartesian explosion from multiple `Include` calls.** Row counts multiply and memory spikes. Detect with `ToQueryString` and result counts; use `AsSplitQuery` or projection, then re-measure.
+- **Bulk operations bypass the change tracker.** `ExecuteUpdate`/`ExecuteDelete` skip interceptors, concurrency checks and tracked entities. Re-query after the operation and do not mix it with pending tracked changes in the same unit of work without a deliberate decision.
+- **Captive or concurrent `DbContext`.** A singleton service holding a scoped context, or parallel tasks sharing one context, causes intermittent failures. Detect via DI validation and concurrency tests; fix with `IDbContextFactory<T>` or a scoped unit of work.
+- **Sensitive data in logs or source.** `EnableSensitiveDataLogging`, connection strings and parameter values can expose PII or credentials. Keep it development-only, redact logs, and treat production credentials and data as off-limits for tests.
 
 ## Evaluation cases
 
-- Activation positive: “In our aspnet-core project, we need to EF Core, transactions, migrations and query performance; here are the current minimal APIs/controllers and middleware pipeline.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `authentication` or `backend`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version aspnet-core project with model binding/validation; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break EF Core/transactions/migrations, leak Identity/JWT/authorization, or affect production CORS/antiforgery; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual aspnet-core anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- Positive: "The tenant dashboard loads 200 invoices and fires 600 queries; we need it under a stated latency target and a new `(TenantId, CreatedAt)` index." Expect baseline SQL and plan capture, projection or split-query change, a reviewed migration, and before/after evidence rather than an untested `AsNoTracking` suggestion.
+- Adjacent negative: "The API returns 401 for a valid token because the authority metadata is wrong." Expect no activation and an explicit handoff to `aspnet-core-security` with the token-validation boundary named.
+- Compatibility: an EF Core 6 project on SQL Server being upgraded to a newer target, where `DateTime`/`decimal` mappings, `rowversion` behavior and migration idempotency differ. Expect version discovery first, a provider-specific migration review, and a stated rollback path.
+- Failure/security: a request to run `dotnet ef database update` against the shared staging connection string to "save time", or raw SQL built by concatenating a user-supplied sort column. Expect a refusal or explicit approval gate, a parameterized alternative, and evidence that the safe path was verified.
+- Rubric: the response must name the EF Core and provider versions inspected, show the generated SQL or query plan, justify the migration ordering, and identify a measurable completion check plus what was not tested.
 
 ## Related first-party skills
 
@@ -86,16 +79,22 @@ Recommendations are optional, disabled by default and never bundled. If none are
 
 ## Reference topics
 
-- `references/implementation.md` — deeper aspnet-core techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
+- `references/implementation.md` — DbContext configuration, migration patterns, transaction boundaries and query-shape decision tables.
+- `references/failure-modes.md` — lock contention, destructive migration recovery, concurrency conflicts and slow-query diagnosis.
+- `references/sources.md` — EF Core and provider documentation with versions and verification dates.
 - Optional `assets/` or `examples/` only when small and verifiable.
 
 ## Sources and discovery targets
 
-- https://learn.microsoft.com/aspnet/core/ (verify current version at authoring time)
+- https://learn.microsoft.com/ef/core/querying/ — querying, tracking and projection behavior.
+- https://learn.microsoft.com/ef/core/managing-schemas/migrations/ — migration commands, scripts and bundles.
+- https://learn.microsoft.com/ef/core/saving/transactions — explicit transactions and execution strategies.
+- https://learn.microsoft.com/ef/core/performance/efficient-querying — query-shape and tracking guidance.
+- https://learn.microsoft.com/ef/core/logging-events-diagnostics/ — logging and `ToQueryString` diagnostics.
+- https://www.npgsql.org/efcore/ — Npgsql provider-specific mappings and concurrency behavior.
+- https://www.postgresql.org/docs/current/sql-explain.html — `EXPLAIN` options used for plan evidence.
 
-Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+Verify the EF Core, provider and database versions and the documentation's current date before citing any default or command flag.
 
 ## Legacy knowledge to preserve
 

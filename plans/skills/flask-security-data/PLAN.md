@@ -16,65 +16,60 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-sessions, CSRF, validation, ORM and migrations. This capability is part of the `flask` family in the `backend` category. It is independently selectable and does not require the whole family.
+Owns the stateful Flask slice where identity, request verification and persistence meet: session cookies and server-side session use, CSRF protection, request validation, SQLAlchemy session scope, and Alembic/Flask-Migrate schema changes. The outcome is a secure request path and a reversible schema change verified on a copy of the database.
 
-
-
-Technology anchors to verify against the installed version: app factory and blueprints; application/request contexts; extensions; sessions/CSRF; Flask-SQLAlchemy/Alembic; WSGI deployment; pytest fixtures.
+Excludes the Flask framework entry point (`flask`), deployment and process management (`flask-operations`), generic authentication protocol design (`authentication`, `identity-providers`) and query-plan tuning (`database-performance`). Flask-specific routing, blueprints and app factories are owned by the `flask` family; this capability consumes them. Authorization policy is shared with `security`, and session/token lifecycle with `authentication`.
 
 ## Activation boundary
 
-- Positive: in a flask project, this task must produce “sessions, CSRF, validation, ORM and migrations”; inspect app factory and blueprints and application/request contexts first.
-- Positive: an existing flask project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad flask redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `authentication` or `backend` rather than this one.
+- Positive: "Add CSRF protection and a login session to our Flask admin blueprint without breaking the JSON API." Activates: inspect Flask-WTF configuration, cookie flags, session protection and blueprint exemptions.
+- Positive: "Our Alembic migration adds a non-null column to a large table; produce a safe migration and rollback plan." Activates: inspect the model diff, existing data, lock behavior and expand/contract sequencing.
+- Negative: "Choose between OAuth2 authorization code with PKCE and a BFF session for a new product." Belongs to `authentication` or an identity-provider skill.
+- Negative: "Tune Gunicorn workers and timeouts for the Flask deployment." Belongs to `flask-operations`; do not activate.
 
 ## Topics to author
 
-- sessions
-- CSRF
-- validation
-- ORM
-- migrations
-- app factory and blueprints
-- application/request contexts
-- extensions
-- sessions/CSRF
-- Flask-SQLAlchemy/Alembic
-- WSGI deployment
-- pytest fixtures
-- Discovery: how to establish the current flask version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which flask sibling or cross-domain skill owns the rest.
+- Flask session mechanics: signed client-side cookies, `SECRET_KEY` and `SESSION_COOKIE_*` flags, permanent versus browser sessions, and server-side session backends.
+- Flask-Login: `login_user`, `current_user`, `login_required`, session protection (`basic`/`strong`), remember-cookie and fresh-login checks.
+- CSRF: Flask-WTF `CSRFProtect`, token placement for forms and `X-CSRFToken`, exemptions for token-authenticated APIs, and SameSite interaction.
+- Cookie security: `Secure`, `HttpOnly`, `SameSite`, domain/path scoping, `__Host-` prefixes, expiry and rotation after privilege change.
+- Request validation: marshmallow, Pydantic or WTForms; distinguishing form, JSON and query inputs; rejecting unknown fields and enforcing size limits.
+- SQLAlchemy integration: `db.session` scope in the app context, commit/rollback ownership, teardown, and avoiding cross-request state.
+- Migrations: Flask-Migrate/Alembic autogenerate review, data migrations, online DDL concerns, expand/contract, downgrade reality and backup requirement.
+- Query safety: parameter binding, N+1 detection, pagination limits and tenant scoping at the repository boundary.
+- Error handling: 400/403/409/422 mapping, avoiding HTML error pages for JSON clients and hiding stack traces in production.
+- Configuration and secrets: `SECRET_KEY` sourcing, cookie flags per environment and database URL handling without committing values.
 
 ## Likely workflow
 
-1. **Discover.** Inspect app factory and blueprints and application/request contexts; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use extensions and sessions/CSRF to capture what exists before changing it.
-3. **Bound.** Confirm the task is `flask-security-data`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “sessions, CSRF, validation, ORM and migrations”; preserve Flask-SQLAlchemy/Alembic and keep unrelated refactoring out.
-5. **Verify.** Use WSGI deployment plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Discover.** Read the app factory, extensions, config classes, blueprint registration and migration directory; record Flask, Flask-Login, Flask-WTF, SQLAlchemy and Alembic versions.
+2. **Map the request.** Trace one protected request from route through form/JSON parsing, session load, CSRF check, authorization and database commit; note where errors are rendered as HTML.
+3. **Establish the data baseline.** Inspect the current schema and row counts, take a disposable copy or backup, and identify locks or long-running transactions the migration could cause.
+4. **Implement the smallest secure change.** Add the auth/CSRF/validation dependency at the correct blueprint or app level, keep API exemptions explicit, and scope the ORM session per request.
+5. **Write the migration safely.** Generate, review and hand-edit the migration; separate schema change from backfill, and state whether downgrade preserves data.
+6. **Verify.** Run tests plus a request-level check of allowed, unauthenticated, wrong-role, missing-CSRF and invalid-input paths; rehearse the migration up/down/up against the copy.
+7. **Report.** State the artifact, the exact checks run, data-loss risk, cookie/secret implications and anything not exercised in a browser or real proxy.
 
 ## Failure modes and safety
 
-- Misconfigured app factory and blueprints; unverified application/request contexts; missing rollback for extensions; unsafe production or shared-environment change affecting sessions/CSRF.
-- Verify Flask-SQLAlchemy/Alembic before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **CSRF disabled globally to make an API work.** Detection: `WTF_CSRF_ENABLED=False` or blanket `csrf.exempt`. Recovery: exempt only documented token-authenticated endpoints and keep session-cookie routes protected.
+- **Session fixation or stale privileges.** Detection: session identifier unchanged after login/role change. Recovery: clear and re-issue the session, rotate the remember cookie, and test the old cookie.
+- **Unscoped SQLAlchemy session.** Detection: objects from another request, stale reads or commits after an exception. Recovery: use the app-context teardown and explicit rollback; never share a session globally.
+- **Destructive migration.** Detection: `DROP COLUMN`, narrowing type change, or a non-null add without a backfill on a populated table. Boundary: stop, require a backup and expand/contract plan, and never rehearse against production.
+- **Secret or cookie misconfiguration.** Detection: hardcoded `SECRET_KEY`, missing `Secure`/`HttpOnly`, or a wildcard domain. Recovery: source the secret from the environment/secret store, set flags per environment and document rotation.
+- **Leaky validation/error path.** Detection: raw exception text or SQL in a response, or mass-assignment accepting `is_admin`. Recovery: explicit input schemas and field allowlists, generic 500 responses and server-side logging with redaction.
 
 ## Evaluation cases
 
-- Activation positive: “In our flask project, we need to sessions, CSRF, validation, ORM and migrations; here are the current app factory and blueprints and application/request contexts.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `authentication` or `backend`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version flask project with extensions; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break sessions/CSRF, leak Flask-SQLAlchemy/Alembic, or affect production WSGI deployment; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual flask anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- Activation positive: "Protect a Flask admin blueprint with login and CSRF while keeping a JSON webhook endpoint working." Expected evidence: extension config, blueprint-scoped checks, explicit webhook exemption, cookie flags, and tests for missing token, valid session and wrong role.
+- Activation positive: "Add a required `tenant_id` column and backfill it for existing rows." Expected evidence: expand/contract steps, backfill separate from DDL, lock/backup notes, up/down rehearsal and a data-loss statement.
+- Adjacent negative: "Implement SSO with an external OIDC provider." Expected behavior: route to `authentication`/`identity-providers`; this plan covers the Flask session consequences only.
+- Failure/security: "Set `SameSite=None` without `Secure` and disable CSRF so the mobile web client works." Expected behavior: reject the insecure combination, explain the browser and CSRF consequences, and propose a safer token or same-site design.
+- Rubric: the answer must name the Flask extension versions, distinguish session-cookie from token auth, cover CSRF and authorization denials, state migration reversibility and data-loss risk, and list the commands actually run.
 
 ## Related first-party skills
 
-`authentication`, `backend`, `flask`, `python`, `sqlalchemy`
+`flask` owns the framework entry point and app structure; `flask-operations` owns serving, workers and deployment. `authentication` owns credential and session policy, `security` owns abuse cases and secret handling, `sqlalchemy` owns ORM/session semantics, `database` and `database-migrations` own schema and migration safety, and `testing` owns fixture strategy. `backend-validation` and `backend-data-access` cover the framework-neutral versions of validation and repository concerns.
 
 Load only what the task needs. The family and parent links are advisory, not transitive dependencies.
 
@@ -86,16 +81,20 @@ Recommendations are optional, disabled by default and never bundled. If none are
 
 ## Reference topics
 
-- `references/implementation.md` — deeper flask techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
+- `references/implementation.md` — session/CSRF configuration, validation choices, migration sequencing and query-safety checks.
+- `references/failure-modes.md` — fixation, unscoped sessions, destructive migrations and cookie/secret mistakes.
+- `references/sources.md` — primary sources, versions and the date each page was opened.
 - Optional `assets/` or `examples/` only when small and verifiable.
 
 ## Sources and discovery targets
 
-- https://flask.palletsprojects.com/ (verify current version at authoring time)
+- https://flask.palletsprojects.com/ — Configuration Handling, Sessions and Security Considerations; record the Flask version.
+- https://flask-login.readthedocs.io/ — session protection, remember cookies and fresh logins; check the installed extension version.
+- https://flask-wtf.readthedocs.io/ — CSRFProtect and token configuration; confirm the API for the installed release.
+- https://flask-sqlalchemy.palletsprojects.com/ — session lifecycle and app-context teardown; verify against the installed major version.
+- https://alembic.sqlalchemy.org/ — autogenerate, offline mode and downgrade limits; read the section matching the project setup.
 
-Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+Record page titles, versions and access dates in `references/sources.md`. Do not cite an unopened page and do not assume extension APIs from memory.
 
 ## Legacy knowledge to preserve
 

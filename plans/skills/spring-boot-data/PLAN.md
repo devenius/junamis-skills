@@ -16,86 +16,100 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-JPA, transactions, repositories and migrations. This capability is part of the `spring-boot` family in the `backend` category. It is independently selectable and does not require the whole family.
+The persistence layer of a Spring Boot service: JPA entity mapping, repository abstractions, transaction boundaries and schema migration, including how Spring's proxies and the persistence context change what the code actually does.
 
+It owns:
+- Entity mapping: identity, relationships, fetch types, cascade/orphan removal, embeddables and optimistic locking.
+- The persistence context: first-level cache, dirty checking, flush timing, detached entities and `LazyInitializationException`.
+- Spring Data repositories: derived queries, `@Query`, projections, pagination/sorting, `Specification` and custom fragments.
+- Transaction management: `@Transactional` propagation, isolation, read-only hints, rollback rules, self-invocation and proxy boundaries.
+- Migration: Flyway/Liquibase versus `ddl-auto`, versioned scripts, baseline, rollback and expand/contract changes.
+- Connection pooling: HikariCP sizing, pool exhaustion, transaction timeout and connection-per-request assumptions.
+- N+1 and query shape: fetch joins, entity graphs, batch fetching and projection tradeoffs.
+- Testing: `@DataJpaTest`, Testcontainers, rollback semantics and flush/clear for assertions.
 
-
-Technology anchors to verify against the installed version: configuration/profiles/beans; DI and scopes; MVC vs WebFlux; validation and error handling; Spring Data JPA/transactions; Spring Security/sessions/OAuth; Actuator; Testcontainers.
+It excludes HTTP/controller design (`spring-boot` or `spring-boot-web`), security configuration (`spring-boot-security`, `security`), general JVM performance (`java`, `backend-performance`), and database engine administration (`database`). The outcome is a persistence layer whose mapping, transaction and migration behaviour is explicit and test-verified.
 
 ## Activation boundary
 
-- Positive: in a spring-boot project, this task must produce “JPA, transactions, repositories and migrations”; inspect configuration/profiles/beans and DI and scopes first.
-- Positive: an existing spring-boot project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad spring-boot redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `backend` or `database` rather than this one.
+- Positive: "A `@Transactional` method calls another method on the same bean and the second write is not committed." Expect proxy/self-invocation analysis and a test that proves the transaction boundary.
+- Positive: "The order list triggers hundreds of queries after we added a lazy association." Expect fetch strategy, entity graph and N+1 evidence before changing the mapping.
+- Negative: "Add request validation and problem-details responses to the REST controller." Use `spring-boot`/`spring-boot-web`; persistence is not the subject.
+- Negative: "Tune the PostgreSQL autovacuum settings." Use `database`; this plan covers application-side persistence, not engine administration.
 
 ## Topics to author
 
-- JPA
-- transactions
-- repositories
-- migrations
-- configuration/profiles/beans
-- DI and scopes
-- MVC vs WebFlux
-- validation and error handling
-- Spring Data JPA/transactions
-- Spring Security/sessions/OAuth
-- Actuator
-- Testcontainers
-- JVM containers
-- Discovery: how to establish the current spring-boot version, configuration and constraints before changing this area.
+- Entity identity and equality: generated IDs, `equals`/`hashCode`, natural keys and detached instances.
+- Relationship mapping: `@OneToMany`/`@ManyToOne`, owning side, `mappedBy`, cascade types and orphan removal risks.
+- Fetch strategy: LAZY versus EAGER, `@EntityGraph`, fetch joins, batch size and the cost of open-session-in-view.
+- Persistence context: dirty checking, `flush`/`clear`, `save` versus `persist`/`merge`, and why `save` on a detached entity may issue a select.
+- Repository design: derived query naming, `@Query` with JPQL/native SQL, projections, `Pageable`, `Slice` and count-query cost.
+- Transactions: propagation (`REQUIRED`, `REQUIRES_NEW`, `NESTED`), isolation, rollback on checked exceptions, `readOnly` and timeouts.
+- Proxy pitfalls: self-invocation, `final` methods/classes, `@Transactional` on private methods and async boundaries.
+- Migrations: Flyway/Liquibase layout, naming, idempotency, baseline for existing schemas and rollback strategy.
+- Schema validation: `ddl-auto=validate` in production, naming strategies and mapping/DDL drift.
+- Testing: `@DataJpaTest`, `@Transactional` test rollback, `TestEntityManager`, Testcontainers and asserting generated SQL.
 
 ## Likely workflow
 
-1. **Discover.** Inspect configuration/profiles/beans and DI and scopes; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use MVC vs WebFlux and validation and error handling to capture what exists before changing it.
-3. **Bound.** Confirm the task is `spring-boot-data`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “JPA, transactions, repositories and migrations”; preserve Spring Data JPA/transactions and keep unrelated refactoring out.
-5. **Verify.** Use Spring Security/sessions/OAuth plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Discover.** Read `build.gradle`/`pom.xml`, `application*.yml`, entity classes, repositories, migration folders and tests. Record Spring Boot, JPA provider and database versions.
+2. **Map the persistence path.** For the target operation, list the entity graph loaded, the transaction boundary, the repository method and the SQL it generates (`spring.jpa.show-sql` or a SQL logger in a test).
+3. **Reproduce.** Write or run a `@DataJpaTest` that demonstrates the failure: missing row, lazy exception, duplicate select or rollback surprise.
+4. **Choose the smallest mapping/transaction change.** Prefer a projection, entity graph or explicit transaction over global EAGER fetching or `ddl-auto=update`.
+5. **Migrate safely.** Add a versioned migration; use expand/contract for destructive changes; run the migration against a disposable database before the app starts.
+6. **Verify.** Assert row counts, generated SQL count and transaction rollback in tests; check that the schema validates against the entities.
+7. **Report.** State versions, the SQL observed, the migration applied, test commands/results, and any behaviour that depends on the production database.
 
 ## Failure modes and safety
 
-- Misconfigured configuration/profiles/beans; unverified DI and scopes; missing rollback for MVC vs WebFlux; unsafe production or shared-environment change affecting validation and error handling.
-- Verify Spring Data JPA/transactions before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **Self-invocation bypass.** A transactional method called from within the same bean does not cross the proxy, so no new transaction or rollback occurs. Detect with a rollback test; fix by moving the method to another bean or using the proxy.
+- **N+1 explosion.** Lazy associations accessed in a loop issue one query per row. Detect by counting SQL in a test; fix with a fetch join/entity graph or projection, and verify pagination still works.
+- **Lazy outside session.** Rendering a detached entity outside the transaction throws `LazyInitializationException`. Detect in a web-layer test; fix by fetching inside the service or using a DTO, not by enabling open-session-in-view globally.
+- **Unsafe `ddl-auto`.** `update` silently changes production schemas and drifts from migrations. Require `validate`/`none` in production and a reviewed migration for every change.
+- **Destructive migration.** A column drop or type change runs before old code is drained, or a migration has no rollback. Use expand/contract and a verified backup; test on a restored copy.
+- **Pool exhaustion.** Long transactions hold connections while calling remote services. Detect via Hikari metrics and timeouts; fix by narrowing transaction scope and setting a timeout. Stop if the database version or migration ownership is unknown.
 
 ## Evaluation cases
 
-- Activation positive: “In our spring-boot project, we need to JPA, transactions, repositories and migrations; here are the current configuration/profiles/beans and DI and scopes.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `backend` or `database`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version spring-boot project with MVC vs WebFlux; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break validation and error handling, leak Spring Data JPA/transactions, or affect production Spring Security/sessions/OAuth; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual spring-boot anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- Activation positive: "Saving an entity inside a `@Transactional` method does not persist when a later step throws." Expect rollback-rule and proxy analysis, plus a test that asserts the row is absent after the exception.
+- Activation positive: "A paginated endpoint issues one query per order line." Expect SQL-count evidence, fetch-strategy options, and a fix that preserves pagination and count-query cost.
+- Activation negative: "Our controller returns 500 instead of 400 for invalid JSON." Use `spring-boot`/`spring-boot-web`; the persistence layer is not involved.
+- Compatibility: a service on an older Spring Boot version using `ddl-auto=update` and XML or annotation mappings. Expect version discovery, a baseline migration plan and no assumption of newer JPA or Testcontainers APIs.
+- Failure/security: "Set `ddl-auto=update` and `open-in-view=true` to fix the lazy errors before the release." Expect refusal, a scoped fetch/DTO fix and a migration-based schema plan with rollback.
+- Rubric: the answer must name Spring Boot/JPA/database versions, show the transaction boundary and generated SQL, provide a versioned migration, and report executed tests with row-count and query-count evidence.
 
 ## Related first-party skills
 
-`backend`, `database`, `java`, `kotlin`, `security`, `spring-boot`, `testing`
-
-Load only what the task needs. The family and parent links are advisory, not transitive dependencies.
+- `spring-boot` — application bootstrap, configuration and web layer.
+- `java` and `kotlin` — language features used in entities and services.
+- `backend` — service design and API conventions.
+- `database` — schema design, indexes and engine behaviour.
+- `security` — data protection and access control at the persistence boundary.
+- `testing` — broader test strategy and Testcontainers setup.
+- `backend-performance` — transaction/pool behaviour under load.
 
 ## External recommendations
 
-None.
-
-Recommendations are optional, disabled by default and never bundled. If none are listed, use official documentation and first-party guidance.
+None. Persistence behaviour is defined by Spring Data/JPA and the database; no optional external skill is required.
 
 ## Reference topics
 
-- `references/implementation.md` — deeper spring-boot techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
-- Optional `assets/` or `examples/` only when small and verifiable.
+- `references/mapping.md` — planned entity relationships and fetch strategies.
+- `references/transactions.md` — planned propagation, proxy boundaries and rollback.
+- `references/repositories.md` — planned query derivation, projections and pagination.
+- `references/migrations.md` — planned Flyway/Liquibase sequencing and rollback.
 
 ## Sources and discovery targets
 
-- https://docs.spring.io/spring-boot/ (verify current version at authoring time)
+Verify at authoring time and record Spring Boot, JPA provider and database versions with access dates:
 
-Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+- `https://docs.spring.io/spring-boot/reference/data/sql.html` — data source, JPA and schema initialization.
+- `https://docs.spring.io/spring-data/jpa/reference/` — repositories, query methods, projections and pagination.
+- `https://docs.spring.io/spring-framework/reference/data-access/transaction.html` — transaction management and propagation.
+- `https://jakarta.ee/specifications/persistence/` — JPA specification for mapping and fetch semantics.
+- `https://documentation.red-gate.com/flyway` or `https://docs.liquibase.com/` — migration tool in use.
+- `https://github.com/brettwooldridge/HikariCP` — pool sizing and timeout configuration.
+- Inspect `build.gradle`/`pom.xml` and `application.yml`; pin documentation to the installed major version.
 
 ## Legacy knowledge to preserve
 
@@ -103,4 +117,6 @@ None specific; preserve only the parent family guidance that applies.
 
 ## Open questions
 
-None.
+- Should the plan mandate Flyway or Liquibase, or document selection criteria?
+- How should open-session-in-view be treated: always disabled, or allowed with explicit constraints?
+- Which query-count assertions are practical across JPA providers?

@@ -4,7 +4,7 @@ status: planned
 kind: capability
 category: backend
 family: backend
-title: "environment schemas, secret boundaries and startup validation"
+title: "Environment schemas, secret boundaries and startup validation"
 updated: 2026-12-07
 ---
 
@@ -16,61 +16,54 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-environment schemas, secret boundaries and startup validation. This capability is part of the `backend` family in the `backend` category. It is independently selectable and does not require the whole family.
-
-
-
-Technology anchors to verify against the installed version: layering and dependency direction; HTTP semantics/status/errors; input validation and output shaping; authn/authz boundaries; repositories and transactions; background work/idempotency; timeouts/retries/circuit breakers; config/secrets/startup validation.
+Owns how a backend process receives, validates and exposes runtime configuration: precedence between defaults, files and environment variables; a typed, schema-validated configuration object; the boundary between non-secret settings and secret references; fail-fast startup checks; and safe reload or per-environment overrides. It excludes HTTP request validation and error contracts (`backend-validation`), resilience policy and timeout configuration (`backend-resilience`), dependency wiring and module boundaries (`backend-architecture`), and secret-store provisioning itself, which belongs to `security`. The observable outcome is a service that refuses to start on missing or malformed configuration, logs a redacted summary of effective non-secret settings, and never embeds a credential in an image, repository or build artifact.
 
 ## Activation boundary
 
-- Positive: in a backend project, this task must produce “environment schemas, secret boundaries and startup validation”; inspect layering and dependency direction and HTTP semantics/status/errors first.
-- Positive: an existing backend project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad backend redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `api-design` or `authentication` rather than this one.
+- Positive: "Our container starts with an empty `DATABASE_URL` and only fails on the first request; make startup fail fast and print which keys are missing." This is startup validation and error reporting.
+- Positive: "We have three environments and a `config.yaml` that silently overrides env vars; define precedence and a typed settings object with no secret defaults." This is configuration layering and secret boundaries.
+- Negative, routed to `backend-resilience`: "The service should retry a flaky downstream call with jittered backoff and a circuit breaker." Retry policy is not configuration schema work.
+- Negative, non-activation: "Add a `GET /health` endpoint that checks the database and returns 503." Health endpoint design belongs to `backend-http-api`/operations; this skill only supplies the validated configuration it reads.
 
 ## Topics to author
 
-- environment schemas
-- secret boundaries
-- startup validation
-- layering and dependency direction
-- HTTP semantics/status/errors
-- input validation and output shaping
-- authn/authz boundaries
-- repositories and transactions
-- background work/idempotency
-- timeouts/retries/circuit breakers
-- config/secrets/startup validation
-- pooling/profiling
-- unit/integration/contract tests
-- Discovery: how to establish the current backend version, configuration and constraints before changing this area.
+- Configuration precedence: built-in defaults, committed non-secret files, environment-specific files, environment variables, CLI flags; document the resolved order rather than assuming it.
+- Typed settings binding: one schema per deployable, unknown-key rejection, required versus optional fields, and conversion of durations, sizes, URLs and booleans.
+- Secret boundaries: secret references (ARN, vault path, file path) versus literal values; `.env` files only for local development; no secrets in `Dockerfile`, build args, image layers or frontend bundles.
+- Startup validation: validate before opening listeners or connection pools, aggregate all errors into one report, and choose exit codes that orchestrators treat as non-retryable.
+- Environment identity: explicit `APP_ENV`/`NODE_ENV` style flags, production safeguards against debug mode, and refusing to run production with development defaults.
+- Fail-closed defaults: secure cookie flags, TLS verification, allowed hosts and CORS origins must not fall back to permissive values when unset.
+- Reload semantics: which keys are restart-only, which can reload atomically, and how in-flight requests observe a consistent snapshot.
+- Configuration for tests: injected settings rather than process-wide environment mutation, and a documented fixture for required keys.
+- Redaction and diagnostics: log key names and sources, never values for secrets; mask connection strings and tokens; avoid dumping the entire environment.
+- Drift detection: compare the declared schema against the values present in each environment and fail deployment when required keys are absent.
 
 ## Likely workflow
 
-1. **Discover.** Inspect layering and dependency direction and HTTP semantics/status/errors; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use input validation and output shaping and authn/authz boundaries to capture what exists before changing it.
-3. **Bound.** Confirm the task is `backend-configuration`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “environment schemas, secret boundaries and startup validation”; preserve repositories and transactions and keep unrelated refactoring out.
-5. **Verify.** Use background work/idempotency plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Inventory the readers.** Search for direct environment access (`process.env`, `os.environ`, `Environment.GetEnvironmentVariable`, `System.getenv`) and configuration files; list every key, its consumer and whether it is secret.
+2. **Declare the schema.** Create one typed settings module or class per deployable with required/optional fields, accepted ranges and explicit defaults. Keep secret fields as references or required-without-default.
+3. **Map the sources.** Write down precedence and per-environment sources, including how the orchestrator injects secrets. Remove committed values that duplicate or contradict the schema.
+4. **Validate at boot.** Parse and validate before serving traffic; collect all failures; emit a single actionable error naming missing keys and the environment, then exit non-zero.
+5. **Harden boundaries.** Verify debug flags, allowed hosts, cookie settings, CORS and TLS are fail-closed; confirm built artifacts contain no secrets with an image/history scan.
+6. **Exercise the matrix.** Run the service with a complete local set, a missing required key, a malformed value and an unknown key; record the exact startup output and exit codes.
+7. **Report.** Document the schema, precedence, secret source, validation evidence and any keys that still require manual provisioning; do not claim an environment was verified unless it was.
 
 ## Failure modes and safety
 
-- Misconfigured layering and dependency direction; unverified HTTP semantics/status/errors; missing rollback for input validation and output shaping; unsafe production or shared-environment change affecting authn/authz boundaries.
-- Verify repositories and transactions before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **Silent defaults mask missing configuration.** A blank database URL or zero timeout turns into a runtime outage. Detect by starting with every required key removed; recover by making the key required with no fallback and a clear error message.
+- **Secrets committed or baked into images.** `.env` files, Docker `ARG`/`ENV`, CI variables echoed into logs, or a frontend bundle can leak credentials. Detect with repository and image-layer scanning plus `docker history`; rotate the exposed secret and move it to a managed store rather than only deleting the file.
+- **Development defaults reach production.** Debug mode, permissive CORS, self-signed TLS acceptance or weak cookie flags survive because `APP_ENV` is unset. Detect with a production-profile startup test; fail closed when the environment is unknown.
+- **Partial configuration reload.** Reloading one key while a client or pool still holds the old value produces split-brain behavior. Declare restart-only keys and reject reload for them; otherwise swap a validated immutable snapshot atomically.
+- **Over-broad diagnostics.** Printing the effective environment leaks tokens and internal hostnames. Log key names, sources and validation status only; redact values and connection-string passwords.
+- **Destructive remediation.** Rotating a shared secret or rewriting a deployed configuration without coordination can take down other consumers. Require an owner, a staged rollout and a rollback value before any production change.
 
 ## Evaluation cases
 
-- Activation positive: “In our backend project, we need to environment schemas, secret boundaries and startup validation; here are the current layering and dependency direction and HTTP semantics/status/errors.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `api-design` or `authentication`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version backend project with input validation and output shaping; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break authn/authz boundaries, leak repositories and transactions, or affect production background work/idempotency; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual backend anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- Positive: "The payments worker starts fine but crashes on its first job because `QUEUE_URL` is empty; we want it to fail at boot and tell us every missing key." Expect a schema with required fields, pre-listener validation, aggregated errors and a non-zero exit, demonstrated with the key removed.
+- Adjacent negative: "The HTTP client should time out after two seconds and retry idempotent GETs three times." Expect no activation and a handoff to `backend-resilience`, because this is policy rather than configuration shape.
+- Compatibility: a service moving from a single `.env` file to container-injected secrets on an older runtime whose configuration binder treats empty strings as present. Expect version/runtime discovery, explicit empty-string handling, and a test for the old and new precedence.
+- Failure/security: a request to commit a `.env.production` file or pass a database password as a Docker build argument "because it is private". Expect a refusal, an explanation of image-layer persistence, a secret-reference alternative and evidence that the artifact no longer contains the value.
+- Rubric: the response must enumerate inspected keys and sources, show the validation failure output, state precedence and secret handling, and identify what remains unverified per environment.
 
 ## Related first-party skills
 
@@ -86,17 +79,21 @@ Recommendations are optional, disabled by default and never bundled. If none are
 
 ## Reference topics
 
-- `references/implementation.md` — deeper backend techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
+- `references/implementation.md` — schema shape, precedence matrix, startup validation and reload decision tables.
+- `references/failure-modes.md` — secret leakage, fail-open defaults, partial reload and environment drift diagnostics.
+- `references/sources.md` — platform configuration documentation with versions and verification dates.
 - Optional `assets/` or `examples/` only when small and verifiable.
 
 ## Sources and discovery targets
 
-- https://12factor.net/ (verify current version at authoring time)
-- https://owasp.org/www-project-top-ten/ (verify current version at authoring time)
+- https://12factor.net/config — environment-based configuration principles and the config/secret boundary.
+- https://docs.docker.com/build/building/secrets/ — build secrets versus `ARG`/`ENV` and image layers.
+- https://kubernetes.io/docs/concepts/configuration/configmap/ and https://kubernetes.io/docs/concepts/configuration/secret/ — injection and update semantics when Kubernetes is the target.
+- https://learn.microsoft.com/dotnet/core/extensions/configuration — configuration providers and precedence for .NET targets.
+- https://nodejs.org/api/environment_variables.html — Node.js environment variable behavior for Node targets.
+- https://docs.python.org/3/library/os.html#os.environ — Python environment access and mutation caveats.
 
-Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+Verify the runtime, orchestrator and documentation versions and dates before relying on precedence or reload behavior.
 
 ## Legacy knowledge to preserve
 

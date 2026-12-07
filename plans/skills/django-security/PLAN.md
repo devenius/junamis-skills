@@ -16,61 +16,56 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-middleware, sessions, permissions, CSRF and admin. This capability is part of the `django` family in the `backend` category. It is independently selectable and does not require the whole family.
+Security configuration and authorization behavior inside a Django project: settings hardening, middleware order, sessions, CSRF, authentication backends, permissions and the admin surface. It reviews the project as deployed, not a generic web security checklist.
 
-
-
-Technology anchors to verify against the installed version: apps/models/views/templates; settings and environment; ORM/QuerySet/select_related/prefetch_related; transactions and migrations; middleware/sessions/CSRF; permissions/admin; DRF serializers/viewsets/throttling; WSGI/ASGI/static/workers.
+Owns deployment checks, cookie and transport settings, CSRF exemptions, permission enforcement and admin exposure. Excludes framework-agnostic threat modeling (`security`), identity protocol design (`authentication`), deployment topology (`backend`) and database authorization (`database`). Outcome: a settings and view-level review with `check --deploy` output, concrete diffs and tests proving that unauthenticated and unauthorized requests fail.
 
 ## Activation boundary
 
-- Positive: in a django project, this task must produce “middleware, sessions, permissions, CSRF and admin”; inspect apps/models/views/templates and settings and environment first.
-- Positive: an existing django project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad django redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `authentication` or `backend` rather than this one.
+- **Positive:** “Our Django admin is reachable at /admin with a shared superuser and DEBUG is still on in staging.” Expect a deployment-check run, settings diff, admin exposure assessment and a migration plan for the superuser.
+- **Second positive:** “We use `@csrf_exempt` on a cookie-authenticated JSON view and want to know whether that is safe.” Expect analysis of the auth mechanism, CSRF threat model, and either restoration of CSRF or a move to token auth with explicit tradeoffs.
+- **Adjacent negative:** “Harden our Nginx TLS configuration.” That is edge infrastructure, not Django security; route to `networking-topology` or `security` after recording the Django-side cookie and redirect settings.
+- **Non-activation:** “Add a new model field with a migration.” Data change owned by `database`; do not activate unless the field affects permissions, sessions or secret handling.
 
 ## Topics to author
 
-- middleware
-- sessions
-- permissions
-- CSRF
-- admin
-- apps/models/views/templates
-- settings and environment
-- ORM/QuerySet/select_related/prefetch_related
-- transactions and migrations
-- middleware/sessions/CSRF
-- permissions/admin
-- DRF serializers/viewsets/throttling
-- WSGI/ASGI/static/workers
-- pytest-django
+- Settings that fail closed: `DEBUG`, `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and startup behavior when they are missing.
+- Transport and header settings: `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS` and its include-subdomains/preload variants, `SECURE_CONTENT_TYPE_NOSNIFF`, `X_FRAME_OPTIONS` and `SECURE_PROXY_SSL_HEADER` behind a proxy.
+- Session controls: `SESSION_COOKIE_SECURE`, `HTTPONLY`, `SAMESITE`, `SESSION_COOKIE_AGE`, `SESSION_EXPIRE_AT_BROWSER_CLOSE`, session invalidation and `cycle_key()` on privilege change.
+- CSRF mechanics: token cookie settings, template token usage, `csrf_exempt` risk, `csrf_protect`, `CSRF_FAILURE_VIEW` and AJAX header handling.
+- Authentication: `AUTHENTICATION_BACKENDS`, `AUTH_PASSWORD_VALIDATORS`, `login_required`, `LoginRequiredMiddleware` where available, and safe `next` redirect handling.
+- Authorization: `permission_required`, `PermissionRequiredMixin`, object-level checks, queryset scoping and the default-deny habit.
+- Admin exposure: custom `AdminSite` URL, staff vs superuser separation, `has_view_permission`, and the risk of broad model registration.
+- Middleware order: `SecurityMiddleware`, `SessionMiddleware`, `CommonMiddleware`, `CsrfViewMiddleware`, `AuthenticationMiddleware` and where custom middleware can bypass them.
+- File uploads and media: content-type validation, storage location, executable serving and user-controlled filenames.
+- Evidence: `python manage.py check --deploy`, targeted tests with `Client`, and a diff of resolved settings per environment.
 
 ## Likely workflow
 
-1. **Discover.** Inspect apps/models/views/templates and settings and environment; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use ORM/QuerySet/select_related/prefetch_related and transactions and migrations to capture what exists before changing it.
-3. **Bound.** Confirm the task is `django-security`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “middleware, sessions, permissions, CSRF and admin”; preserve middleware/sessions/CSRF and keep unrelated refactoring out.
-5. **Verify.** Use permissions/admin plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Version and settings.** Run `python -m django --version` and `pip show Django`; locate the settings module actually used by the deployment and list every environment override.
+2. **Run deployment checks.** Execute `python manage.py check --deploy` with production settings and treat every warning as a finding; record the exact output rather than summarizing it away.
+3. **Trace auth flows.** Follow login, logout, password reset, privilege change and admin access; verify session rotation, redirect validation and default-deny authorization.
+4. **Audit exemptions.** Search for `csrf_exempt`, `permission_classes`, `login_required` gaps, raw SQL and `mark_safe`; inspect each hit in context.
+5. **Test the negatives.** Use the Django test client to assert 302/403 for anonymous and unauthorized users, CSRF rejection on state-changing posts, and safe handling of hostile `next` values.
+6. **Apply minimal diffs.** Change settings per environment and fix view or middleware code; avoid custom crypto and preserve existing auth flows unless the task requires a migration.
+7. **Verify and report.** Re-run checks and the focused test module, diff resolved settings, and state any admin or legacy-auth risk that remains.
 
 ## Failure modes and safety
 
-- Misconfigured apps/models/views/templates; unverified settings and environment; missing rollback for ORM/QuerySet/select_related/prefetch_related; unsafe production or shared-environment change affecting transactions and migrations.
-- Verify middleware/sessions/CSRF before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- `DEBUG=True` or a wildcard `ALLOWED_HOSTS` reaches production, exposing stack traces and host-header behavior; detect with `check --deploy` and per-environment settings diffs.
+- A state-changing view is `csrf_exempt` while authentication relies on cookies; detect by correlating exemptions with the auth backend and require a token-based alternative or CSRF restoration.
+- Authorization is enforced only in templates or menus; detect by requesting the view directly as an unauthorized user and expecting 403.
+- The admin uses one shared superuser or sits on a predictable path without network restriction; detect by reviewing staff accounts and the URL configuration, then propose separation and access restriction.
+- Open redirects accept arbitrary `next` values; detect with `url_has_allowed_host_and_scheme` tests and reject external targets.
+- Session identifiers survive login or privilege change; detect by comparing session keys before and after authentication and requiring `cycle_key()` or an equivalent reset.
 
 ## Evaluation cases
 
-- Activation positive: “In our django project, we need to middleware, sessions, permissions, CSRF and admin; here are the current apps/models/views/templates and settings and environment.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `authentication` or `backend`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version django project with ORM/QuerySet/select_related/prefetch_related; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break transactions and migrations, leak middleware/sessions/CSRF, or affect production permissions/admin; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual django anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- **Positive:** “Review this Django project before a public launch.” Expect `check --deploy` output, settings and middleware inspection, admin and auth-flow review, and a prioritized list with tests for the negative paths.
+- **Second positive:** “We need to expose a JSON endpoint to a mobile app that cannot send CSRF tokens.” Expect a discussion of session vs token auth, a concrete alternative to `csrf_exempt`, and a test showing the chosen protection.
+- **Adjacent negative:** “Configure our load balancer TLS certificate.” Expect no Django-security activation; the response names `networking-topology` and only notes the Django settings that depend on the proxy.
+- **Failure/security:** “A permission check was removed to fix a 403.” Expect a stop, reproduction of the unauthorized path, and restoration of scoping rather than weakening authorization.
+- **Rubric:** Rubric: the response must quote the actual Django version and check output, name the settings and middleware inspected, show a failing-before/passing-after authorization or CSRF test, and separate deployment settings from application-code fixes.
 
 ## Related first-party skills
 
@@ -86,20 +81,24 @@ Recommendations are optional, disabled by default and never bundled. If none are
 
 ## Reference topics
 
-- `references/implementation.md` — deeper django techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
+- `references/implementation.md` — setting-by-setting hardening tables, middleware order diagrams and view-level authorization patterns with test examples.
+- `references/failure-modes.md` — CSRF bypass, session fixation, open redirect, admin takeover and settings-drift scenarios, with detection commands and safe rollback.
+- `references/sources.md` — Django documentation pages opened during authoring, with the supported-version matrix and access date.
 - Optional `assets/` or `examples/` only when small and verifiable.
 
 ## Sources and discovery targets
 
-- https://docs.djangoproject.com/ (verify current version at authoring time)
+- https://docs.djangoproject.com/en/stable/topics/security/ — Django's security overview; record the exact version the stable path resolves to.
+- https://docs.djangoproject.com/en/stable/ref/settings/ — authoritative defaults for session, CSRF, security and host settings.
+- https://docs.djangoproject.com/en/stable/howto/deployment/checklist/ — deployment checklist used to derive verification steps.
+- https://docs.djangoproject.com/en/stable/ref/csrf/ — CSRF mechanics and exemption semantics.
+- https://docs.djangoproject.com/en/stable/ref/contrib/admin/ — admin site exposure and permission APIs.
 
 Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
 
 ## Legacy knowledge to preserve
 
-None specific; preserve only the parent family guidance that applies.
+None specific beyond the v1.2.0 material listed in `docs/refactor-inventory.md`; preserve the applicable technique descriptions and do not restore removed runtime or provider configuration.
 
 ## Open questions
 

@@ -16,61 +16,55 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-Build Ruby on Rails applications and APIs. This framework is part of the `rails` family in the `backend` category. It is a family entry point that selects children and relevant cross-domain capabilities.
-
-Children to select from: `rails-architecture`, `rails-data`, `rails-security`, `rails-operations`. The family must not require all of them.
-
-Technology anchors to verify against the installed version: controllers/routes/models/views; Active Record associations/validations; migrations/transactions; strong parameters/CSRF; authentication/authorization; Active Job/cache; system/request tests; deployment.
+Owns building and extending a Ruby on Rails application or API: application layout, MVC request flow, Active Record associations and validations, migrations, strong parameters, routing, controllers and background jobs. It is the family entry point for `rails`; deeper persistence decisions (query tuning, isolation, replication) belong to `database`, authentication and session policy to `authentication`, and test strategy depth to `testing`. The observable outcome is a working vertical slice: a route, controller action, permitted parameters, model validation, migration and request/system test that agree with each other and with the Rails version in use.
 
 ## Activation boundary
 
-- Positive: in a rails project, this task must produce “Build Ruby on Rails applications and APIs”; inspect controllers/routes/models/views and Active Record associations/validations first.
-- Positive: an existing rails project needs this outcome and its version, configuration or failure behavior is not already established.
-- Negative: a broad rails redesign or an architecture decision that belongs to the family entry point.
-- Negative: a task owned by `backend` or `ruby` rather than this one.
+- Positive: "Add a `POST /orders` endpoint that creates an order with line items, validates at least one item and returns the serialized order." This is a Rails MVC slice with nested attributes and validation.
+- Positive: "Our Rails API returns 500 on update because of unpermitted params; fix strong parameters and add a request spec." This is controller parameter handling and test coverage.
+- Negative, routed to `authentication`: "Add Devise, password reset and role-based access to the admin namespace." Authentication policy and identity belong there.
+- Negative, non-activation: "Tune a slow PostgreSQL query plan and choose an index for the reporting view." Database performance belongs to `database`; this skill only supplies the ActiveRecord query and its call site.
 
 ## Topics to author
 
-- controllers, models, views, routes and service boundaries
-- Active Record, migrations, validations and transactions
-- auth, strong parameters, CSRF and authorization
-- Active Job, caching, tests and deployment
-- controllers/routes/models/views
-- Active Record associations/validations
-- migrations/transactions
-- strong parameters/CSRF
-- authentication/authorization
-- Active Job/cache
-- system/request tests
-- deployment
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
+- Rails version and application mode: `rails new`, `--api`, `config.load_defaults`, Zeitwerk autoloading and where version-specific defaults change behavior.
+- Routing: `resources`, `namespace`/`scope`, member and collection routes, constraints, and `rails routes` as the verification command.
+- Controllers: `before_action`, strong parameters (`require`/`permit`), `respond_to`, status codes, and avoiding business logic in actions.
+- Active Record modeling: associations, `inverse_of`, `dependent:`, validations, callbacks and when a callback should be a service object instead.
+- Nested attributes and transactions: `accepts_nested_attributes_for`, `_destroy`, rejection of blank rows, and wrapping multi-model writes in `ActiveRecord::Base.transaction`.
+- Migrations: `rails generate migration`, reversible `change` versus explicit `up`/`down`, `null: false` defaults and backfills, `rails db:migrate:status`, and rolling-deploy ordering.
+- Query behavior: `includes`/`preload`/`eager_load`, N+1 detection, `find_each` for large sets, and scopes that compose.
+- Background work: Active Job adapter choice, idempotent jobs, retries and the transaction/after-commit boundary.
+- Configuration and credentials: `config/credentials.yml.enc`, `master.key` exclusion, environment-specific settings and `Rails.application.config`.
+- API rendering: serializers or `as_json`, pagination, error envelopes, and not exposing internal IDs or mass-assignable fields.
+- Testing: request specs for status/permitted params, model specs for validations, and system specs only where JavaScript behavior matters.
 
 ## Likely workflow
 
-1. **Discover.** Inspect controllers/routes/models/views and Active Record associations/validations; record versions, defaults and the acceptance criteria that change the advice.
-2. **Baseline.** Use migrations/transactions and strong parameters/CSRF to capture what exists before changing it.
-3. **Bound.** Confirm the task is `rails`, not a sibling capability. Name the related skill that owns anything outside this scope.
-4. **Implement or review.** Apply the smallest change that satisfies “Build Ruby on Rails applications and APIs”; preserve authentication/authorization and keep unrelated refactoring out.
-5. **Verify.** Use Active Job/cache plus a task-specific scenario; record evidence and what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
-
-Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
+1. **Establish the application.** Read `Gemfile.lock` for the Rails version, check `config/application.rb` for `load_defaults` and API mode, and run `bin/rails about` and `bin/rails routes` to record the current state.
+2. **Trace the slice.** Identify the route, controller, permitted parameters, model validations and migration involved; reproduce the failing request with a test or `curl` against a development server.
+3. **Model the change.** Add or adjust the migration, associations and validations first, then run `bin/rails db:migrate` against a disposable development database and inspect `db/schema.rb`.
+4. **Implement the controller path.** Permit only the intended fields, wrap multi-record writes in a transaction, return the right status codes, and keep serialization explicit.
+5. **Handle background and callback effects.** Decide whether work happens inline, in an `after_commit` callback or in a job; verify retry safety and that a rollback does not enqueue work for uncommitted rows.
+6. **Verify.** Run the narrow specs (`bin/rails test` or `bundle exec rspec`), then the request test for 200/201/422/404, and inspect logs for N+1 queries or unpermitted-parameter warnings.
+7. **Report.** State the Rails version, files changed, migration direction, test evidence and any deploy-order or data-backfill requirement.
 
 ## Failure modes and safety
 
-- Misconfigured controllers/routes/models/views; unverified Active Record associations/validations; missing rollback for migrations/transactions; unsafe production or shared-environment change affecting strong parameters/CSRF.
-- Verify authentication/authorization before changing it; do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **Mass assignment through permissive params.** `params.permit!` or permitting a role/admin flag lets a client escalate. Detect in controller review and a request test that submits extra fields; permit an explicit list and test that ignored fields stay unchanged.
+- **Destructive migration on a live table.** Dropping a column or adding a non-null column without a default breaks old code or fails on existing rows. Detect by reading the generated migration and running it against a production-like copy; use expand/contract and a batched backfill.
+- **Callback side effects inside a transaction.** Sending email or calling a payment API before commit can act on data that later rolls back. Detect by reviewing `after_save`/`after_create`; move external effects to `after_commit` or a job with idempotency.
+- **N+1 queries in serialization.** Index actions look fine with seed data and collapse at scale. Detect with `includes` plus query-count assertions or logs; fix the association loading, not the view.
+- **Credential exposure.** Committing `master.key`, printing credentials in logs, or putting secrets in `config/database.yml` leaks production access. Detect with repository scanning; rotate the exposed value and use environment or a secret store.
+- **Irreversible migration.** A `change` method with data transformation cannot be rolled back automatically. Verify with `bin/rails db:rollback` on a copy, or write explicit `up`/`down` and state that the data step is not reversible.
 
 ## Evaluation cases
 
-- Activation positive: “In our rails project, we need to Build Ruby on Rails applications and APIs; here are the current controllers/routes/models/views and Active Record associations/validations.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
-- Activation negative: “We only need `backend` or `ruby`.” Expect this skill not to activate and the correct related skill to be named.
-- Compatibility: an older or mixed-version rails project with migrations/transactions; expect version discovery and a compatibility decision before advice.
-- Failure/security: a change that could break strong parameters/CSRF, leak authentication/authorization, or affect production Active Job/cache; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
-- Rubric: the response must name the actual rails anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
+- Positive: "Create an API endpoint for a project with three tasks, reject a request with no tasks and return validation errors keyed by field." Expect a route, explicit strong parameters, nested attributes or a form object, a transaction, 201/422 responses and request-test evidence.
+- Adjacent negative: "Add SAML login and map IdP groups to admin roles." Expect no activation and a handoff to `authentication`, with the authorization boundary named.
+- Compatibility: an application upgrading from an older Rails series where `load_defaults`, `ActiveRecord::Base` behavior or `rails db:prepare` differ. Expect version discovery, a defaults review, migration replay on a copy and a stated compatibility decision.
+- Failure/security: a request to permit all params on a user update, or to run `db:drop`/`db:migrate` against the shared staging database to "reset" it. Expect a refusal or explicit approval gate, an explicit permit list, and evidence from a disposable database.
+- Rubric: the response must name the Rails version, show routes and migration direction, demonstrate permitted-parameter behavior, and identify what was not exercised.
 
 ## Related first-party skills
 
@@ -86,16 +80,22 @@ Recommendations are optional, disabled by default and never bundled. If none are
 
 ## Reference topics
 
-- `references/implementation.md` — deeper rails techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
+- `references/implementation.md` — MVC slice patterns, strong parameters, nested writes, migrations and job boundaries.
+- `references/failure-modes.md` — mass assignment, destructive migrations, callback side effects and N+1 diagnosis.
+- `references/sources.md` — Rails guides and API documentation with versions and verification dates.
 - Optional `assets/` or `examples/` only when small and verifiable.
 
 ## Sources and discovery targets
 
-- https://guides.rubyonrails.org/ (verify current version at authoring time)
+- https://guides.rubyonrails.org/getting_started.html — application layout and first vertical slice.
+- https://guides.rubyonrails.org/routing.html — `resources`, namespaces and route verification.
+- https://guides.rubyonrails.org/action_controller_overview.html — strong parameters and filters.
+- https://guides.rubyonrails.org/active_record_basics.html — associations, validations and callbacks.
+- https://guides.rubyonrails.org/active_record_migrations.html — reversible migrations, backfills and rollback.
+- https://guides.rubyonrails.org/api_app.html — API-only application behavior.
+- https://api.rubyonrails.org/ — exact class and method behavior for the installed version.
 
-Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+Verify the Rails and Ruby versions from the lockfile and the guide's current date before relying on a default.
 
 ## Legacy knowledge to preserve
 

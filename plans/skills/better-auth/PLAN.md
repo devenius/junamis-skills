@@ -30,7 +30,7 @@ It does not re-teach password hashing, session theory, OAuth/OIDC validation or 
 - Negative: "Design a custom permission model for our app." Use `authentication-authorization`.
 - Negative: "Implement our own auth server without a framework." Use `authentication` and the relevant children.
 
-## Child selection
+### Child selection
 
 | Child | Select when | Do not select when |
 |---|---|---|

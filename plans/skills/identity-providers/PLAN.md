@@ -30,7 +30,7 @@ It does not own protocol theory (`authentication-oauth-oidc`), application autho
 - Negative: "Set up Better Auth." Use `better-auth`.
 - Negative: "Implement a custom OAuth server." Use `authentication-oauth-oidc` only for the client side; a custom server is out of scope.
 
-## Child selection
+### Child selection
 
 | Child | Select when | Do not select when |
 |---|---|---|

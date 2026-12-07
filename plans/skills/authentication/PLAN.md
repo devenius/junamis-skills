@@ -30,7 +30,7 @@ It deliberately does not re-teach password hashing, cookie internals, OAuth mess
 - Negative: "Migrate 40,000 users from Auth0 to Clerk." Use `identity-providers-migration`.
 - Negative: "Design the threat model for the identity service." Use `security-threat-modeling`.
 
-## Distinctive scope boundaries and child selection
+### Child selection
 
 The family owns the cross-cutting decisions: identity provider or self-hosted auth, identifier and account model, assurance level, session versus token strategy, recovery, MFA posture, tenancy, and the deny-by-default enforcement boundary. Load it when several of these interact or when the correct child is not yet clear.
 

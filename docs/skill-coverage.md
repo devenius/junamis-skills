@@ -11,8 +11,8 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Capabilities | 480 |
 | Ready | 25 |
 | Planned | 577 |
-| Priority plans (deeply authored) | 242 |
-| Scoped outlines (anchored, to expand) | 335 |
+| Priority plans (deeply authored) | 247 |
+| Scoped outlines (anchored, to expand) | 330 |
 
 ## By category
 

@@ -126,7 +126,7 @@ None. Better Auth session options and plugin APIs change between releases, and e
 - Better Auth cookies: https://www.better-auth.com/docs/concepts/cookies — confirm cookie and cache behavior.
 - Better Auth email and password: https://www.better-auth.com/docs/authentication/email-password — verification and reset flows; verify version.
 - Better Auth plugins: https://www.better-auth.com/docs/concepts/plugins — plugin compatibility and hooks.
-- Better Auth two-factor plugin: https://www.better-auth.com/docs/plugins/two-factor — challenge and session effects.
+- Better Auth two-factor plugin: https://www.better-auth.com/docs/plugins/2fa — challenge and session effects.
 - Better Auth organization plugin: https://www.better-auth.com/docs/plugins/organization — membership and active organization behavior.
 - Better Auth admin plugin: https://www.better-auth.com/docs/plugins/admin — impersonation and role behavior.
 - Better Auth GitHub repository: https://github.com/better-auth/better-auth — types and source for the installed tag.

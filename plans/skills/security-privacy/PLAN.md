@@ -126,7 +126,7 @@ None. Privacy obligations are jurisdiction-, contract- and sector-specific, and 
 - OWASP Logging Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html — data that should not be logged; verify revision.
 - GDPR (EU) 2016/679: https://eur-lex.europa.eu/eli/reg/2016/679/oj — primary legal text; interpretation belongs to counsel.
 - ICO data protection guidance: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/ — regulator guidance; verify current pages and jurisdiction.
-- CNIL GDPR guidance: https://www.cnil.fr/en/gdpr — regulator guidance; verify current pages and jurisdiction.
+- CNIL GDPR guidance: https://www.cnil.fr/en — regulator guidance; verify current pages and jurisdiction.
 
 Do not cite a source as reviewed until it has been opened and its version or date recorded. Legal texts and regulator guidance change; this plan provides engineering method, not legal advice.
 

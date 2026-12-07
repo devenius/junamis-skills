@@ -115,7 +115,7 @@ None. No external recommendation is required, and a generic threat-model templat
 - OWASP Threat Dragon: https://owasp.org/www-project-threat-dragon/ — open-source modeling notation and tool behavior; verify the current release.
 - Threat Modeling Manifesto: https://www.threatmodelingmanifesto.org/ — values and practices; verify the current revision.
 - NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments: https://csrc.nist.gov/pubs/sp/800/30/r1/final — risk framing and assessment vocabulary; verify edition and date.
-- NIST SP 800-154, Guide to Data-Centric System Threat Modeling: https://csrc.nist.gov/pubs/sp/800/154/final — data-centric elicitation; verify edition and date.
+- NIST SP 800-154, Guide to Data-Centric System Threat Modeling: https://csrc.nist.gov/pubs/sp/800/154/ipd — data-centric elicitation; this is an initial public draft, so verify its current status and date before citing it as final.
 - NIST SP 800-160 Vol. 1 Rev. 1, Systems Security Engineering: https://csrc.nist.gov/pubs/sp/800/160/v1/r1/final — security design principles and lifecycle context; verify edition.
 
 Do not cite a source as reviewed until it has been opened and its version or date recorded. Standards and tool behavior change; mark edition-dependent advice in the future skill.

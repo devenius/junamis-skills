@@ -124,9 +124,9 @@ None. Better Auth security options and plugin behavior are version-specific, and
 
 ## Sources and discovery targets
 
-- Better Auth security documentation: https://www.better-auth.com/docs/concepts/security — confirm trusted origins and CSRF behavior for the installed version.
+- Better Auth security options reference: https://www.better-auth.com/docs/reference/security — confirm trusted origins and CSRF behavior for the installed version.
 - Better Auth account linking: https://www.better-auth.com/docs/concepts/users-accounts — confirm linking options and verification semantics.
-- Better Auth two-factor plugin: https://www.better-auth.com/docs/plugins/two-factor — enrollment, recovery and step-up.
+- Better Auth two-factor plugin: https://www.better-auth.com/docs/plugins/2fa — enrollment, recovery and step-up.
 - Better Auth organization plugin: https://www.better-auth.com/docs/plugins/organization — roles, invitations and active organization.
 - Better Auth admin plugin: https://www.better-auth.com/docs/plugins/admin — impersonation and role management.
 - Better Auth API key plugin: https://www.better-auth.com/docs/plugins/api-key — scopes, expiry and rate limits.

@@ -130,7 +130,7 @@ None registered. Better Auth changes quickly and external tutorials frequently t
 - Better Auth database and adapter concepts: https://www.better-auth.com/docs/concepts/database — confirm option names for the installed version.
 - Better Auth session management: https://www.better-auth.com/docs/concepts/session-management — confirm expiry and cookie semantics.
 - Better Auth plugins: https://www.better-auth.com/docs/concepts/plugins — verify plugin compatibility.
-- Better Auth two-factor plugin: https://www.better-auth.com/docs/plugins/two-factor — verify version and enrollment behavior.
+- Better Auth two-factor plugin: https://www.better-auth.com/docs/plugins/2fa — verify version and enrollment behavior.
 - Better Auth organization plugin: https://www.better-auth.com/docs/plugins/organization — verify roles and invitation behavior.
 
 Do not cite a source as reviewed until it has been opened and its version or date recorded. Documentation paths and option names change between releases; prefer the installed package's types when they conflict with a web page.

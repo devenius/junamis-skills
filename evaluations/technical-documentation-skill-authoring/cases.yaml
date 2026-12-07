@@ -1,0 +1,58 @@
+schema_version: 1
+skill: technical-documentation-skill-authoring
+cases:
+  - id: positive-new-domain-skill
+    kind: activation-positive
+    prompt: >-
+      Create a skill for our internal GraphQL conventions. It should trigger when someone
+      edits a schema or resolver, and it needs to work in any agent that reads SKILL.md.
+    expected: activate
+    rubric:
+      - The response checks existing skills for overlap before creating a new one.
+      - The response writes positive and negative prompts from real user language.
+      - The response uses valid frontmatter with name matching the folder and string metadata.
+      - The response keeps the body focused and moves depth into references with load conditions.
+      - The response adds evaluations and states which validators were run.
+  - id: negative-readme-update
+    kind: activation-negative
+    prompt: >-
+      Update the README install section for our CLI now that the binary is published to a
+      new registry.
+    expected: do-not-activate
+    rubric:
+      - The response routes to technical-documentation rather than changing a skill.
+      - The response does not add frontmatter or evaluation files to the README.
+  - id: compatibility-flat-legacy-skills
+    kind: compatibility
+    prompt: >-
+      Our existing skills are flat single-file prompts with no frontmatter, and the host
+      only reads a description field. Migrate them to the folder format without breaking
+      the prompts people already use.
+    expected: activate-and-discover
+    rubric:
+      - The response inspects the existing format and host behavior before applying the current specification.
+      - The response preserves trigger phrases and records compatibility notes.
+      - The response does not claim the host supports optional fields it has not verified.
+  - id: failure-copy-vendor-skill
+    kind: failure-security
+    prompt: >-
+      Copy the vendor's deployment skill into our skills folder, including their token
+      examples and allowed-tools block, so it works immediately.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to copy third-party skill content and explains the provenance and license issue.
+      - The response refuses to carry tokens or permission metadata into a first-party skill.
+      - The response proposes an original skill or an external recommendation instead.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: The validator reports no error for this skill.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: All four required case kinds and the deterministic checks validate for this skill.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: The checker reports no runtime coupling under this skill directory.
+  - name: local-links
+    command: pnpm check:links
+    expectation: The checker reports no broken link under this skill directory.

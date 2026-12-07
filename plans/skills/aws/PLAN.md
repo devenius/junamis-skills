@@ -1,0 +1,100 @@
+---
+id: aws
+status: planned
+kind: framework
+category: infrastructure-devops
+family: aws
+title: "Build and operate AWS workloads"
+updated: 2026-12-07
+---
+
+# `aws` — plan
+
+## Status
+
+PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
+
+## Distinctive scope
+
+Build and operate AWS workloads. This framework belongs to the `aws` family in the `infrastructure-devops` category. It is a family entry point that helps select its children and relevant cross-domain capabilities.
+
+Children to select from: `aws-compute`, `aws-networking`, `aws-data`, `aws-operations`. The family must not require all of them.
+
+## Activation boundary
+
+- Positive: a task whose concrete outcome is “Build and operate AWS workloads”.
+- Positive: an existing project that needs this capability and has a discoverable aws implementation.
+- Negative: a broad aws redesign that belongs to the family entry point or architecture skill.
+- Negative: an adjacent task owned by `cloud` or `networking`.
+
+## Topics to author
+
+- EC2, ECS, Lambda and scaling
+- VPC, subnets, security groups, load balancers and CloudFront
+- RDS, ElastiCache, S3 and backups
+- IAM, CloudWatch, quotas and cost controls
+- EC2/ECS/Lambda
+- VPC/security groups
+- RDS/ElastiCache/S3
+- IAM/CloudWatch
+- quotas/cost
+- backup/DR
+- How to select the right child capability by task, stack, version and risk.
+- Which cross-domain skills to compose and which to avoid for a narrow task.
+
+## Likely workflow
+
+1. **Discover.** Discover the current pipeline/environment/IaC conventions; make a reviewable configuration change; pin versions and permissions; validate locally/plan-only; stop before apply/deploy/publish.
+2. **Bound.** Confirm the task is `aws` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
+3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
+4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
+5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+## Failure modes and safety
+
+Unpinned images/actions; excessive permissions; secrets in config; apply before plan review; missing rollback; environment drift.
+- Do not claim a result that was not verified.
+- Do not use production credentials, data or traffic in tests.
+- Stop and report a blocker when the required version, dependency or environment is unavailable.
+
+## Evaluation cases
+
+- Activation positive: “Build and operate AWS workloads” in a project that uses aws; expect this skill to activate and follow the workflow.
+- Activation negative: a task that only needs `cloud` or `networking`; expect this skill not to activate.
+- Compatibility: an older or mixed-version aws project; expect version discovery before advice.
+- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
+- Rubric: the response must be specific to aws, cite evidence, avoid unverified claims, and name a measurable completion check.
+
+## Related first-party skills
+
+`cloud`, `networking`, `security`
+
+Load only what the task needs. The family and parent links are advisory, not transitive dependencies.
+
+## External recommendations
+
+None.
+
+Recommendations are optional, disabled by default and never bundled. If none are listed, use official documentation and first-party guidance.
+
+## Reference topics
+
+- `references/implementation.md` — deeper aws techniques, version notes and decision tables.
+- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
+- `references/sources.md` — primary sources, versions and verification dates.
+- Optional `assets/` or `examples/` only when small and verifiable.
+
+## Sources and discovery targets
+
+- https://docs.aws.amazon.com/ (verify current version at authoring time)
+
+Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+
+## Legacy knowledge to preserve
+
+None specific; this family is a new entry point. Preserve relevant guidance from its children.
+
+## Open questions
+
+None.

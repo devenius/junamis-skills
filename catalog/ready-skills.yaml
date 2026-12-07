@@ -1,0 +1,78 @@
+schema_version: 1
+generated_from: catalog/skills.yaml
+skills:
+  - id: project-discovery
+    path: skills/project-discovery
+    description: Detect existing stack, versions, conventions and constraints
+  - id: project-discovery-compatibility
+    path: skills/project-discovery-compatibility
+    description: supported versions, deprecations, environment checks and migration evidence
+  - id: software-architecture
+    path: skills/software-architecture
+    description: Design maintainable systems and choose architecture based on requirements
+  - id: software-architecture-architecture-decisions
+    path: skills/software-architecture-architecture-decisions
+    description: alternatives, consequences, ADR lifecycle and review
+  - id: software-engineering
+    path: skills/software-engineering
+    description: Apply general engineering workflows without provider dependencies
+  - id: software-engineering-code-review
+    path: skills/software-engineering-code-review
+    description: correctness, risks, maintainability, evidence and severity
+  - id: software-engineering-dependency-management
+    path: skills/software-engineering-dependency-management
+    description: lockfiles, vulnerability review, upgrades and reproducibility
+  - id: software-engineering-refactoring
+    path: skills/software-engineering-refactoring
+    description: behavior preservation, incremental seams, compatibility and rollback
+  - id: technical-documentation
+    path: skills/technical-documentation
+    description: Create and maintain accurate technical documents
+  - id: technical-documentation-documentation-maintenance
+    path: skills/technical-documentation-documentation-maintenance
+    description: drift detection, navigation, deprecation and ownership
+  - id: technical-documentation-research
+    path: skills/technical-documentation-research
+    description: official sources, version matching, uncertainty and citations
+  - id: technical-documentation-skill-authoring
+    path: skills/technical-documentation-skill-authoring
+    description: skill design, progressive disclosure, evaluation and provenance
+  - id: technical-documentation-technical-handoff
+    path: skills/technical-documentation-technical-handoff
+    description: completed work, evidence, limitations and next steps
+  - id: database
+    path: skills/database
+    description: Design and operate data persistence systems
+  - id: database-migrations
+    path: skills/database-migrations
+    description: expand-contract, backfills, rollback and verification
+  - id: security
+    path: skills/security
+    description: Engineer secure software and infrastructure
+  - id: security-auditing
+    path: skills/security-auditing
+    description: evidence, impact, severity, remediation and retest
+  - id: performance
+    path: skills/performance
+    description: Measure and improve system performance
+  - id: performance-budgets
+    path: skills/performance-budgets
+    description: latency, Web Vitals, resource and cost budgets
+  - id: devops
+    path: skills/devops
+    description: Design safe delivery and infrastructure operations
+  - id: devops-deployment
+    path: skills/devops-deployment
+    description: immutable releases, smoke tests, canary and rollback
+  - id: devops-release
+    path: skills/devops-release
+    description: semver, changelogs, compatibility and release verification
+  - id: reliability
+    path: skills/reliability
+    description: Build resilient services and recovery processes
+  - id: reliability-incident-response
+    path: skills/reliability-incident-response
+    description: detection, triage, containment, mitigation and communication
+  - id: reliability-rollback
+    path: skills/reliability-rollback
+    description: known-good artifacts, database compatibility and verification

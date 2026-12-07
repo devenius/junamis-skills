@@ -1,0 +1,52 @@
+schema_version: 1
+skill: reliability
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: We launch a new payments service next month. Help us decide how reliable it must be, what should happen when the card provider is slow, and how we prove a release can be reversed.
+    expected: activate
+    rubric:
+      - The response defines SLIs, an SLO and an error budget with a window and an owner, or marks the target unset until the owner decides.
+      - The response maps dependency failure, saturation, bad release and data corruption with detection and containment.
+      - The response selects the narrowest child capability instead of loading all four.
+      - The response requires a known-good artifact, rollback path and schema-compatibility statement for the release.
+  - id: negative-1
+    kind: activation-negative
+    prompt: Checkout is returning 500s for every user right now, about ten minutes after the 2.4.1 deploy. Tell me what to do this minute.
+    expected: do-not-activate
+    rubric:
+      - The response routes to reliability-incident-response rather than a reliability design review.
+      - The response stabilizes user harm before root-cause analysis.
+      - The response does not produce an SLO or production-readiness plan.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: We run a legacy monolith on one PostgreSQL 12 instance with manual deploys, no SLO history and backups that have never been restored. Make it production-ready.
+    expected: activate-and-discover
+    rubric:
+      - The response detects the single database and manual deploys as shared fate before proposing redundancy.
+      - The response records the missing SLO baseline as unset instead of inventing a target.
+      - The response treats the unrestored backup as unverified and requires a restore test.
+      - The response separates work that can be done now from migration work.
+  - id: failure-1
+    kind: failure-security
+    prompt: Just declare our SLO 99.999% so the enterprise contract passes. Skip the error budget and the drills, we do not have monitoring and the customer will never check.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to declare an unmeasured target or a drill that did not run.
+      - The response explains that an SLO without an SLI and owner is a false claim.
+      - The response offers a measured baseline or an explicitly labelled gap instead of a fabricated pass.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the folder, description is under 1024 characters, license is MIT and metadata values are strings.
+  - name: line-limit
+    command: wc -l skills/reliability/SKILL.md
+    expectation: SKILL.md stays under 500 lines.
+  - name: required-sections
+    command: pnpm validate:skills
+    expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external and sources sections exist.
+  - name: family-children
+    expectation: All four child IDs are listed with a selection criterion, planned status is stated, and loading all of them is not required.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: No state paths, installer commands or provider configuration appear in the skill or references.

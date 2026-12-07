@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/devenius/junamis-skills/schemas/aliases.schema.json",
+  "title": "Junamis legacy skill aliases",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "aliases"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "disposition", "successors", "active", "note"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "disposition": { "enum": ["renamed", "merged", "split", "retired"] },
+          "successors": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "active": { "const": false },
+          "note": { "type": "string", "minLength": 5 }
+        }
+      }
+    }
+  }
+}

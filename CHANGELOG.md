@@ -2,6 +2,31 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** `junamis-skills` is now a standalone, first-party Agent Skills library. The installer, orchestration runtime, agent definitions, communication center, design registry, permission compiler, provider integration, external installer and publish/release automation are removed from this branch.
+- The repository is consumed directly from a Git checkout. Ready skills are copied individually; there is no consumer resolver or installation service.
+- The static catalog contains 602 IDs (122 families, 480 capabilities): 25 ready and 577 planned. Planned skills have real `PLAN.md` files under `plans/skills/` and are not discoverable as ready skills.
+- External skills are inert, optional recommendations only. No external content is bundled or installed. Repository existence and selector paths were verified on 2026-12-07; licenses are recorded only where upstream metadata provides them.
+- Validation is deterministic and offline after dependency installation. CI runs only skill-quality checks.
+
+### Added
+
+- `catalog/`, `schemas/`, `templates/`, `evaluations/` and `scripts/` for static cataloguing, strict validation and deterministic generation.
+- `docs/architecture.md`, `docs/authoring.md`, `docs/composition.md`, `docs/external-recommendations.md`, `docs/upgrading-from-v1.md`, `docs/refactor-inventory.md` and `docs/skill-coverage.md`.
+
+### Removed
+
+- `src/`, `bin/`, `library/`, `test/`, `opencode.json`, `junamis-skills.yml`, `CLAUDE.md`, `skills-lock.json`, `.npmrc.example`, the runtime schemas, runtime scripts, runtime documentation, publish/release workflows and obsolete TypeScript/ESLint configuration.
+- `route`, `route-external` and `agent-permissions` are retired with no successor. Their history remains at `v1.2.0`.
+
+### Preserved
+
+- The historical `v1.2.0` tag, GitHub release and Git history are unchanged. The MIT license and the complete historical changelog are preserved.
+- Portable first-party engineering guidance from the legacy skills is carried into ready skills or specific plans; the file-level accounting is in `docs/refactor-inventory.md`.
+
 ## [1.2.0] - 2026-12-06
 
 ### Added

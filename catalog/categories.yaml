@@ -1,0 +1,38 @@
+schema_version: 1
+categories:
+  - id: foundation
+    title: Foundation skills
+    order: 1
+  - id: languages
+    title: Languages and runtimes
+    order: 2
+  - id: web-frontend
+    title: Web frontend and design
+    order: 3
+  - id: full-stack
+    title: Full-stack and web frameworks
+    order: 4
+  - id: backend
+    title: Backend and API engineering
+    order: 5
+  - id: mobile-desktop
+    title: Mobile and desktop development
+    order: 6
+  - id: data-persistence
+    title: Data, persistence and messaging
+    order: 7
+  - id: security-identity
+    title: Security and identity
+    order: 8
+  - id: product-integrations
+    title: Product and API integrations
+    order: 9
+  - id: testing-quality
+    title: Testing and quality engineering
+    order: 10
+  - id: infrastructure-devops
+    title: Infrastructure, DevOps and operations
+    order: 11
+  - id: developer-tooling
+    title: Developer tooling and build systems
+    order: 12

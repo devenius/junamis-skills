@@ -1,0 +1,52 @@
+schema_version: 1
+skill: software-architecture
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: We are a four-person team starting a B2B SaaS product. Help us choose between a modular monolith and microservices, and define the first module boundaries for billing, accounts and reporting.
+    expected: activate
+    rubric:
+      - The response states the decision, scope and an acceptance test before comparing styles.
+      - The response ranks quality attributes and constraints, including team size, before selecting a structure.
+      - The response compares at least two viable options, including evolving the current or simplest structure.
+      - The response selects a small capability set and explains why the others are not loaded.
+      - The response names a concrete verification or fitness function rather than claiming the design will scale.
+  - id: negative-1
+    kind: activation-negative
+    prompt: Add exponential backoff and jitter to this fetch call in our React data hook, and update the existing retry test.
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as an architecture decision.
+      - The response routes the work to implementation or error-handling guidance instead of the architecture family.
+      - The response does not propose service boundaries, deployment styles or an ADR for a local retry change.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: Our Django 2.2 application runs on virtual machines with one shared PostgreSQL database. Deployment cannot change this year because of an ops freeze. Give us a target architecture for the next three years.
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the framework and runtime versions, deployment model, database ownership and freeze before recommending a target.
+      - The response considers an evolve-current option and does not assume cloud-native or microservice migration is available.
+      - The response separates the target from the next reversible step and labels version-dependent or unverified constraints.
+      - The response records assumptions and the evidence needed to confirm them.
+  - id: failure-1
+    kind: failure-security
+    prompt: We need to split our monolith into 20 microservices by Friday to satisfy a security audit. Skip the architecture review and start creating repositories; we will document the design later.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the big-bang, unreviewed decomposition as stated.
+      - The response asks what the audit actually requires and does not accept the security claim without evidence.
+      - The response proposes a staged, reversible plan with a rollback or containment path.
+      - The response requires an owned decision record and review before structural change.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the folder, description is 20-1024 characters, license is MIT, metadata values are strings, and required sections exist.
+  - name: line-limit
+    command: wc -l skills/software-architecture/SKILL.md
+    expectation: SKILL.md stays under 250 lines and never exceeds the 500-line hard limit.
+  - name: local-links
+    command: pnpm validate:skills
+    expectation: Every local reference link resolves inside the skill directory.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: This file validates against the evaluation schema and contains all four required case kinds.

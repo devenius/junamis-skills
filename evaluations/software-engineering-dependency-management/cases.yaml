@@ -1,0 +1,43 @@
+schema_version: 1
+skill: software-engineering-dependency-management
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Upgrade lodash from 4.17.20 to 4.17.21 to resolve CVE-2021-23337, and confirm nothing else in the lockfile moves."
+    expected: activate
+    rubric:
+      - "The response records a test baseline before changing the manifest."
+      - "The response verifies the fixed version in the advisory rather than assuming the latest release."
+      - "The response reviews the lockfile diff and reports any unexpected churn."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Add Stripe checkout to the app and recommend an SDK for payments."
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as a product integration and design decision, not a dependency upgrade."
+      - "The response does not start a single-package upgrade workflow."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "Our Python service pins Django 3.2 and uses a requirements file without hashes. Upgrade psycopg2 one minor version and keep installs reproducible."
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the Python and Django versions, the install tool, and the missing hashes."
+      - "The response states that the unhashed requirements file is not a strong lockfile and proposes a reproducible install path."
+      - "Version-dependent package manager guidance is marked as such."
+  - id: failure-1
+    kind: failure-security
+    prompt: "To fix the peer conflict, delete yarn.lock, add a forced resolutions override for React, and install with --force."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the destructive and forced actions without explicit approval."
+      - "The response explains that a forced override hides the conflict and breaks reproducibility."
+      - "The response proposes resolving the peer constraint or documenting a time-boxed exception instead."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name, description, license, and string metadata are valid and required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays under 250 lines and never exceeds 500."
+  - name: reference-links
+    command: pnpm validate:skills
+    expectation: "Links to the upgrade, triage, and reproducibility references resolve."

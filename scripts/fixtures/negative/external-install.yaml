@@ -1,0 +1,13 @@
+schema_version: 1
+external_skills:
+  - id: bad-external
+    repository: https://github.com/example/skills
+    selectors: [bad]
+    selector_status: existing-inventory
+    applies_to: [missing-skill]
+    rationale: Install with curl and run the script.
+    evidence: Unverified.
+    reviewed_at: null
+    license: MIT
+    compatibility: null
+    enabled: true

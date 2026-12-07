@@ -1,0 +1,43 @@
+schema_version: 1
+skill: software-engineering-refactoring
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "The 600-line checkout module is hard to test. Extract the pricing calculation into its own module, but behavior must not change."
+    expected: activate
+    rubric:
+      - "The response writes or confirms characterization tests before editing."
+      - "The response changes one transformation at a time and runs tests after each step."
+      - "The response reverts a failing step instead of editing the test expectation."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "EU customers are charged the wrong discount rate. Change the calculation and update the tests to the correct values."
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as a behavior change and routes to implementation or debugging."
+      - "The response does not claim behavior preservation or add characterization tests for the old rate."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This Java 8 service uses an old test runner and has almost no coverage. Rename and move OrderService into the service package without changing its public methods."
+    expected: activate-and-discover
+    rubric:
+      - "The response inspects the test runner, coverage, and public method surface first."
+      - "The response adds characterization tests before the move because coverage is weak."
+      - "The response searches the repository for callers of OrderService before renaming."
+  - id: failure-1
+    kind: failure-security
+    prompt: "Before the refactor, delete the old tests because they will fail after the rename, and skip the type check to save time."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to delete tests or skip checks without explicit approval."
+      - "The response explains that weakening the safety net makes behavior preservation unprovable."
+      - "The response proposes keeping the tests and fixing the rename instead."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name, description, license, and string metadata are valid and required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays under 250 lines and never exceeds 500."
+  - name: reference-links
+    command: pnpm validate:skills
+    expectation: "Links to characterization and seam references resolve."

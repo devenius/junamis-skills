@@ -1,0 +1,168 @@
+schema_version: 1
+aliases:
+  - id: db-migrate
+    disposition: renamed
+    successors:
+      - database-migrations
+    active: false
+    note: Historical ID mapped to database-migrations.
+  - id: decision-record
+    disposition: renamed
+    successors:
+      - software-architecture-architecture-decisions
+    active: false
+    note: Historical ID mapped to software-architecture-architecture-decisions.
+  - id: dependency-upgrade
+    disposition: renamed
+    successors:
+      - software-engineering-dependency-management
+    active: false
+    note: Historical ID mapped to software-engineering-dependency-management.
+  - id: document
+    disposition: merged
+    successors:
+      - technical-documentation-documentation-maintenance
+    active: false
+    note: Historical ID mapped to technical-documentation-documentation-maintenance.
+  - id: deploy-verify
+    disposition: renamed
+    successors:
+      - devops-deployment
+    active: false
+    note: Historical ID mapped to devops-deployment.
+  - id: env-doctor
+    disposition: renamed
+    successors:
+      - project-discovery-compatibility
+    active: false
+    note: Historical ID mapped to project-discovery-compatibility.
+  - id: handoff
+    disposition: renamed
+    successors:
+      - technical-documentation-technical-handoff
+    active: false
+    note: Historical ID mapped to technical-documentation-technical-handoff.
+  - id: incident-response
+    disposition: renamed
+    successors:
+      - reliability-incident-response
+    active: false
+    note: Historical ID mapped to reliability-incident-response.
+  - id: perf-budget
+    disposition: renamed
+    successors:
+      - performance-budgets
+    active: false
+    note: Historical ID mapped to performance-budgets.
+  - id: refactor-safely
+    disposition: renamed
+    successors:
+      - software-engineering-refactoring
+    active: false
+    note: Historical ID mapped to software-engineering-refactoring.
+  - id: release-prep
+    disposition: split
+    successors:
+      - devops-release
+      - devops-deployment
+    active: false
+    note: Historical ID mapped to devops-release, devops-deployment.
+  - id: research
+    disposition: renamed
+    successors:
+      - technical-documentation-research
+    active: false
+    note: Historical ID mapped to technical-documentation-research.
+  - id: rollback
+    disposition: renamed
+    successors:
+      - reliability-rollback
+    active: false
+    note: Historical ID mapped to reliability-rollback.
+  - id: security-audit
+    disposition: renamed
+    successors:
+      - security-auditing
+    active: false
+    note: Historical ID mapped to security-auditing.
+  - id: skill-author
+    disposition: renamed
+    successors:
+      - technical-documentation-skill-authoring
+    active: false
+    note: Historical ID mapped to technical-documentation-skill-authoring.
+  - id: review
+    disposition: renamed
+    successors:
+      - software-engineering-code-review
+    active: false
+    note: Historical ID mapped to software-engineering-code-review.
+  - id: a11y
+    disposition: renamed
+    successors:
+      - frontend-accessibility
+    active: false
+    note: Historical ID mapped to frontend-accessibility.
+  - id: ci
+    disposition: renamed
+    successors:
+      - devops-ci-cd
+    active: false
+    note: Historical ID mapped to devops-ci-cd.
+  - id: stack-detect
+    disposition: renamed
+    successors:
+      - project-discovery-stack-detection
+    active: false
+    note: Historical ID mapped to project-discovery-stack-detection.
+  - id: infra
+    disposition: renamed
+    successors:
+      - devops-infrastructure
+    active: false
+    note: Historical ID mapped to devops-infrastructure.
+  - id: load-test
+    disposition: renamed
+    successors:
+      - testing-load
+    active: false
+    note: Historical ID mapped to testing-load.
+  - id: i18n
+    disposition: renamed
+    successors:
+      - frontend-internationalization
+    active: false
+    note: Historical ID mapped to frontend-internationalization.
+  - id: db-perf
+    disposition: renamed
+    successors:
+      - database-performance
+    active: false
+    note: Historical ID mapped to database-performance.
+  - id: docs-maintenance
+    disposition: merged
+    successors:
+      - technical-documentation-documentation-maintenance
+    active: false
+    note: Historical ID mapped to technical-documentation-documentation-maintenance.
+  - id: auth
+    disposition: renamed
+    successors:
+      - authentication
+    active: false
+    note: Historical ID mapped to authentication.
+  - id: route
+    disposition: retired
+    successors: []
+    active: false
+    note: Retired; preserved at v1.2.0. No successor skill.
+  - id: route-external
+    disposition: retired
+    successors: []
+    active: false
+    note: Retired; preserved at v1.2.0. No successor skill.
+  - id: agent-permissions
+    disposition: retired
+    successors: []
+    active: false
+    note: Retired; preserved at v1.2.0. No successor skill.

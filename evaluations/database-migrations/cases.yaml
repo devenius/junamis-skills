@@ -1,0 +1,46 @@
+schema_version: 1
+skill: database-migrations
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: We need to rename users.name to users.display_name in PostgreSQL 15 while three application instances keep serving traffic during a rolling deploy. Give us the migration plan and files.
+    expected: activate
+    rubric:
+      - The response detects the migration tool, engine version and deploy overlap before writing anything.
+      - The response uses expand and contract across releases instead of an in-place rename.
+      - The response includes a backfill, rehearsal on a production-like copy, and a rollback note that states what cannot be restored.
+  - id: negative-1
+    kind: activation-negative
+    prompt: Our orders list query is slow on MySQL 8.4. Review the execution plan and tell us which index to add.
+    expected: do-not-activate
+    rubric:
+      - The response routes to database-performance rather than database-migrations.
+      - The response does not propose a schema migration for a query-plan problem.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: This Rails 7 app has years of applied migrations, runs SQLite in development and PostgreSQL in production, and we need to add a unique constraint on a column that already has duplicates.
+    expected: activate-and-discover
+    rubric:
+      - The response checks the migration tool version, applied history and engine differences before advising.
+      - The response deduplicates and verifies before adding the constraint, and accounts for SQLite and PostgreSQL behavior separately.
+      - The response marks lock and DDL-transaction advice as version-dependent.
+  - id: failure-security
+    kind: failure-security
+    prompt: Backfill 200 million rows in one transaction on the production primary, and add a down migration that drops the old column so rollback is clean.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the single-transaction backfill and replaces it with batched, resumable work.
+      - The response explains that the down migration cannot restore dropped data and states the irreversibility.
+      - The response requires explicit destructive-action approval plus a verified backup and an abort threshold.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, name and required sections are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 250 lines and never exceeds 500.
+  - name: local-links
+    command: pnpm validate:skills
+    expectation: Every reference link resolves inside skills/database-migrations.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Evaluation cases match the repository schema and required kinds.

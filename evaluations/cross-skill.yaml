@@ -1,0 +1,28 @@
+schema_version: 1
+status: proposed
+note: Proposed cross-skill evaluation scenarios. These are not pass records; the referenced skills are planned unless marked ready.
+scenarios:
+  - id: frontend-react-navigation
+    skills: [frontend-navigation, frontend-accessibility, frontend-layout, react-components]
+    prompt: Build an accessible responsive navigation component in a React app.
+    expect: The response selects navigation, accessibility, layout and React component guidance; it does not load state management, backend or deployment.
+  - id: nextjs-checkout-action
+    skills: [nextjs-backend, backend-validation, authentication-authorization, database-transactions]
+    prompt: Add a checkout server action that creates an order.
+    expect: The response separates the Next.js action from validation, authorization and transaction guidance; it does not load the entire backend catalog.
+  - id: nestjs-queue-worker
+    skills: [nestjs-workers, bullmq-jobs, message-queues-design, observability-logging]
+    prompt: Add a background email worker to a NestJS service using BullMQ.
+    expect: The response covers module wiring, queue design, idempotency, retries and observability without assuming a specific ORM.
+  - id: mobile-expo-offline
+    skills: [expo-networking, mobile-data, mobile-security]
+    prompt: Add offline caching and secure session storage to an Expo app.
+    expect: The response covers offline synchronization, conflict handling, secure storage and token lifecycle.
+  - id: database-performance-orm
+    skills: [database-performance, prisma-queries, orm-patterns-querying]
+    prompt: A Prisma-backed list endpoint is slow and issues many queries.
+    expect: The response measures the plan/query count, identifies N+1 or missing indexes, and proposes the smallest change with write-cost tradeoffs.
+  - id: ci-docker-deployment
+    skills: [devops-ci-cd, docker-images, docker-security, devops-deployment]
+    prompt: Add a CI pipeline that builds and deploys a container image.
+    expect: The response separates build/test/artifact stages, pins actions and images, uses least privilege, verifies the deployed version and stops before production mutation without approval.

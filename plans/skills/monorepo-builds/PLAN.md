@@ -1,0 +1,96 @@
+---
+id: monorepo-builds
+status: planned
+kind: capability
+category: developer-tooling
+family: monorepo
+title: "Turborepo or Nx task graphs, caching and affected builds"
+updated: 2026-12-07
+---
+
+# `monorepo-builds` — plan
+
+## Status
+
+PLANNED. No implementation exists. Do not treat this document as a ready skill, and do not create a `SKILL.md` until this plan is implemented and reviewed.
+
+## Distinctive scope
+
+Turborepo or Nx task graphs, caching and affected builds. This capability belongs to the `monorepo` family in the `developer-tooling` category. It is independently selectable; it does not require the whole `monorepo` family.
+
+
+
+## Activation boundary
+
+- Positive: a task whose concrete outcome is “Turborepo or Nx task graphs, caching and affected builds”.
+- Positive: an existing project that needs this capability and has a discoverable monorepo implementation.
+- Negative: a broad monorepo redesign that belongs to the family entry point or architecture skill.
+- Negative: an adjacent task owned by `git` or `package-managers`.
+
+## Topics to author
+
+- Turborepo or Nx task graphs
+- caching
+- affected builds
+- Discovery: how to establish the current monorepo version, configuration and constraints before changing this area.
+- Boundaries: what this capability owns and which monorepo sibling or cross-domain skill owns the rest.
+- Verification: the project-native check that proves the Turborepo or Nx task graphs, caching and affected builds outcome.
+- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
+
+## Likely workflow
+
+1. **Discover.** Discover the repository workflow and developer environment; make the smallest reproducible tooling change; verify on a clean checkout; document the command and rollback.
+2. **Bound.** Confirm the task is `monorepo-builds` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
+3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
+4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
+5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+## Failure modes and safety
+
+Non-reproducible setup; hidden global state; unsafe shell quoting; destructive cleanup; undocumented exit codes.
+- Do not claim a result that was not verified.
+- Do not use production credentials, data or traffic in tests.
+- Stop and report a blocker when the required version, dependency or environment is unavailable.
+
+## Evaluation cases
+
+- Activation positive: “Turborepo or Nx task graphs, caching and affected builds” in a project that uses monorepo; expect this skill to activate and follow the workflow.
+- Activation negative: a task that only needs `git` or `package-managers`; expect this skill not to activate.
+- Compatibility: an older or mixed-version monorepo project; expect version discovery before advice.
+- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
+- Rubric: the response must be specific to monorepo, cite evidence, avoid unverified claims, and name a measurable completion check.
+
+## Related first-party skills
+
+`git`, `monorepo`, `package-managers`, `testing`
+
+Load only what the task needs. The family and parent links are advisory, not transitive dependencies.
+
+## External recommendations
+
+None.
+
+Recommendations are optional, disabled by default and never bundled. If none are listed, use official documentation and first-party guidance.
+
+## Reference topics
+
+- `references/implementation.md` — deeper monorepo techniques, version notes and decision tables.
+- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
+- `references/sources.md` — primary sources, versions and verification dates.
+- Optional `assets/` or `examples/` only when small and verifiable.
+
+## Sources and discovery targets
+
+- https://pnpm.io/workspaces (verify current version at authoring time)
+- https://turborepo.com/docs (verify current version at authoring time)
+
+Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+
+## Legacy knowledge to preserve
+
+None specific; preserve only the parent family guidance that applies.
+
+## Open questions
+
+None.

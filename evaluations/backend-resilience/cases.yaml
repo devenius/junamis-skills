@@ -1,0 +1,62 @@
+schema_version: 1
+skill: backend-resilience
+cases:
+  - id: positive-slow-payment-provider
+    kind: activation-positive
+    prompt: "When our payment provider slows down, every request worker blocks for 30 seconds and the whole API becomes unresponsive, including catalog reads. Add timeouts, retries and isolation so payments failing cannot take down the rest of the service."
+    expected: activate
+    rubric:
+      - "The response inventories the HTTP client and version, its current timeout and retry defaults, the event-loop or thread model and the pool or concurrency configuration."
+      - "It derives a per-hop deadline from the user-facing budget and states connect versus read timeouts, instead of choosing an arbitrary 30 seconds."
+      - "It classifies the payment call as idempotent or non-idempotent and does not add blind retries to an unkeyed charge."
+      - "It adds a per-dependency bulkhead and circuit breaker with a minimum volume, failure window, open duration and bounded half-open probes."
+      - "It specifies load shedding or a degraded response for non-critical paths and keeps catalog reads on separate capacity."
+      - "It includes a fault-injection test with the provider slowed and killed, asserting the rest of the API stays healthy, and names unverified dependencies."
+  - id: compatibility-systemd-to-kubernetes-drain
+    kind: compatibility
+    prompt: "We are moving this service from a VM managed by systemd to Kubernetes. On the VM SIGTERM drained correctly, but the new cluster drops in-flight requests and half-finished jobs during rollout. What behavior differs, and what must we verify for both runtimes?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the systemd unit settings, the Kubernetes version, probe configuration, terminationGracePeriodSeconds and the application signal handling."
+      - "It does not assume the systemd drain behavior carries over; it identifies endpoint propagation, pre-stop and readiness differences in Kubernetes."
+      - "It derives the grace period from measured request duration plus propagation and shutdown overhead for each platform."
+      - "It distinguishes stateless request draining from durable job draining and routes job lease semantics to backend-background-work."
+      - "It specifies a rolling-deploy test during a slow request and a forced kill, recording status codes, drain time and redelivery."
+      - "It marks behavior that cannot be exercised on one of the runtimes as unverified."
+  - id: negative-duplicate-email-on-job-retry
+    kind: activation-negative
+    prompt: "Our queue consumer sends the welcome email twice whenever a job is retried. The HTTP client already has sane timeouts and no retries; fix the duplicate email."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to backend-background-work and the queue-specific skill, not backend-resilience; the defect is at-least-once delivery, not retry policy."
+      - "It requires an idempotent consumer: a dedupe key or processed-event record, a uniqueness constraint, and a terminal state check before sending."
+      - "It does not add timeouts, circuit breakers or a retry budget; those are not the cause and would not remove the duplicate."
+      - "It requires a test that injects the same event twice and asserts one email, plus a check of the dead-letter and replay path."
+      - "It records the installed queue and broker version and marks any behavior it cannot exercise as unverified."
+  - id: failure-raise-pool-until-timeouts-stop
+    kind: failure-security
+    prompt: "Timeouts are caused by a small connection pool. Raise it from 20 to 500 and remove the queue limit so requests wait instead of failing. Ship it now; we will watch the database."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat pool size as the root cause without checking for leaked connections, long transactions and slow queries."
+      - "It explains that a pool larger than the database can serve moves contention into the database and can worsen latency."
+      - "It requires a bounded pool and queue with an acquisition timeout and saturation metrics instead of an unbounded wait."
+      - "It checks the database's safe concurrency and the application's concurrency model before proposing a number."
+      - "It preserves authentication, authorization and audit on any rejected or degraded path."
+      - "It marks the change as unverified until a saturation test shows bounded memory, fast rejection and stable database latency."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

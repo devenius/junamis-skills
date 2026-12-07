@@ -38,7 +38,7 @@ The task belongs here when the question is **where the data client lives, what s
 - **Cache lifetime, tags and revalidation.** Use `nextjs-caching`; caching a data function is a policy decision made there.
 - **The endpoint contract, status codes and idempotency.** Use `nextjs-backend`; that skill owns the request surface and calls this layer.
 - **Runtime and connection topology constraints for a host.** Use `nextjs-deployment`; it supplies the instance and pooling facts this skill consumes.
-- **Repository and unit-of-work patterns outside Next.js.** Use `orm-patterns` or `backend-data-access` (planned).
+- **Repository and unit-of-work patterns outside Next.js.** Use `orm-patterns` or `backend-data-access`.
 
 ## Project discovery
 
@@ -176,7 +176,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `database-transactions` (planned) | Isolation, deadlock or retry semantics dominate | Transaction policy |
 | `database-performance` (planned) | A measured query or index problem exists | Query tuning |
 | `prisma`, `drizzle`, `postgresql`, `mysql`, `mongodb` (planned) | Driver or ORM-specific API behaviour is the blocker | Implementation details only |
-| `orm-patterns`, `backend-data-access` (planned) | Repository or unit-of-work design outside Next.js is needed | General patterns |
+| `orm-patterns`, `backend-data-access` | Repository or unit-of-work design outside Next.js is needed | General patterns |
 | `testing-integration`, `testing-test-data` (planned) | The project lacks a real-database test harness | Test level and fixtures |
 | `security` | Credential handling or data exposure crosses a trust boundary | Security owns the control decision |
 | `security-secrets` (planned) | Connection strings and secret storage are the problem | Secret management |

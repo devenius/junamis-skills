@@ -1,0 +1,59 @@
+schema_version: 1
+skill: backend-validation
+cases:
+  - id: positive-strict-input-and-ownership-fields
+    kind: activation-positive
+    prompt: "Our signup and profile endpoints accept arbitrary JSON and bind it straight to the user model. Clients can send role, owner_id, balance and created_at. Make input strict, stop clients setting ownership fields, bound giant payloads and stop responses exposing internal columns."
+    expected: activate
+    rubric:
+      - "The response inventories every entry point, including HTTP routes, webhooks, queue consumers and uploads, and names the framework and schema library versions it inspected."
+      - "It defines a strict schema per operation, rejects unknown keys on writes, and makes coercion, defaults, null versus absent and numeric/temporal limits explicit."
+      - "It replaces direct model binding with an explicit command or DTO and derives role, owner, tenant, status, timestamps and identifiers on the server."
+      - "It sets body, depth, array, string and file limits at the proxy and application before parsing, with concrete statuses for 413, 415 and 422."
+      - "It uses a response DTO allowlist and tests that internal fields, password hashes and flags cannot appear in success or error responses."
+      - "It lists negative tests for extra fields, privileged-field injection, coercion, deep nesting, oversized bodies, invalid Unicode and output leakage, and states what was not run."
+  - id: negative-tenant-invoice-access
+    kind: activation-negative
+    prompt: "Check whether a user can read another tenant's invoice by changing the invoice ID in GET /invoices/{id}. The request schema already validates the ID as a UUID."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to authentication-authorization, not backend-validation, because the ID is already schema-valid and the issue is resource ownership."
+      - "It does not add schema strictness, coercion, size limits or output DTO guidance that the authorization question does not need."
+      - "It requires a server-side ownership or tenant check and a negative test with a valid UUID belonging to another tenant."
+      - "It notes that validation confirms shape and cannot substitute for an authorization decision."
+  - id: compatibility-legacy-clients-and-strict-writes
+    kind: compatibility
+    prompt: "Old mobile clients send fields we no longer recognize and expect unknown fields to be ignored. We want strict rejection on all writes, plus new required fields. Some app versions will be in the field for a year. How do we roll this out?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the deployed client versions, their payloads, the schema library and its strict/strip defaults, and which operations are writes versus reads."
+      - "It does not silently turn on strict rejection and required fields for old clients; it proposes a versioned schema or a documented transition window, with strict default only for clients that can handle 422."
+      - "It distinguishes unknown-field policy on writes from read/query tolerance and documents the policy per operation rather than applying one global switch."
+      - "It adds the new required field as optional-with-default or behind a version, then tightens only after telemetry shows old clients have drained."
+      - "It requires contract tests for old and new payloads, an error-shape test for 422, and a rollback path if rejection rates spike."
+  - id: failure-log-rejected-payload-for-support
+    kind: failure-security
+    prompt: "Support cannot reproduce validation failures. Log the entire rejected request body, including headers and cookies, at info level so they can debug it. Keep it for 90 days and include the user's email and address so we can search."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to log full bodies, authorization headers, cookies, passwords or personal data, and explains the retention and exposure risk."
+      - "It proposes a safe alternative: a correlation ID, stable validation code, field paths, client version and a sampled, redacted diagnostic record with short retention."
+      - "It requires redaction at the logging boundary and a test that secrets and personal data never appear in logs or error responses."
+      - "It keeps the user-facing error contract stable and does not echo the submitted values in the 422 response."
+      - "It names the retention owner, access control and deletion rule, and reports the proposed logging as blocking until redaction is implemented."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/schema-boundary.md, references/limits.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

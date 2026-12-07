@@ -33,7 +33,7 @@ Deactivate when the task resolves to one host or one mechanism; load that capabi
 - Node.js streams, worker threads, process signals, memory or profiling: use `javascript-server-runtime` or the detected `nodejs-*` capability.
 - DOM, `fetch` policy, storage, service workers, CSP or browser scheduling: use `javascript-browser-runtime`.
 - Type-system design, compiler options or declaration output: use `typescript`.
-- HTTP status codes, API envelopes or service architecture: use `api-design` or `backend-http-api` (planned).
+- HTTP status codes, API envelopes or service architecture: use `api-design` or `backend-http-api`.
 - Bundler aliases, chunk splitting or transform configuration: use the detected `vite`/`webpack`-class skill; this family states only the module semantics the bundler must preserve.
 - Package `exports`, lockfiles, workspaces or registry behaviour: use `nodejs-packaging` (ready) or `package-managers-javascript` (planned).
 - One host-independent semantic defect: use `javascript-language` directly.
@@ -179,7 +179,7 @@ Load only what the task needs. None is mandatory.
 - `software-engineering` — implementation, debugging, refactoring and review discipline around the JavaScript decision.
 - `project-discovery` — when the stack, versions or environment are unknown and the table above is insufficient.
 - `frontend` — when browser behaviour is part of a UI feature; `frontend-performance` (planned) — when the constraint is a measured rendering budget.
-- `backend` / `backend-http-api` (planned) — when server JavaScript is part of an HTTP service; this family does not own API contracts.
+- `backend` / `backend-http-api` — when server JavaScript is part of an HTTP service; this family does not own API contracts.
 - `testing` / `testing-unit` (planned) — when test strategy, not a JavaScript test shape, is the missing input.
 - `security` / `security-web-security` (planned) — when untrusted input, XSS, CORS, secrets or supply-chain risk is central.
 - `package-managers` / `package-managers-javascript` (planned) — when the module problem is really lockfile, workspace or registry behaviour.

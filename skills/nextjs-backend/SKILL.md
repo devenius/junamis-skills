@@ -34,10 +34,10 @@ The task belongs here when the question is **which server primitive handles this
 - **The repository, DTO or connection lifecycle.** Use `nextjs-data-access`; this skill calls that layer.
 - **Session design, cookie rotation, CSRF policy or authorization rules.** Use `nextjs-authentication`; this skill requires the check at each endpoint.
 - **Cache lifetime, tags and revalidation policy.** Use `nextjs-caching`; this skill sets headers only when the endpoint contract requires them.
-- **Resource modelling, versioning and general REST design.** Use `api-design-rest` and `backend-http-api` (planned).
+- **Resource modelling, versioning and general REST design.** Use `api-design-rest` and `backend-http-api`.
 - **Transaction isolation, deadlocks and retry policy.** Use `database-transactions` (planned); this skill ensures the action or handler uses one unit of work.
-- **Validation technique and schema design outside Next.js.** Use `backend-validation` (planned); this skill applies it to `FormData`, JSON, query strings and route params.
-- **Webhook product design and provider event models.** Use `api-design-webhooks` (planned); this skill owns the Next.js handler mechanics.
+- **Validation technique and schema design outside Next.js.** Use `backend-validation`; this skill applies it to `FormData`, JSON, query strings and route params.
+- **Webhook product design and provider event models.** Use `api-design-webhooks`; this skill owns the Next.js handler mechanics.
 - **Proxy or middleware routing, host checks and matchers.** Use `nextjs-middleware`; a proxy check is not a substitute for endpoint authorization.
 - **A live incident or provider outage.** Stabilize first; use `reliability` or the provider's status process.
 
@@ -171,10 +171,10 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `nextjs-middleware` | Proxy routing, host checks or matchers are involved | Proxy is not endpoint authorization |
 | `nextjs-testing` | Endpoint and action tests need a harness | Test implementation |
 | `nextjs-deployment` | Runtime, timeout or body-size limits constrain the design | Host facts |
-| `backend` (planned), `backend-http-api` (planned) | General service and HTTP design is missing | Canonical backend method |
-| `backend-validation` (planned) | Schema technique and coercion rules dominate | Validation method |
-| `api-design-rest` (planned) | Resource modelling, versioning or pagination is open | API design |
-| `api-design-webhooks` (planned) | Provider event model and delivery policy are open | Webhook design |
+| `backend`, `backend-http-api` | General service and HTTP design is missing | Canonical backend method |
+| `backend-validation` | Schema technique and coercion rules dominate | Validation method |
+| `api-design-rest` | Resource modelling, versioning or pagination is open | API design |
+| `api-design-webhooks` | Provider event model and delivery policy are open | Webhook design |
 | `database-transactions` (planned) | Atomicity or retry policy for a multi-write mutation is unresolved | Transaction policy |
 | `security` | The endpoint crosses a trust boundary broadly | Security review |
 | `security-web-security`, `security-secrets` (planned) | Input handling, CSRF or secret storage dominates | Specific controls |

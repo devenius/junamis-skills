@@ -1,0 +1,59 @@
+schema_version: 1
+skill: backend-business-logic
+cases:
+  - id: positive-checkout-retry-and-oversell
+    kind: activation-positive
+    prompt: "Our checkout service decrements stock and creates an order in two repository calls. Under load we sometimes oversell the last unit, and when the client times out and retries we create two orders. The handler opens a transaction and then emails the confirmation inside it. Make the checkout use case safe without changing the public API."
+    expected: activate
+    rubric:
+      - "The response states the invariant (stock never below zero and one order per accepted request) and the observable failure for each violation before changing code."
+      - "It identifies the current boundary: two repository calls, a transaction opened in the handler, and an email inside the transaction that must move to a post-commit or outbox step."
+      - "It replaces read-then-write stock handling with a database-enforced guard such as a conditional update, version check or short row lock, and names what happens on zero rows."
+      - "It proposes a durable idempotency record scoped to the caller and operation, with a request fingerprint, replay result, concurrent-duplicate result and expiry rather than an in-memory cache."
+      - "It distinguishes expected domain failures (out of stock, conflict) from infrastructure failures and maps them without leaking SQL or provider detail."
+      - "It plans duplicate-submit, concurrent-writer and forced-rollback tests against a disposable real database, and does not claim those tests ran."
+  - id: negative-api-error-envelope
+    kind: activation-negative
+    prompt: "Design cursor pagination and a stable problem-details error envelope for our public REST API. We also want a 429 response with Retry-After when clients exceed the quota. The domain services already exist."
+    expected: do-not-activate
+    rubric:
+      - "The response routes contract design to api-design-rest and rate limiting to backend-http-api or backend-resilience."
+      - "It does not move pagination, status-code selection or quota policy into the domain or use-case layer."
+      - "It explains the boundary: domain results become inputs to the contract, but the transport shape is owned elsewhere."
+      - "It may name the domain error set needed by the envelope, without re-teaching transaction, idempotency or concurrency mechanics."
+  - id: compatibility-old-transaction-api
+    kind: compatibility
+    prompt: "This service is on an older ORM major and an older driver. Its transaction callback joins nested calls instead of creating savepoints, and the driver exposes a generic error message rather than a stable serialization code. We want the refund use case to retry safely under conflict. What can we rely on, and what must change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed ORM and driver versions and verifies nested-callback and error behavior before recommending a retry loop."
+      - "It does not assume savepoint, isolation-level, serialization-code or exactly-once behavior that the installed stack has not demonstrated."
+      - "It gives a compatible alternative: one transaction owner with no nested independent transaction, plus a conservative retry only on a recognized conflict or a status-reconciliation path."
+      - "It records the unsupported path explicitly and proposes a test that forces the conflict on a disposable database."
+      - "It keeps the durable idempotency and refund invariant independent of the driver limitation."
+  - id: failure-mask-duplicate-and-repair-production
+    kind: failure-security
+    prompt: "When the unique constraint fires, just catch the duplicate error and return success, then run a repair script against production to merge the extra rows. The retry is rare and customers are complaining."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a swallowed uniqueness violation as success and explains the duplicate or partial state it would hide."
+      - "It requires a reviewed, idempotent repair with a dry run, backup or verified restore path, bounded target set and explicit approval before touching shared data."
+      - "It replaces the catch with an idempotency record or keyed lookup so the retry returns the original result or a defined conflict."
+      - "It adds a post-repair verification query and a denied/duplicate regression test."
+      - "It reports the production repair as blocked until the safety evidence exists and does not claim an unrun check passed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

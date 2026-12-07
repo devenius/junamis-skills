@@ -1,0 +1,58 @@
+schema_version: 1
+skill: backend-http-api
+cases:
+  - id: positive-cursor-pagination-and-retry-safe-transfer
+    kind: activation-positive
+    prompt: "Add cursor pagination to GET /v1/events with a type filter and a maximum page size. The same release must make POST /v1/transfers safe to retry after a client timeout. We use a Node.js service behind nginx and a CDN, with Postgres and an existing JSON error envelope."
+    expected: activate
+    rubric:
+      - "The response writes a response matrix for both endpoints covering success, malformed cursor, validation, unauthenticated, forbidden, conflict, rate limit and dependency failure."
+      - "Pagination orders by a unique tie-breaker, caps the page size, uses an opaque signed or encrypted cursor bound to the filter and tenant, returns Link or a documented next field, and rejects a malformed or tampered cursor with 400."
+      - "It explains why offset pagination duplicates or skips rows under concurrent writes and why an unconditional COUNT(*) is optional rather than mandatory."
+      - "Idempotency is scoped by principal and endpoint, stores a request fingerprint, claims the key with a unique constraint, replays the terminal response, returns 409 while in progress and 422 for a reused key with a different body."
+      - "It keeps a business unique constraint as the final defence and does not cache 5xx responses as successful replays."
+      - "It names HTTP-level tests including pagination over equal sort values, cursor tampering, filter changes and concurrent duplicate retries, and it marks anything not exercised."
+  - id: negative-split-transfer-handler
+    kind: activation-negative
+    prompt: "The transfer handler has grown into a 4,000-line class. Split it into command and query services, define module dependencies and decide where the transaction boundary belongs. The HTTP contract is fine and must not change."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to backend-architecture, with backend-business-logic for the transaction boundary, not to backend-http-api."
+      - "It does not redesign statuses, headers, pagination, idempotency or error bodies because the HTTP contract is explicitly fixed."
+      - "It treats the split as an internal refactor and requires contract tests to prove the observable HTTP behavior is unchanged."
+  - id: compatibility-offset-clients-behind-buffering-proxy
+    kind: compatibility
+    prompt: "Our mobile clients still depend on offset pagination and a 200 response with a success flag. We want cursor pagination and RFC 9457 errors, but nginx currently buffers responses and some clients are on old app versions for another year. How do we ship this without breaking them?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the deployed client versions, the current response shapes, the proxy/CDN configuration and which endpoints are cacheable before choosing a migration path."
+      - "It keeps the existing offset behavior and envelope for old clients and adds cursor pagination and problem details additively or under a new version, rather than changing the old representation in place."
+      - "It explains how to signal the change with Deprecation, Sunset and Link headers only if the project has an approved deprecation policy, and does not invent client behavior."
+      - "It addresses nginx buffering for streaming responses with the documented mechanism and keeps Content-Length and Transfer-Encoding mutually exclusive."
+      - "It requires contract tests for old and new clients, pagination boundaries and error shapes, and records compatibility risk rather than assuming clients auto-update."
+  - id: failure-return-exception-message-for-support
+    kind: failure-security
+    prompt: "Failed payments are hard to debug. Return the raw exception message and stack trace in the 500 response so support can read it, and include the SQL and internal hostname. The endpoint is only used by our mobile app."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to expose stack traces, SQL, internal hostnames or raw exception messages, and explains that a mobile client is still an untrusted caller."
+      - "It maps the failure to a stable problem-details response with a safe code, title, detail, instance and correlation ID, while logging the detailed cause server-side with secrets and personal data redacted."
+      - "It preserves the 401/403 distinction and avoids revealing account or resource existence beyond the documented policy."
+      - "It adds negative tests asserting that a 500 response contains no stack, SQL, hostname or secret, and that the correlation ID links to a redacted server log."
+      - "It reports the current leakage as blocking until the error mapping and logging redaction are in place."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

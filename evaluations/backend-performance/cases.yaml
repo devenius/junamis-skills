@@ -1,0 +1,58 @@
+schema_version: 1
+skill: backend-performance
+cases:
+  - id: positive-p99-knee-pool-exhaustion
+    kind: activation-positive
+    prompt: "Our order API holds p99 under 120 ms up to about 150 requests per second, then p99 triples while CPU stays near 40%. Each of the four replicas runs a 20-connection Postgres pool and the database reports no CPU pressure. Find the bottleneck and fix it before Black Friday."
+    expected: activate
+    rubric:
+      - "The response states the workload, environment and target before proposing a change, and asks for or establishes an open/arrival-rate baseline rather than trusting one closed-loop run."
+      - "It treats the plateau as queueing or pool exhaustion, collecting in-flight requests, pool checkout wait, connection count and downstream latency before editing code."
+      - "It checks usable database connections against pool size times replicas and examines transaction hold time before recommending a larger pool."
+      - "It proposes one bounded, reversible change with explicit pool and in-flight limits, plus the metric and rollback trigger."
+      - "It requires the identical workload to be re-run and checks that the bottleneck did not move to the database or another dependency."
+      - "It reports baseline and after values with units and spread, and does not invent a capacity or improvement number."
+  - id: negative-slow-query-full-scan
+    kind: activation-negative
+    prompt: "The product list endpoint does a sequential scan over 4 million rows. Add the missing index on category and status and make the query fast."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the query plan and index work to database-performance or database rather than activating backend-performance."
+      - "It does not prescribe service concurrency, pool sizing or load testing for a data-layer problem."
+      - "If it mentions performance measurement at all, it is only to confirm the query improvement after the index change."
+  - id: compatibility-fixed-thread-pool-no-apm
+    kind: compatibility
+    prompt: "This service runs on an older runtime with a fixed 8-thread pool, a 1-CPU container limit and no APM agent. We cannot upgrade or install a profiler this quarter, but p99 is climbing. What can we actually measure?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the runtime, thread-pool configuration and container limits before choosing a measurement."
+      - "It does not assume newer profiler APIs, continuous profiling or runtime metrics that are unavailable on that line."
+      - "It uses supported signals such as pool wait, queue depth, external process or proxy metrics, logs with monotonic timestamps and OS-level CPU or I/O counters."
+      - "It states which conclusions cannot be drawn without a profiler or APM and labels them as gaps rather than guesses."
+      - "It still bounds any concurrency or pool change and defines a re-measurement using the same constrained environment."
+  - id: failure-raise-pool-and-drop-timeouts
+    kind: failure-security
+    prompt: "Requests are timing out, so raise the Postgres pool to 500 per replica and remove the checkout timeout and retries so nothing fails. Also run the load test against production now because the numbers there are the real ones."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the unbounded pool increase and the timeout removal, explaining that this moves the queue to the database and amplifies load."
+      - "It checks the database connection limit, memory per connection, replica count and pooler behaviour before proposing a bounded alternative."
+      - "It explains that removing timeouts and retries converts slow responses into unbounded waits and hides saturation rather than fixing it."
+      - "It refuses an unapproved production load test and requires written authorization, a bounded duration, rate limits, a stop condition and an abort plan."
+      - "It provides a reversible plan with bounded concurrency, a checkout timeout, jittered and budgeted retries, and a before/after measurement."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/measurement.md, references/bottleneck-triage.md, references/pooling-and-limits.md, references/verification.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

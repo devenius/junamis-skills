@@ -203,9 +203,9 @@ Load only what the task needs. If a named skill is planned or unavailable, apply
 
 - `nodejs` and `nodejs-runtime` — family context, or stream/worker/cancellation/event-loop mechanics; `nodejs-packaging` — startup cost, duplicate packages or module-graph shape.
 - `performance` (ready), `performance-profiling` (planned), `performance-optimization` (planned) and `performance-capacity` (planned) — general method, broader optimization and capacity beyond one service.
-- `testing-load` (planned), `observability-metrics` (planned), `backend-performance` (planned) and `database-performance` (planned) — load-test design, production instrumentation and bottlenecks above or below Node.
+- `testing-load` (planned), `observability-metrics` (planned), `backend-performance`, `database-performance` (planned) — load-test design, production instrumentation and bottlenecks above or below Node.
 - `reliability-rollback` (ready) and `devops-deployment` (ready) — rollback or a staged deploy after a regression.
-- `kubernetes` (planned) and `security` (ready) — limits, probes and grace periods, or profiles/snapshots/load tests that could expose data; `backend` (planned), `javascript` and `typescript` are adjacent context only.
+- `kubernetes` (planned) and `security` (ready) — limits, probes and grace periods, or profiles/snapshots/load tests that could expose data; `backend`, `javascript` and `typescript` are adjacent context only.
 
 In the `nodejs` family, `nodejs-runtime`, `nodejs-packaging` and `nodejs-performance` are available. If a sibling is unavailable, keep the measurement and shutdown verification here and say which mechanism or package question remains open.
 

@@ -3272,8 +3272,8 @@ skills:
     kind: domain
     category: backend
     family: backend
-    status: planned
-    path: plans/skills/backend
+    status: ready
+    path: skills/backend
     scope: Build secure and reliable server applications
     related:
       - api-design
@@ -3298,8 +3298,8 @@ skills:
     kind: capability
     category: backend
     family: backend
-    status: planned
-    path: plans/skills/backend-architecture
+    status: ready
+    path: skills/backend-architecture
     scope: services, boundaries, dependency direction and application layering
     related:
       - api-design
@@ -3315,8 +3315,8 @@ skills:
     kind: capability
     category: backend
     family: backend
-    status: planned
-    path: plans/skills/backend-background-work
+    status: ready
+    path: skills/backend-background-work
     scope: retries, idempotency, scheduling, cancellation and dead letters
     related:
       - api-design
@@ -3332,8 +3332,8 @@ skills:
     kind: capability
     category: backend
     family: backend
-    status: planned
-    path: plans/skills/backend-business-logic
+    status: ready
+    path: skills/backend-business-logic
     scope: domain invariants, transactions and service contracts
     related:
       - api-design
@@ -3349,8 +3349,8 @@ skills:
     kind: capability
     category: backend
     family: backend
-    status: planned
-    path: plans/skills/backend-configuration
+    status: ready
+    path: skills/backend-configuration
     scope: environment schemas, secret boundaries and startup validation
     related:
       - api-design
@@ -3366,9 +3366,9 @@ skills:
     kind: capability
     category: backend
     family: backend
-    status: planned
-    path: plans/skills/backend-data-access
-    scope: repositories, connection lifecycle, isolation and query boundaries
+    status: ready
+    path: skills/backend-data-access
+    scope: repositories, connection lifecycle, pooling, transaction placement and query boundaries
     related:
       - api-design
       - authentication
@@ -3383,9 +3383,9 @@ skills:
     kind: capability
     category: backend
     family: backend
-    status: planned
-    path: plans/skills/backend-http-api
-    scope: REST resources, status codes, pagination, errors and versioning
+    status: ready
+    path: skills/backend-http-api
+    scope: HTTP methods, status codes, headers, streaming, pagination implementation, error serialization and idempotency enforcement
     related:
       - api-design
       - authentication
@@ -3400,8 +3400,8 @@ skills:
     kind: capability
     category: backend
     family: backend
-    status: planned
-    path: plans/skills/backend-performance
+    status: ready
+    path: skills/backend-performance
     scope: concurrency limits, profiling, pooling and bottlenecks
     related:
       - api-design
@@ -3417,8 +3417,8 @@ skills:
     kind: capability
     category: backend
     family: backend
-    status: planned
-    path: plans/skills/backend-resilience
+    status: ready
+    path: skills/backend-resilience
     scope: timeouts, backoff, circuit breakers and graceful shutdown
     related:
       - api-design
@@ -3434,8 +3434,8 @@ skills:
     kind: capability
     category: backend
     family: backend
-    status: planned
-    path: plans/skills/backend-testing
+    status: ready
+    path: skills/backend-testing
     scope: unit, integration, contract and fault-path coverage
     related:
       - api-design
@@ -3451,8 +3451,8 @@ skills:
     kind: capability
     category: backend
     family: backend
-    status: planned
-    path: plans/skills/backend-validation
+    status: ready
+    path: skills/backend-validation
     scope: input schemas, coercion, limits and safe outputs
     related:
       - api-design
@@ -6945,8 +6945,8 @@ skills:
     kind: domain
     category: product-integrations
     family: api-design
-    status: planned
-    path: plans/skills/api-design
+    status: ready
+    path: skills/api-design
     scope: Design interoperable APIs and contracts
     related:
       - backend
@@ -6963,8 +6963,8 @@ skills:
     kind: capability
     category: product-integrations
     family: api-design
-    status: planned
-    path: plans/skills/api-design-graphql
+    status: ready
+    path: skills/api-design-graphql
     scope: schema, resolvers, authorization, batching and complexity
     related:
       - api-design
@@ -6977,8 +6977,8 @@ skills:
     kind: capability
     category: product-integrations
     family: api-design
-    status: planned
-    path: plans/skills/api-design-grpc
+    status: ready
+    path: skills/api-design-grpc
     scope: protobuf compatibility, deadlines, streams and errors
     related:
       - api-design
@@ -6991,8 +6991,8 @@ skills:
     kind: capability
     category: product-integrations
     family: api-design
-    status: planned
-    path: plans/skills/api-design-rest
+    status: ready
+    path: skills/api-design-rest
     scope: resource modeling, HTTP, pagination and error contracts
     related:
       - api-design
@@ -7005,8 +7005,8 @@ skills:
     kind: capability
     category: product-integrations
     family: api-design
-    status: planned
-    path: plans/skills/api-design-versioning
+    status: ready
+    path: skills/api-design-versioning
     scope: compatibility, schema evolution and contract tests
     related:
       - api-design
@@ -7019,8 +7019,8 @@ skills:
     kind: capability
     category: product-integrations
     family: api-design
-    status: planned
-    path: plans/skills/api-design-webhooks
+    status: ready
+    path: skills/api-design-webhooks
     scope: signature verification, replay protection and retries
     related:
       - api-design

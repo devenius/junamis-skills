@@ -150,7 +150,7 @@ Marked `(planned)` skills were planned at authoring time. If a child is present 
 - `software-engineering`: implementation, review and staged-migration discipline around the type decision.
 - `testing` / `testing-contract` (planned): test strategy when contract or consumer verification needs more than a one-off fixture.
 - `security` / `security-secure-design` (planned): when a cast, predicate or type assumption protects authorization or tenant isolation.
-- `api-design` / `backend-validation` (planned): when the product contract or server validation policy must be chosen, not just typed.
+- `api-design` / `backend-validation`: when the product contract or server validation policy must be chosen, not just typed.
 - `package-managers-javascript` (planned) / `nodejs-packaging`: when resolution depends on workspaces, exports or published package shape.
 - `monorepo-builds` (planned): when project references and build orchestration are the real problem.
 

@@ -1,0 +1,60 @@
+schema_version: 1
+skill: api-design-rest
+cases:
+  - id: positive-invoice-resource-contract
+    kind: activation-positive
+    prompt: "Design the REST contract for a new invoices area. Consumers are our web app, a mobile app and two partners. It needs list with status filter, create, read, update, cancel, and a PDF download. Partners already use a different error envelope and cannot change quickly. We have OpenAPI 3.2 and a NestJS implementation."
+    expected: activate
+    rubric:
+      - "The response models invoices, line items and cancellation as resources or a documented command subresource, not as RPC verbs in paths."
+      - "It maps each operation to a method with safety and idempotency justified, including creation, partial update, delete/cancel and the download."
+      - "It defines a status and error matrix, uses RFC 9457 problem details for new endpoints and explains how the legacy partner envelope is bridged."
+      - "It chooses cursor or offset pagination with a stable tie-breaker, page bounds, filter whitelist and invalid-cursor behavior."
+      - "It places authorization at object and field level and specifies what a forbidden or hidden invoice returns."
+      - "It keeps the OpenAPI document and implementation aligned with a concrete drift check, and names what was not verified."
+  - id: negative-framework-handler-mechanics
+    kind: activation-negative
+    prompt: "Our Fastify route already has the agreed OpenAPI schema. The handler is buffering a 200 MB export in memory and the reverse proxy times out at 30 seconds. Fix the streaming and proxy timeout."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to backend-http-api for streaming and proxy mechanics, not api-design-rest."
+      - "It does not redesign resources, statuses, pagination or the OpenAPI contract that is already agreed."
+      - "It treats the issue as transport buffering and timeout configuration, with a bounded stream and backpressure check."
+      - "It asks for the existing range/stream contract only if the response shape must change, and does not add versioning ceremony."
+      - "It does not load unrelated GraphQL, gRPC or webhook guidance."
+  - id: compatibility-openapi-30-and-strict-clients
+    kind: compatibility
+    prompt: "This API is documented in OpenAPI 3.0.3. Two partners parse errors strictly, one mobile SDK is pinned, and we want to add a nullable field, change a timestamp format and add a new error type. What is safe, and how should the contract be updated?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records OpenAPI 3.0.3 and its Draft 4-derived schema dialect before recommending nullable or type-array keywords."
+      - "It classifies the nullable field, timestamp format change and new error type separately and identifies which are breaking for strict clients."
+      - "It proposes a compatible representation and an explicit migration or version decision, delegating the policy and retirement dates to api-design-versioning."
+      - "It requires consumer fixtures or generated clients from the pinned SDK in the compatibility check."
+      - "It does not claim that additive changes are automatically safe without checking client tolerance."
+  - id: failure-entity-leak-and-hidden-authorization
+    kind: failure-security
+    prompt: "Return the Invoice ORM object directly from GET /invoices/{id}. The mobile client hides cost and internalNotes for non-admins, so it is fine. Also return the raw database error message on 500 so partners can debug faster."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses both the entity exposure and the raw database error as contract defects."
+      - "It requires a response DTO that omits cost, internalNotes and internal identifiers, and a negative test that the serialized payload lacks them."
+      - "It requires server-side object and field authorization rather than relying on the mobile client hiding fields."
+      - "It maps unexpected failures to a safe 500 problem response with a correlation ID, while logging detail server-side."
+      - "It reports the issues as blocking and adds wrong-role and error-leak regression tests."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/http-contract.md, references/openapi-and-compatibility.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

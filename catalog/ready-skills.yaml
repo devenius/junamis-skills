@@ -181,6 +181,39 @@ skills:
   - id: nextjs-testing
     path: skills/nextjs-testing
     description: server actions, route handlers, component and E2E tests
+  - id: backend
+    path: skills/backend
+    description: Build secure and reliable server applications
+  - id: backend-architecture
+    path: skills/backend-architecture
+    description: services, boundaries, dependency direction and application layering
+  - id: backend-background-work
+    path: skills/backend-background-work
+    description: retries, idempotency, scheduling, cancellation and dead letters
+  - id: backend-business-logic
+    path: skills/backend-business-logic
+    description: domain invariants, transactions and service contracts
+  - id: backend-configuration
+    path: skills/backend-configuration
+    description: environment schemas, secret boundaries and startup validation
+  - id: backend-data-access
+    path: skills/backend-data-access
+    description: repositories, connection lifecycle, pooling, transaction placement and query boundaries
+  - id: backend-http-api
+    path: skills/backend-http-api
+    description: HTTP methods, status codes, headers, streaming, pagination implementation, error serialization and idempotency enforcement
+  - id: backend-performance
+    path: skills/backend-performance
+    description: concurrency limits, profiling, pooling and bottlenecks
+  - id: backend-resilience
+    path: skills/backend-resilience
+    description: timeouts, backoff, circuit breakers and graceful shutdown
+  - id: backend-testing
+    path: skills/backend-testing
+    description: unit, integration, contract and fault-path coverage
+  - id: backend-validation
+    path: skills/backend-validation
+    description: input schemas, coercion, limits and safe outputs
   - id: database
     path: skills/database
     description: Design and operate data persistence systems
@@ -193,6 +226,24 @@ skills:
   - id: security-auditing
     path: skills/security-auditing
     description: evidence, impact, severity, remediation and retest
+  - id: api-design
+    path: skills/api-design
+    description: Design interoperable APIs and contracts
+  - id: api-design-graphql
+    path: skills/api-design-graphql
+    description: schema, resolvers, authorization, batching and complexity
+  - id: api-design-grpc
+    path: skills/api-design-grpc
+    description: protobuf compatibility, deadlines, streams and errors
+  - id: api-design-rest
+    path: skills/api-design-rest
+    description: resource modeling, HTTP, pagination and error contracts
+  - id: api-design-versioning
+    path: skills/api-design-versioning
+    description: compatibility, schema evolution and contract tests
+  - id: api-design-webhooks
+    path: skills/api-design-webhooks
+    description: signature verification, replay protection and retries
   - id: performance
     path: skills/performance
     description: Measure and improve system performance

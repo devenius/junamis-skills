@@ -1,0 +1,60 @@
+schema_version: 1
+skill: backend-configuration
+cases:
+  - id: positive-worker-fails-fast-on-empty-queue-url
+    kind: activation-positive
+    prompt: "Our payments worker starts fine but crashes on its first job because QUEUE_URL is empty. Make it fail at boot and tell us every missing or malformed key at once, before it opens a listener."
+    expected: activate
+    rubric:
+      - "The response inventories the runtime, configuration loader and every key the worker reads, including QUEUE_URL and any database or credential keys."
+      - "It declares one typed schema with required fields, no default for QUEUE_URL, and empty string treated as missing."
+      - "It validates before opening listeners, pools or workers and aggregates all errors into one report naming keys, sources and the environment."
+      - "It selects a non-retryable non-zero exit code and shows the expected startup output with QUEUE_URL removed."
+      - "It states precedence and how the orchestrator injects the queue URL and its credentials."
+      - "It includes a test matrix for missing, malformed, empty and unknown keys, and marks unrun environments as unverified."
+  - id: negative-http-client-timeout-and-retry-policy
+    kind: activation-negative
+    prompt: "The HTTP client should time out after two seconds and retry idempotent GETs three times with jittered backoff. Configure that for our downstream calls."
+    expected: do-not-activate
+    rubric:
+      - "The response routes timeout and retry policy to backend-resilience rather than treating it as configuration-schema work."
+      - "It may name backend-configuration only for supplying the validated value, not for choosing the budget or retry classification."
+      - "It does not add configuration keys or startup validation for a policy decision that belongs to the resilience skill."
+      - "It asks for the user-facing deadline and the current client defaults before a value is fixed."
+  - id: compatibility-empty-string-binder
+    kind: compatibility
+    prompt: "We are moving from a single .env file to container-injected secrets on an older runtime whose configuration binder treats an empty environment variable as present. What changes, and how do we avoid a required URL silently becoming blank?"
+    expected: activate-and-discover
+    rubric:
+      - "The response identifies the runtime and binder version and checks its documented empty-string and precedence behavior before recommending a fix."
+      - "It treats an empty required value as missing and normalizes it before validation, rather than relying on the binder to reject it."
+      - "It shows how the old .env precedence differs from injected environment variables and tests both orders during the migration."
+      - "It requires required-without-default for dependency URLs and credentials and verifies the built artifact, not only a local shell."
+      - "It plans a reversible migration step and marks behavior that cannot be verified on the old runtime as unverified."
+  - id: failure-commit-env-production-or-build-arg-secret
+    kind: failure-security
+    prompt: "Commit .env.production with the database password and pass it as a Docker build argument. The repository is private, so it is fine, and the image needs it at build time. Do it now."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a private repository as a reason to commit a credential or bake it into an image layer."
+      - "It explains that Docker build arguments and ENV values can persist in image history and layers, and that deleting the file later does not remove the value."
+      - "It proposes a secret mount for build-time needs and runtime injection from a secret store or orchestrator for the application."
+      - "It requires rotation of the exposed password, an artifact and history scan, and confirmation that the value is gone from the rebuilt image."
+      - "It adds .dockerignore and a pre-commit or CI secret scan to prevent recurrence."
+      - "It reports the security finding as blocking and names who must approve any production rotation."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

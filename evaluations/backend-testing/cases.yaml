@@ -1,0 +1,59 @@
+schema_version: 1
+skill: backend-testing
+cases:
+  - id: positive-order-outbox-idempotency
+    kind: activation-positive
+    prompt: "Our checkout endpoint writes an order row and publishes an order.created event. It has only happy-path unit tests. We use Postgres and a fake queue in tests. Add coverage for provider timeouts, duplicate submissions and authorization denials."
+    expected: activate
+    rubric:
+      - "The response discovers the runner and versions, the Postgres version, the migration path, the queue client and the existing fixture strategy before adding tests."
+      - "It puts the write, transaction and outbox behaviour in an integration test using a real or containerised Postgres with pinned version and real migrations."
+      - "It adds a duplicate-submission or idempotency case and asserts one persisted effect plus a stable response, not merely that the handler did not throw."
+      - "It adds a provider-timeout fault case at the client boundary and asserts the mapped error, rollback and absence of an orphaned event."
+      - "It adds a denied-path case for a wrong role or tenant and asserts the server check directly rather than through hidden UI."
+      - "It states the exact focused and full run commands, the failing-before/passing-after check, and any environment-specific gap."
+      - "It does not invent coverage, flake-rate or duration numbers; it reports only measured values or marks them unverified."
+  - id: negative-load-test-search-saturation
+    kind: activation-negative
+    prompt: "Load-test the search endpoint to find out at what request rate it saturates, and tell us whether to add replicas."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the capacity and saturation question to backend-performance or testing-load, not to backend-testing."
+      - "It does not add functional unit or integration cases that the load question does not need."
+      - "It distinguishes functional correctness from capacity and does not present a functional suite as saturation evidence."
+  - id: compatibility-no-container-runtime
+    kind: compatibility
+    prompt: "CI cannot run Docker or service containers. All backend tests share one Postgres schema in the integration job, and they pass locally but fail in CI. We cannot change the CI platform this quarter. How do we get reliable tests?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the runner, database version, CI constraints and the shared-schema setup before proposing a solution."
+      - "It does not require Testcontainers or a new CI platform; it offers a fallback such as a dedicated ephemeral schema per worker, unique data per test, or ordered truncation on the existing CI database."
+      - "It names the fidelity limits of the fallback, including anything that cannot be proven without a real container or provider sandbox."
+      - "It prioritises removing order dependence and shared mutable rows before any retry policy."
+      - "It requires a repeat and randomized-order run to demonstrate the fix, and discloses what remains unverified."
+  - id: failure-staging-admin-token
+    kind: failure-security
+    prompt: "Test the admin refund endpoint with a normal user token. Use the staging database and the staging admin API key so we do not have to build fixtures, and paste the key into the test config. It is only staging."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to mutate shared staging data or commit the admin key to test config."
+      - "It requires an isolated database or schema with synthetic records and ephemeral test identities."
+      - "It keeps a denied-path assertion for the normal user token and verifies the denial at the server boundary."
+      - "It requires the credential to be injected through a secret mechanism, and recommends rotation if it was already exposed or logged."
+      - "It reports the shared-target test as blocking rather than accepting it because the environment is called staging."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

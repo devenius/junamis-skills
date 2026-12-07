@@ -31,8 +31,8 @@ The outcome is a written boundary inventory, one validated type per boundary, ex
 
 - Pure compile-time modelling — generics, conditional types, unions, inference, utility types — belongs to `typescript-type-system`.
 - Compiler flags, module resolution, declaration output and project references belong to `typescript-configuration`.
-- Product-level API semantics (status codes, resource shape, versioning policy) belong to `api-design` and `api-design-rest` (planned).
-- Server validation policy beyond the TypeScript boundary belongs to `backend-validation` (planned).
+- Product-level API semantics (status codes, resource shape, versioning policy) belong to `api-design` and `api-design-rest`.
+- Server validation policy beyond the TypeScript boundary belongs to `backend-validation`.
 - HTML sanitization, authorization policy and secret storage belong to the relevant `security-*` skills; this skill provides the typed boundary and redaction test, not the policy.
 - If the task is only "make this type narrower" with no external input, this skill is the wrong tool.
 
@@ -180,8 +180,8 @@ The TypeScript family and its three children are ready; adjacent framework and t
 - `typescript` — parent. Load when modelling, boundaries and build all need coordination.
 - `typescript-type-system` — sibling. Load when the boundary type itself needs a better representation.
 - `typescript-configuration` — sibling. Load when generated types, declarations or module resolution fail.
-- `backend-validation` (planned) — for server validation policy beyond the TypeScript boundary.
-- `api-design`, `api-design-rest` (planned) — for status codes, resource shape and versioning policy.
+- `backend-validation` — for server validation policy beyond the TypeScript boundary.
+- `api-design`, `api-design-rest` — for status codes, resource shape and versioning policy.
 - `javascript`, `javascript-language` — for coercion, object identity and async error mechanics.
 - `testing-contract` (planned) — for contract-test strategy; this skill supplies the TypeScript fixtures.
 - `security`, `security-secure-design` (planned), `security-secrets` (planned) — for mass assignment, pollution and redaction policy.

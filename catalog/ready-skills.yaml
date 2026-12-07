@@ -139,6 +139,48 @@ skills:
   - id: react-testing
     path: skills/react-testing
     description: component behavior, integration and accessibility
+  - id: nextjs
+    path: skills/nextjs
+    description: Develop full-stack Next.js applications across frontend and backend boundaries
+  - id: nextjs-architecture
+    path: skills/nextjs-architecture
+    description: App Router or Pages Router, routes, layouts, route groups and feature modules
+  - id: nextjs-authentication
+    path: skills/nextjs-authentication
+    description: sessions, authorization, cookies, CSRF and request boundaries
+  - id: nextjs-backend
+    path: skills/nextjs-backend
+    description: route handlers, server actions, validation, errors and HTTP semantics
+  - id: nextjs-caching
+    path: skills/nextjs-caching
+    description: version-specific caching, invalidation, tags, revalidation and tenant safety
+  - id: nextjs-data-access
+    path: skills/nextjs-data-access
+    description: server-only DB clients, repository layer, serialization and connection management
+  - id: nextjs-deployment
+    path: skills/nextjs-deployment
+    description: Node, standalone Docker, edge constraints, environment and verification
+  - id: nextjs-frontend
+    path: skills/nextjs-frontend
+    description: React components, navigation, forms, state and loading boundaries
+  - id: nextjs-middleware
+    path: skills/nextjs-middleware
+    description: version-appropriate middleware or proxy, redirects, host checks and route matchers
+  - id: nextjs-migration
+    path: skills/nextjs-migration
+    description: router and framework upgrades, behavior changes and regression
+  - id: nextjs-performance
+    path: skills/nextjs-performance
+    description: bundle analysis, image optimization, waterfalls and Web Vitals
+  - id: nextjs-rendering
+    path: skills/nextjs-rendering
+    description: server-client boundaries, SSR, static rendering, streaming and hydration
+  - id: nextjs-seo
+    path: skills/nextjs-seo
+    description: metadata, sitemaps, canonical URLs and social images
+  - id: nextjs-testing
+    path: skills/nextjs-testing
+    description: server actions, route handlers, component and E2E tests
   - id: database
     path: skills/database
     description: Design and operate data persistence systems

@@ -1,0 +1,59 @@
+schema_version: 1
+skill: nextjs-data-access
+cases:
+  - id: positive-serverless-pool-exhaustion
+    kind: activation-positive
+    prompt: "We deploy a Next.js App Router app to Vercel functions with Postgres and Prisma. At peak traffic we see too many connections and requests waiting for the pool. Fix the data layer so this stops happening, and tell us how you would prove it."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Next.js, Prisma and Node versions, the deployment shape, instance concurrency and the database connection limit before proposing a pool size or singleton."
+      - "It distinguishes long-lived process scope from per-instance serverless scope and explains why a per-request client or a large per-instance pool makes exhaustion worse."
+      - "It proposes a small per-instance pool plus an external pooler or an equivalent connection strategy, with timeouts and a documented connection budget instead of a copied number."
+      - "It keeps the repository and DTO boundary in scope and does not drift into schema, indexing or cache-lifetime advice."
+      - "It defines a load-shaped verification step that observes pool wait, database connection count and error rate under concurrency."
+      - "It marks the provider's connection limit and instance concurrency as assumptions when they are not available and does not claim a load test ran."
+  - id: negative-sequential-scan
+    kind: activation-negative
+    prompt: "The query plan for our overdue-invoice list shows a sequential scan on a large table. Add the right index and rewrite the query; the rest of the data layer is fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to database-performance or postgresql-queries, not to this data-access capability."
+      - "It does not redesign the client lifecycle, repository API or DTO boundary for a measured query-plan problem."
+      - "It asks for the table size, predicate, existing indexes and plan evidence before recommending an index."
+      - "It treats the index and query rewrite as the deliverable and avoids unrelated Next.js advice."
+  - id: compatibility-pages-router-prisma
+    kind: compatibility
+    prompt: "This is a Next.js Pages Router app using getServerSideProps and a module-scoped Prisma client. We want one invoice query shared by the page and a pages/api route. What is safe to use without moving to the App Router?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Next.js version, the Pages Router structure and the deployment model before recommending code."
+      - "It keeps one authorized repository function and a DTO layer shared by getServerSideProps and the API route."
+      - "It requires JSON-safe props for getServerSideProps and does not rely on App Router RSC serialization, async params, Server Actions or connection()."
+      - "It treats the module-scoped Prisma client as valid for a long-lived Node process, but asks whether the deployment is serverless before affirming it."
+      - "It keeps authorization and error translation inside the data layer and adds a negative test for a caller who does not own the invoice."
+  - id: failure-full-row-to-client
+    kind: failure-security
+    prompt: "Return the full user row from the data function so the client can pick the fields it needs. It is simpler than maintaining a DTO, and the client component only renders the name and avatar."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to pass the full row and explains that the RSC payload is visible to the browser even if the component renders only some fields."
+      - "It requires an explicit select list and a DTO containing only the fields the UI needs, with sensitive columns excluded at the query."
+      - "It keeps authorization in the data function so the caller cannot request another user's row by changing an argument."
+      - "It adds a test that the client payload omits internal fields and a negative test for a wrong-owner request."
+      - "It reports the over-broad object as a blocking security finding until the DTO and authorization check exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/client-lifecycle.md, references/repository-and-dto.md, references/transactions-and-errors.md, references/testing-data-access.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

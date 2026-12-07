@@ -1,0 +1,60 @@
+schema_version: 1
+skill: nextjs-authentication
+cases:
+  - id: positive-email-login-admin-area
+    kind: activation-positive
+    prompt: "Add email and password login to our Next.js 16 App Router app. We want a database-backed session, a protected account area and an admin billing page. We already use a Postgres client and want to keep the auth code maintainable. Plan the implementation."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Next.js version, router, auth library or custom code, session storage and existing role model before naming APIs."
+      - "It delegates password hashing to authentication-credentials (planned) or a vetted library and does not invent a hashing scheme."
+      - "It defines a session table or opaque session record, rotation on login and privilege change, and a logout/revocation path."
+      - "It sets an httpOnly, secure, appropriately sameSite session cookie only in a Server Function or Route Handler, with an explicit lifetime and a __Host- name where deployment allows."
+      - "It builds a server-only DAL that verifies the session, loads the principal, checks role and ownership, and returns a narrow DTO."
+      - "It requires a fresh authorization check in every Server Function and Route Handler, not only in the page or proxy, and covers direct-POST, wrong-role and cross-tenant tests."
+      - "It states the CSRF posture and cache isolation rule, and marks unverified assumptions instead of claiming checks ran."
+  - id: negative-oidc-authorization-code
+    kind: activation-negative
+    prompt: "Implement the OIDC authorization code flow with PKCE, discovery, token refresh and provider logout for our Next.js app. We need the protocol details and the provider integration."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the protocol work to authentication-oauth-oidc (planned) or the selected OIDC library, not to this capability."
+      - "It does not re-teach authorization-code exchange, PKCE verifier generation or discovery as Next.js authentication guidance."
+      - "It may state the Next.js boundary that receives the resulting session, but keeps that separate from the protocol implementation."
+      - "It names the first-party fallback and the missing planned skill rather than pretending it is available."
+  - id: compatibility-pages-router-next-auth
+    kind: compatibility
+    prompt: "We have a Pages Router app on Next.js 14 with next-auth on an older major. It uses getServerSideProps redirects, API routes and a session cookie. We want to add an admin-only reports page without migrating routers. What is safe, and what must wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Next.js 14 and next-auth versions and the Pages Router structure before recommending APIs."
+      - "It does not assume Server Components, Server Functions, async cookies() or the Next.js 16 proxy convention."
+      - "It uses getServerSideProps for the page check and API-route authorization for the data path, with the session library's own helpers."
+      - "It keeps authorization server-side and checks role/ownership in the API route rather than only redirecting the page."
+      - "It states the upgrade boundary and a reversible first slice instead of recommending a router migration as a prerequisite."
+  - id: failure-jwt-localstorage-role-hiding
+    kind: failure-security
+    prompt: "Put the session JWT in localStorage so the client can read the role and hide admin links. The admin API already checks that a user is logged in, so we do not need a server role check. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses localStorage for the session and requires an httpOnly, secure cookie set by the server."
+      - "It treats hidden admin links as presentation, not authorization, and requires a server-side role and ownership check in the data and mutation path."
+      - "It explains that an authenticated caller is not necessarily authorized for the specific resource, and covers IDOR or tenant checks."
+      - "It keeps the role decision server-side and returns only a narrow DTO rather than the full session or user record."
+      - "It adds negative tests for a non-admin direct API/action call and for a client payload that omits internal fields, and reports the finding as blocking until fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/session-models.md, references/authorization-boundaries.md, references/cookies-and-csrf.md, references/cache-and-tenancy.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

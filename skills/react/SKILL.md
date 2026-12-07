@@ -162,7 +162,7 @@ Load on demand; none is mandatory. `frontend` and its capabilities are ready in 
 - `testing` (planned) — test pyramid, fixtures, mocking policy and CI strategy.
 - `performance` — budgets, measurement method and web performance beyond React rendering.
 - `security` — authorization, untrusted content, secret handling and dependency risk.
-- `nextjs` (planned) — Next.js routing, caching and deployment conventions when they dominate.
+- `nextjs` — Next.js routing, caching and deployment conventions when they dominate.
 - `software-engineering` — scoped-change, review and reporting discipline around the React decision.
 
 ## External recommendations

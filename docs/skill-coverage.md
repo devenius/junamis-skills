@@ -9,9 +9,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 58 |
-| Planned | 544 |
-| Priority plans (deeply authored) | 229 |
+| Ready | 72 |
+| Planned | 530 |
+| Priority plans (deeply authored) | 215 |
 | Scoped outlines (anchored, to expand) | 315 |
 
 ## By category
@@ -21,7 +21,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | foundation | 13 | 14 | 27 |
 | languages | 12 | 51 | 63 |
 | web-frontend | 21 | 55 | 76 |
-| full-stack | 0 | 37 | 37 |
+| full-stack | 14 | 23 | 37 |
 | backend | 0 | 81 | 81 |
 | mobile-desktop | 0 | 45 | 45 |
 | data-persistence | 2 | 87 | 89 |
@@ -79,6 +79,20 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `react-rendering` — `skills/react-rendering`
 - `react-state` — `skills/react-state`
 - `react-testing` — `skills/react-testing`
+- `nextjs` — `skills/nextjs`
+- `nextjs-architecture` — `skills/nextjs-architecture`
+- `nextjs-authentication` — `skills/nextjs-authentication`
+- `nextjs-backend` — `skills/nextjs-backend`
+- `nextjs-caching` — `skills/nextjs-caching`
+- `nextjs-data-access` — `skills/nextjs-data-access`
+- `nextjs-deployment` — `skills/nextjs-deployment`
+- `nextjs-frontend` — `skills/nextjs-frontend`
+- `nextjs-middleware` — `skills/nextjs-middleware`
+- `nextjs-migration` — `skills/nextjs-migration`
+- `nextjs-performance` — `skills/nextjs-performance`
+- `nextjs-rendering` — `skills/nextjs-rendering`
+- `nextjs-seo` — `skills/nextjs-seo`
+- `nextjs-testing` — `skills/nextjs-testing`
 - `database` — `skills/database`
 - `database-migrations` — `skills/database-migrations`
 - `security` — `skills/security`

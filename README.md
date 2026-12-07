@@ -17,8 +17,8 @@ Related skills are advisory. Copy the ones the task needs; a client that has no 
 
 | Path | Purpose |
 |---|---|
-| `skills/` | 58 ready first-party skills. |
-| `plans/skills/` | 544 scoped plans: 229 implementation-ready plans and 315 technology-anchored outlines to expand during implementation. They are not discoverable as ready skills. |
+| `skills/` | 72 ready first-party skills. |
+| `plans/skills/` | 530 scoped plans: 215 implementation-ready plans and 315 technology-anchored outlines to expand during implementation. They are not discoverable as ready skills. |
 | `catalog/` | Static metadata for 602 skill IDs, categories, aliases, external recommendations and the generated ready manifest. |
 | `schemas/` | Strict JSON Schemas for catalog, plan and evaluation data. |
 | `templates/` | Non-discoverable authoring templates. |
@@ -34,8 +34,8 @@ Related skills are advisory. Copy the ones the task needs; a client that has no 
 | Families | 122 |
 | Capabilities | 480 |
 | Total catalog IDs | 602 |
-| Ready | 58 |
-| Planned | 544 |
+| Ready | 72 |
+| Planned | 530 |
 | External recommendations | 24 |
 
 A ready skill has a `SKILL.md`, supporting references where needed, sources and an evaluation. A planned skill has only a `PLAN.md` under `plans/skills/<id>/`; it is not a finished skill and must not be presented as one. Plan depth is not uniform: each plan states its own depth in the Status section. Implementation-ready plans are capability-specific; scoped outlines name the technology anchors, failure points and evaluation cases to elaborate. The exact inventory is in `catalog/skills.yaml` and `docs/skill-coverage.md`.

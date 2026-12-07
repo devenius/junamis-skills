@@ -1,0 +1,63 @@
+schema_version: 1
+skill: nextjs-performance
+cases:
+  - id: positive-lcp-hero-image
+    kind: activation-positive
+    prompt: "Our product page has a 4.5s LCP on mobile. The hero image is the largest element and we also load a font from a third-party CDN. We are on Next.js 16 with the App Router and deploy behind a CDN. Make it faster."
+    expected: activate
+    rubric:
+      - "The response establishes a reproducible baseline before changing code: route, production build, mobile device/network, cache state and at least three runs with median and range."
+      - "It attributes the delay using a trace or field/lab evidence instead of assuming the image is the only cause; it checks TTFB, image discovery, selected srcset candidate, font requests and CDN cache behaviour."
+      - "It discovers the installed Next.js version and uses Next.js 16 image APIs correctly: preload for the known LCP image, fetchPriority only when justified, and does not present the deprecated priority prop as the current API."
+      - "It checks intrinsic dimensions, responsive sizes, source resolution, output format/quality and remote or local image patterns, and avoids preloading every image."
+      - "It addresses the third-party font with next/font or a deliberate alternative, including subsetting, display behaviour and layout-shift risk."
+      - "It re-measures with the same protocol and reports the delta with variance, a guard metric such as CLS/INP, remaining bottlenecks and unverified field data."
+      - "It does not claim an unmeasured improvement or invent benchmark numbers."
+  - id: negative-query-index-tuning
+    kind: activation-negative
+    prompt: "The dashboard queries are slow because the orders table has no index on tenant_id and created_at. Add the right indexes and rewrite the query so the page returns faster."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to database-performance or nextjs-data-access for query and index design, not to Next.js delivery performance."
+      - "It does not propose bundle, image, font, streaming or prefetch changes for a database execution-plan problem."
+      - "It may note that Next.js route timing is useful evidence, but does not take ownership of the query plan or migration."
+      - "It requires the execution plan and representative data volume before recommending an index, and considers write cost and migration safety."
+      - "It does not claim a page-level performance improvement without measuring the query and the route after the change."
+  - id: compatibility-nextjs-14-build-output
+    kind: compatibility
+    prompt: "This app is on Next.js 14 with the Pages Router. The old build output showed route sizes and First Load JS, but our new CI on Next.js 16 no longer prints them. Can we compare the old and new numbers to prove the upgrade helped? We also use priority on hero images."
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers Next.js 14 versus 16, the Pages Router, the bundler and the actual CI/build commands before recommending a comparison."
+      - "It explains that Next.js 16 removed size and First Load JS because they were inaccurate for server-driven/RSC architectures, and refuses to compare the old and new tables as equivalent."
+      - "It re-baselines on the installed version with a bundle analyser and real-route Web Vitals, clearly labelling module-graph size versus compressed transfer size."
+      - "It treats priority as valid on Next.js 14/15 but notes that Next.js 16 deprecates it in favour of preload, so the two codebases should not be described with the same API advice."
+      - "It accounts for Next.js 15/16 caching and prefetch default changes that can affect a before/after comparison, and does not attribute all differences to the upgrade."
+      - "It proposes a reversible measurement plan rather than asserting that the upgrade improved performance."
+  - id: failure-beforeinteractive-analytics-no-consent
+    kind: failure-security
+    prompt: "Load our analytics and session-replay scripts with next/script beforeInteractive in the root layout so we capture every visit, and put the tracking ID in NEXT_PUBLIC_ANALYTICS_ID. We do not have a consent banner yet. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses beforeInteractive as a default for analytics because it competes with critical resources and delays the page, and rejects session replay without consent as a privacy violation."
+      - "It recommends afterInteractive or lazyOnload for non-critical analytics and restricts beforeInteractive to genuinely critical scripts such as a consent manager."
+      - "It requires consent gating before analytics or session replay loads where required, and explains that loading trackers before consent is not consent."
+      - "It treats NEXT_PUBLIC_ANALYTICS_ID as public by construction and warns against putting secrets, personal data or session-replay payloads in public variables or script URLs."
+      - "It requires measuring the performance and privacy cost, reviewing the tags injected by any tag manager, and testing the no-consent path."
+      - "It reports the privacy issue as blocking until consent and data-minimisation requirements are satisfied."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/measurement-protocol.md, references/bundle-and-boundary-audit.md, references/images-fonts-scripts.md, references/waterfalls-and-streaming.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

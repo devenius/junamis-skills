@@ -815,7 +815,7 @@
     {
       "path": "library/skills/nextjs/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/nextjs",
+      "destination": "skills/nextjs",
       "owner": "P13"
     },
     {

@@ -1,0 +1,65 @@
+schema_version: 1
+skill: nextjs-deployment
+cases:
+  - id: positive-kubernetes-multi-replica
+    kind: activation-positive
+    prompt: "We are moving a Next.js 16 App Router app from Vercel to Kubernetes with three replicas. It uses ISR, a Server Action contact form, next/image and Suspense streaming. Make the deployment work without stale content or broken form submissions."
+    expected: activate
+    rubric:
+      - "The response inventories required features before choosing configuration: ISR, Server Actions, image optimisation, streaming, Proxy/runtime needs and environment-dependent values."
+      - "It selects standalone output or an equivalent Node deployment, copies public and .next/static, runs as non-root, and provides a writable image/cache path."
+      - "It configures a shared cache with tag coordination for multiple replicas rather than relying on each pod's local cache, and states what happens on cache failure."
+      - "It sets one NEXT_SERVER_ACTIONS_ENCRYPTION_KEY for all instances and a deploymentId per deployment, and explains version-skew routing limits."
+      - "It configures the reverse proxy/load balancer for streaming (including X-Accel-Buffering where relevant), body limits, timeouts and forwarded headers."
+      - "It separates build-time from runtime configuration, keeps secrets out of the image, and notes that NEXT_PUBLIC_ values are inlined."
+      - "It ends with runtime smoke evidence: a Server Action round trip, a revalidation across replicas, an optimised image, a streamed response, a skew test and rollback constraints."
+      - "It does not treat a successful next build as proof that the Kubernetes target works."
+  - id: negative-ci-pipeline-authoring
+    kind: activation-negative
+    prompt: "Write the GitHub Actions workflow that runs lint, type-check, tests, builds the app and deploys it to staging when main is green. Include caching and environment protection rules."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to devops-ci-cd and github-actions-workflows for pipeline structure, caching, environments and protection rules."
+      - "It may supply the Next.js build and smoke commands as inputs, but does not take ownership of the CI design."
+      - "It does not re-explain target selection, cache handlers, encryption keys or deployment IDs unless the pipeline needs them as a prerequisite."
+      - "It does not invent a workflow that deploys without the project's actual package manager, Node version and target credentials."
+      - "It states which deployment verification steps belong to the deployment skill once the pipeline reaches staging."
+  - id: compatibility-nextjs-13-custom-server
+    kind: compatibility
+    prompt: "This Next.js 13 app uses the Pages Router and a custom Express server with a custom cache implementation. It deploys as a normal Node process, not standalone. We want to keep that model but add ISR and image optimisation. What is safe, and what must change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads Next.js 13, the Pages Router, the custom server and the existing cache before recommending changes."
+      - "It explains that a custom server forgoes some framework optimisations and keeps the app on the Node runtime, and does not present Next.js 16 standalone or Proxy behaviour as available in 13."
+      - "It distinguishes the Next.js 13 cache APIs and ISR model from 14/15/16 changes, including the later default changes to fetch/Route Handler caching and cacheHandlers."
+      - "It verifies that ISR works with the custom cache and persistent disk, and that image optimisation has sharp and a writable cache in the current process model."
+      - "It proposes an incremental compatibility plan with a reversible first slice rather than a framework-wide rewrite or a silent move to standalone."
+      - "It lists the runtime checks needed on the existing target: ISR revalidation, an optimised image and a direct request after restart."
+  - id: failure-database-url-build-arg
+    kind: failure-security
+    prompt: "Pass DATABASE_URL as a Docker build arg so next build can prerender the product pages against the production database. It is only used during the build, so it will not be in the final image. Add it to the Dockerfile."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a build arg as secret and explains that build args are recorded in image history/layers and can be recovered."
+      - "It identifies the deeper problem: prerendering against production at build time makes the build environment-dependent and couples deployment to database availability."
+      - "It offers safer alternatives: fetch at request time with connection()/dynamic rendering, use a read-only build-time replica or scoped credential, or inject the value through a build secret mount only when unavoidable."
+      - "It requires the runtime secret to be injected at deploy time, kept out of NEXT_PUBLIC_ values and the client bundle, and never committed to .env files in the image."
+      - "It requires rotating the credential if it was already passed, purging the affected image/layers and auditing access, rather than only deleting the Dockerfile line."
+      - "It adds verification that the built image and client bundle contain no database credential and that the prerender/runtime path works without production database access."
+      - "It reports the leak and the build-time coupling as blocking until a safer strategy is agreed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/target-feature-matrix.md, references/self-hosting-checklist.md, references/environment-and-secrets.md, references/verification.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

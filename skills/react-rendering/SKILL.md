@@ -37,7 +37,7 @@ The task resolves to this capability when the question is **where a render happe
 - Prop contracts, composition, controlled inputs or a public component's identity: use `react-components`.
 - State ownership, reducers, context splitting or external-store design: use `react-state`; return here for concurrent-read consistency.
 - Test harness, async assertions or mocking policy: use `react-testing`.
-- Route caching, ISR, cache tags, route-level code splitting or deployment streaming conventions: use the detected framework skill (`nextjs`, `nextjs-rendering`, `nextjs-caching`; all planned).
+- Route caching, ISR, cache tags, route-level code splitting or deployment streaming conventions: use the detected framework skill (`nextjs`, `nextjs-rendering`, `nextjs-caching`).
 - Generic focus, ARIA, form or loading-state method: use `frontend-accessibility`, `frontend-forms` or `frontend-feedback`.
 - Authorization policy, CSP design or browser security review beyond the render boundary: use `security`.
 - React Native rendering: out of scope for this family.
@@ -170,7 +170,7 @@ Load on demand; none is mandatory. If a named skill is absent, apply this capabi
 - `react-state` — state ownership and external-store design behind a tearing symptom.
 - `react-performance` — profiling, memoization and bundle or waterfall work after correctness.
 - `react-testing` — SSR, hydration, async and interaction test harness.
-- `nextjs`, `nextjs-rendering`, `nextjs-caching` (planned) — framework-owned routing, streaming and cache semantics.
+- `nextjs`, `nextjs-rendering`, `nextjs-caching` — framework-owned routing, streaming and cache semantics.
 - `frontend-feedback`, `frontend-accessibility` — loading/error UX and accessible fallback design.
 - `performance` — user-centric metrics and measurement method beyond React rendering.
 

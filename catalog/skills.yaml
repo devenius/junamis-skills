@@ -2553,8 +2553,8 @@ skills:
     kind: framework
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs
+    status: ready
+    path: skills/nextjs
     scope: Develop full-stack Next.js applications across frontend and backend boundaries
     related:
       - frontend
@@ -2588,8 +2588,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-architecture
+    status: ready
+    path: skills/nextjs-architecture
     scope: App Router or Pages Router, routes, layouts, route groups and feature modules
     related:
       - authentication
@@ -2610,8 +2610,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-authentication
+    status: ready
+    path: skills/nextjs-authentication
     scope: sessions, authorization, cookies, CSRF and request boundaries
     related:
       - authentication
@@ -2633,8 +2633,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-backend
+    status: ready
+    path: skills/nextjs-backend
     scope: route handlers, server actions, validation, errors and HTTP semantics
     related:
       - authentication
@@ -2655,8 +2655,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-caching
+    status: ready
+    path: skills/nextjs-caching
     scope: version-specific caching, invalidation, tags, revalidation and tenant safety
     related:
       - authentication
@@ -2677,8 +2677,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-data-access
+    status: ready
+    path: skills/nextjs-data-access
     scope: server-only DB clients, repository layer, serialization and connection management
     related:
       - authentication
@@ -2699,8 +2699,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-deployment
+    status: ready
+    path: skills/nextjs-deployment
     scope: Node, standalone Docker, edge constraints, environment and verification
     related:
       - authentication
@@ -2722,8 +2722,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-frontend
+    status: ready
+    path: skills/nextjs-frontend
     scope: React components, navigation, forms, state and loading boundaries
     related:
       - authentication
@@ -2744,8 +2744,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-middleware
+    status: ready
+    path: skills/nextjs-middleware
     scope: version-appropriate middleware or proxy, redirects, host checks and route matchers
     related:
       - authentication
@@ -2766,8 +2766,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-migration
+    status: ready
+    path: skills/nextjs-migration
     scope: router and framework upgrades, behavior changes and regression
     related:
       - authentication
@@ -2788,8 +2788,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-performance
+    status: ready
+    path: skills/nextjs-performance
     scope: bundle analysis, image optimization, waterfalls and Web Vitals
     related:
       - authentication
@@ -2810,8 +2810,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-rendering
+    status: ready
+    path: skills/nextjs-rendering
     scope: server-client boundaries, SSR, static rendering, streaming and hydration
     related:
       - authentication
@@ -2832,8 +2832,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-seo
+    status: ready
+    path: skills/nextjs-seo
     scope: metadata, sitemaps, canonical URLs and social images
     related:
       - authentication
@@ -2854,8 +2854,8 @@ skills:
     kind: capability
     category: full-stack
     family: nextjs
-    status: planned
-    path: plans/skills/nextjs-testing
+    status: ready
+    path: skills/nextjs-testing
     scope: server actions, route handlers, component and E2E tests
     related:
       - authentication

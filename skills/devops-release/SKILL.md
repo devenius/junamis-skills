@@ -30,7 +30,7 @@ Activate this skill when:
 - **Building or changing the pipeline that publishes.** Use `devops-ci-cd` (planned).
 - **Users are failing now.** Stabilise through `reliability-incident-response`; prepare the next release afterward.
 - **Implementing the feature or fix being released.** Use the owning application or framework skill; this skill records the change, it does not make it.
-- **Reviewing dependency upgrades or lockfile policy.** Use `software-engineering-dependency-management` or `security-supply-chain` (planned).
+- **Reviewing dependency upgrades or lockfile policy.** Use `software-engineering-dependency-management` or `security-supply-chain`.
 - **Designing a schema migration.** Use `database-migrations`; this skill consumes its compatibility and rollback notes.
 - **Tagging, pushing, publishing to a registry, or deploying.** The user performs these actions. The skill prints the exact commands and stops.
 - **Legal, licensing or export-control approval for a publication.** Route to the responsible owner; this skill records engineering evidence only.
@@ -175,7 +175,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `git` (planned): tag, history and release-branch safety; use when the range or tag state is unclear.
 - `database-migrations`: expand/contract sequencing, migration rollback and data-loss boundaries.
 - `software-engineering-dependency-management`: dependency and lockfile changes included in the release.
-- `security-supply-chain` (planned): artifact provenance, signing and registry trust when the project requires them.
+- `security-supply-chain`: artifact provenance, signing and registry trust when the project requires them.
 - `testing` (planned): the test strategy behind the release checks; this skill records the result, it does not design the suite.
 - `reliability-rollback`: executing a rollback if the release fails after deploy.
 - `technical-documentation`: release-note structure and audience when the record is also a handoff document.

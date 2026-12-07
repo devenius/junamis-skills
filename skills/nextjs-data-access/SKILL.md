@@ -179,7 +179,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `orm-patterns`, `backend-data-access` | Repository or unit-of-work design outside Next.js is needed | General patterns |
 | `testing-integration`, `testing-test-data` (planned) | The project lacks a real-database test harness | Test level and fixtures |
 | `security` | Credential handling or data exposure crosses a trust boundary | Security owns the control decision |
-| `security-secrets` (planned) | Connection strings and secret storage are the problem | Secret management |
+| `security-secrets` | Connection strings and secret storage are the problem | Secret management |
 
 ## External recommendations
 

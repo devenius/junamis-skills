@@ -34,7 +34,7 @@ Activate this skill when:
 - **Budgets, utilization, egress, storage or capacity is the concern.** Use `devops-cost` (planned).
 - **Users are failing now.** Stabilise through `reliability-incident-response`; use `reliability-rollback` to revert a specific release.
 - **The task is application code, a local refactor or a feature.** Use `software-engineering` or the owning framework skill.
-- **The task is a security review, secret policy or authorization design.** Use `security`, `security-auditing` or `security-secrets` (planned).
+- **The task is a security review, secret policy or authorization design.** Use `security`, `security-auditing` or `security-secrets`.
 - **The task is a schema change with live data.** Use `database-migrations`; delivery sequencing comes back here only if the release path also changes.
 - **Vendor selection, contract negotiation or list-price comparison without usage data.** Out of scope; that is procurement.
 

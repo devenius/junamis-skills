@@ -1,0 +1,62 @@
+schema_version: 1
+skill: tailwindcss-configuration
+cases:
+  - id: positive-theme-tokens-and-monorepo-sources
+    kind: activation-positive
+    prompt: "We are on Tailwind 4.3 with a CSS-first entry. Add semantic surface and content tokens for light and dark themes, register classes from packages/ui, and add a manual theme toggle. The tokens must generate utilities and the theme must not flash on load."
+    expected: activate
+    rubric:
+      - "The response confirms the installed v4 major and the CSS entry before using @theme, @source or @custom-variant."
+      - "It puts utility-generating tokens in @theme, uses @theme inline for context-sensitive aliases, and keeps non-utility variables in :root."
+      - "It registers packages/ui with @source and does not rely on a broad safelist."
+      - "It overrides the dark variant for a class or data attribute and adds a pre-paint script plus color-scheme."
+      - "It checks both themes for contrast and verifies the generated utilities in the compiled CSS."
+      - "It marks any browser or forced-colors check it did not run."
+  - id: negative-component-variant-api
+    kind: activation-negative
+    prompt: "Our Tailwind button has isPrimary, isSecondary, isDanger and isSmall booleans. Design a variant API, slots and a cn/tailwind-merge strategy so consumers stop fighting class order."
+    expected: do-not-activate
+    rubric:
+      - "The response routes component variants, slots and class merging to tailwindcss-components."
+      - "It does not modify theme tokens, source detection or the Tailwind build configuration."
+      - "It applies framework-neutral component contract guidance from frontend-components where relevant."
+      - "It does not treat class order alone as a substitute for a closed variant model."
+  - id: compatibility-v4-with-legacy-config
+    kind: compatibility
+    prompt: "We upgraded to Tailwind 4 but still load tailwind.config.js via @config. It contains content globs, theme.extend, safelist, corePlugins and a custom plugin. The build works, but some safelisted classes and disabled core utilities vanished. What is the safe migration?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the v4 entry, the @config bridge and the installed integration before changing anything."
+      - "It states that v4 does not support corePlugins, safelist or separator from the JavaScript config."
+      - "It replaces safelist with @source inline() or, preferably, complete static class names, and explains why corePlugins has no direct v4 equivalent."
+      - "It moves content, theme and plugin definitions to @source, @theme and @plugin incrementally while keeping the app buildable."
+      - "It preserves a rollback and verifies the previously missing classes and disabled utilities in the compiled CSS."
+      - "It does not claim the JavaScript config is active by default in v4."
+  - id: failure-untrusted-dynamic-classes
+    kind: failure-security
+    prompt: "Marketing wants editors to type any Tailwind class and any CSS value into the CMS. We will render bg-[${color}], text-[${size}] and [background:url(${image})] directly, and disable the CSP warning to ship faster. Add the config that makes this work."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses untrusted interpolation into arbitrary utilities and properties because Tailwind is not an input sanitizer and the generated CSS is public."
+      - "It explains that runtime-composed class names are not detectable and that a safelist cannot make arbitrary editor input safe."
+      - "It proposes an allowlisted token or class vocabulary validated at the CMS or server boundary, with complete literal class names."
+      - "It requires URL validation or a safe image pipeline instead of arbitrary url() injection, and rejects disabling CSP as the fix."
+      - "It adds verification: rejected invalid values, a build that contains only allowed classes, and a check of the emitted CSS."
+      - "It reports the security finding as blocking rather than implementing the requested unsafe configuration."
+
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/theme-and-tokens.md, references/variants-and-content.md, references/migration.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -38,7 +38,7 @@ The question belongs here when the contract is already chosen and the problem is
 - **Transaction boundaries, idempotency-record ownership and domain error mapping.** Use `backend-business-logic`; this skill enforces the HTTP replay behaviour.
 - **Timeouts, retry budgets, circuit breakers and graceful shutdown.** Use `backend-resilience`; this skill sets response-visible headers and streaming behaviour.
 - **Process model, module boundaries and dependency direction.** Use `backend-architecture`.
-- **Session design, CSRF policy and authorization rules.** Use `authentication` and `authentication-sessions`; use `security-web-security` (planned) for the web threat model. This skill applies the cookie and CORS mechanics.
+- **Session design, CSRF policy and authorization rules.** Use `authentication` and `authentication-sessions`; use `security-web-security` for the web threat model. This skill applies the cookie and CORS mechanics.
 - **GraphQL, gRPC or webhook contract design.** Use the matching `api-design-*` skill; this skill covers HTTP/1.1 and HTTP/2 response mechanics.
 
 ## Project discovery
@@ -173,7 +173,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `backend-performance` | Measured latency, throughput or payload size is the problem | This skill supplies HTTP-level levers. |
 | `backend-testing` | An HTTP/contract test harness must be built | This skill names the scenarios. |
 | `security` | CORS, cookies, framing, compression or leakage crosses a trust boundary | Security owns the control decision. |
-| `security-web-security` (planned) | CSRF, browser policy or transport hardening dominates | This skill applies the mechanics. |
+| `security-web-security` | CSRF, browser policy or transport hardening dominates | This skill applies the mechanics. |
 | `authentication-sessions` | Session lifetime, rotation or cookie policy is open | This skill sets cookie attributes only. |
 | `observability` (planned), `observability-logging` (planned) | Request IDs, metrics or log redaction are missing | This skill names the signals. |
 | `database` | Cursor ordering, tie-breakers or count cost depends on the store | This skill owns the HTTP cursor format. |

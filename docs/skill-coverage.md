@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 126 |
-| Planned | 476 |
-| Priority plans (deeply authored) | 169 |
-| Scoped outlines (anchored, to expand) | 307 |
+| Ready | 145 |
+| Planned | 457 |
+| Priority plans (deeply authored) | 163 |
+| Scoped outlines (anchored, to expand) | 294 |
 
 ## By category
 
@@ -20,12 +20,12 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 |---|---:|---:|---:|
 | foundation | 13 | 14 | 27 |
 | languages | 12 | 51 | 63 |
-| web-frontend | 21 | 55 | 76 |
+| web-frontend | 34 | 42 | 76 |
 | full-stack | 14 | 23 | 37 |
 | backend | 20 | 61 | 81 |
 | mobile-desktop | 0 | 45 | 45 |
 | data-persistence | 23 | 66 | 89 |
-| security-identity | 9 | 13 | 22 |
+| security-identity | 15 | 7 | 22 |
 | product-integrations | 6 | 30 | 36 |
 | testing-quality | 2 | 29 | 31 |
 | infrastructure-devops | 6 | 71 | 77 |
@@ -79,6 +79,19 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `react-rendering` — `skills/react-rendering`
 - `react-state` — `skills/react-state`
 - `react-testing` — `skills/react-testing`
+- `shadcn-ui` — `skills/shadcn-ui`
+- `shadcn-ui-customization` — `skills/shadcn-ui-customization`
+- `shadcn-ui-registry` — `skills/shadcn-ui-registry`
+- `shadcn-ui-validation` — `skills/shadcn-ui-validation`
+- `state-management` — `skills/state-management`
+- `state-management-alternative-stores` — `skills/state-management-alternative-stores`
+- `state-management-redux-toolkit` — `skills/state-management-redux-toolkit`
+- `state-management-tanstack-query` — `skills/state-management-tanstack-query`
+- `state-management-zustand` — `skills/state-management-zustand`
+- `tailwindcss` — `skills/tailwindcss`
+- `tailwindcss-components` — `skills/tailwindcss-components`
+- `tailwindcss-configuration` — `skills/tailwindcss-configuration`
+- `tailwindcss-quality` — `skills/tailwindcss-quality`
 - `nextjs` — `skills/nextjs`
 - `nextjs-architecture` — `skills/nextjs-architecture`
 - `nextjs-authentication` — `skills/nextjs-authentication`
@@ -145,6 +158,12 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `authentication-sessions` — `skills/authentication-sessions`
 - `security` — `skills/security`
 - `security-auditing` — `skills/security-auditing`
+- `security-privacy` — `skills/security-privacy`
+- `security-secrets` — `skills/security-secrets`
+- `security-secure-design` — `skills/security-secure-design`
+- `security-supply-chain` — `skills/security-supply-chain`
+- `security-threat-modeling` — `skills/security-threat-modeling`
+- `security-web-security` — `skills/security-web-security`
 - `api-design` — `skills/api-design`
 - `api-design-graphql` — `skills/api-design-graphql`
 - `api-design-grpc` — `skills/api-design-grpc`

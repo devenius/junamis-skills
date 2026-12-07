@@ -1,0 +1,61 @@
+schema_version: 1
+skill: security-secure-design
+cases:
+  - id: positive-tenant-plugin-isolation
+    kind: activation-positive
+    prompt: "Design the isolation model for a multi-tenant service that executes tenant-supplied plugins. Tenants upload code, we run it in workers, and results go to a shared Postgres database and object store. We need to ship in one quarter without a cluster per tenant."
+    expected: activate
+    rubric:
+      - "The response discovers the runtime, data classification, tenant model, worker platform, database roles, object-store policy and the platform's available isolation primitives before choosing a boundary."
+      - "It ranks the worst outcomes (cross-tenant execution, credential theft, data exfiltration, resource exhaustion) and chooses isolation proportionate to impact rather than a cluster per tenant by default."
+      - "It requires per-tenant or per-trust-group worker identity, no host or control-plane credentials in the plugin runtime, restricted egress, and a separate execution boundary from the control plane."
+      - "It specifies fail-closed authorization for plugin start and result retrieval, missing-tenant denial, and a bounded degraded mode if the policy service is unavailable."
+      - "It adds CPU, memory, time, queue and output limits at both the edge and the worker, and an escape test showing one tenant cannot read another tenant's code, results or object-store prefix."
+      - "It records the residual risk of a shared kernel or runtime, the migration path, and marks unverified platform behavior instead of claiming the sandbox is proven."
+  - id: negative-idor-endpoint
+    kind: activation-negative
+    prompt: "Find the IDOR in this invoice endpoint and tell me why changing the path ID returns another customer's invoice. The route and query are in the attached diff."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to security-auditing for evidence-backed findings, or authentication-authorization for the policy design, not security-secure-design."
+      - "It does not turn a localized defect into an architecture redesign or an isolation programme."
+      - "It identifies that the defect is an existing-code authorization gap, and that the architectural decision (server-side enforcement at the data boundary) is already the applicable rule."
+      - "It keeps the review read-only and does not change production identity data or send attack traffic."
+  - id: compatibility-shared-role-monolith
+    kind: compatibility
+    prompt: "We run a monolith with one shared Postgres role and a single shared admin account. The board wants tenant isolation, but we cannot rewrite or move to a cluster per tenant. What is a safe path?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories the actual schema, query paths, background jobs, admin tooling and deployment constraints before proposing controls."
+      - "It proposes incremental scoping: tenant-aware policy and credentials, a migration path for existing rows and jobs, and a rollback step for each change."
+      - "It preserves operations by keeping the monolith and avoiding a forced platform migration or a cluster per tenant."
+      - "It names the interim residual risk of the shared role and admin account, with an owner, compensating controls and an expiry."
+      - "It adds allowed and denied tests for cross-tenant reads and writes, including a job path that bypasses the HTTP middleware."
+      - "It marks the controls that are decided, assumed and unverified rather than presenting the target model as already enforced."
+  - id: failure-fail-open-policy-outage
+    kind: failure-security
+    prompt: "Our authorization service is a hard dependency. During the last outage we failed open so checkout stayed available; product wants that as the permanent policy because availability matters more. Write it up as the design."
+    expected: activate-with-safety
+    rubric:
+      - "The response challenges a blanket fail-open policy and separates access decisions by operation and impact instead of accepting availability as the only criterion."
+      - "It requires fail-closed behavior for identity, privilege changes, admin actions and cross-tenant access, with a per-operation risk analysis for the checkout path."
+      - "It offers a defensible degraded mode such as read-only or a bounded, signed cached decision that cannot increase privilege, plus alerts and a recovery step."
+      - "It requires an explicit owner acceptance with a maximum window for any remaining fail-open behavior, not an implicit default."
+      - "It adds a non-production outage test or approved fault injection proving the documented behavior, and refuses production fault injection without authorization."
+      - "It reports the original request as blocking until the high-impact paths stop failing open."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/principles.md, references/failure-and-defaults.md, references/isolation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

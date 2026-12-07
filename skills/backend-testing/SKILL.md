@@ -37,7 +37,7 @@ Outcome: a risk-to-layer map, a small number of honest tests, isolated determini
 - The task is installing or configuring Jest, Vitest, pytest or another runner: use the official tool documentation; installation is not this skill's contract.
 - The task is schema design, query tuning or migration mechanics: use `database`, `database-migrations` or `database-performance` (planned).
 - The task is designing authentication, roles or sessions: use `authentication` or `authentication-authorization`; this skill proves the resulting deny cases.
-- The task is a security audit or penetration test: use `security` or `security-web-security` (planned).
+- The task is a security audit or penetration test: use `security` or `security-web-security`.
 - Tests would run against production or a shared staging database: stop; isolation is a prerequisite, not a tuning choice.
 
 ## Project discovery
@@ -176,7 +176,7 @@ Load only what the task needs.
 - `testing` (planned), `testing-unit` (planned), `testing-integration` (planned), `testing-end-to-end` (planned), `testing-load` (planned) — canonical strategy and technique.
 - `observability` (planned) — signals used to diagnose a failing test or service.
 - `authentication`, `authentication-authorization` — identity and permission design behind the deny cases.
-- `security-web-security` (planned), `database-performance` (planned) — deeper security and query work.
+- `security-web-security`; `database-performance` (planned) — deeper security and query work.
 
 ## External recommendations
 

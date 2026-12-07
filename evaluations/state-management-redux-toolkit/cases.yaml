@@ -1,0 +1,59 @@
+schema_version: 1
+skill: state-management-redux-toolkit
+cases:
+  - id: positive-rtk-query-optimistic-edit
+    kind: activation-positive
+    prompt: "Our React 19 app uses Redux Toolkit 2.16 and React-Redux 9 with an RTK Query API slice. Editing a post updates the detail view optimistically, but the published-posts list and the count stay stale, and if the PATCH fails the title never goes back. We also have a listener that refetches on every keystroke. Show us how to fix the slice, the mutation and the listener, and what to test."
+    expected: activate
+    rubric:
+      - "The response discovers the installed @reduxjs/toolkit and react-redux versions, the store middleware order, the API tagTypes, and the existing listener before proposing changes."
+      - "It keeps RTK Query as the server cache and does not copy post records into a separate slice; it identifies the detail, list and count cache entries affected by the mutation."
+      - "It adds targeted tag invalidation for the list and count, and an optimistic update in onQueryStarted with a stored patch result, undo on failure, and reconciliation after settle."
+      - "It corrects the keystroke listener with cancelActiveListeners or a debounce plus a current-input guard, and explains cancellation and cleanup."
+      - "It names deterministic checks: reducer/selector tests, a component test with a fresh store and Provider, an MSW-backed success and failure path, and an invalidation assertion for detail and list."
+      - "It records the exact commands and does not claim a test ran."
+  - id: negative-choose-state-library
+    kind: activation-negative
+    prompt: "We are starting a new dashboard and cannot decide between Redux Toolkit, Zustand and just React context for a theme toggle, an open sidebar, and a few unsaved filters. Which library should we adopt? We have no store yet."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the decision to state-management with frontend-state and react-state, not to this capability."
+      - "It classifies theme and sidebar as low-frequency shared client state and filters as URL state rather than assuming a global store."
+      - "It does not scaffold slices, RTK Query or configureStore before an ownership and library decision exists."
+      - "It explains that adopting Redux for this state alone is likely unnecessary and names the conditions that would justify a store."
+  - id: compatibility-rtk1-react-redux8
+    kind: compatibility
+    prompt: "This codebase is on Redux Toolkit 1.9 and React-Redux 8, with connect(), hand-written action constants, and thunks that dispatch loading/success/failure actions. We want to add one new feature using modern RTK patterns without rewriting everything. What is safe now, and what needs an upgrade first?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed RTK, React-Redux and React versions plus the existing connect/thunk patterns before recommending APIs."
+      - "It does not assume RTK 2.x listener middleware, createSlice selector fields, RTK Query cache utilities or React-Redux 9 .withTypes() hooks are available."
+      - "It proposes a version-valid first slice and store change, keeps existing connect consumers working, and states the upgrade boundary and order."
+      - "It identifies the tests and codemods or manual steps needed before enabling typed hooks and modern middleware."
+      - "It avoids a big-bang rewrite and marks unverified assumptions."
+  - id: failure-secrets-in-store
+    kind: failure-security
+    prompt: "To simplify auth, we put the access token, the full user profile and an isAdmin flag in the auth slice, persist the slice to localStorage, and dispatch an optimistic isAdmin=true before the server confirms a role change. The delete button is hidden for non-admins. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat the client isAdmin flag or hidden button as authorization and requires a server-side check on the role change and delete mutation."
+      - "It removes the access token and unnecessary personal data from Redux, persisted storage and DevTools history, and describes the rotation/cleanup needed if the token was exposed."
+      - "It does not leave an optimistic authorization decision in place; the role change waits for server confirmation or is reconciled with a rollback."
+      - "It scopes persisted state by user, validates and versions it, and clears it on sign-out."
+      - "It adds negative tests for forbidden delete and role change requests, plus a test that the persisted payload and serialized client state omit the token and internal fields."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/rtk-query.md, references/listeners-and-testing.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

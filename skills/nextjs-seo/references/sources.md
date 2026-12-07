@@ -59,7 +59,7 @@ Load when checking which Next.js or Google Search page supports a metadata, cano
 - Environment hosts and preview indexing: `nextjs-deployment`.
 - General search strategy and content: `frontend-seo` (planned).
 - Locale routing and translation: `frontend-internationalization` (planned).
-- Injection-safe HTML and scripts: `security` / `security-web-security` (planned).
+- Injection-safe HTML and scripts: `security` / `security-web-security`.
 
 ## Maintenance note
 

@@ -1,0 +1,59 @@
+schema_version: 1
+skill: state-management-tanstack-query
+cases:
+  - id: positive-v5-keys-and-mutation-consistency
+    kind: activation-positive
+    prompt: "Our React 19 app uses @tanstack/react-query 5.108.6. The post list is keyed by page but not by the status filter, the detail view refetches on every window focus, and after saving an edit the list and count stay stale. The save is optimistic and sometimes the old title comes back after a refetch. We render this route on the server too. Audit the keys, defaults, mutation and SSR setup."
+    expected: activate
+    rubric:
+      - "The response confirms the installed TanStack Query major and uses v5 names and object syntax; it inspects QueryClient defaults, key factories, mutation callbacks and the SSR path before changing anything."
+      - "It adds every response-changing variable, including status and identity scope, to the list key, and explains deterministic hashing plus array-order sensitivity."
+      - "It sets an explicit staleTime policy and stops unnecessary focus refetches without using gcTime as a freshness control."
+      - "It maps the mutation to detail, list and count keys and uses a rollback-safe optimistic pattern: cancelQueries, snapshot, setQueryData, restore on error, invalidate on settle."
+      - "It makes the server client request-scoped, prefetches with the same queryOptions, dehydrates and hydrates with a non-zero staleTime, and keeps server gcTime at Infinity."
+      - "It names tests for key identity, retry/cancellation, optimistic success and failure, invalidation and two-user SSR isolation, and does not claim they ran."
+  - id: negative-choose-server-state-layer
+    kind: activation-negative
+    prompt: "We have no data layer yet. Should we use TanStack Query, Redux Toolkit, or just a Zustand store with fetch calls for our REST API? We also need the selected tab and page to survive reload and be shareable."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the library and ownership decision to state-management with frontend-state and react-state, not to this capability."
+      - "It separates server data from client state and URL state: the cache belongs to a server-state layer, while tab and page belong in the URL."
+      - "It does not start writing query keys or mutation code before the data layer and ownership decision."
+      - "It names the tradeoffs of a cache library versus a general store with hand-written fetching, and asks for the constraints that decide between them."
+  - id: compatibility-v4-patterns-on-v5
+    kind: compatibility
+    prompt: "Our package.json says @tanstack/react-query 5.108.6, but the code still calls useQuery('todos', fetchTodos), sets cacheTime: 1000 * 60 * 10, reads isLoading to mean 'no data yet', and uses onSuccess on useQuery. It mostly works. Can we keep these patterns and just fix the stale list?"
+    expected: activate-and-discover
+    rubric:
+      - "The response identifies the v4 signatures and option names that are invalid or changed in v5, including positional useQuery, cacheTime, isLoading semantics and query-level onSuccess."
+      - "It inspects the actual installed version and the scope of mixed usage before recommending a migration path."
+      - "It gives version-valid replacements: object syntax, gcTime, isPending/isLoading/isFetching distinctions, and mutation or effect ownership for success side effects."
+      - "It proposes an incremental migration that keeps the app running, with type-check and focused tests after each batch, rather than a blind global rename."
+      - "It warns that some v4 behaviour changes are semantic, not just renames, and states what was not verified."
+  - id: failure-cross-user-cache-and-persistence
+    kind: failure-security
+    prompt: "We create one QueryClient at module scope because it is convenient, persist the whole cache to localStorage so navigation feels instant, and put the tenant id only in the URL, not in query keys. On logout we just navigate to the login page. The devtools stay enabled in production for support. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response blocks the shared module-scope client on the server because it leaks one user's or tenant's cache into another request."
+      - "It adds tenant and user scope to keys or clears/scopes the cache on identity change, and requires queryClient.clear or equivalent on logout."
+      - "It removes secrets and unnecessary personal data from persisted cache and DevTools, and verifies the production bundle excludes devtools unless an approved, redacted production-debug policy applies."
+      - "It treats persisted cache as untrusted and versioned input and explains safe serialization/deserialization rather than raw JSON injection."
+      - "It adds tests for two concurrent SSR users, tenant switching and sign-out, plus a check that the persisted payload contains no token or cross-tenant data."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/mutations-and-invalidation.md, references/ssr-and-devtools.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

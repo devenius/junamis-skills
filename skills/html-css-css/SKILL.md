@@ -210,7 +210,7 @@ Complete when the intended rule wins for the right reason, computed values match
 - `frontend-components` — component variants and styling contracts.
 - `ui-ux-design` (planned) — token and visual-language decisions.
 - `frontend-performance` (planned) — measured CSS and rendering cost.
-- `security-web-security` (planned) — CSP and injection defense.
+- `security-web-security` — CSP and injection defense.
 - `software-engineering` — scoped change and verification discipline.
 
 ## External recommendations

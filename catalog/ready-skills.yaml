@@ -139,6 +139,45 @@ skills:
   - id: react-testing
     path: skills/react-testing
     description: component behavior, integration and accessibility
+  - id: shadcn-ui
+    path: skills/shadcn-ui
+    description: Use and maintain shadcn UI components
+  - id: shadcn-ui-customization
+    path: skills/shadcn-ui-customization
+    description: variants, tokens, primitives and accessibility
+  - id: shadcn-ui-registry
+    path: skills/shadcn-ui-registry
+    description: discover compatible components, inspect dependencies and avoid overwrites
+  - id: shadcn-ui-validation
+    path: skills/shadcn-ui-validation
+    description: behavior, responsive layouts and component regression
+  - id: state-management
+    path: skills/state-management
+    description: Choose and implement appropriate state management
+  - id: state-management-alternative-stores
+    path: skills/state-management-alternative-stores
+    description: Jotai, Pinia, MobX or framework-native state as detected
+  - id: state-management-redux-toolkit
+    path: skills/state-management-redux-toolkit
+    description: slices, reducers, RTK Query and normalized state
+  - id: state-management-tanstack-query
+    path: skills/state-management-tanstack-query
+    description: query keys, mutations, cache invalidation and cancellation
+  - id: state-management-zustand
+    path: skills/state-management-zustand
+    description: slices, selectors, persistence, hydration and migrations
+  - id: tailwindcss
+    path: skills/tailwindcss
+    description: Build maintainable utility-first styles
+  - id: tailwindcss-components
+    path: skills/tailwindcss-components
+    description: variants, responsive and dark mode, class composition
+  - id: tailwindcss-configuration
+    path: skills/tailwindcss-configuration
+    description: version-specific setup, theme tokens and source detection
+  - id: tailwindcss-quality
+    path: skills/tailwindcss-quality
+    description: focus, contrast, class conflicts and CSS output
   - id: nextjs
     path: skills/nextjs
     description: Develop full-stack Next.js applications across frontend and backend boundaries
@@ -337,6 +376,24 @@ skills:
   - id: security-auditing
     path: skills/security-auditing
     description: evidence, impact, severity, remediation and retest
+  - id: security-privacy
+    path: skills/security-privacy
+    description: data minimization, retention, deletion and logging
+  - id: security-secrets
+    path: skills/security-secrets
+    description: storage, rotation, redaction and least privilege
+  - id: security-secure-design
+    path: skills/security-secure-design
+    description: abuse cases, failure modes, isolation and safe defaults
+  - id: security-supply-chain
+    path: skills/security-supply-chain
+    description: dependencies, SBOM, provenance and integrity
+  - id: security-threat-modeling
+    path: skills/security-threat-modeling
+    description: assets, trust boundaries, threats and mitigations
+  - id: security-web-security
+    path: skills/security-web-security
+    description: XSS, CSRF, SSRF, injection and secure headers
   - id: api-design
     path: skills/api-design
     description: Design interoperable APIs and contracts

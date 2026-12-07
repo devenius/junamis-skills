@@ -38,7 +38,7 @@ The task belongs here when the question is **what shape and range of data is all
 - **Resource modelling, error-schema design and contract compatibility.** Use `api-design-rest` and `api-design-versioning`.
 - **Transaction boundaries, domain invariants and cross-aggregate rules.** Use `backend-business-logic`.
 - **Browser form behaviour and client-side validation UX.** Use `frontend-forms`; client validation is convenience, never the boundary.
-- **Transport hardening, CSRF, CSP, SSRF policy and secret storage.** Use `security-web-security` (planned) and `security-secrets` (planned); this skill validates URLs and files, but the control policy lives there.
+- **Transport hardening, CSRF, CSP, SSRF policy and secret storage.** Use `security-web-security` and `security-secrets`; this skill validates URLs and files, but the control policy lives there.
 - **Generic test strategy or tool setup.** Use `testing` (planned) and `backend-testing`; this skill names the boundary cases.
 
 ## Project discovery
@@ -178,8 +178,8 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `database-security` (planned) | Row-level security or encryption at rest dominates | Storage control. |
 | `authentication-authorization` | Permission, ownership or tenancy policy is the question | Validation is not authorization. |
 | `security` | Input handling crosses a trust boundary broadly | Security review. |
-| `security-web-security` (planned) | CSRF, CSP, SSRF policy or transport controls dominate | Specific controls. |
-| `security-secrets` (planned) | Secret storage, rotation or redaction is the issue | Secret lifecycle. |
+| `security-web-security` | CSRF, CSP, SSRF policy or transport controls dominate | Specific controls. |
+| `security-secrets` | Secret storage, rotation or redaction is the issue | Secret lifecycle. |
 | `frontend-forms` | Client-side validation, error display or form UX is the target | Client checks are convenience only. |
 | `backend-testing` | The boundary needs an integration or contract harness | Test implementation. |
 | `testing` (planned) | Test strategy or a new level is missing | This skill names the cases. |

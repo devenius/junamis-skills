@@ -47,8 +47,8 @@ Load when checking which standard, edition or date supports a hashing, reset, MF
 - Session cookie, expiry, rotation and logout behavior: use `authentication-sessions`.
 - OAuth/OIDC protocol, PKCE, token validation and provider logout: use `authentication-oauth-oidc`.
 - Authorization policy, roles and tenant membership: use `authentication-authorization`.
-- Secret storage, key management and rotation infrastructure: use `security-secrets` (planned).
-- CSRF, XSS, open redirect and cookie hardening: use `security-web-security` (planned).
+- Secret storage, key management and rotation infrastructure: use `security-secrets`.
+- CSRF, XSS, open redirect and cookie hardening: use `security-web-security`.
 - Legal, regulatory or breach-notification conclusions: the project's compliance owner.
 
 ## Sources

@@ -2,7 +2,7 @@
 
 ## When to load this reference
 
-Load when configuring the HTTP edge of a NestJS service: browser origins, proxy trust, body and upload limits, cookies, CSRF, security headers or throttling. It covers the Nest and adapter configuration; the control decision belongs to `security` and `security-web-security` (planned).
+Load when configuring the HTTP edge of a NestJS service: browser origins, proxy trust, body and upload limits, cookies, CSRF, security headers or throttling. It covers the Nest and adapter configuration; the control decision belongs to `security` and `security-web-security`.
 
 ## 1. Control ownership
 

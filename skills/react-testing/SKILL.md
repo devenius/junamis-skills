@@ -178,7 +178,7 @@ This capability is independently usable; load only what the task needs and do no
 - `frontend-testing` (planned) — browser compatibility, visual regression and cross-page flows.
 - `frontend-accessibility` — accessibility standard, manual audit method and assistive-technology expectations.
 - `typescript` — typed test helpers, fixture factories and API contracts.
-- `security-secrets` (planned) — secret handling and incident response when a credential is exposed. Report the gap if unavailable.
+- `security-secrets` — secret handling and incident response when a credential is exposed. Report the gap if unavailable.
 
 ## External recommendations
 

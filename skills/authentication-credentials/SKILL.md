@@ -35,9 +35,9 @@ The task belongs here when the question is **how a secret is enrolled, stored, v
 - **Role and permission decisions, step-up *policy* by role.** Use `authentication-authorization`; this skill implements the factor freshness.
 - **Native app secure storage, deep links, biometric gating.** Use `authentication-mobile-auth`.
 - **API keys, client credentials, workload identity.** Use `authentication-service-auth`.
-- **Pepper, encryption keys and signing material in a secret manager.** Use `security-secrets` (planned).
-- **CSRF, XSS, open redirects and cookie flags around login.** Use `security-web-security` (planned).
-- **Log retention, deletion and privacy impact.** Use `security-privacy` (planned).
+- **Pepper, encryption keys and signing material in a secret manager.** Use `security-secrets`.
+- **CSRF, XSS, open redirects and cookie flags around login.** Use `security-web-security`.
+- **Log retention, deletion and privacy impact.** Use `security-privacy`.
 - **A live credential leak or active account takeover.** Contain and rotate first; `reliability-incident-response` owns the incident process.
 - **Penetration testing or attack traffic against a running system.** Out of scope without written authorization and an isolated environment.
 
@@ -144,15 +144,15 @@ Complete when storage uses a maintained implementation with recorded parameters 
 - `authentication-mobile-auth` — native storage, biometric gating and refresh lifecycle.
 - `authentication-service-auth` — machine credentials, API keys and workload identity.
 - `security` — threat framing and control selection.
-- `security-secrets` (planned) — pepper, encryption keys and token-signing material.
-- `security-web-security` (planned) — CSRF, XSS and redirect handling around login and reset.
+- `security-secrets` — pepper, encryption keys and token-signing material.
+- `security-web-security` — CSRF, XSS and redirect handling around login and reset.
 - `backend-validation` — input limits, Unicode and request parsing at the credential boundary.
 - `backend-http-api` — status codes, headers, body limits and rate-limit mechanics.
 - `database-migrations` — credential columns, uniqueness, encryption and zero-downtime schema changes.
 - `api-design` — error contracts that do not leak account existence.
 - `testing` (planned), `backend-testing` — abuse, replay and recovery scenarios.
 - `observability-logging` (planned) — security events without credential material.
-- `security-privacy` (planned) — retention of authentication logs and account deletion.
+- `security-privacy` — retention of authentication logs and account deletion.
 
 Load only the mechanism in scope; a passkey question does not require the reset or OAuth guidance.
 

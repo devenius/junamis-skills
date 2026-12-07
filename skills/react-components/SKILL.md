@@ -204,7 +204,7 @@ Load on demand; none is mandatory. If a named skill is absent in the installed s
 - `react-performance` — only when a measured render or bundle problem exists.
 - `frontend-components`, `frontend-forms`, `frontend-feedback`, `frontend-accessibility` — generic component, form, state and accessibility method.
 - `typescript` — discriminated unions, generics and ref typing for non-trivial props.
-- `state-management` (planned) — only when the component API exposes or consumes shared application state.
+- `state-management` — only when the component API exposes or consumes shared application state.
 
 ## External recommendations
 

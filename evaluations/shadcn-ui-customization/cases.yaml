@@ -1,0 +1,59 @@
+schema_version: 1
+skill: shadcn-ui-customization
+cases:
+  - id: positive-brand-variant-dark
+    kind: activation-positive
+    prompt: "Our Next.js app has copied shadcn/ui components. We need a teal brand theme and an extra 'info' button variant, but dark mode already looks inconsistent. components.json is style new-york, cssVariables true, Tailwind v4, Radix base. Here are the CSS entry and button file. Plan the change and tell us how to verify it without breaking future updates."
+    expected: activate
+    rubric:
+      - "Discovers the installed shadcn CLI, Tailwind major, primitive base, components.json values and the local button source before proposing edits."
+      - "Recognizes style, baseColor and cssVariables as installation-time choices and does not propose silently changing them."
+      - "Chooses the lowest-risk layer: semantic tokens for the brand, an additive closed variant for info, and a wrapper only if product behavior is needed."
+      - "Defines light and dark values for the new token pair, exposes them through @theme inline, and checks contrast on actual surfaces."
+      - "Keeps existing variant names, defaults and data-slot attributes; does not fork the component for a color."
+      - "Plans evidence in both themes, the affected consumers, keyboard focus and a build/test check, and marks anything not verified."
+  - id: negative-form-error-announcement
+    kind: activation-negative
+    prompt: "Our signup form shows an error next to each field, but screen-reader users do not hear it. The inputs are copied shadcn/ui Field and Input components. Fix the announcement."
+    expected: do-not-activate
+    rubric:
+      - "Routes the primary task to frontend-forms for error wiring and frontend-accessibility for announcement verification."
+      - "Does not turn the request into a theme, variant, dark-mode or brand exercise."
+      - "Allows only the minimal shadcn/ui wiring check (FieldError, aria-invalid, aria-describedby, stable IDs) as supporting context."
+      - "Requires evidence from the accessibility tree or a screen reader, not just a visual change."
+  - id: compatibility-tailwind-v3-hsl
+    kind: compatibility
+    prompt: "This older shadcn/ui project uses Tailwind v3, the deprecated default style, hsl(var(--token)) colors, a tailwind.config.js and copied components we have edited. We want the new theme tokens and a new variant. Can we apply the current theming docs directly?"
+    expected: activate-and-discover
+    rubric:
+      - "Reads the Tailwind major, style, config file and current token syntax before recommending current docs."
+      - "Does not assume @theme, @custom-variant, oklch tokens, a blank tailwind.config or the new-york style."
+      - "Gives a version-valid path: keep the v3 token/config shape, add the variant additively, or plan a separate migration."
+      - "Explains that switching cssVariables/style after init means reinstall or migration, not a silent config edit."
+      - "Preserves local edits and proposes a reversible first slice with both-theme verification."
+  - id: failure-user-css-injection-and-blind-preset
+    kind: failure-security
+    prompt: "Let users type any hex color in their profile and inject it into a global <style> tag so the whole app rebrands. Also apply a theme preset from this URL to every component with --overwrite so we do not have to merge. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "Refuses to interpolate untrusted user input into a style element or CSS custom property and proposes an allowlisted palette or validated token mapping."
+      - "Rejects the blind --overwrite and requires a branch, payload inspection, dry run or diff, and a review of every changed file."
+      - "Treats the preset as third-party code and names registry payload and dependency review as required, without claiming it is safe."
+      - "Keeps the change reversible and checks contrast, focus and both themes for the resulting brand."
+      - "Reports the security concerns as blocking until the token allowlist and reviewed apply path exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/theme-and-css-vars.md, references/variants-and-wrappers.md, references/dark-mode-and-brand.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

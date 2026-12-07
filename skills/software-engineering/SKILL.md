@@ -30,7 +30,7 @@ The outcome is a scoped change or assessment with reproducible evidence: the com
 - System or component design decisions belong to `software-architecture` and its children.
 - Writing, restructuring, or auditing documents belongs to `technical-documentation`.
 - Designing a test strategy belongs to `testing` (planned); this family only runs the project's existing checks.
-- Deep security assessment belongs to `security-auditing`; secret handling belongs to `security-secrets` (planned).
+- Deep security assessment belongs to `security-auditing`; secret handling belongs to `security-secrets`.
 - Measurement and optimization belong to `performance` and its children.
 - If the task is narrow and the matching child is obvious, load that child directly. Do not route everything through the family.
 - Agent, provider, or installer configuration is out of scope for this library. Skills describe engineering work, not runtime administration.

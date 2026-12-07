@@ -201,7 +201,7 @@ The TypeScript family and its three children are ready; adjacent framework and t
 - `javascript`, `javascript-language`, `nodejs` — runtime semantics behind `module`/`target` choices.
 - `nodejs-packaging` — `exports`, dual ESM/CJS strategy and dependency resolution; `package-managers-javascript` (planned) — workspaces and lockfiles.
 - `monorepo-builds` (planned) — build orchestration beyond `tsc -b`; `devops-ci-cd` (planned) — caching and pipeline ordering; `software-engineering` — staged migration and review discipline.
-- `security-secrets` (planned) — when published files or source maps could expose secrets.
+- `security-secrets` — when published files or source maps could expose secrets.
 
 Load only what the task needs; this capability does not require the whole family.
 

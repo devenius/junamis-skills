@@ -197,7 +197,7 @@ Load only what the task needs; this capability does not require the whole JavaSc
 - `backend-http-api` and `backend-resilience` — HTTP semantics, retries, timeouts and failure policy above the runtime.
 - `api-design` — contract design; this capability implements only the runtime side.
 - `testing-integration` (planned) — real-resource test design when the harness needs more than the shape above.
-- `security-secrets` / `security-web-security` (both planned) — redaction, SSRF, TLS and untrusted upstream behavior.
+- `security-secrets` and `security-web-security` — redaction, SSRF, TLS and untrusted upstream behavior.
 - `observability` (planned) — when the fix needs metrics or traces to prove resource and latency behavior.
 - `software-engineering` — implementation, debugging and review discipline around the change.
 - `typescript` — when the code is typed or public types change.

@@ -177,7 +177,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `api-design-webhooks` | Provider event model and delivery policy are open | Webhook design |
 | `database-transactions` (planned) | Atomicity or retry policy for a multi-write mutation is unresolved | Transaction policy |
 | `security` | The endpoint crosses a trust boundary broadly | Security review |
-| `security-web-security`, `security-secrets` (planned) | Input handling, CSRF or secret storage dominates | Specific controls |
+| `security-web-security`, `security-secrets` | Input handling, CSRF or secret storage dominates | Specific controls |
 | `observability-logging` (planned) | Structured logs, correlation IDs or error reporting are missing | Telemetry |
 
 ## External recommendations

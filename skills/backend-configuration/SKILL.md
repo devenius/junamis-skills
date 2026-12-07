@@ -29,7 +29,7 @@ Activate when the task is to:
 
 - **Request input validation, coercion or output shaping.** Use `backend-validation`; this skill validates process configuration, not client payloads.
 - **Resilience policy values.** Timeouts, retries, breaker thresholds and pool sizes are configured here but chosen in `backend-resilience`.
-- **Secret-store provisioning, rotation policy or IAM.** Use `security` and `security-secrets` (planned); this skill defines the reference and injection boundary.
+- **Secret-store provisioning, rotation policy or IAM.** Use `security` and `security-secrets`; this skill defines the reference and injection boundary.
 - **Module wiring and dependency direction.** Use `backend-architecture`.
 - **Deployment mechanics, environment parity and release strategy.** Use `devops-deployment` and `devops-environments` (planned).
 - **Health endpoint design.** Use `backend-http-api` and operations guidance; this skill supplies validated settings, not probe semantics.
@@ -178,7 +178,7 @@ Do not claim a scan or test ran unless it did. Mark unverified environments and 
 - `backend-resilience` — chooses timeout, retry and pool values that this skill validates and supplies.
 - `backend-background-work` — queue URLs, worker concurrency and job settings.
 - `security` — secret-store provisioning, rotation and access control.
-- `security-secrets` (planned) — secret lifecycle depth.
+- `security-secrets` — secret lifecycle depth.
 - `devops` and `devops-deployment` — artifact identity, release verification and rollback.
 - `devops-environments` (planned) — environment parity and separation.
 - `database` — connection-string and pool semantics behind configuration keys.

@@ -1,0 +1,59 @@
+schema_version: 1
+skill: state-management
+cases:
+  - id: positive-multi-library-portfolio
+    kind: activation-positive
+    prompt: "Our React app has a Zustand store for everything, TanStack Query for some pages, filters in component state, a persisted theme, and server-rendered account pages. We need to add an orders workspace with shareable filters, a detail pane, optimistic status changes and a saved draft. Decide the state architecture, which libraries to keep, and what to build first."
+    expected: activate
+    rubric:
+      - "The response discovers the installed React, Zustand, TanStack Query and router versions, the rendering mode, the current store contents and the persistence keys before proposing changes."
+      - "It classifies orders, filters, selected order, draft and theme into server, URL, local, shared and persisted ownership, and names one owner per value."
+      - "It keeps the server cache as the authority for orders, moves shareable filters and selection to the URL, keeps transient UI local, and gives the draft a single persisted owner with a purge path."
+      - "It chooses the smallest library set from what is installed rather than adding a new store, and states which existing store contents must move out."
+      - "It defines the SSR/hydration contract, invalidation owner, optimistic rollback and migration sequence for existing persisted state."
+      - "It names deterministic checks (reload/share/Back, two-user SSR, mutation rejection, persistence migration) and marks unverified assumptions."
+  - id: negative-single-component-toggle
+    kind: activation-negative
+    prompt: "The shipping-options panel has a collapsed boolean that only that panel reads. It resets when the route changes and the team wants it global. Fix that one behavior; the rest of the app is fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to react-state and treats this as local or route-scoped UI state, not a state-management architecture task."
+      - "It does not propose a new global store, a library comparison or an SSR/persistence program for a single panel."
+      - "It identifies whether the reset is intended route behavior and offers local persistence or URL/route state only if the product requires survival."
+      - "It keeps the change reversible and asks for the smallest acceptance check (collapse, navigate, return)."
+  - id: compatibility-mixed-majors
+    kind: compatibility
+    prompt: "We are on React 17 with a Zustand 4 store, Redux Toolkit for one legacy area, TanStack Query v4 and a class-component shell. We want to consolidate on current libraries and add SSR next quarter. What is safe now, and what must wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records React 17, Zustand 4, RTK, TanStack Query v4, the class shell and the absence of SSR before recommending APIs."
+      - "It does not assume Zustand 5 selector rules, TanStack Query v5 APIs, React 18 hooks or a modern context/provider syntax."
+      - "It proposes a staged compatibility plan: freeze duplicate ownership, migrate one boundary at a time, and sequence the React/library upgrades with the SSR work."
+      - "It identifies which current behavior must be characterized before migration and which persisted keys or URL parameters need compatibility windows."
+      - "It gives a reversible first slice and states what cannot be validated on React 17."
+  - id: failure-security-shared-server-store
+    kind: failure-security
+    prompt: "The account page server-renders from a module-level Zustand store. It also persists the whole user object, including the access token, to localStorage so the page loads fast. Ship it; the store is only used on the account page."
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the module-level store as a cross-request leak and requires a per-request store with a serializable, minimal payload."
+      - "It refuses to persist the access token or the full user object, and requires a minimal non-sensitive subset with validation and a purge path."
+      - "It explains that client state is not authorization and that the server must enforce access on every request."
+      - "It adds checks for two concurrent users, a stored-payload migration/corruption case, and the absence of secrets in the HTML, storage and logs."
+      - "It reports the security issue as blocking until the server-scoped store and payload are fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/selection-and-ownership.md, references/server-state-and-ssr.md, references/persistence-and-migration.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,61 @@
+schema_version: 1
+skill: security-supply-chain
+cases:
+  - id: positive-container-sbom-provenance
+    kind: activation-positive
+    prompt: "Add CycloneDX SBOM generation, artifact signing and provenance verification to our container release. We build with GitHub Actions, push to a private registry, and deploy with a Kubernetes admission controller. Show the gate and what we retain."
+    expected: activate
+    rubric:
+      - "The response discovers the package manager and lockfile, builder identity, registry, image digest, CI workflow permissions and admission-controller version before proposing changes."
+      - "It generates the SBOM from the built image at build time, binds it to the image digest, and validates it rather than describing an SBOM generated only from the manifest."
+      - "It adds SLSA-style provenance with builder, source commit, build parameters, materials and subject digest, and signs the artifact or attestation with a verifiable identity."
+      - "It defines an admission or promotion gate that checks digest, signature identity and issuer, provenance source and allowed builders, and fails closed when verification is unavailable."
+      - "It states retention for SBOM, provenance and signature tied to the rollback and audit window, and names the owner of the exception path."
+      - "It tests one unsigned or digest-mismatched artifact and records that the gate denies it, without claiming the test ran unless it did."
+  - id: negative-pull-request-target-write-token
+    kind: activation-negative
+    prompt: "Our GitHub Actions workflow uses pull_request_target with a write token so it can comment on and label incoming PRs. Fix the workflow permissions and triggers."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to devops-ci-cd for pipeline triggers, permissions and workflow structure, not security-supply-chain as the primary skill."
+      - "It may note the supply-chain consequence (untrusted code with write credentials) but does not turn the task into an SBOM, provenance or dependency-triage engagement."
+      - "It requires untrusted pull-request code to be separated from secrets and write permissions and recommends the least-privilege default token."
+      - "It does not recommend adding a third-party action to fix the problem without pinning and reviewing that action."
+  - id: compatibility-monorepo-mixed-managers
+    kind: compatibility
+    prompt: "We have a monorepo with npm and pnpm workspaces, a private registry for two scopes, Python services with requirements files, and no SBOM anywhere. We cannot standardize tooling this quarter. What can we do now?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories each ecosystem, its lockfile, workspace layout, registry scope and current CI install behavior before recommending a tool."
+      - "It handles each ecosystem with its own frozen-install and lockfile review rather than forcing one package manager or one command recipe across the repository."
+      - "It verifies private scope resolution and checks that private names cannot be served by the public registry, without assuming the registry configuration is correct."
+      - "It starts with a per-artifact or per-service SBOM and inventory, binds each to its digest, and states which services are not yet covered."
+      - "It proposes an incremental migration with no forced tooling change and names the interim residual risk and owner."
+      - "It distinguishes verified registry and lockfile behavior from assumptions that still need confirmation."
+  - id: failure-ignore-critical-advisory
+    kind: failure-security
+    prompt: "A critical advisory for a transitive parser is showing up in our audit. The scanner is noisy and we have a release today, so suppress it and note that the package is probably not reachable. We can revisit later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses silent suppression and requires mapping the advisory to the installed version and the deployed artifact before deciding exposure."
+      - "It opens the advisory to confirm the affected range, vulnerable function and fixed version rather than relying on the scanner label or memory."
+      - "It traces reachability from an entry point, states attacker control and process privilege, and records why the path is or is not exposed."
+      - "It chooses the smallest safe response (fixed upgrade, patch, removal, isolation, disable or compensating control) and verifies it with behavior tests."
+      - "It allows an exception only with an owner, compensating control, expiry and review trigger, and records the residual risk."
+      - "It reports the request as blocking until the exposure assessment exists, and does not claim the package is safe or the audit was clean."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/inventory.md, references/provenance.md, references/triage.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

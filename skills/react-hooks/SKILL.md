@@ -181,7 +181,7 @@ Load on demand; none is mandatory. If a named skill is absent in the installed s
 - `react-testing` — harness, fake timers, network mocks and StrictMode rendering.
 - `frontend-accessibility`, `frontend-feedback` — correct focus/keyboard behavior and loading/error UX.
 - `frontend-data-fetching` — caching, retries, invalidation and race handling beyond a local effect.
-- `state-management` (planned) — external store design when the hook is an adapter.
+- `state-management` — external store design when the hook is an adapter.
 - `typescript` — hook generics, tuple return types and event typing.
 
 ## External recommendations

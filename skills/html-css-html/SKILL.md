@@ -33,7 +33,7 @@ Activate when:
 | Transitions, animation or reduced motion | `html-css-motion` |
 | Framework component state, props, hydration or rendering | `frontend-components` and the framework skill |
 | A full WCAG audit, assistive-technology matrix or conformance report | `frontend-accessibility` |
-| Server-side validation, authentication, authorization or CSRF | `backend`, `authentication-authorization`; `security-web-security` (planned) |
+| Server-side validation, authentication, authorization or CSRF | `backend`, `authentication-authorization`; `security-web-security` |
 | Visual hierarchy, brand typography or interaction design | `ui-ux-design` (planned) |
 
 This capability owns the rendered document contract. It does not own how a framework produces markup, how a server validates a submission, or how a page is styled.
@@ -201,7 +201,7 @@ Complete when every changed control has a correct name, role and state; the keyb
 - `html-css-css`, `html-css-layouts`, `html-css-motion` — sibling concerns. Load only when the change moves into their area.
 - `frontend-accessibility` — dedicated audit and assistive-technology test plan.
 - `frontend-components` — reusable component contracts, controlled inputs and framework composition.
-- `security-web-security` (planned) — XSS, CSRF, CSP and secure form handling.
+- `security-web-security` — XSS, CSRF, CSP and secure form handling.
 - `testing-end-to-end` (planned) — browser tests for the completed flow.
 - `software-engineering` — scoped change and evidence discipline.
 

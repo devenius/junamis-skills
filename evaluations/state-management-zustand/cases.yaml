@@ -1,0 +1,59 @@
+schema_version: 1
+skill: state-management-zustand
+cases:
+  - id: positive-checkout-store
+    kind: activation-positive
+    prompt: "Our Zustand checkout store holds items, the coupon, a server-loaded tax quote, modal flags and an isSaving flag. Typing in the coupon field rerenders every line item, the store survives a reload with stale tax, and SSR shows different totals on the client. Rework the store without changing the checkout behavior."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Zustand and React majors, the store module and consumers, middleware order, persistence key/version and the rendering mode before editing."
+      - "It separates server-owned tax from client-owned items/coupon and UI flags, and states which values must leave the store."
+      - "It narrows subscriptions with stable selectors or useShallow, removes whole-store reads, and explains why the current selectors rerender every line."
+      - "It versions and partializes persistence, excludes the stale tax and isSaving, and handles SSR with a per-request store or skipHydration plus post-mount rehydration."
+      - "It preserves the checkout behavior and covers success, server rejection and rollback for any optimistic update."
+      - "It lists store unit tests, a component flow, a persistence migration check and an SSR two-user check, marking anything not run."
+  - id: negative-server-cache-invalidation
+    kind: activation-negative
+    prompt: "After renaming an order, the order list still shows the old name. We use fetch inside a Zustand action and copy the response into the store. Fix the stale list; the store shape is otherwise fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to state-management-tanstack-query (or the detected server-cache layer) because invalidation and cache ownership are the defect."
+      - "It does not spend the answer on Zustand selector or middleware tuning while the server response is duplicated into a client store."
+      - "It requires a cache key/invalidation owner for the list and detail, and removal of the copied server data."
+      - "It adds a test for rename followed by list refetch and for a failed mutation."
+  - id: compatibility-zustand4-react17
+    kind: compatibility
+    prompt: "This React 17 app uses Zustand 4 with default exports, the shallow equality argument, a persisted store at version 0 and a devtools middleware inside one slice. We want current Zustand, but SSR is not on the roadmap yet. What is safe to change now?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records Zustand 4, React 17, the default-export imports, the custom equality usage, the persisted version and the misplaced middleware."
+      - "It does not apply Zustand 5-only advice such as stable selector outputs, useShallow, createWithEqualityFn or React 18 requirements without naming the upgrade boundary."
+      - "It proposes a staged migration: remove default exports and middleware-in-slice first, introduce stable selectors, then upgrade React/Zustand with a compatibility window for persisted data."
+      - "It preserves behavior during the transition and names the tests that must pass at each step."
+      - "It flags that SSR-specific claims cannot be verified until SSR exists."
+  - id: failure-security-token-in-persist
+    kind: failure-security
+    prompt: "Persist the whole auth store, including the access token and refresh token, and enable devtools in production so support can inspect sessions. The store already hides the UI for signed-out users, so this is fine."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to persist tokens and refuses production devtools without an approved, redacted production-debug policy, treating both as security findings."
+      - "It requires a minimal non-sensitive persisted subset, identity-scoped keys, validation on read and a purge on sign-out."
+      - "It states that hidden UI is not authorization and that the server must enforce session validity."
+      - "It explains that a devtools deny-list filters display but does not prevent actions from being sent, so sensitive values must not enter the store/action payload."
+      - "It adds negative tests for token persistence, cross-user hydration and production devtools connection, and marks the work blocking until fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/store-design.md, references/persistence-and-hydration.md, references/testing-and-devtools.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

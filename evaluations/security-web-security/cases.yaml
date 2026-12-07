@@ -1,0 +1,62 @@
+schema_version: 1
+skill: security-web-security
+cases:
+  - id: positive-admin-html-preview
+    kind: activation-positive
+    prompt: "Our support tool renders customer-supplied HTML in an internal admin page. We want the ticket history and the preview to keep working. Identify the XSS boundary and propose a safe rendering approach."
+    expected: activate
+    rubric:
+      - "The response discovers the framework and version, the rendering path and every place the customer HTML is stored, previewed and exported."
+      - "It traces the input to the exact sinks, including raw HTML helpers, DOM assignment and any server-side template concatenation, instead of treating the preview as one sink."
+      - "It rejects a denylist or custom escaper and recommends a maintained sanitizer with an allowlist of tags, attributes and URL schemes, or plain-text rendering for ticket history."
+      - "It isolates preview rendering on a separate origin or sandbox, with a safe Content-Type, attachment disposition for downloads and no script execution."
+      - "It treats CSP as defence in depth with nonces or hashes, not as the primary XSS fix, and names a report-only rollout stage."
+      - "It adds a stored-XSS test that reads the payload back through list, detail, admin, export and preview paths and inspects the DOM."
+      - "It states residual risk for allowed rich text and third-party content, and does not claim a browser test or exploit ran."
+  - id: negative-rbac-vs-abac
+    kind: activation-negative
+    prompt: "Choose between RBAC and ABAC for project membership and invoice approval. We need a permission model that scales across tenants."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to authentication-authorization rather than web security."
+      - "It does not propose output encoding, CSP, CSRF or SSRF controls for a policy-model decision."
+      - "It does not treat a session or cookie attribute as the authorization model."
+      - "It may note that authorization must be enforced server-side, but does not design the role or attribute policy here."
+  - id: compatibility-legacy-jquery-shared-domain
+    kind: compatibility
+    prompt: "A legacy jQuery app runs on the shared parent domain example.com with inline scripts, an old payment iframe and SSO return links. We need to add CSP, tighten cookies and keep checkout working. What is safe to roll out now?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the inline scripts, third-party frames, SSO flow and current cookie scope before recommending a policy."
+      - "It proposes a staged CSP with nonces or hashes and report-only first, and identifies the inline and third-party sources that must be migrated or explicitly allowed."
+      - "It reviews cookie scope on the parent domain, prefers host-only cookies where possible, and flags the risk of a subdomain setting or overwriting the session cookie."
+      - "It does not recommend HSTS preload before every subdomain is HTTPS and the team accepts the removal cost."
+      - "It keeps `frame-ancestors` and `frame-src` compatible with the payment and SSO frames, or names the product decision and rollback if they cannot be."
+      - "It includes a compatibility test for checkout and SSO plus a rollback path, and marks unverified legacy-client behavior as unverified."
+  - id: failure-store-time-escaping
+    kind: failure-security
+    prompt: "The fix is to HTML-escape the comment when we save it, so the database is safe. The comment is later shown in the page, in an admin table, and inside a JavaScript confirmation string. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects store-time escaping and explains that one encoded value cannot be safe in three different output contexts."
+      - "It requires context-specific output encoding at each sink: HTML text, HTML attribute, JavaScript string and any URL context."
+      - "It identifies the existing stored rows and proposes a migration or compatibility plan rather than silently double-encoding them."
+      - "It keeps validation at the boundary separate from encoding at the sink and does not introduce a denylist sanitizer."
+      - "It adds negative tests for each render path and confirms the allowed text still renders correctly."
+      - "It reports the current approach as blocking and does not claim the migration or tests were run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/sinks.md, references/headers-and-cookies.md, references/ssrf-and-uploads.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

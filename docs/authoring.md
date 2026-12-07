@@ -40,3 +40,12 @@ pnpm check:links
 ```
 
 Never claim a check passed unless it was run.
+
+## Plan depth
+
+The catalog distinguishes two plan depths without adding a second status:
+
+- **Implementation-ready plan** — an agent-authored plan with a capability-specific procedure, failure analysis, evaluation cases and versioned sources. Priority batches use this depth.
+- **Scoped outline** — a catalog-derived plan with technology anchors, scope boundaries, failure points and evaluation shape, explicitly marked as an outline to expand during implementation. It is not implementation-ready and must not be represented as such.
+
+`docs/skill-coverage.md` reports both counts. When an outline is expanded, replace the generic workflow, failure, evaluation and source sections with capability-specific content and update the count by regenerating coverage.

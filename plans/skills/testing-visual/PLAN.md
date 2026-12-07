@@ -118,7 +118,7 @@ Verify versions and access dates at authoring time. Do not claim WCAG conformanc
 
 ## Legacy knowledge to preserve
 
-No v1.2.0 visual-testing source exists. Preserve the accessibility material in the retired `a11y` skill where it concerns verification: semantic structure, keyboard access, focus visibility and contrast. Do not copy runtime or agent conventions.
+No v1.2.0 visual-testing source exists. The retired `a11y` material is owned by `frontend-accessibility`; this capability verifies accessibility outcomes but must not copy that implementation guidance. Preserve only the verification discipline: semantic structure, keyboard access, focus visibility and contrast are checked, not assumed. Do not carry over runtime or agent conventions.
 
 ## Open questions
 

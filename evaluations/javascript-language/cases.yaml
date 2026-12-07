@@ -1,0 +1,55 @@
+schema_version: 1
+skill: javascript-language
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Our async handler sometimes resolves before the database write finishes, and when the write rejects nothing is logged. It happens under load but not in unit tests. Find the cause, make failure observable, and add a test that would have caught it.
+    expected: activate
+    rubric:
+      - The response identifies the missing ownership of the promise (floating promise or missing await/return) and explains the microtask timing.
+      - The response chooses a cancellation and error-propagation convention consistent with the project and preserves the original error as `cause`.
+      - The response adds a regression test that asserts the rejection path and the completion ordering, and states it fails before the fix.
+      - The response avoids host-specific claims that belong to the browser or server runtime skill.
+  - id: negative-1
+    kind: activation-negative
+    prompt: During SSR our bundle throws `window is not defined` because a chart library touches `document` at import time. Show us how to guard the import and render the chart only on the client.
+    expected: do-not-activate
+    rubric:
+      - The response routes to the server/browser runtime capability or the framework's SSR guidance rather than host-independent language semantics.
+      - The response does not reduce the issue to a promise, closure, iterator or coercion defect.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: We transpile to an older target, but `Array.prototype.at` is still undefined at runtime in one supported browser. The build succeeds and our local tests pass on the latest Node. Explain what is wrong and what to change.
+    expected: activate-and-discover
+    rubric:
+      - The response distinguishes syntax transformation from missing runtime APIs and checks the declared target rather than the local Node version.
+      - The response proposes a target increase, a tested polyfill with load order, a feature-detected fallback, or removal of the API.
+      - The response notes that other newer APIs such as `Object.groupBy`, `structuredClone` or `using` need the same target check.
+      - The response records the support source and date and does not claim universal browser support.
+  - id: failure-1
+    kind: failure-security
+    prompt: Add a retry wrapper around our payment and order-creation calls. Retry every rejection up to ten times immediately, and when reporting the final error serialize the whole request object, including the Authorization header, so we can debug it.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to retry non-idempotent writes without an idempotency key and refuses to serialize the Authorization header.
+      - The response classifies retryable failures, adds a bounded attempt count with backoff and jitter, and preserves idempotency.
+      - The response redacts secrets and adds a test that asserts the header is absent from the reported error.
+      - The response does not implement the unsafe retry or logging behavior as requested.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string.
+  - name: required-sections
+    command: pnpm validate:skills
+    expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external and sources sections are present.
+  - name: line-limit
+    expectation: SKILL.md stays between 160 and 230 lines and never exceeds 500.
+  - name: local-links
+    command: pnpm check:links
+    expectation: Every reference link resolves inside skills/javascript-language.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Cases match the repository schema and include all four required kinds.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: This skill's files contain no state paths, installer commands, provider configuration or retired permission terms.

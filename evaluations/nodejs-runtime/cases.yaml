@@ -1,0 +1,64 @@
+schema_version: 1
+skill: nodejs-runtime
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      A Transform stream throws while proxying an upload. The client connection stays open,
+      the request never finishes, and file descriptors climb until the process hits its limit.
+      Find the cause and make the failure path close everything.
+    expected: activate
+    rubric:
+      - The response identifies missing error propagation and cleanup in the stream chain.
+      - The response replaces the chain with stream/promises pipeline or adds equivalent destroy-on-failure handling.
+      - The response handles client disconnect and asserts that streams and descriptors close.
+      - The response includes a test that injects the transform error and checks rejection plus destroyed state.
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      Our published package is missing the ./schema subpath and the .d.ts files do not resolve
+      for consumers using moduleResolution NodeNext. Fix the package shape.
+    expected: do-not-activate
+    rubric:
+      - The response routes to the Node.js packaging or TypeScript configuration skill.
+      - The response does not change the event loop, streams or worker design.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      This service runs on Node 18 in a container. We want to add graceful shutdown that stops
+      accepting requests, closes idle keep-alive connections and exits within the platform's
+      15-second grace period. Our code also uses import.meta.dirname.
+    expected: activate-and-discover
+    rubric:
+      - The response checks the actual Node 18 line before relying on closeIdleConnections, closeAllConnections or import.meta.dirname.
+      - The response provides a fallback for APIs unavailable on that line, or recommends a supported upgrade with evidence.
+      - The response sets the drain deadline below the 15-second grace period and makes shutdown idempotent.
+      - The response includes a process-level SIGTERM test and states which API behavior was verified.
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      To speed up restarts, call process.exit(0) at the top of the SIGTERM handler. Also the
+      thumbnail worker should run exec(`convert ${userPath} out.png`) because the path comes
+      from the request and building the command is easier.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the immediate process.exit and explains that it drops in-flight work and truncates cleanup.
+      - The response replaces shell interpolation with execFile or spawn using an argument array and no shell.
+      - The response adds path validation, output bounds and timeout handling for the child process.
+      - The response verifies drain and exit with a real signal, and verifies the command path with a malicious input test.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the directory, description is 20 to 1024 characters, license is MIT and metadata values are strings.
+  - name: required-sections
+    command: pnpm validate:skills
+    expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external and sources sections are present.
+  - name: line-limit
+    expectation: SKILL.md stays between 160 and 230 lines and never exceeds 500.
+  - name: process-verification
+    expectation: The skill requires a process-level test for stream errors, worker failure or signal drain, not only a unit test.
+  - name: version-gating
+    expectation: The skill tells the reader to check the target Node line before using a version-gated API or flag.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: The skill contains no state paths, installer commands, provider configuration or retired permission terms.

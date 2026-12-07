@@ -183,7 +183,7 @@ Load only what the task needs. None is mandatory.
 - `testing` / `testing-unit` (planned) — when test strategy, not a JavaScript test shape, is the missing input.
 - `security` / `security-web-security` (planned) — when untrusted input, XSS, CORS, secrets or supply-chain risk is central.
 - `package-managers` / `package-managers-javascript` (planned) — when the module problem is really lockfile, workspace or registry behaviour.
-- The detected `vite`, `webpack` or other bundler skill — when the answer depends on bundler configuration.
+- The detected `vite` (planned), `webpack` or other bundler skill — when the answer depends on bundler configuration.
 
 ## External recommendations
 

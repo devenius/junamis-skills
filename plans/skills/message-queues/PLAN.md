@@ -20,6 +20,8 @@ Build reliable asynchronous messaging. This domain belongs to the `message-queue
 
 Children to select from: `message-queues-design`, `message-queues-consumers`, `message-queues-operations`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: delivery semantics/at-least-once; ordering/partition keys; idempotency/outbox; retries/backoff/dead letters; consumer concurrency/backpressure; lag/replay; tracing.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build reliable asynchronous messaging”.
@@ -32,15 +34,17 @@ Children to select from: `message-queues-design`, `message-queues-consumers`, `m
 - delivery semantics, ordering, idempotency and outbox
 - retries, dead letters, concurrency and backpressure
 - queue depth, lag, tracing, replay and recovery
+- delivery semantics/at-least-once
+- ordering/partition keys
+- idempotency/outbox
+- retries/backoff/dead letters
+- consumer concurrency/backpressure
+- lag/replay
+- tracing
 - delivery semantics
 - ordering and idempotency
 - outbox pattern
 - retries/dead letters
-- consumer concurrency
-- lag/replay
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `message-queues-design`, `message-queues-consumers`, `m
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

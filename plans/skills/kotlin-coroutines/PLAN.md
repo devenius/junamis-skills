@@ -20,6 +20,8 @@ structured concurrency, flows, cancellation and error handling. This capability 
 
 
 
+Technology anchors to verify against the installed version: null safety and platform types; sealed classes and data classes; extension functions and DSLs; coroutines, flows and structured concurrency; multiplatform source sets; Java interop and JVM annotations; Gradle Kotlin DSL.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “structured concurrency, flows, cancellation and error handling”.
@@ -33,10 +35,16 @@ structured concurrency, flows, cancellation and error handling. This capability 
 - flows
 - cancellation
 - error handling
+- null safety and platform types
+- sealed classes and data classes
+- extension functions and DSLs
+- coroutines, flows and structured concurrency
+- multiplatform source sets
+- Java interop and JVM annotations
+- Gradle Kotlin DSL
 - Discovery: how to establish the current kotlin version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which kotlin sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the structured concurrency, flows, cancellation and error handling outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ structured concurrency, flows, cancellation and error handling. This capability 
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

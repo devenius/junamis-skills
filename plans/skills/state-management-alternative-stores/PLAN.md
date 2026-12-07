@@ -20,6 +20,8 @@ Jotai, Pinia, MobX or framework-native state as detected. This capability belong
 
 
 
+Technology anchors to verify against the installed version: local vs global vs URL vs server state; store boundaries and selectors; subscriptions and re-render cost; cache keys and invalidation; persistence/hydration/migration; optimistic updates; state transition tests.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Jotai, Pinia, MobX or framework-native state as detected”.
@@ -32,6 +34,13 @@ Jotai, Pinia, MobX or framework-native state as detected. This capability belong
 - Jotai
 - Pinia
 - MobX or framework-native state as detected
+- local vs global vs URL vs server state
+- store boundaries and selectors
+- subscriptions and re-render cost
+- cache keys and invalidation
+- persistence/hydration/migration
+- optimistic updates
+- state transition tests
 - Discovery: how to establish the current state-management version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which state-management sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the Jotai, Pinia, MobX or framework-native state as detected outcome.
@@ -45,6 +54,8 @@ Jotai, Pinia, MobX or framework-native state as detected. This capability belong
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

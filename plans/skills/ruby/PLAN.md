@@ -20,6 +20,8 @@ Build maintainable Ruby applications. This language belongs to the `ruby` family
 
 Children to select from: `ruby-language`, `ruby-tooling`, `ruby-runtime`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: objects/modules/mixins; blocks/procs/lambdas; exceptions and retry semantics; Bundler and gemspec; Active Record boundaries; GC and memory profiling; RSpec/Minitest.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build maintainable Ruby applications”.
@@ -32,15 +34,17 @@ Children to select from: `ruby-language`, `ruby-tooling`, `ruby-runtime`. The fa
 - objects, modules, blocks, exceptions and conventions
 - Bundler, gems, dependency isolation and testing
 - concurrency, memory, profiling and deployment
+- objects/modules/mixins
+- blocks/procs/lambdas
+- exceptions and retry semantics
+- Bundler and gemspec
+- Active Record boundaries
+- GC and memory profiling
+- RSpec/Minitest
 - objects and modules
 - blocks and enumerators
 - exceptions and conventions
 - Bundler and gems
-- Active Record boundaries
-- profiling and memory
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `ruby-language`, `ruby-tooling`, `ruby-runtime`. The fa
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

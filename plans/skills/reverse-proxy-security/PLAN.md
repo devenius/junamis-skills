@@ -20,6 +20,8 @@ TLS, trusted proxy headers, access controls and rate limits. This capability bel
 
 
 
+Technology anchors to verify against the installed version: host/path routing; TLS/ACME; X-Forwarded-*/trusted proxies; rate limits/auth; load balancing/health checks; caching/compression; nginx/Caddy/Traefik validation.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “TLS, trusted proxy headers, access controls and rate limits”.
@@ -33,10 +35,16 @@ TLS, trusted proxy headers, access controls and rate limits. This capability bel
 - trusted proxy headers
 - access controls
 - rate limits
+- host/path routing
+- TLS/ACME
+- X-Forwarded-*/trusted proxies
+- rate limits/auth
+- load balancing/health checks
+- caching/compression
+- nginx/Caddy/Traefik validation
 - Discovery: how to establish the current reverse-proxy version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which reverse-proxy sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the TLS, trusted proxy headers, access controls and rate limits outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ TLS, trusted proxy headers, access controls and rate limits. This capability bel
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

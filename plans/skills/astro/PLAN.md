@@ -20,6 +20,8 @@ Build content-driven Astro websites and web apps. This framework belongs to the 
 
 Children to select from: `astro-frontend`, `astro-content`, `astro-rendering`, `astro-deployment`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: islands and hydration directives; content collections/schemas; Markdown/MDX; endpoints and SSR output; adapters; image optimization; SEO and accessibility.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build content-driven Astro websites and web apps”.
@@ -33,10 +35,16 @@ Children to select from: `astro-frontend`, `astro-content`, `astro-rendering`, `
 - collections, schemas, Markdown and CMS integration
 - static, server output, endpoints and hydration directives
 - adapters, image optimization and SEO
+- islands and hydration directives
+- content collections/schemas
+- Markdown/MDX
+- endpoints and SSR output
+- adapters
+- image optimization
+- SEO and accessibility
 - How to select the right child capability by task, stack, version and risk.
 - Which cross-domain skills to compose and which to avoid for a narrow task.
 - What this family deliberately does not duplicate from its children.
-- How to keep the family independently useful when a child skill is unavailable.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ Children to select from: `astro-frontend`, `astro-content`, `astro-rendering`, `
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

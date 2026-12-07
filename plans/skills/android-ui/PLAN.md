@@ -20,6 +20,8 @@ Jetpack Compose or existing views, navigation and accessibility. This capability
 
 
 
+Technology anchors to verify against the installed version: Compose vs Views; lifecycle/ViewModel/StateFlow; Navigation; permissions/Room/WorkManager; Retrofit/OkHttp; instrumentation/Espresso; Gradle/signing/Play.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Jetpack Compose or existing views, navigation and accessibility”.
@@ -32,6 +34,13 @@ Jetpack Compose or existing views, navigation and accessibility. This capability
 - Jetpack Compose or existing views
 - navigation
 - accessibility
+- Compose vs Views
+- lifecycle/ViewModel/StateFlow
+- Navigation
+- permissions/Room/WorkManager
+- Retrofit/OkHttp
+- instrumentation/Espresso
+- Gradle/signing/Play
 - Discovery: how to establish the current android version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which android sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the Jetpack Compose or existing views, navigation and accessibility outcome.
@@ -45,6 +54,8 @@ Jetpack Compose or existing views, navigation and accessibility. This capability
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

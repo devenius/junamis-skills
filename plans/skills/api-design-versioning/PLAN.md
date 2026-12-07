@@ -20,6 +20,8 @@ compatibility, schema evolution and contract tests. This capability belongs to t
 
 
 
+Technology anchors to verify against the installed version: resource modeling; HTTP status/errors/problem details; pagination/filtering/versioning; GraphQL schema/resolvers/complexity/auth; gRPC protobuf/deadlines/streams; webhooks/signatures/replay; OpenAPI contract tests.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “compatibility, schema evolution and contract tests”.
@@ -32,6 +34,13 @@ compatibility, schema evolution and contract tests. This capability belongs to t
 - compatibility
 - schema evolution
 - contract tests
+- resource modeling
+- HTTP status/errors/problem details
+- pagination/filtering/versioning
+- GraphQL schema/resolvers/complexity/auth
+- gRPC protobuf/deadlines/streams
+- webhooks/signatures/replay
+- OpenAPI contract tests
 - Discovery: how to establish the current api-design version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which api-design sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the compatibility, schema evolution and contract tests outcome.
@@ -45,6 +54,8 @@ compatibility, schema evolution and contract tests. This capability belongs to t
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

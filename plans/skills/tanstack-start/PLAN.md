@@ -20,6 +20,8 @@ Build TanStack Start applications. This framework belongs to the `tanstack-start
 
 Children to select from: `tanstack-start-routing`, `tanstack-start-server`, `tanstack-start-rendering`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: file routes and route tree; loaders and server functions; validation and serialization; SSR/hydration; TanStack Query integration; deployment targets; type safety.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build TanStack Start applications”.
@@ -32,6 +34,13 @@ Children to select from: `tanstack-start-routing`, `tanstack-start-server`, `tan
 - file routes, loaders, navigation and type safety
 - server functions, validation, authorization and serialization
 - SSR, hydration, query caching and deployment compatibility
+- file routes and route tree
+- loaders and server functions
+- validation and serialization
+- SSR/hydration
+- TanStack Query integration
+- deployment targets
+- type safety
 - How to select the right child capability by task, stack, version and risk.
 - Which cross-domain skills to compose and which to avoid for a narrow task.
 - What this family deliberately does not duplicate from its children.
@@ -45,6 +54,8 @@ Children to select from: `tanstack-start-routing`, `tanstack-start-server`, `tan
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

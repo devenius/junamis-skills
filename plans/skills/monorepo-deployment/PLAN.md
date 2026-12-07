@@ -20,6 +20,8 @@ independent artifacts, environment isolation and integration tests. This capabil
 
 
 
+Technology anchors to verify against the installed version: package boundaries; pnpm/npm/yarn workspaces; Turborepo/Nx task graph; affected builds/cache; versioning/publishing; independent deployment; shared types.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “independent artifacts, environment isolation and integration tests”.
@@ -32,6 +34,13 @@ independent artifacts, environment isolation and integration tests. This capabil
 - independent artifacts
 - environment isolation
 - integration tests
+- package boundaries
+- pnpm/npm/yarn workspaces
+- Turborepo/Nx task graph
+- affected builds/cache
+- versioning/publishing
+- independent deployment
+- shared types
 - Discovery: how to establish the current monorepo version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which monorepo sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the independent artifacts, environment isolation and integration tests outcome.
@@ -45,6 +54,8 @@ independent artifacts, environment isolation and integration tests. This capabil
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

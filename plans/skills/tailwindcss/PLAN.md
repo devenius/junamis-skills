@@ -20,6 +20,8 @@ Build maintainable utility-first styles. This framework belongs to the `tailwind
 
 Children to select from: `tailwindcss-configuration`, `tailwindcss-components`, `tailwindcss-quality`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: theme tokens and CSS variables; content/source detection; variants and responsive prefixes; dark mode strategy; class composition (cn/cva); PostCSS pipeline; output size and conflicts.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build maintainable utility-first styles”.
@@ -32,15 +34,17 @@ Children to select from: `tailwindcss-configuration`, `tailwindcss-components`, 
 - version-specific setup, theme tokens and source detection
 - variants, responsive and dark mode, class composition
 - focus, contrast, class conflicts and CSS output
+- theme tokens and CSS variables
+- content/source detection
+- variants and responsive prefixes
+- dark mode strategy
+- class composition (cn/cva)
+- PostCSS pipeline
+- output size and conflicts
 - theme tokens
 - source detection
 - variants and responsive design
 - dark mode
-- class composition
-- CSS output and conflicts
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `tailwindcss-configuration`, `tailwindcss-components`, 
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

@@ -20,6 +20,8 @@ CDN, cache headers, image variants and cost. This capability belongs to the `obj
 
 
 
+Technology anchors to verify against the installed version: signed URLs; multipart uploads; content validation/size limits; retention/encryption/access policies; CDN/cache headers; image variants; provider portability S3/R2/GCS/Azure.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “CDN, cache headers, image variants and cost”.
@@ -33,6 +35,12 @@ CDN, cache headers, image variants and cost. This capability belongs to the `obj
 - cache headers
 - image variants
 - cost
+- signed URLs
+- multipart uploads
+- content validation/size limits
+- retention/encryption/access policies
+- CDN/cache headers
+- provider portability S3/R2/GCS/Azure
 - Discovery: how to establish the current object-storage version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which object-storage sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the CDN, cache headers, image variants and cost outcome.
@@ -46,6 +54,8 @@ CDN, cache headers, image variants and cost. This capability belongs to the `obj
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

@@ -20,6 +20,8 @@ Build maintainable C# and .NET applications. This language belongs to the `cshar
 
 Children to select from: `csharp-language`, `csharp-dotnet`, `csharp-performance`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: nullable reference types; LINQ and generics; records and pattern matching; async/await and CancellationToken; Microsoft.Extensions.DependencyInjection; Span/allocations and GC; dotnet CLI and NuGet packaging.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build maintainable C# and .NET applications”.
@@ -32,15 +34,17 @@ Children to select from: `csharp-language`, `csharp-dotnet`, `csharp-performance
 - nullability, LINQ, generics, records and async
 - dependency injection, configuration, build and packaging
 - allocations, diagnostics, cancellation and concurrency
-- nullability
+- nullable reference types
 - LINQ and generics
 - records and pattern matching
+- async/await and CancellationToken
+- Microsoft.Extensions.DependencyInjection
+- Span/allocations and GC
+- dotnet CLI and NuGet packaging
+- nullability
 - async/await and cancellation
 - dependency injection
 - allocation and diagnostics
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `csharp-language`, `csharp-dotnet`, `csharp-performance
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

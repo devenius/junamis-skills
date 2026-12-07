@@ -20,6 +20,8 @@ events, jobs, matrices, caching and artifacts. This capability belongs to the `g
 
 
 
+Technology anchors to verify against the installed version: events/jobs/matrices; cache/artifacts; permissions/id-token; pinned action SHAs; untrusted inputs/script injection; environments/approvals/OIDC; reusable workflows.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “events, jobs, matrices, caching and artifacts”.
@@ -34,10 +36,15 @@ events, jobs, matrices, caching and artifacts. This capability belongs to the `g
 - matrices
 - caching
 - artifacts
+- events/jobs/matrices
+- cache/artifacts
+- permissions/id-token
+- pinned action SHAs
+- untrusted inputs/script injection
+- environments/approvals/OIDC
+- reusable workflows
 - Discovery: how to establish the current github-actions version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which github-actions sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the events, jobs, matrices, caching and artifacts outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -47,6 +54,8 @@ events, jobs, matrices, caching and artifacts. This capability belongs to the `g
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

@@ -20,6 +20,8 @@ reduced motion, transitions, animation and performance. This capability belongs 
 
 
 
+Technology anchors to verify against the installed version: semantic HTML and landmarks; forms and labels; cascade/layers/specificity; custom properties; logical properties; Grid/Flexbox/container queries; reduced motion; responsive typography.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “reduced motion, transitions, animation and performance”.
@@ -33,10 +35,16 @@ reduced motion, transitions, animation and performance. This capability belongs 
 - transitions
 - animation
 - performance
+- semantic HTML and landmarks
+- forms and labels
+- cascade/layers/specificity
+- custom properties
+- logical properties
+- Grid/Flexbox/container queries
+- responsive typography
 - Discovery: how to establish the current html-css version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which html-css sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the reduced motion, transitions, animation and performance outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ reduced motion, transitions, animation and performance. This capability belongs 
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

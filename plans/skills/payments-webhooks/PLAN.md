@@ -20,6 +20,8 @@ signatures, idempotency, reconciliation and out-of-order events. This capability
 
 
 
+Technology anchors to verify against the installed version: PaymentIntent/checkout state machine; pricing integrity/server authority; webhook signatures/idempotency/reconciliation; subscriptions/invoices/refunds/dunning; provider abstraction Stripe/Paystack/Flutterwave; PCI scope/test mode; failed payments.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “signatures, idempotency, reconciliation and out-of-order events”.
@@ -33,10 +35,16 @@ signatures, idempotency, reconciliation and out-of-order events. This capability
 - idempotency
 - reconciliation
 - out-of-order events
+- PaymentIntent/checkout state machine
+- pricing integrity/server authority
+- webhook signatures/idempotency/reconciliation
+- subscriptions/invoices/refunds/dunning
+- provider abstraction Stripe/Paystack/Flutterwave
+- PCI scope/test mode
+- failed payments
 - Discovery: how to establish the current payments version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which payments sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the signatures, idempotency, reconciliation and out-of-order events outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ signatures, idempotency, reconciliation and out-of-order events. This capability
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

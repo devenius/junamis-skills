@@ -20,6 +20,8 @@ actors, tasks, isolation and main actor. This capability belongs to the `swift` 
 
 
 
+Technology anchors to verify against the installed version: value types and protocols; optionals and error handling; actors and structured concurrency; SwiftPM and Xcode schemes; Objective-C interoperability; ARC and Instruments; XCTest.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “actors, tasks, isolation and main actor”.
@@ -33,10 +35,16 @@ actors, tasks, isolation and main actor. This capability belongs to the `swift` 
 - tasks
 - isolation
 - main actor
+- value types and protocols
+- optionals and error handling
+- actors and structured concurrency
+- SwiftPM and Xcode schemes
+- Objective-C interoperability
+- ARC and Instruments
+- XCTest
 - Discovery: how to establish the current swift version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which swift sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the actors, tasks, isolation and main actor outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ actors, tasks, isolation and main actor. This capability belongs to the `swift` 
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

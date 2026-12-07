@@ -20,6 +20,8 @@ realtime, edge functions, local development and recovery. This capability belong
 
 
 
+Technology anchors to verify against the installed version: Postgres/RLS policies; Auth SSR/client; Storage signed URLs/policies; Realtime channels; Edge Functions; local CLI/migrations; connection pooling.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “realtime, edge functions, local development and recovery”.
@@ -33,10 +35,16 @@ realtime, edge functions, local development and recovery. This capability belong
 - edge functions
 - local development
 - recovery
+- Postgres/RLS policies
+- Auth SSR/client
+- Storage signed URLs/policies
+- Realtime channels
+- Edge Functions
+- local CLI/migrations
+- connection pooling
 - Discovery: how to establish the current supabase version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which supabase sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the realtime, edge functions, local development and recovery outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ realtime, edge functions, local development and recovery. This capability belong
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

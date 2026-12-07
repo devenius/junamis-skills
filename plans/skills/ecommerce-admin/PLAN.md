@@ -20,6 +20,8 @@ access controls, audit logs and safe product management. This capability belongs
 
 
 
+Technology anchors to verify against the installed version: catalog/variants/pricing; cart totals/promotions/tax; stock reservation/concurrency; orders/state machine; payment reconciliation/refunds; fulfillment/tracking/returns; admin/audit.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “access controls, audit logs and safe product management”.
@@ -32,6 +34,13 @@ access controls, audit logs and safe product management. This capability belongs
 - access controls
 - audit logs
 - safe product management
+- catalog/variants/pricing
+- cart totals/promotions/tax
+- stock reservation/concurrency
+- orders/state machine
+- payment reconciliation/refunds
+- fulfillment/tracking/returns
+- admin/audit
 - Discovery: how to establish the current ecommerce version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which ecommerce sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the access controls, audit logs and safe product management outcome.
@@ -45,6 +54,8 @@ access controls, audit logs and safe product management. This capability belongs
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

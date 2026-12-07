@@ -20,6 +20,8 @@ Implement accessible, responsive, maintainable web user interfaces. This domain 
 
 Children to select from: `frontend-architecture`, `frontend-components`, `frontend-layout`, `frontend-state`, `frontend-data-fetching`, `frontend-forms`, `frontend-navigation`, `frontend-feedback`, `frontend-accessibility`, `frontend-internationalization`, `frontend-performance`, `frontend-testing`, `frontend-seo`, `frontend-security`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: component/feature boundaries; responsive layout and overflow; state ownership (local/global/URL/server); data fetching/cancellation/invalidation; forms and validation states; loading/empty/error/optimistic states; keyboard/focus/semantics; i18n/RTL.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Implement accessible, responsive, maintainable web user interfaces”.
@@ -41,6 +43,8 @@ Children to select from: `frontend-architecture`, `frontend-components`, `fronte
 - translations, RTL, locale formatting and plurals
 - Web Vitals, bundles, images, hydration and profiling
 - user flows, browser compatibility and visual regression
+- metadata, canonical URLs, robots and structured data
+- XSS, safe URLs, CSP and client-side secret boundaries
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `frontend-architecture`, `frontend-components`, `fronte
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

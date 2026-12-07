@@ -20,6 +20,8 @@ Design maintainable multi-package repositories. This domain belongs to the `mono
 
 Children to select from: `monorepo-structure`, `monorepo-workspaces`, `monorepo-builds`, `monorepo-deployment`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: package boundaries; pnpm/npm/yarn workspaces; Turborepo/Nx task graph; affected builds/cache; versioning/publishing; independent deployment; shared types.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Design maintainable multi-package repositories”.
@@ -34,13 +36,15 @@ Children to select from: `monorepo-structure`, `monorepo-workspaces`, `monorepo-
 - Turborepo or Nx task graphs, caching and affected builds
 - independent artifacts, environment isolation and integration tests
 - package boundaries
+- pnpm/npm/yarn workspaces
+- Turborepo/Nx task graph
+- affected builds/cache
+- versioning/publishing
+- independent deployment
+- shared types
 - workspaces/versioning
 - task graphs/caching
 - affected builds
-- independent deployment
-- shared types
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `monorepo-structure`, `monorepo-workspaces`, `monorepo-
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

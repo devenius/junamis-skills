@@ -20,6 +20,8 @@ Use and maintain shadcn UI components. This framework belongs to the `shadcn-ui`
 
 Children to select from: `shadcn-ui-registry`, `shadcn-ui-customization`, `shadcn-ui-validation`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: components.json and registry; copy-in component ownership; variants and tokens; Radix primitives; overwrite/upgrade safety; accessible composition; visual regression.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Use and maintain shadcn UI components”.
@@ -32,15 +34,17 @@ Children to select from: `shadcn-ui-registry`, `shadcn-ui-customization`, `shadc
 - discover compatible components, inspect dependencies and avoid overwrites
 - variants, tokens, primitives and accessibility
 - behavior, responsive layouts and component regression
+- components.json and registry
+- copy-in component ownership
+- variants and tokens
+- Radix primitives
+- overwrite/upgrade safety
+- accessible composition
+- visual regression
 - registry and component discovery
 - ownership of copied components
-- variants and tokens
 - accessible primitives
 - upgrade and overwrite safety
-- visual regression
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `shadcn-ui-registry`, `shadcn-ui-customization`, `shadc
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

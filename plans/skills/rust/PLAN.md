@@ -20,6 +20,8 @@ Build safe and reliable Rust applications. This language belongs to the `rust` f
 
 Children to select from: `rust-language`, `rust-async`, `rust-tooling`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: ownership/borrowing/lifetimes; traits and generics; Result/Error and thiserror/anyhow; async runtimes (Tokio) and cancellation; Cargo features and workspaces; clippy/rustfmt/miri; FFI and unsafe boundaries.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build safe and reliable Rust applications”.
@@ -32,15 +34,17 @@ Children to select from: `rust-language`, `rust-async`, `rust-tooling`. The fami
 - ownership, borrowing, traits, lifetimes and error types
 - runtimes, futures, cancellation and synchronization
 - Cargo, clippy, tests, FFI boundaries and builds
-- ownership and borrowing
+- ownership/borrowing/lifetimes
 - traits and generics
+- Result/Error and thiserror/anyhow
+- async runtimes (Tokio) and cancellation
+- Cargo features and workspaces
+- clippy/rustfmt/miri
+- FFI and unsafe boundaries
+- ownership and borrowing
 - lifetimes
 - Result and error types
 - async runtimes
-- Cargo/clippy/testing
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `rust-language`, `rust-async`, `rust-tooling`. The fami
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

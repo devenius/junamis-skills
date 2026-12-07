@@ -20,6 +20,8 @@ SLI, SLO, error budgets and incident evidence. This capability belongs to the `o
 
 
 
+Technology anchors to verify against the installed version: structured logs/correlation IDs; RED/USE metrics; OpenTelemetry traces/propagation/sampling; SLI/SLO/error budgets; alert ownership/runbooks; retention/redaction; dashboards.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “SLI, SLO, error budgets and incident evidence”.
@@ -33,10 +35,16 @@ SLI, SLO, error budgets and incident evidence. This capability belongs to the `o
 - SLO
 - error budgets
 - incident evidence
+- structured logs/correlation IDs
+- RED/USE metrics
+- OpenTelemetry traces/propagation/sampling
+- SLI/SLO/error budgets
+- alert ownership/runbooks
+- retention/redaction
+- dashboards
 - Discovery: how to establish the current observability version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which observability sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the SLI, SLO, error budgets and incident evidence outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ SLI, SLO, error budgets and incident evidence. This capability belongs to the `o
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

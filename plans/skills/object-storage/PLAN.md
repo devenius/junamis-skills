@@ -20,6 +20,8 @@ Build durable object storage and file delivery. This integration belongs to the 
 
 Children to select from: `object-storage-uploads`, `object-storage-lifecycle`, `object-storage-delivery`, `object-storage-providers`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: signed URLs; multipart uploads; content validation/size limits; retention/encryption/access policies; CDN/cache headers; image variants; provider portability S3/R2/GCS/Azure.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build durable object storage and file delivery”.
@@ -35,12 +37,14 @@ Children to select from: `object-storage-uploads`, `object-storage-lifecycle`, `
 - S3-compatible storage, R2, GCS or Azure Blob
 - signed URLs
 - multipart uploads
+- content validation/size limits
+- retention/encryption/access policies
+- CDN/cache headers
+- image variants
+- provider portability S3/R2/GCS/Azure
 - validation/limits
 - retention/encryption
-- CDN/cache headers
 - provider portability
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `object-storage-uploads`, `object-storage-lifecycle`, `
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

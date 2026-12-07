@@ -20,6 +20,8 @@ Deploy and optimize applications on Vercel. This framework belongs to the `verce
 
 Children to select from: `vercel-deployment`, `vercel-operations`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: projects/environments; domains/functions; preview deployments; caching/observability; runtime limits; cost; rollback.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Deploy and optimize applications on Vercel”.
@@ -33,10 +35,12 @@ Children to select from: `vercel-deployment`, `vercel-operations`. The family mu
 - caching, observability, quotas, costs and runtime limits
 - projects/environments
 - domains/functions
-- previews
+- preview deployments
 - caching/observability
 - runtime limits
 - cost
+- rollback
+- previews
 - How to select the right child capability by task, stack, version and risk.
 - Which cross-domain skills to compose and which to avoid for a narrow task.
 - What this family deliberately does not duplicate from its children.
@@ -50,6 +54,8 @@ Children to select from: `vercel-deployment`, `vercel-operations`. The family mu
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

@@ -20,6 +20,8 @@ plans, approvals, imports, migration and rollback limits. This capability belong
 
 
 
+Technology anchors to verify against the installed version: providers/versions; modules/variables/outputs; remote state/locking; plan/apply/import; state drift/moved blocks; sensitive values; OpenTofu compatibility.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “plans, approvals, imports, migration and rollback limits”.
@@ -34,10 +36,15 @@ plans, approvals, imports, migration and rollback limits. This capability belong
 - imports
 - migration
 - rollback limits
+- providers/versions
+- modules/variables/outputs
+- remote state/locking
+- plan/apply/import
+- state drift/moved blocks
+- sensitive values
+- OpenTofu compatibility
 - Discovery: how to establish the current terraform version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which terraform sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the plans, approvals, imports, migration and rollback limits outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -47,6 +54,8 @@ plans, approvals, imports, migration and rollback limits. This capability belong
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

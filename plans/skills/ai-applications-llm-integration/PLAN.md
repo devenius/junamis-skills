@@ -20,6 +20,8 @@ structured outputs, streaming, retries and provider abstractions. This capabilit
 
 
 
+Technology anchors to verify against the installed version: structured outputs/JSON schema; streaming/cancellation; embeddings/chunking/retrieval/reranking; evaluation datasets/metrics/regression; prompt injection/tool boundaries; MCP tool schemas/auth; privacy/cost/rate limits.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “structured outputs, streaming, retries and provider abstractions”.
@@ -33,10 +35,16 @@ structured outputs, streaming, retries and provider abstractions. This capabilit
 - streaming
 - retries
 - provider abstractions
+- structured outputs/JSON schema
+- streaming/cancellation
+- embeddings/chunking/retrieval/reranking
+- evaluation datasets/metrics/regression
+- prompt injection/tool boundaries
+- MCP tool schemas/auth
+- privacy/cost/rate limits
 - Discovery: how to establish the current ai-applications version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which ai-applications sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the structured outputs, streaming, retries and provider abstractions outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ structured outputs, streaming, retries and provider abstractions. This capabilit
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

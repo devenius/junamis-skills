@@ -20,6 +20,8 @@ existing Remix or React Router version, adapter and upgrade compatibility. This 
 
 
 
+Technology anchors to verify against the installed version: nested routes and outlets; loaders/actions; error boundaries; data mode vs framework mode; SSR/hydration; Remix migration; route type safety.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “existing Remix or React Router version, adapter and upgrade compatibility”.
@@ -32,6 +34,13 @@ existing Remix or React Router version, adapter and upgrade compatibility. This 
 - existing Remix or React Router version
 - adapter
 - upgrade compatibility
+- nested routes and outlets
+- loaders/actions
+- error boundaries
+- data mode vs framework mode
+- SSR/hydration
+- Remix migration
+- route type safety
 - Discovery: how to establish the current react-router version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which react-router sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the existing Remix or React Router version, adapter and upgrade compatibility outcome.
@@ -45,6 +54,8 @@ existing Remix or React Router version, adapter and upgrade compatibility. This 
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

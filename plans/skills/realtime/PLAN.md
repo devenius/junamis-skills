@@ -20,6 +20,8 @@ Build real-time and event-driven user features. This domain belongs to the `real
 
 Children to select from: `realtime-websockets`, `realtime-sse`, `realtime-synchronization`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: WebSocket handshake/auth; rooms/channels/fan-out; SSE event IDs/reconnect/proxy buffering; ordering/dedup/presence; backpressure/heartbeat/cleanup; scaling/Redis pub-sub; load tests.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build real-time and event-driven user features”.
@@ -32,15 +34,17 @@ Children to select from: `realtime-websockets`, `realtime-sse`, `realtime-synchr
 - connection lifecycle, auth, rooms and reconnect
 - event IDs, reconnection, proxy buffering and cleanup
 - ordering, duplicate handling, presence and backpressure
+- WebSocket handshake/auth
+- rooms/channels/fan-out
+- SSE event IDs/reconnect/proxy buffering
+- ordering/dedup/presence
+- backpressure/heartbeat/cleanup
+- scaling/Redis pub-sub
+- load tests
 - WebSocket lifecycle
 - SSE reconnection
 - authorization/rooms
 - fan-out/backpressure
-- ordering/dedup
-- presence
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `realtime-websockets`, `realtime-sse`, `realtime-synchr
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

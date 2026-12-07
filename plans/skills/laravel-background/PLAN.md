@@ -20,6 +20,8 @@ jobs, events, mail, scheduler and queues. This capability belongs to the `larave
 
 
 
+Technology anchors to verify against the installed version: routes/controllers/middleware; service container/providers; Eloquent/relationships/transactions; migrations/seeders; policies/gates/validation; sessions/auth; queues/events/mail/scheduler; Blade/Inertia/assets.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “jobs, events, mail, scheduler and queues”.
@@ -34,10 +36,15 @@ jobs, events, mail, scheduler and queues. This capability belongs to the `larave
 - mail
 - scheduler
 - queues
-- Discovery: how to establish the current laravel version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which laravel sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the jobs, events, mail, scheduler and queues outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
+- routes/controllers/middleware
+- service container/providers
+- Eloquent/relationships/transactions
+- migrations/seeders
+- policies/gates/validation
+- sessions/auth
+- queues/events/mail/scheduler
+- Blade/Inertia/assets
+- Pest/PHPUnit
 
 ## Likely workflow
 
@@ -47,6 +54,8 @@ jobs, events, mail, scheduler and queues. This capability belongs to the `larave
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

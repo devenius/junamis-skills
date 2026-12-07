@@ -20,6 +20,8 @@ Implement application search systems. This domain belongs to the `search` family
 
 Children to select from: `search-design`, `search-synchronization`, `search-relevance`, `search-engines`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: index/mapping/tokenization; ranking/relevance; filters/facets/pagination; outbox/incremental indexing/reindex; engine selection (Postgres FTS/OpenSearch/Elasticsearch/Meilisearch); evaluation metrics; permission-filtered results.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Implement application search systems”.
@@ -33,14 +35,16 @@ Children to select from: `search-design`, `search-synchronization`, `search-rele
 - incremental indexing, outbox, reindex and consistency
 - synonyms, typo tolerance, evaluation and metrics
 - PostgreSQL FTS, OpenSearch, Elasticsearch or Meilisearch selection
+- index/mapping/tokenization
+- ranking/relevance
+- filters/facets/pagination
+- outbox/incremental indexing/reindex
+- engine selection (Postgres FTS/OpenSearch/Elasticsearch/Meilisearch)
+- evaluation metrics
+- permission-filtered results
 - index design
 - tokenization/ranking
 - filters and pagination
-- incremental sync/outbox
-- relevance evaluation
-- engine selection
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `search-design`, `search-synchronization`, `search-rele
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

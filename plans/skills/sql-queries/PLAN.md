@@ -20,6 +20,8 @@ joins, window functions, CTEs, null semantics and aggregation. This capability b
 
 
 
+Technology anchors to verify against the installed version: joins and aggregation; window functions and CTEs; NULL and three-valued logic; transactions and isolation; indexes and EXPLAIN; parameterization and injection safety; dialect differences.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “joins, window functions, CTEs, null semantics and aggregation”.
@@ -34,10 +36,15 @@ joins, window functions, CTEs, null semantics and aggregation. This capability b
 - CTEs
 - null semantics
 - aggregation
+- joins and aggregation
+- window functions and CTEs
+- NULL and three-valued logic
+- transactions and isolation
+- indexes and EXPLAIN
+- parameterization and injection safety
+- dialect differences
 - Discovery: how to establish the current sql version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which sql sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the joins, window functions, CTEs, null semantics and aggregation outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -47,6 +54,8 @@ joins, window functions, CTEs, null semantics and aggregation. This capability b
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

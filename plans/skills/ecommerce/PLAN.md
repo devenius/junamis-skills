@@ -20,6 +20,8 @@ Build commerce systems with consistent business rules. This domain belongs to th
 
 Children to select from: `ecommerce-catalog`, `ecommerce-cart`, `ecommerce-orders`, `ecommerce-fulfillment`, `ecommerce-admin`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: catalog/variants/pricing; cart totals/promotions/tax; stock reservation/concurrency; orders/state machine; payment reconciliation/refunds; fulfillment/tracking/returns; admin/audit.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build commerce systems with consistent business rules”.
@@ -35,12 +37,14 @@ Children to select from: `ecommerce-catalog`, `ecommerce-cart`, `ecommerce-order
 - shipping, tracking, inventory and returns
 - access controls, audit logs and safe product management
 - catalog/variants/pricing
+- cart totals/promotions/tax
+- stock reservation/concurrency
+- orders/state machine
+- payment reconciliation/refunds
+- fulfillment/tracking/returns
+- admin/audit
 - cart totals/promotions
 - orders/payment reconciliation
-- fulfillment/inventory
-- admin/audit
-- idempotency
-- How to select the right child capability by task, stack, version and risk.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `ecommerce-catalog`, `ecommerce-cart`, `ecommerce-order
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

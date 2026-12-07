@@ -20,6 +20,8 @@ minimal APIs, controllers, middleware and model binding. This capability belongs
 
 
 
+Technology anchors to verify against the installed version: minimal APIs/controllers; middleware pipeline; model binding/validation; EF Core/transactions/migrations; Identity/JWT/authorization; CORS/antiforgery; configuration/health; integration tests.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “minimal APIs, controllers, middleware and model binding”.
@@ -33,10 +35,16 @@ minimal APIs, controllers, middleware and model binding. This capability belongs
 - controllers
 - middleware
 - model binding
+- minimal APIs/controllers
+- middleware pipeline
+- model binding/validation
+- EF Core/transactions/migrations
+- Identity/JWT/authorization
+- CORS/antiforgery
+- configuration/health
+- integration tests
+- hosting
 - Discovery: how to establish the current aspnet-core version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which aspnet-core sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the minimal APIs, controllers, middleware and model binding outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ minimal APIs, controllers, middleware and model binding. This capability belongs
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

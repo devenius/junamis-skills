@@ -20,6 +20,8 @@ allocations, diagnostics, cancellation and concurrency. This capability belongs 
 
 
 
+Technology anchors to verify against the installed version: nullable reference types; LINQ and generics; records and pattern matching; async/await and CancellationToken; Microsoft.Extensions.DependencyInjection; Span/allocations and GC; dotnet CLI and NuGet packaging.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “allocations, diagnostics, cancellation and concurrency”.
@@ -33,10 +35,16 @@ allocations, diagnostics, cancellation and concurrency. This capability belongs 
 - diagnostics
 - cancellation
 - concurrency
+- nullable reference types
+- LINQ and generics
+- records and pattern matching
+- async/await and CancellationToken
+- Microsoft.Extensions.DependencyInjection
+- Span/allocations and GC
+- dotnet CLI and NuGet packaging
 - Discovery: how to establish the current csharp version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which csharp sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the allocations, diagnostics, cancellation and concurrency outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ allocations, diagnostics, cancellation and concurrency. This capability belongs 
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

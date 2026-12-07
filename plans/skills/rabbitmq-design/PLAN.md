@@ -20,6 +20,8 @@ exchanges, queues, routing keys and acknowledgments. This capability belongs to 
 
 
 
+Technology anchors to verify against the installed version: exchanges/queues/bindings/routing keys; acknowledgments; publisher confirms; dead-letter exchanges/retries; prefetch/QoS; clustering/quorum queues; monitoring.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “exchanges, queues, routing keys and acknowledgments”.
@@ -33,6 +35,12 @@ exchanges, queues, routing keys and acknowledgments. This capability belongs to 
 - queues
 - routing keys
 - acknowledgments
+- exchanges/queues/bindings/routing keys
+- publisher confirms
+- dead-letter exchanges/retries
+- prefetch/QoS
+- clustering/quorum queues
+- monitoring
 - Discovery: how to establish the current rabbitmq version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which rabbitmq sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the exchanges, queues, routing keys and acknowledgments outcome.
@@ -46,6 +54,8 @@ exchanges, queues, routing keys and acknowledgments. This capability belongs to 
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

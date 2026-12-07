@@ -20,6 +20,8 @@ configuration, health, integration tests and hosting. This capability belongs to
 
 
 
+Technology anchors to verify against the installed version: minimal APIs/controllers; middleware pipeline; model binding/validation; EF Core/transactions/migrations; Identity/JWT/authorization; CORS/antiforgery; configuration/health; integration tests.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “configuration, health, integration tests and hosting”.
@@ -33,10 +35,16 @@ configuration, health, integration tests and hosting. This capability belongs to
 - health
 - integration tests
 - hosting
+- minimal APIs/controllers
+- middleware pipeline
+- model binding/validation
+- EF Core/transactions/migrations
+- Identity/JWT/authorization
+- CORS/antiforgery
+- configuration/health
 - Discovery: how to establish the current aspnet-core version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which aspnet-core sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the configuration, health, integration tests and hosting outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ configuration, health, integration tests and hosting. This capability belongs to
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

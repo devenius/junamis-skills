@@ -20,6 +20,8 @@ async boundaries, lifespan, background tasks and pooling. This capability belong
 
 
 
+Technology anchors to verify against the installed version: APIRouter and Pydantic models; dependency injection/yield; async vs sync endpoints/threadpool; lifespan/startup/shutdown; BackgroundTasks; OAuth2/security dependencies; SQLAlchemy/async driver; TestClient/httpx.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “async boundaries, lifespan, background tasks and pooling”.
@@ -33,10 +35,16 @@ async boundaries, lifespan, background tasks and pooling. This capability belong
 - lifespan
 - background tasks
 - pooling
+- APIRouter and Pydantic models
+- dependency injection/yield
+- async vs sync endpoints/threadpool
+- lifespan/startup/shutdown
+- BackgroundTasks
+- OAuth2/security dependencies
+- SQLAlchemy/async driver
+- TestClient/httpx
+- uvicorn workers/containers
 - Discovery: how to establish the current fastapi version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which fastapi sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the async boundaries, lifespan, background tasks and pooling outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ async boundaries, lifespan, background tasks and pooling. This capability belong
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

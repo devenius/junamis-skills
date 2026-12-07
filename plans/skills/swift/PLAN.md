@@ -20,6 +20,8 @@ Build Swift applications and packages. This language belongs to the `swift` fami
 
 Children to select from: `swift-language`, `swift-concurrency`, `swift-tooling`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: value types and protocols; optionals and error handling; actors and structured concurrency; SwiftPM and Xcode schemes; Objective-C interoperability; ARC and Instruments; XCTest.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build Swift applications and packages”.
@@ -33,14 +35,16 @@ Children to select from: `swift-language`, `swift-concurrency`, `swift-tooling`.
 - actors, tasks, isolation and main actor
 - SwiftPM, Xcode, tests and interoperability
 - value types and protocols
+- optionals and error handling
+- actors and structured concurrency
+- SwiftPM and Xcode schemes
+- Objective-C interoperability
+- ARC and Instruments
+- XCTest
 - optionals and errors
 - actors and tasks
 - SwiftPM/Xcode
 - Objective-C interop
-- performance and memory
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `swift-language`, `swift-concurrency`, `swift-tooling`.
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

@@ -20,6 +20,8 @@ Design and troubleshoot application networking. This domain belongs to the `netw
 
 Children to select from: `networking-protocols`, `networking-topology`, `networking-diagnostics`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: DNS/HTTP/TLS/TCP; subnets/routing/VPN; reachability/dig/mtr/curl; packet capture/tcpdump; firewall changes; load balancing; WebSocket/proxies.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Design and troubleshoot application networking”.
@@ -33,14 +35,16 @@ Children to select from: `networking-protocols`, `networking-topology`, `network
 - segmentation, routing, VPNs, Tailscale and private services
 - reachability, packet evidence, DNS failures and safe firewall changes
 - DNS/HTTP/TLS/TCP
+- subnets/routing/VPN
+- reachability/dig/mtr/curl
+- packet capture/tcpdump
+- firewall changes
+- load balancing
+- WebSocket/proxies
 - segmentation/routing/VPN
 - reachability diagnostics
 - packet evidence
-- firewall changes
-- load balancing
 - How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `networking-protocols`, `networking-topology`, `network
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

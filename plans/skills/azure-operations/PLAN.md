@@ -20,6 +20,8 @@ networks, Key Vault, monitoring and cost. This capability belongs to the `azure`
 
 
 
+Technology anchors to verify against the installed version: VM/App Service/Container Apps/Functions; VNet/private endpoints; PostgreSQL/Blob/Redis; Entra ID/Managed Identity; Key Vault/Monitor; cost; deployment.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “networks, Key Vault, monitoring and cost”.
@@ -33,6 +35,12 @@ networks, Key Vault, monitoring and cost. This capability belongs to the `azure`
 - Key Vault
 - monitoring
 - cost
+- VM/App Service/Container Apps/Functions
+- VNet/private endpoints
+- PostgreSQL/Blob/Redis
+- Entra ID/Managed Identity
+- Key Vault/Monitor
+- deployment
 - Discovery: how to establish the current azure version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which azure sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the networks, Key Vault, monitoring and cost outcome.
@@ -46,6 +54,8 @@ networks, Key Vault, monitoring and cost. This capability belongs to the `azure`
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

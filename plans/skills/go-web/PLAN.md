@@ -20,6 +20,8 @@ Build Go HTTP services with standard library and detected routers. This framewor
 
 Children to select from: `go-web-api`, `go-web-data`, `go-web-operations`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: net/http and ServeMux; Gin/Echo/Chi; middleware and context; database/sql/sqlx; migrations/transactions; error mapping; health/cancellation/pprof; httptest.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build Go HTTP services with standard library and detected routers”.
@@ -32,10 +34,17 @@ Children to select from: `go-web-api`, `go-web-data`, `go-web-operations`. The f
 - net/http, Gin, Echo or Chi, middleware and context
 - database/sql, migrations, transactions and errors
 - health, cancellation, profiling and deployment
+- net/http and ServeMux
+- Gin/Echo/Chi
+- middleware and context
+- database/sql/sqlx
+- migrations/transactions
+- error mapping
+- health/cancellation/pprof
+- httptest
 - How to select the right child capability by task, stack, version and risk.
 - Which cross-domain skills to compose and which to avoid for a narrow task.
 - What this family deliberately does not duplicate from its children.
-- How to keep the family independently useful when a child skill is unavailable.
 
 ## Likely workflow
 
@@ -45,6 +54,8 @@ Children to select from: `go-web-api`, `go-web-data`, `go-web-operations`. The f
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

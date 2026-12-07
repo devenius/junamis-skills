@@ -20,6 +20,8 @@ test isolation, artifacts, CI and flaky tests. This capability belongs to the `c
 
 
 
+Technology anchors to verify against the installed version: selectors/data-cy; fixtures/intercepts; retry-ability; test isolation; screenshots/videos; CI parallelism; flaky tests.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “test isolation, artifacts, CI and flaky tests”.
@@ -32,6 +34,11 @@ test isolation, artifacts, CI and flaky tests. This capability belongs to the `c
 - test isolation
 - artifacts
 - flaky tests
+- selectors/data-cy
+- fixtures/intercepts
+- retry-ability
+- screenshots/videos
+- CI parallelism
 - Discovery: how to establish the current cypress version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which cypress sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the test isolation, artifacts, CI and flaky tests outcome.
@@ -45,6 +52,8 @@ test isolation, artifacts, CI and flaky tests. This capability belongs to the `c
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

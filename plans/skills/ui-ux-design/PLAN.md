@@ -20,6 +20,8 @@ Plan coherent and usable product interfaces. This domain belongs to the `ui-ux-d
 
 Children to select from: `ui-ux-design-discovery`, `ui-ux-design-design-system`, `ui-ux-design-visual-design`, `ui-ux-design-interaction`, `ui-ux-design-responsive-design`, `ui-ux-design-design-review`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: personas/tasks/journeys; information architecture; design tokens and component variants; typography/spacing/color hierarchy; interaction and motion; responsive density; usability and accessibility review.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Plan coherent and usable product interfaces”.
@@ -35,10 +37,14 @@ Children to select from: `ui-ux-design-discovery`, `ui-ux-design-design-system`,
 - focus, motion, touch, error prevention and feedback
 - adaptive layouts, density and breakpoint testing
 - usability, accessibility, consistency and visual acceptance
+- personas/tasks/journeys
+- information architecture
+- design tokens and component variants
+- typography/spacing/color hierarchy
+- interaction and motion
+- responsive density
+- usability and accessibility review
 - How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
-- How to keep the family independently useful when a child skill is unavailable.
 
 ## Likely workflow
 
@@ -48,6 +54,8 @@ Children to select from: `ui-ux-design-discovery`, `ui-ux-design-design-system`,
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

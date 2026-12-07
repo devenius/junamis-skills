@@ -20,6 +20,8 @@ R2, KV, D1 and consistency constraints. This capability belongs to the `cloudfla
 
 
 
+Technology anchors to verify against the installed version: DNS/TLS/CDN; WAF/Tunnel; Workers bindings/routes; R2/KV/D1/Queues; cache rules; limits; observability.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “R2, KV, D1 and consistency constraints”.
@@ -30,6 +32,13 @@ R2, KV, D1 and consistency constraints. This capability belongs to the `cloudfla
 ## Topics to author
 
 - consistency constraints
+- DNS/TLS/CDN
+- WAF/Tunnel
+- Workers bindings/routes
+- R2/KV/D1/Queues
+- cache rules
+- limits
+- observability
 - Discovery: how to establish the current cloudflare version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which cloudflare sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the R2, KV, D1 and consistency constraints outcome.
@@ -43,6 +52,8 @@ R2, KV, D1 and consistency constraints. This capability belongs to the `cloudfla
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

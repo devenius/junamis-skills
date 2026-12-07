@@ -20,6 +20,8 @@ Build modern JVM applications and services. This language belongs to the `java` 
 
 Children to select from: `java-language`, `java-tooling`, `java-jvm`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: records and sealed types; generics and collections; checked/unchecked exceptions; java.util.concurrent and virtual threads; Maven/Gradle toolchains; JFR and heap/GC diagnostics; JPMS and classpath boundaries.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build modern JVM applications and services”.
@@ -32,15 +34,17 @@ Children to select from: `java-language`, `java-tooling`, `java-jvm`. The family
 - collections, records, exceptions, generics and concurrency
 - Maven, Gradle, test suites and runtime configuration
 - memory, garbage collection, profiling and deployment
-- collections and generics
 - records and sealed types
+- generics and collections
+- checked/unchecked exceptions
+- java.util.concurrent and virtual threads
+- Maven/Gradle toolchains
+- JFR and heap/GC diagnostics
+- JPMS and classpath boundaries
+- collections and generics
 - exceptions and resource management
 - JVM concurrency
 - Maven/Gradle tooling
-- memory and GC
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `java-language`, `java-tooling`, `java-jvm`. The family
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

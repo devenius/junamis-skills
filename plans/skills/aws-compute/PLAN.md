@@ -20,6 +20,8 @@ EC2, ECS, Lambda and scaling. This capability belongs to the `aws` family in the
 
 
 
+Technology anchors to verify against the installed version: EC2/ECS/Lambda; VPC/subnets/security groups; ALB/CloudFront; RDS/ElastiCache/S3; IAM/CloudWatch; quotas/cost; backup/DR.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “EC2, ECS, Lambda and scaling”.
@@ -33,10 +35,16 @@ EC2, ECS, Lambda and scaling. This capability belongs to the `aws` family in the
 - ECS
 - Lambda
 - scaling
+- EC2/ECS/Lambda
+- VPC/subnets/security groups
+- ALB/CloudFront
+- RDS/ElastiCache/S3
+- IAM/CloudWatch
+- quotas/cost
+- backup/DR
 - Discovery: how to establish the current aws version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which aws sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the EC2, ECS, Lambda and scaling outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ EC2, ECS, Lambda and scaling. This capability belongs to the `aws` family in the
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

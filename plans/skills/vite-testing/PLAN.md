@@ -20,6 +20,8 @@ integration with Vitest, preview and browser compatibility. This capability belo
 
 
 
+Technology anchors to verify against the installed version: plugins and aliases; import.meta.env exposure; server.proxy; build.target/rollupOptions; library mode and dts; source maps; Vitest integration.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “integration with Vitest, preview and browser compatibility”.
@@ -32,6 +34,13 @@ integration with Vitest, preview and browser compatibility. This capability belo
 - integration with Vitest
 - preview
 - browser compatibility
+- plugins and aliases
+- import.meta.env exposure
+- server.proxy
+- build.target/rollupOptions
+- library mode and dts
+- source maps
+- Vitest integration
 - Discovery: how to establish the current vite version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which vite sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the integration with Vitest, preview and browser compatibility outcome.
@@ -45,6 +54,8 @@ integration with Vitest, preview and browser compatibility. This capability belo
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

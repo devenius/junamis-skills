@@ -20,6 +20,8 @@ billing units, quotas, alerts, forecasts and egress. This capability belongs to 
 
 
 
+Technology anchors to verify against the installed version: compute/storage/network/identity; private networking/encryption; zones/backups/DR; quotas/cost; least privilege; managed vs self-hosted; provider selection.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “billing units, quotas, alerts, forecasts and egress”.
@@ -34,10 +36,15 @@ billing units, quotas, alerts, forecasts and egress. This capability belongs to 
 - alerts
 - forecasts
 - egress
+- compute/storage/network/identity
+- private networking/encryption
+- zones/backups/DR
+- quotas/cost
+- least privilege
+- managed vs self-hosted
+- provider selection
 - Discovery: how to establish the current cloud version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which cloud sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the billing units, quotas, alerts, forecasts and egress outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -47,6 +54,8 @@ billing units, quotas, alerts, forecasts and egress. This capability belongs to 
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

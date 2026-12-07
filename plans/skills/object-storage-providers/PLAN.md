@@ -20,6 +20,8 @@ S3-compatible storage, R2, GCS or Azure Blob. This capability belongs to the `ob
 
 
 
+Technology anchors to verify against the installed version: signed URLs; multipart uploads; content validation/size limits; retention/encryption/access policies; CDN/cache headers; image variants; provider portability S3/R2/GCS/Azure.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “S3-compatible storage, R2, GCS or Azure Blob”.
@@ -31,6 +33,13 @@ S3-compatible storage, R2, GCS or Azure Blob. This capability belongs to the `ob
 
 - S3-compatible storage
 - GCS or Azure Blob
+- signed URLs
+- multipart uploads
+- content validation/size limits
+- retention/encryption/access policies
+- CDN/cache headers
+- image variants
+- provider portability S3/R2/GCS/Azure
 - Discovery: how to establish the current object-storage version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which object-storage sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the S3-compatible storage, R2, GCS or Azure Blob outcome.
@@ -44,6 +53,8 @@ S3-compatible storage, R2, GCS or Azure Blob. This capability belongs to the `ob
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

@@ -20,6 +20,8 @@ Build typed Python APIs with FastAPI. This framework belongs to the `fastapi` fa
 
 Children to select from: `fastapi-api`, `fastapi-concurrency`, `fastapi-security`, `fastapi-testing-deployment`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: APIRouter and Pydantic models; dependency injection/yield; async vs sync endpoints/threadpool; lifespan/startup/shutdown; BackgroundTasks; OAuth2/security dependencies; SQLAlchemy/async driver; TestClient/httpx.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build typed Python APIs with FastAPI”.
@@ -33,10 +35,16 @@ Children to select from: `fastapi-api`, `fastapi-concurrency`, `fastapi-security
 - async boundaries, lifespan, background tasks and pooling
 - OAuth integrations, authorization, validation and error handling
 - dependency overrides, ASGI tests, workers and containers
+- APIRouter and Pydantic models
+- dependency injection/yield
+- async vs sync endpoints/threadpool
+- lifespan/startup/shutdown
+- BackgroundTasks
+- OAuth2/security dependencies
+- SQLAlchemy/async driver
+- TestClient/httpx
+- uvicorn workers/containers
 - How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
-- How to keep the family independently useful when a child skill is unavailable.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ Children to select from: `fastapi-api`, `fastapi-concurrency`, `fastapi-security
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

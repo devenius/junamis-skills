@@ -20,6 +20,8 @@ async, networking, local storage and offline. This capability belongs to the `fl
 
 
 
+Technology anchors to verify against the installed version: widgets/layout/theming; Riverpod/Bloc/state; async/networking/storage; platform channels/plugins; permissions; widget/integration tests; profile/release builds.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “async, networking, local storage and offline”.
@@ -33,10 +35,16 @@ async, networking, local storage and offline. This capability belongs to the `fl
 - networking
 - local storage
 - offline
+- widgets/layout/theming
+- Riverpod/Bloc/state
+- async/networking/storage
+- platform channels/plugins
+- permissions
+- widget/integration tests
+- profile/release builds
 - Discovery: how to establish the current flutter version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which flutter sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the async, networking, local storage and offline outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ async, networking, local storage and offline. This capability belongs to the `fl
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

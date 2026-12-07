@@ -20,6 +20,8 @@ Build professional command-line tools. This workflow belongs to the `cli-develop
 
 Children to select from: `cli-development-interface`, `cli-development-configuration`, `cli-development-operations`, `cli-development-distribution`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: subcommands/flags/args; interactive prompts/non-TTY; JSON output/exit codes; config precedence/env; cancellation/idempotency; logging/errors; packaging/completions/updates.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build professional command-line tools”.
@@ -33,14 +35,16 @@ Children to select from: `cli-development-interface`, `cli-development-configura
 - precedence, schema validation and safe defaults
 - cancellation, idempotency, logging and cross-platform compatibility
 - packaging, updates, compatibility and uninstall safety
+- subcommands/flags/args
+- interactive prompts/non-TTY
+- JSON output/exit codes
+- config precedence/env
+- cancellation/idempotency
+- logging/errors
+- packaging/completions/updates
 - subcommands/flags
 - interactive prompts
-- JSON output/exit codes
 - config precedence
-- cancellation/idempotency
-- packaging/distribution
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `cli-development-interface`, `cli-development-configura
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

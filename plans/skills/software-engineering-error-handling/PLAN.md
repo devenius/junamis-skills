@@ -20,6 +20,8 @@ typed failures, recovery, logging and safe user messages. This capability belong
 
 
 
+Technology anchors to verify against the installed version: characterization tests; small reversible changes; feature flags and expand/contract; trunk-based branches and review; CI checks and diff verification; rollback and recovery; destructive-action approval classes.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “typed failures, recovery, logging and safe user messages”.
@@ -33,10 +35,16 @@ typed failures, recovery, logging and safe user messages. This capability belong
 - recovery
 - logging
 - safe user messages
+- characterization tests
+- small reversible changes
+- feature flags and expand/contract
+- trunk-based branches and review
+- CI checks and diff verification
+- rollback and recovery
+- destructive-action approval classes
 - Discovery: how to establish the current software-engineering version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which software-engineering sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the typed failures, recovery, logging and safe user messages outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ typed failures, recovery, logging and safe user messages. This capability belong
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

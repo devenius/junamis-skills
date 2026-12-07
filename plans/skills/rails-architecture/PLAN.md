@@ -20,6 +20,8 @@ controllers, models, views, routes and service boundaries. This capability belon
 
 
 
+Technology anchors to verify against the installed version: controllers/routes/models/views; Active Record associations/validations; migrations/transactions; strong parameters/CSRF; authentication/authorization; Active Job/cache; system/request tests; deployment.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “controllers, models, views, routes and service boundaries”.
@@ -34,10 +36,15 @@ controllers, models, views, routes and service boundaries. This capability belon
 - views
 - routes
 - service boundaries
+- controllers/routes/models/views
+- Active Record associations/validations
+- migrations/transactions
+- strong parameters/CSRF
+- authentication/authorization
+- Active Job/cache
+- system/request tests
+- deployment
 - Discovery: how to establish the current rails version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which rails sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the controllers, models, views, routes and service boundaries outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -47,6 +54,8 @@ controllers, models, views, routes and service boundaries. This capability belon
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

@@ -20,6 +20,8 @@ component variants, args, interaction and accessibility. This capability belongs
 
 
 
+Technology anchors to verify against the installed version: stories/args/controls; interaction tests (play); accessibility addon; visual regression; framework builders; static build/publish; composition and decorators.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “component variants, args, interaction and accessibility”.
@@ -33,10 +35,16 @@ component variants, args, interaction and accessibility. This capability belongs
 - args
 - interaction
 - accessibility
+- stories/args/controls
+- interaction tests (play)
+- accessibility addon
+- visual regression
+- framework builders
+- static build/publish
+- composition and decorators
 - Discovery: how to establish the current storybook version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which storybook sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the component variants, args, interaction and accessibility outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ component variants, args, interaction and accessibility. This capability belongs
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

@@ -20,6 +20,8 @@ autoloading, dependency constraints, lockfiles and upgrades. This capability bel
 
 
 
+Technology anchors to verify against the installed version: strict_types and type declarations; namespaces and PSR-4 autoloading; exceptions and attributes; Composer constraints and lockfiles; PHP-FPM request lifecycle; opcache and JIT; prepared statements and output escaping.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “autoloading, dependency constraints, lockfiles and upgrades”.
@@ -33,10 +35,16 @@ autoloading, dependency constraints, lockfiles and upgrades. This capability bel
 - dependency constraints
 - lockfiles
 - upgrades
+- strict_types and type declarations
+- namespaces and PSR-4 autoloading
+- exceptions and attributes
+- Composer constraints and lockfiles
+- PHP-FPM request lifecycle
+- opcache and JIT
+- prepared statements and output escaping
 - Discovery: how to establish the current php version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which php sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the autoloading, dependency constraints, lockfiles and upgrades outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ autoloading, dependency constraints, lockfiles and upgrades. This capability bel
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

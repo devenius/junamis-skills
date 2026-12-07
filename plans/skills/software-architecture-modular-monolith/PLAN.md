@@ -20,6 +20,8 @@ modules, dependency direction and domain boundaries. This capability belongs to 
 
 
 
+Technology anchors to verify against the installed version: quality attributes and scenarios; bounded contexts and dependency direction; C4/context and container diagrams; ADR alternatives and consequences; modular monolith seams; failure isolation and deployment units; fitness functions and architecture tests.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “modules, dependency direction and domain boundaries”.
@@ -32,6 +34,13 @@ modules, dependency direction and domain boundaries. This capability belongs to 
 - modules
 - dependency direction
 - domain boundaries
+- quality attributes and scenarios
+- bounded contexts and dependency direction
+- C4/context and container diagrams
+- ADR alternatives and consequences
+- modular monolith seams
+- failure isolation and deployment units
+- fitness functions and architecture tests
 - Discovery: how to establish the current software-architecture version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which software-architecture sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the modules, dependency direction and domain boundaries outcome.
@@ -45,6 +54,8 @@ modules, dependency direction and domain boundaries. This capability belongs to 
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

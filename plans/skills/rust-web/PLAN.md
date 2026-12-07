@@ -20,6 +20,8 @@ Build Rust web services using detected frameworks. This framework belongs to the
 
 Children to select from: `rust-web-api`, `rust-web-data`, `rust-web-operations`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: Axum/Actix extractors; middleware/tower; error types/IntoResponse; SQLx/Diesel pools/transactions; migrations; Tokio lifecycle; observability/security; integration tests.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build Rust web services using detected frameworks”.
@@ -32,10 +34,17 @@ Children to select from: `rust-web-api`, `rust-web-data`, `rust-web-operations`.
 - Axum or Actix, extractors, middleware and error types
 - SQLx or Diesel, pools, transactions and migrations
 - Tokio lifecycle, observability, security and tests
+- Axum/Actix extractors
+- middleware/tower
+- error types/IntoResponse
+- SQLx/Diesel pools/transactions
+- migrations
+- Tokio lifecycle
+- observability/security
+- integration tests
 - How to select the right child capability by task, stack, version and risk.
 - Which cross-domain skills to compose and which to avoid for a narrow task.
 - What this family deliberately does not duplicate from its children.
-- How to keep the family independently useful when a child skill is unavailable.
 
 ## Likely workflow
 
@@ -45,6 +54,8 @@ Children to select from: `rust-web-api`, `rust-web-data`, `rust-web-operations`.
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

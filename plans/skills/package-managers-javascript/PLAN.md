@@ -20,6 +20,8 @@ pnpm, npm, Yarn, locks, overrides and workspaces. This capability belongs to the
 
 
 
+Technology anchors to verify against the installed version: lockfiles/overrides/resolutions; workspaces; peer dependencies; registry/auth config; provenance/integrity; reproducible installs; audit/upgrade.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “pnpm, npm, Yarn, locks, overrides and workspaces”.
@@ -35,10 +37,14 @@ pnpm, npm, Yarn, locks, overrides and workspaces. This capability belongs to the
 - locks
 - overrides
 - workspaces
+- lockfiles/overrides/resolutions
+- peer dependencies
+- registry/auth config
+- provenance/integrity
+- reproducible installs
+- audit/upgrade
 - Discovery: how to establish the current package-managers version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which package-managers sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the pnpm, npm, Yarn, locks, overrides and workspaces outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -48,6 +54,8 @@ pnpm, npm, Yarn, locks, overrides and workspaces. This capability belongs to the
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

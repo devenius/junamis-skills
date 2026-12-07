@@ -20,6 +20,8 @@ app factories, blueprints, contexts and extensions. This capability belongs to t
 
 
 
+Technology anchors to verify against the installed version: app factory and blueprints; application/request contexts; extensions; sessions/CSRF; Flask-SQLAlchemy/Alembic; WSGI deployment; pytest fixtures.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “app factories, blueprints, contexts and extensions”.
@@ -33,6 +35,12 @@ app factories, blueprints, contexts and extensions. This capability belongs to t
 - blueprints
 - contexts
 - extensions
+- app factory and blueprints
+- application/request contexts
+- sessions/CSRF
+- Flask-SQLAlchemy/Alembic
+- WSGI deployment
+- pytest fixtures
 - Discovery: how to establish the current flask version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which flask sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the app factories, blueprints, contexts and extensions outcome.
@@ -46,6 +54,8 @@ app factories, blueprints, contexts and extensions. This capability belongs to t
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

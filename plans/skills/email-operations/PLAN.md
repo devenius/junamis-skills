@@ -20,6 +20,8 @@ bounce handling, unsubscribe, monitoring and test delivery. This capability belo
 
 
 
+Technology anchors to verify against the installed version: provider/template abstraction; queue/retry/idempotency; SPF/DKIM/DMARC; verification/reset tokens; bounces/complaints/unsubscribe; test transport; deliverability monitoring.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “bounce handling, unsubscribe, monitoring and test delivery”.
@@ -33,10 +35,16 @@ bounce handling, unsubscribe, monitoring and test delivery. This capability belo
 - unsubscribe
 - monitoring
 - test delivery
+- provider/template abstraction
+- queue/retry/idempotency
+- SPF/DKIM/DMARC
+- verification/reset tokens
+- bounces/complaints/unsubscribe
+- test transport
+- deliverability monitoring
 - Discovery: how to establish the current email version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which email sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the bounce handling, unsubscribe, monitoring and test delivery outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ bounce handling, unsubscribe, monitoring and test delivery. This capability belo
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

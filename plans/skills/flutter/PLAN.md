@@ -20,6 +20,8 @@ Build Flutter applications. This framework belongs to the `flutter` family in th
 
 Children to select from: `flutter-ui`, `flutter-state`, `flutter-data`, `flutter-platform`, `flutter-performance-testing`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: widgets/layout/theming; Riverpod/Bloc/state; async/networking/storage; platform channels/plugins; permissions; widget/integration tests; profile/release builds.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build Flutter applications”.
@@ -34,13 +36,15 @@ Children to select from: `flutter-ui`, `flutter-state`, `flutter-data`, `flutter
 - async, networking, local storage and offline
 - plugins, platform channels, permissions and builds
 - widget tests, integration, profiling and release
+- widgets/layout/theming
+- Riverpod/Bloc/state
+- async/networking/storage
+- platform channels/plugins
+- permissions
+- widget/integration tests
+- profile/release builds
 - widgets and layout
 - state architecture
-- async and storage
-- platform channels
-- widget/integration tests
-- release builds
-- How to select the right child capability by task, stack, version and risk.
 
 ## Likely workflow
 
@@ -50,6 +54,8 @@ Children to select from: `flutter-ui`, `flutter-state`, `flutter-data`, `flutter
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

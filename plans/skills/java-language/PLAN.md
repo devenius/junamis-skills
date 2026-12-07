@@ -20,6 +20,8 @@ collections, records, exceptions, generics and concurrency. This capability belo
 
 
 
+Technology anchors to verify against the installed version: records and sealed types; generics and collections; checked/unchecked exceptions; java.util.concurrent and virtual threads; Maven/Gradle toolchains; JFR and heap/GC diagnostics; JPMS and classpath boundaries.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “collections, records, exceptions, generics and concurrency”.
@@ -34,10 +36,15 @@ collections, records, exceptions, generics and concurrency. This capability belo
 - exceptions
 - generics
 - concurrency
+- records and sealed types
+- generics and collections
+- checked/unchecked exceptions
+- java.util.concurrent and virtual threads
+- Maven/Gradle toolchains
+- JFR and heap/GC diagnostics
+- JPMS and classpath boundaries
 - Discovery: how to establish the current java version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which java sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the collections, records, exceptions, generics and concurrency outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
@@ -47,6 +54,8 @@ collections, records, exceptions, generics and concurrency. This capability belo
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

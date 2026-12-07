@@ -20,6 +20,8 @@ apps, models, views, templates and settings. This capability belongs to the `dja
 
 
 
+Technology anchors to verify against the installed version: apps/models/views/templates; settings and environment; ORM/QuerySet/select_related/prefetch_related; transactions and migrations; middleware/sessions/CSRF; permissions/admin; DRF serializers/viewsets/throttling; WSGI/ASGI/static/workers.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “apps, models, views, templates and settings”.
@@ -34,10 +36,15 @@ apps, models, views, templates and settings. This capability belongs to the `dja
 - views
 - templates
 - settings
-- Discovery: how to establish the current django version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which django sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the apps, models, views, templates and settings outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
+- apps/models/views/templates
+- settings and environment
+- ORM/QuerySet/select_related/prefetch_related
+- transactions and migrations
+- middleware/sessions/CSRF
+- permissions/admin
+- DRF serializers/viewsets/throttling
+- WSGI/ASGI/static/workers
+- pytest-django
 
 ## Likely workflow
 
@@ -47,6 +54,8 @@ apps, models, views, templates and settings. This capability belongs to the `dja
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

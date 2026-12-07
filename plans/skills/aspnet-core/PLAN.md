@@ -20,6 +20,8 @@ Build ASP.NET Core web apps and services. This framework belongs to the `aspnet-
 
 Children to select from: `aspnet-core-web`, `aspnet-core-data`, `aspnet-core-security`, `aspnet-core-operations`. The family must not require all of them.
 
+Technology anchors to verify against the installed version: minimal APIs/controllers; middleware pipeline; model binding/validation; EF Core/transactions/migrations; Identity/JWT/authorization; CORS/antiforgery; configuration/health; integration tests.
+
 ## Activation boundary
 
 - Positive: a task whose concrete outcome is “Build ASP.NET Core web apps and services”.
@@ -33,10 +35,16 @@ Children to select from: `aspnet-core-web`, `aspnet-core-data`, `aspnet-core-sec
 - EF Core, transactions, migrations and query performance
 - identity, authentication, authorization, CORS and antiforgery
 - configuration, health, integration tests and hosting
+- minimal APIs/controllers
+- middleware pipeline
+- model binding/validation
+- EF Core/transactions/migrations
+- Identity/JWT/authorization
+- CORS/antiforgery
+- configuration/health
+- integration tests
+- hosting
 - How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
-- How to keep the family independently useful when a child skill is unavailable.
 
 ## Likely workflow
 
@@ -46,6 +54,8 @@ Children to select from: `aspnet-core-web`, `aspnet-core-data`, `aspnet-core-sec
 4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
 5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+
+Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 

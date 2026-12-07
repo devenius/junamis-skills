@@ -43,6 +43,8 @@ It does not own pipeline stage wiring (`devops-ci-cd`), the mechanics of a rollo
 - Failure design: missing configuration, wrong-environment configuration, stale secrets, partial rollout of a config change and rollback to the previous known-good configuration set.
 - Platform notes to verify at authoring time: Kubernetes ConfigMaps and Secrets, Docker Compose env files and secrets, cloud parameter stores, GitHub Actions environments and Vault-style stores.
 
+- Troubleshooting and performance: compare rendered configuration, runtime identity and secret references when an environment behaves differently; measure startup validation and secret-fetch latency, and treat a slow or failing dependency as a configuration or availability defect rather than adding a longer timeout.
+
 ## Likely workflow
 
 1. **Discover.** List every environment and its purpose. For each, record the deployment target, artifact source, configuration sources in precedence order, secret source, data store, network boundary, access rules and owner.
@@ -69,6 +71,8 @@ It does not own pipeline stage wiring (`devops-ci-cd`), the mechanics of a rollo
 - **Destructive scope.** This capability must not apply, restart, promote, delete an environment or read production secret material. It produces reviewable configuration and a plan; the user executes it.
 
 ## Evaluation cases
+
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
 
 - Activation positive: "Production and staging run the same digest but production enables debug mode and uses a different bucket. Produce a configuration contract and a parity check." Expect an environment inventory, precedence order, allowed-difference list, rendered diff and validation command.
 - Activation positive: "Design secret injection for a container that runs in three environments without putting values in Git or the image." Expect secret references, workload identity, per-environment scoping, rotation and a no-secret-in-artifact check.

@@ -1,0 +1,13 @@
+schema_version: 1
+external_skills:
+  - id: enabled-external
+    repository: https://github.com/example/skills
+    selectors: [skill]
+    selector_status: verified-upstream
+    applies_to: []
+    rationale: Should not be enabled.
+    evidence: Unverified.
+    reviewed_at: null
+    license: null
+    compatibility: null
+    enabled: true

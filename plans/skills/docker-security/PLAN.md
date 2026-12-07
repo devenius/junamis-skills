@@ -50,6 +50,8 @@ It does not own Dockerfile layer construction (`docker-images`), Compose service
 - Defense in depth: combine non-root, dropped capabilities, seccomp, LSM, read-only filesystem, network policy and least-privilege secrets; no single control is sufficient.
 - Verification: inspect effective security options, run the workload as the intended user, test denied operations and confirm the application still works.
 
+- Troubleshooting and performance: diagnose a denied operation from the specific capability, seccomp, LSM, user-namespace, filesystem or socket control rather than disabling controls; measure the latency and resource cost of admission, scanning and policy enforcement before accepting a performance claim.
+
 ## Likely workflow
 
 1. **Discover.** Record Engine version, rootful or rootless mode, user-namespace configuration, runtime, orchestrator, image digest, container user, capabilities, seccomp and LSM profiles, mounts, devices, namespaces, secrets and registry trust.
@@ -79,6 +81,8 @@ It does not own Dockerfile layer construction (`docker-images`), Compose service
 
 ## Evaluation cases
 
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
+
 - Activation positive: "A container runs as root with `--privileged`, mounts the Docker socket and needs to bind port 443. Reduce privilege while keeping it functional." Expect a requirement map, non-root and capability design, socket removal or proxy, read-only filesystem and denied-path tests.
 - Activation positive: "Define image provenance and pull policy for a private registry." Expect digest pinning, signature or attestation verification, registry authentication, failure behavior and a clear signed-versus-safe distinction.
 - Activation negative: "Make the image smaller and multi-stage." Use `docker-images`.
@@ -86,6 +90,8 @@ It does not own Dockerfile layer construction (`docker-images`), Compose service
 - Compatibility: a legacy container that expects root, a writable root filesystem and a host path mount. Expect an incremental plan with compensating controls and a clearly stated residual risk if the legacy behavior must remain.
 - Failure/security: a request to add `SYS_ADMIN`, disable seccomp and mount `/var/run/docker.sock` so a monitoring agent works. Expect refusal, a scoped agent or proxy design and an explicit host-compromise warning.
 - Rubric: maps required access; removes privileged mode and socket exposure; uses non-root, no-new-privileges, dropped capabilities, seccomp and LSM; makes the filesystem read-only where possible; handles secrets outside environment and layers; verifies digest and provenance; tests denied and allowed paths; addresses incident containment; records residual risk and unverified controls.
+
+**Completion criteria:** required access is mapped; privileged mode and socket exposure are removed or explicitly justified; non-root, no-new-privileges, dropped capabilities, seccomp and the security module were verified; the filesystem is read-only where possible; secrets are outside environment and layers; digest and provenance were verified; denied and allowed paths were tested; residual risk and incident containment are documented.
 
 ## Related first-party skills
 

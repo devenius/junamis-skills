@@ -16,83 +16,110 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-component behavior, hydration and accessibility. This capability belongs to the `svelte` family in the `web-frontend` category. It is independently selectable; it does not require the whole `svelte` family.
+Own **Svelte-specific verification**: rendering components with Testing Library for Svelte, providing stores/context, asserting props/snippets/events, handling runes versus legacy timing, and smoke-testing SvelteKit load/form-action behavior and SSR/hydration. It covers the Svelte harness and the scenarios Svelte components need.
 
-
+It does not own test pyramid, fixtures, contract/load testing or CI (`testing`, `testing-*`), generic accessibility auditing (`frontend-accessibility`), reactivity design (`svelte-reactivity`) or SvelteKit routing/SSR architecture (SvelteKit skill). It verifies those designs and reports failures.
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “component behavior, hydration and accessibility”.
-- Positive: an existing project that needs this capability and has a discoverable svelte implementation.
-- Negative: a broad svelte redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `frontend` or `testing`.
+- Positive: "Write component tests for a runes-mode form with async validation and a bindable value." The task is Svelte component testing.
+- Positive: "Our tests reach into component internals and break on refactors; rewrite them around user behavior." The task is Svelte test design.
+- Positive: "A component needs context stores and a SvelteKit router mock; test it with realistic providers." The task is Svelte test setup.
+- Positive: "Add an SSR/hydration smoke test for a SvelteKit route." The task is SvelteKit rendering verification.
+- Negative: "Design the repository test strategy and coverage gates." Use `testing`.
+- Negative: "A `$derived` value is stale." Use `svelte-reactivity`.
+- Negative: "Audit WCAG compliance." Use `frontend-accessibility`.
+- Negative: "Write an E2E purchase flow." Use `testing` and the E2E tooling skill.
 
 ## Topics to author
 
-- components and snippets
-- runes vs legacy reactivity
-- SvelteKit routing
-- accessibility testing
-- props, snippets or slots, events and composition
-- version-specific runes or legacy syntax, stores and effects
-- Discovery: how to establish the current svelte version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which svelte sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the component behavior, hydration and accessibility outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
+- Test levels: pure function/store, component with Testing Library, feature integration with SvelteKit data, SSR/hydration and E2E; what each proves.
+- Rendering: `render` from `@testing-library/svelte`, `component` options, props, context, `rerender`, cleanup and container queries.
+- Queries: accessible roles/labels/text first; avoiding CSS and component-internal selectors; `data-testid` as a last resort.
+- Interaction: `fireEvent` versus `user-event`, form submission, `bind:` behavior, keyboard sequences and focus assertions.
+- Props and snippets: passing props in runes/legacy mode, rendering snippet content, asserting callback props/events and bindable updates.
+- Stores and context: providing test stores, resetting between tests, context providers, auto-subscription timing and store cleanup.
+- Async: `tick`, `waitFor`, `findBy*`, `flushSync` where applicable, fake timers and avoiding arbitrary sleeps; runes/effects timing versus legacy `$:`.
+- SvelteKit integration: testing `load` functions and form actions as units, mocking `fetch`/cookies/params, route-level component tests and when to use E2E instead.
+- Network mocking: MSW or the project's boundary mock, error/latency scenarios and avoiding internal-module mocks.
+- Accessibility: names/roles, focus order, keyboard interaction, live regions and axe integration as a supplement to manual review.
+- SSR/hydration: server-render a component or route, hydrate, assert no hydration warnings, and cover browser-only branches.
+- Snapshot/visual regression: small DOM snapshots only, review discipline, and when visual tests are worth the cost.
+- Flake control: shared module-level stores, timers, transition animations and test isolation.
 
 ## Likely workflow
 
-1. **Discover.** Detect the framework, router, component library and styling system; inspect the existing component patterns; implement the smallest accessible change; verify keyboard/focus/responsive/loading states; run the project checks.
-2. **Bound.** Confirm the task is `svelte-testing` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+1. **Discover.** Record Svelte major and syntax mode, SvelteKit presence, runner (Vitest/Jest), Testing Library version, setup files, aliases and CI commands.
+2. **Choose the level.** Prefer a store/function or component test; use integration when load/actions/router are part of the behavior; reserve E2E for cross-page flows.
+3. **Define scenarios.** Happy path, loading, empty, error, unauthorized, keyboard-only, SSR/hydration where relevant; add a regression case.
+4. **Build realistic context.** Provide real stores/context and mock at the network/framework boundary; reset per test.
+5. **Write behavior-first tests.** Query as a user, interact through the DOM, assert visible output, callback props and accessible state.
+6. **Make async deterministic.** Await `tick`/`findBy`/`waitFor` on the actual condition; fake timers for debounce; remove sleeps.
+7. **Add accessibility and SSR checks.** Assert names/roles/focus; add SSR smoke for server-rendered routes.
+8. **Verify and report.** Run the narrow test file, then full test/`svelte-check`/build. Report evidence, skipped/flaky cases, coverage gaps and unverified environments.
 
 ## Failure modes and safety
 
-Client/server boundary mistakes; inaccessible keyboard or focus behavior; missing loading/empty/error states; responsive overflow; mixing component libraries; unverified hydration.
-- Do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **Implementation coupling.** Reaching into component internals or asserting compiled markup; tests break on refactors and miss user breakage.
+- **Runes/legacy timing errors.** Assuming `$:` and `$effect` flush at the same time, or forgetting `tick` before asserting DOM after a state change.
+- **Async flakiness.** Arbitrary timeouts, unawaited interactions, unresolved stores or fake timers mixed with real I/O.
+- **Store leakage.** Module-level writable stores retaining state between tests; order-dependent failures.
+- **Context mismatch.** Rendering without the context/stores the component requires, or providing a shape production never uses.
+- **SvelteKit mock drift.** Mocking `load` input/output in a shape the framework does not produce, or testing a form action without its real validation.
+- **SSR blind spot.** Testing only client rendering for a server-rendered route.
+- **Accessibility theater.** Axe-only checks without keyboard/focus verification.
+- **Snapshot noise.** Large compiled-output snapshots accepted without review.
+- **Unsafe fixtures.** Real tokens, production endpoints or customer data.
+- **Stop conditions.** No runnable environment, non-deterministic time/network, or behavior only observable in a real browser/device.
 
 ## Evaluation cases
 
-- Activation positive: “component behavior, hydration and accessibility” in a project that uses svelte; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `frontend` or `testing`; expect this skill not to activate.
-- Compatibility: an older or mixed-version svelte project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to svelte, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: "Test a runes-mode signup form: bindable fields, async availability check, submit error and keyboard-only completion." Expect user-visible queries, fake timers, network mocks, focus/error assertions and no sleeps.
+- Activation positive: "Rewrite tests that assert internal component state into behavior tests for a tabs component with snippets." Expect role/keyboard interactions, snippet content assertions and a note on tests to delete.
+- Activation positive: "Test a SvelteKit `load` function and a form action without a browser." Expect realistic input mocks, error/redirect assertions and a clear boundary between unit and E2E coverage.
+- Activation negative: "Set coverage thresholds and CI sharding." Use `testing` and `devops-ci-cd`.
+- Activation negative: "A store updates after destroy." Use `svelte-reactivity`.
+- Compatibility: a Svelte 3/4 project using `@testing-library/svelte` with legacy props/events, Jest and `$:` statements. Expect version-valid helpers, no rune/snippet assumptions, and an explicit migration decision.
+- Failure/security: "Use the production session cookie in tests to hit the real API." Expect refusal, a mocked or ephemeral identity, and a note on secret handling.
+- Rubric: the answer must choose the right level, render with realistic context, query by accessible behavior, handle runes/legacy async deterministically, cover loading/error/accessibility/SSR, and state what remains unverified.
 
 ## Related first-party skills
 
-`frontend`, `svelte`, `testing`, `typescript`
-
-Load only what the task needs. The family and parent links are advisory, not transitive dependencies.
+- `svelte` — parent entry point.
+- `svelte-components` — props/snippets/events to test.
+- `svelte-reactivity` — stores, effects, timing and cleanup.
+- SvelteKit skill — `load`, form actions, SSR and routing under test.
+- `testing` and `testing-*` — strategy, fixtures, E2E and CI.
+- `frontend-accessibility` — accessibility standard and manual checks.
+- `typescript` — typed fixtures and test helpers.
 
 ## External recommendations
 
-None.
-
-Recommendations are optional, disabled by default and never bundled. If none are listed, use official documentation and first-party guidance.
+None. Use official Svelte testing guidance, Testing Library for Svelte and the project's test setup.
 
 ## Reference topics
 
-- `references/implementation.md` — deeper svelte techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
-- Optional `assets/` or `examples/` only when small and verifiable.
+- `references/implementation.md` — test-level decision table, render/provider template, async recipe, SvelteKit load/action harness and SSR smoke checklist.
+- `references/failure-modes.md` — flakiness, store leakage, runes/legacy timing, SvelteKit mock drift, SSR gaps and recovery.
+- `references/sources.md` — official Svelte testing and SvelteKit testing documentation plus Testing Library/Vitest docs with verification dates.
 
 ## Sources and discovery targets
 
-- https://svelte.dev/docs (verify current version at authoring time)
+- https://svelte.dev/docs/svelte/testing
+- https://svelte.dev/docs/kit/testing (verify current path)
+- https://testing-library.com/docs/svelte-testing-library/intro/
+- https://vitest.dev/guide/
+- https://mswjs.io/docs/
+- https://github.com/dequelabs/axe-core
+- The project's installed runner, setup files and aliases.
 
-Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+Verify versions/dates at authoring time; Testing Library and Svelte APIs differ by major.
 
 ## Legacy knowledge to preserve
 
-None specific; preserve only the parent family guidance that applies.
+From `library/skills/frontend/SKILL.md` at v1.2.0: loading, empty and error states are mandatory for data-driven components; forms need inline accessible errors; responsive checks at realistic widths. These become test scenarios. Discard the runtime finish block.
 
 ## Open questions
 
-None.
+- How much SvelteKit E2E coverage belongs here. Current assumption: load/action unit tests plus SSR smoke; full E2E stays in `testing-*`.
+- Whether to cover visual regression vendors. Current assumption: mention as a complement; do not require one.

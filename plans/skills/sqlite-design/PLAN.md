@@ -57,6 +57,8 @@ It does not own locking and WAL behavior (`sqlite-concurrency`), backup/integrit
 8. **Verify enforcement.** Insert rows that should fail (orphan, duplicate, negative amount, bad JSON) and confirm rejection with the actual connection pragmas.
 9. **Report.** DDL, migration steps, enforcement evidence, lock and backup considerations, and rollback limits.
 
+**Completion criteria.** The task is complete when the library version, `STRICT`/affinity choices and foreign-key pragma are recorded, migrations have been rehearsed up and back on a copy of real data, `foreign_key_check` and `integrity_check` pass, and constraints reject adversarial rows. Dependent indexes, triggers and views are recreated, and a backup exists before any rebuild.
+
 ## Failure modes and safety
 
 - **Foreign keys not enabled.** Orphans accumulate silently. Enable per connection and test.

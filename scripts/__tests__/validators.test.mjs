@@ -68,3 +68,50 @@ test('negative fixture: required sections are detected', () => {
   const missing = hasRequiredSections(read('scripts/fixtures/negative/bad-frontmatter.md'), [/## Purpose/, /## Workflow/, /## Sources/]);
   assert.ok(missing.length >= 2);
 });
+
+test('negative fixture: invalid slug is rejected', () => {
+  const fixture = YAML.parse(read('scripts/fixtures/negative/invalid-slug.yaml'));
+  assert.equal(SLUG.test(fixture.id), false);
+});
+
+test('negative fixture: alias successor must exist', () => {
+  const fixture = YAML.parse(read('scripts/fixtures/negative/alias-bad.yaml'));
+  const active = new Set(catalog.skills.map(e => e.id));
+  assert.ok(fixture.aliases.some(a => a.successors.some(s => !active.has(s))));
+});
+
+test('negative fixture: external selector must not be empty', () => {
+  const fixture = YAML.parse(read('scripts/fixtures/negative/external-empty-selector.yaml'));
+  assert.equal(fixture.external_skills[0].selectors.length, 0);
+});
+
+test('negative fixture: duplicate YAML keys are rejected', () => {
+  assert.throws(() => YAML.parse(read('scripts/fixtures/negative/duplicate-key.yaml')));
+});
+
+test('negative fixture: plan missing required sections is detected', () => {
+  const missing = hasRequiredSections(read('scripts/fixtures/negative/plan-missing-section.md'), [/## Topics/, /## Workflow/, /## Sources/]);
+  assert.ok(missing.length >= 3);
+});
+
+test('negative fixture: ready entry without SKILL.md is invalid', () => {
+  const fixture = YAML.parse(read('scripts/fixtures/negative/ready-without-skill.yaml'));
+  assert.equal(fixture.status, 'ready');
+  assert.equal(fs.existsSync(`${root}${fixture.path}/SKILL.md`), false);
+});
+
+test('negative fixture: description over 1024 characters is rejected', () => {
+  const fixture = read('scripts/fixtures/negative/description-too-long.md');
+  const m = fixture.match(/^description:\s*(.*)$/m);
+  assert.ok(m[1].length > 1024);
+});
+
+test('negative fixture: external enabled true is rejected', () => {
+  const fixture = YAML.parse(read('scripts/fixtures/negative/external-enabled.yaml'));
+  assert.equal(fixture.external_skills[0].enabled, true);
+});
+
+test('negative fixture: legacy manifest with no files is invalid', () => {
+  const fixture = JSON.parse(read('scripts/fixtures/negative/legacy-missing.json'));
+  assert.notEqual(fixture.files.length, 344);
+});

@@ -41,10 +41,11 @@ It does not own document shape (`mongodb-modeling`), transactions/replica sets/b
 - **Multikey limits.** An array field creates one index entry per element; a compound index can have at most one array field; multikey indexes cannot cover some queries; `$elemMatch` and array equality semantics.
 - **Aggregation pipeline.** Stage order and index use: `$match` and `$sort` early to use indexes; `$project`/`$addFields`/`$set`; `$group` and accumulators; `$lookup` with `localField`/`foreignField` or a pipeline (and its cost); `$unwind`; `$facet`; `$setWindowFields`; `$merge`/`$out`; `allowDiskUse` and the 100 MB stage memory limit; `$expr` and its index limitations.
 - **Pagination.** `skip`/`limit` cost grows with the offset; range/keyset pagination on an indexed, unique, monotonic field (`_id` or `(createdAt, _id)`); stable sort with a tiebreaker; `$facet` for page + total; avoiding duplicate or missing rows when the sort field is not unique.
-- **Query operators and sargability.** Equality, range, `$in`, `$or`, `$and`, `$exists`, `$type`, `$regex` (anchored prefix can use an index; case-insensitive or unanchored cannot without a collation/text index), `$elemMatch`, `$size`, null versus missing, and type-bracketing surprises.
+- **Query operators and sargability.** Equality, range, `$in`, `$or`, `$and`, `$exists`, `$type`, `$regex` (an anchored, case-sensitive prefix can use an index; unanchored or case-insensitive patterns generally cannot, so normalize the field or use a text index for search), `$elemMatch`, `$size`, null versus missing, and type-bracketing surprises.
 - **Collation and case.** Collection/index collation, case-insensitive uniqueness, `$regex` with `i`, and the need to specify the same collation in the query and index.
 - **Read concern and preference.** How secondary reads and `majority` reads affect latency and staleness; this is a correctness decision, not only a performance one.
 - **Measurement.** `db.serverStatus()`, the profiler (`profile` levels, `system.profile`), `$indexStats` for usage, `collStats`/`$collStats`, and realistic data volume. `explain` metrics are evidence; a single timing is not.
+- **Testing a query change.** Re-run `explain('executionStats')` on representative data, compare keys and documents examined, confirm the sort is index-backed, and repeat the run. A plan on a tiny sample or a single timing is not evidence.
 
 ## Likely workflow
 
@@ -57,6 +58,8 @@ It does not own document shape (`mongodb-modeling`), transactions/replica sets/b
 7. **Verify on realistic data.** Re-run `explain`; confirm keys and docs examined are bounded and the sort is index-backed. Measure latency with declared environment.
 8. **Return, do not apply.** Provide the exact index/query change. Index builds on production follow `mongodb-operations` and deployment approval.
 9. **Report.** Baseline metrics, diagnosis, change, cost, rollback (drop index) and unmeasured risks.
+
+**Completion criteria.** The task is complete when `explain('executionStats')` before and after shows bounded `totalKeysExamined`/`totalDocsExamined` relative to `nReturned`, the sort is index-backed, and index write/storage cost and a drop-index rollback are stated. Multi-key, type and collation effects are addressed, and any timing not measured on representative data is marked unverified.
 
 ## Failure modes and safety
 

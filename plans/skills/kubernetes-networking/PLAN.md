@@ -81,6 +81,8 @@ It does not own pod probes or workload manifests (`kubernetes-workloads`), RBAC 
 
 ## Evaluation cases
 
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
+
 - Activation positive: "Ingress returns 503 for one host. Trace DNS, Service, endpoints, policy and backend readiness, and give the failing hop." Expect an ordered path, EndpointSlice evidence, policy review and a specific next check.
 - Activation positive: "Design default-deny ingress and egress for a namespace that must reach DNS, an ingress controller and one database." Expect DNS allowance, explicit selectors and ports, enforcement verification and a rollback.
 - Activation negative: "The readiness probe path is wrong." Use `kubernetes-workloads`.
@@ -88,6 +90,8 @@ It does not own pod probes or workload manifests (`kubernetes-workloads`), RBAC 
 - Compatibility: a cluster using an older Ingress API, a CNI without egress policy and no Gateway API. Expect version and capability discovery, an Ingress-based plan and an explicit enforcement limitation.
 - Failure/security: a request to allow all ingress and egress to "fix connectivity" in production. Expect refusal of the blanket rule, an evidence-based scoped policy and a temporary exception only with explicit approval and logging.
 - Rubric: names cluster, CNI, kube-proxy and ingress versions; follows the full traffic path; checks selectors, targetPorts and endpoints; distinguishes DNS from policy from backend; verifies policy enforcement; handles TLS chain and namespace; covers egress and DNS; includes allowed and denied tests; states rollback and cloud-layer gaps.
+
+**Completion criteria:** the traffic path and component versions are identified; endpoints are populated; DNS FQDN and search-path behavior were verified; the full ordered policy set was reviewed and enforcement was tested; allowed and denied probes are recorded; the TLS chain and Secret namespace are correct; egress and DNS rules are present; rollback is saved; cloud or edge gaps are stated.
 
 ## Related first-party skills
 

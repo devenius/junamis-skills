@@ -57,6 +57,8 @@ Selection criteria: load `docker-images` when the artifact construction, layer c
 - Compose and orchestration boundary: when Compose is sufficient, when Kubernetes is warranted, and what must not be emulated with Compose in production.
 - Host integration: storage driver, firewall interaction, DNS, time, user mapping and the Docker daemon's effect on host network rules.
 
+- Troubleshooting sequence: distinguish image construction, registry or pull, Compose wiring, daemon or host, runtime resource, signal and security-policy failures; name the layer before changing a flag or recreating the container.
+
 ## Likely workflow
 
 1. **Discover.** Record Docker Engine, client, Compose and BuildKit versions; the daemon context and whether it is local, remote, rootless or Desktop; host OS and architecture; registry; existing Dockerfiles, Compose files and volumes; and the deployment target.
@@ -83,6 +85,8 @@ Selection criteria: load `docker-images` when the artifact construction, layer c
 - **Unverified runtime.** A local build is not proof that the remote daemon or registry works. State the environment and the unverified step.
 
 ## Evaluation cases
+
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
 
 - Activation positive: "Containerize a Node.js service for a single Linux host and review the whole path: image, Compose, secrets, limits and shutdown." Expect framework discovery, child selection, digest identity and a review that does not require all four children.
 - Activation positive: "Our container works locally but fails on the staging host. Decide whether this is an image, Compose, security or operations problem." Expect version and context discovery, boundary classification and evidence-based routing.

@@ -57,6 +57,8 @@ It does not own schema or migration design (`sqlite-design`), backup/integrity (
 7. **Verify.** Run a concurrent harness with the real driver and file; assert no lock errors, bounded WAL, and correct final state. Test a simulated crash for the durability claim.
 8. **Report.** Pragma settings, connection model, measured limits, durability guarantee, WAL/checkpoint policy and residual risk.
 
+**Completion criteria.** The task is complete when journal mode, synchronous level, busy timeout and connection model are recorded, a concurrent reader/writer harness passes without user-visible lock errors, WAL growth is bounded by a checkpoint policy, and the durability guarantee is stated in user terms. Any residual `SQLITE_BUSY` path or unsupported filesystem is called out.
+
 ## Failure modes and safety
 
 - **`database is locked` surfaced to users.** No busy timeout, long write transaction, or deferred upgrade. Fix the transaction shape and timeout; do not just retry forever.

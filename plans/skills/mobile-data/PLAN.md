@@ -112,7 +112,7 @@ Recommendations are advisory and unbundled; official TanStack Query, SQLite/Expo
 
 - https://tanstack.com/query/latest/docs/framework/react/overview — verify current cache, mutation and persistence guidance at authoring time.
 - https://docs.expo.dev/versions/latest/sdk/sqlite/ — verify current Expo SQLite API when Expo is detected.
-- https://reactnative.dev/docs/asyncstorage — verify current AsyncStorage positioning and limits at authoring time.
+- https://react-native-async-storage.github.io/async-storage/ — verify the library's current limits and positioning at authoring time.
 - https://developer.android.com/topic/architecture/data-layer/offline-first — verify current Android offline-first guidance at authoring time.
 - https://developer.apple.com/documentation/backgroundtasks — verify current iOS background-execution limits at authoring time.
 

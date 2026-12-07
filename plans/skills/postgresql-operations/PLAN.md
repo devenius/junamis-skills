@@ -60,6 +60,8 @@ It does not own deploy sequencing (`database-migrations`), query tuning (`postgr
 9. **Plan upgrades.** Run the upgrade checklist on a copy; validate extensions and plans; schedule with a rollback/fallback path.
 10. **Report.** Mechanisms, evidence, residual risk, runbook location and open decisions. Do not claim a restore or failover succeeded unless performed.
 
+**Completion criteria.** The task is complete when RPO/RTO and the version are recorded, a restore or PITR replay has been performed and timed on an isolated target, verification queries pass, and wraparound age, bloat, slot retention, replication lag and backup age have monitoring or a stated gap. The runbook names exact commands and abort conditions; unperformed rehearsals stay unverified.
+
 ## Failure modes and safety
 
 - **Wraparound emergency.** Autovacuum blocked for too long forces a shutdown for `VACUUM FREEZE`. Monitor age and treat it as a page.

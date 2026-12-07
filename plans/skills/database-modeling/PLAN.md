@@ -56,6 +56,8 @@ It does not own how a schema change is rolled out (`database-migrations`), how a
 9. **Review the read/write paths.** Confirm the model supports the top access patterns without N+1 or unbounded fan-out; hand actual query tuning to `database-performance`.
 10. **Report.** Provide the DDL or model, the invariant-to-constraint mapping, rejected alternatives, open questions and any rule that remains application-enforced.
 
+**Completion criteria.** The task is complete when every stated invariant is mapped to an enforcement mechanism, adversarial fixtures reject the rows they should and accept the rows they should not, tenant scoping is checked on every key and unique constraint, and any breaking change is handed to `database-migrations` with a rollout and rollback note. No migration is executed as part of modeling, and unverified cardinalities or business rules are reported as assumptions.
+
 ## Failure modes and safety
 
 - **Uniqueness enforced only in application code.** Two concurrent requests both pass the check. Fix with a database constraint and handle the resulting unique violation.

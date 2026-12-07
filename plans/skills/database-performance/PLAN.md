@@ -57,6 +57,8 @@ It is engine-neutral at the method level and delegates engine syntax and interna
 9. **Hand off, do not apply.** Return the statement and expected observation for the owner to apply. Index creation on a live table needs the engine's online/concurrent form and a migration.
 10. **Report.** Baseline, change, expected effect, write cost, rollback (drop index) and what remains unmeasured.
 
+**Completion criteria.** The task is complete when a baseline (plan, rows examined, latency, environment and cache state) is recorded, the proposed change is validated against representative data, index write/storage cost is stated, and a rollback (usually dropping the index) is named. Production data is not modified, no speedup is claimed without measurement, and any unmeasured risk is listed.
+
 ## Failure modes and safety
 
 - **Indexing every predicate.** Write amplification, bloat and planner confusion. Prefer one well-ordered composite index and remove redundant ones.

@@ -45,6 +45,8 @@ It does not own application build or promotion (`devops-ci-cd`), environment con
 - Performance and operational cost of change: plan and apply duration, provider rate limits, replacement downtime, resource sizing and the performance effect of network or storage changes.
 - Platform notes to verify at authoring time: Terraform/OpenTofu CLI behavior, provider versions, CloudFormation drift detection, Pulumi state backends and Ansible check mode limitations.
 
+- Troubleshooting drift and apply failures: distinguish a real configuration difference from provider normalization, a stale lock, a permission or quota error, a dependency ordering problem and a partial apply; use refresh, plan and state inspection before any repair.
+
 ## Likely workflow
 
 1. **Discover.** Identify the IaC tool and version, provider versions, state backend, workspace or stack layout, module sources, CI identity, target account or subscription, existing drift policy and the resources the change touches.
@@ -72,6 +74,8 @@ It does not own application build or promotion (`devops-ci-cd`), environment con
 - **Destructive scope.** This capability must never run `apply`, `destroy`, `import`, `state rm`, a cloud mutation or an Ansible play against a real host. It may run read-only discovery, format, validate, plan, preview, what-if and policy tests when credentials and the environment are explicitly named.
 
 ## Evaluation cases
+
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
 
 - Activation positive: "Add a private subnet and a least-privilege role for a new service; produce a reviewable Terraform change and the plan." Expect resource graph, state/backend assumptions, least-privilege policy, plan output and a stop before apply.
 - Activation positive: "The scheduled plan shows drift in a production security group. Decide whether to reconcile, import or leave it." Expect evidence of the actual difference, blast-radius analysis and a non-destructive recommendation.

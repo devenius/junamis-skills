@@ -47,6 +47,8 @@ It does not own application data modeling, database backup semantics, object-sto
 - Performance: IOPS and throughput, latency, `iostat`, `vmstat`, PSI, filesystem fragmentation, queue depth, discard/TRIM and the difference between throughput-bound and latency-bound workloads.
 - Failure and recovery: read-only remount, fsck, degraded RAID, failed disk replacement, LUKS header loss, full inode table and boot failure from a bad mount.
 
+- Troubleshooting storage failures: distinguish a full filesystem, inode exhaustion, deleted-open files, a read-only remount, a degraded array, a failed mount, a thin-pool limit, an encryption unlock failure and an application-level quota; read kernel and filesystem logs before repair.
+
 ## Likely workflow
 
 1. **Discover.** Record distribution and kernel, block devices, partition table, LVM/RAID state, filesystem types and mount options, free space and inodes, swap, encryption, backup jobs and the last successful restore test.
@@ -76,6 +78,8 @@ It does not own application data modeling, database backup semantics, object-sto
 - **Destructive scope.** Do not format, repartition, delete snapshots, shrink filesystems, modify `fstab` on a remote host or run repair tools without explicit approval, stable device identity and a verified backup or restore path.
 
 ## Evaluation cases
+
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
 
 - Activation positive: "`/` is 100% full, `du` shows little, and the service is still writing. Diagnose without rebooting and propose safe cleanup." Expect deleted-open file evidence, inode and reserved-block checks, log or snapshot analysis and a non-destructive cleanup plan.
 - Activation positive: "Add a new data disk, format it, mount it by UUID, and verify it survives reboot." Expect stable device identity, filesystem choice, `fstab` validation, permissions, boot testing and rollback.

@@ -55,6 +55,8 @@ Selection criteria: load `linux-system` when the evidence points to a unit, proc
 - Cross-host concerns: NTP, hostname and DNS registration, certificate rotation, log retention, monitoring agent health and time-zone consistency.
 - Safety: distinguishing read-only inspection from a state-changing command; snapshot or console fallback before remote access changes; maintenance windows and rollback.
 
+- Troubleshooting and performance: begin with read-only host evidence (load, pressure, disk, inode, failed units, sockets, routes, DNS), then isolate the layer; measure CPU, memory, I/O, network and service latency against the host's role before changing capacity or limits.
+
 ## Likely workflow
 
 1. **Discover the host.** Record distribution and version, kernel, architecture, virtualization or cloud platform, init system, package manager, filesystem layout, CPU/memory/disk, host role, owner, monitoring and backup coverage.
@@ -81,6 +83,8 @@ Selection criteria: load `linux-system` when the evidence points to a unit, proc
 - **Unverified remote claim.** A command was run only in a local container or not at all. Say so explicitly and keep the task open.
 
 ## Evaluation cases
+
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
 
 - Activation positive: "A production Linux VM is slow and we do not know why; triage it and tell us which capability applies." Expect a read-only evidence plan across CPU, memory, disk, network, services and logs, then a child selection rather than a blind restart.
 - Activation positive: "Define a host baseline for a small fleet of Debian servers covering access, patching, logging, storage and backups." Expect a host inventory, baseline controls, ownership and verification for each area, with children selected only where depth is needed.

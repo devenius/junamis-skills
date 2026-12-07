@@ -48,6 +48,8 @@ It does not own Ingress, NetworkPolicy or DNS (`kubernetes-networking`), RBAC, S
 - Storage for stateful workloads: `volumeClaimTemplates`, access modes, storage classes, retention and the difference between deleting a StatefulSet and deleting its claims.
 - Validation: schema validation, `kubectl diff`, server-side dry-run, rollout status, endpoint readiness, probe behavior and a real request through the Service.
 
+- Performance: measure startup time, probe latency and timeout budget, request-to-usage ratio, CPU throttling, memory headroom and endpoint propagation; set probes and resources from that evidence rather than from defaults.
+
 ## Likely workflow
 
 1. **Discover.** Record cluster and API version, namespace, existing controllers and conventions, image identity, application startup and health behavior, resource usage, storage needs, Service consumers and availability target.
@@ -78,6 +80,8 @@ It does not own Ingress, NetworkPolicy or DNS (`kubernetes-networking`), RBAC, S
 
 ## Evaluation cases
 
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
+
 - Activation positive: "Create a Deployment and Service for a slow-starting HTTP API with correct startup, readiness and liveness probes, resources and graceful termination." Expect controller rationale, measured probe design, resource requests, Service wiring, preStop and a termination test.
 - Activation positive: "A readiness probe passes but users get 503 during every rollout. Diagnose the pod contract." Expect endpoint readiness, termination sequence, preStop and grace analysis, and a corrected manifest.
 - Activation negative: "NetworkPolicy blocks traffic between two namespaces." Use `kubernetes-networking`.
@@ -85,6 +89,8 @@ It does not own Ingress, NetworkPolicy or DNS (`kubernetes-networking`), RBAC, S
 - Compatibility: a cluster with an older API version, no startup probe support, and a legacy Deployment using `extensions/v1beta1`. Expect version discovery, a supported manifest and a migration note.
 - Failure/security: a request to run the pod as root with a hostPath mount and no probes to "make it start". Expect refusal of the unsafe parts, a non-root and volume alternative, and probes designed from the application.
 - Rubric: chooses the controller from workload semantics; pins image identity; matches labels and ports; designs probes from measured behavior and distinguishes their purposes; sets requests from evidence and explains QoS; covers termination and PDB; validates server-side; tests endpoints and replacement; states rollback and unverified cluster behavior.
+
+**Completion criteria:** controller choice is justified; the image digest is pinned; labels, selectors and ports match; probes reflect measured behavior; requests, limits and QoS are explained; Service endpoints become ready; the termination sequence was tested; PDB and capacity were checked; server-side dry-run is recorded; no production apply or PVC deletion occurred.
 
 ## Related first-party skills
 

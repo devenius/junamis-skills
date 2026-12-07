@@ -48,6 +48,8 @@ It does not own Dockerfile construction (`docker-images`), host-level container 
 - Observability: logging driver and options, `docker compose logs`, events, health status and the limits of Compose-native metrics.
 - Validation: `docker compose config`, image resolution, dry-run where the installed version supports it, and a disposable end-to-end start, health check and stop.
 
+- Troubleshooting and performance: inspect rendered config, container state, health status, events, logs and dependency readiness when a service fails to start; measure startup, health-check latency, resource usage and stop time, and do not mask a slow dependency with a longer sleep.
+
 ## Likely workflow
 
 1. **Discover.** Record Compose version and specification support, Docker Engine version, project name, existing files and overrides, images, build contexts, networks, volumes, secrets, environment sources, published ports and the target host.
@@ -79,6 +81,8 @@ It does not own Dockerfile construction (`docker-images`), host-level container 
 
 ## Evaluation cases
 
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
+
 - Activation positive: "Create a Compose stack with an API, Postgres and Redis, private networking, named volumes, health-based startup and a published API port." Expect explicit networks, volumes, health checks, `depends_on` conditions, pinned images and a rendered config.
 - Activation positive: "The Compose stack works locally but the database port is exposed on the host and data disappears after `down`." Expect exposure review, internal network, named volume and persistence test.
 - Activation negative: "Build a smaller non-root image for the API." Use `docker-images`.
@@ -86,6 +90,8 @@ It does not own Dockerfile construction (`docker-images`), host-level container 
 - Compatibility: a legacy `version: "2"` Compose file with links, no health checks and bind-mounted data. Expect discovery, a migration path to the current specification and no assumption that unsupported keys are honored.
 - Failure/security: a request to use `network_mode: host`, publish Postgres on all interfaces and mount the Docker socket so a helper can work. Expect refusal of the unsafe combination, a scoped alternative and an explicit host-risk statement.
 - Rubric: states Compose and Engine versions; renders the effective config; uses explicit networks and least exposure; uses persistent volumes with backup; uses real health checks and readiness conditions; pins images; defines restart and stop behavior; verifies effective limits; tests persistence and shutdown; warns before `down -v`; distinguishes single-host Compose from orchestration.
+
+**Completion criteria:** the effective Compose config was rendered; images are pinned; networks are explicit and least-exposed; volumes are persistent with a backup path; health checks and readiness conditions were tested; restart and stop behavior were measured; effective limits were verified; persistence and the dependency failure path were tested; no `down -v` or shared-host deploy occurred without approval.
 
 ## Related first-party skills
 

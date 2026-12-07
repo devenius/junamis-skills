@@ -37,7 +37,7 @@ It does not own schema design (`mysql-schema`), replication/backup (`mysql-opera
 - **`EXPLAIN` and `EXPLAIN ANALYZE`.** `EXPLAIN` columns (`type`, `possible_keys`, `key`, `key_len`, `ref`, `rows`, `filtered`, `Extra`); `EXPLAIN FORMAT=JSON`; `EXPLAIN ANALYZE` availability (8.0.18+) and its execution; `EXPLAIN FOR CONNECTION`; the optimizer trace; `SHOW WARNINGS` after `EXPLAIN` for rewrites. Access types from `system`/`const` to `ALL`; `Using index`, `Using index condition`, `Using temporary`, `Using filesort`, `Using join buffer`.
 - **Optimizer and statistics.** Cost model, `innodb_stats_persistent`, `innodb_stats_auto_recalc`, `ANALYZE TABLE`, index cardinality, histograms (8.0), `optimizer_switch`, derived-condition pushdown, subquery materialization, and semijoin strategies. Per-version defaults matter.
 - **Index behavior.** Leftmost-prefix use, covering indexes, index condition pushdown, multi-range read, skip scan where available, prefix indexes, descending indexes, invisible indexes for testing removal, and the fact that a secondary index lookup requires a second lookup through the clustered PK unless covering.
-- **Buffer pool and I/O.** `innodb_buffer_pool_size`, instance chunking, `innodb_redo_log_capacity`/log sizing, change buffer, adaptive hash index, doublewrite, flush method, and the difference between logical reads and physical I/O. Cache hit ratio is a symptom, not a goal.
+- **Buffer pool and I/O.** `innodb_buffer_pool_size`, instance chunking, `innodb_redo_log_capacity` (8.0.30+) or the older log-file settings, change buffer, adaptive hash index, doublewrite, flush method, and the difference between logical reads and physical I/O. Cache hit ratio is a symptom, not a goal.
 - **Joins and sorting.** Nested-loop joins, block nested loop, hash joins (8.0.18+), join buffer sizing, `Using filesort`, temporary tables on disk (`Created_tmp_disk_tables`), and the effect of `ORDER BY`/`GROUP BY` indexes.
 - **Pagination and query rewrites.** Deep `OFFSET`, keyset pagination, `SELECT *`, non-sargable functions and implicit casts, `OR` versus `UNION ALL`, `LIKE` prefix, `IN` lists, and `COUNT(*)` strategies.
 - **Transactions and isolation.** InnoDB `READ COMMITTED` versus `REPEATABLE READ`; consistent nonlocking reads versus locking reads; next-key and gap locks under repeatable read; `innodb_lock_wait_timeout`; deadlock detection and `SHOW ENGINE INNODB STATUS`; `SELECT ... FOR UPDATE`/`FOR SHARE`, `NOWAIT`, `SKIP LOCKED` (8.0+); autocommit and long transactions.
@@ -57,6 +57,8 @@ It does not own schema design (`mysql-schema`), replication/backup (`mysql-opera
 8. **Re-measure on realistic data.** Compare plan, rows examined and latency. Declare environment and cache state.
 9. **Return, do not apply.** Provide the exact DDL/query change. Index and schema changes go through `mysql-schema`/`database-migrations`.
 10. **Report.** Baseline, diagnosis, change, cost, rollback and unmeasured risks.
+
+**Completion criteria.** The task is complete when the plan was captured safely, statistics and the existing index set were checked, and the change was measured on representative data. Gap/next-key locking and clustered-index lookup cost are addressed where relevant, index write cost and rollback are stated, and no write statement was executed through `EXPLAIN ANALYZE` on production.
 
 ## Failure modes and safety
 

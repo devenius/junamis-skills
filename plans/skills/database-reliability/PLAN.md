@@ -56,6 +56,8 @@ It does not own schema evolution (`database-migrations`), query speed (`database
 8. **Hand off operations.** Provide the runbook, access model and rollback/containment path. Escalate destructive or production actions for approval.
 9. **Report.** Requirement, mechanism, evidence, residual risk and open decisions. Do not claim a restore succeeded unless it was performed.
 
+**Completion criteria.** The task is complete when RPO/RTO are recorded, a restore or failover has actually been performed and timed against an isolated target, verification queries confirm the recovered data and schema, and retention, encryption, failure domains and monitoring are checked. An unperformed rehearsal is reported as unverified, never as a successful backup strategy.
+
 ## Failure modes and safety
 
 - **Untested backup.** The most common and most damaging failure. Treat "we have backups" as unverified until a restore is demonstrated.

@@ -114,9 +114,9 @@ Unbundled and advisory; official React Native native-module and platform docs ar
 
 ## Sources and discovery targets
 
-- https://reactnative.dev/docs/native-modules-intro — verify current native-module guidance at authoring time.
+- https://reactnative.dev/docs/legacy/native-modules-intro — verify current legacy native-module guidance at authoring time.
 - https://reactnative.dev/docs/turbo-native-modules-introduction — verify current TurboModule/codegen guidance at authoring time.
-- https://reactnative.dev/docs/the-new-architecture/landing-page — verify current architecture/interop guidance at authoring time.
+- https://reactnative.dev/architecture/landing-page — verify current architecture/interop guidance at authoring time.
 - https://docs.expo.dev/modules/overview/ — verify current Expo module and config-plugin guidance when Expo is detected.
 - https://developer.android.com/develop/connectivity/bluetooth — verify current Android permission/API guidance for the specific capability.
 - https://developer.apple.com/documentation/corebluetooth — verify current iOS permission/API guidance for the specific capability.

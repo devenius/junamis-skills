@@ -45,7 +45,7 @@ It is not a document-shaped copy of a relational family. There is no schema-in-D
 - **Operations.** Replica-set elections and failover, oplog sizing and lag, backup (mongodump, filesystem snapshots, Atlas continuous backup), point-in-time recovery, upgrades and FCV, monitoring.
 - **Composition.** A modeling task needs `mongodb-modeling`; a query/index task needs `mongodb-queries`; transactions, replica sets, backup and security need `mongodb-operations`. Add `database` for engine-neutral method, `database-security` for tenant isolation, `observability` for metrics, and `backend` only for the application layer.
 
-## Child selection criteria
+**Child selection criteria.**
 
 | Child | Select when | Do not select when |
 |---|---|---|
@@ -66,6 +66,8 @@ Two children may be needed; all three rarely are. State why each selected child 
 7. **Delegate detail.** Each child owns its method; keep only cross-child MongoDB decisions here.
 8. **Verify.** Run the application's queries against realistic data, check `explain`, and test failover/restore where in scope.
 9. **Report.** Deployment and version, selected children, evidence, rollback and open decisions.
+
+**Completion criteria.** The task is complete when the topology, server/FCV and driver versions are recorded; selected and rejected children are justified; document growth and validation have been assessed; and write/read concern and backup expectations are stated in user terms. Atlas or self-hosted limits and unverified behavior are listed explicitly.
 
 ## Failure modes and safety
 

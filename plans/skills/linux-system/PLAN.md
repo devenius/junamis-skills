@@ -47,6 +47,8 @@ It does not own SSH and sudo policy (`linux-security`), sockets, DNS or firewall
 - Service discovery and health: `systemctl status`, `is-active`, `is-failed`, `show`, `cat`, `list-dependencies`, exit codes, start limits and the difference between enabled and running.
 - Safe change practice: verify units before reload, keep a copy of the previous unit, avoid editing vendor units in place, use drop-ins, and preserve console access for service changes.
 
+- Troubleshooting and performance: use unit status, journal, cgroup pressure and process evidence to separate configuration, permission, dependency, signal and resource failures; measure CPU, memory, I/O and task pressure before changing a limit or restart policy.
+
 ## Likely workflow
 
 1. **Discover.** Record distribution and version, systemd version, cgroup version, init state, users and groups relevant to the service, filesystem layout, logging stack and the exact failing unit or process.
@@ -75,6 +77,8 @@ It does not own SSH and sudo policy (`linux-security`), sockets, DNS or firewall
 - **Destructive scope.** Do not kill processes, restart production services, change ownership recursively, alter boot-critical units or reload the daemon on a remote host without explicit approval and a recovery path. Prefer read-only inspection and a reviewable diff.
 
 ## Evaluation cases
+
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
 
 - Activation positive: "The API unit starts then exits with status 1. Here is the unit and journal. Find the cause and give a minimal fix." Expect evidence collection, unit contract review, permission or dependency diagnosis, a verified unit diff and a rollback.
 - Activation positive: "The service is killed under load but the host has free memory. Explain cgroup and OOM behavior and propose limits." Expect cgroup discovery, pressure evidence, limit rationale and failure behavior.

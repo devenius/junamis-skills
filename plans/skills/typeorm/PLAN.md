@@ -20,6 +20,12 @@ TypeORM is a TypeScript/JavaScript ORM with decorator-based entities, repositori
 
 TypeORM's defaults are unusually easy to misuse: `synchronize: true`, eager relations, lazy `Promise` relations and generated migrations can each hide destructive or expensive behavior. The family must keep schema ownership, SQL output and transaction scope explicit.
 
+The children divide the work as follows:
+
+- **Entities:** decorators, column types, keys, relations, loading (eager/lazy), cascade, inheritance, indices and constraints (`typeorm-entities`).
+- **Queries:** repository options, QueryBuilder, joins, N+1, pagination, transactions, locking and raw SQL (`typeorm-queries`).
+- **Migrations:** generation, SQL review, apply/revert, drift, expand-contract and production sequencing (`typeorm-migrations`).
+
 ## Activation boundary
 
 - Positive: adopt or review TypeORM in a Node/NestJS service, including entities, queries, transactions or migrations.
@@ -28,12 +34,6 @@ TypeORM's defaults are unusually easy to misuse: `synchronize: true`, eager rela
 - Negative: a Prisma, Drizzle or SQLAlchemy project — those families own their abstractions.
 - Negative: a pure SQL/index/transaction question with no TypeORM involvement belongs to `database`.
 - Negative: NestJS module wiring with no persistence behavior belongs to the NestJS skill.
-
-## Distinctive scope boundaries
-
-- **Entities:** decorators, column types, keys, relations, loading (eager/lazy), cascade, inheritance, indices and constraints (`typeorm-entities`).
-- **Queries:** repository options, QueryBuilder, joins, N+1, pagination, transactions, locking and raw SQL (`typeorm-queries`).
-- **Migrations:** generation, SQL review, apply/revert, drift, expand-contract and production sequencing (`typeorm-migrations`).
 
 ## Topics to author
 

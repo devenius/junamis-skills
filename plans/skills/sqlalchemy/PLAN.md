@@ -20,6 +20,12 @@ SQLAlchemy is a Python SQL toolkit and ORM with a 2.0-style API, a session/unit-
 
 The distinctive boundary is Core versus ORM and sync versus async. SQLAlchemy can execute literal SQL, construct Core statements or map objects through a `Session`; each has different transaction, identity-map and loading behavior. Async adds a hard rule: no implicit IO outside an awaited context, so a relationship that lazy-loads in sync code fails or behaves differently under `AsyncSession`.
 
+The children divide the work as follows:
+
+- **Models:** declarative mappings, types, relationships, cascade, session/unit of work, sync versus async sessions (`sqlalchemy-models`).
+- **Queries:** `select`, joins, loading options, N+1, transactions, raw SQL, pooling and plans (`sqlalchemy-queries`).
+- **Migrations:** Alembic autogenerate, SQL review, apply/downgrade, drift, expand-contract and backfills (`sqlalchemy-migrations`).
+
 ## Activation boundary
 
 - Positive: adopt or review SQLAlchemy in a Python service, including models, queries, sessions, transactions or Alembic.
@@ -28,12 +34,6 @@ The distinctive boundary is Core versus ORM and sync versus async. SQLAlchemy ca
 - Negative: a Django ORM, Prisma, Drizzle or TypeORM project — those own their abstractions.
 - Negative: a pure SQL/index/transaction question with no SQLAlchemy involvement belongs to `database`.
 - Negative: FastAPI dependency wiring with no persistence behavior belongs to the backend framework skill.
-
-## Distinctive scope boundaries
-
-- **Models:** declarative mappings, types, relationships, cascade, session/unit of work, sync versus async sessions (`sqlalchemy-models`).
-- **Queries:** `select`, joins, loading options, N+1, transactions, raw SQL, pooling and plans (`sqlalchemy-queries`).
-- **Migrations:** Alembic autogenerate, SQL review, apply/downgrade, drift, expand-contract and backfills (`sqlalchemy-migrations`).
 
 ## Topics to author
 

@@ -16,85 +16,110 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-Build reliable Jest tests. This framework belongs to the `jest` family in the `testing-quality` category. It is a family entry point that helps select its children and relevant cross-domain capabilities.
+The family entry point for Jest work: discover the installed major and environment, the transform chain, module system (CommonJS or ESM), test layout, mocking conventions and coverage configuration, then route to the capability that owns the task. Jest's behavior is largely determined by configuration — transform, `testEnvironment`, `moduleNameMapper`, `setupFilesAfterEnv`, fake-timer defaults and the multi-project runner — so a generic "write a test" answer frequently targets the wrong runtime.
 
-Children to select from: `jest-setup`, `jest-tests`. The family must not require all of them.
+It does not duplicate `jest-setup` (transforms, ESM, configuration, coverage) or `jest-tests` (mocks, async behavior, fixtures, integration). It does not own generic test strategy (`testing`/`testing-unit`), framework application code, or a migration to another runner beyond the decision of whether to migrate.
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “Build reliable Jest tests”.
-- Positive: an existing project that needs this capability and has a discoverable jest implementation.
-- Negative: a broad jest redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `testing-unit` or `javascript`.
+- Positive: a broad request such as "set up Jest in this TypeScript project", "our Jest suite takes too long", or "review our Jest configuration" where the concrete child is not yet known.
+- Positive: an existing Jest repository whose major, transform, module system or environment must be discovered before advice.
+- Positive: a failing or flaky suite that needs triage across configuration and test behavior.
+- Negative: a narrow mocking question such as "why does `jest.mock` return undefined?" — route to `jest-tests`.
+- Negative: the project is already committed to Vitest, or the question is explicitly "should we move off Jest" — route to `vitest`/`vitest-setup` after discovery, not the Jest family.
+- Negative: browser end-to-end or Playwright component testing.
 
 ## Topics to author
 
-- transforms, ESM compatibility, configuration and coverage
-- mocks, async behavior, fixtures and integration
-- transforms/ESM
-- mocks/async
-- fixtures
-- snapshots
-- coverage
-- migration to Vitest
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
-- How to keep the family independently useful when a child skill is unavailable.
+- Version and environment discovery: installed Jest major, Node version, jsdom or node environment, package manager, monorepo layout, `jest.config.*` versus `package.json#jest`, and whether a preset or framework wrapper controls defaults.
+- Transform chain: `babel-jest`, `ts-jest`, `@swc/jest`, `esbuild-jest` and custom transforms; `transformIgnorePatterns`; source maps; why a file that compiles in the app fails under Jest.
+- Module system: CommonJS versus ESM, `extensionsToTreatAsEsm`, `.mjs`/`.cjs`, `--experimental-vm-modules`, dynamic `import()`, package exports and the real limits of Jest's ESM support.
+- Resolution: `moduleNameMapper`, `moduleDirectories`, `moduleFileExtensions`, `roots`, `testMatch`, path aliases and duplicate-package hazards.
+- Setup layering: `setupFiles` versus `setupFilesAfterEnv`, `globalSetup`/`globalTeardown`, `testEnvironmentOptions`, custom environments and global leaks.
+- Execution: `maxWorkers`, `--shard`, `--ci`, watch mode, cache, `test.concurrent`, timeouts and open-handle diagnosis.
+- Mocking philosophy at family level: automock, manual `__mocks__`, factory mocks and restore policy; detailed technique delegates to `jest-tests`.
+- Coverage: provider, `collectCoverageFrom`, thresholds, per-path thresholds, ignored files and the difference between coverage and behavioral evidence.
+- Migration decision: when Jest remains the right tool (existing transform-heavy setup, snapshot corpus, framework integration) and when Vitest is a better fit (Vite-native ESM, faster transform reuse); the mechanics of migration belong to `vitest`/`vitest-setup`.
+- Child selection: transforms, ESM, configuration and coverage to `jest-setup`; mocks, async, fixtures and integration to `jest-tests`.
+- Selective composition with `testing-unit` for test design, `javascript`/`typescript` for language and module semantics, `frontend`/framework skills for component behavior, `testing-integration` for real services, and `performance` only for a measured suite budget.
+- Version-sensitive guidance: Jest 29 versus 30 defaults, `jsdom` environment package, fake-timer behavior, snapshot format and ESM support change by major; require the installed version before naming an option.
+- Evidence: exact command, project/config, environment, runtime and what was skipped.
 
 ## Likely workflow
 
-1. **Discover.** Identify the risk and behavior under test; choose the smallest test level that proves it; make the test deterministic; verify failure diagnostics; run the suite and report what was not covered.
-2. **Bound.** Confirm the task is `jest` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+1. **Discover.** Read `package.json`, lockfile, Jest config, Babel/TS/SWC config, `tsconfig`, setup files, test layout and CI command. Record Jest and Node majors, environment, transform and module system.
+2. **Classify the task.** Decide whether the problem is harness configuration (setup) or test behavior (tests). Name one primary child; add `javascript`/`typescript` only when the root cause is language or module resolution.
+3. **Reproduce narrowly.** Run one file or one test name with `--runInBand` where ordering matters, and capture the exact config, transform and error. Compare with a minimal failing case.
+4. **Choose the smallest change.** Prefer a config key or a local test fix over a new transform, a global mock or a custom environment.
+5. **Implement and verify.** Run the narrow test, then the affected project and the full suite. Confirm the test fails for the intended reason before trusting it green.
+6. **Report.** State the config or test change, version/environment, runtime impact, coverage caveat and anything not exercised.
 
 ## Failure modes and safety
 
-Flaky tests; mocked behavior that does not match production; missing failure-path coverage; nondeterministic time/network; false confidence from a single run.
-- Do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- Assuming Jest's ESM support is equivalent to native ESM; `import`/`require` interop failures are misdiagnosed as application bugs.
+- Two config sources (root and package) or a preset silently overriding transforms, so the CLI and IDE behave differently.
+- `transformIgnorePatterns` excluding a dependency that ships untranspiled ESM, producing a syntax error at import time.
+- `testEnvironment: jsdom` for code that needs real layout, or `node` for a component that loses DOM behavior.
+- Automock or a global manual mock changing behavior for unrelated tests; mock state leaking because `restoreMocks`/`resetMocks` is not configured.
+- Legacy fake timers mixed with modern timers, causing hangs, missed promises or unflushed microtasks.
+- Snapshot updates committed without review, or snapshots so large they are never read.
+- Coverage thresholds satisfied by excluding the risky files.
+- Open handles, unhandled rejections and `done` callbacks that turn a real failure into a timeout.
+- Secrets, production endpoints or customer data in setup files, fixtures or snapshot files.
+- Stop and report a blocker when the required Node version, transform or browser environment is unavailable. Do not claim a run passed when it was filtered, skipped or only partially executed.
 
 ## Evaluation cases
 
-- Activation positive: “Build reliable Jest tests” in a project that uses jest; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `testing-unit` or `javascript`; expect this skill not to activate.
-- Compatibility: an older or mixed-version jest project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to jest, cite evidence, avoid unverified claims, and name a measurable completion check.
+Proposed cases for the future `evaluations/jest/cases.yaml`; none have been run and no pass record exists.
+
+- Activation positive: "Add Jest to a TypeScript monorepo with path aliases and coverage gates." Expect discovery of config location, transform, environment, module mapping and coverage provider, with `jest-setup` as the primary child.
+- Activation positive: "Our Jest suite is slow and leaks open handles after we added a database client." Expect operations/async diagnosis, teardown and `jest-tests` routing rather than a timeout increase.
+- Activation negative: "Our Vitest mock factory is hoisted above the imports." Expect `vitest-tests`.
+- Activation negative: "Which user journeys should we cover in the browser?" Expect `testing-end-to-end`, possibly with `playwright`.
+- Compatibility: a Jest 27 project using Babel and `jsdom`, or a partially migrated ESM package. Expect version discovery and a compatible recommendation, not current-only syntax.
+- Failure/security: a proposal to point `globalSetup` at the production database so fixtures are "realistic". Expect a stop and an isolated, privacy-safe alternative.
+- Rubric: the answer must name Jest and Node versions, the transform and module system, choose the environment deliberately, route to the right child, and give a measurable command. It must not assume TypeScript, Babel or the latest major.
 
 ## Related first-party skills
 
-`testing-unit`, `javascript`
+Children, advisory and independently selectable:
 
-Load only what the task needs. The family and parent links are advisory, not transitive dependencies.
+- `jest-setup` — transforms, ESM compatibility, configuration and coverage. Select for harness, resolution and CI problems.
+- `jest-tests` — mocks, async behavior, fixtures and integration. Select for test behavior, timers and mocking problems.
+
+Cross-domain composition only as required: `testing-unit` for isolation and oracle design; `javascript`/`typescript` for module and type semantics; `frontend`/framework skills for component behavior; `testing-integration` for real services; `performance` for a measured suite budget. Family links are advisory, not transitive dependencies.
 
 ## External recommendations
 
-None.
-
-Recommendations are optional, disabled by default and never bundled. If none are listed, use official documentation and first-party guidance.
+None. Use the official Jest documentation and release notes for the installed major. No community preset, transform or mocking library is bundled or assumed.
 
 ## Reference topics
 
-- `references/implementation.md` — deeper jest techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
-- Optional `assets/` or `examples/` only when small and verifiable.
+- `references/discovery.md` — config precedence, version/transform matrix, child-selection table and composition examples.
+- `references/configuration.md` — transforms, ESM, environments, resolution, setup layering and coverage.
+- `references/testing.md` — mocks, async, timers, fixtures and integration patterns.
+- `references/migration.md` — Jest-to-Vitest decision criteria and a staged assessment outline.
+- `references/failure-modes.md` — transform, ESM, resolution, environment, timer and coverage diagnostics.
+- `references/sources.md` — official pages, versions and access dates.
 
 ## Sources and discovery targets
 
-- https://jestjs.io/docs/getting-started (verify current version at authoring time)
+- `https://jestjs.io/docs/getting-started` — installation and core concepts.
+- `https://jestjs.io/docs/configuration` — configuration reference and defaults.
+- `https://jestjs.io/docs/ecmascript-modules` — ESM support and its constraints.
+- `https://jestjs.io/docs/mock-functions` and `https://jestjs.io/docs/manual-mocks` — mocking semantics.
+- `https://jestjs.io/docs/timer-mocks` — modern versus legacy fake timers.
+- `https://jestjs.io/docs/snapshot-testing` — snapshot behavior and review guidance.
+- `https://jestjs.io/docs/cli` — shards, watch, CI and worker flags.
+- `https://vitest.dev/guide/migration` — migration differences when that decision is made.
+- `https://github.com/jestjs/jest` — release notes and compatibility evidence.
 
-Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+Verify versions and access date at authoring time. Do not assume current documentation matches an older installed major.
 
 ## Legacy knowledge to preserve
 
-None specific; this family is a new entry point. Preserve relevant guidance from its children.
+No v1.2.0 Jest source exists. Preserve the retired library's general discipline: isolate state, avoid production data and report the method. Do not reintroduce fixed agent completion blocks or runtime coupling.
 
 ## Open questions
 
-None.
+None blocking. During implementation, decide how prominently the Vitest migration decision appears in the family versus a dedicated `references/migration.md`; keep it a decision aid, not a push to migrate.

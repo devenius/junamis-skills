@@ -16,84 +16,113 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-Build Svelte applications and reusable components. This framework belongs to the `svelte` family in the `web-frontend` category. It is a family entry point that helps select its children and relevant cross-domain capabilities.
+The family entry point for Svelte work that spans more than one concern. It owns:
 
-Children to select from: `svelte-components`, `svelte-reactivity`, `svelte-testing`. The family must not require all of them.
+1. **Svelte-stack discovery.** Determine the installed Svelte major and syntax generation (runes versus legacy `$:`/`export let`), whether SvelteKit or a plain Vite SPA owns routing/SSR, the adapter/deployment target, the store and data-loading conventions, TypeScript setup and test runner.
+2. **Component and reactivity mapping.** Decide component boundaries, prop/event/snippet contracts, where runes or stores own state, and which code runs on the server versus the client.
+3. **Selective child selection.** Choose the smallest useful set of `svelte-components`, `svelte-reactivity` and `svelte-testing`. The family never requires all three.
+4. **Version-matched planning.** Keep Svelte 4 legacy syntax and Svelte 5 runes separate; keep SvelteKit routing/data/SSR conventions in the SvelteKit skill rather than duplicating them here.
+
+It does not own generic layout, navigation, forms, feedback, i18n or accessibility method (`frontend`, `frontend-*`), TypeScript mechanics (`typescript`), vendor-neutral state selection (`state-management`, `state-management-*`), test strategy (`testing`, `testing-*`), performance budgets (`performance`, `performance-*`) or SvelteKit-specific routing/adapter conventions (`sveltekit`, `sveltekit-*` when present). It links to those homes.
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “Build Svelte applications and reusable components”.
-- Positive: an existing project that needs this capability and has a discoverable svelte implementation.
-- Negative: a broad svelte redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `frontend` or `typescript`.
+- Positive: "Plan a new SvelteKit feature area with runes, a shared store, SSR and tests." The task spans components, reactivity, rendering and testing.
+- Positive: "We have a Svelte 4 codebase and want to adopt runes incrementally; define the target conventions." The task is family-level version and architecture sequencing.
+- Positive: "Review this Svelte feature end to end: props/events, reactive statements, store usage, SSR and tests." The review spans several children.
+- Negative: "A `$:` statement runs in the wrong order." Use `svelte-reactivity`.
+- Negative: "Design a reusable modal with snippets and focus management." Use `svelte-components` plus `frontend-accessibility`.
+- Negative: "Configure the SvelteKit adapter for our host." Use the SvelteKit/deployment skill.
+- Negative: "Choose between a store, URL state and a server cache." Use `state-management`.
+- Negative: "Set up Vitest for a Svelte repo." Use `svelte-testing` and `testing`.
 
 ## Topics to author
 
-- props, snippets or slots, events and composition
-- version-specific runes or legacy syntax, stores and effects
-- component behavior, hydration and accessibility
-- components and snippets
-- runes vs legacy reactivity
-- SvelteKit routing
-- accessibility testing
-- How to select the right child capability by task, stack, version and risk.
-- Which cross-domain skills to compose and which to avoid for a narrow task.
-- What this family deliberately does not duplicate from its children.
-- How to keep the family independently useful when a child skill is unavailable.
+- Version and syntax discovery: Svelte major from the lockfile, runes versus legacy mode (including mixed code and migration flags), SvelteKit versus plain Vite, adapter, SSR/prerender settings, router/data model, store usage and test runner. Record exact versions before advice.
+- A child selection matrix with "load when", "do not load" and "load instead" columns for all three children.
+- Cross-domain composition rules for `frontend`, `typescript`, `state-management`, `testing`, `frontend-accessibility` and `performance`, including what a narrow task must not load.
+- Reactivity ownership: local `$state`/`let`, derived values, stores, context, URL state and server-loaded data; what belongs where and how SSR changes it.
+- Component contracts: props, bindable props, events/callback props, snippets/slots, context and composition. Keep legacy and runes variants distinct.
+- SvelteKit boundaries when present: `load`, form actions, server-only modules, `+page`/`+layout` files, prerender/SSR and adapter constraints. Link to the SvelteKit skill rather than restating.
+- Rendering modes: client-only SPA, SSR, prerender/static, streaming and hydration; where browser-only code and stores must be guarded.
+- Stores: readable/writable/derived, auto-subscription, custom stores, context-scoped stores and cleanup; distinguish Svelte stores from generic state-management policy.
+- Accessibility: compiler warnings, semantic markup, focus management, transitions/reduced motion and keyboard behavior.
+- Shared project conventions: file layout, naming, styling, component library, import aliases and lint/format rules.
+- Version-dependent register: runes (`$state`, `$derived`, `$effect`, `$props`, `$bindable`), snippets, callback props versus `createEventDispatcher`, `on:` versus event attributes, `<svelte:component>` deprecation path, and SvelteKit data APIs. Tag every item with a discovery step and fallback.
+- Verification planning by layer: type check (`svelte-check`), unit/component, store/route integration, SSR/hydration smoke, accessibility and production build.
 
 ## Likely workflow
 
-1. **Discover.** Detect the framework, router, component library and styling system; inspect the existing component patterns; implement the smallest accessible change; verify keyboard/focus/responsive/loading states; run the project checks.
-2. **Bound.** Confirm the task is `svelte` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+1. **Discover the stack.** Read `package.json`, the lockfile, `svelte.config.*`, Vite config, routes, store modules and two or three comparable features. Record Svelte/SvelteKit versions and syntax generation.
+2. **Classify the request.** Greenfield, feature slice, review, runes migration, SSR issue or incident. Name the single outcome.
+3. **Map ownership.** For each value choose component state, derived value, store, context, URL or server-loaded data. Mark SSR and hydration boundaries.
+4. **Select minimally.** Choose children and cross-domain skills that own those concerns; write down what was deliberately not loaded.
+5. **Plan a vertical slice.** Include loading, empty, error and unauthorized paths; decide whether the route renders on the server.
+6. **Decide under version constraints.** Prefer the project's existing syntax generation. When recommending runes or SvelteKit APIs, state the minimum version, interop with legacy components and fallback.
+7. **Implement or review.** Keep scope tight; do not convert the whole app to runes as a side effect.
+8. **Verify and report.** Run `svelte-check`, lint, tests, build and an SSR/prerender smoke check where relevant. Report evidence, unverified assumptions, risk and blocker status.
 
 ## Failure modes and safety
 
-Client/server boundary mistakes; inaccessible keyboard or focus behavior; missing loading/empty/error states; responsive overflow; mixing component libraries; unverified hydration.
-- Do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **Runes/legacy conflation.** Using `$state`/`$props`/`$effect` in a Svelte 4 project, or mixing `export let` and `$props()` in one component without understanding the boundary.
+- **Reactivity misunderstanding.** Expecting `$:` to re-run for mutations it cannot see, or using `$effect` for derived state that belongs in `$derived`.
+- **Store misuse.** Global stores for request-scoped data in SSR, subscription leaks, or auto-subscription outside a component.
+- **SSR leakage.** Module-level mutable state shared across requests, `window`/`localStorage` at module scope, or client-only branches rendered on the server.
+- **Component contract drift.** Mixing `createEventDispatcher` and callback props, changing snippet/slot contracts without migration, or losing `bind:` semantics.
+- **SvelteKit duplication.** Re-implementing `load`, form actions or adapter conventions instead of using the framework skill.
+- **Accessibility warnings ignored.** Non-semantic click handlers, missing labels, focus loss in overlays, or animations without reduced-motion handling.
+- **Component-library mixing.** Introducing a second UI library or design system without a decision.
+- **Over-composition.** Loading all children plus the whole frontend, state and testing catalogs.
+- **Stop conditions.** Unknown Svelte major/syntax mode, unknown SSR/adapter behavior where advice depends on it, missing authorization context, or a production-only data shape.
 
 ## Evaluation cases
 
-- Activation positive: “Build Svelte applications and reusable components” in a project that uses svelte; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `frontend` or `typescript`; expect this skill not to activate.
-- Compatibility: an older or mixed-version svelte project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to svelte, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: "Plan a SvelteKit account area with runes, a shared store, SSR and component tests." Expect discovery of Svelte/SvelteKit versions, an ownership map, selection of `svelte-components`, `svelte-reactivity` and `svelte-testing` only where needed, plus explicit non-selection.
+- Activation positive: "We need to migrate a Svelte 4 component to runes without changing its public props/events." Expect an inventory, runes-versus-legacy interop, incremental steps, test coverage and a rollback point.
+- Activation negative: "A derived value does not update after an array push." Use `svelte-reactivity`; the family adds component and testing context.
+- Activation negative: "Add a keyboard-accessible tooltip." Use `svelte-components` plus `frontend-accessibility`.
+- Compatibility: a Svelte 3/4 project with `export let`, `$:`, `createEventDispatcher`, `<slot>` and SvelteKit's older data APIs. Expect legacy-valid guidance, no runes/snippets/callback-prop assumptions, and a concrete migration decision.
+- Failure/security: "Put the current user in a module-level writable store so every SSR request can read it." Expect refusal, an explanation of cross-request leakage, and a per-request/context-scoped design.
+- Rubric: the answer must discover the Svelte major/syntax mode and rendering model, distinguish Svelte-specific from generic frontend/state concerns, name exact children with reasons, cover reactivity/SSR/accessibility/error paths, avoid version claims, and state a measurable verification step.
 
 ## Related first-party skills
 
-`frontend`, `typescript`, `testing`
-
-Load only what the task needs. The family and parent links are advisory, not transitive dependencies.
+- `svelte-components`, `svelte-reactivity`, `svelte-testing` — the children; select by task, never all by default.
+- `frontend` and `frontend-*` — layout, navigation, forms, feedback, accessibility and i18n method. Svelte children own Svelte adaptations.
+- `typescript` — typed props, generics and `svelte-check`. Do not repeat language guidance.
+- `state-management` and `state-management-*` — vendor-neutral client/server state policy. Svelte children own store/reactivity integration.
+- `testing` and `testing-*` — test pyramid, fixtures and CI. `svelte-testing` owns Svelte-specific harnesses.
+- `frontend-accessibility`, `performance` — canonical homes for accessibility and performance method.
+- `sveltekit` and children when present — routing, `load`, form actions, adapters and deployment.
 
 ## External recommendations
 
-None.
-
-Recommendations are optional, disabled by default and never bundled. If none are listed, use official documentation and first-party guidance.
+None. Use official Svelte documentation and the project's conventions. Any future external recommendation must be optional, disabled by default, license-checked and never bundled.
 
 ## Reference topics
 
-- `references/implementation.md` — deeper svelte techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
-- Optional `assets/` or `examples/` only when small and verifiable.
+- `references/implementation.md` — stack-discovery checklist, runes/legacy matrix, child selection matrix, store ownership table and migration slice template.
+- `references/failure-modes.md` — reactivity confusion, store/SSR leakage, component contract drift, accessibility failures and recovery.
+- `references/sources.md` — official Svelte and SvelteKit documentation with verification dates.
+- `assets/` or `examples/` only if a small discovery checklist is added later.
 
 ## Sources and discovery targets
 
-- https://svelte.dev/docs (verify current version at authoring time)
+- https://svelte.dev/docs/svelte/overview
+- https://svelte.dev/docs/svelte/what-are-runes (verify current path)
+- https://svelte.dev/docs/svelte/legacy-overview (verify current path)
+- https://svelte.dev/docs/kit/introduction
+- https://svelte.dev/docs/kit/adapters
+- https://svelte.dev/docs/svelte/stores
+- https://svelte.dev/docs/svelte/svelte-compiler (for warning/version behavior)
 
-Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+Verify the installed Svelte major and documentation date at authoring time. Runes and legacy mode differ substantially; do not blend them.
 
 ## Legacy knowledge to preserve
 
-None specific; this family is a new entry point. Preserve relevant guidance from its children.
+From `library/skills/frontend/SKILL.md` at v1.2.0: detect the framework and UI library from the manifest; do not mix component libraries; accessible-by-default controls and focus states; every data-driven view needs loading, empty and error states. Discard the runtime finish block and agent-routing language.
 
 ## Open questions
 
-None.
+- Whether SvelteKit belongs in this family or stays a separate family. Current assumption: separate, with links, because it changes routing, data and deployment boundaries.
+- Whether a dedicated runes-migration child is warranted. Current assumption: migration section plus version register until demand is proven.

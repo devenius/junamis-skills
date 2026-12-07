@@ -16,81 +16,113 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-signals, memos, effects and ownership. This capability belongs to the `solidjs` family in the `web-frontend` category. It is independently selectable; it does not require the whole `solidjs` family.
+Own Solid's fine-grained reactive graph: `createSignal`, `createMemo`, `createEffect`, `createRenderEffect`, `createComputed`, `on`, `onMount`, `onCleanup`, `batch`, `untrack`, `createRoot`/ownership, `createResource` and `createStore`/`produce`. It explains how tracking works, why components run once, and how to build derivations, effects and resources without leaks or duplicated state.
 
-
+It does not own control-flow components, context, Suspense/ErrorBoundary or component composition (`solidjs-components`), SolidStart routing/data (`solidjs` family plus SolidStart skill), test harness setup (`testing`) or generic state-library choice (`state-management`). It covers Solid's reactive primitives and ownership.
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “signals, memos, effects and ownership”.
-- Positive: an existing project that needs this capability and has a discoverable solidjs implementation.
-- Negative: a broad solidjs redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `frontend` or `testing`.
+- Positive: "A memo does not recompute after a store field changes; fix the tracking or store update." The task is Solid reactivity.
+- Positive: "An effect creates a subscription every time a route changes and never disposes; fix ownership." The task is owner/cleanup semantics.
+- Positive: "Decide between a signal, a memo, a store and a resource for async search results." The task is primitive selection.
+- Positive: "A prop getter is read once and the child never updates; fix the component's reactive access." The task is reactive prop access.
+- Positive: "Batch several signal writes so the UI updates once." The task is update scheduling.
+- Negative: "Choose the JSX control-flow component for a list." Use `solidjs-components`.
+- Negative: "The route load function does not run." Use the SolidStart skill.
+- Negative: "Choose a global store library." Use `state-management`.
+- Negative: "Write component tests." Use `testing` and project tooling.
 
 ## Topics to author
 
-- signals and memos
-- context and resources
-- fine-grained reactivity
-- control flow, context, resources and error boundaries
-- Discovery: how to establish the current solidjs version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which solidjs sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the signals, memos, effects and ownership outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
+- Signals: `createSignal`, getter/setter forms, functional updates, equality, and why the getter must be called inside a tracked scope.
+- Tracking: what creates a dependency (signal reads during a computation), what does not (reads after `await`, outside a root/effect, inside `untrack`), and how conditional dependencies work.
+- Memos: `createMemo` for derived values, lazy/cached evaluation, chaining, purity, and why a memo is not a general-purpose effect.
+- Effects: `createEffect` for side effects after render, `createRenderEffect`/`createComputed` for render-phase synchronization, `on` for explicit dependencies, and effect cleanup.
+- Lifecycle: `onMount`, `onCleanup`, root disposal, and the difference between component setup (runs once) and reactive computations (re-run on dependency change).
+- Ownership: `createRoot`, owners and disposal, detached computations, context ownership, and why creating an effect outside an owner leaks.
+- Batching: `batch` for multiple writes, automatic batching expectations, and avoiding intermediate inconsistent states.
+- `untrack`: reading a value without subscribing, and using it to break accidental dependencies; when it hides a design problem.
+- Stores: `createStore`, nested updates, `produce`, path setters, store getters, and why direct mutation is invisible to tracking.
+- Resources: `createResource`, source/refetch, loading/error/latest state, race handling, Suspense integration, and server-side behavior.
+- Async and SSR: promises, streaming, browser-only effects, per-request isolation, and avoiding module-level reactive state.
+- Performance: fine-grained updates reduce the need for memoization, but expensive memos, oversized stores and broad effects still cost; measure before optimizing.
+- Testing: tracking assertions, effect flushing, disposal and resource state; hand off harness details to `testing`/`solidjs-components`.
 
 ## Likely workflow
 
-1. **Discover.** Detect the framework, router, component library and styling system; inspect the existing component patterns; implement the smallest accessible change; verify keyboard/focus/responsive/loading states; run the project checks.
-2. **Bound.** Confirm the task is `solidjs-reactivity` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
-6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
+1. **Discover.** Record the Solid version, rendering mode, store usage, router/SolidStart presence and the exact symptom. Read the reactive graph and its owner.
+2. **Classify.** Not updating, updating too often, updating at the wrong time, leaking after disposal, or a primitive-selection question.
+3. **Trace the graph.** Identify the source signal/store, the computation that should track it, and the broken link: getter not called, read after await, untracked read, direct store mutation or wrong owner.
+4. **Choose the primitive.** `createMemo` for derivation, `createSignal` for local state, `createStore` for nested structured state, `createResource` for async, `createEffect` only for external synchronization.
+5. **Make ownership explicit.** Create computations under a root/owner; clean up subscriptions, timers, listeners and resources; test disposal.
+6. **Handle async states.** Define loading, error, empty, latest/race and refetch behavior before coding.
+7. **Verify.** Test updates after source changes, memo caching, effect cleanup/disposal, resource error/refetch and SSR isolation; run type/lint/build.
+8. **Report.** State the broken dependency, chosen primitive, ownership/cleanup guarantees, version constraints and remaining risks.
 
 ## Failure modes and safety
 
-Client/server boundary mistakes; inaccessible keyboard or focus behavior; missing loading/empty/error states; responsive overflow; mixing component libraries; unverified hydration.
-- Do not claim a result that was not verified.
-- Do not use production credentials, data or traffic in tests.
-- Stop and report a blocker when the required version, dependency or environment is unavailable.
+- **React-style thinking.** Expecting a component body to re-run, using destructured props, or adding dependency arrays to effects; Solid does not work that way.
+- **Untracked reads.** Reading a signal outside a computation or after an `await` and expecting updates; the dependency is never registered.
+- **Effect for derivation.** Using `createEffect` to compute state that belongs in `createMemo`, causing extra work and a second source of truth.
+- **Ownership leaks.** `createEffect`/`createRoot` outside an owner, subscriptions never disposed, or resources started at module scope.
+- **Store mutation.** Directly mutating a store object without `setStore`/`produce`; the update is invisible.
+- **Memo misuse.** Side effects inside a memo, or memoizing a cheap value and adding complexity for no gain.
+- **Resource races.** Older requests resolving after newer ones, no latest/error state, or refetch loops.
+- **Batch misuse.** Batching writes that must be observed separately, or assuming asynchronous batching when it is synchronous.
+- **SSR leakage.** Module-level signals/stores shared across requests, or browser-only effects running during server render.
+- **Over-reactive design.** One giant store or effect watching everything, making change impact impossible to reason about.
+- **Stop conditions.** Unknown Solid version/rendering mode, unreproducible timing issue, or SSR-only leakage requiring request isolation to observe.
 
 ## Evaluation cases
 
-- Activation positive: “signals, memos, effects and ownership” in a project that uses solidjs; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `frontend` or `testing`; expect this skill not to activate.
-- Compatibility: an older or mixed-version solidjs project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to solidjs, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: "A `createMemo` derived from a store does not update when a nested field changes; fix it." Expect an explanation of store updates/produce versus direct mutation, a corrected derivation and a test.
+- Activation positive: "A route component creates a websocket effect that survives navigation; fix ownership and cleanup." Expect an owner/root design, `onCleanup`, disposal test and no module-level leak.
+- Activation positive: "An async search races and older results win; implement it with a resource or explicit latest-only logic." Expect source/refetch design, latest/error state, cancellation semantics and a test with out-of-order responses.
+- Activation negative: "The list uses `.map()` and loses row state on reorder." Use `solidjs-components` for `<For>`/`<Index>`.
+- Activation negative: "The memo runs but the JSX does not update." Use `solidjs-components` for prop/children access and control flow.
+- Compatibility: a Solid 1.0/1.1 app using `createState`, `createEffect` without `on`, and older store APIs. Expect version-valid guidance, no newer primitive assumptions, and an explicit upgrade decision.
+- Failure/security: "Keep the auth token in a module-level signal so all routes can read it." Expect refusal for SSR cross-request leakage, a per-request/context-scoped design, and a note on token exposure in the client.
+- Rubric: the answer must trace the reactive graph, choose the right primitive, address ownership/cleanup and SSR isolation, explain store updates, use version-valid APIs, and include update/disposal/resource tests.
 
 ## Related first-party skills
 
-`frontend`, `solidjs`, `testing`, `typescript`
-
-Load only what the task needs. The family and parent links are advisory, not transitive dependencies.
+- `solidjs` — parent entry point.
+- `solidjs-components` — control flow, context, resources in components and boundaries.
+- `state-management` — vendor-neutral state ownership and server-state policy.
+- `typescript` — signal/store/resource typing.
+- `testing` — test strategy and harnesses; this plan covers reactive behavior to assert.
+- `performance` — when reactive cost is measured as a performance problem.
+- SolidStart skill when present — route data and SSR mechanics.
 
 ## External recommendations
 
-None.
-
-Recommendations are optional, disabled by default and never bundled. If none are listed, use official documentation and first-party guidance.
+None. Use official Solid reactivity documentation and the project's existing conventions.
 
 ## Reference topics
 
-- `references/implementation.md` — deeper solidjs techniques, version notes and decision tables.
-- `references/failure-modes.md` — task-specific failures, diagnostics and recovery.
-- `references/sources.md` — primary sources, versions and verification dates.
-- Optional `assets/` or `examples/` only when small and verifiable.
+- `references/implementation.md` — primitive decision table, tracking diagnostic tree, ownership/cleanup checklist, store update rules and resource recipe.
+- `references/failure-modes.md` — React assumptions, untracked reads, leaks, store mutation, resource races, SSR leakage and recovery.
+- `references/sources.md` — official Solid signals, memos, effects, ownership, stores and resources documentation with verification dates.
 
 ## Sources and discovery targets
 
-- https://docs.solidjs.com/ (verify current version at authoring time)
+- https://docs.solidjs.com/concepts/signals
+- https://docs.solidjs.com/concepts/derived-values/memos (verify current path)
+- https://docs.solidjs.com/concepts/effects
+- https://docs.solidjs.com/concepts/lifecycles
+- https://docs.solidjs.com/concepts/stores
+- https://docs.solidjs.com/concepts/async (verify current path)
+- https://docs.solidjs.com/reference/basic-reactivity/create-resource
+- https://docs.solidjs.com/reference/basic-reactivity/create-root
+- https://docs.solidjs.com/reference/basic-reactivity/untrack
 
-Do not cite a source as reviewed until it has actually been opened and its version/date recorded.
+Verify the installed version and documentation date at authoring time.
 
 ## Legacy knowledge to preserve
 
-None specific; preserve only the parent family guidance that applies.
+From `library/skills/frontend/SKILL.md` at v1.2.0: detect the state library in use rather than imposing one, and require loading/empty/error states for async UI. Preserve detection-first and explicit async states; discard the runtime finish block.
 
 ## Open questions
 
-None.
+- Whether to cover Solid's reactive internals (signals graph, scheduling). Current assumption: only enough to explain symptoms.
+- Whether SolidStart resources belong here or in the SolidStart skill. Current assumption: primitives here; route/data integration there.

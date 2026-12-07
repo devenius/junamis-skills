@@ -20,6 +20,12 @@ Drizzle is a TypeScript ORM/query builder that keeps schema definitions in TypeS
 
 Drizzle's selling point is transparency, not automatic safety. The developer still chooses joins, indexes, transaction boundaries and migration SQL; a typed query can still be a full table scan or an N+1 loop. The family must preserve the "you are writing SQL with types" mental model.
 
+The children divide the work as follows:
+
+- **Schema:** table/column builders, types, constraints, indexes, relations, inferred types and dialect differences (`drizzle-schema`).
+- **Queries:** select/join/where, relational queries, prepared statements, transactions, pooling, raw SQL and query plans (`drizzle-queries`).
+- **Migrations:** `drizzle-kit generate`/`migrate`/`push`, SQL review, journal/snapshots, drift, expand-contract and backfills (`drizzle-migrations`).
+
 ## Activation boundary
 
 - Positive: adopt or review Drizzle in a TypeScript project, including schema, queries, migrations or dialect choice.
@@ -28,12 +34,6 @@ Drizzle's selling point is transparency, not automatic safety. The developer sti
 - Negative: a Prisma, TypeORM or SQLAlchemy project — those families own their abstractions.
 - Negative: pure SQL/index/transaction questions with no Drizzle involvement belong to `database`.
 - Negative: a framework cache or React data-fetching question with only incidental Drizzle reads belongs to the framework skill.
-
-## Distinctive scope boundaries
-
-- **Schema:** table/column builders, types, constraints, indexes, relations, inferred types and dialect differences (`drizzle-schema`).
-- **Queries:** select/join/where, relational queries, prepared statements, transactions, pooling, raw SQL and query plans (`drizzle-queries`).
-- **Migrations:** `drizzle-kit generate`/`migrate`/`push`, SQL review, journal/snapshots, drift, expand-contract and backfills (`drizzle-migrations`).
 
 ## Topics to author
 

@@ -45,6 +45,7 @@ It does not own schema design as a whole (`postgresql-schema`), isolation and lo
 - **Prepared statements and plan caching.** Custom versus generic plans, the five-execution heuristic, `plan_cache_mode`, driver-level prepare behavior, and parameter-sensitive queries.
 - **Parallelism and JIT.** Worker counts, `min_parallel_table_scan_size`, parallel-oblivious functions, and when JIT compilation helps or hurts short queries.
 - **Measurement hygiene.** `pg_stat_statements` normalized queries and totals, `track_io_timing`, warm versus cold cache, representative parameters, repeated runs, and declaring what was not measured.
+- **Testing a change.** Re-run the query on a copy with representative volume and cardinality, compare plan shape and buffers, declare cache state, and repeat the run. A single timing or a plan on tiny data is not evidence.
 
 ## Likely workflow
 
@@ -58,6 +59,8 @@ It does not own schema design as a whole (`postgresql-schema`), isolation and lo
 8. **Re-measure on realistic data.** Compare plan shape, actual rows, buffers and latency at representative volume and cardinality. State the environment.
 9. **Return, do not apply.** Provide the exact DDL/query change and the expected observation. Index creation goes through `database-migrations` with `CONCURRENTLY`.
 10. **Report.** Baseline, diagnosis, change, evidence, cost, rollback and unmeasured risks.
+
+**Completion criteria.** The task is complete when a plan was captured safely, the estimate-versus-actual divergence or contention source is identified, the change is measured on representative data, and index write/storage cost and a rollback are stated. Any query or plan that was not re-measured is reported as unverified rather than assumed improved.
 
 ## Failure modes and safety
 
@@ -98,9 +101,9 @@ It does not own schema design as a whole (`postgresql-schema`), isolation and lo
 
 ## External recommendations
 
-`supabase-postgres` — optional and conditional on a Supabase/PostgreSQL stack; never a substitute for reading the actual plan. Disabled by default and not bundled.
+None.
 
-Recommendations are optional, disabled by default and never bundled.
+A PostgreSQL tuning recommendation is not a substitute for reading the actual plan and statistics. Recommendations are optional, disabled by default and never bundled.
 
 ## Reference topics
 

@@ -44,6 +44,8 @@ It does not own post-deploy verification, canary analysis, rollback execution, v
 - Platform differences to mark as version-dependent: GitHub Actions, GitLab CI, Buildkite, Jenkins, Azure Pipelines and generic shell runners; do not assume one vendor's syntax.
 - Failure and recovery design: retry semantics, idempotency, partial publication, cancelled runs, stale caches and a pipeline change that bypasses an existing required check.
 
+- Troubleshooting sequence: identify the failing stage from the run log, distinguish a pipeline configuration error from a test failure, a registry or permission failure, an artifact mismatch, an approval or concurrency block and an environment failure; reproduce locally or in a branch before changing a required check.
+
 ## Likely workflow
 
 1. **Discover.** Map one change from commit to running artifact. Record the CI platform and version, triggers, runners, required checks, artifact store, environments, approval rules, deployment mechanism, current artifact identity and rollback retention.
@@ -70,6 +72,8 @@ It does not own post-deploy verification, canary analysis, rollback execution, v
 - **Destructive scope.** The plan must not run `apply`, `deploy`, `destroy`, publish, tag or release. Only the user performs those actions after reviewing the diff and the target environment.
 
 ## Evaluation cases
+
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
 
 - Activation positive: "Our GitHub Actions workflow builds a new image for staging and production. Make the release traceable and add a manual production approval." Expect stage mapping, one immutable digest, environment-scoped approval, least-privilege permissions and a dry-run validation step.
 - Activation positive: "Review this pipeline for supply-chain risk without changing its behavior." Expect pinned actions and images, token permissions, fork handling, artifact provenance and cache-poisoning review.

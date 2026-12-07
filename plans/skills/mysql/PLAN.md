@@ -42,8 +42,9 @@ It is not a copy of the children. A single slow query, an `ALTER TABLE` rollout,
 - **Privileges.** No native row-level security; tenant isolation relies on a tenant key, views and application enforcement. Roles exist in MySQL 8.0+ but not in older versions.
 - **Managed-engine limits.** Aurora, Cloud SQL and RDS restrict superuser access, `SUPER`, some system variables, `LOAD DATA LOCAL`, plugins and binary-log access. Discover before advising.
 - **Composition.** A schema task needs `mysql-schema`; a slow query needs `mysql-performance`; backups/replication/upgrades need `mysql-operations`. Add `database-migrations` for rollout, `database-security` for tenant isolation, and `observability` only when telemetry is part of the task.
+- **Testing and verification.** Exercise schema changes, charset and SQL-mode behavior on a copy; run `EXPLAIN` for affected queries; rehearse backup/replication changes in staging; and record which checks could not be run.
 
-## Child selection criteria
+**Child selection criteria.**
 
 | Child | Select when | Do not select when |
 |---|---|---|
@@ -64,6 +65,8 @@ Two children may be needed; all three rarely are. State why each selected child 
 7. **Delegate detail.** Each child owns its method; keep only cross-child MySQL decisions here.
 8. **Verify.** Run version-specific checks and an application path against both schema versions during a deploy.
 9. **Report.** Server identity, selected children, evidence, rollback and open decisions.
+
+**Completion criteria.** The task is complete when the server variant, version, storage engine and platform are recorded; selected and rejected children are justified; a baseline exists for the chosen concern; and each change has a verification method and a rollback. MySQL-specific constraints (charset, SQL mode, clustered key, DDL locking) are addressed rather than assumed away.
 
 ## Failure modes and safety
 

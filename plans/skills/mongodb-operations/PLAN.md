@@ -60,6 +60,8 @@ It does not own document modeling (`mongodb-modeling`), index/aggregation tuning
 9. **Plan upgrades and sharding.** Validate FCV and driver compatibility; choose a shard key only with query evidence.
 10. **Report.** Mechanisms, evidence, residual risk, runbook and open decisions. Do not claim a restore or failover succeeded unless performed.
 
+**Completion criteria.** The task is complete when topology, version/FCV and RPO/RTO are recorded, a restore or PITR replay and a failover have been performed and timed, and both transaction error labels have been exercised. Auth, TLS and least-privilege roles are verified, the oplog window meets the recovery requirement, and any provider-managed step that could not be tested is stated as unverified.
+
 ## Failure modes and safety
 
 - **Standalone in production.** No transactions, no oplog, no automatic failover. Use a replica set.

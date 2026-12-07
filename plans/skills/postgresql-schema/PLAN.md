@@ -43,6 +43,7 @@ It does not own the rollout process (`database-migrations`), query-plan tuning (
 - **Schemas and names.** `search_path`, schema ownership, extension schemas, `public` schema hardening, identifier quoting and case folding, and comment-based documentation.
 - **DDL lock profiles.** `ACCESS EXCLUSIVE` for many `ALTER TABLE` forms; which additions are metadata-only in modern versions (adding a column with a constant default); type changes that rewrite the table; `SET NOT NULL` via a validated check; `CREATE INDEX CONCURRENTLY` outside a transaction; `REINDEX CONCURRENTLY`; lock queue behavior and `lock_timeout`.
 - **Catalog discovery.** `pg_class`, `pg_attribute`, `pg_constraint`, `pg_index`, `pg_type`, `pg_depend`, `pg_stat_user_tables`, `pg_total_relation_size`, and `information_schema`; read the real definition, not the ORM model.
+- **Testing DDL and constraints.** Apply the change to a copy, inspect the catalog, insert rows that should violate each constraint, run representative `EXPLAIN` output, and measure index size and write impact before proposing production rollout.
 
 ## Likely workflow
 
@@ -55,6 +56,8 @@ It does not own the rollout process (`database-migrations`), query-plan tuning (
 7. **Choose a safe DDL path.** Prefer metadata-only operations; use `NOT VALID` + `VALIDATE CONSTRAINT` and `CREATE INDEX CONCURRENTLY`; set `lock_timeout`; sequence across releases via `database-migrations`.
 8. **Verify.** Inspect the catalog after applying to a copy; run representative `EXPLAIN`; insert adversarial rows to prove constraints; measure index size and write impact.
 9. **Report.** DDL, rationale, lock profile, rollout steps, rollback (`DROP`/reverse DDL), and any change that requires a rewrite or downtime.
+
+**Completion criteria.** The task is complete when the DDL has been applied to a copy and inspected through the catalog, constraints reject adversarial rows, representative queries use the intended indexes, and the lock profile and rewrite risk are documented with a rollout and rollback. Index and storage cost is stated, and any operation requiring a rewrite or maintenance window is flagged.
 
 ## Failure modes and safety
 

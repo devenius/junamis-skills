@@ -30,9 +30,7 @@ It is not a copy of the children. A narrow task — one slow query, one RLS poli
 - Negative: "Design the tenants table" — `database-modeling`.
 - Negative: "Aurora PostgreSQL provisioned IOPS is too expensive" — the relevant cloud/platform skill, with this family supplying data requirements.
 
-## Distinctive scope of the family relative to the cross-engine capability
-
-The `database` family owns engine-neutral method. This family owns PostgreSQL behavior that changes the advice: the catalog, the planner and statistics, MVCC and vacuum, roles and RLS semantics, WAL and PITR, extensions, and the difference between self-hosted and managed PostgreSQL. Managed variants (RDS/Aurora, Cloud SQL, Azure Database, Supabase, Neon, Crunchy) remove some controls and add others; the plan must ask which one before recommending `pg_hba.conf`, extension installation or filesystem backup.
+**Relationship to the cross-engine `database` family.** The `database` family owns engine-neutral method. This family owns PostgreSQL behavior that changes the advice: the catalog, the planner and statistics, MVCC and vacuum, roles and RLS semantics, WAL and PITR, extensions, and the difference between self-hosted and managed PostgreSQL. Managed variants (RDS/Aurora, Cloud SQL, Azure Database, Supabase, Neon, Crunchy) remove some controls and add others; the plan must ask which one before recommending `pg_hba.conf`, extension installation or filesystem backup.
 
 ## Topics to author
 
@@ -48,7 +46,7 @@ The `database` family owns engine-neutral method. This family owns PostgreSQL be
 - **Composition.** State which cross-domain skills are needed and which are not. Example: a reporting query does not need `backend` or `reliability`; a tenant-isolation change needs `database-security`, `postgresql-security` and a test plan, not the whole catalog.
 - **Shared verification.** Version query, extension list, role and grant inspection, `EXPLAIN` on a representative query, backup/restore evidence, replication lag, autovacuum age.
 
-## Child selection criteria
+**Child selection criteria.**
 
 | Child | Select when | Do not select when |
 |---|---|---|
@@ -71,6 +69,8 @@ A task may need two children; it rarely needs all five. State why each selected 
 7. **Delegate detail.** Let each child own its method and reference material. Keep only cross-child decisions here.
 8. **Verify end to end.** Run the version-specific checks and an application path against both old and new schema where a deploy is involved.
 9. **Report.** Platform and version, selected children, evidence, rollback/containment, and open items that need a human decision.
+
+**Completion criteria.** The task is complete when the server version, platform and extension set are recorded from evidence; selected and rejected children are justified; each proposed change has a verification method and expected observation; and a rollback or containment path exists for every irreversible step. Provider restrictions and unverified assumptions are listed explicitly.
 
 ## Failure modes and safety
 

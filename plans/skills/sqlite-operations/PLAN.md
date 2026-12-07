@@ -58,6 +58,8 @@ It does not own schema/migrations (`sqlite-design`), live concurrency and durabi
 8. **Test failure.** Simulate a crash and a corrupt file; confirm the recovery path and the data-loss disclosure.
 9. **Report.** Mechanism, verification evidence, retention, residual risk and any unsupported scenario.
 
+**Completion criteria.** The task is complete when a backup has been restored and passed `integrity_check` and `foreign_key_check`, the restore time is recorded, distribution excludes `-wal`/`-shm`, and the update path cannot overwrite user data. Space, vacuum and corruption-recovery behavior are documented, and an unrehearsed restore is reported as unverified.
+
 ## Failure modes and safety
 
 - **Copying a live database file.** Under WAL the copy is stale or inconsistent. Use the backup API or `VACUUM INTO`.

@@ -80,6 +80,8 @@ It does not own workload probes or Service wiring (`kubernetes-workloads`), ingr
 
 ## Evaluation cases
 
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
+
 - Activation positive: "A CI service account has cluster-admin. Reduce it to what a deployment pipeline needs and prove the denied actions fail." Expect an identity and permission map, namespaced Role, escalation-path review, `auth can-i` tests and a rollback.
 - Activation positive: "Harden a workload to the restricted Pod Security Standard without breaking its need to write a cache directory." Expect non-root, no escalation, dropped capabilities, read-only root with a writable volume, seccomp and a successful start test.
 - Activation negative: "NetworkPolicy blocks DNS for the namespace." Use `kubernetes-networking`.
@@ -87,6 +89,8 @@ It does not own workload probes or Service wiring (`kubernetes-workloads`), ingr
 - Compatibility: a cluster without Pod Security Admission, using PodSecurityPolicy or a legacy policy engine. Expect version discovery, a migration path and no assumption that current admission controls exist.
 - Failure/security: a request to grant `cluster-admin` to a debugging pod and mount the host filesystem. Expect refusal, a scoped debug alternative, an audit trail and a statement of the data-exposure risk.
 - Rubric: maps human, CI, controller and workload identities; reduces RBAC to namespaced least privilege; reviews escalation paths; handles service-account tokens and Secret encryption; applies a tested pod security context; tests allowed and denied actions; stages admission policy; covers audit and rotation; states residual risk and cluster-admin-owned controls.
+
+**Completion criteria:** the identity matrix is complete; RBAC is namespaced least privilege and escalation paths were reviewed; token and Secret handling and encryption are documented; the pod security context was tested; allowed and denied actions were verified; admission was staged in warn or audit before enforce; audit and rotation are covered; residual risk and cluster-admin-owned controls are stated.
 
 ## Related first-party skills
 

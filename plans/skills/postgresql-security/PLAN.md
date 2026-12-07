@@ -62,6 +62,8 @@ It does not own application authentication/authorization (`authentication-author
 9. **Test the matrix.** Allowed and denied statements per role; cross-tenant attempts; owner bypass check; pooler concurrency; TLS-required check. Capture exact output.
 10. **Report and hand off.** Role matrix, grants, policies, verification evidence, break-glass procedure and residual exposure. Stage changes so a bad revoke can be rolled back.
 
+**Completion criteria.** The task is complete when the version and platform are recorded, the role/grant/RLS matrix has been exercised with allowed and denied statements, the owner/superuser bypass has been checked, and tenant context has been tested through the pooler. TLS is required, audit and backup access are protected, and every production change has a staged rollback.
+
 ## Failure modes and safety
 
 - **Runtime role is the owner or superuser.** Bypasses RLS and can alter or drop anything. The most common failure.

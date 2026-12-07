@@ -56,6 +56,8 @@ It does not own the schema's constraints (`database-modeling`), query speed (`da
 8. **Observe in staging.** Check lock waits, deadlocks and serialization failures in engine views (for example `pg_stat_activity`, `pg_locks`, `performance_schema`, `db.currentOp`).
 9. **Report.** Boundary, isolation level, locks, retry policy, evidence from the concurrency test and residual risk. Escalate any change that could double-apply a financial or external side effect.
 
+**Completion criteria.** The task is complete when the invariant and the breaking interleaving are written down, the chosen isolation/lock mechanism is justified, retryable errors are classified and the transaction body is idempotent, and a concurrent harness demonstrates the fix without duplicate side effects. Any remaining race or unverified engine behavior is stated explicitly.
+
 ## Failure modes and safety
 
 - **Check-then-act race.** Application-level uniqueness or balance checks pass concurrently. Enforce in the database and handle the violation.

@@ -44,6 +44,8 @@ It does not own procurement, contract negotiation, list-price comparison, financ
 - Cost of reliability and security: redundancy, backups, retention, observability and compliance controls are not waste by default; make the tradeoff explicit.
 - Reporting and review: periodic cost review, variance explanation, forecast, anomaly response and the decision record for accepted spend.
 
+- Troubleshooting cost anomalies: distinguish a billing or discount change from a real usage increase, a mis-tagged resource, a cross-zone or egress path, a retention change, a runaway autoscaler and an untagged shared service; confirm with more than one billing view before acting.
+
 ## Likely workflow
 
 1. **Discover.** Identify the billing accounts, cost tools, currency, billing period, tag or label coverage, budget owners, current forecast and the workload or change in question.
@@ -71,6 +73,8 @@ It does not own procurement, contract negotiation, list-price comparison, financ
 - **Destructive scope.** This capability must not delete resources, change budgets or quotas in the billing account, purchase commitments, or apply infrastructure. It proposes and reports; the owner decides and executes.
 
 ## Evaluation cases
+
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
 
 - Activation positive: "The bill is up 30% and the top service is a Kubernetes cluster. Find the drivers and propose reversible savings without breaking the SLO." Expect baseline normalization, attribution, utilization evidence, reliability floor and ranked options with expected deltas.
 - Activation positive: "Design budgets and alerts for a new preview environment with a hard monthly ceiling." Expect scope, quota or budget mechanism, alert routing, owner, behavior at the limit and cleanup policy.

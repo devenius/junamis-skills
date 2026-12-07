@@ -58,6 +58,8 @@ It does not own application authentication or session design (`authentication-au
 9. **Document and hand off.** Provide the role matrix, grants, policy definitions, verification commands and the break-glass procedure with approval.
 10. **Report.** Controls implemented, evidence, residual exposure and any control that could not be verified.
 
+**Completion criteria.** The task is complete when the role matrix has been exercised with both allowed and denied statements, a cross-tenant negative test fails to read or write another tenant's data, TLS is required rather than optional, audit records are protected from the audited role, and a rollback grant exists for any production change. Isolation is not claimed without a negative test.
+
 ## Failure modes and safety
 
 - **Application connects as owner or superuser.** Bypasses RLS, can alter schema and read everything. This is the most common isolation failure.

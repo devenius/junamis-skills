@@ -59,6 +59,8 @@ It does not own index and aggregation tuning (`mongodb-queries`), transactions/r
 9. **Verify.** Insert realistic documents, measure size and query behavior, attempt invalid writes, and test the migration on a copy.
 10. **Report.** Shape, access-pattern justification, growth bound, validation, tenancy, migration path and residual risk.
 
+**Completion criteria.** The task is complete when the dominant access patterns are written down, worst-case document size is bounded with a monitoring signal, validation has been tested with valid and invalid writes, and tenancy is enforced by key and index. Existing documents and the migration path are handled before validation tightens, and the migration is rehearsed on a copy.
+
 ## Failure modes and safety
 
 - **Unbounded embedded array.** Document growth, rewrite cost and the 16 MB limit. Bucket or reference.

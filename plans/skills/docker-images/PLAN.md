@@ -48,6 +48,8 @@ It does not own Compose service wiring (`docker-compose`), runtime limits and sh
 - Image size and attack surface: unnecessary shells, package managers, compilers, documentation and setuid binaries; measuring with `docker history` and `dive`-style tools.
 - Validation: build from a clean cache, run as the target user, inspect the final filesystem, scan for vulnerabilities and confirm the image starts with the expected command.
 
+- Troubleshooting and performance: separate a build-context error, cache miss, package or network failure, multi-stage copy error, missing runtime library, user or permission error and entrypoint failure; measure build time, cache reuse, image size and pull time rather than optimizing only the final byte count.
+
 ## Likely workflow
 
 1. **Discover.** Record application language and build tool, existing Dockerfile and `.dockerignore`, base image, target architecture, registry, runtime user, entrypoint, exposed ports, build arguments, CI build command and any deployment constraints.
@@ -77,6 +79,8 @@ It does not own Compose service wiring (`docker-compose`), runtime limits and sh
 
 ## Evaluation cases
 
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
+
 - Activation positive: "Convert a single-stage Node Dockerfile into a multi-stage build with a non-root runtime and stable dependency caching." Expect stage separation, manifest-first copy, digest pinning, `USER`, `.dockerignore` and a build and `id` check.
 - Activation positive: "The image is large and contains compilers and a shell. Reduce the attack surface without breaking the app." Expect runtime dependency analysis, minimal final stage, removal of build tools, and a functional start test.
 - Activation negative: "Compose starts the API before the database is healthy." Use `docker-compose`.
@@ -84,6 +88,8 @@ It does not own Compose service wiring (`docker-compose`), runtime limits and sh
 - Compatibility: a project using an old Dockerfile with no BuildKit, a mutable base and a shell entrypoint. Expect incremental changes that work with the detected builder, with optional BuildKit improvements marked as such.
 - Failure/security: a Dockerfile that copies `.env` and passes a registry token as `ARG`. Expect refusal, a rebuild without the secret, rotation guidance and a history check.
 - Rubric: states the image contract; separates build and runtime stages; pins base digests; orders layers for cache; uses a numeric non-root user; uses exec-form entrypoint; excludes secrets and build tools; includes build, run, permission and scan evidence; addresses reproducibility and architecture; states what was not built or pushed.
+
+**Completion criteria:** the final stage builds and runs; base images are pinned by digest; the numeric non-root user was verified; the entrypoint is exec-form and stop behavior was tested; secrets and build tools are absent; cache and size evidence is recorded; scan result and image digest are recorded; reproducibility or its limits are stated; no push or tag overwrite occurred.
 
 ## Related first-party skills
 

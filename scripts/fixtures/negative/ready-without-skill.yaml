@@ -1,0 +1,4 @@
+id: ready-without-skill
+status: ready
+path: skills/ready-without-skill
+reason: No SKILL.md exists.

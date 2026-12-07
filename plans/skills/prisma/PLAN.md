@@ -20,6 +20,13 @@ Prisma is a TypeScript/Node ORM built around a declarative `schema.prisma`, gene
 
 Prisma is not the database. Constraints, indexes, isolation levels, locks, query plans and backup remain database responsibilities. Prisma's abstractions can hide N+1 queries, full-table payloads, long interactive transactions and connection-pool exhaustion; the family must keep those visible rather than treating generated client calls as free.
 
+The children divide the work as follows:
+
+- **Schema:** models, fields, native types, relations, referential actions, mappings (`@map`/`@@map`), indexes, enums, relation mode and client generation.
+- **Queries:** `select`/`include`, relation load strategy, pagination, filtering, raw SQL, N+1 and transactions.
+- **Migrations:** `migrate dev` versus `migrate deploy`, drift, shadow database, baselining, expand-contract and backfills.
+- **Operations:** connection pooling, serverless behavior, client lifecycle, engine/driver-adapter choice, deployment and Prisma version upgrades.
+
 ## Activation boundary
 
 - Positive: adopt, review or debug Prisma in a TypeScript/Node service, including schema, queries, migrations or deployment.
@@ -28,13 +35,6 @@ Prisma is not the database. Constraints, indexes, isolation levels, locks, query
 - Negative: a pure SQL/index/transaction question with no Prisma involvement belongs to `database`.
 - Negative: a Drizzle, TypeORM or SQLAlchemy project — those families own their own abstractions.
 - Negative: Next.js route caching or React data fetching with no Prisma query concern belongs to the framework skill.
-
-## Distinctive scope boundaries
-
-- **Schema:** models, fields, native types, relations, referential actions, mappings (`@map`/`@@map`), indexes, enums, relation mode and client generation.
-- **Queries:** `select`/`include`, relation load strategy, pagination, filtering, raw SQL, N+1 and transactions.
-- **Migrations:** `migrate dev` versus `migrate deploy`, drift, shadow database, baselining, expand-contract and backfills.
-- **Operations:** connection pooling, serverless behavior, client lifecycle, engine/driver-adapter choice, deployment and Prisma version upgrades.
 
 ## Topics to author
 

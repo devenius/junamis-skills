@@ -48,6 +48,8 @@ It does not own application authentication, cloud IAM, network topology, contain
 - Performance and availability: SSH handshake and key-verification overhead, connection limits, patch reboot windows, cryptographic settings and the operational cost of strict controls; do not weaken a control for an unmeasured speed claim.
 - Verification: configuration syntax, effective policy, access tests from a second session and evidence that the old path still works until the new one is proven.
 
+- Troubleshooting access failures: separate key or certificate rejection, sshd policy, PAM or account state, sudo rule, security-module denial, network reachability and host resource limits; use verbose client output and server logs without weakening the policy.
+
 ## Likely workflow
 
 1. **Discover.** Record distribution and version, SSH version and effective configuration, users and groups, sudo policy, authentication stack, security-module state, patch level, listening services, filesystem layout and the available out-of-band access.
@@ -75,6 +77,8 @@ It does not own application authentication, cloud IAM, network topology, contain
 - **Destructive scope.** Do not change SSH, sudo, PAM, firewall or security-module policy on a remote production host, reboot a host, or delete accounts without explicit approval, a second access path and a rollback. Read-only inspection is always preferred first.
 
 ## Evaluation cases
+
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
 
 - Activation positive: "Harden sshd for a small team: key-only, no root login, only the deploy and ops groups, with a tested rollback." Expect discovery, an access invariant, a drop-in diff, `sshd -t`, a parallel-session test and emergency access.
 - Activation positive: "A service runs as root and can write everywhere. Propose the least-privilege account, capabilities and filesystem view." Expect a service account, ownership, capability reduction, `NoNewPrivileges`, read-only paths and a verification command.

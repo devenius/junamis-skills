@@ -75,6 +75,8 @@ It does not own application protocol design, TLS certificate lifecycle, cloud ne
 
 ## Evaluation cases
 
+The cases below are proposed for the future skill; none has been executed and no pass record exists.
+
 - Activation positive: "A service listens on 0.0.0.0:5432 but a client times out. Walk the layers and identify the failing one." Expect source and namespace context, route and DNS evidence, firewall counters, conntrack and a packet-level next step.
 - Activation positive: "Add a default-deny nftables ruleset that allows SSH from the management network and HTTPS from anywhere, with a rollback." Expect the full ordered ruleset, syntax check, lockout prevention and verification from named sources.
 - Activation negative: "The service unit cannot read its configuration file." Use `linux-system`.

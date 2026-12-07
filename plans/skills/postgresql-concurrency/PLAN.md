@@ -59,6 +59,8 @@ It does not own generic transaction/retry method (`database-transactions`), quer
 9. **Check vacuum impact.** Confirm no long-lived transaction or slot will retain dead tuples; add monitoring for xmin horizon and lock waits.
 10. **Report.** Isolation level, lock modes, ordering, timeouts, retry policy, evidence and residual risk.
 
+**Completion criteria.** The task is complete when the breaking interleaving is reproduced, the chosen isolation/lock mechanism prevents it, timeouts and retries have been exercised under real concurrency, and the vacuum/xmin impact is checked. No long-lived `idle in transaction` session or leaked advisory lock remains, and any unresolved deadlock or write-skew path is documented.
+
 ## Failure modes and safety
 
 - **`idle in transaction`.** Holds a snapshot and locks; blocks vacuum; can stall the database. Set the timeout and find the leaking code path.

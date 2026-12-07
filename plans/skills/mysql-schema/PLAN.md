@@ -57,6 +57,8 @@ It does not own the rollout process (`database-migrations`), plan analysis (`mys
 8. **Verify on a copy.** `SHOW CREATE TABLE` after the change, `EXPLAIN` for representative queries, adversarial inserts for constraints, and row/index size measurement.
 9. **Report.** DDL, rationale, lock profile, rollout and rollback, and any operation that requires a rebuild or external tool.
 
+**Completion criteria.** The task is complete when the version/variant and row format are recorded, the DDL has been applied to a copy and verified with `SHOW CREATE TABLE`, constraints reject invalid rows, and the clustered-key and index cost are stated. The online-DDL profile, lock risk, rollout and rollback are documented, and any rebuild or external tool is flagged.
+
 ## Failure modes and safety
 
 - **Random UUID primary key in InnoDB.** Page splits, fragmented indexes, large secondary indexes. Prefer ordered identifiers or `BINARY(16)` with a time-ordered scheme.

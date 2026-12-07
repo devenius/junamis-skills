@@ -45,7 +45,7 @@ It is not a smaller PostgreSQL. There is no server, no role system, one writer a
 - **Fit for purpose.** SQLite is excellent for local, single-writer, read-heavy workloads and poor for many concurrent writers, network shares, or multi-node access. State the threshold and the migration path.
 - **Composition.** A schema/migration task needs `sqlite-design`; `SQLITE_BUSY` or WAL needs `sqlite-concurrency`; backup/distribution/integrity needs `sqlite-operations`. Add `database-migrations` for rollout discipline and `database-security` for data protection; `backend` only when SQLite is server-side.
 
-## Child selection criteria
+**Child selection criteria.**
 
 | Child | Select when | Do not select when |
 |---|---|---|
@@ -66,6 +66,8 @@ Two children may be needed; all three rarely are. State why each selected child 
 7. **Delegate detail.** Each child owns its method; keep only cross-child SQLite decisions here.
 8. **Verify.** Run the app's own tests plus a real file lifecycle test: open, write, checkpoint, back up, restore, upgrade schema.
 9. **Report.** Version, pragmas, selected children, evidence, rollback and open decisions.
+
+**Completion criteria.** The task is complete when the library/driver version, platform, journal mode and pragmas are recorded; selected and rejected children are justified; and a real file lifecycle test has covered open, write, checkpoint, backup, restore and schema upgrade. Unsupported deployment shapes (multi-node or network-share use) are called out rather than assumed to work.
 
 ## Failure modes and safety
 

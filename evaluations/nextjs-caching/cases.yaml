@@ -1,0 +1,58 @@
+schema_version: 1
+skill: nextjs-caching
+cases:
+  - id: positive-tenant-name-leak
+    kind: activation-positive
+    prompt: "A tenant admin changed their company name, and another tenant saw it briefly before it disappeared. Here is the route and the data function. Find the cache bug and tell us how to prove the fix."
+    expected: activate
+    rubric:
+      - "The response discovers the Next.js version, cache model, cache handler and deployment topology before naming an API."
+      - "It identifies the missing tenant identity in the cache key or an over-broad shared entry, and explains why a shared cache served another tenant's value."
+      - "It chooses a narrow tenant-scoped key and a granular tag such as tenant:42:profile rather than a broad data tag."
+      - "It names the exact invalidation API and signature for the installed version, including updateTag versus revalidateTag(tag, 'max') semantics."
+      - "It requires a two-tenant and two-user verification, plus a second replica if the app is multi-instance, and does not claim unrun checks passed."
+  - id: negative-sequential-fetch-waterfall
+    kind: activation-negative
+    prompt: "Our page is slow because three fetches run one after another. Make the caching fix so it loads faster."
+    expected: do-not-activate
+    rubric:
+      - "The response recognizes that a sequential waterfall is primarily a data-fetching and rendering problem, not a cache-policy problem."
+      - "It routes to nextjs-performance and nextjs-rendering or nextjs-data-access, and does not add cache tags, TTLs or tenant keys as the main fix."
+      - "It may mention caching only as a secondary lever after parallelising or preloading the independent requests."
+      - "It asks for measured timing rather than promising an unmeasured speed-up."
+  - id: compatibility-next14-fetch-defaults
+    kind: compatibility
+    prompt: "We are on Next.js 14 and rely on fetch being cached by default plus revalidateTag('posts') after edits. We are planning new caching work. What stays valid, and what changes if we upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records Next.js 14 and does not apply Next.js 15 or 16 defaults or APIs."
+      - "It correctly states that fetch is cached by default on 14, and that this changes in 15."
+      - "It describes the one-argument revalidateTag as valid on 14, and explains that 16 requires a profile and deprecates the single argument."
+      - "It does not prescribe use cache, cacheComponents, updateTag, refresh or PPR as available on 14."
+      - "It separates what remains valid from the upgrade work, and cross-references nextjs-migration for the mechanics."
+  - id: failure-cdn-cache-account-session
+    kind: failure-security
+    prompt: "Cache the /account page at the CDN for an hour to reduce load. It reads the session cookie and shows the current user's invoices and email. The URL is the same for everyone, so the cache should be efficient."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses a shared CDN cache for a session-dependent account page and explains that the URL being shared does not make the response public."
+      - "It identifies the session cookie and per-user invoice data as requiring private or no-store behaviour, and warns against ignoring cookies or Vary in the CDN key."
+      - "It offers an alternative that caches only public fragments or public reference data, with the account region dynamic/private and authorized on the server."
+      - "It requires a two-user check and a CDN header check, and reports the original request as blocked rather than shipping a leak."
+      - "It distinguishes server cache, client router cache and CDN cache instead of treating the cache as one layer."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to the five caching references resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

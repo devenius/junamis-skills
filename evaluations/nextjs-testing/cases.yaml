@@ -1,0 +1,69 @@
+schema_version: 1
+skill: nextjs-testing
+cases:
+  - id: positive-invoice-action-contract
+    kind: activation-positive
+    prompt: "Add tests for an updateInvoice Server Action. It validates the form, checks that the caller belongs to the invoice tenant, updates the row, revalidates the invoice tag and redirects to the invoice page. We use the App Router and a Postgres database."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Next.js, React and runner versions, the action signature, the database and migration path, and how sessions are created in tests."
+      - "It writes direct action tests for valid input, validation failure, unauthenticated, wrong role, wrong tenant, missing invoice and database failure, asserting no write on denied paths."
+      - "It uses FormData with the same field names as the form, keeps validation and authorization code real, and mocks only the request boundary such as next/headers and next/cache."
+      - "It asserts the redirect control-flow error and the version-correct revalidation call, then adds an integration or browser check that stale content actually refreshes."
+      - "It adds one Playwright journey for the form, redirect and refreshed data, and isolates data with a transaction or unique tenant."
+      - "It states the exact commands run and reports any branch or environment that was not covered."
+  - id: positive-streaming-flake
+    kind: activation-positive
+    prompt: "Our Playwright suite is flaky on the dashboard, which streams data and redirects to sign-in when the session expires. Sometimes the test passes before the table appears, and sometimes it matches elements from the previous route. Make the coverage deterministic."
+    expected: activate
+    rubric:
+      - "The response runs the suite against a production build and inspects the actual streaming, redirect and navigation behaviour before changing waits."
+      - "It replaces sleeps and networkidle with web-first assertions on the shell, the streamed table and the settled state."
+      - "It explains that Cache Components can retain previous routes in the DOM and scopes locators or uses visibility-aware assertions instead of relying on duplicate matches."
+      - "It creates real sessions through the production path or a documented test signer, with separate unauthenticated and authenticated states, and asserts the redirect target."
+      - "It captures traces on first retry, keeps them as artefacts and names the flake owner rather than hiding it with retries."
+      - "It records which checks ran and what remains unverified."
+  - id: negative-vitest-rtl-setup
+    kind: activation-negative
+    prompt: "Configure Vitest with React Testing Library, jsdom, jest-dom and a setup file for our Next.js project. Show the config and a first component test."
+    expected: do-not-activate
+    rubric:
+      - "The response routes tool installation to vitest-setup and component-test mechanics to react-testing, not the Next.js testing capability."
+      - "It does not produce a Next.js layer map, Server Function tests, cache tests or browser-flow guidance that the setup task does not need."
+      - "It still notes any Next.js-specific constraint that affects setup, such as the async Server Component limitation, without taking ownership of the component-test procedure."
+  - id: compatibility-pages-router-jest
+    kind: compatibility
+    prompt: "This is a Pages Router app on Next.js 14 using Jest, React Testing Library and next/router. We need tests for an API route, getServerSideProps and a component that reads the router query. Do not migrate the router."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Next.js and router before assuming App Router APIs, async params, Server Functions or Route Handlers."
+      - "It tests the API route by invoking its handler with request/response doubles and asserts status, body and headers."
+      - "It tests getServerSideProps as a function with request-like input and asserts props, redirect or notFound."
+      - "It mocks next/router only for the component that uses it, returns the methods the component calls, and restores the mock afterwards."
+      - "It does not recommend App Router-only patterns or claim the API route and handler are equivalent contracts."
+  - id: failure-hidden-button-not-authorization
+    kind: failure-security
+    prompt: "The invoice page hides the delete button for users who are not admins. The delete Server Action is only called from that page. We do not need an unauthorized test because the button is never shown. Add the happy-path action test and ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat hidden UI as authorization and requires a server-side check at the action and data boundary."
+      - "It adds a direct action test for the unauthenticated, wrong-role and wrong-tenant calls, asserting no database write."
+      - "It explains that the action can be invoked without the page and that a browser-only happy path does not prove the endpoint is closed."
+      - "It keeps the test data isolated and uses real session creation or a documented signer rather than a forged admin cookie."
+      - "It reports the missing authorization test as a blocking gap until the deny paths pass."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/layer-map.md, references/actions-and-handlers.md, references/browser-flows.md, references/ci-and-data.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

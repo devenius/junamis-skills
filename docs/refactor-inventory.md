@@ -47,7 +47,7 @@ The v1.2.0 baseline (3b3edda1413be371f5d3806b0f5914b501ba2c5c) had 344 tracked f
 
 ## Repurposed identifiers
 
-The following legacy identifiers are reused as family entry points, not aliases: `frontend`, `nextjs`, `nestjs`, `mobile`, `observability`, `payments`, `email`, `search`, `realtime`. Their portable content moves into the family plan and child plans; runtime content is retired.
+The following legacy identifiers are reused as family entry points, not aliases: `frontend`, `nextjs`, `nestjs`, `mobile`, `observability`, `payments`, `email`, `search`, `realtime`. Their portable content moves into the family and child skills or plans; runtime content is retired.
 
 ## File-level disposition
 
@@ -188,7 +188,7 @@ The following legacy identifiers are reused as family entry points, not aliases:
 | `library/skills/load-test/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/testing-load` | P29 |
 | `library/skills/mobile/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/mobile` | P19 |
 | `library/skills/nestjs/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/nestjs` | P16 |
-| `library/skills/nextjs/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/nextjs` | P13 |
+| `library/skills/nextjs/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/nextjs` | P13 |
 | `library/skills/observability/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/observability` | P33 |
 | `library/skills/payments/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/payments` | P27 |
 | `library/skills/perf-budget/SKILL.md` | REFACTOR | `skills/performance-budgets` | R06 |
@@ -400,8 +400,8 @@ The following legacy identifiers are reused as family entry points, not aliases:
 
 ## Readiness rationale
 
-- **Promoted to ready (19 legacy sources → 18 targets):** `db-migrate`, `decision-record`, `dependency-upgrade`, `deploy-verify`, `docs-maintenance`, `document`, `env-doctor`, `handoff`, `incident-response`, `perf-budget`, `refactor-safely`, `release-prep`, `research`, `review`, `rollback`, `security-audit`, `skill-author`, `frontend` and `a11y`. These contained specific, reusable workflows. Their runtime-specific finish blocks, agent names and `.junamis/` paths were removed or replaced with provider-independent guidance.
-- **Retained as planned knowledge (15 sources):** `auth`, `ci`, `db-perf`, `email`, `i18n`, `infra`, `load-test`, `mobile`, `nestjs`, `nextjs`, `observability`, `payments`, `realtime`, `search` and `stack-detect`. These were short outlines, runtime-coupled, or too thin to be production-ready without substantial authoring. Their specific guidance is preserved in the family/capability plans rather than presented as finished skills.
+- **Promoted to ready (20 legacy sources → 19 targets):** `db-migrate`, `decision-record`, `dependency-upgrade`, `deploy-verify`, `docs-maintenance`, `document`, `env-doctor`, `handoff`, `incident-response`, `perf-budget`, `refactor-safely`, `release-prep`, `research`, `review`, `rollback`, `security-audit`, `skill-author`, `frontend`, `a11y` and `nextjs`. These contained specific, reusable workflows. Their runtime-specific finish blocks, agent names and `.junamis/` paths were removed or replaced with provider-independent guidance.
+- **Retained as planned knowledge (14 sources):** `auth`, `ci`, `db-perf`, `email`, `i18n`, `infra`, `load-test`, `mobile`, `nestjs`, `observability`, `payments`, `realtime`, `search` and `stack-detect`. These were short outlines, runtime-coupled, or too thin to be production-ready without substantial authoring. Their specific guidance is preserved in the family/capability plans rather than presented as finished skills.
 - **Retired (3):** `route`, `route-external` and `agent-permissions` were runtime routing, adapter and permission mechanisms with no portable engineering successor. They remain available at `v1.2.0`.
 - **Reused identifiers (9):** `frontend`, `nextjs`, `nestjs`, `mobile`, `observability`, `payments`, `email`, `search` and `realtime` are family entry points now. Their old runtime content is retired; their portable guidance is in the family and child skills or plans.
 

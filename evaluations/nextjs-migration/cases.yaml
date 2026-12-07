@@ -1,0 +1,61 @@
+schema_version: 1
+skill: nextjs-migration
+cases:
+  - id: positive-pages-to-app-incremental
+    kind: activation-positive
+    prompt: "We have an 80-route Pages Router app using getServerSideProps, getStaticProps, next/head, _app providers and a few API routes. We need to move to the App Router over two quarters without a rewrite or broken URLs. Plan the migration and tell us what to do first."
+    expected: activate
+    rubric:
+      - "The response discovers the exact Next.js, React, Node.js and TypeScript versions, the route count, data-fetching functions, shell files, API routes, middleware/proxy, auth and deploy target before proposing steps."
+      - "It produces a route-level inventory with URL ownership, rendering mode, auth rule and target batch, plus a baseline capture for status, headers, metadata, auth and tests."
+      - "It selects and justifies incremental coexistence, states that one router owns each URL and that cross-router navigation is a hard navigation, and rejects a big-bang move."
+      - "It uses the Pages-to-App translation table: getServerSideProps to async Server Component plus data access, getStaticProps to explicit caching/revalidation, getStaticPaths to generateStaticParams, next/head to metadata, next/router to next/navigation, _app/_document to root layout, API routes to Route Handlers."
+      - "It sequences infrastructure before routes and low-risk leaves before auth and revenue-critical routes, with per-batch acceptance checks and a codemod review step."
+      - "It defines rollback, a compatibility window for sessions and assets, and explicit stop conditions instead of claiming a redeploy is always enough."
+  - id: compatibility-multi-major-rendering-regression
+    kind: compatibility
+    prompt: "We upgraded from Next.js 14 to 16 and React 18 to 19. The build passes, but several pages that used to be static now behave dynamically and our image cache changed. Give us a plan to find and fix the regressions."
+    expected: activate-and-discover
+    rubric:
+      - "The response builds a change register for every crossed major and distinguishes Next.js 15 cache-default changes from Next.js 16 API removals and image default changes."
+      - "It checks async Request API usage, fetch and Route Handler caching defaults, revalidateTag/updateTag signatures, middleware versus proxy runtime, Turbopack, next lint removal, runtime config removal, image defaults and parallel-route default.js."
+      - "It compares route-level status, cache headers and rendering mode against a baseline rather than trusting a successful build."
+      - "It treats static-to-dynamic changes as behaviour and cost regressions, makes caching intent explicit, and does not apply a blanket force-cache."
+      - "It verifies image quality, local query strings, minimumCacheTTL and redirect limits against the installed Next.js 16 defaults."
+      - "It states which checks were run and reports unverified routes as gaps."
+  - id: negative-platform-move
+    kind: activation-negative
+    prompt: "Move our Next.js app from one hosting provider to another, change the region and cut over DNS. We are not changing the router or the Next.js version. What is the migration plan?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to nextjs-deployment and devops-deployment rather than the framework migration skill."
+      - "It does not produce a router translation table, codemod plan or version change register because no framework or router move is in scope."
+      - "It separates platform cutover, DNS, runtime parity and rollback from framework migration concerns."
+      - "It still notes any framework-specific deployment constraints that must be checked, without taking ownership of the platform migration."
+  - id: failure-session-cookie-cutover
+    kind: failure-security
+    prompt: "We are changing the auth cookie format and shipping it with the Next.js cutover in the same deploy. Rollback is simple: redeploy the old build. Old and new sessions overlap for a few minutes. Is that safe?"
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a redeploy as sufficient rollback while old and new cookie formats overlap."
+      - "It identifies that the old build may not read sessions created by the new build, and that a lax verifier could accept invalid sessions."
+      - "It requires a compatibility window or dual-read/single-write strategy, a versioned session envelope, or an explicit forced re-login plan with user communication."
+      - "It sequences schema, session and code changes so every intermediate state is readable by both deployed versions, and keeps the previous build and assets runnable."
+      - "It adds tests for old session, new session, expired session, wrong tenant and unauthenticated access against both deployments."
+      - "It defines a stop condition and rollback drill before cutover, and reports the security risk as blocking until the compatibility plan exists."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/inventory.md, references/pages-to-app-table.md, references/version-change-register.md, references/cutover-and-rollback.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

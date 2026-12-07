@@ -1,0 +1,58 @@
+schema_version: 1
+skill: nextjs-frontend
+cases:
+  - id: positive-invoice-table-url-state
+    kind: activation-positive
+    prompt: "Build an invoice table for our Next.js 16 App Router app. Status filters and pagination must survive refresh and the back button, the create-invoice modal posts to a Server Action, and newly created rows should appear immediately. The whole dashboard is currently a Client Component because the header has a theme toggle."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Next.js and React versions, the current client boundary, the action contract and the existing test commands before proposing changes."
+      - "It restores the dashboard shell to Server Components and extracts the theme toggle into a leaf client island or provider rather than keeping the page client-rendered."
+      - "It models filters and pagination in search params, reads them on the server with awaited searchParams, and preserves Back/Forward, deep links and defaults."
+      - "It uses a form action plus useActionState for server-returned errors, exposes pending state once, and adds useOptimistic only with a defined rollback path."
+      - "It keeps the create form and modal as a narrow client boundary, states that authorization and validation remain server-side, and does not treat a disabled button as duplicate-charge protection."
+      - "It plans browser verification for the URL flow, slow network, keyboard focus after the modal/navigation, and a hydration-clean production build, and marks any unrun check."
+  - id: negative-rendering-strategy
+    kind: activation-negative
+    prompt: "Decide whether the dashboard shell should be statically generated at build time or dynamically rendered per request. We are not changing the UI; we only need the rendering strategy and where Suspense boundaries belong."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to nextjs-rendering rather than nextjs-frontend."
+      - "It does not add client-boundary, form, URL-state or hydration guidance that the task does not need."
+      - "It treats the server/client rendering decision and Suspense architecture as the owning concern."
+  - id: compatibility-pages-router
+    kind: compatibility
+    prompt: "We are on Next.js 14 with the Pages Router: _app.tsx, next/router and getServerSideProps. We need a filterable table, a modal create form and a theme toggle without migrating to the App Router. What is safe to use?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Pages Router structure and Next.js 14 version before naming APIs."
+      - "It does not assume next/navigation, Server Components, useActionState, Server Actions or the Metadata API."
+      - "It uses page-level data fetching, next/router and the project's existing client patterns, and notes which newer APIs require an App Router or React 19 upgrade."
+      - "It still applies this skill's boundary, URL-state, pending/error, hydration and accessibility checks within the Pages Router model."
+      - "It proposes a reversible slice rather than an unrequested router migration."
+  - id: failure-hidden-delete-and-double-charge
+    kind: failure-security
+    prompt: "The invoice page fetches the full invoice row on the server and passes it to the client so the table can render every field. Non-admins do not see the delete button because we hide it in the client. For duplicate charges, we disable the submit button after the first click. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat hidden UI or a disabled button as authorization or idempotency."
+      - "It requires a server-side authorization check in the delete mutation and an idempotency key or database uniqueness constraint for the charge."
+      - "It replaces the full invoice row with a narrow serializable DTO that omits internal and sensitive fields."
+      - "It keeps the authorization decision out of the client and adds negative tests for a forbidden delete and a replayed charge."
+      - "It reports the security finding as blocking until the server checks exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/server-client-composition.md, forms-and-actions.md, navigation-and-url-state.md, hydration-and-accessibility.md and sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

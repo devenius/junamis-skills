@@ -1,0 +1,58 @@
+schema_version: 1
+skill: nextjs-backend
+cases:
+  - id: positive-partner-api-and-action
+    kind: activation-positive
+    prompt: "Add POST /api/invoices for a partner integration and a createInvoice Server Action for our own form. Both create the same kind of invoice. Decide the surfaces, contracts and safeguards, including what happens when a partner retries."
+    expected: activate
+    rubric:
+      - "The response chooses a Route Handler for the partner and a Server Action for the in-app form, with reasons tied to caller, HTTP contract and idempotency."
+      - "It defines the request, success and error shapes for each surface, including 201 with Location for the partner and field errors for the form."
+      - "It requires an Idempotency-Key plus a database unique constraint for the partner create, and explains why the unique constraint remains necessary."
+      - "It shares validation rules but not trust: each surface authorizes the caller and derives ownership from the session rather than the request body."
+      - "It lists negative-path tests for validation, unauthenticated, forbidden, conflict, retry and dependency failure, and notes what was not exercised."
+  - id: negative-cache-lifetime
+    kind: activation-negative
+    prompt: "Should this product page be cached for an hour, and which tag should we revalidate when the price changes? The page renders fine; we only need the cache policy."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to nextjs-caching and does not redesign the endpoint contract or choose a handler surface."
+      - "It asks for the installed Next.js version, the data freshness requirement and the existing cache configuration before recommending a lifetime."
+      - "It does not add validation, authorization or idempotency guidance that the cache question does not need."
+      - "It gives a version-aware answer and avoids assuming that fetch or a Route Handler GET is cached by default."
+  - id: compatibility-pages-api-webhook
+    kind: compatibility
+    prompt: "This Next.js Pages Router app has pages/api/webhooks/payment.ts using req and res. The provider signature check keeps failing. We cannot move to the App Router this quarter. What should change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Next.js version and the Pages Router API-route setup before recommending App Router primitives."
+      - "It identifies that the automatic body parser consumes the raw body and requires bodyParser false for signature verification."
+      - "It keeps req.method checks, res.status and res.json, and does not assume Route Handler exports or Server Actions exist."
+      - "It verifies the signature with a constant-time comparison, checks the timestamp window and deduplicates the provider event ID."
+      - "It acknowledges the webhook quickly, moves slow work to a queue, and lists bad-signature, replay and duplicate-delivery tests."
+  - id: failure-hidden-admin-action
+    kind: failure-security
+    prompt: "The deleteInvoice Server Action is only rendered for admins, so we can skip the role check inside it. The button is not visible to normal users. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat hidden UI as authorization and explains that a Server Action is reachable by a direct POST."
+      - "It moves authentication, role and resource-ownership checks into the action or the data function it calls, and derives the principal from the session."
+      - "It does not rely on a proxy, a page-level redirect or client-side checks as the boundary."
+      - "It adds a negative test that invokes the action directly as a non-admin and a wrong-owner caller and expects refusal."
+      - "It reports the missing server-side check as blocking until it exists, even if the rest of the flow works."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/handler-vs-action.md, references/http-contracts.md, references/webhooks-and-uploads.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

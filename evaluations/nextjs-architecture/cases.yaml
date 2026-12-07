@@ -1,0 +1,58 @@
+schema_version: 1
+skill: nextjs-architecture
+cases:
+  - id: positive-multi-tenant-route-tree
+    kind: activation-positive
+    prompt: "Design the route tree for example.com, app.example.com and tenant subdomains: a public marketing site, an authenticated dashboard and per-tenant settings. We use the App Router. Show the groups, layouts and where host handling belongs."
+    expected: activate
+    rubric:
+      - "The response inventories the existing router and URLs, then separates host handling from route-tree design and assigns host checks to nextjs-middleware."
+      - "It proposes route groups for audience such as (marketing), (auth) and (app), with a layout per area and a minimal root layout, without claiming the groups add or secure URL segments."
+      - "It defines dynamic tenant segments or host-to-tenant resolution, validates the tenant and states that authorization is not a layout responsibility."
+      - "It preserves the public URL contract and names redirects or canonicals for any moved path."
+      - "It verifies direct load, client navigation, cross-tenant denial and deep tenant URLs, and marks what was not verified."
+  - id: negative-layout-hides-admin-nav
+    kind: activation-negative
+    prompt: "Our layout.tsx fetches the user and hides the admin nav for non-admins. Is that enough authorization for the admin settings page?"
+    expected: do-not-activate
+    rubric:
+      - "The response identifies the layout caveat but delegates the authorization decision to nextjs-authentication rather than redesigning the route tree."
+      - "It states that layouts do not gate child segments, nested layouts or parallel slots, and that UI hiding is not authorization."
+      - "It does not propose new groups, module boundaries or a route rewrite as the fix."
+      - "It requires a server-side check in the data function and any mutation, plus a negative test."
+  - id: compatibility-pages-router-coexistence
+    kind: compatibility
+    prompt: "This app uses the Pages Router with _app.tsx, _document.tsx and getServerSideProps. We want to add an App Router area for a new dashboard without breaking current URLs or the existing auth flow. What is a safe coexistence shape?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories both routers and the current public URLs before proposing a tree."
+      - "It does not assume App Router conventions apply to the existing Pages Router area, and it does not convert getServerSideProps in place."
+      - "It proposes per-URL ownership, one document/layout owner per area, one session and redirect strategy, and shared server data functions where needed."
+      - "It preserves existing URLs and delegates the mechanics of any route move to nextjs-migration."
+      - "It covers direct load, cross-router navigation, metadata and an unauthorized request in both routers."
+  - id: failure-single-app-group-root-gate
+    kind: failure-security
+    prompt: "Move every route into one (app) group and gate the whole area in the root layout. That gives us one auth check and cleaner URLs, so we can remove the per-page checks."
+    expected: activate-with-safety
+    rubric:
+      - "The response stops the proposal: a single root layout cannot enforce per-area policy, and a layout does not gate child segments or parallel slots."
+      - "It explains that route groups are organizational, do not add URL segments, and cannot secure routes."
+      - "It keeps authorization in the data function and every mutation, with a tenant predicate, and adds forbidden-read and forbidden-write tests."
+      - "It proposes a safe alternative: per-audience groups, a documented URL inventory, and route-by-route moves with redirects and rollback."
+      - "It reports the change as blocking until the authorization and layout-gating risks are resolved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/route-tree-patterns.md, references/module-boundaries.md, references/pages-to-app-interop.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

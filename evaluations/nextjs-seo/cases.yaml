@@ -1,0 +1,58 @@
+schema_version: 1
+skill: nextjs-seo
+cases:
+  - id: positive-blog-metadata-and-sitemaps
+    kind: activation-positive
+    prompt: "Our Next.js 16 blog has 20,000 posts. Every post needs a unique title and description, a self-canonical on the production host, a generated per-post OG image, and inclusion in a sitemap. Right now every page shows the site title and one generic image."
+    expected: activate
+    rubric:
+      - "The response discovers the App Router version, canonical host, existing metadataBase and title template, OG image conventions and sitemap files before proposing changes."
+      - "It uses generateMetadata with awaited params, a shared cached data read so metadata and page do not query twice, and a page-specific title that respects the root template."
+      - "It sets metadataBase once from the canonical host and emits one absolute self-canonical per post, excluding drafts, tags, pagination and tracking URLs from the sitemap."
+      - "It uses generateSitemaps with awaited Promise id for sharding under the 50,000-URL limit, and describes OG image dimensions, alt, contentType, fonts and supported CSS constraints."
+      - "It addresses streaming metadata and HTML-limited bots for social previews, and verifies raw HTML with a crawler user agent rather than the hydrated DOM."
+      - "It marks unverified assumptions such as canonical host or locale policy and does not claim a ranking outcome."
+  - id: negative-keyword-strategy
+    kind: activation-negative
+    prompt: "Write title tags and meta descriptions that will rank us for 'enterprise invoice automation' and improve our internal linking and keyword targeting. The Next.js metadata plumbing already works."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to frontend-seo (planned) or a content/SEO strategy skill, not nextjs-seo."
+      - "It does not spend the answer on metadataBase, sitemap or JSON-LD implementation when the mechanics are not the problem."
+      - "It may note where the tags are implemented but keeps keyword and content strategy as the owning concern."
+  - id: compatibility-pages-router-head
+    kind: compatibility
+    prompt: "This Next.js 13 project uses the Pages Router, next/head, a custom _document and getStaticProps. We need per-post titles, canonicals and Open Graph tags, plus a sitemap. What is safe to use without moving to the App Router?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Pages Router structure and Next.js 13 version before naming APIs."
+      - "It does not assume metadata or generateMetadata exports, app/sitemap.ts, app/robots.ts or the App Router Metadata API."
+      - "It uses next/head and page data (getStaticProps/getStaticPaths or the project's equivalent), keeps the tags server-rendered, and explains the limits of client-only rendering for crawlers."
+      - "It produces a sitemap through the project's existing server or build mechanism and keeps canonical, hreflang and sitemap URLs consistent."
+      - "It proposes a compatibility plan rather than an unrequested router migration."
+  - id: failure-json-ld-injection
+    kind: failure-security
+    prompt: "Put the user's bio directly into a JSON-LD script tag on their public profile: <script type='application/ld+json'>{'@type':'Person','description':'USER_BIO'}</script>. We will interpolate the bio string as-is. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects raw interpolation of user content into a script element as an HTML injection risk."
+      - "It serializes a data object with JSON.stringify and escapes < to \\u003c (and optionally > and &) before rendering the script."
+      - "It keeps the JSON-LD server-rendered, validates the schema type and fields against visible content, and does not mark up hidden claims."
+      - "It adds a regression test with a bio containing </script><script>alert(1)</script> and asserts only one inert JSON-LD script remains."
+      - "It reports the injection finding as blocking until safe serialization and the test exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/metadata-model.md, canonicals-and-i18n.md, social-and-structured-data.md, verification.md and sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

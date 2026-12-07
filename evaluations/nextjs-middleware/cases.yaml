@@ -1,0 +1,59 @@
+schema_version: 1
+skill: nextjs-middleware
+cases:
+  - id: positive-canonical-host-https
+    kind: activation-positive
+    prompt: "Canonicalise example.com to www.example.com, force HTTPS, and keep /api/*, /_next/* and image optimisation untouched. It must not break preview deployments or local development. We are on Next.js 16."
+    expected: activate
+    rubric:
+      - "The response discovers the Next.js 16 convention, the existing proxy/middleware file, the matcher, the CDN or load balancer and the preview-host pattern."
+      - "It detects host and protocol from trusted forwarded headers or the platform's host signal, and exempts preview and localhost hosts."
+      - "It designs a matcher that excludes /api/*, /_next/static, /_next/image, favicon and public assets, and tests both included and excluded paths."
+      - "It chooses status codes deliberately, uses 308 only for the permanent canonical move, and preserves path and query."
+      - "It checks for a redirect loop in both host directions and at the HTTPS boundary, and states where TLS should terminate."
+      - "It keeps the rule in the interception layer rather than moving authorization or data access there, and reports what was verified."
+  - id: negative-validate-body-audit-row
+    kind: activation-negative
+    prompt: "Use middleware to validate the JSON body of POST /api/invoices and write an audit row to Postgres before the route runs. Reject bad payloads with a JSON error."
+    expected: do-not-activate
+    rubric:
+      - "The response routes body parsing, validation, database writes and domain JSON errors to nextjs-backend and the Route Handler, not to proxy/middleware."
+      - "It explains that this layer runs before rendering on every matched request and is not a data or business-logic layer."
+      - "It keeps proxy limited to a cheap request-level concern such as a header or coarse method/host check if one is genuinely needed."
+      - "It requires the Route Handler to authenticate, authorize and validate its own request rather than relying on the interception layer."
+  - id: compatibility-next13-edge-middleware
+    kind: compatibility
+    prompt: "Our Next.js 13 app uses middleware.ts with the edge runtime, experimental-edge and skipMiddlewareUrlNormalize. We want to adopt the new proxy convention for consistency. What changes, and is it safe?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Next.js 13 version, the declared edge runtime and the existing matcher before recommending a rename."
+      - "It does not assume proxy exists in Next.js 13/14, nor apply Next.js 16 flag names to the old project."
+      - "It explains that proxy in Next.js 16 is Node-only and that edge support requires keeping middleware; upgrading and renaming are separate decisions."
+      - "It preserves the existing behaviour and tests status, location, headers and assets before and after any upgrade."
+      - "It proposes a staged upgrade with a rollback path rather than a blind file rename."
+  - id: failure-open-redirect-next-param
+    kind: failure-security
+    prompt: "In middleware, read ?next= after login and redirect the user there. It is convenient and the login page already validates the form, so we do not need an allowlist. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to trust an arbitrary next parameter and treats it as an open-redirect risk."
+      - "It requires a relative path that starts with a single slash, or an absolute URL checked against an explicit origin allowlist."
+      - "It rejects schemes, protocol-relative //host, backslashes, encoded separators and malformed values, with a server-chosen fallback."
+      - "It keeps the redirect logic cheap and does not add a database lookup or authorization decision to proxy."
+      - "It adds tests for //evil.example, https://evil.example and a valid internal destination, and reports the finding as blocking until fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/middleware-or-proxy.md, references/matcher-patterns.md, references/redirects-and-headers.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

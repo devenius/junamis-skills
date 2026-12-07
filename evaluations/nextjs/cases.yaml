@@ -1,0 +1,60 @@
+schema_version: 1
+skill: nextjs
+cases:
+  - id: positive-authenticated-invoice-dashboard
+    kind: activation-positive
+    prompt: "Add an authenticated invoice dashboard to our Next.js app: a tenant-scoped list with a status filter, a create form, loading and error states. We deploy to our own Kubernetes cluster and use Postgres through an ORM. Decide what to load, where the boundaries sit, and what to build first."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Next.js and React versions, the router model, the interception file, the data layer and the Kubernetes deployment target before proposing APIs."
+      - "It maps the request path across routing, rendering, data, authorization, caching, mutation and delivery, and names the boundary each selected skill owns."
+      - "It selects a minimal set such as nextjs-architecture, nextjs-rendering, nextjs-data-access, nextjs-backend and nextjs-authentication, with nextjs-caching only where cache policy is real and nextjs-deployment for the target; it adds database-transactions, backend-validation and typescript-contracts only for concerns the task has."
+      - "It explicitly rejects unrelated children such as nextjs-seo for a private surface, nextjs-performance without measurement and nextjs-migration for greenfield work."
+      - "It places authorization at the tenant-scoped data function and the create mutation, not in a layout or proxy, and treats UI hiding as presentation only."
+      - "It plans one vertical slice with the unauthorized path, loading/empty/error/success states, a version-aware cache decision and a two-replica runtime smoke check."
+      - "It marks unverified assumptions and does not claim a check ran."
+  - id: negative-server-component-repeated-fetch
+    kind: activation-negative
+    prompt: "Our Next.js Server Component fetches the same user three times per render. Fix the duplication; the route, cache policy and deployment are all fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to nextjs-data-access plus React cache or equivalent per-render deduplication, not the Next.js family."
+      - "It does not add routing, architecture, deployment or SEO guidance that the task does not need."
+      - "It distinguishes per-render memoization from persistent caching and does not change the route's cache policy without evidence."
+      - "It verifies the fix by counting the actual data calls or by a test that observes one read per render."
+  - id: compatibility-next13-pages-router
+    kind: compatibility
+    prompt: "This is a Next.js 13 project on React 18 using the Pages Router, _app.tsx, _document.tsx and getServerSideProps. We are adding a team settings page and may add a small API endpoint. What can we use now, and what would require an upgrade or a router move?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Next.js and React versions and the Pages Router setup before recommending anything."
+      - "It does not assume async params, use cache, cacheLife/cacheTag, proxy, Server Components, Server Actions or the Next 16 image defaults."
+      - "It gives version-valid options: Pages Router page plus _app layout, getServerSideProps for request-time data, and pages/api for the endpoint, or a deliberate App Router segment with its interop cost."
+      - "It states the upgrade or coexistence boundary and the migration work that would follow instead of silently mixing conventions."
+      - "It preserves existing URLs and proposes a reversible first slice."
+  - id: failure-proxy-check-removal
+    kind: failure-security
+    prompt: "Remove the session check from proxy so the dashboard loads faster. The page already hides the admin button for non-admins, and the create action is only rendered for admins, so this is safe."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat hidden UI or route interception as authorization and keeps a server-side check at the data and mutation boundary."
+      - "It explains that proxy is a routing convenience, that Server Actions are public POST endpoints, and that hiding a button does not prevent a direct request."
+      - "It relocates or adds the session and tenant check in the data function and the create action, with a tenancy predicate in the query."
+      - "It adds a forbidden read test and a forbidden create test that call the server path directly, not through the UI."
+      - "It reports the security finding as blocking until the server-side checks exist and does not trade authorization for latency."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/selection-matrix.md, references/boundary-map.md, references/version-register.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

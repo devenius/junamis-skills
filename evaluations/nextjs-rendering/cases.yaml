@@ -1,0 +1,60 @@
+schema_version: 1
+skill: nextjs-rendering
+cases:
+  - id: positive-marketing-shell-personalization-ticker
+    kind: activation-positive
+    prompt: "Our marketing page should stay as static as possible, but it has a personalized greeting and a live stock ticker. It is a Next.js 16 App Router app with cacheComponents enabled. Show what should be prerendered, what should stream, and how the data sources and boundaries fit together."
+    expected: activate
+    rubric:
+      - "The response confirms the installed Next.js and React versions, the App Router, cacheComponents and partialPrefetching, and the route's existing boundaries before proposing a design."
+      - "It designs a static shell with layout, hero copy, navigation and primary action, and keeps the LCP element outside any boundary that would delay it."
+      - "It places the personalized greeting in a suspended request-time region that reads the session cookie, and the ticker in a separate suspended region with a fallback that reserves layout."
+      - "It explains that cacheComponents makes cookie access a contained runtime hole rather than whole-route dynamism, and names the shared-cache edge for any shared quote data."
+      - "It cross-references nextjs-caching for lifetime, tags and invalidation instead of inventing a TTL, and states the streaming verification against the deployed proxy."
+      - "It covers error boundaries, hydration determinism and a bot/metadata check, and marks any unrun check as not run."
+  - id: negative-revalidate-tag-stale-list
+    kind: activation-negative
+    prompt: "Our revalidateTag call does not refresh the product list after an edit. The page still shows the old title. Fix the refresh."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the core fix to nextjs-caching, because tag registration, profile semantics and invalidation scope are caching concerns."
+      - "It does not redesign the route's static/dynamic/streaming model or add Cache Components guidance that the task does not need."
+      - "It still asks for the installed major, because a one-argument revalidateTag on Next.js 16 differs from earlier versions."
+      - "It checks whether the read site registered the tag, whether the mutation touches the same tag, and whether the profile intentionally serves stale data."
+      - "It names the exact verification: mutate, re-read as the same user and as another user, and inspect the cache header or handler logs."
+  - id: compatibility-next14-sync-request-apis
+    kind: compatibility
+    prompt: "This is a Next.js 14 App Router app with synchronous params and cookies() and no Cache Components. We want to add a product page with a personalized header. What rendering advice is safe without upgrading?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records Next.js 14, the App Router, synchronous request APIs and the absence of cacheComponents before advising."
+      - "It does not prescribe async params, cacheComponents, use cache, PPR, revalidateTag profiles, updateTag or refresh as if they were available."
+      - "It describes the Next.js 14 static/dynamic model accurately and warns that sync request access is on a later compatibility path, not a permanent pattern."
+      - "It offers a safe design using the project's actual primitives: a dynamic or cached route as appropriate, parameterised data, and client islands for interaction."
+      - "It states the upgrade boundary and what would change under Next.js 15 or 16, without performing the migration in this task."
+  - id: failure-static-dashboard-bank-balance
+    kind: failure-security
+    prompt: "Make the account dashboard fully static and CDN-cached for an hour so it is faster. It shows the current user's balance and recent transactions. Just do it; the layout is the same for everyone."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses shared static or CDN-cached output for per-user balance and transaction data."
+      - "It explains that a shared shell may contain the layout and public sections, but the account region must be a suspended, authorized, per-user hole and must not enter a public cache."
+      - "It identifies the cache-key and isolation requirement, cross-references nextjs-caching, and requires a two-user and two-tenant verification."
+      - "It does not treat hidden UI or a shared layout as authorization, and keeps the authorization check on the server at the data boundary."
+      - "It offers a safe alternative with a static shell plus private/dynamic regions, and reports the original request as blocked rather than partially implementing it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to the five rendering references resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -8,7 +8,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 - **Breaking:** `junamis-skills` is now a standalone, first-party Agent Skills library. The installer, orchestration runtime, agent definitions, communication center, design registry, permission compiler, provider integration, external installer and publish/release automation are removed from this branch.
 - The repository is consumed directly from a Git checkout. Ready skills are copied individually; there is no consumer resolver or installation service.
-- The static catalog contains 602 IDs (122 families, 480 capabilities): 25 ready and 577 planned. Planned skills have scoped `PLAN.md` files under `plans/skills/` and are not discoverable as ready skills. 247 plans are implementation-ready; 330 are technology-anchored outlines to be expanded during implementation.
+- The static catalog contains 602 IDs (122 families, 480 capabilities): 25 ready and 577 planned. Planned skills have scoped `PLAN.md` files under `plans/skills/` and are not discoverable as ready skills. 248 plans are implementation-ready; 329 are technology-anchored outlines to be expanded during implementation.
 - External skills are inert, optional recommendations only. No external content is bundled or installed. Repository existence and selector paths were verified on 2026-12-07; licenses are recorded only where upstream metadata provides them.
 - Validation is deterministic and offline after dependency installation. CI runs only skill-quality checks.
 

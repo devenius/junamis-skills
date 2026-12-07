@@ -18,7 +18,7 @@ Related skills are advisory. Copy the ones the task needs; a client that has no 
 | Path | Purpose |
 |---|---|
 | `skills/` | 25 ready first-party skills. |
-| `plans/skills/` | 577 scoped plans: 247 implementation-ready plans and 330 technology-anchored outlines to expand during implementation. They are not discoverable as ready skills. |
+| `plans/skills/` | 577 scoped plans: 248 implementation-ready plans and 329 technology-anchored outlines to expand during implementation. They are not discoverable as ready skills. |
 | `catalog/` | Static metadata for 602 skill IDs, categories, aliases, external recommendations and the generated ready manifest. |
 | `schemas/` | Strict JSON Schemas for catalog, plan and evaluation data. |
 | `templates/` | Non-discoverable authoring templates. |

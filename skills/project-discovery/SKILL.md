@@ -32,7 +32,7 @@ Activate this skill when:
 - **Architecture, module boundaries or a design decision.** Use `software-architecture` and its children; discovery supplies evidence, not the design.
 - **Writing or restructuring project documentation.** Use `technical-documentation`; this skill may produce discovery evidence for it.
 - **Implementing, debugging or refactoring code.** Use `software-engineering` and the matching capability after discovery.
-- **A security audit, threat model or dependency advisory triage.** Use `security-auditing`, `security-threat-modeling` (planned) or `software-engineering-dependency-management`.
+- **A security audit, threat model or dependency advisory triage.** Use `security-auditing`, `security-threat-modeling` or `software-engineering-dependency-management`.
 - **An incident or production outage.** Use reliability guidance; do not turn discovery into live probing.
 - **No repository access and no artifacts to inspect.** State the assumptions you need, but do not invent a stack or a version.
 
@@ -141,7 +141,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `technical-documentation`: turn the brief into durable project documentation, with provenance.
 - `software-engineering`: apply the discovered commands and conventions during implementation, debugging or review.
 - `software-engineering-dependency-management`: when the discovery question turns into a dependency, lockfile or advisory decision.
-- `security-secrets` (planned): when the environment contract reveals a secret-handling problem rather than a discovery gap.
+- `security-secrets`: when the environment contract reveals a secret-handling problem rather than a discovery gap.
 - `technical-documentation-research`: when a version or support claim needs an external, dated source.
 
 ## External recommendations

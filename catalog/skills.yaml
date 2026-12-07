@@ -1905,8 +1905,8 @@ skills:
     kind: framework
     category: web-frontend
     family: shadcn-ui
-    status: planned
-    path: plans/skills/shadcn-ui
+    status: ready
+    path: skills/shadcn-ui
     scope: Use and maintain shadcn UI components
     related:
       - react
@@ -1923,8 +1923,8 @@ skills:
     kind: capability
     category: web-frontend
     family: shadcn-ui
-    status: planned
-    path: plans/skills/shadcn-ui-customization
+    status: ready
+    path: skills/shadcn-ui-customization
     scope: variants, tokens, primitives and accessibility
     related:
       - frontend-accessibility
@@ -1937,8 +1937,8 @@ skills:
     kind: capability
     category: web-frontend
     family: shadcn-ui
-    status: planned
-    path: plans/skills/shadcn-ui-registry
+    status: ready
+    path: skills/shadcn-ui-registry
     scope: discover compatible components, inspect dependencies and avoid overwrites
     related:
       - frontend-accessibility
@@ -1951,8 +1951,8 @@ skills:
     kind: capability
     category: web-frontend
     family: shadcn-ui
-    status: planned
-    path: plans/skills/shadcn-ui-validation
+    status: ready
+    path: skills/shadcn-ui-validation
     scope: behavior, responsive layouts and component regression
     related:
       - frontend-accessibility
@@ -2008,8 +2008,8 @@ skills:
     kind: domain
     category: web-frontend
     family: state-management
-    status: planned
-    path: plans/skills/state-management
+    status: ready
+    path: skills/state-management
     scope: Choose and implement appropriate state management
     related:
       - frontend
@@ -2024,8 +2024,8 @@ skills:
     kind: capability
     category: web-frontend
     family: state-management
-    status: planned
-    path: plans/skills/state-management-alternative-stores
+    status: ready
+    path: skills/state-management-alternative-stores
     scope: Jotai, Pinia, MobX or framework-native state as detected
     related:
       - frontend
@@ -2037,8 +2037,8 @@ skills:
     kind: capability
     category: web-frontend
     family: state-management
-    status: planned
-    path: plans/skills/state-management-redux-toolkit
+    status: ready
+    path: skills/state-management-redux-toolkit
     scope: slices, reducers, RTK Query and normalized state
     related:
       - frontend
@@ -2050,8 +2050,8 @@ skills:
     kind: capability
     category: web-frontend
     family: state-management
-    status: planned
-    path: plans/skills/state-management-tanstack-query
+    status: ready
+    path: skills/state-management-tanstack-query
     scope: query keys, mutations, cache invalidation and cancellation
     related:
       - frontend
@@ -2063,8 +2063,8 @@ skills:
     kind: capability
     category: web-frontend
     family: state-management
-    status: planned
-    path: plans/skills/state-management-zustand
+    status: ready
+    path: skills/state-management-zustand
     scope: slices, selectors, persistence, hydration and migrations
     related:
       - frontend
@@ -2177,8 +2177,8 @@ skills:
     kind: framework
     category: web-frontend
     family: tailwindcss
-    status: planned
-    path: plans/skills/tailwindcss
+    status: ready
+    path: skills/tailwindcss
     scope: Build maintainable utility-first styles
     related:
       - html-css
@@ -2192,8 +2192,8 @@ skills:
     kind: capability
     category: web-frontend
     family: tailwindcss
-    status: planned
-    path: plans/skills/tailwindcss-components
+    status: ready
+    path: skills/tailwindcss-components
     scope: variants, responsive and dark mode, class composition
     related:
       - html-css
@@ -2205,8 +2205,8 @@ skills:
     kind: capability
     category: web-frontend
     family: tailwindcss
-    status: planned
-    path: plans/skills/tailwindcss-configuration
+    status: ready
+    path: skills/tailwindcss-configuration
     scope: version-specific setup, theme tokens and source detection
     related:
       - html-css
@@ -2218,8 +2218,8 @@ skills:
     kind: capability
     category: web-frontend
     family: tailwindcss
-    status: planned
-    path: plans/skills/tailwindcss-quality
+    status: ready
+    path: skills/tailwindcss-quality
     scope: focus, contrast, class conflicts and CSS output
     related:
       - html-css
@@ -6766,8 +6766,8 @@ skills:
     kind: capability
     category: security-identity
     family: security
-    status: planned
-    path: plans/skills/security-privacy
+    status: ready
+    path: skills/security-privacy
     scope: data minimization, retention, deletion and logging
     related:
       - authentication
@@ -6780,8 +6780,8 @@ skills:
     kind: capability
     category: security-identity
     family: security
-    status: planned
-    path: plans/skills/security-secrets
+    status: ready
+    path: skills/security-secrets
     scope: storage, rotation, redaction and least privilege
     related:
       - authentication
@@ -6794,8 +6794,8 @@ skills:
     kind: capability
     category: security-identity
     family: security
-    status: planned
-    path: plans/skills/security-secure-design
+    status: ready
+    path: skills/security-secure-design
     scope: abuse cases, failure modes, isolation and safe defaults
     related:
       - authentication
@@ -6808,8 +6808,8 @@ skills:
     kind: capability
     category: security-identity
     family: security
-    status: planned
-    path: plans/skills/security-supply-chain
+    status: ready
+    path: skills/security-supply-chain
     scope: dependencies, SBOM, provenance and integrity
     related:
       - authentication
@@ -6822,8 +6822,8 @@ skills:
     kind: capability
     category: security-identity
     family: security
-    status: planned
-    path: plans/skills/security-threat-modeling
+    status: ready
+    path: skills/security-threat-modeling
     scope: assets, trust boundaries, threats and mitigations
     related:
       - authentication
@@ -6836,8 +6836,8 @@ skills:
     kind: capability
     category: security-identity
     family: security
-    status: planned
-    path: plans/skills/security-web-security
+    status: ready
+    path: skills/security-web-security
     scope: XSS, CSRF, SSRF, injection and secure headers
     related:
       - authentication

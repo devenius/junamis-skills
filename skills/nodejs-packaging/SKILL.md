@@ -32,7 +32,7 @@ Outcome: a documented package shape and a clean-fixture test matrix that exercis
 ## When not to use
 
 - **TypeScript compiler configuration, declaration layout or `NodeNext` errors.** Use `typescript-configuration`. This skill aligns the runtime `exports` side and verifies type resolution; it does not redesign the compiler build.
-- **Version-range policy, vulnerability triage or a transitive CVE.** Use `software-engineering-dependency-management` (ready), plus `security-supply-chain` (planned) for provenance and registry controls.
+- **Version-range policy, vulnerability triage or a transitive CVE.** Use `software-engineering-dependency-management` (ready), plus `security-supply-chain` for provenance and registry controls.
 - **Lockfile, workspace layout, registry auth or hoisting only.** Use `package-managers-javascript` (planned) and `monorepo-workspaces` (planned); this skill still tests the packed result.
 - **Bundler-only conditional exports, chunking or browser resolution.** The detected bundler skill owns its resolution configuration. This skill covers the Node consumer contract.
 - **Event-loop/stream/worker failures, startup or memory regressions, or publish-pipeline design.** Use `nodejs-runtime`/`nodejs-performance` for the mechanism and `devops-release` for release gates; packaging supplies the dependency and artifact facts.
@@ -200,7 +200,7 @@ Load only what the task needs. If a named skill is planned or unavailable, apply
 - `nodejs`, `nodejs-runtime` and `nodejs-performance` — family context, runtime mechanics, or startup/memory measurement.
 - `typescript-configuration` and `typescript` — declaration emit, `NodeNext`, consumer type fixtures and public API types; this skill owns the runtime `exports` side.
 - `package-managers-javascript` (planned), `monorepo-workspaces` (planned) and `software-engineering-dependency-management` (ready) — lockfiles/workspaces/registry, publish ordering, and version/vulnerability policy.
-- `security-supply-chain` (planned), `security-secrets` (planned) and `devops-release` (ready) — provenance/install scripts, leak prevention and publish gates.
+- `security-supply-chain`, `security-secrets` and `devops-release` (ready) — provenance/install scripts, leak prevention and publish gates.
 - `backend`, `javascript` and `typescript` — adjacent context only; do not load them as a set.
 
 In the `nodejs` family, `nodejs-runtime`, `nodejs-packaging` and `nodejs-performance` are available. If a sibling is unavailable, keep the package contract test here and say which runtime or performance question remains open.

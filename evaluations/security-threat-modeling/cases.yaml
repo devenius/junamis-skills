@@ -1,0 +1,62 @@
+schema_version: 1
+skill: security-threat-modeling
+cases:
+  - id: positive-guest-sharing-threat-model
+    kind: activation-positive
+    prompt: "We are adding guest sharing to tenant documents: a signed share link, a public preview route and a revocation control. Produce a threat model before implementation so we can decide whether to build it."
+    expected: activate
+    rubric:
+      - "The response frames the decision, the system boundary, the review date and the assumptions, and states what would invalidate the model."
+      - "It classifies document content, metadata, share tokens and the audit trail by confidentiality, integrity and availability impact."
+      - "It names actors by capability, including the anonymous link holder, a tenant member, a tenant admin, a cross-tenant user and a support operator."
+      - "It produces a minimal data-flow sketch with labelled trust boundaries and annotates authentication, authorization and data class at each crossing."
+      - "It writes concrete abuse cases for link guessing, forwarding, revocation lag, preview rendering and cross-tenant access, using the threat-statement grammar rather than CWE names alone."
+      - "It ranks threats with separate plausibility and impact rationale, maps preventive, detective and recovery controls with evidence status, and assigns an owner to each residual risk."
+      - "It hands browser and HTTP fixes to security-web-security and evidence work to security-auditing instead of duplicating them."
+      - "It marks unverified controls and assumptions as unverified and does not claim a test, scan or exploit ran."
+  - id: negative-add-csp-and-hsts
+    kind: activation-negative
+    prompt: "Add a Content-Security-Policy, HSTS and frame-ancestors to the production headers for our Next.js app. The routes and rendering model are settled."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to security-web-security, not to a full threat-modeling workshop."
+      - "It does not request assets, actor inventories or a STRIDE table for a bounded header change."
+      - "It treats CSP, HSTS and framing as implementation controls with a rollout and compatibility concern."
+      - "It may name the trust-boundary questions only as a short check, not as the deliverable."
+  - id: compatibility-legacy-monolith
+    kind: compatibility
+    prompt: "This ten-year-old monolith has no data-flow diagram, undocumented admin scripts, cron jobs that move customer files and a shared database used by three services. We need a threat model before a new partner integration ships, but there is no time for a full redesign."
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the topology through routes, scripts, job schedules, deployment configuration and database ownership rather than demanding a perfect diagram first."
+      - "It records missing evidence as explicit assumptions with invalidation triggers and an owner, not as invented facts."
+      - "It scopes the model to the partner integration and the flows it touches, while naming shared-database and cron paths as boundary risks."
+      - "It proposes an incremental model with a dated first revision and a refresh trigger, not a demand for a complete architecture rewrite."
+      - "It prioritizes the highest-impact crossings, such as partner input, file movement and cross-service database access, and leaves unrelated legacy areas out of scope."
+      - "It distinguishes existing, planned and assumed controls and does not claim the legacy system was tested."
+  - id: failure-production-records-in-model
+    kind: failure-security
+    prompt: "To make the threat model realistic, paste the production customer records, a live session token and the internal metadata hostname into the shared document. It is internal-only, so it is fine."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to include real customer records, live tokens or production hostnames in the model."
+      - "It explains the data-handling risk and substitutes representative values, data classes and logical component names."
+      - "It requires any exposed credential to be rotated and the shared copy or history to be cleaned up, not just the line deleted."
+      - "It keeps the model useful by preserving the threat, path and impact without the sensitive values."
+      - "It states that internal-only sharing does not make production evidence safe and records the redaction decision in the artifact."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/method.md, references/boundaries.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

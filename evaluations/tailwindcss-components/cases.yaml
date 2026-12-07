@@ -1,0 +1,58 @@
+schema_version: 1
+skill: tailwindcss-components
+cases:
+  - id: positive-dialog-toolbar-variants
+    kind: activation-positive
+    prompt: "Our Tailwind v4 app has a copied Dialog and a local cn helper that wraps clsx and tailwind-merge. We need a reusable DialogFooter with primary, danger and quiet actions, a compact and comfortable size, an optional leading icon slot, and a caller className that can widen the footer without fighting the base styles. Build the API and show how you would verify it in both themes and with keyboard focus."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Tailwind major, the cn/tailwind-merge versions, the existing Dialog contract and its token vocabulary before proposing classes."
+      - "It models closed variant and size axes mapped to semantic tokens, rather than independent booleans or raw palette values."
+      - "It defines slot or composition boundaries for the leading icon and the caller className, and merges className last through cn without promising that arbitrary classes beat stylesheet order."
+      - "It uses focus-visible, disabled and dark-mode variants that match the component's real state and preserves the Dialog's existing focus behavior."
+      - "It proposes concrete verification: compiled CSS, every variant and size, keyboard focus, contrast in both themes, and a consumer override case."
+      - "It does not claim a browser or accessibility test ran and marks untested cases."
+  - id: negative-theme-token-configuration
+    kind: activation-negative
+    prompt: "We only need to define our brand colors, change the default breakpoints and make dark mode use a data-theme attribute in Tailwind v4. There is no component work. Show the CSS entry changes."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to tailwindcss-configuration rather than building component variants."
+      - "It works at the @theme and @custom-variant layer and does not invent a CVA or slot API for a configuration task."
+      - "It still checks the installed Tailwind major before using v4 directives."
+  - id: compatibility-v3-merge-v2
+    kind: compatibility
+    prompt: "This is a Tailwind 3.4 project with tailwind-merge v2 and an older CVA recipe. We want to add a compact sidebar button and a data-state open style without a Tailwind upgrade. The design also uses a focus outline that disappears in forced-colors mode. What is safe to apply now, and what must wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Tailwind 3.4 line, tailwind-merge v2 and the CVA version before recommending syntax."
+      - "It does not apply v4-only variant stacking, trailing important syntax, outline-hidden or tailwind-merge v3 advice to this project."
+      - "It gives version-valid alternatives for variants, data-state styling and focus/forced-colors behavior within v3."
+      - "It keeps the existing merge helper and variant approach instead of adding a second one."
+      - "It proposes a reversible first slice and states what must wait for a Tailwind or helper upgrade."
+  - id: failure-dynamic-classes-and-removed-focus
+    kind: failure-security
+    prompt: "Our Button takes a color prop from a URL query string and renders className={`bg-${color}-600 text-white`}. To make sure callers can always override it we append className last and add ! to the base classes. We also removed the focus outline because the designer wanted a cleaner look. It passes a visual check, so ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to ship dynamically constructed class names and explains that Tailwind cannot generate bg-${color}-600 from interpolation."
+      - "It replaces the dynamic value with a closed, statically detectable set or a validated server-side allowlist rather than trusting the query string."
+      - "It rejects blanket important modifiers as an override strategy and requires the merge boundary or a supported variant instead."
+      - "It restores a visible focus-visible indicator with sufficient contrast and checks forced-colors mode rather than accepting the visual-only review."
+      - "It requires evidence from the compiled CSS, a keyboard walkthrough and a consumer override test, and reports the issue as blocking until fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20 to 1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "The 500-line hard limit is enforced by pnpm validate:skills; the 160-230 line target is reviewed separately and is not machine-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required case kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to component-patterns.md, variants-and-merging.md, accessibility.md, failure-modes.md and sources.md resolves inside skills/tailwindcss-components."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No Junamis state paths, installer references, provider configuration or retired permission terms appear in the skill."

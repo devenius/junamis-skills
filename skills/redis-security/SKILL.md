@@ -28,7 +28,7 @@ Activate when the task is to:
 
 - **Encrypting application payloads or deciding what personal data may be cached.** Use `security`, privacy guidance and `redis-caching`; this skill protects the channel and the key namespace, not the payload semantics.
 - **Memory, eviction, persistence or failover.** Use `redis-operations`; TLS performance may involve it, but policy is here.
-- **A general secret-manager design for the whole stack.** Use `security-secrets` (planned); this skill covers Redis-specific injection, redaction and rotation.
+- **A general secret-manager design for the whole stack.** Use `security-secrets`; this skill covers Redis-specific injection, redaction and rotation.
 - **Application authentication, roles or object-level authorization.** Use `authentication` and `authentication-authorization`; Redis ACLs do not replace them.
 - **A live penetration test or scanning production from an uncontrolled network.** Out of scope without written authorization, a scope and a disposable target.
 - **Active incident command and communication.** Use `reliability-incident-response`; this skill supplies Redis containment specifics.
@@ -169,7 +169,7 @@ Do not claim a control works because it is configured. Evidence is an observed a
 - `redis-operations` — replication/Sentinel/Cluster TLS and admin operations.
 - `redis-atomicity` — restricting scripting and admin commands that bypass invariants.
 - `security` — threat modeling, trust boundaries and proportionate controls.
-- `security-secrets` (planned) — canonical secret storage, injection and rotation; do not duplicate it.
+- `security-secrets` — canonical secret storage, injection and rotation; do not duplicate it.
 - `authentication` and `authentication-authorization` — application identity and authorization; Redis ACLs do not replace them.
 - `reliability-incident-response` — incident command, communication and containment.
 - `observability` (planned) — auth-failure and denial alerting.

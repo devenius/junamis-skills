@@ -201,7 +201,7 @@ Complete when:
 - `frontend-accessibility` — keyboard, focus and WCAG expectations beyond automated checks.
 - `testing` (planned), `testing-unit` (planned), `testing-integration` (planned), `testing-end-to-end` (planned), `testing-test-data` (planned), `testing-regression` (planned) — canonical strategy and technique; report the gap if unavailable.
 - `playwright-setup` (planned), `playwright-flows` (planned), `vitest-setup` (planned), `jest-setup` (planned), `cypress` (planned) — installation and tool-specific patterns; use official docs meanwhile.
-- `security-web-security` (planned) and `frontend-testing` (planned) — deeper security and browser-matrix practice.
+- `security-web-security`; `frontend-testing` (planned) — deeper security and browser-matrix practice.
 
 ## External recommendations
 

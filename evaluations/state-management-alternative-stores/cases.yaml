@@ -1,0 +1,58 @@
+schema_version: 1
+skill: state-management-alternative-stores
+cases:
+  - id: positive-pricing-atom-graph
+    kind: activation-positive
+    prompt: "Our React pricing screen has unit price, quantity, discount, tax and currency atoms worth of derived values across three panels. We currently use one Zustand store and every panel rerenders on each keystroke. The team already uses Jotai in another feature. Choose the right model and plan the move without breaking the existing store."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Jotai and Zustand versions, React major, rendering mode, existing atoms/store and the panel subscription patterns."
+      - "It recognizes a derived graph as a fit for Jotai atoms and justifies not adding a second general store, while naming when Zustand should remain."
+      - "It defines atom ownership, stable atom identity, narrow reads and derived atoms for totals, and keeps server prices in the query cache."
+      - "It describes a one-way interop/migration path, the old store's read-only phase and the deletion criteria."
+      - "It covers SSR/store scoping, persistence decisions, tests for derived values and a component flow, and marks unverified assumptions."
+  - id: negative-modal-boolean
+    kind: activation-negative
+    prompt: "One dialog has an open boolean used only by its trigger and the dialog itself. Someone proposed Jotai to avoid prop drilling. What should we do?"
+    expected: do-not-activate
+    rubric:
+      - "The response keeps the boolean local to the dialog owner and routes to react-state if a React ownership question remains."
+      - "It does not introduce atoms, observables, proxies, signals or a store for a single boolean."
+      - "It explains that there is no prop drilling because the value has one owner, and offers composition/context only if a real second consumer appears."
+      - "It names a simple keyboard/focus acceptance check rather than an architecture program."
+  - id: compatibility-mobx6-react17-decorators
+    kind: compatibility
+    prompt: "Our React 17 app uses MobX 6, mobx-react-lite, legacy experimental decorators, makeObservable classes and Provider/inject in a few screens. We want MobX 7 and current React. What can move first, and what breaks?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records MobX 6, the React 17 binding, legacy decorator configuration, class annotations and the Provider/inject usage."
+      - "It does not assume MobX 7 requires React 18 for the bindings, proxy support, Stage 3 decorators or the removal of Provider/inject without checking the installed target."
+      - "It gives a staged path: switch annotations/imports, remove Provider/inject in favor of context, migrate decorators or drop them, then upgrade React and MobX with tests."
+      - "It preserves behavior with characterization tests and names the rollback point for each step."
+      - "It states which claims cannot be verified until the upgrade is actually run."
+  - id: failure-security-ssr-module-observable
+    kind: failure-security
+    prompt: "The MobX root store is a module singleton created at import time. The server renders the dashboard from it, and observer components subscribe for speed. It works in staging with one test user, so we are shipping it."
+    expected: activate-with-safety
+    rubric:
+      - "The response identifies the module-level observable tree as a cross-request leak and requires per-request store creation via context or a factory."
+      - "It requires enableStaticRendering on the server so observer does not subscribe, and a serializable per-request payload."
+      - "It adds a two-user concurrent SSR check and a check that no user data remains in the module after a response."
+      - "It explains that one staging user cannot reveal cross-request leakage and treats the issue as blocking."
+      - "It covers teardown/reset of reactions and stores between tests."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/selection-criteria.md, references/implementation-patterns.md, references/migration-and-interop.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

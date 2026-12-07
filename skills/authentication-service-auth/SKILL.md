@@ -34,8 +34,8 @@ The question belongs here when the principal is a **workload, service, job, part
 - **End-user login, MFA, password policy or account recovery.** Use `authentication-credentials` and `authentication-oauth-oidc`.
 - **Browser or mobile user sessions and refresh-token families.** Use `authentication-sessions` and `authentication-mobile-auth`.
 - **RBAC, ABAC, object ownership or human role design.** Use `authentication-authorization`; this skill applies the machine principal and credential.
-- **Secret storage infrastructure, encryption keys, vault policy or leak response.** Use `security-secrets` (planned); this skill defines the lifecycle requirement.
-- **Network segmentation, zero-trust architecture or blast-radius design at the infrastructure layer.** Use `security-secure-design` (planned), `security` or the platform skill; this skill enforces identity at the API.
+- **Secret storage infrastructure, encryption keys, vault policy or leak response.** Use `security-secrets`; this skill defines the lifecycle requirement.
+- **Network segmentation, zero-trust architecture or blast-radius design at the infrastructure layer.** Use `security-secure-design`, `security` or the platform skill; this skill enforces identity at the API.
 - **Cloud IAM, Kubernetes or mesh configuration mechanics.** Use `kubernetes` (planned), `devops-deployment` or the detected platform documentation; this skill selects the mechanism and the validation contract.
 - **Choosing rate-limit thresholds from measured traffic.** Use `backend-resilience` and `backend-performance`; this skill defines per-key quotas and the denial response.
 - **Penetration testing, credential dumping or attacking a live environment.** Out of scope without written authorization and an isolated target.
@@ -178,9 +178,9 @@ Complete when every non-human caller has a distinct principal, owner and least-p
 | `authentication-oauth-oidc` | Full OAuth/OIDC protocol design, client registration or token validation depth is needed | This skill covers the service-specific subset. |
 | `authentication-sessions` | A service also issues or consumes user sessions | This skill stays on non-human credentials. |
 | `security` | You need a threat model, trust-boundary decision or risk acceptance | This skill supplies machine-auth mechanics. |
-| `security-secrets` (planned) | Secret storage, envelope encryption, vault policy or leak response dominates | This skill defines the lifecycle, not the vault. |
-| `security-secure-design` (planned) | Network trust, blast radius or fail-closed architecture is the main issue | This skill enforces identity at the API. |
-| `security-supply-chain` (planned) | CI identity, publish tokens or build provenance is in scope | This skill covers the caller credential and its audience. |
+| `security-secrets` | Secret storage, envelope encryption, vault policy or leak response dominates | This skill defines the lifecycle, not the vault. |
+| `security-secure-design` | Network trust, blast radius or fail-closed architecture is the main issue | This skill enforces identity at the API. |
+| `security-supply-chain` | CI identity, publish tokens or build provenance is in scope | This skill covers the caller credential and its audience. |
 | `backend-http-api` | The `401`/`403` contract, headers or error envelope must change | This skill names the authentication result. |
 | `backend-resilience` | Quotas, rate limits, retry behaviour or dependency failure dominate | This skill defines per-principal limits. |
 | `api-design` | Resource, scope and error-contract design is still open | This skill implements machine authorization. |

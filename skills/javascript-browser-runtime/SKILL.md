@@ -34,7 +34,7 @@ Activate when:
 - **Backend endpoint, API contract or CDN cache policy.** Use `api-design` / `backend-http-api` and the deployment skill.
 - **A pure language defect** that reproduces in a plain module with no DOM or browser API. Use `javascript-language`.
 - **Server-side streams, file I/O or module resolution.** Use `javascript-server-runtime`.
-- **Security review of XSS, authorization or secret handling as the primary task.** Use `security` / `security-web-security` (planned); this capability supplies the browser mechanism and safe default.
+- **Security review of XSS, authorization or secret handling as the primary task.** Use `security` / `security-web-security`; this capability supplies the browser mechanism and safe default.
 
 ## Project discovery
 
@@ -169,7 +169,7 @@ Load only what the task needs; this capability does not require the whole JavaSc
 - `javascript-server-runtime` — sibling for the server side of the same feature (streams, cancellation, resolution). Load when both sides must agree.
 - `typescript` — when the browser code is typed or a change alters public types; do not duplicate compiler or type-modelling guidance here.
 - `frontend-performance` (planned) — when the browser behavior is part of a measured rendering or interaction budget.
-- `frontend-security` / `security-web-security` (both planned) — when XSS, CSP, CORS or client-side trust boundaries are central.
+- `security-web-security`; `frontend-security` (planned) — when XSS, CSP, CORS or client-side trust boundaries are central.
 - `testing-end-to-end` (planned) and the detected `playwright`/`cypress` skill (planned) — for browser-test strategy; this capability defines what to assert.
 - `frontend-data-fetching` — when the question is cache/state strategy for server data rather than fetch mechanics.
 - `html-css` and `frontend-accessibility` — when DOM changes affect semantics, focus or assistive technology.

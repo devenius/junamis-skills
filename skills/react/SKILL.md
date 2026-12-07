@@ -158,7 +158,7 @@ Load on demand; none is mandatory. `frontend` and its capabilities are ready in 
 - `react-components`, `react-hooks`, `react-state`, `react-rendering`, `react-performance`, `react-testing` — the six children. Select with the table above.
 - `frontend` and `frontend-*` — layout, navigation, forms, feedback, accessibility, design-system method and internationalization. The React family owns React adaptations, not shared UI method.
 - `typescript` — prop, hook, reducer and event typing mechanics.
-- `state-management` (planned) — vendor-neutral store and server-state selection.
+- `state-management` — vendor-neutral store and server-state selection.
 - `testing` (planned) — test pyramid, fixtures, mocking policy and CI strategy.
 - `performance` — budgets, measurement method and web performance beyond React rendering.
 - `security` — authorization, untrusted content, secret handling and dependency risk.

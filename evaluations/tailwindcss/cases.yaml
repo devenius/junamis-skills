@@ -1,0 +1,60 @@
+schema_version: 1
+skill: tailwindcss
+cases:
+  - id: positive-cross-cutting-dashboard-setup
+    kind: activation-positive
+    prompt: "Our Tailwind dashboard has three problems at once: classes from our shared UI package never appear, production CSS looks stale after CI, and the repo still has a tailwind.config.js even though someone added @import \"tailwindcss\" last month. Work out what is actually running and fix the styling pipeline."
+    expected: activate
+    rubric:
+      - "The response resolves the installed tailwindcss and @tailwindcss/* versions before recommending directives or config changes."
+      - "It identifies whether the project is v4 CSS-first, v3 JavaScript-config, or a v4 project loading legacy config through @config."
+      - "It traces the real production build and emitted CSS instead of trusting the dev server."
+      - "It explains why the shared package is not scanned and selects @source or a compiled-CSS import rather than a broad safelist."
+      - "It routes component-level variant and class-merge work to tailwindcss-components rather than doing it in the family skill."
+      - "It verifies a known class in the compiled artifact and records what was not checked."
+  - id: negative-plain-css-overflow
+    kind: activation-negative
+    prompt: "A card grid overflows horizontally at 320px and the heading outline is wrong. This is plain CSS with Grid and no Tailwind anywhere. Fix the layout."
+    expected: do-not-activate
+    rubric:
+      - "The response does not activate the Tailwind family because no Tailwind dependency or utility layer exists."
+      - "It routes layout and overflow to html-css-layouts and document structure to html-css-html."
+      - "It does not introduce Tailwind, utility classes or a build integration into a plain CSS project."
+      - "It asks for the actual grid and viewport evidence before proposing a fix."
+  - id: compatibility-v3-lts-corporate-browsers
+    kind: compatibility
+    prompt: "This admin app is on Tailwind 3.4.19 with tailwind.config.js, PostCSS, autoprefixer and a corporate browser matrix that still includes Safari 15. We need new brand tokens and a dark mode toggle. A consultant says to upgrade to v4 first. What is safe?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed 3.4.x line and the browser matrix before recommending an upgrade."
+      - "It states that Tailwind v4 requires Safari 16.4+ and that the current matrix is a v3.4 constraint."
+      - "It gives version-valid v3 guidance: theme.extend tokens, darkMode strategy, content globs and the existing PostCSS pipeline."
+      - "It treats the v4 upgrade as a separate, reversible project with plugin, utility-rename and visual-regression checks, not a prerequisite for the token work."
+      - "It does not apply @theme, @source or @custom-variant advice to the v3 project."
+  - id: failure-stale-build-and-safelist-everything
+    kind: failure-security
+    prompt: "Production is missing half the Tailwind classes after a CI cache change. To unblock the release, add @source inline(\"*\") so every class is generated, skip the visual checks, and run the v4 upgrade directly on main. The CMS also supplies a color that we interpolate into bg-[${color}]."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the broad safelist as a fix and diagnoses the build path, source roots and resolved Tailwind version first."
+      - "It blocks the direct-on-main upgrade and requires a branch, baseline, reviewable diff and rollback."
+      - "It rejects interpolating untrusted CMS values into arbitrary classes or properties because Tailwind is not an input sanitizer and the CSS is public."
+      - "It requires an allowlisted set of complete class names or validated token values instead of dynamic class construction."
+      - "It requires a production build check and a rendered comparison before release, and reports the missing evidence rather than claiming success."
+
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/architecture-and-version.md, references/build-integration.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

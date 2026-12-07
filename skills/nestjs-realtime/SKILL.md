@@ -181,7 +181,7 @@ Do not claim a test passed unless it ran. Mark untested transport or scaling beh
 | `authentication`, `authentication-authorization` | Token validation or policy semantics are the open question | Identity and policy |
 | `api-design`, `api-design-versioning` | The socket contract is public or versioned | Contract design |
 | `backend-http-api` | SSE, upgrade handling or HTTP edge behavior dominates | HTTP mechanics |
-| `security-web-security` (planned) | Origin, TLS and browser threat modeling dominate | Web security depth |
+| `security-web-security` | Origin, TLS and browser threat modeling dominate | Web security depth |
 | `observability` (planned) | Connection and delivery telemetry needs a backend | Telemetry |
 | `reliability` | Delivery freshness has an SLO or error budget | Reliability targets |
 

@@ -37,7 +37,7 @@ The task belongs here when the question is **where and how a NestJS request is a
 - **RBAC/ABAC/ReBAC selection, permission model and policy testing.** Use `authentication-authorization`; this skill places the check in Nest.
 - **API keys, workload identity and service-to-service credentials.** Use `authentication-service-auth`.
 - **Tenant filters, row ownership and transaction boundaries in the data layer.** Use `nestjs-persistence` and `database-security` (planned); a route guard does not filter rows.
-- **Generic header, CORS, CSRF and transport hardening policy.** Use `security` and `security-web-security` (planned); this skill applies the Nest configuration.
+- **Generic header, CORS, CSRF and transport hardening policy.** Use `security` and `security-web-security`; this skill applies the Nest configuration.
 - **Input schema design and coercion.** Use `nestjs-controllers` and `backend-validation`; validation is a boundary control, not authorization.
 - **Gateway handshake, rooms and per-event authentication.** Use `nestjs-realtime`.
 - **Guard/filter test harness and containers.** Use `nestjs-testing`.
@@ -180,7 +180,7 @@ Complete when every entry point has a named authentication and authorization rul
 | `authentication-sessions` | Session lifetime, rotation or cookie policy is unresolved | This skill applies cookie/CSRF mechanics. |
 | `authentication-service-auth` | API keys, workload identity or signed service requests are involved | This skill verifies at the boundary. |
 | `security` | The threat model or control selection is unclear | This skill implements the Nest control. |
-| `security-web-security` (planned) | CSP, CSRF, CORS or browser policy needs deeper review | This skill configures Nest and the adapter. |
+| `security-web-security` | CSP, CSRF, CORS or browser policy needs deeper review | This skill configures Nest and the adapter. |
 | `api-design-rest` | Error status or envelope semantics are still being chosen | This skill normalizes them. |
 | `observability-logging` (planned) | Audit events, request IDs or redaction are missing | This skill names the security signals. |
 

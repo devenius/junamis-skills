@@ -32,8 +32,8 @@ Activate this skill when:
 - **Roles, permissions, tenant policy or object-level checks.** Use `authentication-authorization`.
 - **Native secure storage, Keychain/Keystore and mobile refresh lifecycle.** Use `authentication-mobile-auth`.
 - **Machine tokens, API keys and service identity.** Use `authentication-service-auth`; those are not user sessions.
-- **Signing-key storage and rotation.** Use `security-secrets` (planned); this skill names the key lifecycle, not the vault.
-- **Browser hardening depth beyond session cookies.** Use `security-web-security` (planned); `backend-http-api` covers the HTTP mechanics.
+- **Signing-key storage and rotation.** Use `security-secrets`; this skill names the key lifecycle, not the vault.
+- **Browser hardening depth beyond session cookies.** Use `security-web-security`; `backend-http-api` covers the HTTP mechanics.
 - **Changing production identity data or revoking real users to test.** Require explicit authorization and a named scope.
 
 ## Project discovery
@@ -141,11 +141,11 @@ Complete when the model, storage, lifetimes, cookie scope, rotation triggers, re
 - `authentication-mobile-auth` — native storage and the mobile refresh lifecycle.
 - `authentication-service-auth` — machine tokens, which are not user sessions.
 - `backend`, `backend-http-api`, `backend-resilience` — middleware, cookie mechanics, store timeouts and degraded behaviour.
-- `security` — threat framing and fail-closed decisions; `security-web-security` (planned) for CSRF, XSS and cookie-depth; `security-secrets` (planned) for signing keys.
+- `security` — threat framing and fail-closed decisions; `security-web-security` for CSRF, XSS and cookie-depth; `security-secrets` for signing keys.
 - `database` — session tables, indexes, TTL cleanup and least-privilege access; `database-security` (planned), `database-transactions` (planned) for store design.
 - `api-design` — `401`/`403` semantics and the client refresh contract.
 - `testing` (planned), `testing-integration` (planned), `testing-end-to-end` (planned) — multi-device, expiry and revocation tests.
-- `observability` (planned) — session anomaly detection and revocation metrics; `security-privacy` (planned) for metadata retention.
+- `observability` (planned) — session anomaly detection and revocation metrics; `security-privacy` for metadata retention.
 
 ## External recommendations
 

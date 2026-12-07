@@ -36,7 +36,7 @@ Activate when:
 - **Canonical session semantics outside a framework.** Use `authentication-sessions`.
 - **Proxy naming, matchers, redirect mechanics or host checks.** Use `nextjs-middleware`; this skill only decides what may safely live there.
 - **Data-layer query design, caching policy or endpoint contracts.** Use `nextjs-data-access`, `nextjs-caching` and `nextjs-backend`.
-- **Credential storage, secret rotation or personal-data lifecycle.** Use `security-secrets` (planned) and `security-privacy` (planned).
+- **Credential storage, secret rotation or personal-data lifecycle.** Use `security-secrets` and `security-privacy`.
 - **Login page layout, focus handling or error presentation.** Use `nextjs-frontend` and `frontend-accessibility`.
 - **A generic threat model or penetration test.** Use `security` or `security-auditing`.
 
@@ -159,7 +159,7 @@ Complete when the session model, cookie policy, DAL checks, per-mutation authori
 - `frontend-accessibility` — accessible login, logout and error experiences.
 - `authentication`, `authentication-authorization`, `authentication-sessions`, `authentication-credentials`, `authentication-oauth-oidc` — canonical homes for the auth concern.
 - `better-auth` (planned), `better-auth-sessions` (planned), `identity-providers` (planned) — concrete library/provider guidance when selected.
-- `security-web-security` (planned), `security-secrets` (planned), `security-privacy` (planned) — CSRF, secrets and personal-data depth.
+- `security-web-security`, `security-secrets`, `security-privacy` — CSRF, secrets and personal-data depth.
 
 ## External recommendations
 

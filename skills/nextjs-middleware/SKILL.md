@@ -37,7 +37,7 @@ Activate when:
 - **Canonical URLs, metadata, sitemap or robots policy.** Use `nextjs-seo`; middleware may enforce a canonical host but must not create conflicting signals.
 - **An external Nginx, Envoy or cloud proxy with overlapping rules.** Use `reverse-proxy-routing` (planned) and `reverse-proxy-security` (planned).
 - **A permanent marketing redirect that needs no request data.** Prefer `next.config` redirects.
-- **CSP policy design beyond header placement or a nonce.** Use `security-web-security` (planned) and `security`.
+- **CSP policy design beyond header placement or a nonce.** Use `security-web-security` and `security`.
 
 Do not load this skill for a pure page redirect inside a Server Component, a form action or a data-fetching problem.
 
@@ -163,7 +163,7 @@ Complete when the file convention and runtime match the installed version, the r
 - `security` — header, redirect and logging security.
 - `reverse-proxy-routing` (planned) and `reverse-proxy-security` (planned) — external proxy-layer rules.
 - `observability-logging` (planned) — request correlation without sensitive data.
-- `security-web-security` (planned) — CSP and header depth.
+- `security-web-security` — CSP and header depth.
 
 ## External recommendations
 

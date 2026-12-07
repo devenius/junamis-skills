@@ -86,7 +86,7 @@ An unverified row is useful evidence. A guessed version is not.
 - Transitions, keyframes, reduced motion and animation performance: `html-css-motion`.
 - Document semantics, forms and accessible names: `html-css-html`.
 - Full WCAG audits and assistive-technology matrices: `frontend-accessibility`.
-- CSP policy design and injection defense outside CSS: `security-web-security` (planned).
+- CSP policy design and injection defense outside CSS: `security-web-security`.
 - Visual-language decisions and bundler CSS configuration: `ui-ux-design` (planned) and the detected build skill.
 
 ## Sources

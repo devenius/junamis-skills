@@ -26,10 +26,10 @@ Activate this skill when:
 ## When not to use
 
 - **Fixing the issues.** The audit is read-only. Hand findings to `software-engineering` or the owning implementation skill; retest separately.
-- **Designing a new control or choosing an architecture.** Use `security` or `security-secure-design` (planned).
-- **Threat modeling a system that does not exist yet.** Use `security-threat-modeling` (planned).
+- **Designing a new control or choosing an architecture.** Use `security` or `security-secure-design`.
+- **Threat modeling a system that does not exist yet.** Use `security-threat-modeling`.
 - **Reviewing general code quality, naming or maintainability.** Use `software-engineering-code-review`; this skill adds security judgment only.
-- **Dependency upgrades, SBOM generation or registry policy.** Use `security-supply-chain` (planned) for the remediation; this skill may report the dependency risk as a finding.
+- **Dependency upgrades, SBOM generation or registry policy.** Use `security-supply-chain` for the remediation; this skill may report the dependency risk as a finding.
 - **Live penetration testing, exploitation or sending payloads to a running service.** Out of scope. That requires separate written authorization, an isolated target and rules of engagement.
 - **Containing an active incident.** Use `reliability-incident-response` first; resume the audit after containment.
 - **Legal or regulatory certification.** The report is engineering evidence, not a compliance opinion.
@@ -125,11 +125,11 @@ Verification methods for the audit itself:
 If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
 
 - `security`: the family entry point; use it when the audit reveals a design question rather than a defect.
-- `security-threat-modeling` (planned): when scope is large and the threat model needs to be a deliverable of its own.
-- `security-secrets` (planned): when the finding is about storage, rotation or redaction practice.
-- `security-supply-chain` (planned): when the finding is about dependency, registry or build integrity.
-- `security-web-security` (planned): when the finding needs a deeper HTTP-specific fix pattern.
-- `security-secure-design` (planned): when remediation requires an architectural change, not a patch.
+- `security-threat-modeling`: when scope is large and the threat model needs to be a deliverable of its own.
+- `security-secrets`: when the finding is about storage, rotation or redaction practice.
+- `security-supply-chain`: when the finding is about dependency, registry or build integrity.
+- `security-web-security`: when the finding needs a deeper HTTP-specific fix pattern.
+- `security-secure-design`: when remediation requires an architectural change, not a patch.
 - `software-engineering-code-review`: general correctness and maintainability review alongside the security pass.
 - `testing` (planned): turn a reproduced finding into a permanent regression test.
 - `authentication-authorization`: authorization policy design after the audit identifies the gap.

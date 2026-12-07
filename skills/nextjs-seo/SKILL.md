@@ -171,7 +171,7 @@ Load on demand; none is mandatory. If a named sibling is absent, apply this skil
 - `nextjs-testing` — owns crawler-view and metadata regression tests.
 - `frontend-seo` (planned) — canonical home for general SEO practice; this skill maps it to Next.js.
 - `frontend-internationalization` (planned) — locale routing and content negotiation.
-- `security-web-security` (planned) and `security` — injection, XSS and response security.
+- `security-web-security` and `security` — injection, XSS and response security.
 - `react` — Server Components, Suspense and `cache`; `react-rendering` for streaming behavior.
 
 ## External recommendations

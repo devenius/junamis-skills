@@ -73,7 +73,7 @@ For each claim record the page or section, version or page date, access date, an
 - Database constraints, types and migrations: `database`, `database-migrations`.
 - HTTP status, header and transport mechanics: `backend-http-api`.
 - API contract design and compatibility: `api-design-rest`, `api-design-versioning`.
-- CSRF, CSP, SSRF policy and secret storage: `security-web-security` (planned), `security-secrets` (planned).
+- CSRF, CSP, SSRF policy and secret storage: `security-web-security`, `security-secrets`.
 
 ## Sources
 

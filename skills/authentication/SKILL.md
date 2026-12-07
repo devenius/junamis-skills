@@ -38,7 +38,7 @@ Outcome: a written identity contract, an account-state and lifecycle model, a me
 - The task is API keys, client credentials, workload identity or signed service requests: use `authentication-service-auth`.
 - The task is native app login, secure storage, app links or biometric gating: use `authentication-mobile-auth`.
 - The task is a specific provider's SDK, schema or migration: use the provider integration or migration skill; this family is mechanism-neutral.
-- The task is a threat model, secret storage, privacy retention or web attack review: use `security`, `security-secrets` (planned), `security-privacy` (planned) or `security-web-security` (planned).
+- The task is a threat model, secret storage, privacy retention or web attack review: use `security`, `security-secrets`, `security-privacy` or `security-web-security`.
 - The task is live penetration testing or a production identity write: stop; that needs separate authorization, an isolated target and a rollback plan.
 
 ## Project discovery
@@ -184,9 +184,9 @@ All six children are ready; never require the whole family. Load this family whe
 
 - Children: `authentication-credentials`, `authentication-sessions`, `authentication-oauth-oidc`, `authentication-authorization`, `authentication-service-auth`, `authentication-mobile-auth` — select with the table above.
 - `security` — threat framing and control selection; this family supplies the identity design.
-- `security-secrets` (planned) — client secrets, signing keys and leak response; report the gap if unavailable.
-- `security-privacy` (planned) — account data, audit retention and deletion.
-- `security-web-security` (planned) — XSS, CSRF, open redirect and cookie attacks that affect authentication.
+- `security-secrets` — client secrets, signing keys and leak response; report the gap if unavailable.
+- `security-privacy` — account data, audit retention and deletion.
+- `security-web-security` — XSS, CSRF, open redirect and cookie attacks that affect authentication.
 - `backend`, `backend-http-api`, `backend-validation` — request handling, middleware and the server-side enforcement point.
 - `database`, `database-migrations` — user, membership and session tables, uniqueness and transactional transitions.
 - `api-design`, `api-design-rest`, `api-design-webhooks` — error semantics, contracts and provider callbacks.

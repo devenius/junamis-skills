@@ -37,8 +37,8 @@ The task belongs here when the question is **which OAuth/OIDC flow and how its m
 - **A managed provider's hosted UI, SDK, organizations or tenant setup.** Use `identity-providers-integration` (planned).
 - **Machine-to-machine client credentials, API keys or workload identity.** Use `authentication-service-auth`.
 - **Building a custom authorization server.** Out of scope unless explicitly requested; prefer a maintained provider or library and record the maintenance burden.
-- **CSRF, XSS, open-redirect hardening and cookie flags outside the callback.** Use `security-web-security` (planned).
-- **Client secrets, private keys and token-encryption keys.** Use `security-secrets` (planned).
+- **CSRF, XSS, open-redirect hardening and cookie flags outside the callback.** Use `security-web-security`.
+- **Client secrets, private keys and token-encryption keys.** Use `security-secrets`.
 
 ## Project discovery
 
@@ -148,14 +148,14 @@ Complete when the flow matches the client type; PKCE uses `S256` for public clie
 - `authentication-service-auth` — client credentials, audience and workload identity.
 - `identity-providers-integration` (planned) and `identity-providers` (planned) — provider SDK, tenant and organization specifics.
 - `security` — threat framing and control selection.
-- `security-web-security` (planned) — CSRF, open redirect, XSS and cookie behavior around the callback.
-- `security-secrets` (planned) — client secrets, private keys and token-encryption keys.
+- `security-web-security` — CSRF, open redirect, XSS and cookie behavior around the callback.
+- `security-secrets` — client secrets, private keys and token-encryption keys.
 - `backend-http-api` — callback routes, redirects, error responses and header handling.
 - `api-design` — API audience and error-contract design.
 - `database-migrations` — provider account links and token storage schema.
 - `testing` (planned), `backend-testing` — hostile callback and token tests.
 - `observability-logging` (planned) — correlation ids and redaction of codes and tokens.
-- `security-privacy` (planned) — provider data minimization and account deletion.
+- `security-privacy` — provider data minimization and account deletion.
 
 Load only the client type and provider in scope; a server-side OIDC web app does not need the SPA storage or native redirect guidance.
 

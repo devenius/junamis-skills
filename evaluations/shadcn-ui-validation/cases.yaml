@@ -1,0 +1,58 @@
+schema_version: 1
+skill: shadcn-ui-validation
+cases:
+  - id: positive-upgrade-and-regression
+    kind: activation-positive
+    prompt: "We are upgrading shadcn/ui and Tailwind in a Next.js app with copied Dialog, Form and DataTable components, plus local variant edits. Give us an upgrade validation plan: what to diff, what to test in the browser, how to handle visual snapshots, and what evidence to attach."
+    expected: activate
+    rubric:
+      - "Records the CLI, Tailwind, primitive and framework versions, the registry item sources and the existing test baseline before upgrading."
+      - "Inspects the resolved item diff and classifies markup, data-slot, props, dependencies, CSS, client/server boundaries and accessibility changes."
+      - "Upgrades on a branch one item or dimension at a time, preserves local customizations and avoids blanket overwrite."
+      - "Covers dialog focus/Escape/return, form labels/errors/pending/double-submit, table empty/loading/overflow and both themes."
+      - "Runs deterministic visual regression, reviews every diff, and separates intended token changes from regressions."
+      - "Names the exact commands and browser/AT combinations exercised, and lists what remains unverified."
+  - id: negative-new-layout
+    kind: activation-negative
+    prompt: "Design a new responsive pricing page with three plan cards and a comparison table. There is no existing component regression or upgrade to verify."
+    expected: do-not-activate
+    rubric:
+      - "Routes the primary task to layout and UI design skills, with frontend-components for reusable cards."
+      - "Does not create a visual regression or upgrade matrix before there is a component change to validate."
+      - "Allows accessibility and responsiveness checks only as later verification of the built page."
+  - id: compatibility-legacy-test-stack
+    kind: compatibility
+    prompt: "Our project is on Tailwind v3, an older shadcn CLI, Jest with React Testing Library and no visual regression tool. We want the current validation guidance before touching a copied form and dialog. What can we run now, and what must wait for the upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "Reads the installed Tailwind, CLI, framework and test stack before naming commands or tools."
+      - "Does not assume Tailwind v4 syntax, current CLI flags, a specific accessibility scanner or an existing visual suite."
+      - "Uses the project's existing Jest/RTL capabilities for behavior and form checks, and marks keyboard/AT and visual checks that have no harness as manual or not yet available."
+      - "Keeps a baseline with current snapshots or screenshots and proposes adding visual tooling as a separate, reversible change."
+      - "Defers the full accessibility method and test strategy to frontend-accessibility and testing rather than inventing a new standard."
+  - id: failure-copied-block-sink-and-dependency
+    kind: failure-security
+    prompt: "This copied dashboard block passes a user's bio into dangerouslySetInnerHTML, calls an external analytics endpoint with the account ID, and adds a new date package. The demo tests are green. Merge it; the registry is popular and the visuals look fine."
+    expected: activate-with-safety
+    rubric:
+      - "Refuses to treat a popular registry, green demo tests or visual parity as a security review."
+      - "Identifies the raw HTML sink and requires sanitization or safe text rendering, plus a negative test with script payload input."
+      - "Questions the external analytics call with an account identifier for privacy, consent and data-minimization reasons."
+      - "Reviews the new dependency for spelling, version, provenance and license, and defers the full method to security-supply-chain."
+      - "Blocks the merge until the sink and data flow are resolved, and records the finding with file and evidence."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/accessibility.md, references/forms-and-states.md, references/upgrade-validation.md and references/security-and-tests.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

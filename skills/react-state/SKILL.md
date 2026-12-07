@@ -31,7 +31,7 @@ Deactivate once the task is a single narrow concern; load that capability direct
 - The concern is measured re-render or selector cost: use `react-performance` after profiling.
 - Prop APIs, composition, controlled-input contracts or field UX and validation copy are central: use `react-components` and `frontend-forms`; this skill owns only React state ownership for forms.
 - Test harness setup, providers and rendering utilities: use `react-testing`.
-- Generic persistence, multi-tab transport, cache policy or vendor selection: use `state-management` (planned); this skill owns the React integration and does not compare libraries.
+- Generic persistence, multi-tab transport, cache policy or vendor selection: use `state-management`; this skill owns the React integration and does not compare libraries.
 - An authorization decision is being made from client state: stop. Client state is untrusted; use the project's server-side authorization control.
 
 ## Project discovery
@@ -202,14 +202,14 @@ The React family is ready in this repository. Load a referenced skill directly w
 - `react-rendering`: Suspense, transitions and hydration once state crosses the server/client boundary.
 - `react-components` and `react-performance`: composition that avoids lifting, and measured re-render cost.
 - `react-testing`: provider, reducer and user-flow test harness.
-- `state-management` (planned) and `frontend-state`: vendor selection, persistence policy, server-state strategy and framework-neutral boundaries.
+- `state-management` and `frontend-state`: vendor selection, persistence policy, server-state strategy and framework-neutral boundaries.
 - `frontend-forms`: field UX, labels and validation presentation.
 - `typescript`, `testing` (planned) and `software-engineering`: action unions, overall test strategy and staged-refactor discipline.
-- `security` and `security-web-security` (planned): storage, XSS and authorization policy beyond this skill's React boundary.
+- `security` and `security-web-security`: storage, XSS and authorization policy beyond this skill's React boundary.
 
 ## External recommendations
 
-None for this capability. The React family records an optional `vercel-react` recommendation; do not load or bundle it for a state task unless the user explicitly opts in, its license is checked and its version matches the project. First-party fallback: this skill, the official React state documentation in the sources below, and `state-management` (planned) for vendor-neutral selection.
+None for this capability. The React family records an optional `vercel-react` recommendation; do not load or bundle it for a state task unless the user explicitly opts in, its license is checked and its version matches the project. First-party fallback: this skill, the official React state documentation in the sources below, and `state-management` for vendor-neutral selection.
 
 ## Sources
 

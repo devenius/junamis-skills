@@ -179,7 +179,7 @@ Load on demand; none is mandatory. If a named sibling is absent, apply this skil
 - `frontend-components`, `frontend-forms`, `frontend-feedback`, `frontend-accessibility`, `frontend-state` — canonical frontend practice; do not duplicate it.
 - `frontend-navigation` (planned) — general navigation model; this skill maps it to `next/link` and `next/navigation`.
 - `frontend-testing` (planned) and `playwright-flows` (planned) — browser and component verification strategy.
-- `state-management-tanstack-query` (planned) — only when client-side server-state caching is genuinely needed alongside RSC.
+- `state-management-tanstack-query` — only when client-side server-state caching is genuinely needed alongside RSC.
 
 ## External recommendations
 

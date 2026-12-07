@@ -164,8 +164,8 @@ Complete when the flow uses the system browser and PKCE; redirects are verified 
 | `authentication-authorization` | Post-login permissions, tenant checks or sensitive-action policy must be decided | This skill does not grant server-side authority. |
 | `backend-http-api` | The API's error envelope, status mapping or token-endpoint HTTP behaviour must change | This skill names the client contract. |
 | `security` | You need a threat model, risk acceptance or cross-boundary control decision | This skill supplies mobile-specific mechanics. |
-| `security-secrets` (planned) | Client secrets, key handling or leak response is the main issue | Public mobile apps should not hold a client secret. |
-| `security-privacy` (planned) | Local personal data, screenshots, notification content or retention is in scope | Privacy owns the data lifecycle. |
+| `security-secrets` | Client secrets, key handling or leak response is the main issue | Public mobile apps should not hold a client secret. |
+| `security-privacy` | Local personal data, screenshots, notification content or retention is in scope | Privacy owns the data lifecycle. |
 | `mobile`, `mobile-security`, `mobile-data` (planned) | App architecture, local data or platform hardening dominates | This skill stays on authentication. |
 | `ios-platform`, `android-platform` (planned) | Keychain, Keystore, app links, backup rules or OS version constraints need platform depth | This skill sets the requirement; the platform skill implements it. |
 | `react-native` (planned) | The detected framework is React Native and native modules or storage plugins are involved | This skill is framework-neutral. |

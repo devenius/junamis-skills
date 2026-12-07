@@ -62,8 +62,8 @@ For each claim, record the source, section or page date, access date, and whethe
 - Credential verification, password policy, MFA and reset: `authentication-credentials`.
 - OAuth/OIDC authorization flow, token validation and provider setup: `authentication-oauth-oidc`.
 - Business authorization rules: `authentication-authorization`.
-- Signing-key custody and rotation mechanics: `security-secrets` (planned).
-- Browser hardening beyond cookies: `security-web-security` (planned) and the deployed browser documentation.
+- Signing-key custody and rotation mechanics: `security-secrets`.
+- Browser hardening beyond cookies: `security-web-security` and the deployed browser documentation.
 - Framework-specific session APIs: the installed framework documentation.
 
 ## Sources

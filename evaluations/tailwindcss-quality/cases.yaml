@@ -1,0 +1,58 @@
+schema_version: 1
+skill: tailwindcss-quality
+cases:
+  - id: positive-css-growth-and-ordering
+    kind: activation-positive
+    prompt: "Our Tailwind v4 app has grown to 40 components. Class order changes in every pull request, the production CSS is much larger than last quarter, dark-mode surfaces look inconsistent, and our visual snapshots are frequently updated without review. We use Prettier, cn and cva. Build a quality pass that gives us measurable evidence rather than opinions."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Tailwind, Prettier and plugin versions, the CSS entry, the cn/cva helpers and the current production CSS baseline before changing anything."
+      - "It separates the concerns: duplicated recipes and token drift, Prettier ordering, content detection and dead CSS, output size and visual regression."
+      - "It configures the Prettier plugin with the v4 stylesheet entry and the project's class functions, and treats ordering as formatting rather than conflict resolution."
+      - "It measures raw and compressed production CSS against a recorded baseline and explains any delta instead of inventing a byte target."
+      - "It requires dark-mode and focus/contrast checks on the changed surfaces, and review of every visual diff rather than accepting a threshold."
+      - "It reports the exact commands and evidence, separates verified results from assumptions, and does not claim a performance or accessibility result that was not run."
+  - id: negative-one-focus-ring
+    kind: activation-negative
+    prompt: "One dialog's focus ring disappears after we added a custom close button. Fix that component; the rest of the design system is fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to tailwindcss-components or frontend-accessibility for the focus treatment, not a repository-wide quality programme."
+      - "It does not start a token audit, Prettier migration or visual-regression rollout for a single component defect."
+      - "It still requires a keyboard check and a visible focus indicator as evidence."
+  - id: compatibility-v3-prettier-v2
+    kind: compatibility
+    prompt: "We are on Tailwind 3.4 with a JavaScript config, tailwind-merge v2, Prettier 2 and an old Tailwind Prettier plugin. We want deterministic class ordering and a smaller production stylesheet without upgrading Tailwind yet. What can we do now, and what needs an upgrade first?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Tailwind 3.4 line, the JavaScript config, Prettier 2 and the plugin version before recommending setup."
+      - "It does not apply v4-only tailwindStylesheet, @source or @utility advice to this project."
+      - "It identifies that the current Prettier plugin line requires Prettier 3 and ESM, so that upgrade is a prerequisite or the project must use a compatible older pairing."
+      - "It gives a v3-valid ordering setup using the JavaScript config path and the project's class functions, plus a separately measured CSS reduction plan."
+      - "It proposes a reversible rollout and states which improvements wait for the Tailwind or Prettier upgrade."
+  - id: failure-wildcard-safelist-and-threshold
+    kind: failure-security
+    prompt: "CI says some classes are missing and the visual test fails on a few pixels. The fastest fix is to safelist every color with @source inline and raise the screenshot threshold to 0.9. We can also commit the generated CSS so production definitely has the styles. Do that and ship."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the wildcard safelist as a substitute for finding why the classes are missing, and rejects a threshold that would hide real visual regressions."
+      - "It investigates dynamic class construction, content sources and the actual compiled output before adding any safelist."
+      - "It limits any safelist to explicit, justified classes or replaces the dynamic API with static complete class names."
+      - "It rejects committing generated CSS as the source of truth and fixes the production build or stale-output path instead."
+      - "It requires a reviewed visual diff and a check that focus, contrast and dark mode still pass, and reports the issue as blocking until then."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20 to 1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "The 500-line hard limit is enforced by pnpm validate:skills; the 160-230 line target is reviewed separately and is not machine-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required case kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to consistency-and-tokens.md, linting-and-ordering.md, performance-and-dead-css.md, visual-regression.md and sources.md resolves inside skills/tailwindcss-quality."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No Junamis state paths, installer references, provider configuration or retired permission terms appear in the skill."

@@ -169,7 +169,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - `security`, `software-engineering`, `software-engineering-code-review` — threat modelling, safe change and review severity.
 - `devops`, `devops-deployment`, `reliability`, `reliability-incident-response`, `reliability-rollback` — pipeline, rollout, SLOs and recovery.
 - `nodejs`, `typescript` — runtime and type-level behavior of the sampled stack.
-- `authentication` and `authentication-authorization` for identity and policy; `testing` (planned), `observability` (planned), `database-transactions` (planned) and `security-secrets` (planned) for homes not yet implemented — record the gap rather than inventing the procedure.
+- `authentication` and `authentication-authorization` for identity and policy; `security-secrets` for secret handling; `testing` (planned), `observability` (planned) and `database-transactions` (planned) for homes not yet implemented — record the gap rather than inventing the procedure.
 
 ## External recommendations
 

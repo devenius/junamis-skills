@@ -36,7 +36,7 @@ Activate when:
 - Framework rendering, reactivity or component lifecycle: use the detected framework skill.
 - Test strategy, coverage policy or test-level selection: use `testing` or `testing-unit` (planned); this skill supplies the regression shape only.
 - General error taxonomy, user-facing failure policy or incident response: use `software-engineering-error-handling` (planned) or the reliability skill.
-- An active security exploit or authorization bypass: contain it first with `security` or `security-web-security` (planned), then return here for the language mechanism.
+- An active security exploit or authorization bypass: contain it first with `security` or `security-web-security`, then return here for the language mechanism.
 
 ## Project discovery
 
@@ -173,7 +173,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `software-engineering-error-handling` (planned) — error taxonomy and user-facing failure policy beyond JavaScript mechanics.
 - `software-engineering-concurrency` (planned) — general concurrency reasoning; this skill supplies the JavaScript event-loop and promise specifics.
 - `testing` / `testing-unit` (planned) — test design; this skill supplies the regression shape.
-- `security` / `security-web-security` (planned) — when coercion, prototype pollution or XSS is a security issue rather than a correctness bug.
+- `security` / `security-web-security` — when coercion, prototype pollution or XSS is a security issue rather than a correctness bug.
 - `package-managers-javascript` (planned) — when the module question is dependency resolution rather than language semantics.
 
 ## External recommendations

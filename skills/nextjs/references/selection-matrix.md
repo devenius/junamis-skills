@@ -18,9 +18,9 @@ Load when a Next.js request is broad enough that several capabilities could appl
 
 | Task shape | Select | Add cross-domain | Deliberately leave out |
 |---|---|---|---|
-| Authenticated dashboard with filters and a create form | `nextjs-architecture`, `nextjs-rendering`, `nextjs-data-access`, `nextjs-backend`, `nextjs-authentication`, `nextjs-caching` where cache policy is real | `database-transactions`, `backend-validation` (planned), `typescript-contracts` | `nextjs-seo`, `nextjs-performance` without measurement |
+| Authenticated dashboard with filters and a create form | `nextjs-architecture`, `nextjs-rendering`, `nextjs-data-access`, `nextjs-backend`, `nextjs-authentication`, `nextjs-caching` where cache policy is real | `database-transactions`, `backend-validation`, `typescript-contracts` | `nextjs-seo`, `nextjs-performance` without measurement |
 | Read-only marketing page with metadata and images | `nextjs-rendering`, `nextjs-seo`, `nextjs-performance` only with a budget | `frontend`, `frontend-accessibility`, `performance` | `nextjs-authentication`, `nextjs-backend`, `nextjs-data-access` |
-| Checkout mutation with money and stock invariants | `nextjs-backend`, `nextjs-authentication`, `nextjs-data-access` | `backend-validation` (planned), `database-transactions` (planned), `security` | `nextjs-seo`, `nextjs-performance` |
+| Checkout mutation with money and stock invariants | `nextjs-backend`, `nextjs-authentication`, `nextjs-data-access`, `backend-validation`, `security` | `database-transactions` (planned) | `nextjs-seo`, `nextjs-performance` |
 | Hybrid `app/` + `pages/` with conflicting redirects | `nextjs-architecture`, `nextjs-middleware`, `nextjs-migration` | `frontend` for shared navigation method | A full rewrite; `nextjs-deployment` unless the target changes |
 | Cache serves one tenant's data to another | `nextjs-caching`, `nextjs-data-access`, `nextjs-authentication` | `security` | `nextjs-rendering` unless the output mode is also wrong |
 | Bundle or image regression with a measured budget | `nextjs-performance`, `nextjs-frontend` only if the client boundary is implicated | `performance` | `nextjs-caching`, `nextjs-backend` |
@@ -48,7 +48,7 @@ Load when a Next.js request is broad enough that several capabilities could appl
 
 | Concern | Ready skill | Planned skill to name, not invent |
 |---|---|---|
-| Input validation and payload contracts | `typescript-contracts` | `backend` (planned), `backend-validation` (planned) |
+| Input validation and payload contracts | `typescript-contracts` | `backend`, `backend-validation` |
 | Multi-row invariants and isolation | `database` | `database-transactions` (planned) |
 | Authorization policy and session model | `security` | `authentication` (planned), `authentication-authorization` (planned) |
 | Rollout, health checks, rollback | `devops`, `devops-deployment` | — |
@@ -70,7 +70,7 @@ Load when a Next.js request is broad enough that several capabilities could appl
 Request: "Add an authenticated invoice dashboard with a status filter and a create form; we deploy to our own Kubernetes cluster."
 
 - Discovery: Next 16, React 19.2, App Router only, `proxy.ts` present, Postgres via an ORM, no shared cache.
-- Selected: `nextjs-architecture`, `nextjs-rendering`, `nextjs-data-access`, `nextjs-backend`, `nextjs-authentication`, `nextjs-caching` to record the route is intentionally uncached, `nextjs-deployment` for the target smoke. Cross-domain: `database-transactions` (planned), `backend-validation` (planned), `typescript-contracts`, `devops-deployment`.
+- Selected: `nextjs-architecture`, `nextjs-rendering`, `nextjs-data-access`, `nextjs-backend`, `nextjs-authentication`, `nextjs-caching` to record the route is intentionally uncached, `nextjs-deployment` for the target smoke. Cross-domain: `database-transactions` (planned), `backend-validation`, `typescript-contracts`, `devops-deployment`.
 - Not selected: `nextjs-seo` (private), `nextjs-performance` (no measurement), `nextjs-middleware` (proxy unchanged), `nextjs-migration` (greenfield), `nextjs-testing` (existing harness covers the layer).
 - Slice: list with a `searchParams` filter, tenant-scoped server function and DTO, create action with validation and transaction, authorization-negative test, loading/empty/error boundaries, two-replica Kubernetes smoke.
 

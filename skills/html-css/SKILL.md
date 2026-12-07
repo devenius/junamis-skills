@@ -34,7 +34,7 @@ Deactivate when the task resolves to one child capability, or when the work belo
 | A dedicated WCAG audit, screen-reader test plan or conformance report | `frontend-accessibility` |
 | Web Vitals, bundle size, image optimization or rendering profiles | `frontend-performance` (planned) |
 | Visual language, typography scale, brand or interaction design | `ui-ux-design` (planned) |
-| Form persistence, authentication, authorization, CSRF or server validation | `backend`, `authentication-authorization`, `security-web-security` (planned) |
+| Form persistence, authentication, authorization, CSRF or server validation | `backend`, `authentication-authorization` (planned), `security-web-security` (planned) |
 | One narrow concern such as a form label, a cascade conflict or a card grid | The matching child skill directly |
 
 This family does not choose a framework, install tooling, configure hosting or replace a product design decision.

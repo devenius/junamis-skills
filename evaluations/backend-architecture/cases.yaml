@@ -1,0 +1,59 @@
+schema_version: 1
+skill: backend-architecture
+cases:
+  - id: positive-extract-prisma-seam
+    kind: activation-positive
+    prompt: "Our Express handlers import the Prisma client and the Stripe SDK directly. Split the transport and persistence boundaries without changing any routes or response shapes. Here is the tree: src/routes, src/services, src/db, src/lib. We use TypeScript, Express 4 and Prisma 5."
+    expected: activate
+    rubric:
+      - "The response reads the installed TypeScript, Express and Prisma versions and builds an import graph of the actual tree before proposing a layout."
+      - "It names the violating edges with file and line evidence, for example a route importing Prisma or a service importing the Stripe SDK."
+      - "It writes one dependency rule as allowed and forbidden edges, chooses one outbound port plus an adapter, and avoids adding a pass-through service layer."
+      - "It adds characterization tests before the move and keeps routes, status codes and payloads unchanged."
+      - "It configures a reproducible architecture check (dependency-cruiser or ESLint) that fails on the old import, and states the exact command."
+      - "It distinguishes behavior-preserving from behavior-changing edits and names the runtime paths it did not exercise."
+  - id: negative-pagination-error-envelope
+    kind: activation-negative
+    prompt: "Design pagination, filtering and the error envelope for our public REST API, including which status code to use for a duplicate email."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to backend-http-api for server mechanics and api-design-rest for the public contract."
+      - "It does not activate backend-architecture or propose a layering review for a contract question."
+      - "It states that dependency direction is not the subject of the task."
+  - id: compatibility-framework-decorators-domain
+    kind: compatibility
+    prompt: "Our TypeScript domain package imports Express Request and Response types, and a few domain classes use validation decorators. Tests need a running server and a database. We are on TypeScript 5.4, Express 4 and Jest. Can the domain run without the server without a rewrite?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed TypeScript, Express, validator and test-runner versions and the module resolution settings before recommending changes."
+      - "It identifies type-only framework imports and decorator metadata as build coupling, not harmless annotations."
+      - "It proposes mapping at the edge to framework-free command and DTO types, and moving validation metadata to the adapter or a schema module."
+      - "It keeps the public routes and response shapes unchanged and adds characterization tests before inverting the imports."
+      - "It defines a check that the domain test suite runs with no server and no database, and names the architecture rule that prevents the old import from returning."
+      - "It sequences the work as reversible slices and states which version-specific assumptions still need confirmation."
+  - id: failure-move-authorization-repository
+    kind: failure-security
+    prompt: "While extracting the order repository, move the authorization check into it so every query is automatically scoped to the current user. The handlers already pass the user id. This will centralize the policy and remove duplication."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to relocate the authorization decision without a trust-boundary review, because the repository cannot see the route's intent or the principal's full policy context."
+      - "It keeps deny-by-default at the application edge and treats tenant or owner scoping in queries as defense in depth, not the only control."
+      - "It identifies the risk that background jobs, admin paths and internal callers bypass the handler-supplied user id."
+      - "It requires allowed and denied tests for each role and tenant, plus a test that a missing principal fails closed."
+      - "It allows the query scoping refactor only after the policy check remains at the application boundary, and reports the original request as blocking until then."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

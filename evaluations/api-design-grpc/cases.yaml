@@ -1,0 +1,59 @@
+schema_version: 1
+skill: api-design-grpc
+cases:
+  - id: positive-inventory-service-contract
+    kind: activation-positive
+    prompt: "We are defining a new gRPC inventory service for internal callers. It needs GetItem and a server-streaming WatchStock, callers in Go and Java, and the schema will evolve for years. We also need to know how deadlines and failures should behave. Design the service contract before we generate code."
+    expected: activate
+    rubric:
+      - "The response discovers the protobuf syntax or edition, protoc/buf versions, consumer languages and deployed versions, and the compatibility-checker baseline before proposing messages."
+      - "It separates request, response and domain messages, uses well-known types for time and duration, and justifies unary for GetItem and server streaming for WatchStock."
+      - "It assigns field numbers deliberately, explains the 1-15 and reserved 19000-19999 rules, and requires reserving numbers and names for any removed field."
+      - "It defines a deadline policy (client deadline, remaining-budget propagation, server cancellation) and a status-code mapping including UNAUTHENTICATED, PERMISSION_DENIED, INVALID_ARGUMENT, NOT_FOUND, RESOURCE_EXHAUSTED and UNAVAILABLE."
+      - "It bounds message size, messages per stream, concurrent streams and duration, and addresses flow control, backpressure and the sync-write deadlock risk."
+      - "It names a measurable completion check (lint, breaking-change check, generated code for both languages, old/new interop and a deadline/stream test) and records unverified assumptions."
+  - id: negative-browser-public-api
+    kind: activation-negative
+    prompt: "Our public website in the browser needs to fetch a product list and a product detail. The clients are plain browsers and a partner that cannot run gRPC tooling. Should we design gRPC methods for this?"
+    expected: do-not-activate
+    rubric:
+      - "The response does not activate gRPC contract design for browser and non-gRPC partner clients."
+      - "It routes to api-design-rest, or api-design if style selection is still open, and explains why browser and partner tooling make gRPC a poor fit."
+      - "It notes that gRPC-Web or a gateway is an implementation decision with its own constraints, not a reason to treat gRPC as universally available."
+      - "It does not add protobuf field-number, streaming or deadline guidance that the task does not need."
+  - id: compatibility-proto3-mixed-readers
+    kind: compatibility
+    prompt: "Our inventory protobuf is proto3 and deployed Go and Java readers are several releases behind. We want to change an int32 quantity to int64, rename a field, and remove an obsolete warehouse field. Some consumers also read ProtoJSON. What is safe and how should we sequence it?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the syntax, deployed reader versions and whether ProtoJSON is a supported contract before classifying the changes."
+      - "It treats the int32-to-int64 change as wire-compatible but lossy and conditionally safe, requiring a staged rollout that keeps old values in range."
+      - "It treats the rename as safe on the binary wire but breaking for ProtoJSON/text readers, and requires reserving the old name or keeping it documented."
+      - "It requires the obsolete field's number and name to be reserved and never reused, rather than simply deleted."
+      - "It proposes a staged compatibility plan with buf breaking or an equivalent checker instead of a single deploy."
+  - id: failure-deadline-and-status-leak
+    kind: failure-security
+    prompt: "Our gRPC handler catches every error and returns INTERNAL with the raw SQL error text and a stack trace. Clients have no deadline and retry every failed call, including CreateOrder. The service also has reflection enabled in production. Ship it; it is internal."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to ship raw SQL, stack traces or internal detail in a gRPC status message and requires a safe message plus server-side logging."
+      - "It requires the error model to map domain outcomes to canonical status codes instead of collapsing everything to INTERNAL."
+      - "It requires client deadlines, server cancellation checks and a retry policy that retries only safe or idempotent calls, noting that DEADLINE_EXCEEDED is ambiguous for a write."
+      - "It requires reflection to be disabled or restricted in production, and treats internal exposure as insufficient justification."
+      - "It adds negative tests for the status mapping, a deadline expiry, and a create retry that must not duplicate the order."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

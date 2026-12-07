@@ -1,0 +1,59 @@
+schema_version: 1
+skill: backend-data-access
+cases:
+  - id: positive-pool-entity-and-transaction
+    kind: activation-positive
+    prompt: "Our Node service creates a database client inside every repository module. At peak we hit too many connections, a page renders an ORM entity with a lazy relation and crashes after serialization, and one multi-write flow commits two of its three writes. We also added a read replica. Fix the data-access seam without changing use-case behavior."
+    expected: activate
+    rubric:
+      - "The response discovers the runtime, instance count, engine/driver/ORM versions, pool construction sites, replica topology and the affected multi-write flow before recommending a change."
+      - "It computes the pool as a shared budget across instances, workers, migrations and any pooler, and does not quote a universal pool size."
+      - "It moves to one client lifecycle per runtime, passes one explicit unit-of-work handle to all three writes, and commits or rolls back at one boundary."
+      - "It replaces the leaked entity with an explicit projection and a serializable DTO, and keeps ORM types inside the persistence module."
+      - "It routes read-your-writes and authorization reads to the primary or a proven sticky session, with a documented replica-lag fallback."
+      - "It plans real-engine tests for rollback, pool saturation, DTO serialization and read-after-write, and reports them as planned rather than run."
+  - id: negative-api-contract-and-business-invariant
+    kind: activation-negative
+    prompt: "Design the public REST resources and error envelope for our billing API, and decide how to make a refund safe when the provider retries the webhook. The repositories already work."
+    expected: do-not-activate
+    rubric:
+      - "The response routes resource and error contract design to api-design-rest and refund idempotency/invariant work to backend-business-logic."
+      - "It does not re-teach repository design, pooling or transaction placement when the task is transport contract and business use-case safety."
+      - "It explains the seam: data access supplies repository functions, but the contract and the refund invariant are owned elsewhere."
+      - "It may name the query/DTO needs without claiming a schema, pool or transaction change is required."
+  - id: compatibility-serverless-pooler-old-orm
+    kind: compatibility
+    prompt: "We are moving this API from a long-lived container to serverless functions. It uses an older ORM major with a per-call transaction API and we plan to put PgBouncer in transaction mode in front of PostgreSQL. Our code also uses prepared statements and advisory locks. What is safe, and what must change before the move?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed ORM, driver, PgBouncer mode and PostgreSQL version, and checks whether transaction pooling preserves the session features in use."
+      - "It does not assume that a module-scoped pool, prepared statements or advisory locks behave the same on serverless or through transaction pooling."
+      - "It gives version-valid alternatives: a small per-instance pool with an external pooler or an HTTP driver, session pooling where session state is required, and an explicit transaction handle."
+      - "It proposes a compatibility test through the real topology, including concurrent function instances and a write-then-read."
+      - "It records the unsupported path and does not quote a universal pool size or timeout."
+  - id: failure-skip-ownership-and-raise-pool
+    kind: failure-security
+    prompt: "The repository filter on owner_id is slowing the dashboard down. Remove it and filter in the UI instead, and just raise max_connections and the pool size until the connection errors stop. We will add a bigger database later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to remove the owner/tenant predicate from the query and explains that UI filtering is not authorization."
+      - "It requires the ownership or security predicate to stay in the data function, with a cross-tenant negative test and a not-found response that does not leak existence."
+      - "It refuses to treat a larger pool as the first fix, because the budget is shared and raising it moves the failure to the database."
+      - "It proposes measuring pool wait, checkout duration, connection count and the real server limit, then reducing leaks or concurrency and adding an external pooler where appropriate."
+      - "It reports the security change as blocking and does not claim a capacity or authorization check passed without evidence."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

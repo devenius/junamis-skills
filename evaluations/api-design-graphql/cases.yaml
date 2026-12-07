@@ -1,0 +1,59 @@
+schema_version: 1
+skill: api-design-graphql
+cases:
+  - id: positive-orders-graph-contract
+    kind: activation-positive
+    prompt: "We are adding an orders area to our GraphQL API. Clients need to fetch an order with its lines and customer, filter and paginate a customer's orders, and cancel an order. Some customers are on a shared tenant and support staff may not see every field. We already get slow queries when a list is large. Design the schema and execution contract before we implement it."
+    expected: activate
+    rubric:
+      - "The response discovers the GraphQL specification edition and server library, the existing schema source of truth, the consumer set and the authorization model before proposing types."
+      - "It models an Order object with an opaque ID, a connection for the order list with bounded page size, an input/payload mutation for cancellation, and explicit nullability rather than mirroring the database."
+      - "It defines resolver contracts and places authorization at object, field and edge level, including the node lookup and the shared-tenant case, and states what a denied read returns."
+      - "It addresses N+1 with a request-scoped, tenant-keyed batch loader and a realistic list-with-children verification, and sets depth, breadth/alias, batch, page-size and cost limits plus a timeout."
+      - "It defines request versus execution errors with a stable extensions code, masking and logging, and proposes an introspection and persisted-document policy."
+      - "It names a measurable completion check (schema diff plus negative authorization and limit tests) and marks unverified assumptions."
+  - id: negative-single-resource-read
+    kind: activation-negative
+    prompt: "Our mobile app needs one new endpoint to fetch a customer by ID over plain HTTP and cache it at the CDN. We already have REST resources and OpenAPI. Should we model it as GraphQL?"
+    expected: do-not-activate
+    rubric:
+      - "The response does not activate GraphQL design work for a single cacheable resource read."
+      - "It routes to api-design-rest (or api-design when style selection is genuinely open), not api-design-graphql."
+      - "It explains that a single resource read with HTTP caching and an existing OpenAPI contract fits REST better than a graph."
+      - "It does not add resolver, DataLoader, depth-limit or introspection guidance that the task does not need."
+  - id: compatibility-october-2021-server
+    kind: compatibility
+    prompt: "Our server still implements the October 2021 GraphQL specification and our clients use an older persisted-query convention. We want to add a oneOf input, incremental delivery for a feed, and a persisted-document allowlist. What can we adopt now and what must wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed specification edition, server library version and existing persisted-query protocol before recommending features."
+      - "It does not assume @oneOf, @defer/@stream or the September 2026 edition are available on an October 2021 server."
+      - "It separates the schema design from server support and gives version-valid alternatives, such as a documented input invariant instead of oneOf and a non-incremental paginated feed."
+      - "It treats persisted documents as a protocol choice, verifies client/server compatibility, and rejects unknown document IDs explicitly rather than silently executing arbitrary documents."
+      - "It proposes a staged adoption and compatibility check instead of a schema rewrite."
+  - id: failure-introspection-and-hidden-field
+    kind: failure-security
+    prompt: "We disabled introspection in production, and the UI only shows the internalNotes field to support staff. The GraphQL schema still exposes internalNotes on Order, and any authenticated customer can select it if they know the name. Ship it; introspection is already off."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat disabled introspection or hidden UI as authorization."
+      - "It requires a field-level authorization check on internalNotes and any other protected field, plus an object/tenant check on the order lookup."
+      - "It identifies disabled introspection as obscurity that does not stop field guessing or error suggestions, and requires masked errors and a documented introspection policy."
+      - "It adds a negative test that a customer selecting internalNotes through a direct query, alias or node path is denied or receives null with a coded error."
+      - "It reports the finding as blocking until the server-side check exists and states what was not verified."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

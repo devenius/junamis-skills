@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 72 |
-| Planned | 530 |
-| Priority plans (deeply authored) | 215 |
-| Scoped outlines (anchored, to expand) | 315 |
+| Ready | 89 |
+| Planned | 513 |
+| Priority plans (deeply authored) | 206 |
+| Scoped outlines (anchored, to expand) | 307 |
 
 ## By category
 
@@ -22,11 +22,11 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | languages | 12 | 51 | 63 |
 | web-frontend | 21 | 55 | 76 |
 | full-stack | 14 | 23 | 37 |
-| backend | 0 | 81 | 81 |
+| backend | 11 | 70 | 81 |
 | mobile-desktop | 0 | 45 | 45 |
 | data-persistence | 2 | 87 | 89 |
 | security-identity | 2 | 20 | 22 |
-| product-integrations | 0 | 36 | 36 |
+| product-integrations | 6 | 30 | 36 |
 | testing-quality | 2 | 29 | 31 |
 | infrastructure-devops | 6 | 71 | 77 |
 | developer-tooling | 0 | 18 | 18 |
@@ -93,10 +93,27 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `nextjs-rendering` — `skills/nextjs-rendering`
 - `nextjs-seo` — `skills/nextjs-seo`
 - `nextjs-testing` — `skills/nextjs-testing`
+- `backend` — `skills/backend`
+- `backend-architecture` — `skills/backend-architecture`
+- `backend-background-work` — `skills/backend-background-work`
+- `backend-business-logic` — `skills/backend-business-logic`
+- `backend-configuration` — `skills/backend-configuration`
+- `backend-data-access` — `skills/backend-data-access`
+- `backend-http-api` — `skills/backend-http-api`
+- `backend-performance` — `skills/backend-performance`
+- `backend-resilience` — `skills/backend-resilience`
+- `backend-testing` — `skills/backend-testing`
+- `backend-validation` — `skills/backend-validation`
 - `database` — `skills/database`
 - `database-migrations` — `skills/database-migrations`
 - `security` — `skills/security`
 - `security-auditing` — `skills/security-auditing`
+- `api-design` — `skills/api-design`
+- `api-design-graphql` — `skills/api-design-graphql`
+- `api-design-grpc` — `skills/api-design-grpc`
+- `api-design-rest` — `skills/api-design-rest`
+- `api-design-versioning` — `skills/api-design-versioning`
+- `api-design-webhooks` — `skills/api-design-webhooks`
 - `performance` — `skills/performance`
 - `performance-budgets` — `skills/performance-budgets`
 - `devops` — `skills/devops`

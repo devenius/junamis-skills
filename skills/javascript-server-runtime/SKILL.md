@@ -30,8 +30,8 @@ Activate when:
 
 - **Designing a package's conditional `exports`, `type` or workspace layout.** Use `nodejs-packaging`; this capability diagnoses the resolver, it does not redesign the package boundary.
 - **Node-specific event-loop lag, worker threads, memory or profiling.** Use `nodejs-runtime` / `nodejs-performance` once the issue is measured and Node-specific.
-- **HTTP contract, status codes or API envelopes.** Use `api-design` / `backend-http-api` (planned).
-- **Retry, circuit-breaker or resilience policy above the runtime.** Use `backend-resilience` (planned).
+- **HTTP contract, status codes or API envelopes.** Use `api-design` / `backend-http-api`.
+- **Retry, circuit-breaker or resilience policy above the runtime.** Use `backend-resilience`.
 - **Browser `fetch`, DOM, workers or CORS.** Use `javascript-browser-runtime`.
 - **Pure promise/closure/iterator semantics with no server host.** Use `javascript-language`.
 - **A measured latency regression with no code change.** Use the performance family before changing runtime code.
@@ -194,8 +194,8 @@ Load only what the task needs; this capability does not require the whole JavaSc
 - `nodejs` / `nodejs-runtime` — Node-specific event loop, workers, signals and process lifecycle once the host is known.
 - `nodejs-packaging` — when resolution depends on `exports`, module type or workspace layout.
 - `nodejs-performance` — when the issue is measured lag, memory or profiling rather than a lifetime bug.
-- `backend-http-api` and `backend-resilience` (both planned) — HTTP semantics, retries, timeouts and failure policy above the runtime.
-- `api-design` (planned) — contract design; this capability implements only the runtime side.
+- `backend-http-api` and `backend-resilience` — HTTP semantics, retries, timeouts and failure policy above the runtime.
+- `api-design` — contract design; this capability implements only the runtime side.
 - `testing-integration` (planned) — real-resource test design when the harness needs more than the shape above.
 - `security-secrets` / `security-web-security` (both planned) — redaction, SSRF, TLS and untrusted upstream behavior.
 - `observability` (planned) — when the fix needs metrics or traces to prove resource and latency behavior.

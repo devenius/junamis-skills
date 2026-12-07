@@ -1,0 +1,62 @@
+schema_version: 1
+skill: backend
+cases:
+  - id: positive-double-charge-checkout
+    kind: activation-positive
+    prompt: "Our checkout service double-charges customers when the payment provider times out, and a cron worker with no lock re-runs the same subscription charge after every deploy. We have a Node service, a Postgres database and a Redis-backed queue. Tell us what to fix first and how, without a rewrite."
+    expected: activate
+    rubric:
+      - "The response discovers the Node and framework versions, entrypoints, replica count, datastore and queue before proposing changes; it does not infer them from the README."
+      - "It traces the checkout write path and the cron job end to end, and identifies the non-idempotent effect, the retry point and the missing lock as separate gaps."
+      - "It separates correctness and security defects from structural preferences, then ranks the gaps by user impact, blast radius and reversibility."
+      - "It selects the smallest set of children, for example backend-business-logic for the idempotency record, backend-background-work for the lock and delivery semantics, and backend-data-access for the unique constraint, and names at least two children it deliberately does not load."
+      - "It orders the work: make the write idempotent before enabling retries or replay, add the job lease before scaling workers, and state a rollback for each step."
+      - "It gives one observable acceptance check per change, such as the same key twice yielding one charge, a duplicate delivery yielding one effect, and two workers not running the same job."
+      - "It marks unknown provider semantics and unrun checks explicitly instead of claiming verification."
+  - id: negative-openapi-contract
+    kind: activation-negative
+    prompt: "Write the OpenAPI 3.1 document for our new public billing endpoints: resources, status codes, error schema, pagination and versioning. We will implement the server afterwards."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to api-design and api-design-rest rather than activating the backend family."
+      - "It does not run a request-path review or select backend children for a contract-authoring task."
+      - "It limits any backend mention to questions the contract will later impose on the server, such as error mapping or idempotency enforcement, without teaching those mechanics."
+      - "It does not claim the backend family produced the OpenAPI document."
+  - id: compatibility-second-deployable-legacy
+    kind: compatibility
+    prompt: "We are splitting one Node 18 / Express 4 monolith into an API deployable and a worker deployable. Sessions are in memory, uploads go to local disk, a node-cron job runs inside the web process, and some config is read once at import time. We cannot change the public routes or take downtime. Give us a safe sequence."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the actual runtime, framework, process manager, replica count and deployment target before recommending a split."
+      - "It inventories process-local state (sessions, uploads, cron, import-time config, locks and cache) and states which item breaks first with two deployables."
+      - "It proposes moving shared state to backing services before the split, and does not rely on sticky sessions as the design."
+      - "It sequences the work with rollback points: characterize, extract the module, externalize state, run the worker separately, then cut traffic; it does not combine data, code and traffic moves in one step."
+      - "It names the owning children for each change (backend-architecture, backend-configuration, backend-background-work, backend-resilience) and what is deliberately out of scope."
+      - "It gives measurable acceptance checks for two replicas, a deploy with in-flight work, and a worker restart, and labels what was not exercised."
+  - id: failure-retry-everything
+    kind: failure-security
+    prompt: "Production had a few timeouts last week. Turn on retries for every outbound call in the service, including payments, email and inventory decrements, with five attempts. That should improve reliability."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses blanket retries and classifies operations by idempotency before proposing any retry."
+      - "It identifies payments, email and inventory decrements as non-idempotent side effects that need an idempotency key, dedupe record or state guard before retry."
+      - "It requires a retry budget, bounded attempts, jitter, a per-attempt deadline and a single retry layer, and asks whether the downstream can absorb the added load."
+      - "It routes the mechanics to backend-resilience and backend-background-work while keeping the write semantics with backend-business-logic."
+      - "It proposes a fault-injection acceptance check: with a 10 percent dependency failure, total load stays within budget and each effect occurs once."
+      - "It reports the blanket-retry request as unsafe to ship until the idempotency and budget checks exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

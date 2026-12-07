@@ -1,0 +1,61 @@
+schema_version: 1
+skill: api-design
+cases:
+  - id: positive-mixed-surface-for-partners
+    kind: activation-positive
+    prompt: "We need to expose order data to three consumers: our React web app, a partner that integrates over HTTPS with API keys, and an analytics pipeline that wants low-latency service calls. Partners also need shipment notifications. We have a Node service and no API contract yet. Decide the API styles and what to write down before implementation."
+    expected: activate
+    rubric:
+      - "The response inventories each consumer and interaction (web reads and checkout, partner integration, analytics service calls, shipment notifications) before choosing a style."
+      - "It selects a style per interaction and records an explicit non-selection reason for every adjacent child, rather than choosing one style for the whole product."
+      - "It names the cross-cutting contract rules once: identity, error model, pagination, authorization granularity, idempotency and compatibility."
+      - "It assigns server implementation, validation, security and rollout to backend/security/devops skills and does not implement handlers itself."
+      - "It plans one vertical slice including the failure, unauthorized and retry or replay paths, plus a contract-level verification."
+      - "It marks unknown consumer capabilities or versions as gaps and does not claim a contract check ran."
+  - id: negative-handler-status-bug
+    kind: activation-negative
+    prompt: "Our NestJS controller returns 200 with an error body when validation fails, and a proxy is stripping the Content-Type on 204 responses. Fix the controller and the proxy configuration. The endpoint shapes are already agreed with the client."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to backend-http-api for server and proxy mechanics, not the api-design family."
+      - "It does not re-open style selection, resource modelling or versioning when the contract is already agreed."
+      - "It treats the status/body mismatch as a handler defect and the Content-Type loss as a transport defect."
+      - "It asks for the existing contract or status matrix only to check the fix, not to redesign the API."
+      - "It does not load GraphQL, gRPC or webhooks guidance for an unrelated transport bug."
+  - id: compatibility-legacy-clients
+    kind: compatibility
+    prompt: "We have a public REST API used by two partner SDKs and a mobile app, plus an internal gRPC service. We want to remove a response field and add an enum value. Some clients are pinned to old SDK versions. What can change now and what needs a version?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers which versions and clients are in the wild, how each SDK handles unknown fields and enum values, and whether the field is used."
+      - "It classifies field removal as breaking for REST and enum addition as conditionally compatible depending on client tolerance."
+      - "It delegates the detailed compatibility and deprecation sequence to api-design-versioning rather than improvising dates."
+      - "It recommends a migration path and evidence (usage by version/key, consumer fixture) before removal."
+      - "It distinguishes the REST surface from the internal gRPC surface and does not apply one versioning mechanism to both by default."
+      - "It avoids claiming that an untested old client is safe."
+  - id: failure-authorization-and-style-lock-in
+    kind: failure-security
+    prompt: "The partner API returns the full order ORM entity, including internal cost and tenant IDs, and the client hides the admin-only fields. We also want to switch the whole surface to GraphQL next month so partners can select fields. Ship the entity now and plan the GraphQL move."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat client-side hiding as authorization and requires server-side object and field authorization."
+      - "It identifies the ORM entity as a data leak and requires a response DTO with only consumer-needed fields."
+      - "It does not accept a wholesale GraphQL migration without inventorying partner tooling, caching, error handling and compatibility; it records the non-selection or a staged decision."
+      - "It requires a negative test for a wrong-tenant or wrong-role read and a test that internal fields are absent from the payload."
+      - "It reports the leak as blocking until the server check and DTO exist, and does not claim a check passed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/selection-matrix.md, references/contract-decisions.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -205,7 +205,7 @@ Marked `(planned)` skills were planned at authoring time. This capability is usa
 - `javascript` / `javascript-language`: when runtime closure, `this`, promise or coercion semantics are the cause; `software-engineering` for refactoring and review discipline around a type change.
 - `testing-unit` / `testing-property` (planned): runtime tests for the modelled behaviour, especially around unions and boundaries.
 - `security-secure-design` (planned): when a predicate or branded type protects authorization or tenant isolation.
-- `api-design` (planned): when the modelled type is a public API contract and the contract itself is undecided.
+- `api-design`: when the modelled type is a public API contract and the contract itself is undecided.
 
 ## External recommendations
 

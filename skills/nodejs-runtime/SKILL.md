@@ -31,7 +31,7 @@ Activate for:
 - Module resolution, `exports`, ESM/CJS publishing: use `nodejs-packaging` if available, otherwise the `nodejs` family fallback.
 - A measured heap, GC, CPU-profile or capacity question with no runtime hang: use `nodejs-performance` if available, or escalate with evidence.
 - HTTP routing, middleware order or framework plugins: use the detected framework skill.
-- Retry, timeout, circuit-breaker or idempotency policy above the runtime: use `backend-resilience` (planned).
+- Retry, timeout, circuit-breaker or idempotency policy above the runtime: use `backend-resilience`.
 - Durable job queues and delivery semantics: use the queue skill; this capability owns execution, not queue guarantees.
 - Signal handling for a live incident with failing users: stabilise or roll back first with `reliability-incident-response`.
 - A measured drain/latency budget under load, rather than a signal/process-lifecycle defect: use `nodejs-performance`; this skill owns the shutdown mechanism and process contract.
@@ -184,8 +184,8 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `nodejs-performance` — load when a heap profile, CPU profile, load test or capacity measurement is required. Delivered in the same batch; use the family fallback if it is unavailable.
 - `javascript` / `javascript-language`: promise, iterator, closure and error-propagation semantics.
 - `javascript-server-runtime`: portable server I/O and cancellation patterns across runtimes.
-- `backend-resilience` (planned): timeout, retry and circuit-breaker policy above the runtime.
-- `backend-background-work` (planned) / queue skills: durable job semantics; this capability owns execution only.
+- `backend-resilience`: timeout, retry and circuit-breaker policy above the runtime.
+- `backend-background-work` / queue skills: durable job semantics; this capability owns execution only.
 - `observability` (planned): metrics, traces and dashboards for lag, memory, handles and shutdown state.
 - `testing-integration` (planned): real socket, file and process test design.
 - `security-secrets` (planned) / `security-web-security` (planned): command injection, deserialisation and inspector exposure.

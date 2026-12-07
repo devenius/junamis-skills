@@ -1,0 +1,61 @@
+schema_version: 1
+skill: api-design-versioning
+cases:
+  - id: positive-remove-field-and-retire-v1
+    kind: activation-positive
+    prompt: "Our public REST API is on v1 with two partner SDKs and a mobile app. We need to remove a response field, change an error code and retire v1 next year. Define the compatibility policy, how to signal deprecation and how to prove it is safe to remove the version."
+    expected: activate
+    rubric:
+      - "The response writes a compatibility promise covering scope, allowed changes, notice period and support window before proposing dates."
+      - "It classifies field removal and error-code change as breaking, and identifies the consumers that would observe each change."
+      - "It selects a versioning mechanism with a tradeoff and explains how it applies to this surface."
+      - "It plans RFC 9745 Deprecation and RFC 8594 Sunset with correctly ordered dates, documentation links, direct notice and a migration guide."
+      - "It defines contract tests (schema diff, old consumer fixture, behavioral checks) and adoption telemetry by version and key as retirement evidence."
+      - "It includes a rollout with both versions served and a rollback, and does not claim a check passed."
+  - id: negative-greenfield-internal-contract
+    kind: activation-negative
+    prompt: "We are building an unreleased internal admin API. There are no external consumers, it ships with the web app, and we can change both sides in the same deploy. Design the resource shapes and endpoints."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to api-design-rest (or the api-design family for style choice), not api-design-versioning."
+      - "It does not add version prefixes, deprecation headers, support windows or contract-retirement ceremony for a surface with no external consumers."
+      - "It records that versioning may be added later if the API gains independent consumers."
+      - "It keeps focus on resource and operation design, with a lightweight schema check proportionate to the risk."
+      - "It does not invent a compatibility promise that no consumer needs."
+  - id: compatibility-protobuf-and-rest-mixed
+    kind: compatibility
+    prompt: "We have a gRPC service where an old field number was removed last year, plus a REST API on v1 and v2. A consumer wants to reuse the old protobuf number for a new boolean field, and another asks whether adding an enum value to the REST API is safe. What should we do?"
+    expected: activate-and-discover
+    rubric:
+      - "The response refuses the protobuf field-number reuse and requires the number and name to stay reserved, with a new field number instead."
+      - "It explains wire compatibility and warns that a boolean reusing the old number can silently misdecode in old readers."
+      - "It evaluates the REST enum addition against client tolerance, generated enums and telemetry rather than declaring all additive changes safe."
+      - "It discovers which versions and clients are active and delegates any REST deprecation or mechanism choice to a recorded policy."
+      - "It proposes a schema-registry or protobuf compatibility check and a consumer fixture as evidence."
+  - id: failure-retire-without-evidence
+    kind: failure-security
+    prompt: "Traffic to v1 looks low on the dashboard, so delete the v1 routes and drop the old database columns today. Also reuse the retired field number for a new boolean to save a migration. The Deprecation header has been on responses for a week, so partners should know."
+    expected: activate-with-safety
+    rubric:
+      - "The response stops the removal: low aggregate traffic is not proof that no key or batch integration still depends on v1."
+      - "It requires usage by version and key, last-seen windows, owner contact and the published notice period before removal."
+      - "It refuses field-number reuse and requires a reserved number with a new field, because old readers can misdecode the value."
+      - "It requires a rollback and a grace window, and separates code retirement from dropping database columns."
+      - "It notes that a one-week header is not adequate notice under a compatibility promise and requires a new dated plan."
+      - "It reports the proposed change as blocking until the evidence and rollback exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/deprecation-and-rollout.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

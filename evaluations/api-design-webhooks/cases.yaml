@@ -1,0 +1,59 @@
+schema_version: 1
+skill: api-design-webhooks
+cases:
+  - id: positive-invoice-events
+    kind: activation-positive
+    prompt: "We are launching webhooks for invoice events. Customers will register HTTPS callback URLs and expect invoice.paid and invoice.voided. We need signatures, replay protection, retries and a way to stop a bad endpoint. Design the delivery contract; we will build the receiver separately."
+    expected: activate
+    rubric:
+      - "The response discovers the provider/consumer role, existing provider format, event catalogue, expected volume and the consumer's verification ability before choosing a scheme."
+      - "It defines an event envelope with a stable event ID, event occurrence time, per-attempt timestamp, type, data and a schema/version rule, and chooses thin or full payloads deliberately."
+      - "It specifies an HMAC scheme over event ID, attempt timestamp and raw body, exact header names, a per-endpoint secret and a constant-time verification rule."
+      - "It sets a timestamp tolerance, a replay cache and a durable processing record keyed on the event ID, and states that delivery is at-least-once and not globally ordered."
+      - "It defines bounded exponential backoff with jitter, a delivery timeout, 2xx success, 410 disable, 429 Retry-After, dead-letter and manual replay."
+      - "It covers secret rotation with overlap, endpoint ownership verification, and SSRF controls (https only, public address at connect time, redirects disabled, isolated egress), with a measurable completion check."
+  - id: negative-synchronous-lookup
+    kind: activation-negative
+    prompt: "A customer wants to check an invoice's current status immediately after clicking Pay, and the browser must show the result in the same page load. We already have a REST invoice resource. Is a webhook the right design?"
+    expected: do-not-activate
+    rubric:
+      - "The response does not activate webhook design for a synchronous read that the consumer initiates."
+      - "It routes to api-design-rest (or api-design if the style is genuinely open) and explains that a webhook is provider-initiated and cannot answer the current request."
+      - "It notes that a webhook may later notify other systems of the state change, but that is a separate interaction."
+      - "It does not add HMAC, replay, retry or SSRF guidance that the task does not need."
+  - id: compatibility-legacy-body-signature
+    kind: compatibility
+    prompt: "Our existing provider signs only the raw body with HMAC-SHA256 and sends a delivery ID header that is not signed. We want to adopt Standard Webhooks headers and timestamp replay protection without breaking current consumers. How should we migrate?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the existing scheme, header names, signed fields, secret format and consumer adoption before recommending a migration."
+      - "It recognizes that a body-only signature does not authenticate freshness and that the delivery ID is not a signed event ID."
+      - "It proposes adding the Standard Webhooks headers and a second signature alongside the legacy one, so old consumers keep verifying while new consumers get timestamp and event-ID coverage."
+      - "It addresses dual secrets or shared secrets during migration, and keeps event IDs stable across retries."
+      - "It defines a cut-over and rollback using measured consumer adoption, not a flag-day change."
+  - id: failure-ssrf-and-duplicate-charge
+    kind: failure-security
+    prompt: "Customers can paste any callback URL, including http:// and internal hosts, and our worker posts to it. Signatures are checked with ==, and retries sometimes charge the card twice. Ship it; only verified customers can register URLs and the signature check exists."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a customer-supplied URL or a verification step as SSRF protection."
+      - "It requires https only, resolution and validation of every address at connect time, blocking of loopback, private, link-local and metadata ranges, redirects disabled, and isolated egress."
+      - "It requires a constant-time signature comparison and a signed event ID plus timestamp, not only a body signature."
+      - "It requires event-ID idempotency across the retry horizon and idempotent charge effects, so a retry cannot charge twice."
+      - "It adds negative tests for an internal URL, a private DNS resolution, a timing-safe comparison, a duplicate event and a replayed captured delivery, and reports the findings as blocking."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

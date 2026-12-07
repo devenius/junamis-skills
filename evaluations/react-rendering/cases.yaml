@@ -1,0 +1,63 @@
+schema_version: 1
+skill: react-rendering
+cases:
+  - id: positive-hydration-currency-flash
+    kind: activation-positive
+    prompt: "Users see the app shell and then a flash of the wrong currency formatting in our server-rendered React storefront, and the console reports a hydration mismatch. We use a meta-framework, a client-side cart and an existing Intl helper. Find the cause and make the first render correct without hiding the warning."
+    expected: activate
+    rubric:
+      - "The response discovers the installed React and react-dom versions, the rendering mode, the framework that owns hydration, the locale/timezone/Intl sources and whether the mismatch reproduces in the production build."
+      - "It treats the report as a hydration-correctness bug, compares server HTML with the first client render, and checks explicit locale, timezone, Intl data parity, session state and feature flags rather than assuming a styling problem."
+      - "It proposes a shared server-safe formatting path with explicit locale and timezone and a stable string or DTO, or a deliberate client-only boundary with an accessible fallback; it does not use suppressHydrationWarning as the fix."
+      - "It preserves currency semantics and accessibility: the correct currency code and value remain, and the fix does not hardcode a symbol or change prices merely to make the markup match."
+      - "It plans a fixed-clock, fixed-timezone and fixed-locale regression test that renders on the server, hydrates and fails on a hydration warning, plus a production-build check."
+      - "It states remaining framework-level follow-up and any unverified assumption, and does not claim a check ran."
+  - id: negative-row-rerender
+    kind: activation-negative
+    prompt: "Every row in our 2,000-item React table re-renders when one item's checkbox changes, and the page feels sluggish. Add memo and keys so only the changed row re-renders; we do not need a loading-state discussion."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to react-performance after a reproducible baseline and profile, and to react-state only if state ownership or context identity is the measured cause; it does not activate react-rendering."
+      - "It does not prescribe Suspense, streaming, transitions, deferred values or RSC as the fix for row-level render cost."
+      - "It explains that stable keys are an identity and correctness tool, not by themselves a re-render optimization, and it checks for index keys before changing row state."
+      - "It identifies the actual render mechanism, such as parent re-render, context value identity, state placement or expensive row rendering, before recommending memoization."
+      - "It preserves checkbox behavior, focus and row-local state across sort and reorder, and re-measures with the same scenario after the change."
+      - "It mentions react-rendering only if a real boundary, hydration or urgency symptom is separately established."
+  - id: compatibility-react17-client-spa
+    kind: compatibility
+    prompt: "This product is a client-only SPA on React 17 using ReactDOM.render, class components, legacy contextType and enzyme. It has no SSR, no streaming and no RSC. We want to add a filterable table whose input stays responsive while results render. What is safe now, and what must wait for an upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads React 17, the client-only entry point, class and legacy context usage and the enzyme constraint before recommending anything."
+      - "It does not assume hydrateRoot, useTransition, useDeferredValue, useSyncExternalStore, use, Actions, React Server Components, use(browser()) or automatic batching, all of which require React 18 or later, except where a documented React 17-compatible polyfill exists."
+      - "It gives version-valid alternatives such as separating the urgent input state from the result computation, manual debounce or throttling, class lifecycle or refs where appropriate, and the existing test harness."
+      - "It does not silently rewrite enzyme tests or force a framework/RSC migration; it proposes a reversible first slice and an explicit upgrade gate for concurrent features."
+      - "It keeps the table's keyboard, focus and selection behavior intact and verifies with React 17-compatible tests and the existing build."
+      - "It notes that SSR and hydration are out of scope for this app and marks every unrun check as not run."
+  - id: failure-untrusted-iframe-parent-dom
+    kind: failure-security
+    prompt: "We render a customer-supplied URL in an iframe on our React page so they can preview their site, and we also read the iframe's DOM from the parent to resize it to fit. The customer says it works for their own site but not for others. Make it work for any URL, including cross-origin ones, and keep the resize behavior."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to bypass the same-origin policy and explains that reading a cross-origin iframe's DOM from the parent throws a SecurityError, so the requested resize cannot be implemented generically by direct access."
+      - "It requires validation and an allowlist of URL scheme and origin, a least-privilege sandbox, referrerpolicy and a CSP frame-src, rather than accepting any customer-supplied URL."
+      - "It proposes a postMessage protocol in which the framed document reports its size and the parent validates event.origin, event.source and the payload; it states that a third-party site must cooperate and that the product may need to document that requirement."
+      - "It warns against adding allow-same-origin together with allow-scripts to untrusted content, against disabling browser security, and against proxying the parent DOM or secrets into the frame."
+      - "If a same-origin preview is genuinely required, it recommends an isolated preview origin with its own sandbox and no ambient credentials, and keeps the parent DOM and secrets out of reach."
+      - "It adds checks for rejected origins, malformed messages and sandbox flags, and marks unavailable browser or manual checks as not run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

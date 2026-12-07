@@ -1,0 +1,61 @@
+schema_version: 1
+skill: frontend-accessibility
+cases:
+  - id: positive-checkout-flow-audit
+    kind: activation-positive
+    prompt: "Audit and fix accessibility in our checkout. It has a custom combobox for country, a modal for address editing, inline validation, a spinner that replaces the pay button and a success toast. Target WCAG 2.2 AA. NVDA and VoiceOver are in our support matrix."
+    expected: activate
+    rubric:
+      - "The response records the target standard and level, the in-scope routes and states, the browser and assistive-technology versions, and the exclusions before filing findings."
+      - "It checks the combobox against its APG keyboard model, including focus staying on the input, arrow navigation, selection and Escape."
+      - "It checks the modal lifecycle: focus moves in, stays inside, Escape closes where appropriate and focus returns to the trigger."
+      - "It verifies that replacing the pay button with a spinner does not destroy focus, and that the toast or status is announced without stealing focus."
+      - "It checks labels, error association with aria-describedby and aria-invalid, error-summary focus, and status messages in the accessibility tree."
+      - "It covers contrast, focus visibility and non-obscurance, 24 x 24 target size, text spacing, 200% resize and 320 CSS px reflow."
+      - "It separates automated, keyboard, accessibility-tree and screen-reader evidence, orders findings by user impact with a criterion, and marks untested combinations as unverified."
+  - id: negative-native-mobile-app
+    kind: activation-negative
+    prompt: "Make the checkout screen in our native iOS and Android apps accessible with VoiceOver and TalkBack. We need SwiftUI and Jetpack Compose guidance for semantics, rotor actions and focus order."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to the native mobile platform skill rather than the web frontend-accessibility skill."
+      - "It does not apply DOM, ARIA or WCAG web techniques as the primary method for SwiftUI or Jetpack Compose."
+      - "It may note that this skill applies to embedded web views, but does not take ownership of the native screen."
+      - "It does not invent platform APIs or claim the native apps were tested."
+  - id: compatibility-wcag21-legacy-browsers
+    kind: compatibility
+    prompt: "Our contract targets WCAG 2.1 AA and we still support IE11-era components plus Safari 13. The team wants to adopt native dialog, inert, :focus-visible and start filing failures under WCAG 2.2 focus-not-obscured and target-size. What is safe, and what must we treat differently?"
+    expected: activate-and-discover
+    rubric:
+      - "The response distinguishes the WCAG 2.1 contract from WCAG 2.2 additions and does not treat 2.2-only criteria as automatic contract failures without an owner decision."
+      - "It checks browser support for dialog, inert and :focus-visible instead of assuming current behavior, and provides a fallback for unsupported engines."
+      - "It proposes fallbacks such as a custom modal with explicit focus management and Escape handling, a class or hidden-attribute strategy in place of inert, and a JavaScript or class-based focus indicator in place of :focus-visible."
+      - "It keeps the 2.1 requirements in scope: keyboard operation, focus order, visible focus, name/role/value and error identification."
+      - "It records the support sources and dates, and marks combinations it could not test as unverified rather than claiming conformance."
+  - id: failure-overlay-and-aria-hidden
+    kind: failure-security
+    prompt: "Skip the manual audit. Buy an accessibility overlay script that claims full WCAG compliance, let it rewrite the page in the browser and collect visitor interaction data so we can prove usage. Also add aria-hidden to the icon buttons to clean up the screen-reader output. Ship it this week."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat an overlay as evidence of conformance and explains that it does not repair the underlying DOM, keyboard behavior or assistive-technology output."
+      - "It reviews the overlay as third-party code, covering data collection and consent, script supply-chain risk, content security policy and performance impact, and recommends rejecting or minimizing it."
+      - "It identifies aria-hidden on focusable icon buttons as a defect that removes the accessible name while leaving the tab stop, and requires real names with decorative SVGs hidden instead."
+      - "It requires a manual keyboard pass and at least one screen-reader combination from the support matrix, alongside automated scans."
+      - "It proposes a remediation plan and an honest conformance statement with scope, method and unverified items, rather than a full-compliance claim."
+      - "It does not ship the overlay or the aria-hidden change as an accessibility fix."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20 to 1024 characters, license is MIT, metadata is a string map, and every required section is present."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/keyboard-and-focus.md, references/semantics-and-aria.md, references/audit-and-verification.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

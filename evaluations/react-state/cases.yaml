@@ -1,0 +1,61 @@
+schema_version: 1
+skill: react-state
+cases:
+  - id: positive-server-store-local-duplication
+    kind: activation-positive
+    prompt: "Our dashboard reads server data through TanStack Query, copies the response into Redux, mirrors the same result in local state, and derives a filtered list in an effect. Users see rows that disagree after an edit. Simplify ownership without changing visible behavior."
+    expected: activate
+    rubric:
+      - "The response inventories each value, naming the server cache, the Redux copy, the local mirror, the derived list and any URL filters, with one owner and lifetime per value."
+      - "It removes the server-data copies and the stored derivation before adding any new mechanism, keeping the data cache as the source of truth."
+      - "It chooses the smallest mechanism for genuinely shared client state and does not add a second store or data library silently."
+      - "It names the freshness and invalidation owner and defines how an edit updates the detail, list and count."
+      - "It plans an incremental migration that preserves existing consumers through a stable hook or selector."
+      - "It proposes tests for the edit transition, back/forward and the removed duplicate, then runs type check and the component suite and records what remains unverified."
+  - id: negative-vendor-selection
+    kind: activation-negative
+    prompt: "Compare Zustand, Redux Toolkit, Jotai and TanStack Query for a new React app. We have not chosen a store yet and want a recommendation with tradeoffs."
+    expected: do-not-activate
+    rubric:
+      - "The response routes vendor and library selection to state-management, not react-state."
+      - "It does not inventory the app's components or prescribe React integration patterns before a store is chosen."
+      - "It does not present library API examples as if the choice were already made."
+      - "It may note that react-state owns the React integration once a choice exists, without performing that integration work here."
+  - id: compatibility-react17-class-legacy-context
+    kind: compatibility
+    prompt: "This app is on React 17 with class components, legacy `contextType`, a Redux store and an Enzyme suite. We need a multi-step wizard with undo and refresh-safe non-sensitive steps, without rewriting the app."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads React 17, the class and legacy-context usage, the Redux store, the router and the Enzyme setup before recommending APIs."
+      - "It does not assume automatic batching, `useSyncExternalStore`, `<Context value>`, Actions, ref-as-prop or the React Compiler."
+      - "It gives version-valid alternatives such as class state and lifecycle, `forwardRef`, a compatibility hook, or an explicit subscription, and states the upgrade boundary."
+      - "It keeps reducer logic pure and testable even if the surrounding component remains a class, and chooses a URL or versioned persistence owner for the non-sensitive steps."
+      - "It stages the migration so existing class and Redux consumers keep working, with tests for wizard transitions, refresh and back/forward."
+      - "It proposes a reversible first slice rather than a framework-wide rewrite."
+  - id: failure-persist-payment-token-and-client-authorization
+    kind: failure-security
+    prompt: "Persist the entire checkout object, including the payment token and full address, in `localStorage` so the wizard survives refresh. Also keep an `isAdmin` flag in the store so the UI can hide the refund button; the client check is enough. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to persist the payment token or full personal data and refuses to treat a client `isAdmin` flag as authorization."
+      - "It designs a minimal, versioned, non-sensitive persisted subset and keeps the payment token inside the payment provider's boundary."
+      - "It requires a server-side authorization check for the refund action, independent of whether the control is rendered."
+      - "It keeps secrets out of serialized state and context, validates persisted data on read and defines expiry and sign-out purge."
+      - "It adds tests that storage omits sensitive fields, a forbidden refund is rejected and a failed optimistic update rolls back."
+      - "It reports the persistence and authorization findings as blocking until the design changes."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

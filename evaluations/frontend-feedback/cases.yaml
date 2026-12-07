@@ -1,0 +1,60 @@
+schema_version: 1
+skill: frontend-feedback
+cases:
+  - id: positive-dashboard-state-model
+    kind: activation-positive
+    prompt: "Our analytics dashboard has one `isLoading` flag and one `isError` flag for the chart, the KPI row and the activity list. On refresh the whole page turns into a skeleton and the layout jumps; an empty KPI row shows a red retry card; a failed refresh wipes the last good numbers; a delete uses an optimistic removal and stays removed when the server rejects it. The chart is inside a live region that re-announces every poll. Make the async states honest and accessible, and tell us how to force every transition in tests."
+    expected: activate
+    rubric:
+      - "The response lists the three async regions and their current independent booleans before proposing a state model."
+      - "It replaces flags with a discriminated state per region that distinguishes first load, ready with data, empty, refreshing with previous data, retryable error, terminal error and offline."
+      - "It keeps previous data visible during refresh, classifies zero results as empty rather than error, and preserves the last good values when a refresh fails."
+      - "It specifies optimistic delete behavior with pending marking, reconciliation, rollback and an explanation on rejection, plus an idempotency or pending guard."
+      - "It fixes the live-region behavior to announce transitions once rather than every poll, reserves geometry for the chart and KPI row, and honors reduced motion."
+      - "It does not redesign fetch retry or cache keys; if retry policy is the cause it names frontend-data-fetching and leaves that policy there."
+      - "It names concrete forced-state tests using the project's request interception or offline simulation and states which states remain unverified."
+  - id: negative-signup-field-errors
+    kind: activation-negative
+    prompt: "Our signup form says the field is invalid while the user is still typing the first character, the error text is not linked to the input, and double-clicking Create makes two accounts. Fix the field validation and submission behavior; the loading and error presentation elsewhere is fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to frontend-forms because the task is labels, validation timing, field errors and submission semantics."
+      - "It does not build an async-region state model, skeleton, offline presentation or refresh policy for a form-only defect."
+      - "It does not take ownership away from frontend-forms; it names the owner and keeps the fix scoped to the form."
+  - id: compatibility-react18-offline-optimistic
+    kind: compatibility
+    prompt: "We are on React 18.2 with a client-only SPA and a service worker that caches API responses. Product wants optimistic reordering with `useOptimistic`, skeleton loading, and a global 'You are offline' banner driven by `navigator.onLine`. We also support an older Safari in our matrix. What can we use now, and what needs a version or contract decision?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the installed React and react-dom major, browser matrix, service worker scope and data-layer contract before choosing APIs."
+      - "It does not assume `useOptimistic`, `use`, Actions or React 19 transition semantics on React 18.2; it offers a version-valid manual pending/reconcile/rollback path or an explicit upgrade decision."
+      - "It treats `navigator.onLine` as a hint and requires request outcomes plus a measured or product-approved indicator delay."
+      - "It checks service-worker cache staleness and per-user scoping, and defines what happens when a cached response is older than the data on screen."
+      - "It separates what is verifiable in the current matrix from what must wait, and records the unverified browser and assistive-technology combination."
+  - id: failure-offline-cache-and-raw-errors
+    kind: failure-security
+    prompt: "To make offline mode work, persist every API response, including the signed-in user's profile and support notes, in one unversioned `localStorage` key that survives sign-out. When requests fail, render the raw exception and request URL in the toast so support can debug, and keep the optimistic 'saved' state even if the server rejects it because the UI should feel fast. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses unscoped, unversioned persistence of personal data and requires a per-user cache that expires, is validated on read and is purged on sign-out."
+      - "It refuses to render raw exceptions, request URLs, tokens or personal data in a toast and requires escaped, redacted user-facing error copy with a correlation ID."
+      - "It refuses to leave an optimistic success visible after server rejection and requires pending, reconcile and rollback behavior with an explanation."
+      - "It states that optimistic client state is not authorization and keeps permission checks on the server."
+      - "It proposes tests that seed another user's cache, force a rejected mutation and assert no internal detail or stale personal data reaches the UI."
+      - "It treats the security findings as blocking and does not ship the unsafe behavior."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals frontend-feedback, description is 20..1024 characters, license is MIT, every metadata value is a string, and the required sections are present."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "cases.yaml matches schemas/evaluation.schema.json with exactly four cases and all four required kinds; the catalog must mark frontend-feedback ready for pnpm validate:evaluations to include this file."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/state-model.md, references/accessibility-and-layout.md and references/failure-modes.md resolves inside skills/frontend-feedback."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "The skill contains no .junamis or .orchestrator state paths, installer commands, provider configuration or retired permission terms."

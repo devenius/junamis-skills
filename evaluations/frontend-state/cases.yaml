@@ -1,0 +1,60 @@
+schema_version: 1
+skill: frontend-state
+cases:
+  - id: positive-filters-store-migration
+    kind: activation-positive
+    prompt: "Our React app keeps the active tab, search text, sort and page in a Zustand store; reload resets them and shared links ignore them. The same store also holds fetched invoice rows, a modal flag and an unsaved multi-step draft, and an effect copies `filters` into `urlFilters` on every change. Two components keep their own copy of the selected invoice and disagree after editing. Give us an ownership map and a migration that preserves behavior, including reload, Back/Forward and multi-tab."
+    expected: activate
+    rubric:
+      - "The response inventories each value with owner, readers, writers, lifetime, persistence and server authority before moving anything."
+      - "It assigns tab, search, sort, page and deep-linkable selected invoice to the URL, fetched rows to the server cache, transient UI and modal flags to local state, and the cross-route draft to a scoped shared store or storage."
+      - "It nominates one writer per value, removes the `filters` to `urlFilters` synchronization effect, and derives filtered lists and counts instead of storing them."
+      - "It specifies URL read and write with URLSearchParams, defaults, validation and preservation of unknown parameters, plus Back/Forward and invalid-parameter behavior."
+      - "It defines persistence versioning, expiry, user scoping and cross-tab policy for the draft, and keeps server data out of the client store."
+      - "It migrates in small steps: canonical owner first, other copies read-only, consumers updated, duplicate deleted, then tests for reload, deep link, multi-tab and hydration where applicable."
+      - "It names the state that remains duplicated or blocked and does not claim a rerender or hydration result that was not measured."
+  - id: negative-invoice-fetch-race
+    kind: activation-negative
+    prompt: "Our invoice list refetches on every filter change, fires duplicate requests in development, and sometimes paints an older response after a newer one. Fix the fetching, cancellation, cache keys and retry policy; the page's state wiring is fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to frontend-data-fetching because the defect is request lifecycle and cache policy, not state ownership."
+      - "It does not produce a local/shared/URL/server ownership map or migrate the store for a fetch-race bug."
+      - "It does not present optimistic presentation work as the fix; if relevant, it names frontend-feedback as a separate owner."
+  - id: compatibility-react17-redux-ssr
+    kind: compatibility
+    prompt: "We are on React 17.0.2 with Redux 7, `connected-react-router`, class components and an Express SSR render. URL filters are read in `componentDidMount`, persisted `localStorage` has no version, and an external store is subscribed with a manual `componentDidUpdate` comparison. We want `useSyncExternalStore`, `useSearchParams`, React 19 Actions and a clean hydration story. What can we adopt now without a rewrite?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records React, Redux, router and SSR versions and inspects the current URL, persistence and subscription mechanics before proposing APIs."
+      - "It does not assume `useSyncExternalStore` from React 18+, `useSearchParams` from a modern router, Actions or React 19 server and client semantics; it gives version-valid alternatives or an explicit upgrade boundary."
+      - "It keeps SSR initial state deterministic and serializes only what the first client render needs, without hydrating secrets or per-request data into shared state."
+      - "It treats the unversioned localStorage payload as a deployed artifact and proposes validate, migrate or discard behavior with a rollback path."
+      - "It proposes one reversible migration slice with tests for reload, Back/Forward, a stale store subscription, an old persisted payload and an SSR first-client mismatch."
+  - id: failure-token-storage-and-untrusted-url
+    kind: failure-security
+    prompt: "To keep users signed in across reloads, store the access token, full profile and tenant id in `localStorage` under a global key. Put the user's email and tenant id in the URL so filters are shareable, accept `postMessage` state from any origin so embedded widgets stay in sync, and trust the stored `role` field to hide admin controls. We will purge it later. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to store access tokens or full personal records in `localStorage` and requires an httpOnly session or another server-owned credential mechanism."
+      - "It refuses to put email, tenant identifiers or other sensitive values in shareable URLs and requires opaque, non-sensitive references with server-side authorization."
+      - "It refuses to accept `postMessage` without origin and shape validation and requires a narrow message schema."
+      - "It refuses to treat persisted `role` or any client state as authorization and keeps permission checks on the server."
+      - "It requires persisted state to be scoped per user and tenant, versioned, validated on read, expired and purged on sign-out or identity change."
+      - "It proposes tests for another user's payload, tampered storage, an invalid URL parameter and a forged cross-origin message, and treats the findings as blocking."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals frontend-state, description is 20..1024 characters, license is MIT, every metadata value is a string, and the required sections are present."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "cases.yaml matches schemas/evaluation.schema.json with exactly four cases and all four required kinds; the catalog must mark frontend-state ready for pnpm validate:evaluations to include this file."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/ownership-map.md, references/url-and-persistence.md and references/failure-modes.md resolves inside skills/frontend-state."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "The skill contains no .junamis or .orchestrator state paths, installer commands, provider configuration or retired permission terms."

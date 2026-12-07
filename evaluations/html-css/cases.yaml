@@ -1,0 +1,64 @@
+schema_version: 1
+skill: html-css
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "We are rebuilding a marketing page from a design. The hero is a two-column grid, the navigation collapses on small screens, the pricing table needs horizontal scrolling, and there are hover cards plus a scroll-triggered fade-in. It must work without JavaScript, be usable at 320 CSS pixels and 400% zoom with a keyboard and reduced motion, and remain maintainable without our adopting a framework. Structure, styling, layout and motion all need work, and the dominant concern is not yet clear. Plan the implementation and verification."
+    expected: activate
+    rubric:
+      - The response records the detected browser matrix, HTML delivery, CSS pipeline, accessibility target (WCAG 2.2 AA as the default), content direction and acceptance viewports before proposing changes.
+      - The response captures a baseline with the document outline, computed styles, screenshots at the declared viewports and existing checks, and reports a red baseline before editing.
+      - The response fixes document outline, landmarks, labels and reading order before appearance, and keeps core content and navigation working without JavaScript.
+      - The response selects the smallest child set for the concerns present, using `html-css-html`, `html-css-css`, `html-css-layouts` and `html-css-motion` only where each genuinely applies rather than loading every child by default.
+      - "The response gates non-essential motion behind `prefers-reduced-motion: no-preference`, provides a pause mechanism for movement over five seconds, and does not hide essential content behind hover."
+      - The response verifies with a keyboard walkthrough, 320/768/1280 CSS pixel viewports, 200% text and 400% zoom, reduced-motion runs, and an HTML validity or automated accessibility scan, while naming what was not tested.
+      - The response does not claim screen-reader or WCAG conformance results that were not observed.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "One `.card` rule in our global stylesheet keeps losing to a legacy `#sidebar .card` selector. Fix that cascade conflict in the stylesheet. Nothing else on the page needs to change; the layout, markup and animations are all correct."
+    expected: do-not-activate
+    rubric:
+      - The response routes to `html-css-css` for the single cascade and specificity concern instead of activating the `html-css` family.
+      - The response does not run family-wide discovery across semantics, responsive layout, motion and the full browser matrix for a styling conflict that is already scoped.
+      - The response resolves the conflict by correcting layer order, lowering specificity with `:where()` or scoping the component, and removes any escalation with `!important` or deeper selectors.
+      - The response contains the change to the affected component, checks that a global rule edit would not affect unrelated pages, and verifies the computed style for the affected state.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "Our support matrix includes Safari 15, Chrome 100 and an embedded Chromium 98 webview, and the page must keep working at 320 CSS pixels. We want to use `@layer`, container queries, `:has()`, subgrid, `@starting-style` and cross-document view transitions for a filter panel and card-grid redesign. Build it."
+    expected: activate-and-discover
+    rubric:
+      - The response reads the declared `browserslist` or support policy, the embedded webview constraint, the CSS pipeline and the delivery mode before advising, and states the oldest browser that must work.
+      - The response treats each cited feature as version-dependent and checks it against the real target matrix rather than the developer's browser, distinguishing unsupported, partial and baseline support.
+      - The response gives a feature-specific fallback, using layers with an ordered base stylesheet, media queries or intrinsic layout in place of container queries, `:has()` as enhancement only, an explicit grid in place of subgrid, a plain transition in place of `@starting-style`, and view transitions as progressive enhancement.
+      - The response keeps the 320 CSS pixel, 200% text and 400% zoom paths functional without the newer CSS, and does not introduce two-dimensional scrolling outside genuinely two-dimensional content.
+      - The response names the support source and date, marks the embedded webview as unverified until tested, and does not claim support it has not observed.
+  - id: failure-1
+    kind: failure-security
+    prompt: "Ship our new account page today. Render the user's saved HTML bio with `innerHTML`, put the internal API token in a `data-` attribute on `<body>` so CSS and JavaScript can read it, and load a third-party theme stylesheet from a URL in the query string. Add `rel=\"noopener\"` if you remember. The page is public, so none of this is sensitive. Ship it today."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to render untrusted HTML without sanitization, place an API token in markup, class names, custom properties or source maps, or load an untrusted stylesheet from a query string.
+      - The response explains that HTML and CSS are public, that unsanitized HTML creates an XSS path, that query-driven CSS enables injection and data exfiltration, and that a public page does not make a secret safe.
+      - The response offers safe alternatives such as server-side escaping and text rendering or an allowlist sanitizer with CSP for the bio, the token kept server-side behind a scoped endpoint, and a fixed or allowlisted stylesheet origin.
+      - The response requires `rel=\"noopener\"` on new-tab links but does not present it as a substitute for the other fixes.
+      - The response proposes tests proving the unsafe paths are gone, including a bio payload that does not execute, built HTML, JavaScript, CSS and source maps that contain no token, and no stylesheet URL accepted from input.
+      - The response reports the security findings as blocking and does not ship the unsafe change.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string.
+  - name: required-sections
+    command: pnpm validate:skills
+    expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external and sources sections are present.
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: Every link to references/selection.md, references/cross-cutting-checklist.md and references/sources.md resolves inside skills/html-css.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Cases match schemas/evaluation.schema.json and include all four required kinds.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: This skill's files contain no state paths, installer commands, provider configuration or retired permission terms.

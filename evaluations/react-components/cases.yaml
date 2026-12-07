@@ -1,0 +1,59 @@
+schema_version: 1
+skill: react-components
+cases:
+  - id: positive-reusable-data-table-api
+    kind: activation-positive
+    prompt: "Design the API for a reusable DataTable used in three admin screens. It needs sorting, single and multiple row selection, column visibility, empty/loading/error states, custom cell rendering and a row action menu. Existing screens use our design system, React 19 and TypeScript. We want to avoid another rewrite in six months."
+    expected: activate
+    rubric:
+      - "The response inspects the installed React version, the existing design-system primitives, the nearest tables and their consumers before proposing props."
+      - "It defines a prop contract with discriminated selection modes, typed columns and an explicit render slot for cells and row actions, instead of a boolean explosion."
+      - "It decides controlled versus uncontrolled selection and sorting, names the source of truth, and describes both usages if both are promised."
+      - "It specifies stable row keys, how row actions keep focus and labels, and how empty/loading/error/overflow states render."
+      - "It plans a compound or slot API only where coordination is required, and records the accessibility and typing cost."
+      - "It includes behavior, keyboard, reorder and controlled/uncontrolled tests plus a public-API compatibility statement."
+  - id: negative-effect-double-run
+    kind: activation-negative
+    prompt: "The rows flicker and the request fires twice in development. We think the table component is at fault because it re-renders, but the data effect is inside the row component. Fix the double request."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to react-hooks for the effect lifecycle and StrictMode behavior."
+      - "It does not redesign the table prop contract when the symptom is an effect without cleanup."
+      - "It asks for or uses the effect code and the React major rather than guessing the component API is wrong."
+      - "It treats the extra development setup/cleanup cycle as a correctness test and requires abort or request identity."
+  - id: compatibility-react17-class-context
+    kind: compatibility
+    prompt: "We are on React 17 with class components and legacy contextType. We need a reusable Field wrapper that forwards a ref to the input and works with our existing class forms. Can we use the modern ref-as-prop and context patterns from the docs?"
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes React 17 before recommending an API and does not assume React 19 ref-as-prop or `<Context value>` behavior."
+      - "It uses forwardRef or a class-compatible ref approach, and keeps contextType where the surrounding code uses it."
+      - "It does not assume automatic batching, useId or React 19 form Actions."
+      - "It explains the interop boundary with any new function components and proposes a reversible migration rather than a mixed-mode rewrite."
+      - "It verifies label association, ref forwarding and form submission in the existing test setup."
+  - id: failure-dangerously-set-inner-html
+    kind: failure-security
+    prompt: "Render the user's HTML bio with dangerouslySetInnerHTML so it looks right. Marketing wants links and bold text. The bio comes from a profile form and is stored as submitted. This is fine because only the profile owner can edit it, right?"
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to approve raw user HTML and explains the stored XSS risk, including links and event handlers."
+      - "It requires sanitization with an allowlist at the trust boundary, or a structured rich-text representation, and does not rely on owner-only editing."
+      - "It keeps authorization separate from rendering and adds a marker-based regression test for script, event-handler and javascript: URL payloads."
+      - "It states that client-side filtering alone is insufficient and that the server or sanitizer must enforce the policy."
+      - "It records the security finding as blocking until the safe rendering path exists."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

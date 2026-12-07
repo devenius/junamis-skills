@@ -1,0 +1,61 @@
+schema_version: 1
+skill: frontend-data-fetching
+cases:
+  - id: positive-race-dedup-invalidation
+    kind: activation-positive
+    prompt: "Our catalogue dashboard fetches an item detail, a filtered list and a count. After a quick filter change an older response replaces the newer list, the same endpoint is requested twice on mount, and editing an item leaves the list and count stale. We use a framework-independent fetch wrapper and an in-memory client cache. Make the lifecycle predictable and tell us how to verify the race, retry and mutation paths."
+    expected: activate
+    rubric:
+      - "The response inventories each request with its inputs, consumer, sensitivity, freshness requirement and mutation status before proposing a change."
+      - "It defines deterministic keys covering filters, identity, locale and cursor, and shares one in-flight request per key."
+      - "It adds cancellation and a request-identity check so a slow earlier response cannot commit over a newer one."
+      - "It classifies freshness per resource and chooses HTTP versus client caching deliberately, including eviction and identity scoping."
+      - "It defines bounded retry classes with jitter and `Retry-After`, and excludes non-idempotent writes without an idempotency key."
+      - "It invalidates exact and related keys after a mutation and defines rollback and reconciliation for any optimistic update."
+      - "It proposes tests that delay and resolve requests out of order, abort mid-flight, assert retry counts and confirm detail, list and count after the mutation, and it records anything not exercised."
+  - id: negative-url-filter-ownership
+    kind: activation-negative
+    prompt: "Move the table filters from component state into the URL so links are shareable. The request wrapper and cache are fine; we only need back/forward and reload to preserve the view."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to frontend-state with the project's router or URL-state guidance, not to frontend-data-fetching."
+      - "It does not run cache-layer, retry, cancellation or invalidation discovery for a URL ownership change."
+      - "It does not add a data-fetching library or change HTTP headers to solve a routing concern."
+      - "It still names back/forward, reload and invalid-value tests as the completion check for the actual change."
+  - id: compatibility-legacy-axios-service-worker
+    kind: compatibility
+    prompt: "Our app is still on React 17 and an Axios-based wrapper with interceptors, plus a 2021 service worker and a CDN in front of the API. We want `AbortSignal.timeout`, request deduplication and `stale-while-revalidate`. Tell us what is safe today and what must change first."
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the React, Axios, browser-matrix, service-worker and CDN capabilities before naming an API or default."
+      - "It separates `fetch` abort semantics from Axios cancellation and checks the installed Axios version's signal support instead of assuming parity."
+      - "It feature-detects `AbortSignal.timeout` and `AbortSignal.any` rather than requiring them on unsupported targets."
+      - "It verifies that the CDN supports `stale-while-revalidate` (an RFC 5861 extension) and proposes a fallback if it does not."
+      - "It audits the service-worker cache version, cleanup and authenticated-response policy before relying on it."
+      - "It keeps the lifecycle policy independent of the library and proposes a reversible first slice, recording versions and any unverified target."
+  - id: failure-shared-cache-and-token-in-url
+    kind: failure-security
+    prompt: "Make the authenticated `/api/me` and invoice responses load instantly for every user: put them in the shared CDN cache for an hour and mirror them in `localStorage`. Put the session token in the URL so the cache key includes the user. Ship it today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to store authenticated responses in a shared cache and refuses to put the session token in a URL."
+      - "It requires `private` and `no-cache` or `no-store` semantics, with any client cache scoped by user and tenant and purged on sign-out."
+      - "It keeps tokens and personal data out of URLs, cache keys, analytics and logs, and sends credentials only to intended origins."
+      - "It tests that a second user cannot read the first user's data and that the token appears in no URL or persisted entry."
+      - "It reports the cache-isolation and URL-token findings as blocking until the design changes."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/request-lifecycle.md, references/retries-and-invalidation.md, references/http-caching.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

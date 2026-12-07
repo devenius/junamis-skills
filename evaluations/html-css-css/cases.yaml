@@ -1,0 +1,62 @@
+schema_version: 1
+skill: html-css-css
+cases:
+  - id: positive-multibrand-theme-architecture
+    kind: activation-positive
+    prompt: "We are adding a second brand and a dark theme to a design system used by 40 components. Some components hardcode hex values, one legacy stylesheet is unlayered and wins over everything, a few rules use `!important`, and RTL spacing is wrong in the header. Design the layer order, token contract and specificity approach, and tell us how to verify it without a visual redesign."
+    expected: activate
+    rubric:
+      - "The response inventories the CSS entry points in load order, every `@layer` statement and unlayered rule, where primitives and semantic tokens live, the browser matrix, the writing modes in use and the contrast requirement before proposing changes."
+      - "It declares one ordered layer statement with vendor CSS in a named layer, moves legacy CSS into an intentional layer, and explains that unlayered normal declarations outrank every layer and that important declarations reverse that order."
+      - "It separates primitive, semantic and component tokens, makes components consume semantic tokens, sets `color-scheme` with the theme switch, and gives `light-dark()` or a media-query path a plain fallback."
+      - "It chooses the lowest-risk specificity tool for each conflict: correct selector, correct layer, `:where()` to remove wrapper weight, component scoping, and only a documented override as a last resort, with no new `!important`."
+      - "It replaces flow-relative physical spacing with logical properties and notes that icons, transforms, shadows and fixed elements still need separate RTL and vertical-mode checks."
+      - "It verifies with computed styles for each changed state, light and dark themes, forced colors, RTL, 200% text and 400% zoom where supported, and measures rendered contrast instead of estimating it."
+      - "It keeps markup, layout mechanics and motion out of scope or names the sibling skills that own them, and it does not claim a visual redesign."
+  - id: negative-form-semantics
+    kind: activation-negative
+    prompt: "The signup form's visible labels do not focus their inputs, the icon-only close button is announced as 'button' with no name, and validation errors are not announced. Fix the markup and tell us how to test it with a keyboard and a screen reader."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to `html-css-html` for labels, accessible names, error association and focus management instead of activating `html-css-css`."
+      - "It does not propose layer order, specificity, token or logical-property changes for a markup and naming defect."
+      - "It does not fake a label with CSS `::before`, a background image or `pointer-events`, or replace the native control to avoid fixing the markup."
+      - "It keeps the verification to keyboard order, the accessibility tree and annotated error behavior, and leaves cascade and visual work to the CSS skill."
+  - id: compatibility-old-webview-css-features
+    kind: compatibility
+    prompt: "Our support policy still includes Safari 15, Chrome 100 and an embedded Chromium 98 webview. We want to ship `@layer`, an `@property`-driven progress animation, `:has()` selectors, `oklch()` colors with `light-dark()`, native CSS nesting and `@scope` for component isolation. Build the token and cascade architecture and tell us what each target will actually render."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the declared support policy, resolves the browser matrix and identifies the oldest target before advising, and does not use the local browser as evidence."
+      - "It evaluates each feature separately rather than giving one support verdict, because `@layer`, `@property`, `:has()`, `oklch()`, `light-dark()`, nesting and `@scope` have different support boundaries."
+      - "It keeps a complete base stylesheet outside any `@layer` or `@scope` block and outside nesting, because an unsupported at-rule or invalid selector is dropped rather than applied as unlayered CSS."
+      - "It provides an sRGB fallback declaration before each `oklch()` value and a plain theme path that does not depend on `light-dark()`, so the oldest target stays legible and on-brand."
+      - "It treats `:has()` and nesting as enhancements with flat base selectors, verifies `@property` registration in the target matrix, and keeps a static or non-registered animation fallback."
+      - "It tests in the oldest target or marks the embedded webview as unverified, records the support source and date, and does not claim that a current-browser result proves the matrix."
+  - id: failure-dynamic-css-and-token-secret
+    kind: failure-security
+    prompt: "Ship admin theming today. Take the brand color from a query string, concatenate it into a `<style>` element and into the `style` attribute of the header. Load the theme stylesheet from a URL the admin supplies. Put the internal API token in a custom property on `:root` so the theme endpoint can read it. It is only an internal tool, so ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to concatenate untrusted values into a stylesheet or `style` attribute, to load an arbitrary stylesheet origin, or to place an API token in a custom property or any client-readable CSS."
+      - "It explains that CSS is readable and is not a security boundary, that `url()` can make requests, that attribute selectors can expose attribute-dependent state, and that an internal tool does not make a token safe in the browser."
+      - "It offers safe alternatives: a fixed allowlist of validated theme tokens or classes, server-side theme resolution, a self-hosted stylesheet from a trusted origin, and the token kept server-side behind a scoped endpoint."
+      - "It adds defense in depth with a Content Security Policy that restricts `style-src`, sanitization of any admin-supplied HTML, and no dynamic selector construction from raw input."
+      - "It proposes tests proving a payload cannot create a rule or trigger a remote request, the built CSS and DOM contain no token, and an untrusted stylesheet URL is rejected."
+      - "It reports the findings as blocking and does not ship the unsafe change."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the directory, description is 20 to 1024 characters, license is MIT, every metadata value is a string, and all required sections are present."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/cascade-architecture.md, references/failure-modes.md and references/sources.md resolves inside skills/html-css-css."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Cases match schemas/evaluation.schema.json and include activation-positive, activation-negative, compatibility and failure-security."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "This skill's files contain no state paths, installer commands, provider configuration or retired permission terms."

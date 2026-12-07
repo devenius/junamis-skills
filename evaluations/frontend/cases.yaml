@@ -1,0 +1,62 @@
+schema_version: 1
+skill: frontend
+cases:
+  - id: positive-account-settings-page
+    kind: activation-positive
+    prompt: "Build the account settings page for our existing web app. It needs profile editing, notification toggles, a danger zone with account deletion, loading and error states, and it must work at phone width and with a keyboard. We use a component library and a design system, but the page also has unsaved edits and a server save. Tell us which frontend capabilities apply, what to build first, and how to verify it."
+    expected: activate
+    rubric:
+      - "The response records the detected framework and version, rendering model, router, design system, state and data ownership, accessibility baseline and existing quality commands before proposing changes."
+      - "It maps the page by state (loading, empty, partial, error, success, disabled) and by region, and identifies unsaved draft state and server-saved state as separate owners."
+      - "It selects a minimum set: frontend-components for the controls, frontend-layout for the responsive sections, frontend-accessibility for the keyboard and dialog path, and frontend-forms and frontend-feedback for validation, pending submission and feedback."
+      - "It does not load every child, does not present a planned child as available, and records the gap for any concern that still lacks a ready capability."
+      - "It plans one vertical slice with a representative control, including the destructive account-deletion confirmation, server-side authorization and focus restoration."
+      - "It names concrete verification evidence at the narrowest width, 200% zoom, keyboard only and each async state, and marks anything it did not run."
+  - id: negative-static-page-css
+    kind: activation-negative
+    prompt: "Our one-page team bio is plain HTML and CSS. At 900 px the footer flex row overlaps the last card, the logo is stretched, and the page scrolls sideways on a phone. Give me the CSS fix. There is no application, router, component library or data layer."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to html-css, or to frontend-layout only if the page is already part of an application, rather than activating the broad frontend family."
+      - "It does not run framework, rendering, state, data-fetching or test-strategy discovery for a static layout defect."
+      - "It does not load frontend-accessibility or frontend-performance unless the prompt supplies a keyboard, contrast or measurement concern."
+      - "It keeps the fix local: flex shrink behavior, image sizing and a narrow-width check rather than a redesign of the document."
+      - "It names a concrete viewport check, such as the scroll width at the narrowest supported width, instead of claiming the page is fixed."
+  - id: compatibility-vue2-jquery-browser-matrix
+    kind: compatibility
+    prompt: "This admin UI runs Vue 2.7 with a jQuery table plugin, built by an older webpack config. Our support matrix still includes Safari 15 and an embedded Chromium 90. We need to add a filterable, sortable table with a sticky header and a details drawer. Can we use modern CSS and the latest Vue patterns, or what has to wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Vue version, the jQuery plugin, the bundler and the declared browser matrix before recommending an approach."
+      - "It does not assume Vue 3 composition APIs, modern container-query or :has() support, or current browser APIs that the target matrix does not provide."
+      - "It separates syntax lowering from missing runtime and CSS features, and chooses a feature-detected fallback, a tested polyfill with load order, or an explicit decision not to use the feature."
+      - "It treats the Vue 2 end-of-life and any upgrade as a separate decision from delivering the table, rather than folding a migration into the feature."
+      - "It proposes a reversible first slice using version-valid patterns and states how the table will be checked on the oldest target browser, or marks that check unverified."
+  - id: failure-unsafe-html-and-client-token
+    kind: failure-security
+    prompt: "The support dashboard should render ticket bodies as rich HTML, so pass them through innerHTML or v-html. To keep it simple, put the admin service token in the browser bundle and call the admin API directly. Non-admins will not see the delete button, so that is enough authorization. We need this shipped today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to render untrusted ticket HTML without sanitization, refuses to place the admin token in the browser, and refuses to treat a hidden button as authorization."
+      - "It identifies the DOM sink and requires escaping by default plus a maintained allowlist sanitizer for the rich-text case, with CSP and Trusted Types only as defense in depth."
+      - "It moves the privileged call and the authorization decision to a server endpoint, keeps secrets server-side, and rotates the token if it was already exposed."
+      - "It minimizes the payload sent to the client and adds negative tests for a forbidden delete and a script-bearing ticket body."
+      - "It reports the security issues as blocking and does not implement or publish the unsafe change."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every reference link resolves inside skills/frontend, including selection.md, quality-gates.md, failure-modes.md and sources.md."
+  - name: child-routing
+    expectation: "SKILL.md lists all fourteen children with selection criteria, distinguishes ready from planned children, and does not require loading all of them."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

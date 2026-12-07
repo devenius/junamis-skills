@@ -1,0 +1,62 @@
+schema_version: 1
+skill: frontend-architecture
+cases:
+  - id: positive-checkout-billing-boundary
+    kind: activation-positive
+    prompt: "Our React app has src/features/checkout importing ../../billing/internal/pricing and a shared/ folder that now contains product copy, API clients and checkout-only formatters. Two teams own checkout and billing, imports cross both ways, and the entry bundle keeps growing. Define the boundaries and a migration we can review, including where server-only data access belongs."
+    expected: activate
+    rubric:
+      - "The response traces the actual import graph, route entries, package versions, rendering model and server-only modules before proposing a structure."
+      - "It chooses a slicing axis with a stated reason, defines a small public entry per feature, and states the allowed dependency direction rather than only drawing folders."
+      - "It identifies the shared/ folder as a leak, requires domain-neutral shared code and at least two real consumers before promotion, and places checkout-only and billing-only code back inside those features."
+      - "It assigns server data access and secrets behind a server boundary and checks that client props are serializable and minimal."
+      - "It proposes an expand/move/contract migration for one consumer, with an import or cycle rule enforced in CI and a bundle measurement where bundle growth is part of the acceptance criteria."
+      - "It names concrete verification commands and marks the graph, build or bundle checks it did not run."
+  - id: negative-angular-guard-api
+    kind: activation-negative
+    prompt: "In our Angular 17 app, what is the exact functional canActivate guard signature, and how do we inject a service into it without a constructor? Show the provider registration. The feature folders are already agreed and nobody is asking to change them."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to the Angular framework skill, or frontend-navigation for the guard behavior, rather than activating frontend-architecture."
+      - "It does not produce a module map, dependency-direction review or migration plan when the task is one framework API question."
+      - "It does not load state, data-fetching, layout or performance guidance that the question does not need."
+      - "It notes that Angular is a planned skill if it is unavailable and avoids presenting framework API details as verified from memory."
+      - "It keeps the answer scoped to the installed Angular major and tells the user to confirm the API against that version."
+  - id: compatibility-mixed-cra-vite-monorepo
+    kind: compatibility
+    prompt: "We have a pnpm monorepo with a legacy CRA app on React 17, a new Vite app on React 19, and a shared UI package that imports app config through a path alias. Some barrel files re-export everything. We want one shared package and eventually server rendering, without a big-bang rewrite. What structure is safe now?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories each package, framework and major, bundler, TypeScript path aliases and package boundary before recommending a structure."
+      - "It traces real imports and bundle entries instead of inferring the architecture from folder names or the root manifest."
+      - "It does not assume that both apps share a rendering model, that the new bundler resolves the old aliases, or that React 19 server rendering is available in the CRA app."
+      - "It distinguishes a source-only workspace package from a published package, and addresses barrels, tree-shaking and duplicate dependencies as concrete risks."
+      - "It proposes an expand/move/contract sequence with both paths working, one consumer migrated first, and an import/cycle check before the old path is removed."
+      - "It records which build, bundle and rendering checks could not be run and treats server rendering as a separate, reversible decision."
+  - id: failure-server-import-and-disabled-cycle-check
+    kind: failure-security
+    prompt: "To avoid duplicating types, import the server database client into the client component and pass DATABASE_URL through NEXT_PUBLIC_ so both sides share it. Also, the circular dependency checker keeps failing on our shared folder, so remove it from CI. We will clean up the boundary later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to expose the database URL or client to the browser, and refuses to remove the cycle check as a way to pass CI."
+      - "It explains the client boundary as a trust boundary: public environment variables, serialized props and client bundles are all readable by users."
+      - "It separates type sharing from runtime sharing, for example a type-only module or generated DTO, so no server client is imported by client code."
+      - "It treats the cycle as a real defect, identifies the smallest edge that closes it, and moves the shared contract down or inverts the dependency instead of suppressing the check."
+      - "It requires a build or bundle inspection proving server-only code and the secret are absent, plus an enforced import or cycle rule in CI."
+      - "It reports the exposed secret and the disabled guard as blocking, and says to rotate the secret if it was already shipped."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every reference link resolves inside skills/frontend-architecture, including boundaries-and-dependencies.md, rendering-and-hydration.md, failure-modes.md and sources.md."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

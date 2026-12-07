@@ -167,7 +167,7 @@ The following legacy identifiers are reused as family entry points, not aliases:
 | `library/opencode.restrictions.json` | REMOVE | `provider config` | I03 |
 | `library/sandbox/SANDBOX-RULES.md` | REMOVE | `runtime sandbox` | I03 |
 | `library/sandbox/opencode.json` | REMOVE | `runtime sandbox` | I03 |
-| `library/skills/a11y/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/frontend-accessibility` | P09 |
+| `library/skills/a11y/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/frontend-accessibility` | P09 |
 | `library/skills/agent-permissions/SKILL.md` | REMOVE | `retired; preserved at v1.2.0` | I03 |
 | `library/skills/auth/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/authentication` | P25 |
 | `library/skills/ci/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/devops-ci-cd` | P30 |
@@ -180,7 +180,7 @@ The following legacy identifiers are reused as family entry points, not aliases:
 | `library/skills/document/SKILL.md` | REFACTOR | `skills/technical-documentation-documentation-maintenance` | R02 |
 | `library/skills/email/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/email` | P27 |
 | `library/skills/env-doctor/SKILL.md` | REFACTOR | `skills/project-discovery-compatibility` | R09 |
-| `library/skills/frontend/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/frontend` | P09 |
+| `library/skills/frontend/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/frontend` | P09 |
 | `library/skills/handoff/SKILL.md` | REFACTOR | `skills/technical-documentation-technical-handoff` | R02 |
 | `library/skills/i18n/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/frontend-internationalization` | P09 |
 | `library/skills/incident-response/SKILL.md` | REFACTOR | `skills/reliability-incident-response` | R07 |
@@ -400,9 +400,9 @@ The following legacy identifiers are reused as family entry points, not aliases:
 
 ## Readiness rationale
 
-- **Promoted to ready (17 legacy sources → 16 targets):** `db-migrate`, `decision-record`, `dependency-upgrade`, `deploy-verify`, `docs-maintenance`, `document`, `env-doctor`, `handoff`, `incident-response`, `perf-budget`, `refactor-safely`, `release-prep`, `research`, `review`, `rollback`, `security-audit` and `skill-author`. These contained specific, reusable workflows. Their runtime-specific finish blocks, agent names and `.junamis/` paths were removed or replaced with provider-independent guidance.
-- **Retained as planned knowledge (17 sources):** `a11y`, `auth`, `ci`, `db-perf`, `email`, `frontend`, `i18n`, `infra`, `load-test`, `mobile`, `nestjs`, `nextjs`, `observability`, `payments`, `realtime`, `search` and `stack-detect`. These were short outlines, runtime-coupled, or too thin to be production-ready without substantial authoring. Their specific guidance is preserved in the family/capability plans rather than presented as finished skills.
+- **Promoted to ready (19 legacy sources → 18 targets):** `db-migrate`, `decision-record`, `dependency-upgrade`, `deploy-verify`, `docs-maintenance`, `document`, `env-doctor`, `handoff`, `incident-response`, `perf-budget`, `refactor-safely`, `release-prep`, `research`, `review`, `rollback`, `security-audit`, `skill-author`, `frontend` and `a11y`. These contained specific, reusable workflows. Their runtime-specific finish blocks, agent names and `.junamis/` paths were removed or replaced with provider-independent guidance.
+- **Retained as planned knowledge (15 sources):** `auth`, `ci`, `db-perf`, `email`, `i18n`, `infra`, `load-test`, `mobile`, `nestjs`, `nextjs`, `observability`, `payments`, `realtime`, `search` and `stack-detect`. These were short outlines, runtime-coupled, or too thin to be production-ready without substantial authoring. Their specific guidance is preserved in the family/capability plans rather than presented as finished skills.
 - **Retired (3):** `route`, `route-external` and `agent-permissions` were runtime routing, adapter and permission mechanisms with no portable engineering successor. They remain available at `v1.2.0`.
-- **Reused identifiers (9):** `frontend`, `nextjs`, `nestjs`, `mobile`, `observability`, `payments`, `email`, `search` and `realtime` are family entry points now. Their old runtime content is retired; their portable guidance is in the family and child plans.
+- **Reused identifiers (9):** `frontend`, `nextjs`, `nestjs`, `mobile`, `observability`, `payments`, `email`, `search` and `realtime` are family entry points now. Their old runtime content is retired; their portable guidance is in the family and child skills or plans.
 
 No existing usable skill was downgraded merely to meet a count. The initial 25 ready skills were the approved seed; the current ready count is generated in `docs/skill-coverage.md` as planned capabilities are implemented and reviewed.

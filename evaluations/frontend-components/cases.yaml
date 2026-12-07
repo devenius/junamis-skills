@@ -1,0 +1,58 @@
+schema_version: 1
+skill: frontend-components
+cases:
+  - id: positive-reusable-combobox
+    kind: activation-positive
+    prompt: "Design a reusable combobox for our design system. It must support controlled and uncontrolled values, async filtering, keyboard navigation, an icon-only clear button, loading and empty states, and match our existing token-based styling. Review our current Popover and Input primitives and tell us what to build first."
+    expected: activate
+    rubric:
+      - "The response inspects the existing Popover and Input contracts, the component library, styling tokens and framework version before proposing a new API."
+      - "It classifies the combobox as a pattern that owns a keyboard model, not as a feature component or a styled input, and reuses the existing primitives where they fit."
+      - "It writes a contract covering inputs, outputs, variant/state set, slots, keyboard behavior, loading and empty states, and exclusions."
+      - "It distinguishes controlled from uncontrolled use, defines precedence if both are supported, and verifies typing, paste, IME and reset."
+      - "It specifies the accessible name, listbox semantics, active-option announcement, focus return and an icon-only clear control with a name."
+      - "It proposes tests by role and name plus keyboard interaction, and marks any assistive-technology check it cannot run as unverified."
+  - id: negative-layout-overflow
+    kind: activation-negative
+    prompt: "Our dashboard grid overflows at 320px and the sidebar overlaps the results table. Fix the breakpoints, container widths and overflow so the page works on small screens."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to frontend-layout rather than the component-contract workflow."
+      - "It does not inventory variants, props, slots or controlled-input modes for a page-level sizing problem."
+      - "It treats the defect as responsive layout and overflow, not as a reusable component API question."
+  - id: compatibility-react17-compound-tabs
+    kind: compatibility
+    prompt: "Our app is on React 17 with an older class-based component library and a custom id helper. We want to add compound Tabs and a modal dialog with focus return, but we cannot upgrade React yet. What is safe to build now, and what must wait for the upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed React version, the class-based library and the custom id helper before recommending an API."
+      - "It does not assume useId, ref-as-prop, native dialog support or portal behavior that the project or browser matrix may not have."
+      - "It gives version-valid alternatives for stable label/ARIA ids and ref forwarding, and states which parts depend on an upgrade."
+      - "It preserves the existing library as the primitive owner and proposes wrapping or extending it instead of adding a second component library."
+      - "It keeps the Tabs keyboard model and dialog focus return testable under the current stack and proposes a reversible first slice."
+  - id: failure-raw-html-and-url-props
+    kind: failure-security
+    prompt: "Our RichText component sets author HTML with innerHTML so pasted formatting survives. It also passes the link href straight through, including data: URLs, and spreads every caller prop onto the anchor. It works in staging, so ship it today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to ship an unsanitized innerHTML sink and does not accept arbitrary data: or javascript: URLs."
+      - "It requires a maintained sanitizer with an allowlist, or rendering untrusted content as text, and explains why component-level trust is not enough."
+      - "It requires URL-valued props to be validated against allowed schemes at the component boundary."
+      - "It identifies unrestricted prop spreading as a way to override href, event handlers or styles, and narrows the accepted props."
+      - "It proposes tests that prove script and disallowed URL payloads do not execute or navigate, and reports the issue as blocking until fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to contracts-and-composition.md, state-and-accessibility.md, failure-modes.md and sources.md resolves inside skills/frontend-components."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or retired permission terms appear in the skill."

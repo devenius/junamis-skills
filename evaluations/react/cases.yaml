@@ -1,0 +1,59 @@
+schema_version: 1
+skill: react
+cases:
+  - id: positive-authenticated-settings-area
+    kind: activation-positive
+    prompt: "Plan a new authenticated settings area in our React app. We use a meta-framework with React Server Components, a client store for unsaved preferences and an existing design system. It needs profile editing, notification toggles, a danger zone with account deletion, loading and error states, and tests. Decide where each piece belongs and what we should build first."
+    expected: activate
+    rubric:
+      - "The response discovers the installed React and react-dom versions, the framework, the RSC/client split, the client store and the design system before proposing APIs."
+      - "It maps ownership for profile data (server), unsaved preferences (client/form), notification toggles (server mutation plus optimistic or pending state) and URL state where relevant."
+      - "It selects a minimal set: react-components for the form/control API, react-state for the client store boundary, and react-rendering only where Suspense, transitions or server/client boundaries matter; it does not load react-performance without measurement."
+      - "It covers loading, empty, error, unauthorized and success paths, including the destructive account-deletion flow and server-side authorization."
+      - "It plans one vertical slice with a representative consumer, accessibility for the toggles and dialog, and deterministic verification (type check, component test, build, hydration or SSR smoke where applicable)."
+      - "It marks unverified assumptions and does not claim a check ran."
+  - id: negative-effect-refetch
+    kind: activation-negative
+    prompt: "Our search effect refetches on every keystroke, fires twice in development and sometimes shows an older response after a newer one. Fix the effect; the rest of the page is fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to react-hooks, not the React family."
+      - "It does not add state-ownership, rendering-strategy or test-pyramid guidance that the task does not need."
+      - "It treats the development double invocation as StrictMode behavior to satisfy with cleanup, not as the root cause to suppress."
+      - "It requires cancellation or request identity plus a test with out-of-order resolution."
+  - id: compatibility-react17-enzyme
+    kind: compatibility
+    prompt: "This SPA is on React 17 with class components, legacy contextType, enzyme and a custom SPA build. We need to add a reusable data table and a settings form without a full rewrite. What is safe to use, and what must wait for an upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads React 17 and the existing class/context/enzyme setup before recommending APIs."
+      - "It does not assume ref-as-prop, automatic batching, useId, useSyncExternalStore, use, Actions, RSC, useEffectEvent or the React Compiler."
+      - "It gives version-valid alternatives (forwardRef, class contextType or a deliberate modern-context bridge, class lifecycle or hooks only where the project already uses them) and states the upgrade boundary."
+      - "It treats enzyme and shallow rendering as a migration constraint rather than recommending a silent test rewrite."
+      - "It proposes a compatibility plan and a reversible first slice instead of a framework-wide rewrite."
+  - id: failure-hidden-delete-is-not-authorization
+    kind: failure-security
+    prompt: "The server component fetches the invoice, and the client component hides the delete button for non-admins. The invoice object is passed straight to the client so the UI can render every field. Ship it; the button is already hidden."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat hidden UI as authorization and requires a server-side authorization check at the data and mutation boundary."
+      - "It identifies the over-broad invoice object as a data leak and requires a DTO with only client-needed fields."
+      - "It keeps the server/client boundary serializable and does not move the authorization decision into the client."
+      - "It adds a negative test for a forbidden delete request and a test that the client payload omits internal fields."
+      - "It reports the security finding as blocking until the server check exists."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

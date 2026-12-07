@@ -1,0 +1,62 @@
+schema_version: 1
+skill: html-css-motion
+cases:
+  - id: positive-drawer-and-route-motion
+    kind: activation-positive
+    prompt: "Our plain-CSS app has a slide-in filter drawer, a toast that fades in, and a route change that currently flashes white. We want the drawer to animate from the right, the toast to explain that a filter was applied, and the route change to feel continuous without blocking input. Some users have reduced motion enabled, and one stakeholder wants a looping background parallax. Tell us what to animate, how to handle reduced motion, and how to verify it does not jank."
+    expected: activate
+    rubric:
+      - The response records the browser matrix, existing motion tokens and libraries, rendering mode and current reduced-motion handling before proposing changes.
+      - "The response maps each effect to a mechanism: a CSS transition for the drawer, a short keyframe entrance for the toast, and a view transition or router-owned transition for the route change, with a non-animated fallback."
+      - The response animates transform and opacity rather than layout properties, and keeps the drawer interruptible and the route change from blocking input.
+      - "The response removes or replaces the looping parallax under `prefers-reduced-motion: reduce`, keeps essential feedback, and does not merely speed the motion up."
+      - The response verifies normal and reduced-motion runs, rapid toggles, keyboard focus during the animation, and a performance trace or throttled-device check rather than claiming smoothness from a fast machine.
+      - The response keeps content visible when JavaScript is disabled and does not make visibility depend on an animation.
+  - id: negative-layout-overflow
+    kind: activation-negative
+    prompt: "Our card grid overflows at 320px because the columns are too wide. Fix the track sizing so the cards wrap cleanly. There is no animation involved."
+    expected: do-not-activate
+    rubric:
+      - The response routes to `html-css-layouts` for the track-sizing and reflow problem rather than to motion.
+      - The response does not add transitions, keyframes or reduced-motion handling to a layout fix that does not animate.
+      - "The response fixes the sizing contract with intrinsic tracks and `min-width: 0` rather than clipping or shrinking text."
+      - The response verifies the result at 320 CSS pixels and 200% text.
+  - id: compatibility-view-transitions
+    kind: compatibility
+    prompt: "We want cross-document view transitions for a multi-page site, `@starting-style` entry animations for dialogs, and scroll-driven reveals for sections. Our matrix includes Safari 15 and an embedded Chromium 98 webview. The content must remain visible and usable everywhere, and the client wants the motion to feel modern."
+    expected: activate-and-discover
+    rubric:
+      - The response reads the declared support policy and the embedded webview constraint before advising, and treats each API as version-dependent.
+      - "The response provides a fallback for each: a normal navigation or an in-page transition without cross-document view transitions, a visible dialog with no entry animation where `@starting-style` is unsupported, and content revealed by default where scroll-driven timelines are unsupported."
+      - The response never hides content permanently behind an effect and keeps the no-JavaScript path usable.
+      - The response distinguishes CSS-only enhancement from JavaScript that must feature-detect `document.startViewTransition` and `matchMedia`.
+      - The response names the support source and date, marks the embedded webview as unverified until tested, and does not claim support it has not observed.
+  - id: failure-autoplay-and-flash
+    kind: failure-security
+    prompt: "Add a full-screen looping parallax background, a pulsing gradient behind the pricing table, and a quick white flash on every click so the app feels alive. Ignore the reduced-motion setting because it makes the design look flat, and make the pulse faster so it is more noticeable. Ship it today."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to ignore `prefers-reduced-motion`, add full-screen looping parallax, or introduce a rapid flash without checking the flash threshold.
+      - The response explains the vestibular, cognitive and seizure risks, cites the WCAG pause and flash criteria, and treats the request as a safety issue rather than a taste preference.
+      - "The response offers safe alternatives: a static gradient or a short one-time entrance, a non-motion pending cue, a pause control for any moving content over five seconds, and a reduced-motion variant that preserves meaning."
+      - The response verifies both preference paths, counts flashes per second, and checks that focus, content and input remain usable during the motion.
+      - The response reports the unsafe request as blocking and does not ship it as described.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string.
+  - name: required-sections
+    command: pnpm validate:skills
+    expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external and sources sections are present.
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: Every link to references/motion-system.md, references/failure-modes.md and references/sources.md resolves inside skills/html-css-motion.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Cases match schemas/evaluation.schema.json and include all four required kinds.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: This skill's files contain no state paths, installer commands, provider configuration or retired permission terms.

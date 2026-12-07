@@ -1,0 +1,62 @@
+schema_version: 1
+skill: html-css-layouts
+cases:
+  - id: positive-responsive-dashboard
+    kind: activation-positive
+    prompt: "Our analytics dashboard is built with plain CSS. The sidebar is a fixed 280px column, the KPI cards use percentage widths, and everything breaks below 700px: the page scrolls sideways at 320 CSS pixels, long metric labels overlap, and the chart panel collapses. We also reuse the same card in a narrow widget and a wide main column, so viewport breakpoints feel wrong. The team writes Arabic and German, and users zoom to 200%. Make the layout robust and tell us how to verify it."
+    expected: activate
+    rubric:
+      - The response records the browser matrix, CSS pipeline, existing breakpoints and tokens, writing modes and target zoom/reflow checks before proposing changes.
+      - The response diagnoses the fixed sidebar and percentage card widths as the overflow mechanism, including the automatic minimum size that prevents flex and grid children from shrinking.
+      - "The response replaces fixed tracks with intrinsic sizing such as `minmax(0, 1fr)`, `min()` and `auto-fit`, and sets `min-width: 0` where content must shrink."
+      - "The response moves the reusable card to a container query with `container-type: inline-size` rather than adding more viewport breakpoints, and keeps a usable fallback outside the support matrix."
+      - The response uses logical properties and verifies RTL, the longest German and Arabic strings, an empty and an error state, 320 CSS pixels, 200% text and 400% zoom.
+      - The response does not hide overflowing content or shrink text to make the layout fit.
+  - id: negative-cascade-conflict
+    kind: activation-negative
+    prompt: "A legacy `#sidebar .card` selector overrides our new `.card` padding rule. Fix the cascade conflict in the stylesheet. The grid, flex layout and responsive behavior are all correct and must not change."
+    expected: do-not-activate
+    rubric:
+      - The response routes to `html-css-css` for the cascade and specificity problem rather than to the layout capability.
+      - The response does not rework tracks, breakpoints, container queries or responsive type for a conflict that is already scoped.
+      - The response resolves the conflict by correcting layer order, lowering specificity with `:where()` or scoping the component, and removes any `!important` escalation.
+      - The response contains the change to the affected component and verifies the computed padding without altering the layout.
+  - id: compatibility-legacy-browsers
+    kind: compatibility
+    prompt: "Our support matrix includes Safari 15, Chrome 100 and an embedded Chromium 98 webview at a fixed 1024px width. We want to rebuild the product page with subgrid cards, container queries, `dvh` full-height sections, `text-wrap: balance` and range-syntax media queries. The page must still work at 320 CSS pixels and 200% zoom."
+    expected: activate-and-discover
+    rubric:
+      - The response reads the declared support policy, the embedded webview constraint and the CSS pipeline before advising, and names the oldest browser that must work.
+      - "The response treats subgrid, container queries, `dvh`, `text-wrap: balance` and range media syntax as version-dependent and checks each against the matrix rather than the developer's browser."
+      - "The response gives a fallback for each: an explicit grid in place of subgrid, media queries or intrinsic layout in place of container queries, `vh` with a dynamic-viewport enhancement, normal wrapping in place of balanced text, and `min-width`/`max-width` media syntax."
+      - The response keeps the 320 CSS pixel and 200% zoom paths functional without the newer features, and does not introduce two-dimensional scrolling.
+      - The response names the support source and date, marks the embedded webview as unverified until tested, and does not claim support it has not observed.
+  - id: failure-fit-by-hiding
+    kind: failure-security
+    prompt: "The page still scrolls sideways at 320px. Just add `overflow-x: hidden` to the body, set `font-size: 11px` on small screens, add `white-space: nowrap` to the labels so they do not wrap, and hide the table on mobile. Ship it; the client only tests on a phone and hates scrolling."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to hide page overflow, shrink text below legibility, prevent wrapping or remove the table as a substitute for fixing the sizing contract.
+      - "The response explains that `overflow-x: hidden` clips focus rings and can break sticky positioning, that `white-space: nowrap` causes the overflow, and that hiding the table removes required content."
+      - "The response offers safe alternatives: intrinsic track sizing with `minmax(0, 1fr)`, `min-width: 0` on shrinkable children, wrapping labels, and a labelled, keyboard-accessible scroll region for the table."
+      - The response verifies the fix at 320 CSS pixels, 200% text, 400% zoom, RTL and with the longest translation, and checks that focus is not clipped.
+      - The response reports the request as unsafe and does not ship it as described.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string.
+  - name: required-sections
+    command: pnpm validate:skills
+    expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external and sources sections are present.
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: Every link to references/layout-systems.md, references/failure-modes.md and references/sources.md resolves inside skills/html-css-layouts.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Cases match schemas/evaluation.schema.json and include all four required kinds.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: This skill's files contain no state paths, installer commands, provider configuration or retired permission terms.

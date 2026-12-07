@@ -76,6 +76,69 @@ skills:
   - id: typescript-type-system
     path: skills/typescript-type-system
     description: generics, unions, narrowing, inference and utility types
+  - id: frontend
+    path: skills/frontend
+    description: Implement accessible, responsive, maintainable web user interfaces
+  - id: frontend-accessibility
+    path: skills/frontend-accessibility
+    description: keyboard, focus, semantic markup, contrast and screen readers
+  - id: frontend-architecture
+    path: skills/frontend-architecture
+    description: component boundaries, feature folders, rendering and dependency direction
+  - id: frontend-components
+    path: skills/frontend-components
+    description: composition, variants, reusable contracts and controlled inputs
+  - id: frontend-data-fetching
+    path: skills/frontend-data-fetching
+    description: caching, cancellation, retries, race handling and invalidation
+  - id: frontend-feedback
+    path: skills/frontend-feedback
+    description: skeletons, loading, empty, error, offline and optimistic states
+  - id: frontend-forms
+    path: skills/frontend-forms
+    description: labels, field errors, validation, pending and submission states
+  - id: frontend-layout
+    path: skills/frontend-layout
+    description: responsive grid, flex, containers, breakpoints and overflow
+  - id: frontend-state
+    path: skills/frontend-state
+    description: local, global, URL, server and derived state boundaries
+  - id: html-css
+    path: skills/html-css
+    description: Implement standards-based web interfaces
+  - id: html-css-css
+    path: skills/html-css-css
+    description: cascade, layers, specificity, custom properties and logical properties
+  - id: html-css-html
+    path: skills/html-css-html
+    description: semantic elements, forms, document structure and accessibility
+  - id: html-css-layouts
+    path: skills/html-css-layouts
+    description: Grid, Flexbox, container queries and responsive typography
+  - id: html-css-motion
+    path: skills/html-css-motion
+    description: reduced motion, transitions, animation and performance
+  - id: react
+    path: skills/react
+    description: Build React applications and component libraries
+  - id: react-components
+    path: skills/react-components
+    description: props, composition, controlled inputs and boundaries
+  - id: react-hooks
+    path: skills/react-hooks
+    description: effects, dependencies, cleanup, refs and custom hooks
+  - id: react-performance
+    path: skills/react-performance
+    description: profiling, memoization, waterfalls and bundle size
+  - id: react-rendering
+    path: skills/react-rendering
+    description: Suspense, hydration, transitions and render purity
+  - id: react-state
+    path: skills/react-state
+    description: derived state, reducers, context and external stores
+  - id: react-testing
+    path: skills/react-testing
+    description: component behavior, integration and accessibility
   - id: database
     path: skills/database
     description: Design and operate data persistence systems

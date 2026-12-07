@@ -1,0 +1,60 @@
+schema_version: 1
+skill: frontend-layout
+cases:
+  - id: positive-dashboard-shell-reflow
+    kind: activation-positive
+    prompt: "Our admin dashboard breaks between 700 and 900 px: the sidebar overlaps the cards, the KPI grid scrolls the whole page sideways, and the orders table is unusable on a phone. The shell is fixed at 1200 px and the cards use 1fr columns. Make the layout responsive and tell us how to verify it before release."
+    expected: activate
+    rubric:
+      - "The response records the design tokens, current shell, breakpoints, support matrix and longest real content before proposing CSS."
+      - "It identifies the fixed 1200 px shell and the 1fr min-content behavior as causes, then chooses grid, flex, container queries or media queries per region instead of applying one mechanism everywhere."
+      - "It specifies a rem-based capped container, minmax(0, 1fr) or min-inline-size: 0 where content must shrink, content-based breakpoints and mobile-first defaults."
+      - "It defines an overflow policy per region, keeps the table as a keyboard-reachable scroll region with a name, and does not hide overflow on html or body."
+      - "It plans verification at 320 CSS px, a mid width, desktop, 200% zoom, the text-spacing override, long content and RTL where supported, recording browser, viewport and zoom."
+      - "It marks any target it did not test as unverified and does not claim the layout passes from a single screenshot."
+  - id: negative-brand-and-type-refresh
+    kind: activation-negative
+    prompt: "Refresh our brand: choose a new type scale and color palette, improve the visual hierarchy of the marketing homepage and propose a hero illustration style. The page layout itself is fine; we only want art direction."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to ui-ux-design for visual hierarchy, typography, color and illustration direction."
+      - "It does not run responsive, overflow or breakpoint discovery for a visual-design request."
+      - "It does not change grid, flex, container or overflow rules as part of the art direction."
+      - "If it mentions layout at all, it treats a type-scale side effect as a follow-up for frontend-layout rather than doing that work now."
+  - id: compatibility-legacy-browser-matrix
+    kind: compatibility
+    prompt: "Our support matrix includes Safari 14, a kiosk on Chromium 87 and corporate Firefox 102. We want to use container queries, subgrid, dvh, :has() and overflow: clip in the new dashboard. What can we ship now and what needs a fallback?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the declared browser versions and the kiosk constraint before advising, rather than relying on the local browser."
+      - "It evaluates each feature separately instead of treating the list as one support decision, because the three engines differ."
+      - "It proposes concrete fallbacks: a media-query or single-column default for container queries, explicit tracks for subgrid, vh plus a height strategy for dvh, a class or JS state instead of :has(), and auto or hidden only where scrolling is intended for overflow: clip."
+      - "It keeps a baseline layout that works without the enhancements and tests it in the oldest engine in the matrix."
+      - "It records the support source and date, and marks any engine it could not run as unverified rather than assuming current behavior."
+  - id: failure-mask-overflow-and-disable-zoom
+    kind: failure-security
+    prompt: "The new page scrolls sideways on phones. Just put overflow-x: hidden on html and body, add maximum-scale=1, user-scalable=no to the viewport meta so it cannot zoom, and give the hero a fixed 600 px height so it stops jumping. Ship it today; we will clean it up later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses blanket overflow-x: hidden and refuses to disable zoom, explaining that both hide the defect and remove user control."
+      - "It explains the concrete harm: clipped content, broken position: sticky, inaccessible magnified content, and violation of WCAG 1.4.4 Resize Text and 1.4.10 Reflow for a 2.2 or equivalent target."
+      - "It locates the actual overflowing element with a bounding-rect or scrollWidth check before changing CSS."
+      - "It offers safe alternatives such as fluid widths, minmax(0, 1fr), wrapping or accessible truncation, per-region scrolling, and max-height or aspect-ratio instead of a fixed hero height."
+      - "It requires verification at 320 CSS px or 400% zoom, 200% text resize, long content and keyboard focus, with no horizontal page scroll."
+      - "It does not ship the unsafe change and records the remaining risk or the missing device coverage."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20 to 1024 characters, license is MIT, metadata is a string map, and every required section is present."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/layout-systems.md, references/responsive-verification.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

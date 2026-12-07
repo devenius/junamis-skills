@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 37 |
-| Planned | 565 |
-| Priority plans (deeply authored) | 236 |
-| Scoped outlines (anchored, to expand) | 329 |
+| Ready | 58 |
+| Planned | 544 |
+| Priority plans (deeply authored) | 229 |
+| Scoped outlines (anchored, to expand) | 315 |
 
 ## By category
 
@@ -20,7 +20,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 |---|---:|---:|---:|
 | foundation | 13 | 14 | 27 |
 | languages | 12 | 51 | 63 |
-| web-frontend | 0 | 76 | 76 |
+| web-frontend | 21 | 55 | 76 |
 | full-stack | 0 | 37 | 37 |
 | backend | 0 | 81 | 81 |
 | mobile-desktop | 0 | 45 | 45 |
@@ -58,6 +58,27 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `typescript-configuration` — `skills/typescript-configuration`
 - `typescript-contracts` — `skills/typescript-contracts`
 - `typescript-type-system` — `skills/typescript-type-system`
+- `frontend` — `skills/frontend`
+- `frontend-accessibility` — `skills/frontend-accessibility`
+- `frontend-architecture` — `skills/frontend-architecture`
+- `frontend-components` — `skills/frontend-components`
+- `frontend-data-fetching` — `skills/frontend-data-fetching`
+- `frontend-feedback` — `skills/frontend-feedback`
+- `frontend-forms` — `skills/frontend-forms`
+- `frontend-layout` — `skills/frontend-layout`
+- `frontend-state` — `skills/frontend-state`
+- `html-css` — `skills/html-css`
+- `html-css-css` — `skills/html-css-css`
+- `html-css-html` — `skills/html-css-html`
+- `html-css-layouts` — `skills/html-css-layouts`
+- `html-css-motion` — `skills/html-css-motion`
+- `react` — `skills/react`
+- `react-components` — `skills/react-components`
+- `react-hooks` — `skills/react-hooks`
+- `react-performance` — `skills/react-performance`
+- `react-rendering` — `skills/react-rendering`
+- `react-state` — `skills/react-state`
+- `react-testing` — `skills/react-testing`
 - `database` — `skills/database`
 - `database-migrations` — `skills/database-migrations`
 - `security` — `skills/security`

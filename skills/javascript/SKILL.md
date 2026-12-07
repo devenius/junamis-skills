@@ -29,7 +29,7 @@ Deactivate when the task resolves to one host or one mechanism; load that capabi
 ## When not to use
 
 - Component rendering and reactivity: use the detected framework skill (`react`, `vue`, `angular`, `svelte`), not this family.
-- Layout, accessibility, focus or visual design: use `frontend` and its children (planned).
+- Layout, accessibility, focus or visual design: use `frontend` and its children.
 - Node.js streams, worker threads, process signals, memory or profiling: use `javascript-server-runtime` or the detected `nodejs-*` capability.
 - DOM, `fetch` policy, storage, service workers, CSP or browser scheduling: use `javascript-browser-runtime`.
 - Type-system design, compiler options or declaration output: use `typescript`.
@@ -178,7 +178,7 @@ Load only what the task needs. None is mandatory.
 - `typescript` — when the code is typed or public types change; do not duplicate its compiler guidance here.
 - `software-engineering` — implementation, debugging, refactoring and review discipline around the JavaScript decision.
 - `project-discovery` — when the stack, versions or environment are unknown and the table above is insufficient.
-- `frontend` / `frontend-performance` (planned) — when browser behaviour is part of a UI feature or a measured rendering budget.
+- `frontend` — when browser behaviour is part of a UI feature; `frontend-performance` (planned) — when the constraint is a measured rendering budget.
 - `backend` / `backend-http-api` (planned) — when server JavaScript is part of an HTTP service; this family does not own API contracts.
 - `testing` / `testing-unit` (planned) — when test strategy, not a JavaScript test shape, is the missing input.
 - `security` / `security-web-security` (planned) — when untrusted input, XSS, CORS, secrets or supply-chain risk is central.

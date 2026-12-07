@@ -29,7 +29,7 @@ Activate when:
 ## When not to use
 
 - **Framework reactivity, state, hydration or component rendering.** Use the detected framework skill; this capability owns browser primitives, not component architecture.
-- **Visual design, layout, focus, semantics or assistive-technology policy.** Use `html-css` and `frontend-accessibility` (both planned).
+- **Visual design, layout, focus, semantics or assistive-technology policy.** Use `html-css` and `frontend-accessibility`.
 - **Bundler, polyfill or service-worker build configuration.** Use the detected bundler/platform skill. This capability covers worker runtime semantics, not the cache architecture.
 - **Backend endpoint, API contract or CDN cache policy.** Use `api-design` / `backend-http-api` and the deployment skill.
 - **A pure language defect** that reproduces in a plain module with no DOM or browser API. Use `javascript-language`.
@@ -171,8 +171,8 @@ Load only what the task needs; this capability does not require the whole JavaSc
 - `frontend-performance` (planned) — when the browser behavior is part of a measured rendering or interaction budget.
 - `frontend-security` / `security-web-security` (both planned) — when XSS, CSP, CORS or client-side trust boundaries are central.
 - `testing-end-to-end` (planned) and the detected `playwright`/`cypress` skill (planned) — for browser-test strategy; this capability defines what to assert.
-- `frontend-data-fetching` (planned) — when the question is cache/state strategy for server data rather than fetch mechanics.
-- `html-css` (planned) and `frontend-accessibility` (planned) — when DOM changes affect semantics, focus or assistive technology.
+- `frontend-data-fetching` — when the question is cache/state strategy for server data rather than fetch mechanics.
+- `html-css` and `frontend-accessibility` — when DOM changes affect semantics, focus or assistive technology.
 - `package-managers` (planned) and the detected bundler skill — when workers or polyfills fail because of build configuration.
 - `software-engineering` — implementation, debugging and review discipline around the change.
 

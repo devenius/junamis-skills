@@ -1391,8 +1391,8 @@ skills:
     kind: domain
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend
+    status: ready
+    path: skills/frontend
     scope: Implement accessible, responsive, maintainable web user interfaces
     related:
       - html-css
@@ -1427,8 +1427,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-accessibility
+    status: ready
+    path: skills/frontend-accessibility
     scope: keyboard, focus, semantic markup, contrast and screen readers
     related:
       - angular
@@ -1449,8 +1449,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-architecture
+    status: ready
+    path: skills/frontend-architecture
     scope: component boundaries, feature folders, rendering and dependency direction
     related:
       - angular
@@ -1470,8 +1470,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-components
+    status: ready
+    path: skills/frontend-components
     scope: composition, variants, reusable contracts and controlled inputs
     related:
       - angular
@@ -1492,8 +1492,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-data-fetching
+    status: ready
+    path: skills/frontend-data-fetching
     scope: caching, cancellation, retries, race handling and invalidation
     related:
       - angular
@@ -1513,8 +1513,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-feedback
+    status: ready
+    path: skills/frontend-feedback
     scope: skeletons, loading, empty, error, offline and optimistic states
     related:
       - angular
@@ -1534,8 +1534,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-forms
+    status: ready
+    path: skills/frontend-forms
     scope: labels, field errors, validation, pending and submission states
     related:
       - angular
@@ -1576,8 +1576,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-layout
+    status: ready
+    path: skills/frontend-layout
     scope: responsive grid, flex, containers, breakpoints and overflow
     related:
       - angular
@@ -1682,8 +1682,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-state
+    status: ready
+    path: skills/frontend-state
     scope: local, global, URL, server and derived state boundaries
     related:
       - angular
@@ -1726,8 +1726,8 @@ skills:
     kind: domain
     category: web-frontend
     family: html-css
-    status: planned
-    path: plans/skills/html-css
+    status: ready
+    path: skills/html-css
     scope: Implement standards-based web interfaces
     related:
       - frontend
@@ -1742,8 +1742,8 @@ skills:
     kind: capability
     category: web-frontend
     family: html-css
-    status: planned
-    path: plans/skills/html-css-css
+    status: ready
+    path: skills/html-css-css
     scope: cascade, layers, specificity, custom properties and logical properties
     related:
       - frontend
@@ -1755,8 +1755,8 @@ skills:
     kind: capability
     category: web-frontend
     family: html-css
-    status: planned
-    path: plans/skills/html-css-html
+    status: ready
+    path: skills/html-css-html
     scope: semantic elements, forms, document structure and accessibility
     related:
       - frontend
@@ -1768,8 +1768,8 @@ skills:
     kind: capability
     category: web-frontend
     family: html-css
-    status: planned
-    path: plans/skills/html-css-layouts
+    status: ready
+    path: skills/html-css-layouts
     scope: Grid, Flexbox, container queries and responsive typography
     related:
       - frontend
@@ -1781,8 +1781,8 @@ skills:
     kind: capability
     category: web-frontend
     family: html-css
-    status: planned
-    path: plans/skills/html-css-motion
+    status: ready
+    path: skills/html-css-motion
     scope: reduced motion, transitions, animation and performance
     related:
       - frontend
@@ -1794,8 +1794,8 @@ skills:
     kind: framework
     category: web-frontend
     family: react
-    status: planned
-    path: plans/skills/react
+    status: ready
+    path: skills/react
     scope: Build React applications and component libraries
     related:
       - frontend
@@ -1815,8 +1815,8 @@ skills:
     kind: capability
     category: web-frontend
     family: react
-    status: planned
-    path: plans/skills/react-components
+    status: ready
+    path: skills/react-components
     scope: props, composition, controlled inputs and boundaries
     related:
       - frontend
@@ -1830,8 +1830,8 @@ skills:
     kind: capability
     category: web-frontend
     family: react
-    status: planned
-    path: plans/skills/react-hooks
+    status: ready
+    path: skills/react-hooks
     scope: effects, dependencies, cleanup, refs and custom hooks
     related:
       - frontend
@@ -1845,8 +1845,8 @@ skills:
     kind: capability
     category: web-frontend
     family: react
-    status: planned
-    path: plans/skills/react-performance
+    status: ready
+    path: skills/react-performance
     scope: profiling, memoization, waterfalls and bundle size
     related:
       - frontend
@@ -1860,8 +1860,8 @@ skills:
     kind: capability
     category: web-frontend
     family: react
-    status: planned
-    path: plans/skills/react-rendering
+    status: ready
+    path: skills/react-rendering
     scope: Suspense, hydration, transitions and render purity
     related:
       - frontend
@@ -1875,8 +1875,8 @@ skills:
     kind: capability
     category: web-frontend
     family: react
-    status: planned
-    path: plans/skills/react-state
+    status: ready
+    path: skills/react-state
     scope: derived state, reducers, context and external stores
     related:
       - frontend
@@ -1890,8 +1890,8 @@ skills:
     kind: capability
     category: web-frontend
     family: react
-    status: planned
-    path: plans/skills/react-testing
+    status: ready
+    path: skills/react-testing
     scope: component behavior, integration and accessibility
     related:
       - frontend

@@ -689,7 +689,7 @@
     {
       "path": "library/skills/a11y/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/frontend-accessibility",
+      "destination": "skills/frontend-accessibility",
       "owner": "P09"
     },
     {
@@ -767,7 +767,7 @@
     {
       "path": "library/skills/frontend/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/frontend",
+      "destination": "skills/frontend",
       "owner": "P09"
     },
     {

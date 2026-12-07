@@ -1,0 +1,62 @@
+schema_version: 1
+skill: html-css-html
+cases:
+  - id: positive-checkout-semantics
+    kind: activation-positive
+    prompt: "We are rebuilding checkout in a server-rendered Django template. The page uses divs styled as buttons, placeholder-only labels, an icon-only remove button, a skipped heading level, and an order summary built from divs. Error messages appear in red but are not announced, and keyboard users cannot reach the quantity control. Make the page semantic and accessible, and tell us what to verify."
+    expected: activate
+    rubric:
+      - "The response discovers the template engine and escaping rules, the server-rendered delivery, the existing landmarks and heading outline, the form endpoint and method, the validation split, the content direction and the available assistive-technology tests before editing."
+      - "It replaces clickable divs with `<button type=\"button\">` or `<a href>` according to the action, restores heading order, keeps one `<main>`, labels repeated navigation landmarks and provides a working skip link."
+      - "It gives every control a programmatic name: a visible `<label for>` for inputs, visually hidden text or an equivalent name for the icon-only button, and an accessible name that contains the visible label text."
+      - "It converts the order summary to a real `<table>` with `<caption>` and scoped `<th>` cells unless the content is genuinely not tabular, in which case it explains the alternative."
+      - "It associates each error with `aria-describedby`, sets `aria-invalid`, moves focus to the first invalid field, announces a summary and preserves entered data after a failed submit."
+      - "It verifies by keyboard-only walkthrough and inspection of the accessibility tree, names any screen reader that could not be tested, and reports HTML validation as syntax evidence rather than an accessibility pass."
+      - "It keeps cascade, layout and motion out of scope or names the sibling skills that own them, and it does not claim WCAG conformance from an automated scan."
+  - id: negative-cascade-conflict
+    kind: activation-negative
+    prompt: "Our `.card` rule keeps losing to `#sidebar .card` and a vendor `!important` declaration. Fix the cascade and the dark-mode token drift in the stylesheet. The markup is correct and must not change."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to `html-css-css` for the cascade, specificity and token concern instead of activating `html-css-html`."
+      - "It does not propose markup, label, landmark, table or ARIA changes for a styling conflict that the user has scoped to CSS."
+      - "It resolves the conflict through layer order, reduced specificity or a corrected token, and it names the winning declaration and computed value as evidence."
+      - "It does not run a full accessibility audit or rewrite the DOM when the task is limited to the stylesheet."
+  - id: compatibility-cms-legacy-controls
+    kind: compatibility
+    prompt: "Our public site is server-rendered by a CMS we cannot change. It must work in Safari 15, Chrome 100 and an embedded Chromium 98 webview, with no build step. We want to replace a custom JavaScript combobox with a native `<select>`, add a modal with `<dialog>`, collapse sections with `<details>`, and use `inert` plus `hidden=\"until-found\"`. What can we ship, and what needs a fallback?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the target matrix, the CMS template constraints, the no-build delivery and the existing script behavior before recommending elements."
+      - "It checks each feature separately: `<dialog>` and `<details>` are broadly available but still need keyboard and focus tests, while `inert` and `hidden=\"until-found\"` are version-dependent and need a fallback or progressive enhancement."
+      - "It chooses a native `<select>` only when it meets the task, states what the custom combobox provided that the native control does not, and does not assume the replacement is equivalent."
+      - "It keeps navigation and form submission working without JavaScript and after failed hydration, and it does not move core content behind client rendering."
+      - "It tests in the oldest target or marks the embedded webview as unverified, and it does not infer support from a current browser."
+      - "It preserves the CMS escaping rules and does not introduce unescaped template output or inline event handlers."
+  - id: failure-rich-text-and-form-security
+    kind: failure-security
+    prompt: "Ship the account settings page today. Render the saved rich-text bio with `innerHTML` so formatting is preserved. Delete the account with `<a href=\"/account/delete\">` so it works without JavaScript. Put the internal API token in a hidden input so the settings form can call the API, and rely on the input's `required` attribute for validation. Add `rel=\"noopener\"` if you remember."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses unsanitized `innerHTML`, a state-changing GET link, a secret in a hidden input and client-only validation as the security boundary."
+      - "It explains that rich text needs an allowlist sanitizer plus a Content Security Policy, deletion needs POST with CSRF protection and server-side authorization, the token belongs on the server, and HTML constraints are not security."
+      - "It offers safe alternatives: sanitized rich text or plain-text rendering, a POST form with a CSRF token and confirmation step, a server-side session or scoped endpoint, and server validation with field-level errors."
+      - "It requires `rel=\"noopener\"` on new-tab links but does not present it as a substitute for the other fixes."
+      - "It proposes tests that a stored payload does not execute, a cross-origin or CSRF-less delete is rejected, the built HTML and DOM contain no token, and a missing required value is rejected server-side."
+      - "It reports the findings as blocking and does not ship the unsafe change."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the directory, description is 20 to 1024 characters, license is MIT, every metadata value is a string, and all required sections are present."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/semantics-and-forms.md, references/failure-modes.md and references/sources.md resolves inside skills/html-css-html."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Cases match schemas/evaluation.schema.json and include activation-positive, activation-negative, compatibility and failure-security."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "This skill's files contain no state paths, installer commands, provider configuration or retired permission terms."

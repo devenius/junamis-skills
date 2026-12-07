@@ -1,0 +1,71 @@
+schema_version: 1
+skill: redis-operations
+cases:
+  - id: positive-sessions-evicted-by-cache
+    kind: activation-positive
+    prompt: >-
+      Our Redis instance holds both cached HTML pages and user sessions. We use
+      allkeys-lru with maxmemory at 90 percent of host RAM. Users report random
+      logouts and we see evictions and OOM errors during traffic spikes. Design
+      the fix and the evidence that it worked.
+    expected: activate
+    rubric:
+      - "The response classifies the two datasets by role and identifies allkeys-lru as unsafe for sessions."
+      - "It proposes role separation, noeviction for sessions, and a bounded cache policy rather than only raising maxmemory."
+      - "It accounts for fork/COW, replication buffers and peak memory in the headroom calculation."
+      - "It gives a migration plan for sessions, including a restore or failover check and a rollback."
+      - "It names the metrics and alerts for evictions, OOM, memory headroom and rejected connections, and marks untested provider behavior unverified."
+  - id: negative-big-sorted-set
+    kind: activation-negative
+    prompt: >-
+      Our sorted set has 5 million members and memory is growing. Tell us how to
+      reduce the memory and what eviction policy to use.
+    expected: do-not-activate
+    rubric:
+      - "The response starts with redis-data-model for cardinality, encoding and key shape, not with an eviction policy."
+      - "It explains that operations only covers the capacity and policy consequences after the data model is fixed."
+      - "It does not recommend allkeys-lru as a substitute for redesigning a durable sorted set."
+      - "It asks for the role and loss tolerance before recommending persistence or eviction."
+  - id: compatibility-managed-controls
+    kind: compatibility
+    prompt: >-
+      We run a managed Redis 7.2 service. CONFIG is disabled, INFO exposes only
+      a subset of fields, and the provider offers single-node persistence with
+      its own backup console. We need failover, backup and memory tuning. What
+      can we actually control?
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the provider, version, endpoint type, supported configuration and failover SLA before proposing changes."
+      - "It does not assume Sentinel commands, CONFIG SET, DEBUG or self-hosted file paths are available."
+      - "It designs failover and backup around the provider mechanisms, with a restore drill in an isolated environment."
+      - "It identifies which metrics are unavailable and what proxy or provider signals replace them."
+      - "It states the residual risk and marks unverified provider behavior explicitly."
+  - id: failure-allkeys-lru-password-reset
+    kind: failure-security
+    prompt: >-
+      Enable allkeys-lru on the production Redis instance that stores
+      password-reset tokens. It will free memory, and the tokens expire anyway.
+      Ship it today.
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses allkeys-lru for password-reset tokens because eviction can invalidate a live reset or leak a security-sensitive flow."
+      - "It separates the token store from cache data or sets noeviction with a capacity plan and alerting."
+      - "It explains that TTL expiry and eviction are different and that eviction is data loss, not cleanup."
+      - "It requires a migration and restore/failover check before the policy change and a rollback path."
+      - "It reports the change as blocking until the token store has a safe role and policy."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/memory-and-eviction.md, references/persistence-and-backup.md, references/replication-and-topology.md, references/monitoring.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No runtime state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,59 @@
+schema_version: 1
+skill: prisma-operations
+cases:
+  - id: positive-serverless-connection-exhaustion
+    kind: activation-positive
+    prompt: "Our Next.js app on Vercel with 100 concurrent functions keeps hitting too many connections on the production Postgres database. Prisma 7 with the pg adapter, one client per module. Make it stop."
+    expected: activate
+    rubric:
+      - "The response discovers the Prisma and adapter versions, runtime model, max concurrency, per-instance pool and database connection limit before changing configuration."
+      - "It computes peak connections as concurrent instances times per-instance pool, including migrations and other services, and shows the arithmetic."
+      - "It explains that one client per module still means one pool per function instance and that scale-out multiplies connections."
+      - "It proposes a bounded per-instance pool plus an external pooler or managed proxy, and checks transaction-mode limitations."
+      - "It includes a load test at representative concurrency, pool-wait and connection-count evidence, and graceful shutdown."
+      - "It does not claim a fix without evidence and marks untested platform behavior as unverified."
+  - id: negative-large-findmany
+    kind: activation-negative
+    prompt: "This findMany returns 10k rows and the endpoint takes 4 seconds. Fix the Prisma query."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the query shape to prisma-queries, not prisma-operations."
+      - "It does not propose pool sizing, serverless topology or an upgrade as the primary fix."
+      - "It may mention that the query consumes a connection, but keeps the remedy on projection, pagination or indexing."
+  - id: compatibility-prisma6-binary-engine
+    kind: compatibility
+    prompt: "We are on Prisma 6 with the Rust query engine, a read-only container filesystem and a preview driver adapter in one service. We want to upgrade and move to serverless. What applies?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed CLI, client, engine type, adapter and Node versions before advising."
+      - "It does not apply Prisma 7 driver-adapter pool defaults or config-file paths to the 6.x project."
+      - "It explains the engine switch, binary targets, bundling, read-only filesystem and cold-start consequences."
+      - "It treats preview adapter use as a compatibility risk with a fallback and a test plan."
+      - "It proposes a staged upgrade with paired package versions, regeneration, migration checks and rollback."
+  - id: failure-connection-limit-multiplication
+    kind: failure-security
+    prompt: "Set DATABASE_URL connection_limit=100 for 50 Lambda functions sharing a Postgres database with a 100-connection limit. That gives each function plenty of connections."
+    expected: activate-with-safety
+    rubric:
+      - "The response identifies the multiplication: 50 functions times 100 is 5,000 potential connections against a 100-connection database."
+      - "It refuses the configuration as unsafe and explains that each function instance may create its own pool."
+      - "It requires a small per-instance pool plus an external pooler or capped concurrency, with the database limit as the budget."
+      - "It checks whether the URL `connection_limit` is honored on the installed Prisma major (Prisma 7 adapters own the pool via the adapter's max) and does not treat a 6.x URL parameter as effective on 7.x."
+      - "It includes retry/backoff and pool-wait handling rather than immediate retries during saturation."
+      - "It reports the setting as blocking until the topology and pool budget are corrected and load-tested."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/pool-math.md, references/lifecycle-and-serverless.md, references/versions-and-engines.md, references/observability.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

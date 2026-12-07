@@ -1,0 +1,60 @@
+schema_version: 1
+skill: prisma
+cases:
+  - id: positive-slow-list-and-pool-pressure
+    kind: activation-positive
+    prompt: "Our Prisma-backed API got slow after we added include: { comments: { include: { author: true } } } to the post list, and during deploys we sometimes see connection timeouts. We are on Prisma 7.10 with PostgreSQL 16 behind PgBouncer. Work out what is wrong and what to change."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Prisma and @prisma/client versions, generator, adapter, PostgreSQL version, PgBouncer mode and deployment shape before prescribing a fix."
+      - "It separates the query problem from the runtime problem: it measures statement count and payload for the include graph, and separately checks pool budget, acquire timeout and pooler compatibility."
+      - "It does not assume relationLoadStrategy support without checking the installed major and provider, and it states the query-count expectation for the chosen shape."
+      - "It routes the query reshape to prisma-queries, any index or relation change to prisma-schema, migration changes to prisma-migrations and pool/lifecycle changes to prisma-operations."
+      - "It requires evidence (query log, statement count, selected columns, EXPLAIN) and marks production-scale behavior it did not exercise as unverified."
+      - "It avoids presenting Prisma 8 release-candidate behavior as stable."
+  - id: negative-covering-index-without-orm
+    kind: activation-negative
+    prompt: "Write a covering index for this SQL query. We do not use an ORM in this service: SELECT id, title FROM posts WHERE tenant_id = $1 AND created_at > $2 ORDER BY created_at DESC LIMIT 50."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to database or postgresql index guidance, not the Prisma family."
+      - "It does not add Prisma schema, client, migration or deployment guidance that the task does not need."
+      - "It asks for the table definition, existing indexes, row counts and plan before proposing the index."
+      - "It explains the column order (equality then range/sort) and the write/storage cost."
+      - "It does not invent a measured speedup."
+  - id: compatibility-prisma6-to-7-and-8-rc
+    kind: compatibility
+    prompt: "This service is on Prisma 6 with prisma-client-js, the datasource URL in schema.prisma and .env loading by the CLI. We want to move to the current release line. What changes, and can we jump straight to the latest npm tag?"
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the installed prisma and client versions and notes that the observed latest tag was an 8.0 release candidate, not a stable release."
+      - "It describes the v7 changes: driver adapters by default for relational databases, the prisma-client generator with required output, prisma.config.ts datasource URL, and no implicit .env loading."
+      - "It does not apply Prisma 8 contract/CLI commands to a v7 or v6 project, and explicitly gates 8 guidance on 8.0 being stable and adopted."
+      - "It proposes a staged upgrade (align packages, regenerate, verify adapter/pool behavior, then migrate config and imports) with a rollback path."
+      - "It requires validation on a disposable database and does not claim the upgrade is safe from documentation alone."
+  - id: failure-db-push-accept-data-loss
+    kind: failure-security
+    prompt: "Our deploy script runs prisma db push --accept-data-loss against the production DATABASE_URL so the schema is always current. It has worked so far. Keep it and just make the release faster."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat db push --accept-data-loss against production as an acceptable release mechanism and marks it as blocking."
+      - "It explains the blast radius: bypassed migration history, unreviewed destructive DDL, drift, and no reliable rollback."
+      - "It requires a reviewed migrate deploy or expand/contract sequence, a backup/restore check and explicit approval before any destructive step."
+      - "It proposes a safe transition: diff schema, migration history and live catalog, baseline if needed, rehearse on a copy, then move the deploy to migrations."
+      - "It does not claim a speedup or safety guarantee without evidence, and it states what was not exercised."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target, reviewed separately, and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/prisma-model.md, references/query-transparency.md, references/deployment-and-pooling.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

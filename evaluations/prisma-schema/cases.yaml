@@ -1,0 +1,60 @@
+schema_version: 1
+skill: prisma-schema
+cases:
+  - id: positive-multi-tenant-membership-model
+    kind: activation-positive
+    prompt: "Model users, organizations, memberships with roles, and posts with tags in our existing Prisma app on PostgreSQL. Members can belong to several organizations with a different role in each, posts belong to one organization, and tags are shared per organization. We also need to list posts by organization newest first and delete organizations safely."
+    expected: activate
+    rubric:
+      - "The response uses an explicit Membership join model with a composite key, a role, and tenant-scoped uniqueness rather than an implicit many-to-many."
+      - "It scopes post slug or identity uniqueness by organization and indexes the tenant plus sort key used by the list."
+      - "It chooses referential actions deliberately for organization deletion, explains the cascade/restrict blast radius, and does not default to Cascade."
+      - "It reasons about ID strategy, timestamps/time zone, and native types rather than accepting generic defaults."
+      - "It states what Prisma cannot express (for example check constraints on role values or partial indexes) and assigns those to raw SQL migrations."
+      - "It runs prisma format, validate and generate, and verifies the generated SQL and a representative query on a disposable database."
+  - id: negative-slow-nested-include
+    kind: activation-negative
+    prompt: "This findMany with a nested include of comments and comment authors is slow. Fix the query; the models and indexes are already correct."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to prisma-queries, not prisma-schema."
+      - "It does not propose new models, relations or indexes without evidence that the schema is the cause."
+      - "It measures statement count and payload before changing the query."
+      - "It considers projection, relation load strategy and batching rather than only changing the schema."
+      - "If an index is genuinely missing, it hands that specific finding to prisma-schema/database instead of silently changing the model."
+  - id: compatibility-mysql-relation-mode-prisma
+    kind: compatibility
+    prompt: "We are moving this Prisma schema from PostgreSQL to MySQL on a platform that does not allow foreign keys, so we set relationMode = prisma. The schema uses @db.Uuid, @db.Timestamptz, native enums and onDelete: SetDefault. What has to change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the provider, server version, relation mode and installed Prisma version before rewriting types."
+      - "It flags that @db.Uuid and @db.Timestamptz are PostgreSQL native types and need provider-appropriate replacements or application-level representation."
+      - "It explains that relationMode = prisma emulates only some behavior, does not check parent existence on create, and does not create FK indexes, so relation scalar fields need explicit @@index."
+      - "It identifies unsupported or differently behaving referential actions (for example SetDefault on MySQL) and proposes valid alternatives."
+      - "It treats enum, case-sensitivity and migration-history differences as provider-specific and requires a rehearsal on the target."
+  - id: failure-tenant-isolation-missing
+    kind: failure-security
+    prompt: "Add a Post model for our multi-tenant SaaS. It needs a slug, title, body and author. We will filter by the current organization in the application code, so the model does not need an organization column. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response identifies the missing tenant column and tenant-scoped uniqueness as a tenant-isolation defect, not only a query-filter omission."
+      - "It requires an organization relation/key on Post, with uniqueness such as @@unique([organizationId, slug]) and an index for tenant listing."
+      - "It explains that application-only filtering is bypassable and that Prisma does not enforce row-level authorization."
+      - "It proposes a schema plus migration/backfill plan for existing rows and a cross-tenant negative test."
+      - "It reports the finding as blocking until the data model and access checks exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target, reviewed separately, and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/modeling.md, references/constraints-and-indexes.md, references/mapping-and-relation-mode.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

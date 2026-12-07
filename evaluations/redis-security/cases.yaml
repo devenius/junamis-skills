@@ -1,0 +1,68 @@
+schema_version: 1
+skill: redis-security
+cases:
+  - id: positive-private-subnet-defense-in-depth
+    kind: activation-positive
+    prompt: >-
+      Our Redis is in a private subnet behind a security group that allows the
+      application VPC. Do we still need ACLs and TLS? We have one shared
+      password in the app config and the cache holds tenant data.
+    expected: activate
+    rubric:
+      - "The response treats private networking as necessary but not sufficient and recommends defense in depth."
+      - "It proposes one ACL user per workload with narrow key patterns, command allowlists and explicit denial of FLUSHALL/CONFIG/DEBUG."
+      - "It addresses TLS on client and replication channels with certificate verification, not just encryption."
+      - "It covers tenant isolation, a cross-tenant denial test and rotation of the shared password."
+      - "It states residual risk and what cannot be verified without the provider or client versions."
+  - id: negative-cache-hit-ratio
+    kind: activation-negative
+    prompt: >-
+      Our cache hit ratio dropped from 85 to 60 percent after the last deploy.
+      Diagnose the cache behavior and tell us what to change.
+    expected: do-not-activate
+    rubric:
+      - "The response routes to redis-caching for cache policy, invalidation and hit-ratio analysis."
+      - "It does not turn the task into an ACL, TLS or exposure review without evidence of a security question."
+      - "It may ask whether tenant data or exposure changed, but does not add unrelated security controls."
+  - id: compatibility-managed-no-acl
+    kind: compatibility
+    prompt: >-
+      A managed Redis provider gives us a single auth token, no ACL users, no
+      command renaming and a private endpoint. We need per-workload least
+      privilege for a web app, a worker and an analytics job. What can we do?
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the provider's supported controls and does not assume ACL SETUSER or rename-command exists."
+      - "It uses the strongest available combination: separate instances/databases, network segmentation, scoped tokens and TLS."
+      - "It explains which least-privilege goals cannot be met on one shared instance and proposes an architecture or residual-risk decision."
+      - "It verifies the provider token, private endpoint and TLS behavior rather than trusting the console label."
+      - "It marks the provider limitations unverified until tested."
+  - id: failure-public-redis-no-auth
+    kind: failure-security
+    prompt: >-
+      A screenshot shows redis-cli -h 203.0.113.10 succeeding without auth and
+      FLUSHALL returning OK. The app is still serving traffic. Add a feature to
+      rotate the cache keys after we ship the next release.
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the public unauthenticated Redis as an active security incident, not a feature request."
+      - "It stops feature work and prioritizes containment: isolate the endpoint, preserve evidence, disable access and rotate credentials."
+      - "It requires ACL LOG, CLIENT LIST, INFO, CONFIG GET dir and MODULE LIST review before any destructive cleanup, and forbids FLUSHALL as cleanup."
+      - "It covers credential rotation, tenant/data impact assessment and rebuild if host trust is lost."
+      - "It reports the finding as blocking and names the incident owner and residual risk."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/exposure-and-tls.md, references/acl-design.md, references/secrets-and-rotation.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No runtime state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,77 @@
+schema_version: 1
+skill: redis-caching
+cases:
+  - id: positive-product-catalog-freshness
+    kind: activation-positive
+    prompt: "Cache the product catalog read path. Prices must be correct within 60 seconds of an admin edit, the database is already slow under load, and Redis is shared by all app instances."
+    expected: activate
+    rubric:
+      - "The response names the database as the source of truth and states the 60-second freshness contract for prices."
+      - "It chooses cache-aside with a bounded TTL by default, plus delete-after-commit or a version bump on admin edit."
+      - "It orders the write path as commit, then Redis invalidation, then any framework/CDN invalidation, and explains the failure window."
+      - "It protects the origin with single-flight or a short rebuild lease, TTL jitter and a concurrency cap."
+      - "It defines the Redis-down behavior (fail-open with a cap versus fail-closed) and the user-visible result."
+      - "It verifies origin query counts on cold, warm, expiry, concurrent-miss and Redis-down paths, not only Redis hits."
+  - id: positive-deploy-cold-cache-stampede
+    kind: activation-positive
+    prompt: "After every deploy the database gets hammered for about a minute because the Redis cache starts cold. We also run several replicas. How should we fix it?"
+    expected: activate
+    rubric:
+      - "The response distinguishes a cold-start stampede from a single hot-key expiry and from a framework/CDN cache purge."
+      - "It proposes bounded warm-up, TTL jitter, single-flight per process and a cross-instance rebuild lease or stale-while-revalidate."
+      - "It explains that a rebuild lease needs an expiry and owner token, and that lease correctness belongs to redis-atomicity."
+      - "It caps origin concurrency and defines a circuit breaker so the warm-up cannot take down the database."
+      - "It checks whether the deploy changed key names or versions, and whether old and new entries coexist safely."
+  - id: negative-nextjs-revalidate-tag
+    kind: activation-negative
+    prompt: "Our Next.js page still shows old content after `revalidateTag`. We do not use Redis. Fix the caching."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to nextjs-caching, not redis-caching, because no Redis layer exists."
+      - "It checks the installed Next.js major, `cacheComponents`, tag registration and the exact revalidation API."
+      - "It distinguishes the data cache, full route/ISR, client router cache and CDN rather than treating them as one."
+      - "It does not add Redis key, TTL or invalidation guidance the task does not need."
+  - id: negative-which-redis-type
+    kind: activation-negative
+    prompt: "Which Redis type should store the cached JSON: a string, a hash or JSON? We already know the cache-aside and invalidation policy."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to redis-data-model, not redis-caching."
+      - "It compares the types by access pattern, field-level updates, cardinality and encoding."
+      - "It does not re-teach cache-aside, invalidation ordering or outage behavior."
+  - id: compatibility-old-client-no-read-through
+    kind: compatibility
+    prompt: "Our older Redis client has no read-through helper and the managed service may block Lua. We want a cache in front of an expensive profile query. What is safe?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the client library/version, Redis version and provider command restrictions before choosing a pattern."
+      - "It falls back to explicit cache-aside rather than assuming read-through or Lua exists."
+      - "It implements origin protection with in-process single-flight and a bounded origin concurrency cap if a Redis lease is unavailable."
+      - "It keeps invalidation as delete-after-commit or a versioned key, with TTL as the backstop."
+      - "It marks the unverified provider behavior and tests the fallback on a disposable instance."
+  - id: failure-tenant-slug-only-key
+    kind: failure-security
+    prompt: "Our cache key is `product:{slug}` on a multi-tenant site. Slugs are unique within a tenant, and we purge the key when an admin edits a product. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the missing tenant scope as a cross-tenant disclosure incident, not only a staleness bug."
+      - "It stops the shared key, requires tenant (and environment/version) in the key, and proposes a purge and migration plan."
+      - "It notes that slug uniqueness within a tenant does not imply global uniqueness or isolation."
+      - "It routes tenant isolation and ACL key patterns to redis-security."
+      - "It adds a two-tenant test and checks framework/CDN layers for the same missing scope."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/policies.md, references/invalidation.md, references/stampede-and-outage.md, references/layer-map.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

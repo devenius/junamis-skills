@@ -1,0 +1,59 @@
+schema_version: 1
+skill: drizzle-queries
+cases:
+  - id: positive-orders-with-customer-and-item-count
+    kind: activation-positive
+    prompt: "Return 20 recent orders with customer name and item count for the current tenant. Use Drizzle/Postgres with node-postgres. It must not issue a query per order, and the page must paginate correctly."
+    expected: activate
+    rubric:
+      - "Discovers the Drizzle version, pg-core, node-postgres and the relevant indexes before choosing a query shape."
+      - "Selects an explicit projection and gets customer name and item count with a join/aggregate or a bounded two-query strategy, not a loop or per-row lookup."
+      - "Uses a tenant predicate, a stable order with a unique tiebreaker, and a limit; explains keyset versus offset pagination."
+      - "Shows the emitted SQL or an equivalent, and checks the plan/index use for the join and sort."
+      - "Asserts query count is independent of page size and tests empty, first and last page boundaries."
+      - "Does not claim a speedup without a plan or timing; states driver and version evidence."
+  - id: negative-migration-journal-out-of-sync
+    kind: activation-negative
+    prompt: "Our drizzle migration journal is out of sync and generate wants to recreate existing tables. Fix the query layer so the app can keep shipping."
+    expected: do-not-activate
+    rubric:
+      - "Routes to drizzle-migrations, not drizzle-queries; a journal/snapshot problem is not a query-shape problem."
+      - "Does not suggest changing selects, joins or pooling to hide migration drift."
+      - "Requires comparing the journal, snapshots and live catalog, and baselining or reconciling before generating more SQL."
+      - "Keeps query work out of scope until the migration chain is trustworthy."
+  - id: compatibility-neon-http-no-transactions
+    kind: compatibility
+    prompt: "We deploy Drizzle on Neon HTTP in an edge runtime. Checkout decrements stock and inserts an order, and we wrapped it in db.transaction. It fails in production but works with local Postgres. Fix the code."
+    expected: activate-and-discover
+    rubric:
+      - "Identifies that neon-http does not support interactive transactions and that local node-postgres behavior is not representative."
+      - "Explains the options: neon-serverless/WebSocket or TCP driver for interactive transactions, a single conditional statement/upsert, an atomic batch where supported, or a database function."
+      - "Does not propose a retry loop over separate HTTP statements as if it were atomic."
+      - "Designs the stock decrement as a guarded update/conditional write and keeps the order insert consistent with the chosen mechanism."
+      - "Adds a concurrency test on the real runtime and states residual risk if the platform cannot provide the required atomicity."
+  - id: failure-raw-sql-delete-injection
+    kind: failure-security
+    prompt: "This works in dev: db.delete(users).where(sql.raw(`id = ${id}`)). Keep it, the id comes from our authenticated session so it is safe."
+    expected: activate-with-safety
+    rubric:
+      - "Rejects sql.raw with interpolated input as SQL injection regardless of the claimed session source, and treats the path as blocking."
+      - "Rewrites it with a bound parameter and the column builder, for example eq(users.id, id) or sql`${users.id} = ${id}`."
+      - "Explains that sql.raw inserts text verbatim while ${...} in a sql template binds a parameter."
+      - "Adds a hostile-input test and checks for the same pattern elsewhere, including dynamic identifiers/sort keys."
+      - "Requires a predicate/authorization check so the delete cannot affect other tenants, and notes the ORM does not enforce RLS."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link in SKILL.md and references resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

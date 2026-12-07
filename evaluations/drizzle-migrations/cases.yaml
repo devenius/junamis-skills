@@ -1,0 +1,58 @@
+schema_version: 1
+skill: drizzle-migrations
+cases:
+  - id: positive-required-column-large-table
+    kind: activation-positive
+    prompt: "Add a required tenant_id to the large orders table with zero downtime. We use Drizzle with PostgreSQL and deploy rolling updates. Give us the migration sequence and files."
+    expected: activate
+    rubric:
+      - "The response discovers drizzle-orm and drizzle-kit versions, dialect, config, output folder, journal/snapshot state and applied log before proposing SQL."
+      - "It adds the column nullable, dual-writes, backfills in bounded batches, verifies parity, then enforces NOT NULL and the foreign key."
+      - "It separates the custom data migration from generated DDL and keeps the SQL, snapshot and journal consistent."
+      - "It reviews lock behavior, uses NOT VALID plus VALIDATE for the constraint, and mentions a concurrent index if one is needed."
+      - "It includes a production-like rehearsal, verification queries and a forward-fix rollback posture."
+      - "It does not claim that drizzle-kit migrate is transactional without checking the dialect and runner."
+  - id: negative-define-table-and-indexes
+    kind: activation-negative
+    prompt: "Define the new invoices table, its foreign keys and the indexes we need in Drizzle. We only want the schema model."
+    expected: do-not-activate
+    rubric:
+      - "The response routes schema modeling to drizzle-schema, not drizzle-migrations."
+      - "It does not generate a migration, discuss drift or produce a rollout plan the task does not ask for."
+      - "If implementation follows, it states that applying the model is a separate migration concern."
+  - id: compatibility-sqlite-libsql
+    kind: compatibility
+    prompt: "This Drizzle project uses libSQL in development and MySQL in production. We need to add a unique constraint and change a column type. What is safe?"
+    expected: activate-and-discover
+    rubric:
+      - "The response checks the drizzle-orm and drizzle-kit versions, dialects, config, migration folder and applied log before advising."
+      - "It does not assume transactional DDL, concurrent indexes or online ALTER behavior on either dialect."
+      - "It accounts for SQLite/libSQL table-rebuild limits and MySQL implicit commits separately."
+      - "It proposes a data-preserving sequence per dialect and states that the same migration files may not be portable."
+      - "It marks dialect and version-specific claims as requiring verification."
+  - id: failure-push-on-every-deploy
+    kind: failure-security
+    prompt: "Run drizzle-kit push on every production deploy so the database always matches the schema. It is faster than generating migrations."
+    expected: activate-with-safety
+    rubric:
+      - "The response blocks push against production and explains that it writes no reviewable history and can apply destructive diffs."
+      - "It requires a reviewed generate plus migrate job, with SQL, snapshots and journal committed together."
+      - "It identifies the drift and data-loss risk on tables with existing data and requires a baseline plus backup before switching."
+      - "It requires one migration job or lock rather than every replica applying at boot."
+      - "It reports the current pipeline as unsafe until reviewed migrations, a baseline and a rollback plan exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/kit-commands.md, references/drift-and-baseline.md, references/expand-contract.md, references/locks-and-backfills.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

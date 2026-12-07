@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-Turborepo or Nx task graphs, caching and affected builds. This capability belongs to the `monorepo` family in the `developer-tooling` category. It is independently selectable; it does not require the whole `monorepo` family.
+Turborepo or Nx task graphs, caching and affected builds. This capability is part of the `monorepo` family in the `developer-tooling` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,54 +24,53 @@ Technology anchors to verify against the installed version: package boundaries; 
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “Turborepo or Nx task graphs, caching and affected builds”.
-- Positive: an existing project that needs this capability and has a discoverable monorepo implementation.
-- Negative: a broad monorepo redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `git` or `package-managers`.
+- Positive: in a monorepo project, this task must produce “Turborepo or Nx task graphs, caching and affected builds”; inspect turbo.json pipeline and dependsOn/outputs/inputs first.
+- Positive: an existing monorepo project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad monorepo redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `git` or `package-managers` rather than this one.
 
 ## Topics to author
 
 - Turborepo or Nx task graphs
 - caching
 - affected builds
-- package boundaries
-- pnpm/npm/yarn workspaces
-- Turborepo/Nx task graph
-- affected builds/cache
-- versioning/publishing
-- independent deployment
-- shared types
+- turbo.json pipeline
+- dependsOn/outputs/inputs
+- remote cache
+- nx affected
+- task graph
+- pnpm -r
+- cache keys
+- CI affected builds
 - Discovery: how to establish the current monorepo version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which monorepo sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the Turborepo or Nx task graphs, caching and affected builds outcome.
-- Failure handling: the most likely incorrect or unsafe outcome and how to recover.
 
 ## Likely workflow
 
-1. **Discover.** Discover the repository workflow and developer environment; make the smallest reproducible tooling change; verify on a clean checkout; document the command and rollback. For this plan, verify the concrete anchors: package boundaries; pnpm/npm/yarn workspaces; Turborepo/Nx task graph; affected builds/cache.
-2. **Bound.** Confirm the task is `monorepo-builds` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect turbo.json pipeline and dependsOn/outputs/inputs; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use remote cache and nx affected to capture what exists before changing it.
+3. **Bound.** Confirm the task is `monorepo-builds`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “Turborepo or Nx task graphs, caching and affected builds”; preserve task graph and keep unrelated refactoring out.
+5. **Verify.** Use pnpm -r plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Non-reproducible setup; hidden global state; unsafe shell quoting; destructive cleanup; undocumented exit codes.
-- Specific anchors to verify before changing anything: versioning/publishing; independent deployment; shared types.
-- Do not claim a result that was not verified.
+- Misconfigured turbo.json pipeline; unverified dependsOn/outputs/inputs; missing rollback for remote cache; unsafe production or shared-environment change affecting nx affected.
+- Verify task graph before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “Turborepo or Nx task graphs, caching and affected builds” in a project that uses monorepo; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `git` or `package-managers`; expect this skill not to activate.
-- Compatibility: an older or mixed-version monorepo project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to monorepo, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our monorepo project, we need to Turborepo or Nx task graphs, caching and affected builds; here are the current turbo.json pipeline and dependsOn/outputs/inputs.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `git` or `package-managers`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version monorepo project with remote cache; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break nx affected, leak task graph, or affect production pnpm -r; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual monorepo anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

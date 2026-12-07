@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-Gradle, multiplatform source sets and interoperability. This capability belongs to the `kotlin` family in the `languages` category. It is independently selectable; it does not require the whole `kotlin` family.
+Gradle, multiplatform source sets and interoperability. This capability is part of the `kotlin` family in the `languages` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: null safety and plat
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “Gradle, multiplatform source sets and interoperability”.
-- Positive: an existing project that needs this capability and has a discoverable kotlin implementation.
-- Negative: a broad kotlin redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `java` or `software-engineering`.
+- Positive: in a kotlin project, this task must produce “Gradle, multiplatform source sets and interoperability”; inspect null safety and platform types and sealed classes and data classes first.
+- Positive: an existing kotlin project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad kotlin redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `java` or `software-engineering` rather than this one.
 
 ## Topics to author
 
@@ -47,30 +47,29 @@ Technology anchors to verify against the installed version: null safety and plat
 
 ## Likely workflow
 
-1. **Discover.** Detect the language/runtime version and build tool; follow existing module and error conventions; make a small change; run the formatter, type checker and relevant tests; verify runtime behavior. For this plan, verify the concrete anchors: null safety and platform types; sealed classes and data classes; extension functions and DSLs; coroutines, flows and structured concurrency.
-2. **Bound.** Confirm the task is `kotlin-tooling` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect null safety and platform types and sealed classes and data classes; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use extension functions and DSLs and coroutines, flows and structured concurrency to capture what exists before changing it.
+3. **Bound.** Confirm the task is `kotlin-tooling`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “Gradle, multiplatform source sets and interoperability”; preserve multiplatform source sets and keep unrelated refactoring out.
+5. **Verify.** Use Java interop and JVM annotations plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Version mismatch; ignored compiler/linter diagnostics; error paths that lose context; unsafe concurrency or resource cleanup; unverified runtime behavior.
-- Specific anchors to verify before changing anything: multiplatform source sets; Java interop and JVM annotations; Gradle Kotlin DSL.
-- Do not claim a result that was not verified.
+- Misconfigured null safety and platform types; unverified sealed classes and data classes; missing rollback for extension functions and DSLs; unsafe production or shared-environment change affecting coroutines, flows and structured concurrency.
+- Verify multiplatform source sets before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “Gradle, multiplatform source sets and interoperability” in a project that uses kotlin; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `java` or `software-engineering`; expect this skill not to activate.
-- Compatibility: an older or mixed-version kotlin project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to kotlin, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our kotlin project, we need to Gradle, multiplatform source sets and interoperability; here are the current null safety and platform types and sealed classes and data classes.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `java` or `software-engineering`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version kotlin project with extension functions and DSLs; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break coroutines, flows and structured concurrency, leak multiplatform source sets, or affect production Java interop and JVM annotations; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual kotlin anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

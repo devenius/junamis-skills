@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-EC2, ECS, Lambda and scaling. This capability belongs to the `aws` family in the `infrastructure-devops` category. It is independently selectable; it does not require the whole `aws` family.
+EC2, ECS, Lambda and scaling. This capability is part of the `aws` family in the `infrastructure-devops` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: EC2/ECS/Lambda; VPC/
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “EC2, ECS, Lambda and scaling”.
-- Positive: an existing project that needs this capability and has a discoverable aws implementation.
-- Negative: a broad aws redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `cloud` or `networking`.
+- Positive: in a aws project, this task must produce “EC2, ECS, Lambda and scaling”; inspect EC2/ECS/Fargate/Lambda and autoscaling first.
+- Positive: an existing aws project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad aws redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `cloud` or `networking` rather than this one.
 
 ## Topics to author
 
@@ -35,43 +35,42 @@ Technology anchors to verify against the installed version: EC2/ECS/Lambda; VPC/
 - ECS
 - Lambda
 - scaling
-- EC2/ECS/Lambda
-- VPC/subnets/security groups
-- ALB/CloudFront
-- RDS/ElastiCache/S3
-- IAM/CloudWatch
-- quotas/cost
-- backup/DR
+- EC2/ECS/Fargate/Lambda
+- autoscaling
+- ALB
+- IAM roles
+- VPC/security groups
+- CloudWatch
+- cost
 - Discovery: how to establish the current aws version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which aws sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the EC2, ECS, Lambda and scaling outcome.
 
 ## Likely workflow
 
-1. **Discover.** Discover the current pipeline/environment/IaC conventions; make a reviewable configuration change; pin versions and permissions; validate locally/plan-only; stop before apply/deploy/publish. For this plan, verify the concrete anchors: EC2/ECS/Lambda; VPC/subnets/security groups; ALB/CloudFront; RDS/ElastiCache/S3.
-2. **Bound.** Confirm the task is `aws-compute` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect EC2/ECS/Fargate/Lambda and autoscaling; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use ALB and IAM roles to capture what exists before changing it.
+3. **Bound.** Confirm the task is `aws-compute`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “EC2, ECS, Lambda and scaling”; preserve VPC/security groups and keep unrelated refactoring out.
+5. **Verify.** Use CloudWatch plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Unpinned images/actions; excessive permissions; secrets in config; apply before plan review; missing rollback; environment drift.
-- Specific anchors to verify before changing anything: IAM/CloudWatch; quotas/cost; backup/DR.
-- Do not claim a result that was not verified.
+- Misconfigured EC2/ECS/Fargate/Lambda; unverified autoscaling; missing rollback for ALB; unsafe production or shared-environment change affecting IAM roles.
+- Verify VPC/security groups before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “EC2, ECS, Lambda and scaling” in a project that uses aws; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `cloud` or `networking`; expect this skill not to activate.
-- Compatibility: an older or mixed-version aws project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to aws, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our aws project, we need to EC2, ECS, Lambda and scaling; here are the current EC2/ECS/Fargate/Lambda and autoscaling.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `cloud` or `networking`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version aws project with ALB; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break IAM roles, leak VPC/security groups, or affect production CloudWatch; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual aws anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

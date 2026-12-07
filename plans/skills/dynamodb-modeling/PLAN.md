@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-partition and sort keys, indexes and access patterns. This capability belongs to the `dynamodb` family in the `data-persistence` category. It is independently selectable; it does not require the whole `dynamodb` family.
+partition and sort keys, indexes and access patterns. This capability is part of the `dynamodb` family in the `data-persistence` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: partition/sort keys;
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “partition and sort keys, indexes and access patterns”.
-- Positive: an existing project that needs this capability and has a discoverable dynamodb implementation.
-- Negative: a broad dynamodb redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `aws` or `database`.
+- Positive: in a dynamodb project, this task must produce “partition and sort keys, indexes and access patterns”; inspect partition/sort keys and GSI/LSI first.
+- Positive: an existing dynamodb project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad dynamodb redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `aws` or `database` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: partition/sort keys;
 
 ## Likely workflow
 
-1. **Discover.** Detect the database/engine version, schema and access path; measure or inspect the current behavior; apply the smallest safe change; verify with a copy or fixture; document rollback and data loss. For this plan, verify the concrete anchors: partition/sort keys; GSI/LSI; access patterns/single-table design; conditional writes/optimistic locking.
-2. **Bound.** Confirm the task is `dynamodb-modeling` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect partition/sort keys and GSI/LSI; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use access patterns/single-table design and conditional writes/optimistic locking to capture what exists before changing it.
+3. **Bound.** Confirm the task is `dynamodb-modeling`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “partition and sort keys, indexes and access patterns”; preserve capacity on-demand/provisioned and keep unrelated refactoring out.
+5. **Verify.** Use consistency plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Destructive migration; missing backup/rollback; lock contention; N+1 queries; tenant isolation gaps; unverified query plans.
-- Specific anchors to verify before changing anything: capacity on-demand/provisioned; consistency; backup/PITR.
-- Do not claim a result that was not verified.
+- Misconfigured partition/sort keys; unverified GSI/LSI; missing rollback for access patterns/single-table design; unsafe production or shared-environment change affecting conditional writes/optimistic locking.
+- Verify capacity on-demand/provisioned before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “partition and sort keys, indexes and access patterns” in a project that uses dynamodb; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `aws` or `database`; expect this skill not to activate.
-- Compatibility: an older or mixed-version dynamodb project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to dynamodb, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our dynamodb project, we need to partition and sort keys, indexes and access patterns; here are the current partition/sort keys and GSI/LSI.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `aws` or `database`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version dynamodb project with access patterns/single-table design; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break conditional writes/optimistic locking, leak capacity on-demand/provisioned, or affect production consistency; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual dynamodb anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

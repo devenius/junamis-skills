@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-R2, KV, D1 and consistency constraints. This capability belongs to the `cloudflare` family in the `infrastructure-devops` category. It is independently selectable; it does not require the whole `cloudflare` family.
+R2, KV, D1 and consistency constraints. This capability is part of the `cloudflare` family in the `infrastructure-devops` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: DNS/TLS/CDN; WAF/Tun
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “R2, KV, D1 and consistency constraints”.
-- Positive: an existing project that needs this capability and has a discoverable cloudflare implementation.
-- Negative: a broad cloudflare redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `cloud` or `networking`.
+- Positive: in a cloudflare project, this task must produce “R2, KV, D1 and consistency constraints”; inspect DNS/TLS/CDN and WAF/Tunnel first.
+- Positive: an existing cloudflare project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad cloudflare redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `cloud` or `networking` rather than this one.
 
 ## Topics to author
 
@@ -46,30 +46,29 @@ Technology anchors to verify against the installed version: DNS/TLS/CDN; WAF/Tun
 
 ## Likely workflow
 
-1. **Discover.** Discover the current pipeline/environment/IaC conventions; make a reviewable configuration change; pin versions and permissions; validate locally/plan-only; stop before apply/deploy/publish. For this plan, verify the concrete anchors: DNS/TLS/CDN; WAF/Tunnel; Workers bindings/routes; R2/KV/D1/Queues.
-2. **Bound.** Confirm the task is `cloudflare-storage` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect DNS/TLS/CDN and WAF/Tunnel; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use Workers bindings/routes and R2/KV/D1/Queues to capture what exists before changing it.
+3. **Bound.** Confirm the task is `cloudflare-storage`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “R2, KV, D1 and consistency constraints”; preserve cache rules and keep unrelated refactoring out.
+5. **Verify.** Use limits plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Unpinned images/actions; excessive permissions; secrets in config; apply before plan review; missing rollback; environment drift.
-- Specific anchors to verify before changing anything: cache rules; limits; observability.
-- Do not claim a result that was not verified.
+- Misconfigured DNS/TLS/CDN; unverified WAF/Tunnel; missing rollback for Workers bindings/routes; unsafe production or shared-environment change affecting R2/KV/D1/Queues.
+- Verify cache rules before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “R2, KV, D1 and consistency constraints” in a project that uses cloudflare; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `cloud` or `networking`; expect this skill not to activate.
-- Compatibility: an older or mixed-version cloudflare project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to cloudflare, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our cloudflare project, we need to R2, KV, D1 and consistency constraints; here are the current DNS/TLS/CDN and WAF/Tunnel.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `cloud` or `networking`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version cloudflare project with Workers bindings/routes; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break R2/KV/D1/Queues, leak cache rules, or affect production limits; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual cloudflare anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

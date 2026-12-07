@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-contracts, independent deployment, failure isolation and distributed tradeoffs. This capability belongs to the `software-architecture` family in the `foundation` category. It is independently selectable; it does not require the whole `software-architecture` family.
+contracts, independent deployment, failure isolation and distributed tradeoffs. This capability is part of the `software-architecture` family in the `foundation` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: quality attributes a
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “contracts, independent deployment, failure isolation and distributed tradeoffs”.
-- Positive: an existing project that needs this capability and has a discoverable software-architecture implementation.
-- Negative: a broad software-architecture redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `project-discovery` or `security`.
+- Positive: in a software-architecture project, this task must produce “contracts, independent deployment, failure isolation and distributed tradeoffs”; inspect quality attributes and scenarios and bounded contexts and dependency direction first.
+- Positive: an existing software-architecture project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad software-architecture redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `project-discovery` or `security` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: quality attributes a
 
 ## Likely workflow
 
-1. **Discover.** Establish the actual project context and constraints; identify the decision boundary; apply the smallest safe method; verify with project-native evidence; report uncertainty. For this plan, verify the concrete anchors: quality attributes and scenarios; bounded contexts and dependency direction; C4/context and container diagrams; ADR alternatives and consequences.
-2. **Bound.** Confirm the task is `software-architecture-microservices` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect quality attributes and scenarios and bounded contexts and dependency direction; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use C4/context and container diagrams and ADR alternatives and consequences to capture what exists before changing it.
+3. **Bound.** Confirm the task is `software-architecture-microservices`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “contracts, independent deployment, failure isolation and distributed tradeoffs”; preserve modular monolith seams and keep unrelated refactoring out.
+5. **Verify.** Use failure isolation and deployment units plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Misreading the project version or constraint; applying a generic recommendation to a different stack; claiming a check that was not run; changing scope without acceptance criteria.
-- Specific anchors to verify before changing anything: modular monolith seams; failure isolation and deployment units; fitness functions and architecture tests.
-- Do not claim a result that was not verified.
+- Misconfigured quality attributes and scenarios; unverified bounded contexts and dependency direction; missing rollback for C4/context and container diagrams; unsafe production or shared-environment change affecting ADR alternatives and consequences.
+- Verify modular monolith seams before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “contracts, independent deployment, failure isolation and distributed tradeoffs” in a project that uses software-architecture; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `project-discovery` or `security`; expect this skill not to activate.
-- Compatibility: an older or mixed-version software-architecture project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to software-architecture, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our software-architecture project, we need to contracts, independent deployment, failure isolation and distributed tradeoffs; here are the current quality attributes and scenarios and bounded contexts and dependency direction.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `project-discovery` or `security`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version software-architecture project with C4/context and container diagrams; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break ADR alternatives and consequences, leak modular monolith seams, or affect production failure isolation and deployment units; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual software-architecture anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

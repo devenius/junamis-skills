@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-Design maintainable multi-package repositories. This domain belongs to the `monorepo` family in the `developer-tooling` category. It is a family entry point that helps select its children and relevant cross-domain capabilities.
+Design maintainable multi-package repositories. This domain is part of the `monorepo` family in the `developer-tooling` category. It is a family entry point that selects children and relevant cross-domain capabilities.
 
 Children to select from: `monorepo-structure`, `monorepo-workspaces`, `monorepo-builds`, `monorepo-deployment`. The family must not require all of them.
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: package boundaries; 
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “Design maintainable multi-package repositories”.
-- Positive: an existing project that needs this capability and has a discoverable monorepo implementation.
-- Negative: a broad monorepo redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `package-managers` or `git`.
+- Positive: in a monorepo project, this task must produce “Design maintainable multi-package repositories”; inspect package boundaries and pnpm/npm/yarn workspaces first.
+- Positive: an existing monorepo project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad monorepo redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `package-managers` or `git` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: package boundaries; 
 
 ## Likely workflow
 
-1. **Discover.** Discover the repository workflow and developer environment; make the smallest reproducible tooling change; verify on a clean checkout; document the command and rollback. For this plan, verify the concrete anchors: package boundaries; pnpm/npm/yarn workspaces; Turborepo/Nx task graph; affected builds/cache.
-2. **Bound.** Confirm the task is `monorepo` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect package boundaries and pnpm/npm/yarn workspaces; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use Turborepo/Nx task graph and affected builds/cache to capture what exists before changing it.
+3. **Bound.** Confirm the task is `monorepo`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “Design maintainable multi-package repositories”; preserve versioning/publishing and keep unrelated refactoring out.
+5. **Verify.** Use independent deployment plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Non-reproducible setup; hidden global state; unsafe shell quoting; destructive cleanup; undocumented exit codes.
-- Specific anchors to verify before changing anything: versioning/publishing; independent deployment; shared types.
-- Do not claim a result that was not verified.
+- Misconfigured package boundaries; unverified pnpm/npm/yarn workspaces; missing rollback for Turborepo/Nx task graph; unsafe production or shared-environment change affecting affected builds/cache.
+- Verify versioning/publishing before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “Design maintainable multi-package repositories” in a project that uses monorepo; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `package-managers` or `git`; expect this skill not to activate.
-- Compatibility: an older or mixed-version monorepo project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to monorepo, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our monorepo project, we need to Design maintainable multi-package repositories; here are the current package boundaries and pnpm/npm/yarn workspaces.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `package-managers` or `git`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version monorepo project with Turborepo/Nx task graph; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break affected builds/cache, leak versioning/publishing, or affect production independent deployment; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual monorepo anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

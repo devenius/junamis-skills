@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-slices, reducers, RTK Query and normalized state. This capability belongs to the `state-management` family in the `web-frontend` category. It is independently selectable; it does not require the whole `state-management` family.
+slices, reducers, RTK Query and normalized state. This capability is part of the `state-management` family in the `web-frontend` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: local vs global vs U
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “slices, reducers, RTK Query and normalized state”.
-- Positive: an existing project that needs this capability and has a discoverable state-management implementation.
-- Negative: a broad state-management redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `frontend` or `react`.
+- Positive: in a state-management project, this task must produce “slices, reducers, RTK Query and normalized state”; inspect local vs global vs URL vs server state and store boundaries and selectors first.
+- Positive: an existing state-management project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad state-management redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `frontend` or `react` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: local vs global vs U
 
 ## Likely workflow
 
-1. **Discover.** Detect the framework, router, component library and styling system; inspect the existing component patterns; implement the smallest accessible change; verify keyboard/focus/responsive/loading states; run the project checks. For this plan, verify the concrete anchors: local vs global vs URL vs server state; store boundaries and selectors; subscriptions and re-render cost; cache keys and invalidation.
-2. **Bound.** Confirm the task is `state-management-redux-toolkit` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect local vs global vs URL vs server state and store boundaries and selectors; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use subscriptions and re-render cost and cache keys and invalidation to capture what exists before changing it.
+3. **Bound.** Confirm the task is `state-management-redux-toolkit`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “slices, reducers, RTK Query and normalized state”; preserve persistence/hydration/migration and keep unrelated refactoring out.
+5. **Verify.** Use optimistic updates plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Client/server boundary mistakes; inaccessible keyboard or focus behavior; missing loading/empty/error states; responsive overflow; mixing component libraries; unverified hydration.
-- Specific anchors to verify before changing anything: persistence/hydration/migration; optimistic updates; state transition tests.
-- Do not claim a result that was not verified.
+- Misconfigured local vs global vs URL vs server state; unverified store boundaries and selectors; missing rollback for subscriptions and re-render cost; unsafe production or shared-environment change affecting cache keys and invalidation.
+- Verify persistence/hydration/migration before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “slices, reducers, RTK Query and normalized state” in a project that uses state-management; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `frontend` or `react`; expect this skill not to activate.
-- Compatibility: an older or mixed-version state-management project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to state-management, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our state-management project, we need to slices, reducers, RTK Query and normalized state; here are the current local vs global vs URL vs server state and store boundaries and selectors.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `frontend` or `react`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version state-management project with subscriptions and re-render cost; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break cache keys and invalidation, leak persistence/hydration/migration, or affect production optimistic updates; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual state-management anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

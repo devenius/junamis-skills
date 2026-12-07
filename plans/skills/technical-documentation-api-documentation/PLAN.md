@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-examples, errors, auth, compatibility and contracts. This capability belongs to the `technical-documentation` family in the `foundation` category. It is independently selectable; it does not require the whole `technical-documentation` family.
+examples, errors, auth, compatibility and contracts. This capability is part of the `technical-documentation` family in the `foundation` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: Diátaxis task/refer
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “examples, errors, auth, compatibility and contracts”.
-- Positive: an existing project that needs this capability and has a discoverable technical-documentation implementation.
-- Negative: a broad technical-documentation redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `project-discovery` or `software-architecture`.
+- Positive: in a technical-documentation project, this task must produce “examples, errors, auth, compatibility and contracts”; inspect Diátaxis task/reference/concept/how-to split and OpenAPI/JSON Schema contracts first.
+- Positive: an existing technical-documentation project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad technical-documentation redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `project-discovery` or `software-architecture` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: Diátaxis task/refer
 
 ## Likely workflow
 
-1. **Discover.** Establish the actual project context and constraints; identify the decision boundary; apply the smallest safe method; verify with project-native evidence; report uncertainty. For this plan, verify the concrete anchors: Diátaxis task/reference/concept/how-to split; OpenAPI/JSON Schema contracts; Keep a Changelog and SemVer; ADR and runbook structure.
-2. **Bound.** Confirm the task is `technical-documentation-api-documentation` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect Diátaxis task/reference/concept/how-to split and OpenAPI/JSON Schema contracts; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use Keep a Changelog and SemVer and ADR and runbook structure to capture what exists before changing it.
+3. **Bound.** Confirm the task is `technical-documentation-api-documentation`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “examples, errors, auth, compatibility and contracts”; preserve docs-as-code links and linting and keep unrelated refactoring out.
+5. **Verify.** Use ownership and deprecation notices plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Misreading the project version or constraint; applying a generic recommendation to a different stack; claiming a check that was not run; changing scope without acceptance criteria.
-- Specific anchors to verify before changing anything: docs-as-code links and linting; ownership and deprecation notices; source provenance and review dates.
-- Do not claim a result that was not verified.
+- Misconfigured Diátaxis task/reference/concept/how-to split; unverified OpenAPI/JSON Schema contracts; missing rollback for Keep a Changelog and SemVer; unsafe production or shared-environment change affecting ADR and runbook structure.
+- Verify docs-as-code links and linting before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “examples, errors, auth, compatibility and contracts” in a project that uses technical-documentation; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `project-discovery` or `software-architecture`; expect this skill not to activate.
-- Compatibility: an older or mixed-version technical-documentation project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to technical-documentation, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our technical-documentation project, we need to examples, errors, auth, compatibility and contracts; here are the current Diátaxis task/reference/concept/how-to split and OpenAPI/JSON Schema contracts.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `project-discovery` or `software-architecture`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version technical-documentation project with Keep a Changelog and SemVer; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break ADR and runbook structure, leak docs-as-code links and linting, or affect production ownership and deprecation notices; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual technical-documentation anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

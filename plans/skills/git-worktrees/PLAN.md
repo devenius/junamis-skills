@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-isolation, shared refs, cleanup and collision prevention. This capability belongs to the `git` family in the `developer-tooling` category. It is independently selectable; it does not require the whole `git` family.
+isolation, shared refs, cleanup and collision prevention. This capability is part of the `git` family in the `developer-tooling` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: branching/commit gra
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “isolation, shared refs, cleanup and collision prevention”.
-- Positive: an existing project that needs this capability and has a discoverable git implementation.
-- Negative: a broad git redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `software-engineering`.
+- Positive: in a git project, this task must produce “isolation, shared refs, cleanup and collision prevention”; inspect git worktree add/list/remove/prune and shared refs first.
+- Positive: an existing git project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad git redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `software-engineering` rather than this one.
 
 ## Topics to author
 
@@ -35,43 +35,42 @@ Technology anchors to verify against the installed version: branching/commit gra
 - shared refs
 - cleanup
 - collision prevention
-- branching/commit graph
-- worktrees
-- reflog/revert/bisect
-- conflict resolution
-- signed commits/tags
-- hooks/protected branches
-- secret hygiene
+- git worktree add/list/remove/prune
+- per-worktree HEAD/index
+- branch checked out once
+- cleanup/locked worktrees
+- submodules
+- hooks
+- worktree paths
 - Discovery: how to establish the current git version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which git sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the isolation, shared refs, cleanup and collision prevention outcome.
 
 ## Likely workflow
 
-1. **Discover.** Discover the repository workflow and developer environment; make the smallest reproducible tooling change; verify on a clean checkout; document the command and rollback. For this plan, verify the concrete anchors: branching/commit graph; worktrees; reflog/revert/bisect; conflict resolution.
-2. **Bound.** Confirm the task is `git-worktrees` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect git worktree add/list/remove/prune and shared refs; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use per-worktree HEAD/index and branch checked out once to capture what exists before changing it.
+3. **Bound.** Confirm the task is `git-worktrees`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “isolation, shared refs, cleanup and collision prevention”; preserve cleanup/locked worktrees and keep unrelated refactoring out.
+5. **Verify.** Use submodules plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Non-reproducible setup; hidden global state; unsafe shell quoting; destructive cleanup; undocumented exit codes.
-- Specific anchors to verify before changing anything: signed commits/tags; hooks/protected branches; secret hygiene.
-- Do not claim a result that was not verified.
+- Misconfigured git worktree add/list/remove/prune; unverified shared refs; missing rollback for per-worktree HEAD/index; unsafe production or shared-environment change affecting branch checked out once.
+- Verify cleanup/locked worktrees before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “isolation, shared refs, cleanup and collision prevention” in a project that uses git; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `software-engineering`; expect this skill not to activate.
-- Compatibility: an older or mixed-version git project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to git, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our git project, we need to isolation, shared refs, cleanup and collision prevention; here are the current git worktree add/list/remove/prune and shared refs.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `software-engineering`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version git project with per-worktree HEAD/index; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break branch checked out once, leak cleanup/locked worktrees, or affect production submodules; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual git anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

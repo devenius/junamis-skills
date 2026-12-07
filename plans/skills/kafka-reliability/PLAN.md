@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-offsets, delivery, transactions and replay. This capability belongs to the `kafka` family in the `data-persistence` category. It is independently selectable; it does not require the whole `kafka` family.
+offsets, delivery, transactions and replay. This capability is part of the `kafka` family in the `data-persistence` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: topics/partitions/ke
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “offsets, delivery, transactions and replay”.
-- Positive: an existing project that needs this capability and has a discoverable kafka implementation.
-- Negative: a broad kafka redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `message-queues` or `observability`.
+- Positive: in a kafka project, this task must produce “offsets, delivery, transactions and replay”; inspect group.id and consumer group and enable.auto.commit=false first.
+- Positive: an existing kafka project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad kafka redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `message-queues` or `observability` rather than this one.
 
 ## Topics to author
 
@@ -35,43 +35,42 @@ Technology anchors to verify against the installed version: topics/partitions/ke
 - delivery
 - transactions
 - replay
-- topics/partitions/keys
-- schemas/compatibility
-- consumer groups/offsets
-- delivery/transactions/exactly-once limits
-- retention/replay
-- lag/security
-- Connect/Streams
-- Discovery: how to establish the current kafka version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which kafka sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the offsets, delivery, transactions and replay outcome.
+- group.id and consumer group
+- enable.auto.commit=false
+- manual offset commit
+- rebalance listener
+- idempotent producer
+- transactional.id and read_committed
+- EOS limits
+- __consumer_offsets
+- DLQ
+- replay by offset/timestamp
 
 ## Likely workflow
 
-1. **Discover.** Detect the database/engine version, schema and access path; measure or inspect the current behavior; apply the smallest safe change; verify with a copy or fixture; document rollback and data loss. For this plan, verify the concrete anchors: topics/partitions/keys; schemas/compatibility; consumer groups/offsets; delivery/transactions/exactly-once limits.
-2. **Bound.** Confirm the task is `kafka-reliability` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect group.id and consumer group and enable.auto.commit=false; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use manual offset commit and rebalance listener to capture what exists before changing it.
+3. **Bound.** Confirm the task is `kafka-reliability`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “offsets, delivery, transactions and replay”; preserve idempotent producer and keep unrelated refactoring out.
+5. **Verify.** Use transactional.id and read_committed plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Destructive migration; missing backup/rollback; lock contention; N+1 queries; tenant isolation gaps; unverified query plans.
-- Specific anchors to verify before changing anything: retention/replay; lag/security; Connect/Streams.
-- Do not claim a result that was not verified.
+- Misconfigured group.id and consumer group; unverified enable.auto.commit=false; missing rollback for manual offset commit; unsafe production or shared-environment change affecting rebalance listener.
+- Verify idempotent producer before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “offsets, delivery, transactions and replay” in a project that uses kafka; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `message-queues` or `observability`; expect this skill not to activate.
-- Compatibility: an older or mixed-version kafka project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to kafka, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our kafka project, we need to offsets, delivery, transactions and replay; here are the current group.id and consumer group and enable.auto.commit=false.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `message-queues` or `observability`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version kafka project with manual offset commit; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break rebalance listener, leak idempotent producer, or affect production transactional.id and read_committed; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual kafka anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

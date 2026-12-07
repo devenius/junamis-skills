@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-stable selectors, fixtures, intercepts and retry semantics. This capability belongs to the `cypress` family in the `testing-quality` category. It is independently selectable; it does not require the whole `cypress` family.
+stable selectors, fixtures, intercepts and retry semantics. This capability is part of the `cypress` family in the `testing-quality` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: selectors/data-cy; f
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “stable selectors, fixtures, intercepts and retry semantics”.
-- Positive: an existing project that needs this capability and has a discoverable cypress implementation.
-- Negative: a broad cypress redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `frontend` or `testing-end-to-end`.
+- Positive: in a cypress project, this task must produce “stable selectors, fixtures, intercepts and retry semantics”; inspect selectors/data-cy and fixtures/intercepts first.
+- Positive: an existing cypress project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad cypress redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `frontend` or `testing-end-to-end` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: selectors/data-cy; f
 
 ## Likely workflow
 
-1. **Discover.** Identify the risk and behavior under test; choose the smallest test level that proves it; make the test deterministic; verify failure diagnostics; run the suite and report what was not covered. For this plan, verify the concrete anchors: selectors/data-cy; fixtures/intercepts; retry-ability; test isolation.
-2. **Bound.** Confirm the task is `cypress-flows` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect selectors/data-cy and fixtures/intercepts; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use retry-ability and test isolation to capture what exists before changing it.
+3. **Bound.** Confirm the task is `cypress-flows`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “stable selectors, fixtures, intercepts and retry semantics”; preserve screenshots/videos and keep unrelated refactoring out.
+5. **Verify.** Use CI parallelism plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Flaky tests; mocked behavior that does not match production; missing failure-path coverage; nondeterministic time/network; false confidence from a single run.
-- Specific anchors to verify before changing anything: screenshots/videos; CI parallelism; flaky tests.
-- Do not claim a result that was not verified.
+- Misconfigured selectors/data-cy; unverified fixtures/intercepts; missing rollback for retry-ability; unsafe production or shared-environment change affecting test isolation.
+- Verify screenshots/videos before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “stable selectors, fixtures, intercepts and retry semantics” in a project that uses cypress; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `frontend` or `testing-end-to-end`; expect this skill not to activate.
-- Compatibility: an older or mixed-version cypress project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to cypress, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our cypress project, we need to stable selectors, fixtures, intercepts and retry semantics; here are the current selectors/data-cy and fixtures/intercepts.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `frontend` or `testing-end-to-end`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version cypress project with retry-ability; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break test isolation, leak screenshots/videos, or affect production CI parallelism; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual cypress anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

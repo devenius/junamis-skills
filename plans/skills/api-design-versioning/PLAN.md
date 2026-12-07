@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-compatibility, schema evolution and contract tests. This capability belongs to the `api-design` family in the `product-integrations` category. It is independently selectable; it does not require the whole `api-design` family.
+compatibility, schema evolution and contract tests. This capability is part of the `api-design` family in the `product-integrations` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: resource modeling; H
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “compatibility, schema evolution and contract tests”.
-- Positive: an existing project that needs this capability and has a discoverable api-design implementation.
-- Negative: a broad api-design redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `backend` or `security`.
+- Positive: in a api-design project, this task must produce “compatibility, schema evolution and contract tests”; inspect resource modeling and HTTP status/errors/problem details first.
+- Positive: an existing api-design project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad api-design redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `backend` or `security` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: resource modeling; H
 
 ## Likely workflow
 
-1. **Discover.** Identify the provider, API version and event model; use test mode/sandbox; implement idempotent, verified integration paths; cover failure/replay/reconciliation; never use live credentials in tests. For this plan, verify the concrete anchors: resource modeling; HTTP status/errors/problem details; pagination/filtering/versioning; GraphQL schema/resolvers/complexity/auth.
-2. **Bound.** Confirm the task is `api-design-versioning` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect resource modeling and HTTP status/errors/problem details; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use pagination/filtering/versioning and GraphQL schema/resolvers/complexity/auth to capture what exists before changing it.
+3. **Bound.** Confirm the task is `api-design-versioning`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “compatibility, schema evolution and contract tests”; preserve gRPC protobuf/deadlines/streams and keep unrelated refactoring out.
+5. **Verify.** Use webhooks/signatures/replay plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Unverified webhook signatures; duplicate charges/messages; out-of-order events; live credentials in tests; missing reconciliation.
-- Specific anchors to verify before changing anything: gRPC protobuf/deadlines/streams; webhooks/signatures/replay; OpenAPI contract tests.
-- Do not claim a result that was not verified.
+- Misconfigured resource modeling; unverified HTTP status/errors/problem details; missing rollback for pagination/filtering/versioning; unsafe production or shared-environment change affecting GraphQL schema/resolvers/complexity/auth.
+- Verify gRPC protobuf/deadlines/streams before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “compatibility, schema evolution and contract tests” in a project that uses api-design; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `backend` or `security`; expect this skill not to activate.
-- Compatibility: an older or mixed-version api-design project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to api-design, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our api-design project, we need to compatibility, schema evolution and contract tests; here are the current resource modeling and HTTP status/errors/problem details.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `backend` or `security`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version api-design project with pagination/filtering/versioning; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break GraphQL schema/resolvers/complexity/auth, leak gRPC protobuf/deadlines/streams, or affect production webhooks/signatures/replay; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual api-design anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

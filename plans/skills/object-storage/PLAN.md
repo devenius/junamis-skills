@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-Build durable object storage and file delivery. This integration belongs to the `object-storage` family in the `data-persistence` category. It is a family entry point that helps select its children and relevant cross-domain capabilities.
+Build durable object storage and file delivery. This integration is part of the `object-storage` family in the `data-persistence` category. It is a family entry point that selects children and relevant cross-domain capabilities.
 
 Children to select from: `object-storage-uploads`, `object-storage-lifecycle`, `object-storage-delivery`, `object-storage-providers`. The family must not require all of them.
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: signed URLs; multipa
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “Build durable object storage and file delivery”.
-- Positive: an existing project that needs this capability and has a discoverable object-storage implementation.
-- Negative: a broad object-storage redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `security` or `cloud`.
+- Positive: in a object-storage project, this task must produce “Build durable object storage and file delivery”; inspect signed URLs and multipart uploads first.
+- Positive: an existing object-storage project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad object-storage redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `security` or `cloud` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: signed URLs; multipa
 
 ## Likely workflow
 
-1. **Discover.** Detect the database/engine version, schema and access path; measure or inspect the current behavior; apply the smallest safe change; verify with a copy or fixture; document rollback and data loss. For this plan, verify the concrete anchors: signed URLs; multipart uploads; content validation/size limits; retention/encryption/access policies.
-2. **Bound.** Confirm the task is `object-storage` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect signed URLs and multipart uploads; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use content validation/size limits and retention/encryption/access policies to capture what exists before changing it.
+3. **Bound.** Confirm the task is `object-storage`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “Build durable object storage and file delivery”; preserve CDN/cache headers and keep unrelated refactoring out.
+5. **Verify.** Use image variants plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Destructive migration; missing backup/rollback; lock contention; N+1 queries; tenant isolation gaps; unverified query plans.
-- Specific anchors to verify before changing anything: CDN/cache headers; image variants; provider portability S3/R2/GCS/Azure.
-- Do not claim a result that was not verified.
+- Misconfigured signed URLs; unverified multipart uploads; missing rollback for content validation/size limits; unsafe production or shared-environment change affecting retention/encryption/access policies.
+- Verify CDN/cache headers before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “Build durable object storage and file delivery” in a project that uses object-storage; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `security` or `cloud`; expect this skill not to activate.
-- Compatibility: an older or mixed-version object-storage project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to object-storage, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our object-storage project, we need to Build durable object storage and file delivery; here are the current signed URLs and multipart uploads.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `security` or `cloud`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version object-storage project with content validation/size limits; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break retention/encryption/access policies, leak CDN/cache headers, or affect production image variants; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual object-storage anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-Build React Router apps in declarative, data or framework mode. This framework belongs to the `react-router` family in the `full-stack` category. It is a family entry point that helps select its children and relevant cross-domain capabilities.
+Build React Router apps in declarative, data or framework mode. This framework is part of the `react-router` family in the `full-stack` category. It is a family entry point that selects children and relevant cross-domain capabilities.
 
 Children to select from: `react-router-routing`, `react-router-rendering`, `react-router-migration`. The family must not require all of them.
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: nested routes and ou
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “Build React Router apps in declarative, data or framework mode”.
-- Positive: an existing project that needs this capability and has a discoverable react-router implementation.
-- Negative: a broad react-router redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `frontend` or `react`.
+- Positive: in a react-router project, this task must produce “Build React Router apps in declarative, data or framework mode”; inspect nested routes and outlets and loaders/actions first.
+- Positive: an existing react-router project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad react-router redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `frontend` or `react` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: nested routes and ou
 
 ## Likely workflow
 
-1. **Discover.** Detect the framework version, router and rendering model; separate server and client boundaries; implement the smallest vertical slice; verify data, auth and error paths; run framework and browser checks. For this plan, verify the concrete anchors: nested routes and outlets; loaders/actions; error boundaries; data mode vs framework mode.
-2. **Bound.** Confirm the task is `react-router` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect nested routes and outlets and loaders/actions; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use error boundaries and data mode vs framework mode to capture what exists before changing it.
+3. **Bound.** Confirm the task is `react-router`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “Build React Router apps in declarative, data or framework mode”; preserve SSR/hydration and keep unrelated refactoring out.
+5. **Verify.** Use Remix migration plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Leaking server-only code to the client; missing authorization; cache invalidation mistakes; unbounded data fetching; version-specific APIs used without discovery.
-- Specific anchors to verify before changing anything: SSR/hydration; Remix migration; route type safety.
-- Do not claim a result that was not verified.
+- Misconfigured nested routes and outlets; unverified loaders/actions; missing rollback for error boundaries; unsafe production or shared-environment change affecting data mode vs framework mode.
+- Verify SSR/hydration before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “Build React Router apps in declarative, data or framework mode” in a project that uses react-router; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `frontend` or `react`; expect this skill not to activate.
-- Compatibility: an older or mixed-version react-router project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to react-router, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our react-router project, we need to Build React Router apps in declarative, data or framework mode; here are the current nested routes and outlets and loaders/actions.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `frontend` or `react`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version react-router project with error boundaries; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break data mode vs framework mode, leak SSR/hydration, or affect production Remix migration; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual react-router anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

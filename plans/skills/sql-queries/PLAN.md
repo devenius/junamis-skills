@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-joins, window functions, CTEs, null semantics and aggregation. This capability belongs to the `sql` family in the `languages` category. It is independently selectable; it does not require the whole `sql` family.
+joins, window functions, CTEs, null semantics and aggregation. This capability is part of the `sql` family in the `languages` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: joins and aggregatio
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “joins, window functions, CTEs, null semantics and aggregation”.
-- Positive: an existing project that needs this capability and has a discoverable sql implementation.
-- Negative: a broad sql redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `database`.
+- Positive: in a sql project, this task must produce “joins, window functions, CTEs, null semantics and aggregation”; inspect joins and aggregation and window functions and CTEs first.
+- Positive: an existing sql project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad sql redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `database` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: joins and aggregatio
 
 ## Likely workflow
 
-1. **Discover.** Detect the language/runtime version and build tool; follow existing module and error conventions; make a small change; run the formatter, type checker and relevant tests; verify runtime behavior. For this plan, verify the concrete anchors: joins and aggregation; window functions and CTEs; NULL and three-valued logic; transactions and isolation.
-2. **Bound.** Confirm the task is `sql-queries` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect joins and aggregation and window functions and CTEs; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use NULL and three-valued logic and transactions and isolation to capture what exists before changing it.
+3. **Bound.** Confirm the task is `sql-queries`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “joins, window functions, CTEs, null semantics and aggregation”; preserve indexes and EXPLAIN and keep unrelated refactoring out.
+5. **Verify.** Use parameterization and injection safety plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Version mismatch; ignored compiler/linter diagnostics; error paths that lose context; unsafe concurrency or resource cleanup; unverified runtime behavior.
-- Specific anchors to verify before changing anything: indexes and EXPLAIN; parameterization and injection safety; dialect differences.
-- Do not claim a result that was not verified.
+- Misconfigured joins and aggregation; unverified window functions and CTEs; missing rollback for NULL and three-valued logic; unsafe production or shared-environment change affecting transactions and isolation.
+- Verify indexes and EXPLAIN before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “joins, window functions, CTEs, null semantics and aggregation” in a project that uses sql; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `database`; expect this skill not to activate.
-- Compatibility: an older or mixed-version sql project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to sql, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our sql project, we need to joins, window functions, CTEs, null semantics and aggregation; here are the current joins and aggregation and window functions and CTEs.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `database`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version sql project with NULL and three-valued logic; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break transactions and isolation, leak indexes and EXPLAIN, or affect production parameterization and injection safety; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual sql anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

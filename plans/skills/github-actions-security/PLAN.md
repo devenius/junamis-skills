@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-token permissions, pinned actions, untrusted inputs and secret boundaries. This capability belongs to the `github-actions` family in the `infrastructure-devops` category. It is independently selectable; it does not require the whole `github-actions` family.
+token permissions, pinned actions, untrusted inputs and secret boundaries. This capability is part of the `github-actions` family in the `infrastructure-devops` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: events/jobs/matrices
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “token permissions, pinned actions, untrusted inputs and secret boundaries”.
-- Positive: an existing project that needs this capability and has a discoverable github-actions implementation.
-- Negative: a broad github-actions redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `devops-ci-cd` or `git`.
+- Positive: in a github-actions project, this task must produce “token permissions, pinned actions, untrusted inputs and secret boundaries”; inspect permissions: least privilege and id-token: write OIDC first.
+- Positive: an existing github-actions project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad github-actions redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `devops-ci-cd` or `git` rather than this one.
 
 ## Topics to author
 
@@ -35,43 +35,42 @@ Technology anchors to verify against the installed version: events/jobs/matrices
 - pinned actions
 - untrusted inputs
 - secret boundaries
-- events/jobs/matrices
-- cache/artifacts
-- permissions/id-token
-- pinned action SHAs
-- untrusted inputs/script injection
-- environments/approvals/OIDC
-- reusable workflows
-- Discovery: how to establish the current github-actions version, configuration and constraints before changing this area.
-- Boundaries: what this capability owns and which github-actions sibling or cross-domain skill owns the rest.
-- Verification: the project-native check that proves the token permissions, pinned actions, untrusted inputs and secret boundaries outcome.
+- permissions: least privilege
+- id-token: write OIDC
+- pin actions to full SHA
+- pull_request_target risks
+- GITHUB_TOKEN scope
+- persist-credentials:false
+- script injection via github.event fields
+- environments/approvals
+- secret scoping
+- actionlint/zizmor
 
 ## Likely workflow
 
-1. **Discover.** Discover the current pipeline/environment/IaC conventions; make a reviewable configuration change; pin versions and permissions; validate locally/plan-only; stop before apply/deploy/publish. For this plan, verify the concrete anchors: events/jobs/matrices; cache/artifacts; permissions/id-token; pinned action SHAs.
-2. **Bound.** Confirm the task is `github-actions-security` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect permissions: least privilege and id-token: write OIDC; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use pin actions to full SHA and pull_request_target risks to capture what exists before changing it.
+3. **Bound.** Confirm the task is `github-actions-security`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “token permissions, pinned actions, untrusted inputs and secret boundaries”; preserve GITHUB_TOKEN scope and keep unrelated refactoring out.
+5. **Verify.** Use persist-credentials:false plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Unpinned images/actions; excessive permissions; secrets in config; apply before plan review; missing rollback; environment drift.
-- Specific anchors to verify before changing anything: untrusted inputs/script injection; environments/approvals/OIDC; reusable workflows.
-- Do not claim a result that was not verified.
+- Misconfigured permissions: least privilege; unverified id-token: write OIDC; missing rollback for pin actions to full SHA; unsafe production or shared-environment change affecting pull_request_target risks.
+- Verify GITHUB_TOKEN scope before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “token permissions, pinned actions, untrusted inputs and secret boundaries” in a project that uses github-actions; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `devops-ci-cd` or `git`; expect this skill not to activate.
-- Compatibility: an older or mixed-version github-actions project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to github-actions, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our github-actions project, we need to token permissions, pinned actions, untrusted inputs and secret boundaries; here are the current permissions: least privilege and id-token: write OIDC.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `devops-ci-cd` or `git`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version github-actions project with pin actions to full SHA; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break pull_request_target risks, leak GITHUB_TOKEN scope, or affect production persist-credentials:false; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual github-actions anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

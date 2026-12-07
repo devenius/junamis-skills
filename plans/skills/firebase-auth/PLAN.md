@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-identity, security rules and token validation. This capability belongs to the `firebase` family in the `data-persistence` category. It is independently selectable; it does not require the whole `firebase` family.
+identity, security rules and token validation. This capability is part of the `firebase` family in the `data-persistence` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: Auth/providers/custo
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “identity, security rules and token validation”.
-- Positive: an existing project that needs this capability and has a discoverable firebase implementation.
-- Negative: a broad firebase redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `authentication` or `database`.
+- Positive: in a firebase project, this task must produce “identity, security rules and token validation”; inspect Auth/providers/custom claims and Firestore modeling/rules first.
+- Positive: an existing firebase project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad firebase redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `authentication` or `database` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: Auth/providers/custo
 
 ## Likely workflow
 
-1. **Discover.** Detect the database/engine version, schema and access path; measure or inspect the current behavior; apply the smallest safe change; verify with a copy or fixture; document rollback and data loss. For this plan, verify the concrete anchors: Auth/providers/custom claims; Firestore modeling/rules; composite indexes/offline cache; Cloud Functions/emulators.
-2. **Bound.** Confirm the task is `firebase-auth` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect Auth/providers/custom claims and Firestore modeling/rules; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use composite indexes/offline cache and Cloud Functions/emulators to capture what exists before changing it.
+3. **Bound.** Confirm the task is `firebase-auth`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “identity, security rules and token validation”; preserve Hosting and keep unrelated refactoring out.
+5. **Verify.** Use cost/quotas plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Destructive migration; missing backup/rollback; lock contention; N+1 queries; tenant isolation gaps; unverified query plans.
-- Specific anchors to verify before changing anything: Hosting; cost/quotas; security rules tests.
-- Do not claim a result that was not verified.
+- Misconfigured Auth/providers/custom claims; unverified Firestore modeling/rules; missing rollback for composite indexes/offline cache; unsafe production or shared-environment change affecting Cloud Functions/emulators.
+- Verify Hosting before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “identity, security rules and token validation” in a project that uses firebase; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `authentication` or `database`; expect this skill not to activate.
-- Compatibility: an older or mixed-version firebase project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to firebase, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our firebase project, we need to identity, security rules and token validation; here are the current Auth/providers/custom claims and Firestore modeling/rules.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `authentication` or `database`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version firebase project with composite indexes/offline cache; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break Cloud Functions/emulators, leak Hosting, or affect production cost/quotas; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual firebase anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

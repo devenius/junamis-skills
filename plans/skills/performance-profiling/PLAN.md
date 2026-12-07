@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-CPU, memory, allocation and traces. This capability belongs to the `performance` family in the `testing-quality` category. It is independently selectable; it does not require the whole `performance` family.
+CPU, memory, allocation and traces. This capability is part of the `performance` family in the `testing-quality` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: budgets/Web Vitals; 
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “CPU, memory, allocation and traces”.
-- Positive: an existing project that needs this capability and has a discoverable performance implementation.
-- Negative: a broad performance redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `database-performance` or `frontend-performance`.
+- Positive: in a performance project, this task must produce “CPU, memory, allocation and traces”; inspect CPU profile/flame graph and heap snapshot/allocations first.
+- Positive: an existing performance project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad performance redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `database-performance` or `frontend-performance` rather than this one.
 
 ## Topics to author
 
@@ -35,12 +35,12 @@ Technology anchors to verify against the installed version: budgets/Web Vitals; 
 - memory
 - allocation
 - traces
-- budgets/Web Vitals
-- CPU/heap/allocation profiling
-- benchmarks/regression gates
-- capacity/saturation/queueing
-- cost tradeoffs
-- measurement method
+- CPU profile/flame graph
+- heap snapshot/allocations
+- event-loop lag
+- Lighthouse
+- trace
+- regression benchmark
 - Discovery: how to establish the current performance version, configuration and constraints before changing this area.
 - Boundaries: what this capability owns and which performance sibling or cross-domain skill owns the rest.
 - Verification: the project-native check that proves the CPU, memory, allocation and traces outcome.
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: budgets/Web Vitals; 
 
 ## Likely workflow
 
-1. **Discover.** Identify the risk and behavior under test; choose the smallest test level that proves it; make the test deterministic; verify failure diagnostics; run the suite and report what was not covered. For this plan, verify the concrete anchors: budgets/Web Vitals; CPU/heap/allocation profiling; benchmarks/regression gates; capacity/saturation/queueing.
-2. **Bound.** Confirm the task is `performance-profiling` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect CPU profile/flame graph and heap snapshot/allocations; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use event-loop lag and Lighthouse to capture what exists before changing it.
+3. **Bound.** Confirm the task is `performance-profiling`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “CPU, memory, allocation and traces”; preserve trace and keep unrelated refactoring out.
+5. **Verify.** Use regression benchmark plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Flaky tests; mocked behavior that does not match production; missing failure-path coverage; nondeterministic time/network; false confidence from a single run.
-- Specific anchors to verify before changing anything: cost tradeoffs; measurement method.
-- Do not claim a result that was not verified.
+- Misconfigured CPU profile/flame graph; unverified heap snapshot/allocations; missing rollback for event-loop lag; unsafe production or shared-environment change affecting Lighthouse.
+- Verify trace before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “CPU, memory, allocation and traces” in a project that uses performance; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `database-performance` or `frontend-performance`; expect this skill not to activate.
-- Compatibility: an older or mixed-version performance project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to performance, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our performance project, we need to CPU, memory, allocation and traces; here are the current CPU profile/flame graph and heap snapshot/allocations.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `database-performance` or `frontend-performance`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version performance project with event-loop lag; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break Lighthouse, leak trace, or affect production regression benchmark; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual performance anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

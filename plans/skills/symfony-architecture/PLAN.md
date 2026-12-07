@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-services, DI, bundles, routing and configuration. This capability belongs to the `symfony` family in the `backend` category. It is independently selectable; it does not require the whole `symfony` family.
+services, DI, bundles, routing and configuration. This capability is part of the `symfony` family in the `backend` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: services/DI/bundles;
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “services, DI, bundles, routing and configuration”.
-- Positive: an existing project that needs this capability and has a discoverable symfony implementation.
-- Negative: a broad symfony redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `backend` or `database`.
+- Positive: in a symfony project, this task must produce “services, DI, bundles, routing and configuration”; inspect services/DI/bundles and routing/controllers first.
+- Positive: an existing symfony project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad symfony redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `backend` or `database` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: services/DI/bundles;
 
 ## Likely workflow
 
-1. **Discover.** Detect the framework, transport, validation and data layer; define the request/response contract; implement the smallest server path; cover denied and failure paths; run unit/integration checks. For this plan, verify the concrete anchors: services/DI/bundles; routing/controllers; Doctrine/transactions/migrations; validator/security voters.
-2. **Bound.** Confirm the task is `symfony-architecture` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect services/DI/bundles and routing/controllers; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use Doctrine/transactions/migrations and validator/security voters to capture what exists before changing it.
+3. **Bound.** Confirm the task is `symfony-architecture`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “services, DI, bundles, routing and configuration”; preserve Messenger/console and keep unrelated refactoring out.
+5. **Verify.** Use cache/http-client plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Missing input validation or authorization; unbounded queries; lost errors; non-idempotent retries; connection pool exhaustion; ungraceful shutdown.
-- Specific anchors to verify before changing anything: Messenger/console; cache/http-client; PHPUnit.
-- Do not claim a result that was not verified.
+- Misconfigured services/DI/bundles; unverified routing/controllers; missing rollback for Doctrine/transactions/migrations; unsafe production or shared-environment change affecting validator/security voters.
+- Verify Messenger/console before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “services, DI, bundles, routing and configuration” in a project that uses symfony; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `backend` or `database`; expect this skill not to activate.
-- Compatibility: an older or mixed-version symfony project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to symfony, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our symfony project, we need to services, DI, bundles, routing and configuration; here are the current services/DI/bundles and routing/controllers.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `backend` or `database`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version symfony project with Doctrine/transactions/migrations; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break validator/security voters, leak Messenger/console, or affect production cache/http-client; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual symfony anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

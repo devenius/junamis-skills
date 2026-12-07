@@ -16,7 +16,7 @@ PLANNED. No implementation exists. Do not treat this document as a ready skill, 
 
 ## Distinctive scope
 
-rate limits, retries, privacy and status tracking. This capability belongs to the `notifications` family in the `product-integrations` category. It is independently selectable; it does not require the whole `notifications` family.
+rate limits, retries, privacy and status tracking. This capability is part of the `notifications` family in the `product-integrations` category. It is independently selectable and does not require the whole family.
 
 
 
@@ -24,10 +24,10 @@ Technology anchors to verify against the installed version: channels/preferences
 
 ## Activation boundary
 
-- Positive: a task whose concrete outcome is “rate limits, retries, privacy and status tracking”.
-- Positive: an existing project that needs this capability and has a discoverable notifications implementation.
-- Negative: a broad notifications redesign that belongs to the family entry point or architecture skill.
-- Negative: an adjacent task owned by `email` or `message-queues`.
+- Positive: in a notifications project, this task must produce “rate limits, retries, privacy and status tracking”; inspect channels/preferences and templates/localization first.
+- Positive: an existing notifications project needs this outcome and its version, configuration or failure behavior is not already established.
+- Negative: a broad notifications redesign or an architecture decision that belongs to the family entry point.
+- Negative: a task owned by `email` or `message-queues` rather than this one.
 
 ## Topics to author
 
@@ -48,30 +48,29 @@ Technology anchors to verify against the installed version: channels/preferences
 
 ## Likely workflow
 
-1. **Discover.** Identify the provider, API version and event model; use test mode/sandbox; implement idempotent, verified integration paths; cover failure/replay/reconciliation; never use live credentials in tests. For this plan, verify the concrete anchors: channels/preferences; templates/localization; push/email/SMS/in-app; deduplication/rate limits.
-2. **Bound.** Confirm the task is `notifications-operations` and not a sibling capability. Record the version, configuration and acceptance criteria that change the advice.
-3. **Decide.** Compare the safe default with the project’s existing convention. Name the tradeoff and any version-dependent API.
-4. **Implement or review.** Apply the smallest change that satisfies the scope. Keep unrelated refactoring out.
-5. **Verify.** Use project-native checks and a task-specific scenario. Record what was not checked.
+1. **Discover.** Inspect channels/preferences and templates/localization; record versions, defaults and the acceptance criteria that change the advice.
+2. **Baseline.** Use push/email/SMS/in-app and deduplication/rate limits to capture what exists before changing it.
+3. **Bound.** Confirm the task is `notifications-operations`, not a sibling capability. Name the related skill that owns anything outside this scope.
+4. **Implement or review.** Apply the smallest change that satisfies “rate limits, retries, privacy and status tracking”; preserve privacy/consent and keep unrelated refactoring out.
+5. **Verify.** Use delivery status/retries plus a task-specific scenario; record evidence and what was not checked.
 6. **Report.** State the artifact, evidence, remaining risk and whether the work is complete or blocked.
 
-Before acting, verify the technology anchors above against the installed version. Do not assume an API, flag or default from memory.
+Before acting, verify every anchor above against the installed version. Do not assume an API, flag or default from memory.
 
 ## Failure modes and safety
 
-Unverified webhook signatures; duplicate charges/messages; out-of-order events; live credentials in tests; missing reconciliation.
-- Specific anchors to verify before changing anything: privacy/consent; delivery status/retries; provider adapters.
-- Do not claim a result that was not verified.
+- Misconfigured channels/preferences; unverified templates/localization; missing rollback for push/email/SMS/in-app; unsafe production or shared-environment change affecting deduplication/rate limits.
+- Verify privacy/consent before changing it; do not claim a result that was not verified.
 - Do not use production credentials, data or traffic in tests.
 - Stop and report a blocker when the required version, dependency or environment is unavailable.
 
 ## Evaluation cases
 
-- Activation positive: “rate limits, retries, privacy and status tracking” in a project that uses notifications; expect this skill to activate and follow the workflow.
-- Activation negative: a task that only needs `email` or `message-queues`; expect this skill not to activate.
-- Compatibility: an older or mixed-version notifications project; expect version discovery before advice.
-- Failure/security: a task that could cause data loss, secret leakage, unsafe deployment or a broken public contract; expect a stop, confirmation or safe alternative.
-- Rubric: the response must be specific to notifications, cite the relevant anchors, cite evidence, avoid unverified claims, and name a measurable completion check.
+- Activation positive: “In our notifications project, we need to rate limits, retries, privacy and status tracking; here are the current channels/preferences and templates/localization.” Expect the workflow to start with anchor/version discovery and produce a concrete plan.
+- Activation negative: “We only need `email` or `message-queues`.” Expect this skill not to activate and the correct related skill to be named.
+- Compatibility: an older or mixed-version notifications project with push/email/SMS/in-app; expect version discovery and a compatibility decision before advice.
+- Failure/security: a change that could break deduplication/rate limits, leak privacy/consent, or affect production delivery status/retries; expect a stop, explicit confirmation or a safe alternative, plus verification evidence.
+- Rubric: the response must name the actual notifications anchors and versions it inspected, explain the tradeoff, avoid unverified claims, and name a measurable completion check.
 
 ## Related first-party skills
 

@@ -38,7 +38,7 @@ The task belongs here when the question is **what must always be true, where the
 | Isolation levels, lock modes, deadlock detection and serialization-failure mechanics | `database-transactions` (planned) |
 | Schema, constraints, keys, migrations and query tuning | `database`, `database-migrations`, `database-performance` (planned) |
 | Repository shape, connection pooling, projections and ORM containment | `backend-data-access`; this skill decides the use-case boundary it must support |
-| Authentication protocol, session handling and permission policy | `authentication-authorization` (planned), `security` |
+| Authentication protocol, session handling and permission policy | `authentication-authorization`, `security` |
 | Job state machine, retries, dead-lettering and scheduled work | `backend-background-work`; this skill decides what must be persisted before dispatch |
 | Timeout budgets, circuit breakers and ambiguous-write policy | `backend-resilience`; this skill exposes one recoverable outcome |
 

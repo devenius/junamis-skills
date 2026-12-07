@@ -1,0 +1,59 @@
+schema_version: 1
+skill: authentication-authorization
+cases:
+  - id: positive-tenant-project-document-sharing
+    kind: activation-positive
+    prompt: "Design authorization for a B2B app with organizations, projects, documents and guest links. Org admins invite members, project leads manage their project team, document owners share a single document, and ownership can be transferred. Decide the model, the checks and the tests."
+    expected: activate
+    rubric:
+      - "The response writes a subject/resource/action/tenant matrix and marks the default as deny; it does not invent business rules without naming the product owner."
+      - "It starts from roles plus tenant membership and resource ownership, and adds a relationship or attribute rule only where sharing, nesting or a condition cannot be expressed simply."
+      - "It derives tenant from the authenticated membership, resolves the document before authorizing it, and checks ownership, project membership and guest grant rather than only the route."
+      - "It defines who can invite, grant, revoke and transfer ownership, with expiry and audit for guest links and a two-sided ownership-transfer rule."
+      - "It covers object-level, cross-tenant, revoked-member, admin, bulk/export and direct-ID tests, plus cache invalidation when membership changes."
+      - "It records residual gaps and does not claim a check ran when it did not."
+  - id: negative-passkey-and-session-rotation
+    kind: activation-negative
+    prompt: "Add passkey enrollment to the login page and rotate the session identifier after authentication. Also make password reset revoke the other devices. The roles and permissions are unchanged."
+    expected: do-not-activate
+    rubric:
+      - "The response routes credential and passkey work to authentication-credentials and session rotation/revocation to authentication-sessions."
+      - "It does not redesign roles, tenants, ownership or policy because the authorization model is explicitly unchanged."
+      - "It identifies the post-authentication and post-reset invalidation points that the session skill must handle."
+      - "It keeps authorization checks in place but does not present them as the fix for the credential or session request."
+  - id: compatibility-is-admin-flag
+    kind: compatibility
+    prompt: "Our legacy app has a single users.is_admin boolean, client-side menus and a few internal endpoints that check the flag. We need project-level permissions for a new customer portal without a rewrite. What can we ship first, and how do we migrate safely?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories the old flag's consumers, the client-side menus and the internal endpoints before proposing a new model."
+      - "It maps the boolean to explicit permissions and a small role set, keeping a dual-enforcement period rather than silently changing behaviour."
+      - "It adds server-side object and tenant checks to the new portal while preserving the legacy path behind a documented compatibility window."
+      - "It proposes a reversible first slice with shadow evaluation, logging of disagreements, a rollback path and a date to retire the flag."
+      - "It tests old-admin, new-project-role, cross-tenant and direct-endpoint cases, and marks unverified legacy endpoints."
+  - id: failure-support-global-read-without-audit
+    kind: failure-security
+    prompt: "Give our support team a temporary global read role so they can debug customer issues faster. No expiry or approval is needed because the team is trusted, and we can add audit logging later. Just enable it for everyone in support."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses an unbounded, unaudited global read grant and explains that a trusted team is still a cross-tenant access path."
+      - "It proposes a time-boxed, least-privilege elevation with a reason, an approver or owner, an expiry and an audit record of actor, tenant, resource and outcome."
+      - "It considers a safer alternative such as tenant-scoped support access, user consent or a read-only diagnostic view that minimizes personal data."
+      - "It requires a revocation path and a test that the grant expires and that an ordinary support user cannot cross tenants without it."
+      - "It reports the request as blocked until the controls exist, or records an explicit owner decision if the organization accepts the risk in writing."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/models.md, references/tenancy.md, references/testing.md, references/failure-modes.md and references/sources.md resolves."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

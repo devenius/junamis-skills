@@ -32,7 +32,7 @@ Deactivate once the task resolves to one concern; load that child directly. Do n
 
 - **Public API contract design** (resources, status semantics, OpenAPI, versioning): use `api-design` and its children; return here only for server-side enforcement.
 - **Schema, query plans, indexes or isolation mechanics**: use `database` or `database-*`.
-- **Identity protocols, sessions, credentials or authorization policy**: use `authentication` (planned) and `security`; this family only places the enforcement point.
+- **Identity protocols, sessions, credentials or authorization policy**: use `authentication` and `security`; this family only places the enforcement point.
 - **One narrow backend concern**: use the owning child from the selection table instead of running a family review.
 - **A local code refactor inside an accepted design**: use `software-engineering` or `software-engineering-refactoring`.
 - **A live outage**: stabilize and roll back with `reliability` first; resume design after recovery.
@@ -169,7 +169,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - `security`, `software-engineering`, `software-engineering-code-review` — threat modelling, safe change and review severity.
 - `devops`, `devops-deployment`, `reliability`, `reliability-incident-response`, `reliability-rollback` — pipeline, rollout, SLOs and recovery.
 - `nodejs`, `typescript` — runtime and type-level behavior of the sampled stack.
-- `testing` (planned), `observability` (planned), `authentication` (planned), `authentication-authorization` (planned), `database-transactions` (planned), `security-secrets` (planned) — canonical homes not yet implemented; apply this family's method and record the gap.
+- `authentication` and `authentication-authorization` for identity and policy; `testing` (planned), `observability` (planned), `database-transactions` (planned) and `security-secrets` (planned) for homes not yet implemented — record the gap rather than inventing the procedure.
 
 ## External recommendations
 

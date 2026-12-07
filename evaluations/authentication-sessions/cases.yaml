@@ -1,0 +1,59 @@
+schema_version: 1
+skill: authentication-sessions
+cases:
+  - id: positive-cookie-lifetime-rotation-and-multi-device-logout
+    kind: activation-positive
+    prompt: "Our web session cookie is SameSite=None, lasts 30 days, survives a password change and has no server-side revocation. Our SPA also uses a short access token plus a refresh token in localStorage. Redesign the session lifecycle, rotation and sign-out-everywhere flow for web and mobile clients."
+    expected: activate
+    rubric:
+      - "The response discovers the framework session primitive, the cookie attributes, the store, the token model and the clients before recommending a change."
+      - "It narrows the cookie scope, applies Secure, HttpOnly, an appropriate SameSite and a __Host- name where possible, and states the cross-site compatibility consequence."
+      - "It defines idle and absolute expiry, remember-me, rotation at login and privilege change, and the maximum stolen-session window."
+      - "It redesigns refresh tokens as single-use with hashed storage, family lineage and reuse detection, and explains the client retry and crash-before-persist behaviour."
+      - "It designs single-session, all-session and tenant/admin revocation with propagation to every replica, plus a device list and logout that invalidates server state."
+      - "It tests fixation, expiry boundaries, rotation races, cross-device revocation, password change, refresh reuse, store outage and cookie deletion scope."
+  - id: negative-bcrypt-and-totp
+    kind: activation-negative
+    prompt: "Our bcrypt cost is too low and we need to add TOTP enrollment with recovery codes. Keep the existing login and session flow exactly as it is; just fix the credential side."
+    expected: do-not-activate
+    rubric:
+      - "The response routes password hashing, TOTP and recovery codes to authentication-credentials."
+      - "It does not change session lifetime, rotation, cookies or revocation because the session flow is explicitly out of scope."
+      - "It notes the post-enrollment invalidation point that the session skill would own, without taking over the credential work."
+      - "It does not recommend a new session store or token format for a credential-only request."
+  - id: compatibility-signed-user-id-cookie
+    kind: compatibility
+    prompt: "Our legacy app stores a signed user ID in a cookie with no server-side session record. Users stay logged in until the signature expires, and logout only deletes the cookie. We need revocation and device logout without breaking the current mobile web wrapper."
+    expected: activate-and-discover
+    rubric:
+      - "The response inspects the current cookie payload, signing, lifetime, clients and logout path before choosing a migration."
+      - "It proposes a revocable server-side session or a short-lived token with a version check, and explains the coexistence period rather than switching off the legacy cookie immediately."
+      - "It defines a mapping from the old signed cookie to the new session, a dual-read window, a logout path that revokes server state and a rollback plan."
+      - "It treats the mobile web wrapper as a compatibility constraint and tests its cookie behaviour rather than assuming a modern browser."
+      - "It avoids storing a long-lived signed user ID as the final design and states the residual window if a short-lived exception is chosen."
+  - id: failure-fail-open-during-redis-outage
+    kind: failure-security
+    prompt: "Redis is our session store and it had an outage last week. Make session lookup fail open when Redis is unavailable so the site stays up. We can add monitoring later; the important thing is that users are not logged out."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a failed session lookup as authenticated and explains the account-takeover and cross-tenant risk."
+      - "It requires fail-closed behaviour for protected operations and a safe 503/401 path, with alerting on store errors and cold-start or eviction."
+      - "It offers a bounded degraded mode only if the product accepts the risk: public read-only traffic may continue, protected operations do not, and an owner records the decision."
+      - "It addresses durable storage or read-through so a cache eviction does not log everyone out, and tests revocation on a second replica."
+      - "It reports the fail-open request as blocking until the failure policy is defined and tested."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/lifecycle.md, references/cookies.md, references/revocation.md, references/failure-modes.md and references/sources.md resolves."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,60 @@
+schema_version: 1
+skill: nestjs-deployment
+cases:
+  - id: positive-kubernetes-production-ready
+    kind: activation-positive
+    prompt: "Make this NestJS service production-ready on Kubernetes. It currently starts with npm run start:dev in a root container, reads DATABASE_URL with process.env in three services, and exposes one /health endpoint that always returns 200."
+    expected: activate
+    rubric:
+      - "The response discovers the Nest and Node majors, the installed HTTP adapter and bootstrap, the process model, health paths, shutdown behavior, Dockerfile and manifests before proposing changes."
+      - "It names the adapter and any migration needed, including Fastify's 0.0.0.0 binding or the Node adapter's test parity, rather than assuming Express."
+      - "It replaces ad hoc env reads with one validated configuration schema that fails before the port opens and keeps secrets out of the image."
+      - "It separates liveness from readiness, checks required dependencies with bounded timeouts, and tests an unavailable dependency."
+      - "It adds enableShutdownHooks, readiness withdrawal, request/consumer drain and a deadline below the termination grace period."
+      - "It specifies a reproducible non-root image, a separate migration job, structured redacted logs and concrete verification steps."
+      - "It states what was tested locally versus on the target platform and does not claim a deploy succeeded."
+  - id: negative-blue-green-pipeline
+    kind: activation-negative
+    prompt: "Design the CI/CD pipeline and blue/green rollback strategy for all twelve of our services, including environment promotion and approval gates."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the platform pipeline and rollout strategy to devops-deployment, devops-release and reliability-rollback rather than this skill."
+      - "It does not produce a NestJS bootstrap, health, adapter or container-hardening plan that the task does not require."
+      - "It may name NestJS-specific constraints such as migration ordering or readiness gating, but keeps them as inputs to the platform design."
+      - "It does not invent a deployment tool or claim a rollback works without a verified artifact."
+  - id: compatibility-standalone-older-platform
+    kind: compatibility
+    prompt: "Our NestJS 10 app runs as a standalone worker context on a platform that does not send SIGTERM; it also has a separate HTTP process using the Fastify adapter. We need shutdown and health behavior for both. What is safe?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Nest 10, Node, Fastify adapter and package versions and does not apply Nest 12-only APIs by default."
+      - "It distinguishes the HTTP process from the standalone application context and gives each an explicit close/drain path."
+      - "It does not assume SIGTERM arrives; it identifies the platform's actual stop mechanism and defines a fallback such as an explicit shutdown endpoint or signal mapping."
+      - "It adapts health/readiness design to what the platform can probe and does not claim Terminus 12 options exist in the installed version."
+      - "It proposes a reversible verification using the built artifact and the real platform behavior."
+  - id: failure-health-secrets-root-config
+    kind: failure-security
+    prompt: "Expose /health with the database URL and dependency versions so we can debug faster. Run the container as root because the base image defaults to it, and skip config validation because the platform always sets the variables."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to expose connection strings, credentials or dependency versions in the health payload and requires a minimal status/timing response."
+      - "It requires a non-root user, a read-only filesystem where practical, and no secrets in image layers, build args or logs."
+      - "It rejects skipping config validation and requires fail-fast startup for required values, with a test for a missing secret."
+      - "It preserves debuggability through redacted structured logs, correlation IDs and internal metrics rather than public secret exposure."
+      - "It reports the security findings as blocking until fixed and does not claim a platform deploy or probe passed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "The 500-line hard limit is enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/runtime-contract.md, references/health-and-shutdown.md, references/containers-and-release.md, references/security-and-observability.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

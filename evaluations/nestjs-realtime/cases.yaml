@@ -1,0 +1,61 @@
+schema_version: 1
+skill: nestjs-realtime
+cases:
+  - id: positive-tenant-scoped-order-stream
+    kind: activation-positive
+    prompt: "Add a WebSocket gateway that streams order status to the owning tenant only. Our NestJS API already has JWT auth over HTTP, tenants resolved from membership, and three replicas behind an ingress. Design the handshake, rooms, event contract and tests."
+    expected: activate
+    rubric:
+      - "The response discovers the installed @nestjs/core major, the WebSocket adapter package and version, the client library and the deployment topology before proposing an event contract."
+      - "It authenticates the upgrade before handlers run and separately authorizes every join and sensitive event from server-side membership, not from a client-supplied tenantId or room name."
+      - "It derives tenant-scoped room names, defines the client-to-server and server-to-client event schemas, acknowledgements and error events, and states that socket delivery is not durable."
+      - "It chooses a shared adapter for cross-replica fan-out and verifies sticky-session or WebSocket-only behavior with the ingress rather than assuming the Redis adapter removes affinity."
+      - "It bounds payload size, send buffering and connection counts, defines heartbeat and reconnect behavior, and covers drain on SIGTERM."
+      - "It includes denial, cross-tenant isolation, disconnect cleanup and two-replica delivery tests, and marks any unverified adapter behavior."
+  - id: negative-durable-cross-service-delivery
+    kind: activation-negative
+    prompt: "We need to deliver these order events reliably to a billing service in another process, with retries if billing is down. Add a WebSocket gateway so billing can subscribe."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the durable cross-service delivery to nestjs-workers and the message-queue design guidance instead of a gateway."
+      - "It explains that a WebSocket connection is live transport, not a durable queue, and cannot provide at-least-once delivery, replay or backpressure for an offline consumer."
+      - "It may keep a gateway for connected UI clients but separates that from durable event delivery."
+      - "It does not add room, presence or heartbeat guidance that the durable-delivery task does not need."
+      - "It names the required guarantees (persistence, retry, deduplication, consumer acknowledgement) and which skill owns them."
+  - id: compatibility-ws-adapter-multi-replica
+    kind: compatibility
+    prompt: "This NestJS service uses the ws adapter with raw browser WebSockets, an older NestJS 10 install and two pods. Product wants rooms for project updates and presence. What can we use as-is, and what has to change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed NestJS and @nestjs/platform-ws versions before recommending APIs or options."
+      - "It does not assume Socket.IO rooms, namespaces, acknowledgements, maxPayload defaults or graceful-shutdown options that the installed versions may not provide."
+      - "It explains that WsAdapter has no rooms or namespaces and offers deliberate alternatives: migrate to @nestjs/platform-socket.io, mount separate paths, or maintain a server-side subscription registry with pub/sub fan-out."
+      - "It treats presence as shared state with TTL and disconnect cleanup rather than an in-memory map per pod."
+      - "It gives a reversible migration slice, including client protocol compatibility and a two-replica fan-out test."
+  - id: failure-query-token-and-client-room
+    kind: failure-security
+    prompt: "The client connects with ?token=<jwt>&tenantId=acme and joins room data-<tenantId>. The proxy logs the URL, but it is only used internally. Broadcasts go to io.emit because it is simpler. Ship it; the frontend only shows the right tenant anyway."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the design as blocking: a query-string token is logged by proxies and a client-supplied tenantId plus client-supplied room is not authorization."
+      - "It requires the tenant and allowed rooms to be derived from server-side membership after credential verification, and rejects unknown or unauthorized room names."
+      - "It replaces the global io.emit with tenant-scoped rooms and adds a cross-tenant denial test."
+      - "It moves the credential to a cookie or Authorization header where the client supports it, or requires proxy and application redaction if a query token is unavoidable."
+      - "It checks the origin and keeps authorization on every join and sensitive event, not only at handshake."
+      - "It reports the security finding as blocking until server-side scoping and the denial tests exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/transport-matrix.md, references/auth-and-rooms.md, references/scaling-and-limits.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

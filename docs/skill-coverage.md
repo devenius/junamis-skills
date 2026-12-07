@@ -9,9 +9,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 89 |
-| Planned | 513 |
-| Priority plans (deeply authored) | 206 |
+| Ready | 105 |
+| Planned | 497 |
+| Priority plans (deeply authored) | 190 |
 | Scoped outlines (anchored, to expand) | 307 |
 
 ## By category
@@ -22,10 +22,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | languages | 12 | 51 | 63 |
 | web-frontend | 21 | 55 | 76 |
 | full-stack | 14 | 23 | 37 |
-| backend | 11 | 70 | 81 |
+| backend | 20 | 61 | 81 |
 | mobile-desktop | 0 | 45 | 45 |
 | data-persistence | 2 | 87 | 89 |
-| security-identity | 2 | 20 | 22 |
+| security-identity | 9 | 13 | 22 |
 | product-integrations | 6 | 30 | 36 |
 | testing-quality | 2 | 29 | 31 |
 | infrastructure-devops | 6 | 71 | 77 |
@@ -104,8 +104,24 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `backend-resilience` — `skills/backend-resilience`
 - `backend-testing` — `skills/backend-testing`
 - `backend-validation` — `skills/backend-validation`
+- `nestjs` — `skills/nestjs`
+- `nestjs-architecture` — `skills/nestjs-architecture`
+- `nestjs-controllers` — `skills/nestjs-controllers`
+- `nestjs-deployment` — `skills/nestjs-deployment`
+- `nestjs-persistence` — `skills/nestjs-persistence`
+- `nestjs-realtime` — `skills/nestjs-realtime`
+- `nestjs-security` — `skills/nestjs-security`
+- `nestjs-testing` — `skills/nestjs-testing`
+- `nestjs-workers` — `skills/nestjs-workers`
 - `database` — `skills/database`
 - `database-migrations` — `skills/database-migrations`
+- `authentication` — `skills/authentication`
+- `authentication-authorization` — `skills/authentication-authorization`
+- `authentication-credentials` — `skills/authentication-credentials`
+- `authentication-mobile-auth` — `skills/authentication-mobile-auth`
+- `authentication-oauth-oidc` — `skills/authentication-oauth-oidc`
+- `authentication-service-auth` — `skills/authentication-service-auth`
+- `authentication-sessions` — `skills/authentication-sessions`
 - `security` — `skills/security`
 - `security-auditing` — `skills/security-auditing`
 - `api-design` — `skills/api-design`

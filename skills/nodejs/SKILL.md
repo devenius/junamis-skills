@@ -30,7 +30,7 @@ The family does not replace the programmer's own evidence: every recommendation 
 ## When not to use
 
 - Language semantics (closures, promises, iterators, prototypes): use `javascript` / `javascript-language`.
-- Route, plugin, guard or dependency-injection structure: use the detected framework (`express`, `fastify` or `nestjs`, all planned).
+- Route, plugin, guard or dependency-injection structure: use the detected framework (`nestjs` is ready; `express` and `fastify` are planned).
 - HTTP status, error envelope, idempotency or API versioning: use `backend` / `backend-http-api`.
 - Schema, transaction or query-plan work: use `database` and its capabilities.
 - Container probes, rollout or platform configuration: use `devops-deployment`; this family only states what the process must expose.
@@ -191,7 +191,7 @@ Cross-domain, only when the task needs them:
 - `javascript` and `javascript-language`: promise, closure, iterator and module-semantics questions.
 - `typescript` / `typescript-configuration`: typed source, declaration output and `NodeNext` packaging rules.
 - `backend`, `backend-http-api`, `backend-resilience`: service architecture, HTTP semantics and retry policy above the runtime.
-- `express`, `fastify`, `nestjs` (all planned): framework routing, plugins, guards and lifecycle hooks.
+- `nestjs`: framework routing, DI, guards and lifecycle hooks; `express` and `fastify` (planned): the same concerns for those frameworks.
 - `testing` (planned), `testing-integration` (planned), `testing-load` (planned): test and load strategy beyond the Node-specific reproduction.
 - `security` and `security-supply-chain` (planned), `security-secrets` (planned): dependency provenance, command injection and secret handling.
 - `observability` (planned): metrics, logs and traces after this family defines what Node can expose.

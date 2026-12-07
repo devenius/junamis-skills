@@ -29,7 +29,7 @@ Activate this skill when:
 - **Caching, retries and invalidation of the submitted request.** Use `frontend-data-fetching`; this skill owns the form's pending and failure states.
 - **General loading, empty and offline presentation outside a form.** Use `frontend-feedback`.
 - **Where form state lives across routes or stores.** Use `frontend-state`.
-- **Authorization policy, session design or credential storage.** Use `authentication` and `authentication-authorization` (planned), plus `security`.
+- **Authorization policy, session design or credential storage.** Use `authentication` and `authentication-authorization`, plus `security`.
 - **Server-side validation, schema and error contract.** Use `backend-validation` and `backend-http-api`; the server remains authoritative.
 - **Visual layout, spacing and design-system variants.** Use `frontend-layout`, `frontend-components` or `ui-ux-design`.
 - **Full accessibility audit.** Use `frontend-accessibility`; this skill owns form semantics and error behavior.

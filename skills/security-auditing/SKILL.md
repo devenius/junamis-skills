@@ -132,7 +132,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `security-secure-design` (planned): when remediation requires an architectural change, not a patch.
 - `software-engineering-code-review`: general correctness and maintainability review alongside the security pass.
 - `testing` (planned): turn a reproduced finding into a permanent regression test.
-- `authentication-authorization` (planned): authorization policy design after the audit identifies the gap.
+- `authentication-authorization`: authorization policy design after the audit identifies the gap.
 - `technical-documentation-research`: when the report must be structured for an external reader or record.
 
 ## External recommendations

@@ -35,7 +35,7 @@ Deactivate once the task resolves to one capability; load that child directly. D
 - The task is only a version upgrade or Pages-to-App move: use `nextjs-migration`; this family may supply context but not the procedure.
 - The task is one route's static/dynamic choice: use `nextjs-rendering`.
 - The task is cache tags, lifetimes or invalidation: use `nextjs-caching`.
-- The task is a session library, OAuth flow or authorization model: use `authentication` (planned; with `nextjs-authentication` only for request-boundary adaptation).
+- The task is a session library, OAuth flow or authorization model: use `authentication` (with `nextjs-authentication` only for request-boundary adaptation).
 - The task is schema, transactions, query plans or business rules: use `database` or `backend`; Next.js is only the caller.
 - The task is test strategy, Playwright setup or CI design: use `testing` (planned) or `playwright-setup` (planned); `nextjs-testing` only adapts the harness.
 - The task is Vercel account, project or billing operations: use `vercel` (planned) when ready.
@@ -83,7 +83,7 @@ All thirteen children are independently selectable; never require all of them.
 | `nextjs-data-access` | A server-only data layer, DTOs, request deduplication, repository boundaries or ORM calls in Server Components. | The question is schema, transactions or query performance. | `database`, `database-transactions` (planned) |
 | `nextjs-backend` | Route Handlers, Server Functions, webhooks, HTTP semantics or mutation shape. | Business rules, validation mechanics or service design dominate. | `backend`, `backend-validation` |
 | `nextjs-caching` | Cache keys, tags, lifetimes, revalidation strategy or `use cache` design. | The question is whether a route is static at all. | `nextjs-rendering` |
-| `nextjs-authentication` | Sessions, cookies, redirects and request-boundary authorization placement in Next.js. | The task is identity-provider choice, credential design or policy model. | `authentication` (planned), `authentication-authorization` (planned) |
+| `nextjs-authentication` | Sessions, cookies, redirects and request-boundary authorization placement in Next.js. | The task is identity-provider choice, credential design or policy model. | `authentication`, `authentication-authorization` |
 | `nextjs-middleware` | `proxy`/`middleware`, matchers, host or locale routing, coarse redirects and headers. | The goal is to make request interception the only authorization gate. | `nextjs-authentication` plus the data layer |
 | `nextjs-seo` | Metadata, canonical URLs, sitemaps, robots or social images for crawlable routes. | The surface is authenticated and not intended for crawlers. | Do not load |
 | `nextjs-performance` | A measured bundle, image, font or Core Web Vitals problem must be diagnosed. | No measurement or budget exists yet. | Fix correctness, then measure |
@@ -95,7 +95,7 @@ All thirteen children are independently selectable; never require all of them.
 
 Add a cross-domain skill only for a concern the task actually has:
 
-- `backend-validation` for input contracts; `database-transactions` (planned) for multi-row invariants; `authentication-authorization` (planned) for policy design beyond Next.js placement.
+- `backend-validation` for input contracts; `database-transactions` (planned) for multi-row invariants; `authentication-authorization` for policy design beyond Next.js placement.
 - `devops-deployment` for rollout, health checks and rollback; `vercel` (planned) only when Vercel is the confirmed target.
 - `security` for threat modelling, secrets, CSRF or dependency risk; `performance` for measurement method and budgets.
 - `react` and `react-rendering` for component, hook and hydration semantics; `frontend` and `frontend-*` for UI, forms, feedback and accessibility method.
@@ -181,8 +181,8 @@ Load on demand; none is mandatory. All thirteen `nextjs-*` children are ready. C
 - `nodejs` — self-hosted runtime, process, streaming and package behavior.
 - `database`, `security`, `performance`, `devops`, `devops-deployment`, `software-architecture` — canonical homes for schema, threat modelling, measurement, operations, rollout and architecture decisions.
 - `backend` — HTTP, validation and service design mapped by `nextjs-backend`.
-- `authentication` (planned) — canonical session and authorization model adapted by `nextjs-authentication`.
-- `testing` (planned), `playwright-setup` (planned), `database-transactions` (planned), `backend-validation`, `authentication-authorization` (planned), `vercel` (planned), `monorepo-structure` (planned) — name the gap rather than inventing the procedure.
+- `authentication` — canonical session and authorization model adapted by `nextjs-authentication`.
+- `testing` (planned), `playwright-setup` (planned), `database-transactions` (planned), `backend-validation`, `authentication-authorization`, `vercel` (planned), `monorepo-structure` (planned) — name the gap rather than inventing the procedure.
 
 ## External recommendations
 

@@ -32,7 +32,7 @@ The task belongs here when the question is **what shape and range of data is all
 
 ## When not to use
 
-- **Authentication, authorization or tenancy policy.** Use `authentication` (planned) and `authentication-authorization` (planned); validation confirms shape, not permission.
+- **Authentication, authorization or tenancy policy.** Use `authentication` and `authentication-authorization`; validation confirms shape, not permission.
 - **Unique constraints, foreign keys, check constraints and migrations.** Use `database`, `database-migrations` and `database-security` (planned); the boundary is not the last line of defence.
 - **Method, status, header, CORS, cookie or streaming mechanics.** Use `backend-http-api`.
 - **Resource modelling, error-schema design and contract compatibility.** Use `api-design-rest` and `api-design-versioning`.
@@ -176,7 +176,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `database` | Uniqueness, foreign keys, check constraints or type limits matter | Persistence is the final constraint, not the boundary. |
 | `database-migrations` | A new constraint or column type needs a migration | Schema change mechanics. |
 | `database-security` (planned) | Row-level security or encryption at rest dominates | Storage control. |
-| `authentication-authorization` (planned) | Permission, ownership or tenancy policy is the question | Validation is not authorization. |
+| `authentication-authorization` | Permission, ownership or tenancy policy is the question | Validation is not authorization. |
 | `security` | Input handling crosses a trust boundary broadly | Security review. |
 | `security-web-security` (planned) | CSRF, CSP, SSRF policy or transport controls dominate | Specific controls. |
 | `security-secrets` (planned) | Secret storage, rotation or redaction is the issue | Secret lifecycle. |

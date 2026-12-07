@@ -69,7 +69,7 @@ For each claim record the page or section, version or page date, access date, an
 
 ## What this skill does not source
 
-- Authorization, tenancy and session policy: `authentication-authorization` (planned).
+- Authorization, tenancy and session policy: `authentication-authorization`.
 - Database constraints, types and migrations: `database`, `database-migrations`.
 - HTTP status, header and transport mechanics: `backend-http-api`.
 - API contract design and compatibility: `api-design-rest`, `api-design-versioning`.

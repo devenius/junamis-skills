@@ -36,7 +36,7 @@ Outcome: a risk-to-layer map, a small number of honest tests, isolated determini
 - The task is load, stress or capacity testing: use `testing-load` (planned) or `performance-capacity` (planned). Diagnosing an observed bottleneck is `backend-performance`.
 - The task is installing or configuring Jest, Vitest, pytest or another runner: use the official tool documentation; installation is not this skill's contract.
 - The task is schema design, query tuning or migration mechanics: use `database`, `database-migrations` or `database-performance` (planned).
-- The task is designing authentication, roles or sessions: use `authentication` (planned) or `authentication-authorization` (planned); this skill proves the resulting deny cases.
+- The task is designing authentication, roles or sessions: use `authentication` or `authentication-authorization`; this skill proves the resulting deny cases.
 - The task is a security audit or penetration test: use `security` or `security-web-security` (planned).
 - Tests would run against production or a shared staging database: stop; isolation is a prerequisite, not a tuning choice.
 
@@ -175,7 +175,7 @@ Load only what the task needs.
 - `reliability` — failure semantics that the fault tests encode.
 - `testing` (planned), `testing-unit` (planned), `testing-integration` (planned), `testing-end-to-end` (planned), `testing-load` (planned) — canonical strategy and technique.
 - `observability` (planned) — signals used to diagnose a failing test or service.
-- `authentication` (planned), `authentication-authorization` (planned) — identity and permission design behind the deny cases.
+- `authentication`, `authentication-authorization` — identity and permission design behind the deny cases.
 - `security-web-security` (planned), `database-performance` (planned) — deeper security and query work.
 
 ## External recommendations

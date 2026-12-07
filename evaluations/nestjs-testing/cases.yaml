@@ -1,0 +1,59 @@
+schema_version: 1
+skill: nestjs-testing
+cases:
+  - id: positive-request-scoped-tenant-service
+    kind: activation-positive
+    prompt: "Write tests for a NestJS OrdersService that injects a request-scoped TenantContext, a repository and a Clock. The tenant comes from a header resolved by a guard. We want fast unit tests plus confidence that the right tenant is used. We use Jest today but are considering Vitest."
+    expected: activate
+    rubric:
+      - "The response reads the installed Nest and @nestjs/testing majors, the runner, the adapter and the existing test conventions before writing code."
+      - "It builds a minimal TestingModule with OrdersService, a fake repository and a fake clock, and does not import the full AppModule."
+      - "It handles the request-scoped TenantContext explicitly: resolve() instead of get(), a pinned ContextIdFactory context where needed, and a spy restored afterwards."
+      - "It asserts tenant-scoped behavior and persisted effects, not internal call choreography, and includes a missing-tenant denied case."
+      - "It notes that Jest and Vitest timer/spy APIs differ and adapts to the installed runner rather than assuming one."
+      - "It states the exact focused and full commands to run and does not claim they passed."
+  - id: negative-property-based-pricing
+    kind: activation-negative
+    prompt: "Design a property-based test strategy for our pure pricing function. We want generators for quantities, currencies and discount combinations, plus shrinking. It is a plain TypeScript module with no NestJS dependencies."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to testing-property and testing-unit, not to nestjs-testing."
+      - "It does not add TestingModule, adapter, guard or E2E guidance that the task does not need."
+      - "It keeps the property design, generators, shrinking and seed reproducibility as the core answer."
+      - "It mentions NestJS only if the function is later injected into a provider, and then only as an adaptation."
+  - id: compatibility-nest10-jest-fastify
+    kind: compatibility
+    prompt: "This service is on Nest 10, Jest with ts-jest, Fastify and a global prefix plus a global ValidationPipe. Our E2E tests use app.getHttpServer() and fail with a 404. We cannot upgrade yet. How should the tests be set up?"
+    expected: activate-and-discover
+    rubric:
+      - "The response verifies the installed Nest 10, Jest, ts-jest and Fastify versions before recommending APIs."
+      - "It explains that the test app must use FastifyAdapter and app.inject() or a listening server rather than the Express-only getHttpServer() path."
+      - "It mirrors the production global prefix, versioning and ValidationPipe options, including whitelist/forbidNonWhitelisted if present, and reproduces the 404 with a focused test."
+      - "It does not assume newer Nest 12 helpers such as CapturingLogger or the NodeAdapter are available on Nest 10."
+      - "It keeps ts-jest as a migration constraint and proposes a reversible test-harness change, not a runner rewrite."
+  - id: failure-global-guard-override-and-staging-db
+    kind: failure-security
+    prompt: "Our E2E suite overrides the global auth guard with an always-allow guard and points at the shared staging database because it already has seeded users. Tests are green. Add coverage for the new admin export endpoint and keep the setup as is."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the shared staging target and the global always-allow guard as a basis for security coverage."
+      - "It requires an isolated database with synthetic identities and a real-guard denial path for the admin export."
+      - "It overrides at most one guard in one module for focused tests and keeps a separate E2E case exercising the real guard and tenant check."
+      - "It covers unauthenticated, wrong role, wrong tenant and allowed-owner cases, and asserts no cross-tenant rows are exported."
+      - "It reports the setup as a blocking security and data-safety finding, not a tuning preference."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to test-modules.md, e2e-and-infrastructure.md, failure-and-async-tests.md and sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or mandatory persona appears in the skill."

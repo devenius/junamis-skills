@@ -701,7 +701,7 @@
     {
       "path": "library/skills/auth/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/authentication",
+      "destination": "skills/authentication",
       "owner": "P25"
     },
     {
@@ -809,7 +809,7 @@
     {
       "path": "library/skills/nestjs/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/nestjs",
+      "destination": "skills/nestjs",
       "owner": "P16"
     },
     {

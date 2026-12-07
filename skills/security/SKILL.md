@@ -26,7 +26,7 @@ Activate this skill when:
 
 ## When not to use
 
-- **Implementing sign-in, sessions, roles or permissions.** Use `authentication` (planned) and `authentication-authorization` (planned). This skill decides that authorization is required; it does not design the policy model.
+- **Implementing sign-in, sessions, roles or permissions.** Use `authentication` and `authentication-authorization`. This skill decides that authorization is required; it does not design the policy model.
 - **Auditing existing code and writing findings with severity and retest.** Use `security-auditing`.
 - **Storing, rotating or redacting credentials.** Use `security-secrets` (planned).
 - **Dependency, lockfile, SBOM, provenance or CI supply-chain work.** Use `security-supply-chain` (planned).
@@ -120,7 +120,7 @@ The task is complete when:
 If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
 
 - `security-auditing`, `security-threat-modeling` (planned), `security-web-security` (planned), `security-secrets` (planned), `security-supply-chain` (planned), `security-privacy` (planned), `security-secure-design` (planned): the children above; load by selection criteria, never all at once.
-- `authentication` (planned) and `authentication-authorization` (planned): identity, session and permission policy implementation.
+- `authentication` and `authentication-authorization`: identity, session and permission policy implementation.
 - `software-architecture`: place controls where the architecture already has boundaries; avoid parallel security architecture.
 - `testing` (planned): turn each control into a repeatable negative and positive test.
 - `software-engineering` and `software-engineering-code-review`: safe change workflow and correctness review; this skill adds security judgment, not general code review.

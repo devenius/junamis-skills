@@ -214,12 +214,60 @@ skills:
   - id: backend-validation
     path: skills/backend-validation
     description: input schemas, coercion, limits and safe outputs
+  - id: nestjs
+    path: skills/nestjs
+    description: Build modular NestJS services and APIs
+  - id: nestjs-architecture
+    path: skills/nestjs-architecture
+    description: modules, providers, DI scopes and boundaries
+  - id: nestjs-controllers
+    path: skills/nestjs-controllers
+    description: routes, DTOs, pipes, serialization and OpenAPI
+  - id: nestjs-deployment
+    path: skills/nestjs-deployment
+    description: adapters, health, logging, container builds and configuration
+  - id: nestjs-persistence
+    path: skills/nestjs-persistence
+    description: ORM integration, transactions, migrations and pools
+  - id: nestjs-realtime
+    path: skills/nestjs-realtime
+    description: gateways, rooms, auth and transport lifecycle
+  - id: nestjs-security
+    path: skills/nestjs-security
+    description: guards, interceptors, filters, auth and enforcement
+  - id: nestjs-testing
+    path: skills/nestjs-testing
+    description: testing modules, mocks, integration and E2E
+  - id: nestjs-workers
+    path: skills/nestjs-workers
+    description: queues, scheduled jobs, events and graceful shutdown
   - id: database
     path: skills/database
     description: Design and operate data persistence systems
   - id: database-migrations
     path: skills/database-migrations
     description: expand-contract, backfills, rollback and verification
+  - id: authentication
+    path: skills/authentication
+    description: Implement reliable identity and access controls
+  - id: authentication-authorization
+    path: skills/authentication-authorization
+    description: RBAC, ABAC, resource ownership and tenant isolation
+  - id: authentication-credentials
+    path: skills/authentication-credentials
+    description: password hashing, verification, reset and MFA
+  - id: authentication-mobile-auth
+    path: skills/authentication-mobile-auth
+    description: secure storage, deep links and refresh token lifecycle
+  - id: authentication-oauth-oidc
+    path: skills/authentication-oauth-oidc
+    description: state, PKCE, redirect URIs and token validation
+  - id: authentication-service-auth
+    path: skills/authentication-service-auth
+    description: API keys, machine identities, scoped tokens and rotation
+  - id: authentication-sessions
+    path: skills/authentication-sessions
+    description: cookies, rotation, revocation, expiry and fixation
   - id: security
     path: skills/security
     description: Engineer secure software and infrastructure

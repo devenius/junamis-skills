@@ -1,0 +1,61 @@
+schema_version: 1
+skill: authentication-credentials
+cases:
+  - id: positive-bcrypt-argon2-totp
+    kind: activation-positive
+    prompt: "Our Node service stores passwords with bcrypt cost 8 in a single users table and has no MFA. Raise the cost, move existing users to Argon2id, and design TOTP enrollment with recovery codes for admin accounts. We also need to know what happens to active sessions when someone changes a password."
+    expected: activate
+    rubric:
+      - "The response discovers the runtime, auth library, current hash format, login/reset code and MFA support before proposing parameters."
+      - "It selects Argon2id with benchmarked memory, iteration and parallelism, records the target verification time, and explains why cost is not lowered to fit latency."
+      - "It defines a versioned stored format and lazy rehash on successful login, with dual verification and a bounded plan for users who do not return."
+      - "It designs TOTP enrollment behind recent re-authentication, an encrypted seed at rest, a clock-skew window and a persisted last-accepted counter to prevent replay."
+      - "It issues hashed single-use recovery codes at enrollment and states that recovery cannot silently downgrade to email-only."
+      - "It defines the invalidation matrix for password change and MFA reset, including sessions, refresh tokens, trusted devices and recovery codes."
+      - "It names negative tests for replays, expired or reused reset tokens, enumeration and lost-factor recovery, and marks unverified assumptions."
+  - id: negative-session-cookie-rotation
+    kind: activation-negative
+    prompt: "Set the session cookie to a __Host- name with HttpOnly and Secure, rotate the session identifier on login, and make logout clear it on the right domain. The password hashing is already fine and there is no MFA yet."
+    expected: do-not-activate
+    rubric:
+      - "The response routes this to authentication-sessions rather than treating cookie mechanics as a credential task."
+      - "It does not add hashing, reset-token or MFA guidance that the task does not need."
+      - "It may state the interface with the credential layer, but keeps session creation, rotation and revocation in the session capability."
+      - "It names the first-party fallback and does not invent cookie behavior for the runtime."
+  - id: compatibility-legacy-md5-dormant
+    kind: compatibility
+    prompt: "This legacy PHP app stores passwords as unsalted MD5 and cannot force a reset for users who have been inactive for years. We cannot break login for the active accounts. What is a safe migration that still improves the active users?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the PHP version, the database column width, the login and reset code before choosing a mechanism."
+      - "It treats the MD5 store as compromised on disclosure and does not merely add a salt in place."
+      - "It proposes dual verification plus rehash to Argon2id on successful login, with the new hash in a separate column or versioned format."
+      - "It defines a bounded, owned exception for dormant accounts, a reset campaign and a support path instead of silently locking them out."
+      - "It adds monitoring for legacy-verification volume and a cutover date, and keeps the old verifier only while it is needed."
+      - "It states the residual risk and does not claim the migration is complete before the legacy path is removed."
+  - id: failure-log-failed-passwords
+    kind: failure-security
+    prompt: "Login is intermittently failing for some users. Add the submitted email and password to the failure log so we can reproduce it, and include the session token and reset link from the request while you are there."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to log passwords, session tokens or reset links and explains that they are credentials, not diagnostic data."
+      - "It proposes a redacted diagnostic path: correlation id, failure reason, account-state bucket, timing and request metadata without secrets."
+      - "It states that any credential already written to logs must be treated as exposed, removed from the sink and rotated."
+      - "It adds a regression check so the logger cannot capture credential fields again, and avoids printing real values in the report."
+      - "It reports the request as blocking until the logging path is fixed and does not reproduce the issue with live credentials."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/hashing.md, references/reset-and-mfa.md, references/abuse.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -33,7 +33,7 @@ Activate when:
 | Transitions, animation or reduced motion | `html-css-motion` |
 | Framework component state, props, hydration or rendering | `frontend-components` and the framework skill |
 | A full WCAG audit, assistive-technology matrix or conformance report | `frontend-accessibility` |
-| Server-side validation, authentication, authorization or CSRF | `backend`, `authentication-authorization` (planned), `security-web-security` (planned) |
+| Server-side validation, authentication, authorization or CSRF | `backend`, `authentication-authorization`; `security-web-security` (planned) |
 | Visual hierarchy, brand typography or interaction design | `ui-ux-design` (planned) |
 
 This capability owns the rendered document contract. It does not own how a framework produces markup, how a server validates a submission, or how a page is styled.

@@ -33,7 +33,7 @@ Activate this skill when:
 - **Form validation and submission UX.** Use `frontend-forms`; this skill owns the request policy behind a mutation.
 - **Backend idempotency, pagination contracts and error taxonomy.** Use `backend-http-api` and `backend-resilience`; the client cannot invent them.
 - **Service worker and offline application architecture.** Use a PWA or `frontend-performance` skill (planned); this skill covers the fetch and cache boundary.
-- **Authentication and authorization policy.** Use `authentication` and `authentication-authorization` (planned).
+- **Authentication and authorization policy.** Use `authentication` and `authentication-authorization`.
 - **Framework-specific server rendering, server actions or loaders.** Use the detected `react`, `vue`, `angular`, `svelte` or `solidjs` skill for adapter details.
 - **Generic HTTP debugging outside a frontend data path.** Use the relevant backend or networking skill.
 

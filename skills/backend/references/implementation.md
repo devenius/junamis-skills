@@ -31,7 +31,7 @@ Fill one row per stage for a representative **write** request. Leave the stage b
 |---|---|---|---|
 | Ingress | Host, TLS termination, proxy limits, timeout | Is the body size limit enforced before the app? | `backend-http-api` |
 | Routing | Method and path to handler | Is the method safe or idempotent, and is that intended? | `backend-http-api` |
-| Authentication | Principal resolution and failure status | Can an unauthenticated caller reach the handler? | `security`, `authentication` (planned) |
+| Authentication | Principal resolution and failure status | Can an unauthenticated caller reach the handler? | `security`, `authentication` |
 | Validation | Schema, coercion, unknown-field policy | Can the client set a server-owned field? | `backend-validation` |
 | Authorization | Ownership or tenancy predicate | Is the check at the resource, not only at the route? | `backend-business-logic` |
 | Use case | Invariants, orchestration, transaction open/commit | Can a partial write survive an exception? | `backend-business-logic` |

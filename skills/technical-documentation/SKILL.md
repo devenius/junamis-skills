@@ -30,9 +30,9 @@ Do not activate when the deliverable is a chat answer with no durable artifact, 
 | Situation | Use instead |
 |---|---|
 | The question is about external behavior not in the repository | `technical-documentation-research` |
-| The deliverable is a public API contract or reference | `technical-documentation-api-documentation` |
+| The deliverable is a public API contract or reference | `technical-documentation-api-documentation` (planned) |
 | Existing docs drift from code, or the doc tree needs restructuring | `technical-documentation-documentation-maintenance` |
-| The deliverable is an operational procedure with recovery and escalation | `technical-documentation-runbooks` |
+| The deliverable is an operational procedure with recovery and escalation | `technical-documentation-runbooks` (planned) |
 | The deliverable is end-of-work continuity for the next person | `technical-documentation-technical-handoff` |
 | The deliverable is a `SKILL.md`, its references or evaluations | `technical-documentation-skill-authoring` |
 | The work is a code review or a design decision | `software-engineering-code-review`, `software-architecture-architecture-decisions` |
@@ -101,14 +101,16 @@ Completion is measurable: the reader test succeeds, the commands pass, and the r
 
 ## Related first-party skills
 
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
 Load a child when the task is narrow and its concern dominates. Do not load all children for one document.
 
 | Child | Select when | If unavailable |
 |---|---|---|
 | `technical-documentation-research` | The answer depends on external behavior, versions, advisories or comparisons not in the repository | Follow the source rules in `references/quality-checklist.md` and mark unverified claims |
-| `technical-documentation-api-documentation` | The deliverable documents a public API, contract, errors, auth or compatibility | Use the API reference row in `references/document-types.md` |
+| `technical-documentation-api-documentation` (planned) | The deliverable documents a public API, contract, errors, auth or compatibility | Use the API reference row in `references/document-types.md` |
 | `technical-documentation-documentation-maintenance` | Existing documents drift, the tree is unstructured, or deprecation and ownership need work | Use the drift procedure in `references/quality-checklist.md` |
-| `technical-documentation-runbooks` | The deliverable is an operational procedure with prerequisites, recovery and escalation | Use the runbook row in `references/document-types.md` |
+| `technical-documentation-runbooks` (planned) | The deliverable is an operational procedure with prerequisites, recovery and escalation | Use the runbook row in `references/document-types.md` |
 | `technical-documentation-technical-handoff` | The deliverable is end-of-work continuity for the next person | Use the handoff row in `references/document-types.md` |
 | `technical-documentation-skill-authoring` | The deliverable is an Agent Skill and its evaluations | Use the authoring checklist in `references/quality-checklist.md` |
 

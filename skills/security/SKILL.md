@@ -26,12 +26,12 @@ Activate this skill when:
 
 ## When not to use
 
-- **Implementing sign-in, sessions, roles or permissions.** Use `authentication` and `authentication-authorization`. This skill decides that authorization is required; it does not design the policy model.
+- **Implementing sign-in, sessions, roles or permissions.** Use `authentication` (planned) and `authentication-authorization` (planned). This skill decides that authorization is required; it does not design the policy model.
 - **Auditing existing code and writing findings with severity and retest.** Use `security-auditing`.
-- **Storing, rotating or redacting credentials.** Use `security-secrets`.
-- **Dependency, lockfile, SBOM, provenance or CI supply-chain work.** Use `security-supply-chain`.
-- **Personal-data minimization, retention, deletion or privacy logging.** Use `security-privacy`.
-- **Designing abuse cases, isolation and safe defaults at architecture time.** Use `security-secure-design`.
+- **Storing, rotating or redacting credentials.** Use `security-secrets` (planned).
+- **Dependency, lockfile, SBOM, provenance or CI supply-chain work.** Use `security-supply-chain` (planned).
+- **Personal-data minimization, retention, deletion or privacy logging.** Use `security-privacy` (planned).
+- **Designing abuse cases, isolation and safe defaults at architecture time.** Use `security-secure-design` (planned).
 - **Live penetration testing, red-teaming or sending attack traffic at a running system.** Out of scope. That work needs separate written authorization, an isolated environment and a rules-of-engagement document.
 - **Containing or recovering from an active incident.** Use `reliability-incident-response` and `reliability-rollback`; security analysis resumes after containment.
 - **Legal or regulatory interpretation.** Engineering controls only. Compliance conclusions belong to qualified counsel.
@@ -66,13 +66,13 @@ Establish these before recommending controls. Ask for what you cannot inspect; s
 
 | Child | Load when | Do not load when |
 |---|---|---|
-| `security-threat-modeling` | New system or major change; threats are unclear; you need assets, boundaries and abuse cases documented. | The threat is already known and you only need a control or a fix. |
-| `security-web-security` | HTTP-facing behavior: sessions, cookies, CORS, CSP, CSRF, clickjacking, injection through request data, file upload, SSRF. | The surface is not HTTP-facing, or the question is purely identity policy. |
-| `security-secrets` | Credentials, API keys, signing keys, environment injection, rotation, redaction, least-privilege tokens. | A secret is merely present in scope; you are not changing how it is stored or used. |
-| `security-supply-chain` | Dependencies, lockfiles, registries, build provenance, CI action pinning, artifact integrity. | The task is application code with a stable, already-vetted dependency set. |
+| `security-threat-modeling` (planned) | New system or major change; threats are unclear; you need assets, boundaries and abuse cases documented. | The threat is already known and you only need a control or a fix. |
+| `security-web-security` (planned) | HTTP-facing behavior: sessions, cookies, CORS, CSP, CSRF, clickjacking, injection through request data, file upload, SSRF. | The surface is not HTTP-facing, or the question is purely identity policy. |
+| `security-secrets` (planned) | Credentials, API keys, signing keys, environment injection, rotation, redaction, least-privilege tokens. | A secret is merely present in scope; you are not changing how it is stored or used. |
+| `security-supply-chain` (planned) | Dependencies, lockfiles, registries, build provenance, CI action pinning, artifact integrity. | The task is application code with a stable, already-vetted dependency set. |
 | `security-auditing` | You must examine existing code or configuration and report evidence-backed findings with severity and retest. | You are designing or implementing a control rather than reviewing an existing one. |
-| `security-privacy` | Personal data lifecycle: minimization, retention, deletion, export, privacy-safe logging and analytics. | The data is non-personal, or the question is access control rather than data lifecycle. |
-| `security-secure-design` | Architecture-level abuse cases, isolation, failure modes, safe defaults and blast-radius reduction. | The design is fixed and only a localized control is needed. |
+| `security-privacy` (planned) | Personal data lifecycle: minimization, retention, deletion, export, privacy-safe logging and analytics. | The data is non-personal, or the question is access control rather than data lifecycle. |
+| `security-secure-design` (planned) | Architecture-level abuse cases, isolation, failure modes, safe defaults and blast-radius reduction. | The design is fixed and only a localized control is needed. |
 
 ## Correctness, security and operations
 
@@ -117,12 +117,14 @@ The task is complete when:
 
 ## Related first-party skills
 
-- `security-auditing`, `security-threat-modeling`, `security-web-security`, `security-secrets`, `security-supply-chain`, `security-privacy`, `security-secure-design`: the children above; load by selection criteria, never all at once.
-- `authentication` and `authentication-authorization`: identity, session and permission policy implementation.
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
+- `security-auditing`, `security-threat-modeling` (planned), `security-web-security` (planned), `security-secrets` (planned), `security-supply-chain` (planned), `security-privacy` (planned), `security-secure-design` (planned): the children above; load by selection criteria, never all at once.
+- `authentication` (planned) and `authentication-authorization` (planned): identity, session and permission policy implementation.
 - `software-architecture`: place controls where the architecture already has boundaries; avoid parallel security architecture.
-- `testing`: turn each control into a repeatable negative and positive test.
+- `testing` (planned): turn each control into a repeatable negative and positive test.
 - `software-engineering` and `software-engineering-code-review`: safe change workflow and correctness review; this skill adds security judgment, not general code review.
-- `devops-deployment` and `observability`: enforce controls in delivery and make them observable in operation.
+- `devops-deployment` and `observability` (planned): enforce controls in delivery and make them observable in operation.
 - `reliability-incident-response` and `reliability-rollback`: containment and recovery when a security issue is live.
 - `database`: parameterized access, least-privilege database roles and encryption at rest.
 

@@ -29,13 +29,13 @@ Activate even when the cause seems obvious. Obvious causes are frequently wrong,
 
 ## When not to use
 
-- **A bug reproduces only in development or staging.** Use the project's debugging workflow (`software-engineering-debugging` when available). Incidents are defined by live user impact.
+- **A bug reproduces only in development or staging.** Use the project's debugging workflow (`software-engineering-debugging` (planned) when available). Incidents are defined by live user impact.
 - **The task is a planned maintenance window with a known, rehearsed procedure.** Follow the runbook; this skill applies if the window goes wrong.
 - **The request is to design prevention after the incident is closed.** Use `reliability` and the relevant design skill.
 - **A specific release must be reverted.** Use `reliability-rollback`; it owns the named confirmation and verification.
-- **You need to build dashboards, metrics or alert rules.** Use `observability`.
+- **You need to build dashboards, metrics or alert rules.** Use `observability` (planned).
 - **The event is a confirmed security compromise with an active attacker.** Engage `security` for containment, evidence preservation and disclosure; this skill coordinates availability and communication.
-- **The request is to restore a lost region or database from backup.** Use `database-reliability` or `reliability-disaster-recovery` when available; incident response handles the immediate coordination.
+- **The request is to restore a lost region or database from backup.** Use `database-reliability` (planned) or `reliability-disaster-recovery` (planned) when available; incident response handles the immediate coordination.
 - **The request is to "clean up" live records so the data looks right.** Refuse. Record the discrepancy; correction is a separate, approved data operation.
 
 ## Project discovery
@@ -75,7 +75,7 @@ Adjust to the project's own scale and state which you used.
 7. **Communicate on a cadence.** Send a short status at a fixed interval for the severity: impact, current action, next update time. Distinguish investigating, identified, mitigating, monitoring and resolved. Do not speculate about cause in external communication.
 8. **Record continuously.** Write the incident file as you go, not from memory afterwards. Use `docs/incidents/<YYYY-MM-DD>-<slug>.md` unless the project has a convention. Redact secrets, tokens and personal data.
 9. **Declare mitigated, then resolved.** `Mitigated` means user harm has stopped, even if the cause remains. `Resolved` means the cause is fixed or the risk is accepted with an owner. Do not conflate them.
-10. **Close the loop.** List follow-up actions with an owner and a date, and schedule the review. Hand design work to `reliability` and detection gaps to `observability`.
+10. **Close the loop.** List follow-up actions with an owner and a date, and schedule the review. Hand design work to `reliability` and detection gaps to `observability` (planned).
 
 ### Decision points
 
@@ -154,13 +154,15 @@ Verification methods:
 
 ## Related first-party skills
 
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
 - `reliability` — the family entry point; use for prevention design and failure-mode analysis after the incident.
 - `reliability-rollback` — execute a confirmed reversal with preflight, schema checks and verification.
-- `reliability-disaster-recovery` — regional loss, restore and failover. **Planned; not yet available.**
-- `reliability-resilience-testing` — prove failure behaviour with controlled faults. **Planned; not yet available.**
-- `observability` — build or repair the detection path, dashboards and alert routing.
+- `reliability-disaster-recovery` (planned) — regional loss, restore and failover. **Planned; not yet available.**
+- `reliability-resilience-testing` (planned) — prove failure behaviour with controlled faults. **Planned; not yet available.**
+- `observability` (planned) — build or repair the detection path, dashboards and alert routing.
 - `devops-deployment` — release mechanics, artifact retention and rollout strategy.
-- `database-reliability` — backup, restore, replication and data-layer recovery.
+- `database-reliability` (planned) — backup, restore, replication and data-layer recovery.
 - `security` — compromise containment, evidence preservation and disclosure.
 - `software-engineering` — the approval gate and safe-operation classes for any command run.
 - `technical-documentation-technical-handoff` — hand the incident to another responder or team.

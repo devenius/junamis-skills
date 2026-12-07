@@ -31,7 +31,7 @@ Activate for:
 | Editing an external or vendor skill you do not own | Change it upstream, or keep a clearly named local override |
 | Creating an agent persona, model routing or permission profile | The host's agent configuration, owned by the user |
 | Designing prompts or tools for an application feature | The relevant application skill |
-| Deciding product behavior the skill should encode | `project-discovery-requirements` or the user |
+| Deciding product behavior the skill should encode | `project-discovery-requirements` (planned) or the user |
 
 Never copy third-party skill content into a first-party skill. External recommendations are links, not payloads.
 
@@ -106,10 +106,12 @@ Completion is a passing trigger test plus a validated structure, not a longer fi
 
 ## Related first-party skills
 
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
 - `technical-documentation` — load when the skill includes substantial documentation or the task is ordinary docs, not skill authoring.
 - `technical-documentation-research` — load when a factual claim in the skill needs a current, cited source.
 - `software-engineering-code-review` — load for an independent review of the skill as a change, especially safety and clarity.
-- `testing` — load when designing evaluation cases beyond the minimum four.
+- `testing` (planned) — load when designing evaluation cases beyond the minimum four.
 - `project-discovery` — load to detect the repository's actual conventions before adding files.
 
 ## External recommendations

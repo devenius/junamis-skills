@@ -28,11 +28,11 @@ Use the project's existing migration tool. This skill supplies the sequencing an
 
 ## When not to use
 
-- Fresh schema design with no deployed data or compatibility constraint: use `database-modeling`.
-- Choosing an isolation level, retry policy or transaction boundary: use `database-transactions`.
-- Query or index tuning without a schema/data change: use `database-performance`.
-- Backup, restore or replication work: use `database-reliability`.
-- Role, encryption or tenant-isolation changes: use `database-security`.
+- Fresh schema design with no deployed data or compatibility constraint: use `database-modeling` (planned).
+- Choosing an isolation level, retry policy or transaction boundary: use `database-transactions` (planned).
+- Query or index tuning without a schema/data change: use `database-performance` (planned).
+- Backup, restore or replication work: use `database-reliability` (planned).
+- Role, encryption or tenant-isolation changes: use `database-security` (planned).
 - Running the migration against production: the user owns that step. This skill prepares and rehearses; it does not execute production changes.
 - A vendor-specific migration feature with no portability requirement: use the matching framework or ORM skill, but keep the expand/contract model here.
 
@@ -156,14 +156,16 @@ Also run the application's test suite against the migrated copy, and a smoke tes
 
 ## Related first-party skills
 
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
 - `database`: family context and cross-cutting persistence rules.
-- `database-transactions`: transaction boundaries, isolation and retry behavior around backfills and dual writes.
-- `database-performance`: lock analysis, index build cost and query plans affected by the change.
-- `database-reliability`: backup, restore and replication-lag constraints for rehearsal and rollback.
-- `database-security`: role separation, PII handling and audit requirements.
+- `database-transactions` (planned): transaction boundaries, isolation and retry behavior around backfills and dual writes.
+- `database-performance` (planned): lock analysis, index build cost and query plans affected by the change.
+- `database-reliability` (planned): backup, restore and replication-lag constraints for rehearsal and rollback.
+- `database-security` (planned): role separation, PII handling and audit requirements.
 - `reliability-rollback`: deciding and executing an application rollback when a deploy is unsafe.
 - `devops-deployment`: ordering migrations inside a pipeline and gating them per environment.
-- `observability`: metrics and alerts to watch during and after the migration.
+- `observability` (planned): metrics and alerts to watch during and after the migration.
 
 Load only what the change needs. A simple additive migration may need only `database` and this skill.
 

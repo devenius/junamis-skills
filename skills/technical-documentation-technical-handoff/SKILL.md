@@ -34,7 +34,7 @@ Also activate when reading an existing handoff at the start of work, to verify i
 | Writing an incident postmortem or timeline | `reliability-incident-response` |
 | Recording a design choice and its consequences | `software-architecture-architecture-decisions` |
 | Writing the project's general documentation | `technical-documentation` |
-| A handoff that must also explain a public API | `technical-documentation-api-documentation` |
+| A handoff that must also explain a public API | `technical-documentation-api-documentation` (planned) |
 
 ## Project discovery
 
@@ -111,9 +111,11 @@ Completion is a successful read-back by someone who did not do the work, not the
 
 ## Related first-party skills
 
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
 - `technical-documentation` — load when the handoff grows into a durable document for a wider audience.
 - `software-engineering` — load for commit and branch hygiene and for the approval rules around destructive actions.
-- `git` — load when the reader must navigate commits, worktrees or history to resume.
+- `git` (planned) — load when the reader must navigate commits, worktrees or history to resume.
 - `reliability-incident-response` — load when the handoff is an incident handover with live impact.
 - `devops-release` — load when the reader needs release notes rather than task continuity.
 

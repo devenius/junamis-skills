@@ -102,6 +102,8 @@ Completion means a reviewer can re-open the sources and reach the same conclusio
 
 ## Related first-party skills
 
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
 - `technical-documentation` — load when the research becomes a durable document with an audience beyond the immediate question.
 - `project-discovery-compatibility` — load when the question is about supported versions, deprecations or migration evidence.
 - `software-engineering-dependency-management` — load when the answer implies an upgrade, pin or replacement; that skill owns the change process.

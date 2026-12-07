@@ -30,8 +30,8 @@ Activate for:
 |---|---|
 | Writing a new guide, README or explanation | `technical-documentation` |
 | Verifying an external fact or version | `technical-documentation-research` |
-| Writing an API reference | `technical-documentation-api-documentation` |
-| Writing an operational procedure | `technical-documentation-runbooks` |
+| Writing an API reference | `technical-documentation-api-documentation` (planned) |
+| Writing an operational procedure | `technical-documentation-runbooks` (planned) |
 | Recording a completed decision | `software-architecture-architecture-decisions` |
 | Changing code so it matches the docs | The normal engineering workflow, with tests |
 
@@ -107,10 +107,12 @@ Completion is a closed ledger plus clean checks, not a prettier tree.
 
 ## Related first-party skills
 
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
 - `technical-documentation` — load when a gap needs a genuinely new document rather than an edit.
 - `technical-documentation-research` — load when a drift item can only be resolved by an external, version-matched source.
 - `software-architecture-architecture-decisions` — load when decisions are missing or need superseding rather than editing.
-- `git` — load for history recovery, renames, redirects and safe moves.
+- `git` (planned) — load for history recovery, renames, redirects and safe moves.
 - `software-engineering` — load for review discipline and approval of destructive or bulk actions.
 
 ## External recommendations

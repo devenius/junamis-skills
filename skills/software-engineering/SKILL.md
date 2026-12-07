@@ -29,8 +29,8 @@ The outcome is a scoped change or assessment with reproducible evidence: the com
 
 - System or component design decisions belong to `software-architecture` and its children.
 - Writing, restructuring, or auditing documents belongs to `technical-documentation`.
-- Designing a test strategy belongs to `testing`; this family only runs the project's existing checks.
-- Deep security assessment belongs to `security-auditing`; secret handling belongs to `security-secrets`.
+- Designing a test strategy belongs to `testing` (planned); this family only runs the project's existing checks.
+- Deep security assessment belongs to `security-auditing`; secret handling belongs to `security-secrets` (planned).
 - Measurement and optimization belong to `performance` and its children.
 - If the task is narrow and the matching child is obvious, load that child directly. Do not route everything through the family.
 - Agent, provider, or installer configuration is out of scope for this library. Skills describe engineering work, not runtime administration.
@@ -75,13 +75,13 @@ The full approval rules, including why `--yes`, `--force`, and skipped hooks are
 
 | Child | Select when | Do not select when |
 |---|---|---|
-| `software-engineering-implementation` | A behavior change has clear acceptance criteria and the approach is understood | The task is restructuring only, or the root cause is unknown |
-| `software-engineering-debugging` | A failure is reproducible but its cause is not identified | The cause is known and the fix is an ordinary change |
+| `software-engineering-implementation` (planned) | A behavior change has clear acceptance criteria and the approach is understood | The task is restructuring only, or the root cause is unknown |
+| `software-engineering-debugging` (planned) | A failure is reproducible but its cause is not identified | The cause is known and the fix is an ordinary change |
 | `software-engineering-refactoring` | Shape changes but observable behavior must stay identical | Behavior is meant to change |
 | `software-engineering-code-review` | You must assess an existing diff read-only | You are expected to author the fix |
 | `software-engineering-dependency-management` | A dependency version, lockfile, advisory, or reproducibility issue is involved | The task is application code with no dependency change |
-| `software-engineering-error-handling` | Failure semantics, retries, user-facing errors, or logging design is the subject | Error paths are incidental to a normal feature change |
-| `software-engineering-concurrency` | Shared state, races, cancellation, backpressure, or parallelism is the subject | The code is single-threaded and has no shared state |
+| `software-engineering-error-handling` (planned) | Failure semantics, retries, user-facing errors, or logging design is the subject | Error paths are incidental to a normal feature change |
+| `software-engineering-concurrency` (planned) | Shared state, races, cancellation, backpressure, or parallelism is the subject | The code is single-threaded and has no shared state |
 
 Only load a child that exists in the installed set. When it is unavailable, apply this family's workflow and say which specialist guidance was missing.
 
@@ -132,11 +132,13 @@ A reviewer must be able to rerun the listed commands and reach the same conclusi
 
 ## Related first-party skills
 
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
 Load only what the task needs:
 
 - Children: the seven capabilities in the selection table above.
-- `git`: when history, branching, worktrees, or recovery matters. Use it before any history-changing action.
-- `testing`: when the task needs a strategy, new test levels, or coverage decisions beyond running existing checks.
+- `git` (planned): when history, branching, worktrees, or recovery matters. Use it before any history-changing action.
+- `testing` (planned): when the task needs a strategy, new test levels, or coverage decisions beyond running existing checks.
 - `security`: when the change crosses a trust boundary, handles credentials, or adds a dependency.
 - `performance`: when a budget, regression, or hot path is in scope.
 - `project-discovery`: when the stack, versions, or environment are unknown and the discovery checklist above is not enough.

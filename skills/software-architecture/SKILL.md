@@ -38,7 +38,7 @@ Deactivate once the task resolves to one narrow concern and load that capability
 - Threat modeling, authorization design or secret handling: use `security`.
 - Deployment pipeline mechanics, environments or release verification: use `devops-deployment`.
 - A live outage or recovery: use `reliability-incident-response` first.
-- Capacity tuning with a known bottleneck and a measurable baseline: use `software-architecture-scalability` when available; otherwise apply the measurement rules in `references/quality-attributes.md`.
+- Capacity tuning with a known bottleneck and a measurable baseline: use `software-architecture-scalability` (planned) when available; otherwise apply the measurement rules in `references/quality-attributes.md`.
 
 ## Project discovery
 
@@ -74,12 +74,12 @@ Also read the project's own conventions: naming, module layout, API style, error
 
 | Capability | Select when | Do not select when |
 |---|---|---|
-| `software-architecture-system-design` | Shaping a new system or major subsystem: boundaries, interfaces, data flow, quality attributes and diagrams. | The style is settled and only one module's internals change. |
-| `software-architecture-modular-monolith` | One deployable is viable but module boundaries, dependency direction and domain ownership must be enforced. | Independent deployment, isolated scaling or separate failure domains are proven requirements. |
-| `software-architecture-microservices` | Independent deployment, team autonomy, differing scaling or release cadence, and failure isolation justify distributed cost. | The domain, team or operations capability is unproven; a modular monolith is the safer starting point. |
-| `software-architecture-domain-modeling` | Complex business rules, inconsistent terminology, invariants or bounded contexts dominate the problem. | The work is predominantly infrastructure, UI or CRUD with little domain logic. |
+| `software-architecture-system-design` (planned) | Shaping a new system or major subsystem: boundaries, interfaces, data flow, quality attributes and diagrams. | The style is settled and only one module's internals change. |
+| `software-architecture-modular-monolith` (planned) | One deployable is viable but module boundaries, dependency direction and domain ownership must be enforced. | Independent deployment, isolated scaling or separate failure domains are proven requirements. |
+| `software-architecture-microservices` (planned) | Independent deployment, team autonomy, differing scaling or release cadence, and failure isolation justify distributed cost. | The domain, team or operations capability is unproven; a modular monolith is the safer starting point. |
+| `software-architecture-domain-modeling` (planned) | Complex business rules, inconsistent terminology, invariants or bounded contexts dominate the problem. | The work is predominantly infrastructure, UI or CRUD with little domain logic. |
 | `software-architecture-architecture-decisions` | Any costly-to-reverse choice needs alternatives, consequences, an ADR and a review path. | The choice is local, cheap to reverse and already covered by an accepted record. |
-| `software-architecture-scalability` | Load, concurrency, data growth or cost requires a capacity model and measured scaling strategy. | No baseline exists; measure first, then return. |
+| `software-architecture-scalability` (planned) | Load, concurrency, data growth or cost requires a capacity model and measured scaling strategy. | No baseline exists; measure first, then return. |
 
 Capability readiness can differ. Load a child only when it is present in the library; otherwise apply its selection criteria here and keep the work in this family. Never claim a capability was applied when it is not available.
 
@@ -147,6 +147,8 @@ The family task is complete when:
 Methods, as applicable: dependency-graph inspection, module-boundary lint or test, build and deploy rehearsal, load test against a production-like workload, failure injection, restore or failover test, cost estimate from measured usage, and a structured architecture review. Report the exact command or method and the observed result, or state that it was not run.
 
 ## Related first-party skills
+
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
 
 Load on demand; none is mandatory.
 

@@ -32,7 +32,7 @@ Activate this skill when:
 - **Architecture, module boundaries or a design decision.** Use `software-architecture` and its children; discovery supplies evidence, not the design.
 - **Writing or restructuring project documentation.** Use `technical-documentation`; this skill may produce discovery evidence for it.
 - **Implementing, debugging or refactoring code.** Use `software-engineering` and the matching capability after discovery.
-- **A security audit, threat model or dependency advisory triage.** Use `security-auditing`, `security-threat-modeling` or `software-engineering-dependency-management`.
+- **A security audit, threat model or dependency advisory triage.** Use `security-auditing`, `security-threat-modeling` (planned) or `software-engineering-dependency-management`.
 - **An incident or production outage.** Use reliability guidance; do not turn discovery into live probing.
 - **No repository access and no artifacts to inspect.** State the assumptions you need, but do not invent a stack or a version.
 
@@ -68,9 +68,9 @@ Do not infer a stack from one file extension. Do not assume a script exists beca
 
 | Child | Select when | Availability |
 |---|---|---|
-| `project-discovery-stack-detection` | You need the factual stack, manifest fields, lockfile, runtime versions, configuration and real entrypoints. | Planned. Until available, use the manifest and entrypoint method in `references/discovery-method.md` and say the specialist guidance was unavailable. |
-| `project-discovery-repository-analysis` | You need module boundaries, a dependency graph, ownership, generated files or change impact. | Planned. Until available, collect the evidence with the family method and hand the analysis to `software-architecture`. |
-| `project-discovery-requirements` | The missing input is acceptance criteria, constraints, non-goals or ambiguity in the request. | Planned. Until available, use the family's constraint checklist and ask the owner to confirm criteria. |
+| `project-discovery-stack-detection` (planned) | You need the factual stack, manifest fields, lockfile, runtime versions, configuration and real entrypoints. | Planned. Until available, use the manifest and entrypoint method in `references/discovery-method.md` and say the specialist guidance was unavailable. |
+| `project-discovery-repository-analysis` (planned) | You need module boundaries, a dependency graph, ownership, generated files or change impact. | Planned. Until available, collect the evidence with the family method and hand the analysis to `software-architecture`. |
+| `project-discovery-requirements` (planned) | The missing input is acceptance criteria, constraints, non-goals or ambiguity in the request. | Planned. Until available, use the family's constraint checklist and ask the owner to confirm criteria. |
 | `project-discovery-compatibility` | Supported versions, deprecations, end-of-life status, environment checks or migration evidence are the question. | Ready. Load it directly when the stack is already known. |
 
 Load at most the child the task needs. The family is an entry point, not a requirement to load every child.
@@ -134,12 +134,14 @@ The task is complete when:
 
 ## Related first-party skills
 
-- `project-discovery-stack-detection`, `project-discovery-repository-analysis`, `project-discovery-requirements`, `project-discovery-compatibility`: the children above; load only the one that matches the question and only if it is available.
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
+- `project-discovery-stack-detection` (planned), `project-discovery-repository-analysis` (planned), `project-discovery-requirements` (planned), `project-discovery-compatibility`: the children above; load only the one that matches the question and only if it is available.
 - `software-architecture`: use the discovered boundaries and dependencies to make design decisions; do not duplicate its analysis here.
 - `technical-documentation`: turn the brief into durable project documentation, with provenance.
 - `software-engineering`: apply the discovered commands and conventions during implementation, debugging or review.
 - `software-engineering-dependency-management`: when the discovery question turns into a dependency, lockfile or advisory decision.
-- `security-secrets`: when the environment contract reveals a secret-handling problem rather than a discovery gap.
+- `security-secrets` (planned): when the environment contract reveals a secret-handling problem rather than a discovery gap.
 - `technical-documentation-research`: when a version or support claim needs an external, dated source.
 
 ## External recommendations

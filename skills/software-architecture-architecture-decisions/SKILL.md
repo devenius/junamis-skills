@@ -142,6 +142,8 @@ Verification methods: re-read the record against `references/decision-review.md`
 
 ## Related first-party skills
 
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
 Load on demand; none is mandatory.
 
 - `software-architecture`: frame the choice, compare styles and establish the drivers the record must cite. Load it when the decision itself is still open.

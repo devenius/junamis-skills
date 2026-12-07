@@ -26,15 +26,15 @@ Activate this skill when:
 
 ## When not to use
 
-- **A specific delivery stage is already the task.** Use `devops-ci-cd` for build, test, artifact, approval and deployment stages.
+- **A specific delivery stage is already the task.** Use `devops-ci-cd` (planned) for build, test, artifact, approval and deployment stages.
 - **A release is being deployed or verified.** Use `devops-deployment` for immutable artifacts, smoke tests, canary and post-deploy verification.
 - **A version is being prepared.** Use `devops-release` for semver, changelogs, compatibility and release verification.
-- **Environment parity, configuration or secret separation is the concern.** Use `devops-environments`.
-- **Provisioning, networking, access or drift is the concern.** Use `devops-infrastructure`.
-- **Budgets, utilization, egress, storage or capacity is the concern.** Use `devops-cost`.
+- **Environment parity, configuration or secret separation is the concern.** Use `devops-environments` (planned).
+- **Provisioning, networking, access or drift is the concern.** Use `devops-infrastructure` (planned).
+- **Budgets, utilization, egress, storage or capacity is the concern.** Use `devops-cost` (planned).
 - **Users are failing now.** Stabilise through `reliability-incident-response`; use `reliability-rollback` to revert a specific release.
 - **The task is application code, a local refactor or a feature.** Use `software-engineering` or the owning framework skill.
-- **The task is a security review, secret policy or authorization design.** Use `security`, `security-auditing` or `security-secrets`.
+- **The task is a security review, secret policy or authorization design.** Use `security`, `security-auditing` or `security-secrets` (planned).
 - **The task is a schema change with live data.** Use `database-migrations`; delivery sequencing comes back here only if the release path also changes.
 - **Vendor selection, contract negotiation or list-price comparison without usage data.** Out of scope; that is procurement.
 
@@ -76,11 +76,11 @@ Load one child for execution. Never load all six.
 
 | Child | Load when | Do not load when |
 |---|---|---|
-| `devops-ci-cd` | You are designing or reviewing build, test, artifact, approval or deployment pipeline stages. | The pipeline exists and the question is how a release is verified or versioned. |
+| `devops-ci-cd` (planned) | You are designing or reviewing build, test, artifact, approval or deployment pipeline stages. | The pipeline exists and the question is how a release is verified or versioned. |
 | `devops-deployment` | A release strategy, immutable artifact, smoke test, canary or post-deploy verification is the task. | You are only changing pipeline configuration or preparing the version record. |
-| `devops-environments` | Reproducibility, environment parity, configuration layering or secret separation is the concern. | The environments are fixed and only a rollout is being chosen. |
-| `devops-infrastructure` | Provisioning, networking, access, drift or infrastructure-as-code review is the concern. | The change is application delivery with no infrastructure delta. |
-| `devops-cost` | Budgets, utilization, egress, storage or capacity planning is the concern. | Cost is a side note to a delivery change and no usage data exists. |
+| `devops-environments` (planned) | Reproducibility, environment parity, configuration layering or secret separation is the concern. | The environments are fixed and only a rollout is being chosen. |
+| `devops-infrastructure` (planned) | Provisioning, networking, access, drift or infrastructure-as-code review is the concern. | The change is application delivery with no infrastructure delta. |
+| `devops-cost` (planned) | Budgets, utilization, egress, storage or capacity planning is the concern. | Cost is a side note to a delivery change and no usage data exists. |
 | `devops-release` | You are preparing a version: semver, changelog, compatibility or release verification. | The version exists and the task is deploying or verifying the live environment. |
 
 Not every child may be available in the current catalog. Load the child that matches the task; if it is unavailable, use this skill's method, state the gap and do not invent that child's detailed procedure.
@@ -150,15 +150,17 @@ Complete when:
 
 ## Related first-party skills
 
-- Family children: `devops-ci-cd`, `devops-deployment`, `devops-environments`, `devops-infrastructure`, `devops-cost`, `devops-release` — select by the table above.
-- `git`: branch, tag and history safety for the change record.
-- `linux`: process, service, permission and host-level diagnosis when a deployment fails below the application layer.
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
+- Family children: `devops-ci-cd` (planned), `devops-deployment`, `devops-environments` (planned), `devops-infrastructure` (planned), `devops-cost` (planned), `devops-release` — select by the table above.
+- `git` (planned): branch, tag and history safety for the change record.
+- `linux` (planned): process, service, permission and host-level diagnosis when a deployment fails below the application layer.
 - `security`: threat framing for delivery and infrastructure changes.
-- `observability`: metrics, logs, traces, deploy markers and alert routing.
+- `observability` (planned): metrics, logs, traces, deploy markers and alert routing.
 - `reliability`: SLOs, failure isolation and recovery design; `reliability-rollback` owns executing a rollback.
 - `software-engineering`: the safe change workflow for the application code being delivered.
 - `database-migrations`: expand/contract and rollback limits when a release includes schema change.
-- `testing`: the test strategy that pipeline gates should enforce.
+- `testing` (planned): the test strategy that pipeline gates should enforce.
 
 If a related skill is unavailable, use this skill's method, state the gap and do not invent its detailed procedure.
 

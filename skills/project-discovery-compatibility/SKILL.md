@@ -29,10 +29,10 @@ Activate this skill when:
 
 ## When not to use
 
-- **You do not yet know the stack.** Use `project-discovery` or, when available, `project-discovery-stack-detection` first.
-- **The missing input is acceptance criteria, scope or non-goals.** Use `project-discovery-requirements` when available; compatibility assesses versions, not product scope.
+- **You do not yet know the stack.** Use `project-discovery` or, when available, `project-discovery-stack-detection` (planned) first.
+- **The missing input is acceptance criteria, scope or non-goals.** Use `project-discovery-requirements` (planned) when available; compatibility assesses versions, not product scope.
 - **You are implementing the upgrade, refactor or code migration.** Use `software-engineering` and the matching framework or language skill. This skill produces the assessment and evidence pack; it does not perform the migration.
-- **The question is a dependency advisory, lockfile update or supply-chain policy.** Use `software-engineering-dependency-management` and `security-supply-chain`.
+- **The question is a dependency advisory, lockfile update or supply-chain policy.** Use `software-engineering-dependency-management` and `security-supply-chain` (planned).
 - **You need a security audit or exploitability assessment.** Use `security-auditing`; an unsupported version is a finding, not a vulnerability proof.
 - **The question is an architecture or vendor-selection decision.** Use `software-architecture`; compatibility supplies constraints.
 - **There is no project context and the question is only "what is the latest version".** Use `technical-documentation-research`. This skill compares a project to a support policy.
@@ -126,16 +126,18 @@ The task is complete when:
 
 ## Related first-party skills
 
+If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
+
 - `project-discovery`: parent family. Load it when the stack or entrypoints are still unknown, or when the compatibility question expands into broader discovery.
 - `project-discovery-stack-detection` (planned): use it when available for the factual manifest, lockfile and entrypoint inventory; otherwise apply the family method and record the gap.
 - `project-discovery-requirements` (planned): use it when acceptance criteria or scope, not version support, is the missing input.
 - `software-architecture`: decide whether a required upgrade changes the architecture, and record compatibility as a constraint.
 - `software-engineering`: plan and execute the migration once the assessment is accepted.
 - `software-engineering-dependency-management`: dependency advisories, lockfile updates, pinning and update policy.
-- `security-supply-chain`: provenance, registry and artifact-integrity questions.
+- `security-supply-chain` (planned): provenance, registry and artifact-integrity questions.
 - `technical-documentation`: capture the support matrix and migration evidence as durable project documentation.
 - `technical-documentation-research`: obtain and date an external support statement when the vendor page is not already available.
-- `security-secrets`: when the environment check exposes a secret-handling problem.
+- `security-secrets` (planned): when the environment check exposes a secret-handling problem.
 - `performance`: when migration risk includes a measured performance budget.
 
 Load only the related skill the task needs. Parent and sibling links are advisory, not transitive dependencies.

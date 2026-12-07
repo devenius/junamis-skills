@@ -13,6 +13,8 @@ The catalog uses six kinds: `language`, `framework`, `integration`, `domain`, `w
 
 ## Canonical homes
 
+Some canonical homes are planned at this refactor. When a named home is not ready, use the family/ready-skill fallback and record the gap; do not present the missing guidance as implemented.
+
 | Concern | Canonical home |
 |---|---|
 | Destructive actions and approvals | `software-engineering` (`references/safe-operations.md`) |

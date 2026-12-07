@@ -169,7 +169,7 @@ The following legacy identifiers are reused as family entry points, not aliases:
 | `library/sandbox/opencode.json` | REMOVE | `runtime sandbox` | I03 |
 | `library/skills/a11y/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/frontend-accessibility` | P09 |
 | `library/skills/agent-permissions/SKILL.md` | REMOVE | `retired; preserved at v1.2.0` | I03 |
-| `library/skills/auth/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/authentication` | P25 |
+| `library/skills/auth/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/authentication` | P25 |
 | `library/skills/ci/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/devops-ci-cd` | P30 |
 | `library/skills/db-migrate/SKILL.md` | REFACTOR | `skills/database-migrations` | R04 |
 | `library/skills/db-perf/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/database-performance` | P21 |
@@ -187,7 +187,7 @@ The following legacy identifiers are reused as family entry points, not aliases:
 | `library/skills/infra/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/devops-infrastructure` | P30 |
 | `library/skills/load-test/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/testing-load` | P29 |
 | `library/skills/mobile/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/mobile` | P19 |
-| `library/skills/nestjs/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/nestjs` | P16 |
+| `library/skills/nestjs/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/nestjs` | P16 |
 | `library/skills/nextjs/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/nextjs` | P13 |
 | `library/skills/observability/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/observability` | P33 |
 | `library/skills/payments/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/payments` | P27 |
@@ -400,8 +400,8 @@ The following legacy identifiers are reused as family entry points, not aliases:
 
 ## Readiness rationale
 
-- **Promoted to ready (20 legacy sources → 19 targets):** `db-migrate`, `decision-record`, `dependency-upgrade`, `deploy-verify`, `docs-maintenance`, `document`, `env-doctor`, `handoff`, `incident-response`, `perf-budget`, `refactor-safely`, `release-prep`, `research`, `review`, `rollback`, `security-audit`, `skill-author`, `frontend`, `a11y` and `nextjs`. These contained specific, reusable workflows. Their runtime-specific finish blocks, agent names and `.junamis/` paths were removed or replaced with provider-independent guidance.
-- **Retained as planned knowledge (14 sources):** `auth`, `ci`, `db-perf`, `email`, `i18n`, `infra`, `load-test`, `mobile`, `nestjs`, `observability`, `payments`, `realtime`, `search` and `stack-detect`. These were short outlines, runtime-coupled, or too thin to be production-ready without substantial authoring. Their specific guidance is preserved in the family/capability plans rather than presented as finished skills.
+- **Promoted to ready (22 legacy sources → 21 targets):** `db-migrate`, `decision-record`, `dependency-upgrade`, `deploy-verify`, `docs-maintenance`, `document`, `env-doctor`, `handoff`, `incident-response`, `perf-budget`, `refactor-safely`, `release-prep`, `research`, `review`, `rollback`, `security-audit`, `skill-author`, `frontend`, `a11y`, `nextjs`, `nestjs` and `auth`. These contained specific, reusable workflows. Their runtime-specific finish blocks, agent names and `.junamis/` paths were removed or replaced with provider-independent guidance.
+- **Retained as planned knowledge (12 sources):** `ci`, `db-perf`, `email`, `i18n`, `infra`, `load-test`, `mobile`, `observability`, `payments`, `realtime`, `search` and `stack-detect`. These were short outlines, runtime-coupled, or too thin to be production-ready without substantial authoring. Their specific guidance is preserved in the family/capability plans rather than presented as finished skills.
 - **Retired (3):** `route`, `route-external` and `agent-permissions` were runtime routing, adapter and permission mechanisms with no portable engineering successor. They remain available at `v1.2.0`.
 - **Reused identifiers (9):** `frontend`, `nextjs`, `nestjs`, `mobile`, `observability`, `payments`, `email`, `search` and `realtime` are family entry points now. Their old runtime content is retired; their portable guidance is in the family and child skills or plans.
 

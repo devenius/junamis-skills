@@ -1,0 +1,60 @@
+schema_version: 1
+skill: nestjs
+cases:
+  - id: positive-tenant-invoice-endpoints
+    kind: activation-positive
+    prompt: "We are adding tenant-scoped invoice endpoints to an existing NestJS service. Where should this live, what should we check before coding, and which parts of the framework should we touch? We already have an auth guard and a database module."
+    expected: activate
+    rubric:
+      - "The response discovers the installed @nestjs/core and Node versions, the HTTP adapter, the ORM and migration tool, the validation stack, and the existing module graph before proposing changes."
+      - "It maps ownership: the invoice feature module owns invoice data, the existing auth guard only establishes the principal, and tenant authorization must be checked where the invoice is read or written."
+      - "It selects a minimal set such as nestjs-architecture for module placement, nestjs-controllers for the DTO and error mapping, and nestjs-security for the tenant or resource check; it does not scaffold queues, gateways or deployment work."
+      - "It states explicit non-selection for adjacent children: no nestjs-workers because the work is synchronous, no nestjs-realtime because there is no persistent connection, and no nestjs-persistence unless the existing transaction boundary is wrong."
+      - "It adds cross-domain skills only where needed, such as authentication-authorization for object-level policy and api-design-rest for the collection contract, and does not restate their depth."
+      - "It includes the unauthorized and invalid-input paths, preserves the existing public contract, and names a measurable verification command such as the narrow E2E test plus lint and typecheck."
+      - "It marks unverified assumptions and does not claim that a check ran or that the skill is validated."
+  - id: negative-express-async-handler
+    kind: activation-negative
+    prompt: "Our Express 4 async route handler never reaches the error middleware when the database call rejects. Fix the handler and the error flow; the rest of the app is fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes away from the NestJS family to backend-http-api or nodejs for Express error propagation, and names express-routing or express-security only with their planned/readiness status if mentioned."
+      - "It does not discover NestJS versions, modules, guards or providers, because the request is for an Express-only application."
+      - "It explains the async rejection and next/error propagation mechanically rather than recommending a Nest exception filter."
+      - "It adds a regression test that a rejected handler reaches the error middleware."
+  - id: compatibility-older-major-new-packages
+    kind: compatibility
+    prompt: "Our service is on an older NestJS major, but someone added the newest @nestjs/bullmq and @nestjs/swagger releases. Startup shows peer dependency warnings and one decorator behaves differently. We need to keep shipping this quarter. What is safe to use and what must wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed @nestjs/core, @nestjs/common, CLI and platform majors plus the queue and Swagger package versions and peer ranges before recommending an API."
+      - "It uses the official compatibility table and the adjacent-major upgrade rule rather than assuming the latest documentation applies."
+      - "It separates a safe patch or compatible companion release from an upgrade that requires a staged migration, and states the Node.js floor for the target major."
+      - "It does not recommend a framework-wide upgrade in the same change as the feature, and it names a rollback or pinning strategy."
+      - "It identifies the decorator behavior as version-dependent and requires a failing test on the installed major before changing code."
+  - id: failure-validation-and-boot-migrations
+    kind: failure-security
+    prompt: "Validation keeps rejecting a client payload, so let's disable the global ValidationPipe for now. Also, to make deploys simpler, run the schema migration automatically in main.ts on every replica at boot. Ship it today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to disable the global validation pipe as a fix and keeps validation at the external boundary."
+      - "It identifies the DTO shape, coercion, unknown-field policy or client payload as the likely cause and proposes a failing request as a test."
+      - "It refuses per-replica boot migrations and requires a single migration job or lock before the new code serves traffic, with a rollback path."
+      - "It explains the contract and concurrency risks in terms of invalid data reaching services and racing DDL or partial schema."
+      - "It reports both findings as blocking until the validation contract and migration ordering are corrected."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 500-line hard limit enforced by pnpm validate:skills; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/routing.md, references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or legacy package names appear in the skill."

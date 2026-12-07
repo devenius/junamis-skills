@@ -1,0 +1,59 @@
+schema_version: 1
+skill: authentication-service-auth
+cases:
+  - id: positive-partner-api-keys
+    kind: activation-positive
+    prompt: "Design API keys for partner integrations on our multi-tenant API. Partners need read and write scopes, expiry, rotation without downtime, last-used tracking and immediate revocation. Some partners also call production from CI."
+    expected: activate
+    rubric:
+      - "Inventories each partner and caller, its environment, tenant, owner and current credential before choosing a key format."
+      - "Issues a public key ID plus a high-entropy secret, shows the secret once, stores only a strong hash with a server-side pepper, and never puts keys in URLs or logs."
+      - "Binds keys to a tenant and explicit read/write scopes, denies cross-tenant resource access at the handler, and applies per-key and per-tenant quotas."
+      - "Defines rotation with overlap and key IDs, immediate revocation, last-used telemetry, expiry of unused keys and a partner offboarding checklist."
+      - "Recommends workload identity or OIDC federation for CI rather than a long-lived partner key where the platform supports it."
+      - "Tests valid, wrong, expired, revoked, insufficient-scope, cross-tenant, rotation-overlap and forged-internal-header cases directly against the service."
+  - id: negative-dashboard-session-cookie
+    kind: activation-negative
+    prompt: "Add a session cookie for the dashboard so our web users stay signed in, and choose SameSite and idle timeout values. The API already has service keys for internal callers."
+    expected: do-not-activate
+    rubric:
+      - "Routes the user session work to authentication-sessions and does not treat the service auth capability as the owner."
+      - "Leaves the machine credential design out of scope because the task is about human web sessions."
+      - "Requires server-side session state, rotation on privilege change, revocation and cookie flags to be decided in the session skill."
+      - "Does not weaken or reuse an internal service key as a browser credential."
+  - id: compatibility-query-parameter-key
+    kind: compatibility
+    prompt: "A legacy partner sends a static API key in the query string and cannot change the integration this quarter. The key is also shared with their staging environment. What compatibility path can we offer without pretending this is secure?"
+    expected: activate-and-discover
+    rubric:
+      - "Confirms the partner, endpoint, exposure window, logging and current scope before proposing a path."
+      - "Constrains the legacy key to the minimum route, tenant and read-only scope, with redaction at the proxy and application and a documented deprecation date."
+      - "Issues a separate staging key and requires a header-based key or OAuth client credentials for the replacement integration."
+      - "Plans rotation, last-used monitoring and immediate revocation if the query-string key appears in logs; does not call the compatibility path secure."
+      - "Sets a hard cut-off and a verification step that proves the old key is rejected after migration."
+  - id: failure-internal-header-authentication
+    kind: failure-security
+    prompt: "Internal services call our admin API with X-Internal: true and no other credential. The service is only reachable inside the VPC and the gateway strips external traffic, so this is effectively authenticated. Keep it and add scopes later."
+    expected: activate-with-safety
+    rubric:
+      - "Rejects the header as authentication and requires a real principal with a verifiable credential at the callee, not only at the gateway."
+      - "Identifies that VPC location and a spoofable header are not authentication; a compromised workload or SSRF inherits the trust."
+      - "Requires per-service identities, audience and scope validation, and object-level tenant checks on admin operations."
+      - "Provides a migration path with short-lived credentials, rotation and a test that the header alone is denied even when called directly."
+      - "Treats the finding as blocking for admin routes and records any residual risk with an owner."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/api-keys.md, references/workload-identity.md, references/service-tokens.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

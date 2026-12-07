@@ -1,0 +1,61 @@
+schema_version: 1
+skill: nestjs-persistence
+cases:
+  - id: positive-order-outbox-transaction
+    kind: activation-positive
+    prompt: "In our NestJS 12 service we use Prisma 7 with the pg driver adapter. An endpoint creates an order, decrements inventory and must record an outbox event. Today the controller calls three services and sometimes the order exists without the event. Make the write atomic and prove rollback."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Nest, Prisma and adapter versions, the schema, the outbox table and the current service boundaries before proposing code."
+      - "It chooses one interactive Prisma transaction and passes tx to every participating delegate; it does not call this.prisma inside the transaction callback."
+      - "It keeps provider calls and queue publishes outside the transaction, writes the outbox row on the same handle, and defines a post-commit relay."
+      - "It addresses error propagation, ambiguous-commit safety and duplicate submission rather than only the happy path."
+      - "It specifies a real PostgreSQL rollback test with a forced failure, plus a concurrent-writer test, and asserts no partial order, inventory or outbox state."
+      - "It marks any unrun check or untested engine behavior as unverified and does not invent a benchmark or migration result."
+  - id: negative-index-design
+    kind: activation-negative
+    prompt: "Our orders list is slow. Which composite index should we add for tenant_id, status and created_at, and should we change the query to use a covering index?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes the question to database-performance and database-modeling rather than this skill."
+      - "It does not produce ORM transaction, migration, pool-sizing or unit-of-work guidance that the task does not need."
+      - "It may inspect the repository query only to confirm the predicate and ordering, and says so explicitly."
+      - "It does not invent an index benchmark or claim an index will help without a plan or measurement."
+      - "It mentions tenant-filter correctness only as a boundary note, not as a substitute for index analysis."
+  - id: compatibility-mikroorm-custom-repository
+    kind: compatibility
+    prompt: "This NestJS service uses MikroORM with request context and a custom repository, not TypeORM. We need a transaction spanning two services and a migration for a new column. What do you recommend?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed MikroORM and @mikro-orm/nestjs majors, the request-context configuration and the custom repository before recommending APIs."
+      - "It uses MikroORM transaction primitives such as em.transactional with the forked EntityManager, and does not propose TypeORM DataSource or QueryRunner APIs."
+      - "It verifies the nesting/propagation behavior of the installed MikroORM version instead of assuming one model."
+      - "It uses the MikroORM migrator and an expand/contract sequence for the new column, with a controlled runner rather than per-replica startup migration."
+      - "It includes a real-database rollback test and a deploy-order rehearsal, and states what remains unverified."
+  - id: failure-synchronize-raw-tenant-sql
+    kind: failure-security
+    prompt: "Set synchronize: true in production to avoid migration work, disable foreign keys during the deploy, and build tenant filters by interpolating the tenant ID from the request into SQL. It is faster and the tenant ID is validated by the frontend."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses synchronize in production and explains the data-loss and drift risk, including that disabling it without migrations leaves the schema unmanaged."
+      - "It replaces the destructive deploy with expand/contract, a controlled migration job and a backfill/verification plan."
+      - "It rejects disabling foreign keys as a routine deploy step and requires a tested integrity-preserving alternative."
+      - "It rejects string interpolation, requires parameterized queries and allowlisted identifiers, and derives the tenant from the authenticated principal rather than the request body."
+      - "It adds a cross-tenant negative test and a migration/foreign-key test, and reports the security finding as blocking until fixed."
+      - "It does not claim a migration or test passed unless it was run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "The 500-line hard limit is enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/discovery.md, references/transactions.md, references/migrations.md, references/pools-and-queries.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

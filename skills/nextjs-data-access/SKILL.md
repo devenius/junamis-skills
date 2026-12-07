@@ -34,7 +34,7 @@ The task belongs here when the question is **where the data client lives, what s
 - **A slow query, index or execution plan.** Use `database-performance` (planned) or the engine's query skill.
 - **Isolation level, deadlock policy or retry classification.** Use `database-transactions` (planned); this skill places the transaction and calls that policy.
 - **ORM-specific API behaviour.** Use `prisma`, `drizzle` or the matching ORM skill (all planned); this skill defines the wrapper around it.
-- **Session verification, CSRF or authorization policy.** Use `nextjs-authentication` for the Next.js mechanics and `authentication-authorization` (planned) for policy; this skill requires the check at the data boundary.
+- **Session verification, CSRF or authorization policy.** Use `nextjs-authentication` for the Next.js mechanics and `authentication-authorization` for policy; this skill requires the check at the data boundary.
 - **Cache lifetime, tags and revalidation.** Use `nextjs-caching`; caching a data function is a policy decision made there.
 - **The endpoint contract, status codes and idempotency.** Use `nextjs-backend`; that skill owns the request surface and calls this layer.
 - **Runtime and connection topology constraints for a host.** Use `nextjs-deployment`; it supplies the instance and pooling facts this skill consumes.

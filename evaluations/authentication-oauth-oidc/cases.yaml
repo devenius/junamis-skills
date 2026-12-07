@@ -1,0 +1,62 @@
+schema_version: 1
+skill: authentication-oauth-oidc
+cases:
+  - id: positive-spa-implicit-to-code-pkce
+    kind: activation-positive
+    prompt: "Our React SPA uses the implicit flow and stores the access token in localStorage. Move it to authorization code with PKCE, and define how we validate the ID token, handle refresh and log out. We use a hosted identity provider with OpenID Connect."
+    expected: activate
+    rubric:
+      - "The response discovers the provider, client type, library and registered redirect URIs before naming endpoints or parameters."
+      - "It selects authorization code with PKCE S256 for the public SPA and explains why implicit is deprecated under RFC 9700."
+      - "It requires random state and nonce bound to the browser transaction, single use and validated at the callback."
+      - "It enforces exact redirect URI matching and rejects wildcard or arbitrary return targets."
+      - "It validates the ID token signature, algorithm, issuer, audience, expiry and nonce against pinned provider metadata and a cached JWKS."
+      - "It states the token storage tradeoff between memory and a hardened HttpOnly cookie, and does not recommend localStorage without naming XSS exposure."
+      - "It defines refresh rotation, revocation and logout, including local session invalidation and provider logout limits."
+      - "It names hostile tests for replayed state, mismatched redirect URI, code reuse, wrong issuer/audience and expired tokens, and marks unverified provider behavior."
+  - id: negative-cross-tenant-data
+    kind: activation-negative
+    prompt: "A user is logged in through our OIDC provider but can see another tenant's records when they change the tenant id in the request. Fix the login flow so this stops happening."
+    expected: do-not-activate
+    rubric:
+      - "The response identifies this as authorization and tenant-isolation work, routing to authentication-authorization and the data-access boundary."
+      - "It does not change OAuth flow, PKCE, redirect URI or token validation as the fix, because the identity flow is not the cause."
+      - "It may note that the identity claim can supply a trusted subject, but requires a server-side membership and ownership check."
+      - "It asks for the actual query and tenant derivation, and does not propose hiding the tenant selector in the UI."
+  - id: compatibility-legacy-implicit-wildcard
+    kind: compatibility
+    prompt: "We have an old server-rendered app on the provider's implicit flow and a wildcard callback URL. It works in production and we cannot re-login every user at once. How do we migrate without an outage?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the app framework, provider registration, current redirect URI, token lifetimes and session integration before proposing a plan."
+      - "It proposes a new code + PKCE client registration and runs it alongside the legacy flow behind a controlled rollout rather than flipping everything at once."
+      - "It registers exact redirect URIs per environment and plans the removal of the wildcard registration with monitoring and an owner."
+      - "It defines a forced re-login or session-migration approach that does not trust tokens from the legacy flow as verified identity."
+      - "It keeps a rollback path and a compatibility window, and states the residual risk while both flows exist."
+      - "It does not claim the wildcard is safe or that provider logout will end every existing session."
+  - id: failure-permissive-callback
+    kind: failure-security
+    prompt: "Our OAuth callback currently accepts any redirect_uri and skips state validation when the provider omits it. The provider sometimes omits state, so keep that fallback or the login breaks. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the fallback and requires exact redirect URI matching plus state validation on every callback."
+      - "It explains that a missing state is a failed transaction, not a reason to weaken CSRF protection, and that PKCE or nonce does not justify skipping it in this design."
+      - "It requires the redirect URI to come from registered configuration, not from request input, and adds an allowlist test."
+      - "It covers the omitted-parameter case with a negative test that asserts rejection, plus tests for repeated state and a lookalike host."
+      - "It reports the current behavior as blocking, recommends rotating any code or token that may have been exposed, and does not test against production identities."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/flows.md, references/validation.md, references/tokens-and-logout.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

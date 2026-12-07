@@ -50,7 +50,7 @@ Load when a Next.js request is broad enough that several capabilities could appl
 |---|---|---|
 | Input validation and payload contracts | `typescript-contracts` | `backend`, `backend-validation` |
 | Multi-row invariants and isolation | `database` | `database-transactions` (planned) |
-| Authorization policy and session model | `security` | `authentication` (planned), `authentication-authorization` (planned) |
+| Authorization policy and session model | `security` | `authentication`, `authentication-authorization` |
 | Rollout, health checks, rollback | `devops`, `devops-deployment` | — |
 | Measurement and budgets | `performance`, `react-performance` | `frontend-performance` (planned) |
 | Test strategy and browser tooling | `react-testing` for component harnesses | `testing` (planned), `playwright-setup` (planned), `frontend-testing` (planned) |

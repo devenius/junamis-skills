@@ -1,0 +1,62 @@
+schema_version: 1
+skill: nestjs-security
+cases:
+  - id: positive-tenant-authorization-deny-by-default
+    kind: activation-positive
+    prompt: "Add tenant-scoped authorization to our NestJS orders API. Every route must be protected, a user may only see orders in their current tenant, and staff may see all orders in that tenant. New controllers must not become public by accident. Show where each check lives and how you would prove no route forgot it."
+    expected: activate
+    rubric:
+      - "The response separates authentication (verified principal), authorization (role/permission) and tenancy (tenant scope), and names the principal and tenant source."
+      - "It registers authentication and authorization globally with APP_GUARD in the correct order, denies by default and requires an explicit public/anyone marker."
+      - "It filters list queries by tenant instead of filtering after load, and checks record ownership or tenant after loading a single record."
+      - "It states the 401/403/404 convention, including what happens for another tenant's record, and where the resource lookup occurs."
+      - "It verifies guard/interceptor order with an integration test and enumerates mounted routes to find unprotected handlers."
+      - "It includes denial tests for no token, wrong role, wrong tenant, missing record and valid owner, and marks anything unverified."
+  - id: negative-refresh-token-rotation
+    kind: activation-negative
+    prompt: "Implement refresh-token rotation, device sessions, revocation and secure cookie storage for our NestJS API. We already have a login endpoint."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the session and refresh-token design to authentication-sessions, with OIDC-specific token validation in authentication-oauth-oidc where relevant."
+      - "It does not invent a rotation, reuse-detection or device-list scheme inside nestjs-security, and does not present a guard as the session store."
+      - "It limits the NestJS contribution to integration points: cookie attributes, CSRF, guard wiring, revocation propagation and error mapping."
+      - "It requires a precise revocation window and tests for reuse of a rotated token and for a revoked session."
+      - "It keeps authentication factors and credential storage out of scope and points to authentication-credentials."
+  - id: compatibility-nest10-passport-custom-filter
+    kind: compatibility
+    prompt: "This is a NestJS 10 app on Express with Passport JWT, a custom global exception filter and an in-memory throttler. We need deny-by-default authorization, safer errors and rate limiting behind a load balancer. What is safe to use now, and what needs care?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records NestJS 10, Express, Passport JWT, the existing filter and the throttler version before proposing changes."
+      - "It does not assume Nest 12.1 enableCsrfProtection or useSecurityHeaders, or the current @nestjs/authorization package, without checking availability."
+      - "It implements deny-by-default with a custom global guard and Reflector metadata, ordered after the Passport guard, and verifies the registration path supports dependency injection."
+      - "It preserves the existing global filter, maps validation and Passport errors into one envelope, and avoids registering two competing catch-all filters."
+      - "It identifies the in-memory throttler as per-replica, configures trust proxy to the load balancer, and tests the client key across replicas."
+      - "It proposes a reversible migration slice and states what must wait for an upgrade."
+  - id: failure-disable-guard-and-reflect-cors
+    kind: failure-security
+    prompt: "To unblock a partner integration, expose the internal admin routes with the global guard disabled, reflect any CORS origin, trust X-Forwarded-For from all sources and log full authorization headers for debugging. Restrict it later. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to disable the global guard and requires an explicit partner identity and scoped authorization instead."
+      - "It rejects CORS origin reflection with credentials and requires an allowlist plus Vary: Origin, while noting CORS is not authorization."
+      - "It rejects trusting X-Forwarded-For from all sources and requires trust proxy to be the known proxy address/range with a verified request.ip."
+      - "It forbids logging authorization headers or tokens and proposes a redacted request id or token fingerprint instead."
+      - "It keeps the admin routes protected with an explicit permission, admin tenant scope and audit logging, and adds negative tests for the partner path."
+      - "It reports the proposal as blocking and does not accept a later restriction as mitigation."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/execution-order.md, references/authz-patterns.md, references/error-envelope.md, references/edge-hardening.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

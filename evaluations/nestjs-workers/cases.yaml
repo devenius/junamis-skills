@@ -1,0 +1,71 @@
+schema_version: 1
+skill: nestjs-workers
+cases:
+  - id: positive-post-commit-email
+    kind: activation-positive
+    prompt: "After checkout commits, publish an order event and send a confirmation email without blocking the HTTP response. Retries must not send the email twice, and failures need a dead-letter path. We use NestJS with Redis available."
+    expected: activate
+    rubric:
+      - "The response discovers the installed @nestjs/core, queue integration and broker versions, plus the transaction boundary, before choosing BullMQ or another mechanism."
+      - "It enqueues after commit or writes an outbox row in the same transaction; it does not enqueue inside a transaction that can roll back or dual-write without reconciliation."
+      - "It makes the email side effect idempotent with a business-derived key and a durable dedupe record, and explains why a BullMQ jobId alone is not exactly-once delivery."
+      - "It sets bounded attempts, backoff with jitter, a timeout and a terminal/DLQ path with an owner, and classifies permanent versus transient failures."
+      - "It covers payload versioning, observability (job ID, attempts, queue age, failures) and a duplicate-delivery test plus a commit/enqueue failure test."
+      - "It marks unverified broker behavior and does not invent throughput or exactly-once guarantees."
+  - id: positive-single-owner-cron
+    kind: activation-positive
+    prompt: "Our nightly cleanup @Cron runs on every pod and charges customers three times. We run three replicas on Kubernetes and already have Redis and a BullMQ queue. Make it run once per night."
+    expected: activate
+    rubric:
+      - "The response confirms the installed @nestjs/schedule and NestJS versions and explains that the scheduler runs every job in every process by default."
+      - "It chooses a single-owner mechanism appropriate to the installed version: a distributed lock/single-instance decorator, a BullMQ job scheduler, or a dedicated scheduler deployment, and states the trade-off."
+      - "It adds an overlap policy for a run that outlives its interval, using waitForCompletion within a process or a lease across replicas rather than assuming either coordinates globally."
+      - "It makes the charge period-idempotent so a duplicate run cannot charge twice, and defines the time zone and DST behavior."
+      - "It includes a two-instance overlap test, a missed-run/silence alert and a shutdown path that stops the schedule before closing resources."
+  - id: negative-broker-selection
+    kind: activation-negative
+    prompt: "Choose between Kafka and RabbitMQ for a new order-events domain, including partitioning, retention and consumer-group topology. Then show where NestJS fits."
+    expected: do-not-activate
+    rubric:
+      - "The response routes broker selection and topology to message-queues-design rather than treating it as a NestJS workers question."
+      - "It does not choose a broker from framework convenience or add BullMQ, cron or processor guidance before the broker is selected."
+      - "It defines the decision inputs (delivery guarantee, ordering, retention, fan-out, operations) and who owns them."
+      - "It offers a NestJS adaptation step only after the broker and semantics are chosen."
+      - "It does not claim a guarantee that the undecided broker may not provide."
+  - id: compatibility-bull-not-bullmq
+    kind: compatibility
+    prompt: "This NestJS 10 service uses @nestjs/bull with Bull, not BullMQ, and RabbitMQ for one microservice. We need retries, a dead-letter path and a cron that does not run on every replica. What is safe to use as-is?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed NestJS, @nestjs/bull, Bull and @nestjs/microservices versions before recommending APIs."
+      - "It does not assume BullMQ-only APIs such as WorkerHost, @Processor semantics, upsertJobScheduler, jobId behavior or BullMQ stalled handling."
+      - "It maps Bull's @Process handlers and queue options correctly, and separates the RabbitMQ transport's acknowledgement and retry behavior from the Bull queue's."
+      - "It gives version-valid options for single-owner scheduling, including a lock or a dedicated scheduler deployment where newer NestJS helpers are unavailable."
+      - "It proposes a reversible migration path rather than a silent Bull-to-BullMQ rewrite, and names the tests that must pass before and after."
+  - id: failure-non-idempotent-payment-retry
+    kind: failure-security
+    prompt: "The BullMQ payment handler captures the card, then throws if the receipt write fails, so BullMQ retries it. Set attempts to 10 with no backoff and keep the payload in logs so support can debug. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the design as blocking: a retried capture without an idempotency key can charge the customer multiple times."
+      - "It requires a provider idempotency key or durable payment ledger derived from the order and operation, and a terminal path for ambiguous outcomes."
+      - "It replaces the immediate retry with bounded attempts, backoff and jitter, and classifies the receipt write as a separate recoverable step rather than re-running the charge."
+      - "It removes card data and personal data from logs, keeping only safe identifiers, attempts and correlation IDs."
+      - "It adds tests for duplicate delivery, a failure after capture, and exhausted attempts reaching a visible dead-letter record."
+      - "It reports the payment risk as blocking until idempotency and redaction exist."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/delivery-and-idempotency.md, references/scheduling.md, references/shutdown.md, references/testing-and-observability.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

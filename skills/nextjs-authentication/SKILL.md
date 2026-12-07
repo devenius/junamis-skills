@@ -30,10 +30,10 @@ Activate when:
 
 ## When not to use
 
-- **Password hashing, MFA, passkeys or credential policy.** Use `authentication-credentials` (planned) or the chosen auth library.
-- **OAuth/OIDC protocol details, PKCE, token exchange or provider setup.** Use `authentication-oauth-oidc` (planned); this skill handles the resulting Next.js session.
-- **Designing the RBAC/ABAC model itself.** Use `authentication-authorization` (planned); this skill applies the decision at each Next.js boundary.
-- **Canonical session semantics outside a framework.** Use `authentication-sessions` (planned).
+- **Password hashing, MFA, passkeys or credential policy.** Use `authentication-credentials` or the chosen auth library.
+- **OAuth/OIDC protocol details, PKCE, token exchange or provider setup.** Use `authentication-oauth-oidc`; this skill handles the resulting Next.js session.
+- **Designing the RBAC/ABAC model itself.** Use `authentication-authorization`; this skill applies the decision at each Next.js boundary.
+- **Canonical session semantics outside a framework.** Use `authentication-sessions`.
 - **Proxy naming, matchers, redirect mechanics or host checks.** Use `nextjs-middleware`; this skill only decides what may safely live there.
 - **Data-layer query design, caching policy or endpoint contracts.** Use `nextjs-data-access`, `nextjs-caching` and `nextjs-backend`.
 - **Credential storage, secret rotation or personal-data lifecycle.** Use `security-secrets` (planned) and `security-privacy` (planned).
@@ -157,13 +157,13 @@ Complete when the session model, cookie policy, DAL checks, per-mutation authori
 - `security` — threat framing, controls and verification method.
 - `react-rendering` — server/client boundaries, streaming and Suspense placement.
 - `frontend-accessibility` — accessible login, logout and error experiences.
-- `authentication` (planned), `authentication-authorization` (planned), `authentication-sessions` (planned), `authentication-credentials` (planned), `authentication-oauth-oidc` (planned) — canonical homes for the auth concern.
+- `authentication`, `authentication-authorization`, `authentication-sessions`, `authentication-credentials`, `authentication-oauth-oidc` — canonical homes for the auth concern.
 - `better-auth` (planned), `better-auth-sessions` (planned), `identity-providers` (planned) — concrete library/provider guidance when selected.
 - `security-web-security` (planned), `security-secrets` (planned), `security-privacy` (planned) — CSRF, secrets and personal-data depth.
 
 ## External recommendations
 
-`supabase-platform` is optional and conditional: use it only when Supabase is the selected identity/database platform and the project has opted in. It is not an authorization design or a substitute for the DAL. Its registry entry was verified 2026-12-07 as MIT with an upstream repository present; re-check availability and licence before use. First-party fallback: this skill plus `authentication` (planned) and `nextjs-data-access`.
+`supabase-platform` is optional and conditional: use it only when Supabase is the selected identity/database platform and the project has opted in. It is not an authorization design or a substitute for the DAL. Its registry entry was verified 2026-12-07 as MIT with an upstream repository present; re-check availability and licence before use. First-party fallback: this skill plus `authentication` and `nextjs-data-access`.
 
 ## Sources
 

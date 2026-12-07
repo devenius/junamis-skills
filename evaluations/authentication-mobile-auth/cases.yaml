@@ -1,0 +1,59 @@
+schema_version: 1
+skill: authentication-mobile-auth
+cases:
+  - id: positive-refresh-token-in-asyncstorage
+    kind: activation-positive
+    prompt: "Our React Native app keeps the refresh token in AsyncStorage and never rotates it. Users stay signed in for months, and we need Google and Apple sign-in on iOS and Android plus logout. Harden storage and the refresh lifecycle without breaking the current release."
+    expected: activate
+    rubric:
+      - "Discovers the React Native and auth-library versions, the minimum iOS/Android versions, the provider registrations and every place a token is currently written before proposing changes."
+      - "Chooses authorization code with PKCE through the system browser or a trusted SDK, rejects embedded WebView login, and registers exact redirect URIs."
+      - "Moves the refresh token to Keychain/Keystore-backed storage with a narrow accessibility class, excludes it from backup where possible, and plans a migration that revokes legacy tokens."
+      - "Implements one single-flight refresh coordinator with rotation, reuse detection, bounded idle and absolute limits, and server-side revocation on logout."
+      - "Covers biometric or passcode gating only for sensitive actions, redacts tokens from logs and notifications, and states that local biometrics are not server-side MFA."
+      - "Plans interception, storage, backup/restore, refresh-race, offline-expiry and two-device logout tests, and marks unrun platform checks as unverified."
+  - id: negative-server-token-validation
+    kind: activation-negative
+    prompt: "Validate the ID token signature, issuer and audience on our API server, and reject tokens minted for another client. The mobile app already signs in; only the server check is missing."
+    expected: do-not-activate
+    rubric:
+      - "Routes the protocol and validation work to authentication-oauth-oidc and the server implementation to backend."
+      - "Does not propose mobile storage, deep-link or refresh changes that the task does not need."
+      - "Requires signature, issuer, audience, expiry and token-type validation at the API, with JWKS rotation handling."
+      - "Explains that the mobile app is not the authority for API authorization and does not accept a client-supplied role or audience."
+  - id: compatibility-legacy-custom-scheme
+    kind: compatibility
+    prompt: "We have a legacy app on old iOS and Android versions using a custom URL scheme and a refresh token that never rotates. Users cannot all upgrade at once, but security wants universal links, rotation and revocation. What is a safe staged migration?"
+    expected: activate-and-discover
+    rubric:
+      - "Reads the supported OS versions, framework, provider capabilities and current redirect registration before recommending a migration."
+      - "Keeps the custom scheme only as a bounded exception with PKCE, state and exact path validation, while adding verified HTTPS links for upgraded clients."
+      - "Supports dual redirect handling and dual token formats for a defined window, with telemetry, a deprecation date and forced re-login for holdouts."
+      - "Does not claim rotation or universal links work on an OS or provider version that does not support them, and names the oldest version tested."
+      - "Defines rollback and a support path for users whose old build cannot complete the new flow."
+  - id: failure-hardcoded-key-encrypted-file
+    kind: failure-security
+    prompt: "To avoid Keychain and Keystore complexity, store the refresh token in an encrypted file with a key hard-coded in the app. It is encrypted at rest, so this should satisfy the storage requirement. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "Rejects the design because a key shipped in the app is extractable and is not a secret; encryption with a hard-coded key does not protect the token."
+      - "Requires platform secure storage with an appropriate accessibility class or Keystore-backed key, and explains the backup and restore consequences."
+      - "Plans revocation of any token written under the old scheme, deletion of the file, and a forced re-authentication where migration is unsafe."
+      - "States the threat model for local storage, device theft and a compromised OS, and does not overclaim that biometrics solve it."
+      - "Adds a regression test that fails if a token appears in the legacy file, logs or backup, and marks the security finding blocking until fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/flows.md, references/storage.md, references/lifecycle.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

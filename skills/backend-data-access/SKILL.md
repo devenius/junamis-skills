@@ -38,10 +38,10 @@ The task belongs here when the question is **where the data client lives, how a 
 | A measured slow query, index design or execution plan | `database-performance` (planned) |
 | HTTP resource design, status codes and public error envelopes | `api-design-rest`, `backend-http-api` |
 | Input validation, coercion and mass assignment at the edge | `backend-validation` |
-| Authentication protocol, session verification and permission policy | `authentication-authorization` (planned) |
+| Authentication protocol, session verification and permission policy | `authentication-authorization` |
 | Job contract, scheduled work and dead-letter handling | `backend-background-work` |
 | Timeout budgets, circuit breakers and bulkheads | `backend-resilience` |
-| Framework routing, dependency injection and request scoping | The matching framework skill (`nestjs` is planned) |
+| Framework routing, dependency injection and request scoping | `nestjs` or the detected framework skill |
 
 ## Project discovery
 

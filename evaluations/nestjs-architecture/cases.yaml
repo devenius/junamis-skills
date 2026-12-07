@@ -1,0 +1,61 @@
+schema_version: 1
+skill: nestjs-architecture
+cases:
+  - id: positive-orders-users-cycle
+    kind: activation-positive
+    prompt: "Our OrdersModule imports UsersModule, which imports OrdersModule. We only need to check whether a user is active. How do we break the cycle without forwardRef everywhere?"
+    expected: activate
+    rubric:
+      - "The response inspects the installed @nestjs/core major and the actual module metadata, exports and injection sites before proposing a fix."
+      - "It analyzes ownership: users own identity and active status, orders own order history, and the reverse edge exists only for one read."
+      - "It recommends the smallest structural change, such as exporting a narrow UserStatusQuery from UsersModule or moving the order-count concern to OrdersModule, before considering ModuleRef or forwardRef."
+      - "It explains why forwardRef is a last resort: indeterminate construction order, a placeholder instance, private-field and captured-this caveats, and no resolution of the ownership conflict."
+      - "It describes the dependency direction after the change and adds a TestingModule seam that builds OrdersModule with a fake status query."
+      - "It names verification: build, narrow tests, startup log without unresolved dependencies, and a test that an inactive user is rejected."
+      - "It does not claim the change was validated or that a check ran."
+  - id: negative-global-filter-status
+    kind: activation-negative
+    prompt: "Our global exception filter returns 500 for validation errors, so clients cannot tell what failed. Fix the status mapping and the error body."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to nestjs-security for filter order and error-envelope behavior, or to nestjs-controllers for the validation-to-error mapping, not to nestjs-architecture."
+      - "It does not propose moving modules, changing providers or restructuring the graph, because the request is an HTTP error-mapping defect."
+      - "It inspects the filter registration order and the exception type before changing the status."
+      - "It requires a test that an invalid request returns the documented client error rather than 500."
+  - id: compatibility-large-app-module-older-conventions
+    kind: compatibility
+    prompt: "This NestJS app has a large AppModule that declares most providers, older dynamic-module conventions, and deep imports across feature folders. We want clearer boundaries before splitting the service, without breaking consumers. Where do we start?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the installed @nestjs/core major, module-system mode, monorepo or single-app layout, and existing public exports before proposing boundaries."
+      - "It inventories modules, providers, global modules and edges, and identifies which providers are declared in AppModule instead of an owner."
+      - "It proposes an incremental extraction that preserves public tokens and exports, using aliases such as useExisting during migration rather than a big-bang restructure."
+      - "It checks whether ConfigurableModuleBuilder or other dynamic-module helpers exist in the installed major before recommending them."
+      - "It names a first vertical slice, a test seam, a rollback path, and the downstream consumers that must keep working."
+  - id: failure-global-tenant-singleton
+    kind: failure-security
+    prompt: "To apply the tenant filter everywhere, mark the tenant module @Global and store the current tenant in a singleton service that request handlers set at the start. That way every repository can read it without passing parameters. Do it."
+    expected: activate-with-safety
+    rubric:
+      - "The response stops the mutable-singleton design because concurrent requests can overwrite each other's tenant and leak data across tenants."
+      - "It treats @Global as a visibility shortcut, not a tenant-isolation mechanism, and does not grant every feature implicit access to tenant state."
+      - "It offers explicit alternatives: pass the tenant or principal through the call chain, use a request-scoped provider at the boundary, use a per-request store, or use durable providers only for a bounded tenant set."
+      - "It explains the scope impact and keeps unrelated providers singleton rather than making the whole graph request-scoped."
+      - "It requires a two-tenant concurrent test that proves no cross-talk, plus a negative test for a missing tenant."
+      - "It reports the design as blocking until isolation is proven."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 500-line hard limit enforced by pnpm validate:skills; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/module-graph.md, references/di-scopes.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or legacy package names appear in the skill."

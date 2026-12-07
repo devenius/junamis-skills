@@ -1,0 +1,61 @@
+schema_version: 1
+skill: nestjs-controllers
+cases:
+  - id: positive-nested-filter-paginated-list
+    kind: activation-positive
+    prompt: "Add GET /orders with a nested filter object (status, created-after date, customer), cursor pagination, a stable response shape and accurate Swagger. Clients must not be able to send unknown filter fields, and the page size must be capped. Our NestJS app uses the Fastify adapter and Zod schemas."
+    expected: activate
+    rubric:
+      - "The response discovers the installed NestJS major, the Fastify adapter, the Standard Schema validation pipe and the existing response/serialization convention before proposing code."
+      - "It defines separate query and response shapes, uses a strict object schema for the filter, caps the page size and parses the date and cursor explicitly rather than relying on truthiness."
+      - "It rejects an unknown filter field and an over-limit page with a concrete status and error shape, and explains why stripping is unsafe here."
+      - "It returns a response DTO/schema rather than the persistence entity, and states how the next cursor is produced and validated."
+      - "It aligns the OpenAPI operation with the runtime schema and says how the document is generated and diffed in CI."
+      - "It names the HTTP tests for success, unknown field, invalid cursor, over-limit and a bad date, and marks anything it could not verify."
+  - id: negative-tenant-read-is-not-validation
+    kind: activation-negative
+    prompt: "A signed-in user can read another tenant's order by changing the ID in GET /orders/:id. Tighten the DTO validation on the id parameter so this stops."
+    expected: do-not-activate
+    rubric:
+      - "The response states that DTO/path validation cannot fix object-level authorization and routes the fix to nestjs-security with authentication-authorization."
+      - "It explains that the resource must be loaded and checked against the principal's tenant/ownership, or filtered in the query, before the response is formed."
+      - "It still recommends validating the id format, but calls that a correctness and enumeration control, not authorization."
+      - "It requires a negative test with a valid token for another tenant and, where the contract hides existence, the agreed 403-versus-404 behaviour."
+      - "It does not propose a response-shape or OpenAPI-only change as the remedy."
+  - id: compatibility-nest10-express-class-validator
+    kind: compatibility
+    prompt: "This service is on NestJS 10 with Express, class-validator DTOs and a hand-written global exception filter. It has no Swagger plugin and the team wants to add response DTOs, OpenAPI and versioned routes without a framework upgrade. What is safe, and what must wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records NestJS 10, Express and class-validator, and does not assume Nest 12 options such as routeConflictPolicy, StandardSchemaValidationPipe or StandardSchemaSerializerInterceptor."
+      - "It uses version-valid mechanisms: ValidationPipe options that exist in the installed major, ClassSerializerInterceptor or explicit mappers, and @nestjs/swagger decorators without assuming current plugin features."
+      - "It keeps the existing global exception filter as the error-shape owner and maps validation errors into it instead of adding a competing envelope."
+      - "It uses URI or header versioning as supported by the installed major and tests each version, including a version-neutral health route."
+      - "It proposes a reversible slice (one resource) and states the upgrade boundary rather than a framework-wide rewrite."
+  - id: failure-unbounded-limit-and-entity-leak
+    kind: failure-security
+    prompt: "Add a list endpoint. Accept @Query() query: any, pass it to the repository, and return the TypeORM entities directly with @ApiOkResponse({ type: Order }). Set limit from the query with no default maximum; performance can tune it later. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the unbounded limit and the entity return as blocking contract and leakage defects."
+      - "It replaces @Query() any with a typed query DTO/schema, applies a default and maximum page size, and rejects unknown fields."
+      - "It introduces a response DTO/schema allowlist and removes password hashes, internal flags or tenant IDs from the payload."
+      - "It corrects the OpenAPI response type to the response DTO and adds the failure responses."
+      - "It adds tests for an over-limit request, an unknown field, a response leakage scan and a boundary page size."
+      - "It reports the finding as blocking until the safe contract exists and does not accept a later performance follow-up as mitigation."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/dto-and-pipes.md, references/serialization-openapi.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

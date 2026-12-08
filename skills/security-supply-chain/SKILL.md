@@ -30,7 +30,7 @@ Activate when:
 
 ## When not to use
 
-- **Designing CI stages, caching, approvals or promotion as a whole.** Use `devops-ci-cd` (planned); this skill covers the supply-chain consequence.
+- **Designing CI stages, caching, approvals or promotion as a whole.** Use `devops-ci-cd`; this skill covers the supply-chain consequence.
 - **Storing, rotating or redacting publish tokens and signing keys.** Use `security-secrets`.
 - **An active compromise of a registry account, maintainer or build system.** Use `reliability-incident-response` first; this skill supports evidence and replacement.
 - **Secret scanning, credential leaks or history cleanup.** Use `security-secrets`.
@@ -189,9 +189,9 @@ Load only the ecosystems and delivery stages in scope.
 - `security-secrets` — publish tokens, signing keys and registry credentials.
 - `security-auditing` — independent evidence review and findings with severity.
 - `devops-deployment` — promotion, admission and rollback of a bad artifact.
-- `devops-ci-cd` (planned) — pipeline stages, approvals, caching and token permissions.
-- `devops-infrastructure` (planned) — base images, host packages and infrastructure providers.
-- `docker` (planned) and `kubernetes` (planned) — image construction, digest pinning and admission policy.
+- `devops-ci-cd` — pipeline stages, approvals, caching and token permissions.
+- `devops-infrastructure` — base images, host packages and infrastructure providers.
+- `docker` — image construction and digest pinning; `kubernetes` (planned) — admission policy.
 - `package-managers` (planned) — lockfile semantics, workspaces and registry resolution for the detected ecosystem.
 - `git` (planned) and `github-actions` (planned) — commit identity, protected branches, action pinning and workflow permissions.
 - `observability` — runtime detection of unexpected component behavior.

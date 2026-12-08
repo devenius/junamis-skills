@@ -8159,8 +8159,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: devops
-    status: planned
-    path: plans/skills/devops-ci-cd
+    status: ready
+    path: skills/devops-ci-cd
     scope: build, test, artifact, approval and deployment stages
     related:
       - devops
@@ -8175,8 +8175,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: devops
-    status: planned
-    path: plans/skills/devops-cost
+    status: ready
+    path: skills/devops-cost
     scope: budgets, utilization, egress, storage and capacity
     related:
       - devops
@@ -8207,8 +8207,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: devops
-    status: planned
-    path: plans/skills/devops-environments
+    status: ready
+    path: skills/devops-environments
     scope: reproducibility, configuration and secret separation
     related:
       - devops
@@ -8223,8 +8223,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: devops
-    status: planned
-    path: plans/skills/devops-infrastructure
+    status: ready
+    path: skills/devops-infrastructure
     scope: provisioning, networking, access and drift
     related:
       - devops
@@ -8255,8 +8255,8 @@ skills:
     kind: framework
     category: infrastructure-devops
     family: docker
-    status: planned
-    path: plans/skills/docker
+    status: ready
+    path: skills/docker
     scope: Build and operate secure container workloads
     related:
       - linux
@@ -8273,8 +8273,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: docker
-    status: planned
-    path: plans/skills/docker-compose
+    status: ready
+    path: skills/docker-compose
     scope: services, private networks, volumes, dependencies and health
     related:
       - devops
@@ -8288,8 +8288,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: docker
-    status: planned
-    path: plans/skills/docker-images
+    status: ready
+    path: skills/docker-images
     scope: Dockerfiles, multi-stage builds, layers, nonroot and reproducibility
     related:
       - devops
@@ -8303,8 +8303,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: docker
-    status: planned
-    path: plans/skills/docker-operations
+    status: ready
+    path: skills/docker-operations
     scope: resource limits, logging, graceful shutdown and backup
     related:
       - devops
@@ -8318,8 +8318,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: docker
-    status: planned
-    path: plans/skills/docker-security
+    status: ready
+    path: skills/docker-security
     scope: capabilities, secrets, sockets, isolation and image provenance
     related:
       - devops
@@ -8522,8 +8522,8 @@ skills:
     kind: domain
     category: infrastructure-devops
     family: linux
-    status: planned
-    path: plans/skills/linux
+    status: ready
+    path: skills/linux
     scope: Operate Linux systems safely
     related:
       - security
@@ -8539,8 +8539,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: linux
-    status: planned
-    path: plans/skills/linux-networking
+    status: ready
+    path: skills/linux-networking
     scope: sockets, DNS, firewall and troubleshooting
     related:
       - devops
@@ -8553,8 +8553,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: linux
-    status: planned
-    path: plans/skills/linux-security
+    status: ready
+    path: skills/linux-security
     scope: SSH, least privilege, patches and filesystem isolation
     related:
       - devops
@@ -8567,8 +8567,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: linux
-    status: planned
-    path: plans/skills/linux-storage
+    status: ready
+    path: skills/linux-storage
     scope: volumes, disk usage, backups and recovery
     related:
       - devops
@@ -8581,8 +8581,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: linux
-    status: planned
-    path: plans/skills/linux-system
+    status: ready
+    path: skills/linux-system
     scope: permissions, processes, systemd, services and logs
     related:
       - devops

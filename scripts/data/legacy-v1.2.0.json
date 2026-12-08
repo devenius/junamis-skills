@@ -707,7 +707,7 @@
     {
       "path": "library/skills/ci/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/devops-ci-cd",
+      "destination": "skills/devops-ci-cd",
       "owner": "P30"
     },
     {
@@ -791,7 +791,7 @@
     {
       "path": "library/skills/infra/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/devops-infrastructure",
+      "destination": "skills/devops-infrastructure",
       "owner": "P30"
     },
     {

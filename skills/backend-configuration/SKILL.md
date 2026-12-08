@@ -31,7 +31,7 @@ Activate when the task is to:
 - **Resilience policy values.** Timeouts, retries, breaker thresholds and pool sizes are configured here but chosen in `backend-resilience`.
 - **Secret-store provisioning, rotation policy or IAM.** Use `security` and `security-secrets`; this skill defines the reference and injection boundary.
 - **Module wiring and dependency direction.** Use `backend-architecture`.
-- **Deployment mechanics, environment parity and release strategy.** Use `devops-deployment` and `devops-environments` (planned).
+- **Deployment mechanics, environment parity and release strategy.** Use `devops-deployment` and `devops-environments`.
 - **Health endpoint design.** Use `backend-http-api` and operations guidance; this skill supplies validated settings, not probe semantics.
 - **A local developer shell setup.** Personal shell exports are not a runtime configuration design.
 - **Feature flags that change behavior per request.** Use the project's flag system; this skill covers process-level settings.
@@ -180,7 +180,7 @@ Do not claim a scan or test ran unless it did. Mark unverified environments and 
 - `security` — secret-store provisioning, rotation and access control.
 - `security-secrets` — secret lifecycle depth.
 - `devops` and `devops-deployment` — artifact identity, release verification and rollback.
-- `devops-environments` (planned) — environment parity and separation.
+- `devops-environments` — environment parity and separation.
 - `database` — connection-string and pool semantics behind configuration keys.
 - `nodejs`, `typescript` or the detected runtime skill — environment variable and process behavior.
 - `observability` — redaction, logging and drift alerting.

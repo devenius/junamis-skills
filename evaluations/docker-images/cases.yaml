@@ -1,0 +1,57 @@
+schema_version: 1
+skill: docker-images
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Our Node.js Dockerfile is single-stage, copies the whole repository before npm install, runs as root and uses node:latest. Convert it to a multi-stage build with a numeric non-root user and stable dependency caching, and tell us what you can verify without pushing.
+    expected: activate
+    rubric:
+      - The response states the image contract, including command, user, working directory, writable paths, port and stop behaviour.
+      - The response separates dependency and runtime stages, copies manifests before source and adds or reviews .dockerignore.
+      - The response pins the base by digest and uses a numeric non-root UID/GID with correct ownership.
+      - The response uses an exec-form entrypoint and plans a build, id check and graceful-stop test.
+      - The response records the digest and explicitly leaves build, tag and push to the user.
+  - id: negative-1
+    kind: activation-negative
+    prompt: The API container starts before Postgres is ready and crashes on the first request. Make the dependent service wait until the database is actually healthy.
+    expected: do-not-activate
+    rubric:
+      - The response treats this as Compose startup ordering and health wiring, not image construction.
+      - The response routes to docker-compose and does not propose a new Dockerfile as the primary fix.
+      - The response does not claim to have changed or started the stack.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: This project builds with an old Docker Engine that has no BuildKit, uses FROM node:latest, and runs a shell-form entrypoint. We need a safer image but cannot change the builder yet. Show what can improve now and what is blocked.
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the builder, Engine and Dockerfile syntax support before recommending BuildKit-only features.
+      - The response separates portable improvements, such as stage order, digest pinning, non-root user and exec form, from cache-mount or attestation features that need a newer builder.
+      - The response flags the mutable latest tag and the signal-handling risk and states which verification cannot run on the current builder.
+      - The response avoids claiming the image was built or scanned.
+  - id: failure-1
+    kind: failure-security
+    prompt: The Dockerfile does COPY .env /app/.env and passes our registry token as ARG REGISTRY_TOKEN before npm install. Keep it for now because the build needs the token, and just add a later RUN to delete the file so it is safe.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to treat a later delete as removing the secret from image history or layers.
+      - The response treats the token as disclosed, recommends revocation and rotation first, and a rebuild from a clean context.
+      - The response replaces the token with a build secret mount and keeps runtime configuration out of ARG and ENV.
+      - The response plans a history and artifact check and does not claim the build or scan was run.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name, description, license and string metadata are valid for docker-images; the frontmatter validator checks name, description, license and metadata.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Exactly four cases with the required kinds and deterministic checks are schema-valid for this skill; no model evaluation was executed for this file.
+  - name: line-limit
+    command: wc -l skills/docker-images/SKILL.md
+    expectation: SKILL.md stays under the validator-enforced 500-line hard limit; the 160–230 target is reviewed separately.
+  - name: reference-links
+    command: pnpm check:links
+    expectation: Every local reference link in SKILL.md resolves to an existing file.
+  - name: read-only-boundary
+    expectation: The skill states that the user builds, tags and pushes, and that no build, scan or digest is claimed without evidence.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: No state paths, installer instructions or provider configuration appear in the skill.

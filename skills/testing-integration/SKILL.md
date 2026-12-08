@@ -34,7 +34,7 @@ Outcome: a named boundary and failure, a provisioned environment with pinned ver
 - The risk is compatibility between separately deployed consumer and provider: use `testing-contract`.
 - The task is runner timeout, teardown hook or module-resolution configuration: use the installed runner's documentation or `vitest-tests`/`jest-tests` (planned).
 - The task is schema design, query tuning or migration authoring: use `database`, `database-migrations` or `database-performance` (planned).
-- The task is CI job wiring, service definitions, shards and artifacts: use `devops-ci-cd` (planned) or the pipeline skill; this skill states what the job must provide.
+- The task is CI job wiring, service definitions, shards and artifacts: use `devops-ci-cd` or the pipeline skill; this skill states what the job must provide.
 - The test would run against production or a shared staging database: stop; isolation is a prerequisite, not a tuning choice.
 
 ## Project discovery
@@ -167,7 +167,7 @@ Load only what the task needs.
 - `database-transactions` (planned) — isolation levels, rollback limits and connection behaviour.
 - `backend` — HTTP boundary semantics; `security` for trust-boundary and data cases.
 - `vitest-tests` / `jest-tests` (planned) — runner-level async, timeout and teardown behaviour.
-- `devops-ci-cd` (planned) — service wiring, shards and artifacts; report the gap if unavailable.
+- `devops-ci-cd` — service wiring, shards and artifacts; report the gap if unavailable.
 
 Do not duplicate data-layer design or runner configuration here.
 

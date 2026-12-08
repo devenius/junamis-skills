@@ -29,8 +29,8 @@ Outcome: a documented feature-to-target matrix, a build and output mode, separat
 
 ## When not to use
 
-- **Designing a CI/CD pipeline.** Use `devops-ci-cd` (planned) or `github-actions-workflows` (planned); this skill supplies the Next.js build and smoke commands.
-- **Hardening a container image or reducing CVEs.** Use `docker-security` and `docker-images` (planned); this skill covers Next.js packaging requirements.
+- **Designing a CI/CD pipeline.** Use `devops-ci-cd` or `github-actions-workflows` (planned); this skill supplies the Next.js build and smoke commands.
+- **Hardening a container image or reducing CVEs.** Use `docker-security` and `docker-images`; this skill covers Next.js packaging requirements.
 - **Operating Kubernetes, a reverse proxy or an observability stack.** Use `kubernetes-workloads` and `kubernetes-operations` (planned), `reverse-proxy-routing` (planned), or the ready `observability-logging`/`observability-metrics`.
 - **Executing a rollback during an incident.** Use `reliability-rollback`; this skill defines the Next.js-specific constraints and verification.
 - **Vercel project settings, domains and billing.** Use `vercel`, `vercel-deployment` or `vercel-operations` (planned).
@@ -189,9 +189,9 @@ Complete when:
 - `nextjs-middleware` — proxy/middleware runtime and target availability.
 - `nextjs-performance` — CDN, compression, streaming and asset delivery interaction.
 - `devops-deployment` — immutable releases, rollout strategy, smoke tests and rollback readiness.
-- `devops-environments` (planned) — environment parity and secret separation.
+- `devops-environments` — environment parity and secret separation.
 - `devops-release` — versioning and release records.
-- `docker`, `docker-images`, `docker-security`, `docker-operations` (planned) — container build, hardening and operation.
+- `docker`, `docker-images`, `docker-security`, `docker-operations` — container build, hardening and operation.
 - `kubernetes-workloads` and `kubernetes-operations` (planned) — orchestration and pod lifecycle.
 - `reverse-proxy` and `reverse-proxy-routing` (planned) — streaming, timeouts and forwarded headers.
 - `observability-logging` and `observability-metrics` — runtime evidence.

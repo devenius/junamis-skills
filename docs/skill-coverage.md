@@ -9,9 +9,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 160 |
-| Planned | 442 |
-| Priority plans (deeply authored) | 153 |
+| Ready | 174 |
+| Planned | 428 |
+| Priority plans (deeply authored) | 139 |
 | Scoped outlines (anchored, to expand) | 289 |
 
 ## By category
@@ -28,7 +28,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | security-identity | 15 | 7 | 22 |
 | product-integrations | 6 | 30 | 36 |
 | testing-quality | 12 | 19 | 31 |
-| infrastructure-devops | 11 | 66 | 77 |
+| infrastructure-devops | 25 | 52 | 77 |
 | developer-tooling | 0 | 18 | 18 |
 
 ## Ready skills
@@ -183,8 +183,22 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `testing-unit` — `skills/testing-unit`
 - `testing-visual` — `skills/testing-visual`
 - `devops` — `skills/devops`
+- `devops-ci-cd` — `skills/devops-ci-cd`
+- `devops-cost` — `skills/devops-cost`
 - `devops-deployment` — `skills/devops-deployment`
+- `devops-environments` — `skills/devops-environments`
+- `devops-infrastructure` — `skills/devops-infrastructure`
 - `devops-release` — `skills/devops-release`
+- `docker` — `skills/docker`
+- `docker-compose` — `skills/docker-compose`
+- `docker-images` — `skills/docker-images`
+- `docker-operations` — `skills/docker-operations`
+- `docker-security` — `skills/docker-security`
+- `linux` — `skills/linux`
+- `linux-networking` — `skills/linux-networking`
+- `linux-security` — `skills/linux-security`
+- `linux-storage` — `skills/linux-storage`
+- `linux-system` — `skills/linux-system`
 - `observability` — `skills/observability`
 - `observability-logging` — `skills/observability-logging`
 - `observability-metrics` — `skills/observability-metrics`

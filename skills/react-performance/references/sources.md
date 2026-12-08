@@ -63,4 +63,4 @@ npm registry, <package> latest <version> (checked YYYY-MM-DD): <url>
 - `performance-budgets` defines budget records, comparison statuses and CI gate patterns. Use it instead of inventing a threshold here.
 - `performance` defines the general measurement method, run counts and reporting statuses. Use it when the metric is not React-specific.
 - `frontend-accessibility` owns the accessibility standard for virtualized and animated interfaces.
-- `devops-ci-cd` (planned) owns CI wiring and deployment gates. If it is unavailable, describe the proposed gate and mark it untested.
+- `devops-ci-cd` owns CI wiring and deployment gates. If it is unavailable, describe the proposed gate and mark it untested.

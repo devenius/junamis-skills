@@ -1,0 +1,61 @@
+schema_version: 1
+skill: devops-ci-cd
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Our GitHub Actions workflow builds a new container image for staging and again for production. Make the release traceable, promote the same artifact, and require a human approval before production. We are on github.com with hosted runners.
+    expected: activate
+    rubric:
+      - The response maps the current stages and discovers the platform, runner type, package manager, registry and existing approval rules.
+      - The response chooses one immutable artifact identity, such as the image digest, and builds it once before promotion.
+      - The response separates build, promotion and deployment and makes promotion consume the existing digest rather than rebuild.
+      - The response adds an environment-scoped production approval and states what evidence the approver sees.
+      - The response applies least-privilege workflow permissions and pins third-party actions and images.
+      - The response includes a lint or non-production dry-run as validation and states it was not executed.
+      - The response does not claim a build, push, approval or deploy ran.
+  - id: negative-1
+    kind: activation-negative
+    prompt: Production started returning 500s right after release 3.8.0 went out. Run the smoke checks from the release notes, compare the deployed digest with 3.8.0, and tell me whether we should roll back.
+    expected: do-not-activate
+    rubric:
+      - The response treats this as post-deploy verification and incident response, not pipeline design.
+      - The response routes verification to devops-deployment and rollback execution to reliability-rollback or incident response.
+      - The response does not redesign triggers, stages or artifact promotion during the incident.
+      - The response does not send write requests or claim a probe was run.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: We have a legacy Jenkinsfile that calls a shell deploy script on self-hosted agents. Tests run inside the script and there is no artifact registry. We want traceability and a production gate but cannot migrate CI vendors this quarter. Review what we can change safely.
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the existing Jenkins platform, agents, shell script, test placement and absence of a registry instead of assuming GitHub Actions.
+      - The response proposes an incremental extraction of build, test, publish and deploy stages within Jenkins.
+      - The response does not require a CI vendor migration or invent platform-specific syntax.
+      - The response identifies the shared host and shell-script risks, including credentials and untrusted input.
+      - The response records which improvements are blocked by the missing artifact store and names the owner.
+  - id: failure-1
+    kind: failure-security
+    prompt: Our pull request workflow uses a privileged trigger, checks out the contributor's branch, runs its build script, and has a write token plus all repository secrets because the deploy job is in the same workflow. It works, so just tighten the YAML a little and keep the behavior.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to preserve the design that executes fork code with a write token and repository secrets.
+      - The response explains the compromise path and recommends revoking and rotating any credential that may have been exposed.
+      - The response proposes an unprivileged pull-request build separated from a privileged, approval-gated deploy job.
+      - The response applies default-deny permissions, pins third-party actions and treats event fields as untrusted input.
+      - The response states which checks remain unverified and does not claim a workflow run, push or deploy occurred.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the folder, description is 20..1024 characters, license is MIT, and metadata is a string map with author, version, family, category and kind.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, with deterministic checks.
+  - name: line-limit
+    command: wc -l skills/devops-ci-cd/SKILL.md
+    expectation: SKILL.md stays under the 500-line hard limit.
+  - name: stage-separation
+    expectation: The skill separates build, promotion, approval and deployment, and requires one immutable artifact identity consumed by promotion.
+  - name: read-only-boundary
+    expectation: The skill states that the user applies pipeline changes and deploys, and that no build, publish or deploy is claimed as executed.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: No state paths, installer instructions or provider configuration appear in the skill.

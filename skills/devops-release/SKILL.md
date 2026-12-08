@@ -27,7 +27,7 @@ Activate this skill when:
 ## When not to use
 
 - **Deploying the release or verifying a live environment.** Use `devops-deployment` for immutable rollout and read-only post-deploy verification.
-- **Building or changing the pipeline that publishes.** Use `devops-ci-cd` (planned).
+- **Building or changing the pipeline that publishes.** Use `devops-ci-cd`.
 - **Users are failing now.** Stabilise through `reliability-incident-response`; prepare the next release afterward.
 - **Implementing the feature or fix being released.** Use the owning application or framework skill; this skill records the change, it does not make it.
 - **Reviewing dependency upgrades or lockfile policy.** Use `software-engineering-dependency-management` or `security-supply-chain`.
@@ -179,7 +179,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `testing`: the test strategy behind the release checks; this skill records the result, it does not design the suite.
 - `reliability-rollback`: executing a rollback if the release fails after deploy.
 - `technical-documentation`: release-note structure and audience when the record is also a handoff document.
-- `linux` (planned) and `observability`: host-level release diagnosis and deploy markers when the release is operated on a server.
+- `linux` and `observability`: host-level release diagnosis and deploy markers when the release is operated on a server.
 
 If a related skill is unavailable, use this skill's method, state the gap and do not invent its detailed procedure.
 

@@ -27,11 +27,11 @@ Activate this skill when:
 ## When not to use
 
 - **Executing the deployment.** The user or their platform performs deploy, promote, apply and restart. This skill prepares and verifies; it does not run them. Rollback execution belongs to `reliability-rollback`.
-- **Building or changing the pipeline.** Use `devops-ci-cd` (planned).
+- **Building or changing the pipeline.** Use `devops-ci-cd`.
 - **Preparing the version, changelog or semver bump.** Use `devops-release`.
 - **Executing a rollback during an incident.** Use `reliability-rollback`; `reliability-incident-response` owns the incident. This skill only prepares and verifies rollback readiness.
-- **Provisioning infrastructure or changing network and access.** Use `devops-infrastructure` (planned).
-- **Environment configuration, parity or secret separation.** Use `devops-environments` (planned).
+- **Provisioning infrastructure or changing network and access.** Use `devops-infrastructure`.
+- **Environment configuration, parity or secret separation.** Use `devops-environments`.
 - **Feature testing, regression suites or load-test design.** Use `testing`; this skill uses a short post-deploy smoke set, not a full test plan.
 - **Sending POST, PUT, PATCH or DELETE requests, logging in as a real user, or testing payment and other write paths.** Out of scope. Report the path as unverified and ask the user to run a controlled check.
 - **Attacking or penetration-testing the environment.** Use `security-auditing` with explicit authorization.
@@ -158,13 +158,13 @@ If a named related skill is planned or unavailable, apply this skill's method an
 
 - `devops`: the family entry point when the delivery design is also unclear.
 - `devops-release`: produces the version and release record that defines the intended artifact and smoke list.
-- `devops-environments` (planned): environment parity and configuration when the environment itself is suspect.
+- `devops-environments`: environment parity and configuration when the environment itself is suspect.
 - `reliability-rollback`: owns executing and verifying a rollback after a failed deployment.
 - `reliability-incident-response`: owns the incident when users are actively failing.
 - `observability`: dashboards, error rate, traces and deploy markers used for canary and post-deploy evidence.
 - `security`: authorization and threat framing for production access and probe identities.
 - `git` (planned): commit and tag identity when the runtime exposes a SHA.
-- `linux` (planned): process, service, port, DNS and certificate diagnosis when a probe fails below the application.
+- `linux`: process, service, port, DNS and certificate diagnosis when a probe fails below the application.
 - `database-migrations`: schema compatibility when a deploy includes a migration.
 
 If a related skill is unavailable, use this skill's method, state the gap and do not invent its detailed procedure.

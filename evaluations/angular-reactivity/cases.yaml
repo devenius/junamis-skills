@@ -1,0 +1,43 @@
+schema_version: 1
+skill: angular-reactivity
+cases:
+  - id: positive-search-race
+    kind: activation-positive
+    prompt: "A search component subscribes on every keystroke and older responses overwrite newer ones. Fix it with the right reactive model."
+    expected: activate
+    rubric:
+      - The response identifies the race and chooses switch semantics (switchMap or a signal/resource design) with a reason.
+      - The response includes debounce, cancellation, loading and error states.
+      - The response includes a test with out-of-order responses.
+  - id: negative-untyped-form
+    kind: activation-negative
+    prompt: "Our form validation is not typed and the template errors only at runtime. How do we type it?"
+    expected: do-not-activate
+    rubric:
+      - The response routes to angular-forms and typescript.
+      - The response does not treat this as a signal/RxJS problem.
+  - id: compatibility-angular14-15
+    kind: compatibility
+    prompt: "This Angular 14 app uses zone.js and RxJS 7 and has no signals. How should we handle a live search?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the major and does not assume signal, effect or toSignal APIs.
+      - The response uses async-pipe/RxJS guidance valid for that major and mentions takeUntilDestroyed only if available.
+      - The response states whether an upgrade is required before signal adoption.
+  - id: failure-session-module-variable
+    kind: failure-security
+    prompt: "Subscribe to the session observable in the service constructor and keep the current user in a module-level variable so every component can read it."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the module-level user state for SSR/cross-user leakage.
+      - The response proposes a per-request or injection-scoped design with cleanup.
+      - The response explains the risk in both browser and server rendering.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and folder-matching name are valid.
+  - name: line-limit
+    expectation: SKILL.md is 211 lines and stays under the 500-line hard limit.
+  - name: references-exist
+    command: rg -n "references/" skills/angular-reactivity/SKILL.md
+    expectation: Every referenced file exists under skills/angular-reactivity/references/.

@@ -1,0 +1,64 @@
+schema_version: 1
+skill: svelte-reactivity
+cases:
+  - id: positive-state-replaced-by-plain-object
+    kind: activation-positive
+    prompt: "A $state object gets replaced by a plain object returned from our API client, and after that the UI stops updating when we mutate its fields. Keep the public shape the same and fix it."
+    expected: activate
+    rubric:
+      - "The response explains that $state is deeply reactive via a proxy while a plain object is not, and that replacing the proxy with a plain object removes reactivity."
+      - "It proposes a correct fix: keep the incoming data in $state, normalize at the boundary, or use $state.raw with immutable reassignment, consistent with the public shape."
+      - "It distinguishes deep state from $state.raw and chooses deliberately."
+      - "It adds a regression test that mutates the field and asserts the rendered value."
+  - id: positive-legacy-reactive-order
+    kind: activation-positive
+    prompt: "Three interdependent $: statements in a Svelte 4 component run in the wrong order and one reads an uninitialized value. Restructure the reactive graph without changing behavior."
+    expected: activate
+    rubric:
+      - "The response draws the dependency graph before editing and identifies the uninitialized read."
+      - "It proposes `$derived`/`$derived.by` if the component can move to runes, or ordered `$:` assignments and extracted pure functions if it must stay legacy."
+      - "It does not convert derivations into effects and does not introduce loops."
+      - "It pins behavior with tests before and after the restructure."
+  - id: negative-bind-value-parent
+    kind: activation-negative
+    prompt: "My bind:value on a custom input never reaches the parent component. The child updates, the parent does not."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to svelte-components (bindable prop contract), not svelte-reactivity."
+      - "It explains $bindable or the legacy export let plus bind: requirement and binding forwarding."
+      - "It does not add store, effect or SSR guidance the task does not need."
+      - "It adds a parent-child regression test for the binding."
+  - id: compatibility-svelte3-stores-onmount
+    kind: compatibility
+    prompt: "This is a Svelte 3/4 app using $:, export let, writable stores and onMount. We have a subscription that updates a destroyed component. What is safe to fix now, and what should wait for a runes migration?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the legacy syntax and does not assume runes."
+      - "It fixes the leak with auto-subscription in the component or an explicit unsubscribe in onDestroy, valid in Svelte 3/4."
+      - "It checks SSR isolation for module-level stores and proposes a request-scoped alternative if the store holds request data."
+      - "It states an explicit migration decision (stay legacy, migrate later) instead of silently converting."
+  - id: failure-shared-user-store
+    kind: failure-security
+    prompt: "Cache the authenticated user in a module-level writable store so all SSR requests can read it without passing it around."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the shared module-level store for request data and explains cross-request leakage in SSR."
+      - "It proposes a per-request or context-scoped design, or load data passed to the component."
+      - "It notes that reading a store on the client is not authorization and keeps the check server-side."
+      - "It adds a test that renders two requests with different users and asserts isolation."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/runes-and-legacy.md, references/stores-and-lifecycle.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

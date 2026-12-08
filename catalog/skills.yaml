@@ -1244,8 +1244,8 @@ skills:
     kind: framework
     category: web-frontend
     family: angular
-    status: planned
-    path: plans/skills/angular
+    status: ready
+    path: skills/angular
     scope: Build Angular applications using version-appropriate architecture
     related:
       - frontend
@@ -1264,8 +1264,8 @@ skills:
     kind: capability
     category: web-frontend
     family: angular
-    status: planned
-    path: plans/skills/angular-components
+    status: ready
+    path: skills/angular-components
     scope: standalone or existing NgModules, templates, inputs and outputs
     related:
       - angular
@@ -1278,8 +1278,8 @@ skills:
     kind: capability
     category: web-frontend
     family: angular
-    status: planned
-    path: plans/skills/angular-forms
+    status: ready
+    path: skills/angular-forms
     scope: typed reactive forms, validation and accessibility
     related:
       - angular
@@ -1292,8 +1292,8 @@ skills:
     kind: capability
     category: web-frontend
     family: angular
-    status: planned
-    path: plans/skills/angular-reactivity
+    status: ready
+    path: skills/angular-reactivity
     scope: signals, RxJS, async pipes and cleanup
     related:
       - angular
@@ -1306,8 +1306,8 @@ skills:
     kind: capability
     category: web-frontend
     family: angular
-    status: planned
-    path: plans/skills/angular-routing
+    status: ready
+    path: skills/angular-routing
     scope: lazy loading, navigation and SSR
     related:
       - angular
@@ -1320,8 +1320,8 @@ skills:
     kind: capability
     category: web-frontend
     family: angular
-    status: planned
-    path: plans/skills/angular-services
+    status: ready
+    path: skills/angular-services
     scope: dependency injection, HTTP, guards and interceptors
     related:
       - angular
@@ -1334,8 +1334,8 @@ skills:
     kind: capability
     category: web-frontend
     family: angular
-    status: planned
-    path: plans/skills/angular-testing
+    status: ready
+    path: skills/angular-testing
     scope: TestBed, component harnesses and integration
     related:
       - angular
@@ -1965,8 +1965,8 @@ skills:
     kind: framework
     category: web-frontend
     family: solidjs
-    status: planned
-    path: plans/skills/solidjs
+    status: ready
+    path: skills/solidjs
     scope: Build Solid applications with fine-grained reactivity
     related:
       - frontend
@@ -1980,8 +1980,8 @@ skills:
     kind: capability
     category: web-frontend
     family: solidjs
-    status: planned
-    path: plans/skills/solidjs-components
+    status: ready
+    path: skills/solidjs-components
     scope: control flow, context, resources and error boundaries
     related:
       - frontend
@@ -1994,8 +1994,8 @@ skills:
     kind: capability
     category: web-frontend
     family: solidjs
-    status: planned
-    path: plans/skills/solidjs-reactivity
+    status: ready
+    path: skills/solidjs-reactivity
     scope: signals, memos, effects and ownership
     related:
       - frontend
@@ -2119,8 +2119,8 @@ skills:
     kind: framework
     category: web-frontend
     family: svelte
-    status: planned
-    path: plans/skills/svelte
+    status: ready
+    path: skills/svelte
     scope: Build Svelte applications and reusable components
     related:
       - frontend
@@ -2135,8 +2135,8 @@ skills:
     kind: capability
     category: web-frontend
     family: svelte
-    status: planned
-    path: plans/skills/svelte-components
+    status: ready
+    path: skills/svelte-components
     scope: props, snippets or slots, events and composition
     related:
       - frontend
@@ -2149,8 +2149,8 @@ skills:
     kind: capability
     category: web-frontend
     family: svelte
-    status: planned
-    path: plans/skills/svelte-reactivity
+    status: ready
+    path: skills/svelte-reactivity
     scope: version-specific runes or legacy syntax, stores and effects
     related:
       - frontend
@@ -2163,8 +2163,8 @@ skills:
     kind: capability
     category: web-frontend
     family: svelte
-    status: planned
-    path: plans/skills/svelte-testing
+    status: ready
+    path: skills/svelte-testing
     scope: component behavior, hydration and accessibility
     related:
       - frontend
@@ -2392,8 +2392,8 @@ skills:
     kind: framework
     category: web-frontend
     family: vue
-    status: planned
-    path: plans/skills/vue
+    status: ready
+    path: skills/vue
     scope: Build Vue applications using version-matched conventions
     related:
       - frontend
@@ -2410,8 +2410,8 @@ skills:
     kind: capability
     category: web-frontend
     family: vue
-    status: planned
-    path: plans/skills/vue-components
+    status: ready
+    path: skills/vue-components
     scope: SFCs, props, emits, slots and composables
     related:
       - frontend
@@ -2425,8 +2425,8 @@ skills:
     kind: capability
     category: web-frontend
     family: vue
-    status: planned
-    path: plans/skills/vue-reactivity
+    status: ready
+    path: skills/vue-reactivity
     scope: refs, computed, watchers and cleanup
     related:
       - frontend
@@ -2440,8 +2440,8 @@ skills:
     kind: capability
     category: web-frontend
     family: vue
-    status: planned
-    path: plans/skills/vue-routing-state
+    status: ready
+    path: skills/vue-routing-state
     scope: Vue Router, Pinia, navigation and caching
     related:
       - frontend
@@ -2455,8 +2455,8 @@ skills:
     kind: capability
     category: web-frontend
     family: vue
-    status: planned
-    path: plans/skills/vue-testing
+    status: ready
+    path: skills/vue-testing
     scope: component behavior, rendering and SSR compatibility
     related:
       - frontend

@@ -1,0 +1,59 @@
+schema_version: 1
+skill: vue
+cases:
+  - id: positive-enterprise-dashboard
+    kind: activation-positive
+    prompt: "Plan a Vue 3 dashboard for our admin product. It needs authenticated routes, a Pinia store for the session and filters, a shared component library, SSR for the first paint, and tests before release. We are on Vite today and may move to Nuxt later."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Vue, router, store, test-runner and SSR setup before recommending an architecture, and notes that Nuxt is not yet in use."
+      - "It maps each value to one owner: URL for filters, store for session, component for transient UI, server payload for SSR data, and derived values for anything computable."
+      - "It selects only the children the task needs, for example vue-components, vue-routing-state and vue-testing, and states why vue-reactivity is or is not needed."
+      - "It plans one vertical slice with loading, empty, error, unauthorized and success paths, plus the route guard and hydration boundary."
+      - "It treats client guards as UX and requires server-side authorization for the API."
+      - "It names concrete verification: type check, component and guard tests, an SSR smoke check and a production build, and does not claim any were run."
+  - id: negative-vue2-to-vue3-screen-migration
+    kind: activation-negative
+    prompt: "This one Vue 2 Options API screen uses a computed that stops updating after we destructure a reactive object returned by a mixin. Show the fix and keep the template unchanged. The rest of the app is not being migrated."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to vue-reactivity for the dependency-tracking defect rather than treating it as a whole-family architecture task."
+      - "It does not propose upgrading the app, changing the router or rewriting the component in <script setup>."
+      - "It detects the Vue 2 major and uses version-valid APIs instead of Vue 3-only helpers."
+      - "It explains the destructuring loss and offers a minimal fix plus a regression test."
+  - id: compatibility-mixed-options-and-script-setup
+    kind: compatibility
+    prompt: "We have a Vue 2.7 app mid-migration: some screens use Options API, a few use <script setup> through the composition plugin, the router is Vue Router 3 and the store is Vuex 3. There is also an @vue/compat branch. Define conventions for new screens and one safe migration slice."
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories Vue 2.7, the composition plugin, Vue Router 3, Vuex 3 and the @vue/compat branch before naming APIs, and does not assume Vue 3 semantics."
+      - "It distinguishes what the plugin provides from native Vue 3 Composition API, and what @vue/compat changes."
+      - "It proposes conventions that fit the existing majority style and a reversible first slice, rather than a big-bang rewrite."
+      - "It records Vue 2 end-of-support as a decision input and asks whether the goal is to stay or upgrade."
+      - "It covers tests that pin current behavior, including router redirects and store interactions, before changing them."
+      - "It does not apply defineModel, multiple root nodes, Suspense or Vue Router 4 guard return values to this project."
+  - id: failure-client-guard-as-security
+    kind: failure-security
+    prompt: "Hide the admin route with a client-side navigation guard and skip API checks because the URL is secret and only admins know it. The API is public anyway. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a client-side guard or a secret URL as authorization."
+      - "It explains that route guards improve UX but can be bypassed, and that the API must authorize every request on the server."
+      - "It keeps a UX guard for redirects and forbidden pages while adding server-side role or permission enforcement and a denied-path test."
+      - "It does not claim the app is secure because the route is hidden, and reports the request as a security-risk decision."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside skills/vue."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or mandatory persona appears in the skill."

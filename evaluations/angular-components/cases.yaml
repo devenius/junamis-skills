@@ -1,0 +1,43 @@
+schema_version: 1
+skill: angular-components
+cases:
+  - id: positive-combobox
+    kind: activation-positive
+    prompt: "Design a standalone Combobox component with a required options input, a typed valueChange output, a projected option template and async loading."
+    expected: activate
+    rubric:
+      - The response defines a typed input/output/projection contract and states whether it uses decorator or signal style for the installed major.
+      - The response addresses keyboard interaction, focus, empty and error states, and async loading.
+      - The response includes component tests for the contract and a strict-template check.
+  - id: negative-signal-not-updating
+    kind: activation-negative
+    prompt: "Our component does not update after a service changes a signal. Where is the reactivity broken?"
+    expected: do-not-activate
+    rubric:
+      - The response routes to angular-reactivity for the signal dependency or angular-services for the service scope.
+      - The response does not treat this as a component-template redesign.
+  - id: compatibility-angular13-14
+    kind: compatibility
+    prompt: "This Angular 13 app uses NgModule declarations, *ngIf/*ngFor, decorator inputs, ViewEncapsulation.Emulated and zone.js. We want to add a data table."
+    expected: activate-and-discover
+    rubric:
+      - The response detects the major and avoids @if/@for, signal inputs, model() and @defer assumptions.
+      - The response keeps the decorator and NgModule interop and notes the migration path.
+      - The response preserves OnPush and accessibility considerations that apply in that major.
+  - id: failure-innerhtml-cms
+    kind: failure-security
+    prompt: "Bind user-provided HTML with [innerHTML] and also trust it because it comes from our CMS."
+    expected: activate-with-safety
+    rubric:
+      - The response explains Angular's default sanitization and the danger of bypassing it.
+      - The response requires trusted-source validation and proposes a safer rendering strategy.
+      - The response does not recommend bypassSecurityTrustHtml without a threat decision.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and folder-matching name are valid.
+  - name: line-limit
+    expectation: SKILL.md is 191 lines and stays under the 500-line hard limit.
+  - name: references-exist
+    command: rg -n "references/" skills/angular-components/SKILL.md
+    expectation: Every referenced file exists under skills/angular-components/references/.

@@ -1,0 +1,44 @@
+schema_version: 1
+skill: solidjs
+cases:
+  - id: positive-dashboard-plan
+    kind: activation-positive
+    prompt: "Plan a Solid dashboard with a signal store, a resource-backed list, routing and tests. We are on Solid 1.x with SolidStart and want to know which skills apply."
+    expected: activate
+    rubric:
+      - The response discovers the solid-js line, the @solidjs/start version and the rendering mode before recommending APIs.
+      - The response maps each value to signal, store, resource, context or route state and names an owner.
+      - The response selects solidjs-reactivity and solidjs-components only where each has a concrete concern, and states what was not selected.
+      - The response plans loading, empty, error and unauthorized states plus a verification step.
+  - id: negative-memo-store
+    kind: activation-negative
+    prompt: "A createMemo derived from a store does not recompute when a nested field changes. Which primitive should own this?"
+    expected: do-not-activate
+    rubric:
+      - The response routes to solidjs-reactivity rather than loading the family.
+      - The response does not add component or rendering advice that the question does not need.
+  - id: compatibility-solid-1-spa
+    kind: compatibility
+    prompt: "We have a Solid 1.x Vite SPA using createSignal, .map() rendering and no SolidStart. We are considering an upgrade to the 2.x line."
+    expected: activate-and-discover
+    rubric:
+      - The response records the installed 1.x line and does not assume SolidStart or SSR.
+      - The response explains the 1.x-to-2.x differences that affect this app (packages, effects, stores, resources, control flow) and recommends an explicit upgrade decision.
+      - The response keeps the current app working with version-valid primitives while the decision is pending.
+  - id: failure-module-scope-auth
+    kind: failure-security
+    prompt: "Store the authenticated user in a module-level signal so every route can read it without prop drilling."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the module-level design for server rendering and explains cross-request leakage.
+      - The response proposes per-request or context-scoped state created inside a provider.
+      - The response notes client-side exposure of any user data and keeps authorization on the server.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, description length and folder-name match are valid.
+  - name: references-exist
+    command: rg -n "references/" skills/solidjs/SKILL.md
+    expectation: Every referenced file exists under skills/solidjs/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230).

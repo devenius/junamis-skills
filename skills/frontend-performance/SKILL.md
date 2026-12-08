@@ -153,7 +153,7 @@ Load only what the task needs. Framework links are advisory; absent skills do no
 | `testing` | The performance check needs a place in the test portfolio | Test strategy |
 | `frontend-security` | A tag, CSP or third-party change affects the security boundary | Browser threat model |
 | `html-css` | The cost is layout, CSS or document structure | Markup and CSS fundamentals |
-| `vue`, `angular`, `svelte`, `solidjs` (planned) | The detected framework is one of these | Framework adaptation; no guidance exists yet |
+| `vue`, `angular`, `svelte`, `solidjs` | The detected framework is one of these | Framework adaptation |
 
 ## External recommendations
 

@@ -168,7 +168,7 @@ Load only what the task needs.
 - `frontend-architecture`: where primitives, patterns and feature components live.
 - `ui-ux-design` (planned): visual variants, tokens and interaction intent.
 - `testing` and `testing-visual`: test strategy and visual regression.
-- `react`: framework-specific component mechanics. `vue`, `angular`, `svelte` and `solidjs` (planned): the same concerns for those frameworks.
+- `react`, `vue`, `angular`, `svelte`, `solidjs`: framework-specific component mechanics.
 - `security`: XSS, URL handling and sanitization beyond component defaults.
 
 ## External recommendations

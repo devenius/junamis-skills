@@ -99,7 +99,7 @@ Mounting checklist:
 | Framework | Import | Notes |
 |---|---|---|
 | React | `better-auth/react` | `createAuthClient({ baseURL })`; `useSession` for UI state only. |
-| Vue / Svelte / Solid | `better-auth/vue`, `/svelte`, `/solid` | Framework entry points; Vue and Solid are planned in this catalog. |
+| Vue / Svelte / Solid | `better-auth/vue`, `/svelte`, `/solid` | Framework entry points. |
 | Vanilla | `better-auth/client` | Works without a framework binding. |
 
 - Pass the full base URL including any custom path when the client is on another origin.

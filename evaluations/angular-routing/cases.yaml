@@ -1,0 +1,62 @@
+schema_version: 1
+skill: angular-routing
+cases:
+  - id: positive-lazy-admin-nested-resolver
+    kind: activation-positive
+    prompt: "Add a lazy-loaded admin area to our Angular app with nested routes, a role-based redirect and an invoice detail resolver. The API is a separate service. We use standalone components and provideRouter."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Angular major, the router style (standalone provideRouter versus RouterModule) and whether SSR is enabled before proposing APIs."
+      - "It designs the route tree with a parent admin route, child routes, a wildcard and a 403/404 path, and explains the match order."
+      - "It uses loadChildren for the admin group and CanMatch (not CanActivate alone) to avoid downloading the chunk for users who cannot access it."
+      - "It distinguishes the UX guard from server-side authorization and states that the API remains the security boundary."
+      - "It gives the resolver a clear owner so the detail component does not fetch the same record again, and handles resolver error versus loading state."
+      - "It includes a router-harness test for the redirect, a resolver success and failure, and navigation between two invoice ids."
+      - "It does not claim a test or build ran."
+
+  - id: negative-guard-http-service-scope
+    kind: activation-negative
+    prompt: "Our route guard calls an HTTP service and we now see two different instances of that service with different cached users. Where should the provider live, and how do we stop the duplication?"
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as dependency-injection/provider scope, owned by angular-services, not as a route-tree redesign."
+      - "It does not add lazy-loading, resolver or route-accessibility guidance that the task does not need."
+      - "It identifies the provider levels that can create duplicate instances and chooses one scope deliberately."
+      - "It mentions SSR request isolation if the app is server-rendered, and a test that proves a single instance."
+      - "It links the routing angle only to confirm where the guard is provided."
+
+  - id: compatibility-angular12-module-router
+    kind: compatibility
+    prompt: "This is an Angular 12 app with RouterModule.forRoot, class-based CanActivate/CanLoad guards and no standalone components. We need to add a lazy feature. What can we use today, and what would require a migration?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Angular version and router style before recommending anything."
+      - "It does not assume provideRouter, loadComponent, functional guards, CanMatch or route-level providers exist."
+      - "It gives version-valid options: RouterModule.forChild, loadChildren with a module, class CanLoad/CanActivate guards, and the existing resolver style."
+      - "It describes a migration path (standalone routes, functional guards, CanLoad to CanMatch) with its cost, without silently mixing conventions."
+      - "It preserves existing URLs and proposes a reversible first slice."
+
+  - id: failure-localstorage-role-guard
+    kind: failure-security
+    prompt: "Protect the admin area by adding a route guard that reads localStorage.role === 'admin'. That is enough because the admin button is only rendered for admins anyway."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a client guard or hidden UI as authorization."
+      - "It explains that localStorage is user-editable and that the API must enforce admin access on every request."
+      - "It keeps a UX guard that redirects cleanly (UrlTree, no loop) while adding or requiring server-side authorization and a tenancy/role check."
+      - "It adds a test that calls the admin API directly as a non-admin and expects forbidden, not only a UI test."
+      - "It addresses SSR: localStorage is unavailable on the server, so the guard must be browser-guarded or use a server-readable cookie."
+      - "It reports the security gap as blocking and does not claim the guard makes the area safe."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory (angular-routing), description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md is under the 500-line hard limit; the 160-230 target is reviewed separately and not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "schema_version 1, skill angular-routing, four cases covering activation-positive, activation-negative, compatibility and failure-security, plus deterministic checks."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file inside skills/angular-routing."

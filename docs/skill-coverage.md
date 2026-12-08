@@ -9,9 +9,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 284 |
-| Planned | 318 |
-| Priority plans (deeply authored) | 106 |
+| Ready | 303 |
+| Planned | 299 |
+| Priority plans (deeply authored) | 87 |
 | Scoped outlines (anchored, to expand) | 212 |
 
 ## By category
@@ -20,7 +20,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 |---|---:|---:|---:|
 | foundation | 27 | 0 | 27 |
 | languages | 16 | 47 | 63 |
-| web-frontend | 43 | 33 | 76 |
+| web-frontend | 62 | 14 | 76 |
 | full-stack | 14 | 23 | 37 |
 | backend | 29 | 52 | 81 |
 | mobile-desktop | 7 | 38 | 45 |
@@ -76,6 +76,13 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `typescript-configuration` — `skills/typescript-configuration`
 - `typescript-contracts` — `skills/typescript-contracts`
 - `typescript-type-system` — `skills/typescript-type-system`
+- `angular` — `skills/angular`
+- `angular-components` — `skills/angular-components`
+- `angular-forms` — `skills/angular-forms`
+- `angular-reactivity` — `skills/angular-reactivity`
+- `angular-routing` — `skills/angular-routing`
+- `angular-services` — `skills/angular-services`
+- `angular-testing` — `skills/angular-testing`
 - `component-libraries` — `skills/component-libraries`
 - `component-libraries-adaptation` — `skills/component-libraries-adaptation`
 - `component-libraries-selection` — `skills/component-libraries-selection`
@@ -110,15 +117,27 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `shadcn-ui-customization` — `skills/shadcn-ui-customization`
 - `shadcn-ui-registry` — `skills/shadcn-ui-registry`
 - `shadcn-ui-validation` — `skills/shadcn-ui-validation`
+- `solidjs` — `skills/solidjs`
+- `solidjs-components` — `skills/solidjs-components`
+- `solidjs-reactivity` — `skills/solidjs-reactivity`
 - `state-management` — `skills/state-management`
 - `state-management-alternative-stores` — `skills/state-management-alternative-stores`
 - `state-management-redux-toolkit` — `skills/state-management-redux-toolkit`
 - `state-management-tanstack-query` — `skills/state-management-tanstack-query`
 - `state-management-zustand` — `skills/state-management-zustand`
+- `svelte` — `skills/svelte`
+- `svelte-components` — `skills/svelte-components`
+- `svelte-reactivity` — `skills/svelte-reactivity`
+- `svelte-testing` — `skills/svelte-testing`
 - `tailwindcss` — `skills/tailwindcss`
 - `tailwindcss-components` — `skills/tailwindcss-components`
 - `tailwindcss-configuration` — `skills/tailwindcss-configuration`
 - `tailwindcss-quality` — `skills/tailwindcss-quality`
+- `vue` — `skills/vue`
+- `vue-components` — `skills/vue-components`
+- `vue-reactivity` — `skills/vue-reactivity`
+- `vue-routing-state` — `skills/vue-routing-state`
+- `vue-testing` — `skills/vue-testing`
 - `nextjs` — `skills/nextjs`
 - `nextjs-architecture` — `skills/nextjs-architecture`
 - `nextjs-authentication` — `skills/nextjs-authentication`

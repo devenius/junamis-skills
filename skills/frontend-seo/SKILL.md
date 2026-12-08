@@ -181,7 +181,7 @@ Complete when:
 | `security-web-security` | Metadata or JSON-LD is an injection sink, or headers affect indexing | Injection controls |
 | `testing` | Crawler-view and metadata regression checks need a home | Test strategy |
 | `react` | Client rendering and server rendering boundaries determine the head | Framework behavior |
-| `vue`, `angular`, `svelte`, `solidjs` (planned) | The detected framework is one of these | Framework adaptation; no guidance exists yet |
+| `vue`, `angular`, `svelte`, `solidjs` | The detected framework is one of these | Framework adaptation |
 
 ## External recommendations
 

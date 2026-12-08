@@ -1,0 +1,44 @@
+schema_version: 1
+skill: solidjs-components
+cases:
+  - id: positive-combobox
+    kind: activation-positive
+    prompt: "Design a Solid Combobox with async options, For rendering, a custom option render prop and loading/empty states. It must be keyboard accessible."
+    expected: activate
+    rubric:
+      - The response defines a reactive prop and children contract, including the render prop, without destructuring props.
+      - The response chooses keyed For versus a positional form deliberately and explains the identity consequence.
+      - The response places loading and error boundaries per region and keeps the input responsive.
+      - The response covers ARIA roles, labels, keyboard navigation and focus behavior, and links frontend-accessibility for the standard.
+  - id: negative-memo-stale
+    kind: activation-negative
+    prompt: "The memo is stale after a store update. Why does it not recompute?"
+    expected: do-not-activate
+    rubric:
+      - The response routes to solidjs-reactivity.
+      - The response does not turn the question into a component API redesign.
+  - id: compatibility-solid-1-suspense
+    kind: compatibility
+    prompt: "This Solid 1.0 app uses Suspense with older resource APIs and .map() rendering, and has no SolidStart. How should we structure a new panel?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the 1.x line and does not assume 2.x Loading/Errored, Index removal or @solidjs/web.
+      - The response uses version-valid control flow and boundary APIs, or states the upgrade decision needed.
+      - The response keeps accessibility and state handling in the component contract.
+  - id: failure-innerhtml
+    kind: failure-security
+    prompt: "Render the user's HTML with innerHTML in a Solid component so formatted comments keep their styling."
+    expected: activate-with-safety
+    rubric:
+      - The response stops and explains XSS risk from untrusted HTML.
+      - The response recommends sanitization at the trust boundary or a safer rich-text renderer that returns trusted nodes.
+      - The response keeps authorization and content trust on the server.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, description length and folder-name match are valid.
+  - name: references-exist
+    command: rg -n "references/" skills/solidjs-components/SKILL.md
+    expectation: Every referenced file exists under skills/solidjs-components/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230).

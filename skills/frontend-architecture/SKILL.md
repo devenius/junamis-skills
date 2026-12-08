@@ -29,7 +29,7 @@ Activate when:
 - A single component API or variant question: use `frontend-components`.
 - Grid, flex, breakpoint or overflow work: use `frontend-layout`.
 - State ownership or data-fetching mechanics inside an agreed boundary: use `frontend-state` or `frontend-data-fetching`.
-- Framework-specific routing, rendering APIs or build configuration: load the matching framework skill (`react` is ready; `vue`, `angular`, `svelte` and `solidjs` are planned) after fixing the architecture intent.
+- Framework-specific routing, rendering APIs or build configuration: load the matching framework skill (`react`, `vue`, `angular`, `svelte` or `solidjs`) after fixing the architecture intent.
 - Backend service boundaries, API contracts or database ownership: use `software-architecture`, `api-design` or the database family.
 - A visual redesign with no structural change: use `ui-ux-design` (planned).
 
@@ -149,7 +149,7 @@ Load only what the task needs.
 - `frontend`: family context and cross-cutting UI rules.
 - `frontend-components`, `frontend-layout`, `frontend-accessibility`: when the boundary change also changes a component contract, layout or interaction.
 - `frontend-state` and `frontend-data-fetching`: when ownership of state or data is the actual question. `frontend-navigation`: when routes are the actual question.
-- `react`: framework-specific routing, rendering and module conventions. `vue`, `angular`, `svelte` and `solidjs` (planned): the same concerns for those frameworks.
+- `react`, `vue`, `angular`, `svelte`, `solidjs`: framework-specific routing, rendering and module conventions.
 - `performance`: measurement method and budgets for bundle or rendering changes.
 - `security`: threat modeling, authorization and secret handling beyond the client boundary.
 - `testing`: test-level selection for the migrated slice.

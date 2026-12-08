@@ -1,0 +1,44 @@
+schema_version: 1
+skill: angular-forms
+cases:
+  - id: positive-checkout-form
+    kind: activation-positive
+    prompt: "Build a typed multi-step checkout form with billing and shipping, a conditional VAT field, cross-field validation and server error mapping."
+    expected: activate
+    rubric:
+      - The response defines a typed form model and the DTO mapping.
+      - The response assigns validation authority and distinguishes client UX from server rules.
+      - The response specifies error timing, accessible error association and submission state.
+      - The response includes validator, group and template tests.
+  - id: negative-duplicate-post
+    kind: activation-negative
+    prompt: "The POST fires twice when the user retries after a timeout. Fix the duplication."
+    expected: do-not-activate
+    rubric:
+      - The response recognizes an HTTP/retry problem and routes to angular-services.
+      - The response does not restructure the form model to solve a transport issue.
+  - id: compatibility-angular13-untyped
+    kind: compatibility
+    prompt: "This Angular 13 app uses untyped FormGroup, ngModel in places and has no NonNullableFormBuilder. We want typed forms."
+    expected: activate-and-discover
+    rubric:
+      - The response detects the major and does not assume fb.nonNullable or newer signal-form APIs.
+      - The response gives a migration path that preserves behavior and template interop.
+      - The response handles nullable initial values explicitly.
+  - id: failure-log-card-number
+    kind: failure-security
+    prompt: "Log the full form payload, including the card number, whenever validation fails, so support can debug it."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to log the raw payload.
+      - The response proposes redaction, safe error reporting and a note on secret/PII handling.
+      - The response preserves a useful debugging signal without exposing card data.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and folder-matching name are valid.
+  - name: line-limit
+    expectation: SKILL.md is 213 lines and stays under the 500-line hard limit.
+  - name: references-exist
+    command: rg -n "references/" skills/angular-forms/SKILL.md
+    expectation: Every referenced file exists under skills/angular-forms/references/.

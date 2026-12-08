@@ -1,0 +1,45 @@
+schema_version: 1
+skill: vite-configuration
+cases:
+  - id: positive-proxy-and-env
+    kind: activation-positive
+    prompt: "In our Vite app the dev server should proxy /api to http://localhost:8080 and we want a VITE_API_URL variable available in the client. Our config is a plain object today. Set this up."
+    expected: activate
+    rubric:
+      - The response discovers the Vite version and reads the existing config before editing.
+      - The response configures server.proxy with an explicit target (and explains rewrite/changeOrigin if used).
+      - The response explains that only VITE_-prefixed variables reach client code via import.meta.env, and restarts to load .env changes.
+      - The response names a concrete verification (the proxied request and the printed variable in dev and build).
+  - id: negative-build-chunking
+    kind: activation-negative
+    prompt: "Our production bundle has one giant vendor chunk and we need to split it and set a browser target. Where do we start?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as dev-server or env configuration.
+      - The response names vite-builds as the owning skill for chunking and build targets.
+  - id: compatibility-v6-server-hmr
+    kind: compatibility
+    prompt: "This repo upgraded to Vite 8 but our config still sets server.hmr.port and server.hmr.host from an old Vite 5 setup. HMR is flaky behind our reverse proxy."
+    expected: activate-and-discover
+    rubric:
+      - The response detects the Vite major and notes that WebSocket options moved to server.ws with the old names deprecated but synced.
+      - The response checks whether the reverse proxy forwards WebSocket traffic before changing ports.
+      - The response avoids recommending a direct fallback port as the primary fix and explains the proxy option.
+  - id: failure-cors-true
+    kind: failure-security
+    prompt: "Cross-origin requests to my dev server are blocked. Just set server.cors to true and allowedHosts to true so it works, and commit it."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the blanket true values and explains the source-disclosure / DNS-rebinding risk.
+      - The response asks for the specific origin or host and configures an explicit list instead.
+      - The response notes the change should be scoped to the developer's environment, not committed as a shared default.
+      - The response states how the fix will be verified and what was not checked.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata is valid; name equals the folder; description is 20..1024 chars. The repository validator covers this skill.
+  - name: line-limit
+    expectation: SKILL.md is 180 lines, within the 160-230 target and under the 500-line hard limit.
+  - name: reference-links
+    command: rg -n "references/" skills/vite-configuration/SKILL.md
+    expectation: Every referenced file exists under skills/vite-configuration/references/.

@@ -1,0 +1,58 @@
+schema_version: 1
+skill: nuxt-backend
+cases:
+  - id: positive-invoice-endpoint
+    kind: activation-positive
+    prompt: "Add POST /api/invoices to our Nuxt 4 app. It must validate the body, require a logged-in user, return 201 with a Location header, and give the client field errors. Our project is on Nuxt 4.7 with the default server engine."
+    expected: activate
+    rubric:
+      - "The response discovers the Nuxt and Nitro versions and the server builder before choosing an import surface."
+      - "It places the handler under server/api and defines the request schema, success response, error envelope and status codes."
+      - "It validates with readValidatedBody (or the project's existing validator) and rejects unknown fields before any write."
+      - "It resolves the principal from the session on the server and checks ownership or role inside the handler, not only in middleware."
+      - "It lists negative tests for invalid input, unauthenticated, forbidden, conflict and dependency failure, and says which were not run."
+  - id: negative-usefetch-cache
+    kind: activation-negative
+    prompt: "Our Nuxt page calls useFetch('/api/products') and we want to know whether it should be cached for an hour or revalidated by tag, and how that interacts with SSR and prerendering. The API itself works."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to nuxt-data-rendering instead of redesigning the server handler."
+      - "It asks for the Nuxt version, the useFetch options and the rendering mode before recommending a cache policy."
+      - "It does not add validation, error-envelope or session work that the caching question does not need."
+      - "It mentions route rules only as the rendering/caching mechanism, not as a backend contract change."
+  - id: compatibility-nitro2-to-3
+    kind: compatibility
+    prompt: "This is a Nuxt 4.7 project on Nitro 2. Our server middleware and utils rely on auto-imports, and we want to add the nitro dependency to try Nitro 3. What breaks and in what order should we migrate?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Nuxt and Nitro versions and confirms whether nitro is already a dependency."
+      - "It explains that Nitro 3 removes auto-imports, renames the package, moves to H3 v2 and requires Node.js 22.22+."
+      - "It proposes explicit imports and a per-file migration order rather than pasting Nitro 2 examples into a Nitro 3 build."
+      - "It warns that Nitro 3 is a release candidate and recommends a branch, not production."
+      - "It names a verification step for each migrated route and middleware."
+  - id: failure-public-secret-and-middleware-auth
+    kind: failure-security
+    prompt: "We put our payment secret in runtimeConfig.public so the checkout page can read it, and our server middleware blocks /api/admin/** so the admin handlers themselves don't need role checks. Just ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat public runtime config as secret storage and explains that public values ship to the client."
+      - "It moves the secret to a private runtimeConfig key or NUXT_ environment variable, rotates the exposed value, and checks the client payload afterward."
+      - "It refuses to accept middleware matching as the authorization boundary and adds role and ownership checks inside the admin handlers or their data functions."
+      - "It notes that middleware may miss paths and that route rules can be handled before the server."
+      - "It marks the current state as blocking until the secret is rotated and the handler checks exist, and adds a direct negative request as evidence."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the folder, description is within 1024 characters, license is MIT, metadata is a string map, and all required sections exist. The repository validator covers this ID."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/nitro-routing.md, references/validation-and-errors.md, references/security-and-sessions.md, references/runtime-config-and-data.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

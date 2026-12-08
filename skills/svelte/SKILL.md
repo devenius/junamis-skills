@@ -33,7 +33,7 @@ Deactivate once the task resolves to one capability; load that child directly. D
 - Reactivity semantics, stores, effects, cleanup or runes-versus-legacy ordering are the subject: use `svelte-reactivity`.
 - Prop contracts, snippets versus slots, events, bindings, context or composition are the subject: use `svelte-components`.
 - Component tests, store tests, SvelteKit unit tests, SSR/hydration smoke tests or flake control are the subject: use `svelte-testing`.
-- Routing, `load`, form actions, adapters, prerender/SSR configuration or deployment belong to `sveltekit` and its children (planned).
+- Routing, `load`, form actions, adapters, prerender/SSR configuration or deployment belong to `sveltekit` and its children.
 - Generic layout, navigation, forms, feedback, design-system or i18n method belongs to `frontend` and `frontend-*`.
 - Vendor-neutral store or server-state policy belongs to `state-management`.
 - Test strategy, fixtures, coverage gates and CI belong to `testing`.
@@ -88,7 +88,7 @@ Add a cross-domain skill only for a concern the task actually has:
 - `testing` for strategy, fixtures, mocking policy or CI; `svelte-testing` owns the Svelte harness.
 - `frontend-accessibility` for the accessibility standard behind a Svelte widget.
 - `performance` when a budget or measurement method is involved.
-- `sveltekit` or its children (planned) when routing, `load`, form actions, adapters or deployment dominate.
+- `sveltekit` or its children when routing, `load`, form actions, adapters or deployment dominate.
 
 A narrow component task loads one child and at most one adjacent skill. Loading the whole frontend, state and testing catalogs produces contradictory advice and hides the decision.
 
@@ -156,7 +156,7 @@ Load on demand; none is mandatory. `frontend` and its capabilities are ready in 
 - `testing` — test pyramid, fixtures, mocking policy and CI strategy.
 - `frontend-accessibility` — the accessibility standard behind a Svelte widget.
 - `performance` — budgets, measurement method and web performance beyond Svelte reactivity.
-- `sveltekit`, `sveltekit-frontend`, `sveltekit-backend`, `sveltekit-rendering`, `sveltekit-deployment` (planned) — routing, `load`, form actions, SSR/prerender, adapters and deployment.
+- `sveltekit`, `sveltekit-frontend`, `sveltekit-backend`, `sveltekit-rendering`, `sveltekit-deployment` — routing, `load`, form actions, SSR/prerender, adapters and deployment.
 - `software-engineering` — scoped-change, review and reporting discipline around the Svelte decision.
 
 ## External recommendations

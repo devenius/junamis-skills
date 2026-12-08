@@ -37,7 +37,7 @@ Deactivate once the task resolves to one capability; load that child directly. D
 - Generic layout, navigation, forms, feedback or design-system method belongs to `frontend` and `frontend-*`.
 - Vendor-neutral store or server-state selection belongs to `state-management`.
 - Overall test strategy, fixtures or CI belongs to `testing`.
-- Nuxt conventions (route rules, data fetching, payload, deployment) belong to `nuxt` (planned); this family owns Vue core conventions only.
+- Nuxt conventions (route rules, data fetching, payload, deployment) belong to `nuxt`; this family owns Vue core conventions only.
 - Vue Native or a non-web Vue target is out of scope.
 
 ## Project discovery
@@ -89,7 +89,7 @@ Add a cross-domain skill only for a concern the task actually has:
 - `state-management` when the question is vendor-neutral store or server-state policy; `vue-routing-state` owns Vue integration.
 - `testing` for strategy, fixtures, mocking policy or CI; `vue-testing` owns the Vue harness.
 - `frontend-accessibility` for the accessibility standard; `performance` only when a budget or measurement exists.
-- `nuxt` (planned) when Nuxt routing, data, SSR or deployment conventions dominate.
+- `nuxt` when Nuxt routing, data, SSR or deployment conventions dominate.
 
 A narrow component task loads one child and at most one adjacent skill. Loading the whole frontend, state and testing catalogs produces contradictory advice and hides the decision.
 
@@ -158,7 +158,7 @@ Load on demand; none is mandatory. If a named skill is absent in the installed s
 - `state-management` (ready) and its children — vendor-neutral store and server-state policy.
 - `testing` (ready) and its children — test pyramid, fixtures, mocking policy and CI.
 - `frontend-accessibility` (ready) and `performance` (ready) — the canonical homes for accessibility and performance method.
-- `nuxt` (planned) and its children when present — Nuxt routing, data, SSR and deployment conventions.
+- `nuxt` and its children when present — Nuxt routing, data, SSR and deployment conventions.
 
 ## External recommendations
 

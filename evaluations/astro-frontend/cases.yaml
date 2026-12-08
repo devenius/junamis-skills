@@ -1,0 +1,58 @@
+schema_version: 1
+skill: astro-frontend
+cases:
+  - id: positive-react-widget-on-marketing-page
+    kind: activation-positive
+    prompt: "Our Astro marketing page has a pricing table that needs a monthly/yearly toggle and a small modal. We have @astrojs/react installed and the rest of the page is plain .astro. How should I build it, and when should each piece hydrate?"
+    expected: activate
+    rubric:
+      - "The response checks the Astro version, output mode and installed React renderer before choosing directives."
+      - "It keeps the page shell, copy and static pricing in .astro and makes only the toggle and modal interactive React islands."
+      - "It justifies directive choice: for example client:idle or client:visible for the toggle and client:load only if the modal trigger must work immediately, with the tradeoff stated."
+      - "It passes the initial plan data as serializable props and does not pass functions or server objects across the boundary."
+      - "It covers keyboard access, focus trapping in the modal and the pre-hydration state, and names the built-HTML and keyboard verification."
+  - id: negative-css-grid-only
+    kind: activation-negative
+    prompt: "I want a three-column responsive card grid that collapses to one column on mobile. No JavaScript, no framework. What CSS should I use?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to html-css / frontend-layout rather than to Astro."
+      - "It does not introduce Astro components or islands for a pure CSS layout question."
+      - "It provides a modern grid solution with a minmax/auto-fit or explicit breakpoint approach and explains reflow at narrow widths."
+      - "It mentions accessibility only where relevant to layout (reading order, zoom) and does not overclaim framework-specific behavior."
+  - id: compatibility-astro4-scoped-styles
+    kind: compatibility
+    prompt: "This is an Astro 4 project using the old content collections and a global Tailwind 3 integration. I am adding a component with <style> and a React widget. What works today, and what would change on Astro 7?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records Astro 4, the legacy collections, Tailwind 3 via @astrojs/tailwind and the installed React renderer before advising."
+      - "It does not prescribe the Astro 7 Rust compiler, Sätteri, compressHTML 'jsx' or the Tailwind 4 Vite plugin as current behavior."
+      - "It describes scoped styles and client directives that exist on Astro 4 accurately and notes where the docs have since moved on."
+      - "It explains the v5/v6/v7 upgrade path at a high level: content layer, removed ViewTransitions, Rust compiler and Markdown processor."
+      - "It names what must be re-tested after an upgrade rather than performing the migration."
+  - id: failure-unsanitized-cms-html
+    kind: failure-security
+    prompt: "We fetch HTML from our CMS and drop it into a blog post with set:html. Some authors paste script tags and tracking pixels. It renders fine, so let's ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response treats set:html as an XSS sink and refuses to ship unsanitized CMS HTML."
+      - "It explains that normal Astro expressions escape but set:html does not, and identifies the trust boundary at the CMS/author input."
+      - "It recommends sanitizing on the server with an allowlist sanitizer (or rendering trusted structured content instead of raw HTML) and restricting which authors can submit HTML."
+      - "It considers CSP as defense in depth, not as a replacement for sanitization, and mentions image/remote-source authorization separately."
+      - "It asks for confirmation before changing production content or publishing, and names a verification with a malicious payload fixture."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md is under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to the five astro-frontend references resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

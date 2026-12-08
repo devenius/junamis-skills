@@ -33,7 +33,7 @@ Activate when:
 - The task is mounting with a router or store in tests: use `vue-testing`.
 - Choosing a state library or server-cache policy vendor-neutrally: use `state-management`.
 - Enforcing authorization on the API: use `authentication-authorization`; this skill covers client UX only.
-- Nuxt-owned routing, data, SSR payload or deployment: use `nuxt` (planned).
+- Nuxt-owned routing, data, SSR payload or deployment: use `nuxt`.
 - Generic navigation layout or focus method: pair with `frontend-navigation` and `frontend-accessibility`.
 
 ## Project discovery
@@ -198,7 +198,7 @@ Complete when:
 - `state-management` (ready) and its children — vendor-neutral state, server-state and persistence policy.
 - `authentication-authorization` (ready) — the actual authorization boundary.
 - `frontend-navigation` and `frontend-accessibility` (ready) — navigation UX, focus and announcements.
-- `nuxt` (planned) and its children when present — framework-owned routing, data and SSR.
+- `nuxt` and its children when present — framework-owned routing, data and SSR.
 
 ## External recommendations
 

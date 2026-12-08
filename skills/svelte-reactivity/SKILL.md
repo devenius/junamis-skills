@@ -27,7 +27,7 @@ Activate when:
 ## When not to use
 
 - Props, snippets, events, bindings or component composition are the subject: use `svelte-components`.
-- SvelteKit `load`, form actions or route data are stale after navigation: use `sveltekit*` (planned) or `state-management`.
+- SvelteKit `load`, form actions or route data are stale after navigation: use `sveltekit*` or `state-management`.
 - Choosing a global state library is the question: use `state-management`.
 - Hydration mismatch is the symptom and the rendering strategy is the fix: use the SSR guidance in `svelte` or SvelteKit.
 - Generic JavaScript event-loop or promise mechanics are the question: use `javascript`.
@@ -152,7 +152,7 @@ Add a test that changes the source and asserts the rendered output, a teardown t
 - `state-management` and `state-management-*` — vendor-neutral store and server-state ownership.
 - `typescript` — rune/store typing and `svelte-check`.
 - `performance` — when reactivity cost becomes a measured problem.
-- `sveltekit-rendering` (planned) — SSR, prerender and invalidation at the route level.
+- `sveltekit-rendering` — SSR, prerender and invalidation at the route level.
 
 ## External recommendations
 

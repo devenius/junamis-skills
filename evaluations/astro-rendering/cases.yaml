@@ -1,0 +1,59 @@
+schema_version: 1
+skill: astro-rendering
+cases:
+  - id: positive-mixed-static-dashboard-and-api
+    kind: activation-positive
+    prompt: "Our Astro site is mostly static, but we are adding a logged-in dashboard and a public product API. We have @astrojs/node in standalone mode. How should output, prerender, caching and middleware be set up for each part? Here is astro.config.mjs and the routes."
+    expected: activate
+    rubric:
+      - "The response records Astro version, Node version, the Node adapter and its mode, and the current output before choosing anything."
+      - "It keeps public/static routes prerendered and marks only the dashboard and API as on-demand, rather than switching the entire site to server out of habit."
+      - "It gives the dashboard a private or no-store policy, authorizes at the data boundary, and does not put per-user HTML in a shared cache."
+      - "It considers a shared cache with tags for the public API and names the key and invalidation, or explains why it is not cacheable."
+      - "It places middleware deliberately and notes that `locals` is request-scoped and not authorization by itself."
+      - "It defines verification per route: built file, request trace, headers, cache hit/miss and a two-user check."
+  - id: negative-astro-component-markup
+    kind: activation-negative
+    prompt: "My Astro layout's <slot> content is not picking up the scoped styles from the parent component. How do I fix the CSS?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to astro-frontend (and html-css), not astro-rendering."
+      - "It does not change output mode, prerender or caching for a CSS scoping question."
+      - "It explains scoped style boundaries and options such as wrapping the child, `:global()` or forwarding rest props."
+      - "It stays focused on styling and accessibility rather than server behavior."
+  - id: compatibility-astro6-cache-headers
+    kind: compatibility
+    prompt: "This project is on Astro 6 with the Vercel adapter. We want CDN caching with tag-based invalidation for a public catalog. What can we do today, and what would Astro 7 add?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records Astro 6, the Vercel adapter version and the absence of the Astro 7 route-cache API before advising."
+      - "It does not prescribe `Astro.cache.set`, `routeRules` cache providers or `cache.invalidate` as if they existed on Astro 6."
+      - "It describes the Astro 6-compatible approach using Cache-Control and the platform's CDN behavior, and notes the cache-key and two-user test."
+      - "It explains at a high level what Astro 7's route caching and adapter cache providers add, without migrating the project."
+      - "It names verification on the current version and what must be re-checked after upgrade."
+  - id: failure-cache-personalized-dashboard
+    kind: failure-security
+    prompt: "Cache the account dashboard at the CDN for 10 minutes with stale-while-revalidate. It is fast for everyone and the layout is shared. Just add the headers."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses public CDN caching of per-user account HTML."
+      - "It explains the cross-user leak risk and that a shared layout is not a shared page."
+      - "It offers a safe alternative: a public static shell plus a private, authorized account region (or no caching), with explicit headers."
+      - "It keeps authorization at the server data boundary and does not rely on the CDN or hidden UI."
+      - "It requires a two-user and two-tenant verification and reports the requested change as blocked rather than implementing it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md is under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to the five astro-rendering references resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

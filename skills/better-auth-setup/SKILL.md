@@ -96,7 +96,7 @@ If an existing custom `user` table is present, record column names, ID type, uni
 | Astro | `pages/api/auth/[...all].ts` | `GET` and `POST` returning `auth.handler(ctx.request)` |
 | Generic Fetch | Catch-all route | `auth.handler(request)` |
 
-SvelteKit and Astro are planned in this catalog; follow the installed framework major when present.
+Follow the installed framework major when present.
 
 ### Environment separation
 
@@ -171,7 +171,7 @@ Complete when the versions are pinned and consistent, the server/client boundary
 - `testing`, `testing-integration` — fresh-install and upgrade tests.
 - `observability`, `observability-logging` — startup, migration and auth-route health.
 - `devops-deployment`, `devops-environments` — environment parity and rollout.
-- `email` — verification and reset delivery; `astro` (planned), `sveltekit` (planned) — framework mounting when detected.
+- `email` — verification and reset delivery; `astro`, `sveltekit` — framework mounting when detected.
 
 ## External recommendations
 

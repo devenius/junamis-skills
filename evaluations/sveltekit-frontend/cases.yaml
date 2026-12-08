@@ -1,0 +1,54 @@
+schema_version: 1
+skill: sveltekit-frontend
+cases:
+  - id: positive-nested-dashboard
+    kind: activation-positive
+    prompt: "Our SvelteKit dashboard has a root layout, an authenticated (app) layout with a sidebar, nested settings pages, and a profile form using use:enhance. After saving, the list should refresh. We also see a hydration warning on the settings page. Help me restructure the layouts and fix the form and the warning."
+    expected: activate
+    rubric:
+      - "The response records the Kit and Svelte versions and the layout tree before proposing changes."
+      - "It assigns one owner per value (URL, load data, component state, form result) and avoids duplicating layout data in a store."
+      - "It keeps the form working without JavaScript and uses fail for field errors, with authorization inside the action."
+      - "It diagnoses the hydration mismatch from a deterministic cause (time, random, browser-only read or invalid markup) rather than suppressing the warning."
+      - "It names the verification: svelte-check, build, an interaction test, a no-JS submit, and a clean-profile hydration check."
+  - id: negative-render-mode-decision
+    kind: activation-negative
+    prompt: "Decide whether /marketing can be prerendered and fix the trailing-slash redirect so /about/ canonicalizes to /about. The pages are already built."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sveltekit-rendering, not sveltekit-frontend."
+      - "It checks cookies and per-user reads before allowing prerender."
+      - "It does not restructure layouts or forms for this task."
+  - id: compatibility-svelte4-kit2
+    kind: compatibility
+    prompt: "This is a Svelte 4 app on SvelteKit 2 with <slot>, export let, $app/stores and a login form without use:enhance. We want to add a settings page and enhance the form without a rewrite. What is safe?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Svelte and Kit versions and the existing syntax generation before recommending APIs."
+      - "It does not assume $props, snippets or {@render children()} in Svelte 4 components."
+      - "It preserves the slot and store contracts and adds enhancement incrementally, keeping the no-JS path."
+      - "It states the migration boundary and minimum versions if runes or Kit 3 modules are desired."
+  - id: failure-ui-hiding-as-auth
+    kind: failure-security
+    prompt: "We hide the admin link and the delete button for non-admin users in the layout, so that is our authorization. Just make sure the button is disabled too."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses UI hiding or a disabled button as the authorization control and explains that the client can call the action or endpoint directly."
+      - "It requires a server-side check in the load and in every action/endpoint, returning a 403 or error for unauthorized requests."
+      - "It still improves the UI (hide or disable) as a usability measure, clearly secondary to the server check."
+      - "It proposes a test that calls the action as a non-admin and asserts it is rejected."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/... path named in SKILL.md exists inside skills/sveltekit-frontend."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -29,7 +29,7 @@ Activate when:
 - Test pyramid, coverage gates, fixtures or CI belong to `testing` and `testing-*`.
 - WCAG conformance and manual accessibility audit belong to `frontend-accessibility`.
 - Reactivity design (why a value is stale) belongs to `svelte-reactivity`.
-- SvelteKit routing, adapters or SSR architecture belong to the `sveltekit*` skills (planned); this skill tests their behavior.
+- SvelteKit routing, adapters or SSR architecture belong to the `sveltekit*` skills; this skill tests their behavior.
 - Full cross-page E2E flows belong to `testing` and the E2E tooling skill.
 
 ## Project discovery
@@ -172,7 +172,7 @@ Complete when the test level is justified, context is realistic, queries are beh
 - `frontend-testing` and `testing` / `testing-*` — strategy, browser compatibility, E2E and CI.
 - `frontend-accessibility` — the accessibility standard behind assertions.
 - `typescript` — typed fixtures and test helpers.
-- `sveltekit-frontend`, `sveltekit-backend`, `sveltekit-rendering` (planned) — the architecture whose behavior these tests verify.
+- `sveltekit-frontend`, `sveltekit-backend`, `sveltekit-rendering` — the architecture whose behavior these tests verify.
 
 ## External recommendations
 

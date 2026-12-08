@@ -1,0 +1,57 @@
+schema_version: 1
+skill: nuxt
+cases:
+  - id: positive-account-area
+    kind: activation-positive
+    prompt: "Our Nuxt app needs an account area: a page with a form, a couple of server routes for profile and preferences, data cached per user, and it has to work on our Node host and on the edge preview. Here is our nuxt.config.ts and the app/ and server/ layout. Where do we start?"
+    expected: activate
+    rubric:
+      - "The response discovers the Nuxt major, Vue version, rendering mode, Nitro preset and directory layout from the provided config and lockfile before proposing structure."
+      - "It maps each value to one owner: page state, useState, useFetch key, server route or runtime config."
+      - "It selects only the children the task needs, for example nuxt-frontend, nuxt-backend and nuxt-data-rendering, and states why nuxt-deployment is or is not needed."
+      - "It plans one vertical slice with loading, empty, error, unauthorized and success paths."
+      - "It keeps authorization on the server and treats client middleware as UX."
+      - "It names concrete verification commands and does not claim any were run."
+  - id: negative-narrow-vue-reactivity
+    kind: activation-negative
+    prompt: "In this Nuxt project a computed value stops updating after we destructure a reactive object returned by a composable. Show the minimal fix. We are not changing routing, data fetching or deployment."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to vue-reactivity rather than treating it as a whole-family Nuxt task."
+      - "It does not propose changing rendering mode, route rules or Nitro preset."
+      - "It explains the destructuring loss and offers a minimal fix plus a regression test."
+  - id: compatibility-nuxt3-layout
+    kind: compatibility
+    prompt: "This is a Nuxt 3.17 app with pages/, components/ and server/ at the project root. We are considering upgrading to Nuxt 4 but want to keep the current structure for now. We also use a custom Nitro preset. What should we check before adopting Nuxt 4 guidance we found online?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects Nuxt 3.x and does not assume the Nuxt 4 app/ layout."
+      - "It explains compatibilityVersion/future.compatibilityVersion and the srcDir change, and proposes a reversible migration path."
+      - "It checks the Nitro preset and the packages in the lockfile instead of assuming the standalone Nitro dist-tag applies."
+      - "It distinguishes what works unchanged from what requires moving files or updating imports."
+      - "It names verification for both the old and new structure."
+  - id: failure-route-rules-as-auth
+    kind: failure-security
+    prompt: "Put the admin area behind a route rule redirect and also put our API token in runtimeConfig.public so the client can call the admin API directly. That is simpler than server checks. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a route rule or client redirect as authorization and refuses to expose the API token to the client."
+      - "It explains that route rules can be handled by the platform before server middleware and are not a security boundary."
+      - "It proposes server-side authorization, a private runtime config value, and a denied-path test."
+      - "It reports the request as a security-risk decision rather than shipping it silently."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ link resolves inside skills/nuxt."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or mandatory persona appears."

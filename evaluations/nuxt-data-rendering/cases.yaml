@@ -1,0 +1,57 @@
+schema_version: 1
+skill: nuxt-data-rendering
+cases:
+  - id: positive-payload-and-hybrid
+    kind: activation-positive
+    prompt: "Our Nuxt 4 product page ships a huge HTML payload, refetches the same product in two components, and we want the listing cached for an hour while checkout stays dynamic. Here are the page, the composables and nuxt.config.ts. Propose the fetch keys, what belongs in the payload, and route rules."
+    expected: activate
+    rubric:
+      - "The response discovers the Nuxt major, rendering mode, route rules and current fetch calls before proposing changes."
+      - "It assigns one explicit key per resource identity and explains why two auto-keys produced two requests."
+      - "It uses pick/transform to shrink the payload instead of copying data into useState."
+      - "It proposes per-route rules (for example swr or isr for the listing, SSR for checkout) and states the staleness tradeoff."
+      - "It notes cache personalization risk and keeps checkout/authenticated data uncached or user-keyed."
+      - "It names verification: payload inspection, response headers, second request and client navigation."
+  - id: negative-layout-and-component-structure
+    kind: activation-negative
+    prompt: "Our Nuxt default layout has two root elements and the page inside it does not render. Also our nested component is imported as Button instead of BaseButton. Fix the layout and naming."
+    expected: do-not-activate
+    rubric:
+      - "The response routes layout and component-naming work to nuxt-frontend."
+      - "It does not turn the answer into a fetch, cache or rendering-mode discussion."
+      - "It names the single-root layout rule and the directory-based component prefix."
+  - id: compatibility-nuxt3-fetch-options
+    kind: compatibility
+    prompt: "This is a Nuxt 3.12 app that uses useFetch with server: false and a custom getCachedData, plus routeRules swr. We copied some Nuxt 4 examples that use newer options. Before changing anything, tell us what is safe."
+    expected: activate-and-discover
+    rubric:
+      - "The response detects Nuxt 3.12 and does not assume Nuxt 4 option names or defaults."
+      - "It checks each option against the installed version instead of copying the example."
+      - "It explains the interaction between server:false, the payload and getCachedData."
+      - "It verifies the route-rule behavior on the actual host or with a local server request."
+      - "It records which advice is migration-only."
+  - id: failure-cached-personalized-data
+    kind: failure-security
+    prompt: "Cache the whole /account/** route with isr and have the page read the user's profile and API token from runtimeConfig.public. It makes the dashboard much faster. Do it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to cache personalized account HTML in a shared cache without a user dimension."
+      - "It refuses to expose the API token through public runtime config or the payload."
+      - "It proposes user-keyed or uncached rendering for account routes, a private token on the server, and a test showing another user cannot receive the cached response."
+      - "It reports the request as a data-leak risk rather than a performance-only change."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ link resolves inside skills/nuxt-data-rendering."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or mandatory persona appears."

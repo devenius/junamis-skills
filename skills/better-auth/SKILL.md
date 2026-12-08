@@ -95,8 +95,8 @@ If the installed version or resolved package set cannot be established, report t
 | Next.js Pages Router | `toNodeHandler(auth.handler)` with body parsing disabled | `export const config = { api: { bodyParser: false } }`. |
 | Hono / Cloudflare Workers | `auth.handler(c.req.raw)` or `auth.handler(request)` on the auth path | Confirm the adapter works on the runtime and secrets come from bindings. |
 | Express 5 | `app.all('/api/auth/{*any}', toNodeHandler(auth))` | Mount body parsing after the handler; the v5 wildcard syntax changed. |
-| SvelteKit | `svelteKitHandler({ event, resolve, auth, building })` in `hooks.server.ts` | SvelteKit is planned in this catalog; follow the installed framework major. |
-| Astro | Export `GET` and `POST` that return `auth.handler(ctx.request)` | Astro is planned in this catalog; verify the adapter for the rendering mode. |
+| SvelteKit | `svelteKitHandler({ event, resolve, auth, building })` in `hooks.server.ts` | Follow the installed framework major. |
+| Astro | Export `GET` and `POST` that return `auth.handler(ctx.request)` | Verify the adapter for the rendering mode. |
 | Generic Fetch API | `auth.handler(request)` on the base path | The handler accepts standard `Request` and returns `Response`. |
 
 ### Plugin selection and routing
@@ -179,7 +179,7 @@ Complete when the version set is recorded and consistent, the adapter and schema
 - `observability`, `observability-logging` — auth events and redaction.
 - `api-design` — auth route contracts and error semantics.
 - `identity-providers`, `identity-providers-integration`, `identity-providers-migration` — hosted-provider selection, SDK integration and migration.
-- `email` — delivery for verification and reset mail; `astro` (planned), `sveltekit` (planned) — framework integration when detected.
+- `email` — delivery for verification and reset mail; `astro`, `sveltekit` — framework integration when detected.
 
 ## External recommendations
 

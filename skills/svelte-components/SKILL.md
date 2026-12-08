@@ -27,7 +27,7 @@ Activate when:
 ## When not to use
 
 - Reactivity semantics, stores, effects or update timing are the subject: use `svelte-reactivity`.
-- Route `load`, form actions or SSR architecture are the subject: use the `sveltekit*` skills (planned).
+- Route `load`, form actions or SSR architecture are the subject: use the `sveltekit*` skills.
 - Test harness setup and assertions are the subject: use `svelte-testing`.
 - Generic design-system, form, layout or feedback method belongs to `frontend` and `frontend-*`.
 - The accessibility standard itself (WCAG criteria, screen-reader method) belongs to `frontend-accessibility`; this skill covers the Svelte wiring.
@@ -155,7 +155,7 @@ Add a keyboard check (tab order, focus on open/close), a visual check at support
 - `frontend-components`, `frontend-accessibility`, `frontend-feedback` and `frontend-forms` — generic component, accessibility and state UX method.
 - `typescript` — typed props, generics and `svelte-check`.
 - `state-management` — only when the component API exposes shared application state.
-- `sveltekit-frontend` (planned) — layouts, pages and navigation around the component.
+- `sveltekit-frontend` — layouts, pages and navigation around the component.
 
 ## External recommendations
 

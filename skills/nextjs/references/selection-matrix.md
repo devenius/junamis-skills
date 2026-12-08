@@ -52,8 +52,8 @@ Load when a Next.js request is broad enough that several capabilities could appl
 | Multi-row invariants and isolation | `database` | `database-transactions` |
 | Authorization policy and session model | `security` | `authentication`, `authentication-authorization` |
 | Rollout, health checks, rollback | `devops`, `devops-deployment` | — |
-| Measurement and budgets | `performance`, `react-performance` | `frontend-performance` (planned) |
-| Test strategy and browser tooling | `react-testing` for component harnesses | `testing`, `playwright-setup` (planned), `frontend-testing` (planned) |
+| Measurement and budgets | `performance`, `react-performance` | `frontend-performance` |
+| Test strategy and browser tooling | `react-testing` for component harnesses | `testing`, `playwright-setup` (planned), `frontend-testing` |
 | UI, modules and platform | `frontend`, `frontend-accessibility`, `software-architecture`, `devops-deployment` | `ui-ux-design` (planned), `monorepo-structure`, `vercel` (planned) |
 
 ## Non-selection rules

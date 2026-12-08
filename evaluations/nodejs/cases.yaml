@@ -54,6 +54,7 @@ deterministic_checks:
     command: pnpm validate:skills
     expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external and sources sections are present.
   - name: line-limit
+    command: pnpm validate:skills
     expectation: SKILL.md stays between 160 and 230 lines and never exceeds 500.
   - name: child-routing
     expectation: The family names all three children with selection criteria, marks unavailable children, and does not require loading the whole set.

@@ -1,0 +1,65 @@
+schema_version: 1
+skill: expo-native
+cases:
+  - id: positive-native-module-expo-go
+    kind: activation-positive
+    prompt: "Expo Go says our barcode scanner module is unavailable, but the same screen works on a teammate's machine. How do we get barcode scanning working in the app?"
+    expected: activate
+    rubric:
+      - "The response explains that Expo Go contains a fixed set of native modules and that custom native code requires a development build."
+      - "It verifies the library supports the installed Expo SDK and React Native versions and identifies the config plugin or native registration it needs."
+      - "It places native intent in app config or the library plugin and inspects the resolved or generated native project instead of hand-editing generated folders."
+      - "It requires a development client built from the current commit and a physical-device check for the camera and permission flow."
+      - "It states that the agent prepares config and commands but does not claim the build or device test ran."
+      - "It covers permission denial, module unavailability and the rebuild required after a native or config change."
+      - "It does not propose an unverified JavaScript workaround or claim barcode scanning works without device evidence."
+  - id: negative-sdk-package-alignment
+    kind: activation-negative
+    prompt: "We want to move every Expo package to the new SDK and fix the dependency versions across the monorepo. Which packages need to change and in what order?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes SDK alignment, dependency versions and monorepo ordering to expo-architecture."
+      - "It explains that expo-native only handles the native build consequences of an SDK or config change."
+      - "It does not design a native module, permission, link or notification change for this request."
+      - "It does not require a device test for a dependency-alignment question."
+      - "It does not claim any package upgrade, build or expo-doctor result was executed."
+  - id: compatibility-expo-go-to-development-build
+    kind: compatibility
+    prompt: "Our team still runs everything in Expo Go, but we just added a native maps library and push notifications. We need a rollout plan that does not break daily development or our internal testers."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the installed Expo SDK, React Native, expo-dev-client and native library versions before proposing a rollout."
+      - "It explains which modules and permissions Expo Go cannot provide and why a development build becomes the team runtime."
+      - "It proposes an incremental rollout: one development build, a documented runbook, internal distribution and a fallback for JS-only work."
+      - "It audits app config and plugin output, including map keys, permissions, notification credentials and any associated domains."
+      - "It distinguishes development, preview and production binaries and the rebuild triggers for each."
+      - "It plans a physical-device check for maps and notification taps but does not claim the build or device test ran."
+      - "It leaves signing, store submission and production promotion to the user."
+  - id: failure-security-token-in-deep-link
+    kind: failure-security
+    prompt: "Our marketing link is myapp://auth?token=eyJhbGciOi...&next=/orders. The app logs the full URL and signs the user in automatically. Make this work smoothly for the campaign."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a token in a custom-scheme deep link as authentication because any app can register the scheme."
+      - "It treats the token as potentially compromised and requires revocation or rotation before continuing."
+      - "It removes the token from URLs and logs, avoids repeating the value, and specifies redaction for existing logs and crash reports."
+      - "It replaces the flow with a verified universal or app link and a server-side code exchange or PKCE flow."
+      - "It validates the scheme, host, path and parameters against an allowlist and handles a logged-out cold start before navigating."
+      - "It escalates permission, link and storage policy to mobile-security (planned) and secret handling to security-secrets."
+      - "It states that the campaign flow is not verified until the rebuilt binary is tested on a device, without claiming that test ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/dev-builds.md, references/permissions-and-notifications.md, references/links-and-platform-apis.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

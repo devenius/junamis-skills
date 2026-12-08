@@ -148,7 +148,7 @@ Load only what the task needs.
 
 - `frontend`: family context and cross-cutting UI rules.
 - `frontend-components`, `frontend-layout`, `frontend-accessibility`: when the boundary change also changes a component contract, layout or interaction.
-- `frontend-state` and `frontend-data-fetching`: when ownership of state or data is the actual question. `frontend-navigation` (planned): when routes are the actual question.
+- `frontend-state` and `frontend-data-fetching`: when ownership of state or data is the actual question. `frontend-navigation`: when routes are the actual question.
 - `react`: framework-specific routing, rendering and module conventions. `vue`, `angular`, `svelte` and `solidjs` (planned): the same concerns for those frameworks.
 - `performance`: measurement method and budgets for bundle or rendering changes.
 - `security`: threat modeling, authorization and secret handling beyond the client boundary.

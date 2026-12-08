@@ -37,7 +37,7 @@ The task resolves here when the question is **how React UI is composed and behav
 - Route tree, route groups, parallel routes, locale segments or URL architecture: `nextjs-architecture`.
 - Design tokens, variants, visual hierarchy or a component library API: `frontend-components` or `ui-ux-design` (planned); Next.js adds nothing.
 - General React state, effects, reducers or context design: `react-state` and `react-hooks`.
-- A measured bundle or interaction regression: `nextjs-performance` or `frontend-performance` (planned) after a baseline.
+- A measured bundle or interaction regression: `nextjs-performance` or `frontend-performance` after a baseline.
 
 ## Project discovery
 
@@ -177,8 +177,8 @@ Load on demand; none is mandatory. If a named sibling is absent, apply this skil
 - `nextjs-architecture` — owns route tree, route groups and URL structure.
 - `react`, `react-hooks`, `react-state`, `react-components` — canonical React technique; this skill supplies the Next.js adaptation.
 - `frontend-components`, `frontend-forms`, `frontend-feedback`, `frontend-accessibility`, `frontend-state` — canonical frontend practice; do not duplicate it.
-- `frontend-navigation` (planned) — general navigation model; this skill maps it to `next/link` and `next/navigation`.
-- `frontend-testing` (planned) and `playwright-flows` (planned) — browser and component verification strategy.
+- `frontend-navigation` — general navigation model; this skill maps it to `next/link` and `next/navigation`.
+- `frontend-testing` and `playwright-flows` (planned) — browser and component verification strategy.
 - `state-management-tanstack-query` — only when client-side server-state caching is genuinely needed alongside RSC.
 
 ## External recommendations

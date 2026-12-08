@@ -32,7 +32,7 @@ Activate this skill when:
 - **Where fetched data sits relative to other client state.** Use `frontend-state`.
 - **Form validation and submission UX.** Use `frontend-forms`; this skill owns the request policy behind a mutation.
 - **Backend idempotency, pagination contracts and error taxonomy.** Use `backend-http-api` and `backend-resilience`; the client cannot invent them.
-- **Service worker and offline application architecture.** Use a PWA or `frontend-performance` skill (planned); this skill covers the fetch and cache boundary.
+- **Service worker and offline application architecture.** Use a PWA or the `frontend-performance` skill; this skill covers the fetch and cache boundary.
 - **Authentication and authorization policy.** Use `authentication` and `authentication-authorization`.
 - **Framework-specific server rendering, server actions or loaders.** Use the detected `react`, `vue`, `angular`, `svelte` or `solidjs` skill for adapter details.
 - **Generic HTTP debugging outside a frontend data path.** Use the relevant backend or networking skill.
@@ -131,9 +131,9 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `frontend-feedback` | Loading, empty, error or optimistic presentation is the visible problem | This skill owns the request lifecycle |
 | `frontend-state` | Cache data is being copied into a global store or ownership is unclear | This skill owns the cache boundary |
 | `frontend-forms` | The mutation is a form submission | This skill owns the request policy |
-| `frontend-performance` (planned) | Waterfalls, payload size or Core Web Vitals are measured problems | This skill supplies fetch-level techniques |
+| `frontend-performance` | Waterfalls, payload size or Core Web Vitals are measured problems | This skill supplies fetch-level techniques |
 | `frontend-accessibility` | A broader review of announcements and focus is needed | This skill supplies the lifecycle |
-| `frontend-security` (planned) | Cache isolation, CSRF or response handling dominates | Add a security review |
+| `frontend-security` | Cache isolation, CSRF or response handling dominates | Add a security review |
 | `react` (ready); `vue`, `angular`, `svelte`, `solidjs` (planned) | Framework loaders, server components or reactivity change the implementation | Adapter details only |
 | `testing` | A test strategy or new test level is missing | This skill names the network scenarios |
 | `security` | Credentials, CORS, CSRF or cache poisoning cross a trust boundary | Security owns the control decision |

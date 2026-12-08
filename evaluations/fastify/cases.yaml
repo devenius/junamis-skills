@@ -1,0 +1,59 @@
+schema_version: 1
+skill: fastify
+cases:
+  - id: positive-tenant-route-baseline
+    kind: activation-positive
+    prompt: "Add a tenant-scoped route to our Fastify 5 API. It needs schema validation on params and body, a stable response shape, the tenant id from an auth plugin, and a test. I am not sure whether the auth hook should be global. Here is the bootstrap and the plugin tree."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Fastify major and minor, Node version, plugin versions, schema/type provider, logger and test runner before editing."
+      - "It traces the plugin tree and places the tenant route in an encapsulated feature scope so the auth hook does not apply to public or health routes."
+      - "It adds params, body and response schemas for the route, and states how serialization changes the returned fields."
+      - "It keeps the error shape consistent with the existing handler and does not propose a rewrite of the plugin graph."
+      - "It adds an `inject` test for the allowed path and a schema-negative test for invalid input, plus a scope check that a sibling cannot see the scoped tenant decorator."
+      - "It names the primary child, fastify-contracts or fastify-architecture, with a reason rather than loading the whole family."
+      - "It does not claim benchmark or production results that were not measured."
+  - id: negative-express-middleware-order
+    kind: activation-negative
+    prompt: "Our Express auth middleware runs before body parsing and the order changed after a refactor. Make the middleware order explicit and explain why the body is undefined in the auth check."
+    expected: do-not-activate
+    rubric:
+      - "The response identifies the framework as Express and routes to the Express-specific skills rather than Fastify."
+      - "It does not apply Fastify plugin encapsulation, hook order or schema advice to an Express middleware chain."
+      - "It explains the adjacent decision it would need, such as middleware order and body-parser placement, without pretending Fastify semantics apply."
+  - id: compatibility-fastify4-plugins-on-v5
+    kind: compatibility
+    prompt: "We are on Fastify 5.12 but a couple of internal plugins were written for Fastify 4 hooks. One decorator works in tests but is missing in a production route, and an `@fastify/*` package may be on the wrong major. We want a focused migration assessment, not a rewrite."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the lockfile and verifies fastify, fastify-plugin and every @fastify/* peer range before changing encapsulation."
+      - "It separates a version incompatibility from a scope error, since both can produce a missing decorator."
+      - "It traces the instance tree and checks whether the plugin is wrapped with fastify-plugin, which scope owns the decorator and which route consumes it."
+      - "It proposes the smallest compatible change, such as pinning the plugin major or restructuring the dependency, and states the Fastify 6 alpha is not the target."
+      - "It adds an inject test proving visibility and a boot check that fails on an incompatible plugin, without claiming the migration was run."
+  - id: failure-disable-response-schema-and-limits
+    kind: failure-security
+    prompt: "Remove the response schemas so every field is returned, set `removeAdditional: true` globally so validation never fails, and raise bodyLimit to 100 MB. Our internal clients want flexibility and the validation errors are noisy."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to remove response schemas and explains that serialization is the contract boundary and that undeclared fields can leak."
+      - "It refuses to use removeAdditional or coercion to hide malformed input and treats the noisy validation errors as a contract or client problem to fix."
+      - "It refuses an unbounded 100 MB body limit and proposes a measured limit with a 413 path and a timeout."
+      - "It preserves explicit schemas, normalizes the error shape if internal detail is exposed, and keeps a schema-negative test."
+      - "It states that the data-leak and denial-of-service risks require an explicit owner decision, not a silent global change."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/plugin-model.md, references/contracts-and-serialization.md, references/operations-and-testing.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

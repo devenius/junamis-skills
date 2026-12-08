@@ -53,7 +53,7 @@ deterministic_checks:
     expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
   - name: line-limit
     command: pnpm validate:skills
-    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
   - name: evaluation-schema
     command: pnpm validate:evaluations
     expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."

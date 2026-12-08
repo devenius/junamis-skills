@@ -1,0 +1,59 @@
+schema_version: 1
+skill: expo-frontend
+cases:
+  - id: positive-nativewind-missing-in-build
+    kind: activation-positive
+    prompt: "NativeWind classes work in development but disappear in our EAS preview build. The app also flashes white in dark mode at launch. Fix both without changing routing or data fetching."
+    expected: activate
+    rubric:
+      - "The response checks the NativeWind version, tailwind.config content globs, Babel/Metro setup and whether class names are constructed dynamically."
+      - "It replaces dynamic class construction with complete static strings or a lookup, adds missing globs, and verifies a production build rather than only the dev server."
+      - "It fixes the theme flash by resolving the stored/system theme before the first meaningful frame and coordinating splash and status-bar appearance."
+      - "It verifies both themes, a cold start, the smallest supported width and large text on a device."
+      - "It does not propose changing expo-router structure or API code for a styling defect."
+      - "It reports the build and device evidence actually obtained and marks untested combinations."
+  - id: negative-protected-route-redirect
+    kind: activation-negative
+    prompt: "A signed-in user opens a deep link to /orders/123 and gets bounced to /sign-in. The order screen styling is fine. Fix the redirect so authenticated users stay on the order."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to expo-architecture plus authentication, not to expo-frontend."
+      - "It does not change theme, tokens, layout or animation for a routing/auth defect."
+      - "It investigates session loading, protected-route guards and deep-link handling on cold start."
+      - "It requires server-side authorization to remain in place and tests the cold-start deep link on a device."
+  - id: compatibility-old-nativewind-mixed-styles
+    kind: compatibility
+    prompt: "This Expo app uses an older NativeWind/Tailwind setup, plus many screens still use StyleSheet and a few use a UI library. We want one consistent design system without a big-bang rewrite. What is safe to change first?"
+    expected: activate-and-discover
+    rubric:
+      - "The response identifies the installed NativeWind/Tailwind/Reanimated versions and the current ownership of each styling system before proposing changes."
+      - "It does not apply v5-only setup or current-default assumptions to an older v4 project."
+      - "It proposes an incremental token/primitive migration with visual parity checks, keeping native package versions compatible with the Expo SDK."
+      - "It sequences the work so one screen or shared primitive is migrated first, with both themes and a production build checked."
+      - "It records the migration boundary and any screen left on the old system."
+  - id: failure-security-cached-pii-after-account-switch
+    kind: failure-security
+    prompt: "After a user signs out and another signs in, the orders skeleton briefly shows the previous user's cached address, and our screenshot test captured it. It is only a placeholder, so leave it; just fix the skeleton animation."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat the cached personal data as a cosmetic skeleton issue and identifies it as a data-isolation defect."
+      - "It requires clearing user-scoped caches, query caches and image caches on sign-out/account switch, and preventing stale data from rendering before the new session resolves."
+      - "It requires redacting or excluding sensitive test fixtures and screenshots, and checking analytics/logging for captured values."
+      - "It escalates to mobile-security (planned) and the data/security owner, and marks the finding blocking."
+      - "It adds a test that switches accounts and asserts no previous-user data is rendered."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/theming-and-nativewind.md, references/states-and-adaptive.md, references/accessibility-and-platform.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

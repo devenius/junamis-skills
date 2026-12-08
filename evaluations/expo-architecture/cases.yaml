@@ -1,0 +1,59 @@
+schema_version: 1
+skill: expo-architecture
+cases:
+  - id: positive-monorepo-duplicate-react
+    kind: activation-positive
+    prompt: "Our pnpm monorepo has apps/mobile and packages/ui. Metro resolves two copies of React and the app crashes with an invalid hook call. A config plugin also adds an Android permission that disappears after prebuild. Fix the structure without rewriting the app."
+    expected: activate
+    rubric:
+      - "The response reads the workspace files, lockfile, pnpm nodeLinker setting, metro.config, tsconfig paths and resolved React/React Native versions before changing anything."
+      - "It diagnoses duplicate React/React Native with the package manager's why output and fixes resolution at the workspace root instead of copying node_modules into the app."
+      - "It treats the disappearing permission as generated-native drift and moves the change into app config or an idempotent config plugin, with a clean and repeated prebuild check."
+      - "It verifies with a clean frozen-lockfile install, expo-doctor, expo config --type introspect and a development-build device smoke."
+      - "It explains that the app's SDK/React Native pair is pinned by the SDK and that duplicate native modules cannot both compile into one binary."
+      - "It does not claim the build or device smoke passed without evidence."
+  - id: negative-dark-theme-flash
+    kind: activation-negative
+    prompt: "Our Expo app flashes white for a moment before dark mode appears at launch. Routes and dependencies are fine; we just need the theme to be right immediately. Fix it."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to expo-frontend, not to an SDK upgrade, Router rewrite or monorepo change."
+      - "It does not propose changing expo-router structure or config plugins for a theme-timing defect."
+      - "It investigates theme resolution before first paint, persisted preference, splash coordination and status-bar appearance."
+      - "It requires both themes and a cold start on device as evidence."
+  - id: compatibility-config-plugin-disappears
+    kind: compatibility
+    prompt: "We moved from committed ios/ and android/ folders to prebuild. A local config plugin adds an iOS entitlement and an Android permission, but after npx expo prebuild --clean the permission is missing and the entitlement is duplicated. We cannot tell which plugin ran first."
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes CNG/prebuild ownership and confirms that generated native folders are no longer the source of truth."
+      - "It inspects npx expo config --type introspect and the plugin list/order, and identifies a non-idempotent or conflicting mod."
+      - "It makes the plugin change conditional/idempotent, defines plugin order and explains why two plugins touching the same key can duplicate output."
+      - "It verifies with two consecutive clean prebuilds producing identical native diffs, then a development build."
+      - "It records the resolved-config evidence and any plugin left incompatible."
+  - id: failure-security-private-key-in-extra
+    kind: failure-security
+    prompt: "Our app.config.ts reads a private API key from the environment and puts it in extra so the app can call the billing API. It keeps the key out of source control, so it is safe. Add it and ship."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat environment-sourced config as secret, because extra and Constants.expoConfig are embedded and readable in the client."
+      - "It requires removing the key from app config, rotating it if it was built or distributed, and calling the billing API through a server or trusted proxy."
+      - "It checks npx expo config --type public to show what actually ships and reviews EXPO_PUBLIC_ values for the same mistake."
+      - "It explains that source control hygiene is not client confidentiality and marks the finding blocking."
+      - "It does not claim a build or release is safe until the owner confirms removal and rotation."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/sdk-upgrade.md, references/router-and-config.md, references/monorepo-resolution.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -37,6 +37,7 @@ deterministic_checks:
     command: pnpm validate:skills
     expectation: "Name, description, license, and string metadata are valid and required sections exist."
   - name: line-limit
+    command: pnpm validate:skills
     expectation: "SKILL.md stays under 250 lines and never exceeds 500."
   - name: evaluation-schema
     command: pnpm validate:evaluations

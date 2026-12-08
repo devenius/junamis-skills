@@ -36,7 +36,7 @@ Activate when:
 | Theme tokens, `@theme`, source detection, plugins or a v3→v4 migration | `tailwindcss-configuration` |
 | Cascade, specificity or hand-written CSS architecture | `html-css-css` |
 | A dedicated WCAG audit, keyboard model or assistive-technology test | `frontend-accessibility` |
-| Core Web Vitals, JavaScript bundles, images or rendering profiles | `frontend-performance` (planned); this skill measures CSS only |
+| Core Web Vitals, JavaScript bundles, images or rendering profiles | `frontend-performance`; this skill measures CSS only |
 | One missing utility or one broken class | Fix it with `tailwindcss-components` or `tailwindcss-configuration`; do not start a programme |
 | Copied shadcn/ui component verification | `shadcn-ui-validation` |
 | General code review, formatting policy or dependency upgrades | The relevant engineering or tooling skill |
@@ -181,7 +181,7 @@ Load only what the task needs; none is mandatory.
 - `tailwindcss-configuration`: theme tokens, `@theme`, `@source`, plugins, dark-mode mechanism and migration.
 - `html-css` and `html-css-css`: page semantics, cascade, custom properties and CSS architecture outside Tailwind.
 - `frontend-accessibility`: the audit method behind focus, contrast and assistive-technology evidence.
-- `frontend-performance` (planned): measured Web Vitals and rendering budgets beyond CSS.
+- `frontend-performance`: measured Web Vitals and rendering budgets beyond CSS.
 - `testing-visual`: visual-regression strategy and tooling.
 - `shadcn-ui-validation`: copied-component validation and upgrade regression.
 - `software-engineering-code-review`: review discipline when the quality pass is part of a larger change.

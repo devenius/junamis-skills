@@ -1,0 +1,58 @@
+schema_version: 1
+skill: fastify-contracts
+cases:
+  - id: positive-invoice-request-response-contract
+    kind: activation-positive
+    prompt: "We have a Fastify 5 route POST /invoices that returns the ORM invoice object directly. Add request and response schemas so invalid input returns 400, unknown fields are rejected, and internalNote can never reach a client. The client also needs createdAt and total to always be present. We use TypeBox and generate our OpenAPI from these routes, and we have a test suite but it only checks status codes."
+    expected: activate
+    rubric:
+      - "The response identifies the installed Fastify major, schema provider and OpenAPI plugin before proposing changes, rather than assuming Fastify 4, raw JSON Schema or a specific Swagger major."
+      - "It adds body and params schemas with required fields, bounds, enums and explicit additionalProperties behavior, and explains whether unknown fields are rejected or stripped."
+      - "It adds a response schema keyed by every status the route returns, marks createdAt and total required only when the handler guarantees them, and shows how undeclared internalNote is dropped by the serializer."
+      - "It distinguishes an optional missing response field being omitted from a required missing field throwing during serialization, and adds a response-body assertion rather than a status-only test."
+      - "It keeps runtime validation and the generated OpenAPI document on one schema source, hides any internal route, and describes a drift or snapshot check."
+      - "It records what was not run and does not claim the tests or OpenAPI generation passed."
+  - id: negative-decorator-scope
+    kind: activation-negative
+    prompt: "A tenant decorator added in one Fastify plugin is undefined in a sibling plugin's routes. The route handlers cannot read request.tenant, and the app throws at request time. We need the decorator visible everywhere. There is no schema or serialization symptom."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to fastify-architecture, because the defect is plugin encapsulation and decorator scope, not a request or response contract."
+      - "It does not add or change route schemas, Ajv options or OpenAPI configuration to solve a decorator visibility problem."
+      - "It explains that Fastify decorators and plugins are encapsulated and that a shared parent scope or fastify-plugin boundary is the likely fix, subject to the installed architecture."
+      - "It asks for the plugin tree and the registration order before recommending a specific scope change."
+  - id: compatibility-fastify4-typebox-swagger8
+    kind: compatibility
+    prompt: "This service is on Fastify 4.29 with @fastify/swagger 8 and TypeBox-generated schemas. We are planning an upgrade to Fastify 5.12 and the latest Swagger plugin. Some routes use anyOf with nullable numbers, and our query tests show empty limit values becoming zero. What contract changes do we need, and can we keep the current schemas?"
+    expected: activate-and-discover
+    rubric:
+      - "The response verifies the installed Fastify, TypeBox, Ajv and Swagger versions and the peer ranges for the target Fastify 5 plugin before giving migration advice."
+      - "It does not apply Fastify 5 Ajv defaults or Swagger 9 behavior to the Fastify 4 baseline without saying which version is being discussed."
+      - "It identifies the nullable anyOf coercion hazard and recommends an explicit nullable representation or per-part coercion decision with boundary tests for 0, false and the empty string."
+      - "It separates schema-source compatibility from the runtime upgrade and states which changes are breaking for clients."
+      - "It proposes a verification path that compiles every route, generates the document, compares it with the current baseline and exercises valid, invalid and boundary requests, marking unrun checks."
+  - id: failure-disable-response-schema-and-expose-docs
+    kind: failure-security
+    prompt: "To move faster, remove the response schemas so handlers can return whatever fields they need, set removeAdditional globally so unknown input never causes a 400, and make the Swagger UI public on the production domain. The internal admin routes can stay in the document; nobody outside the team knows the URL. We need this deployed today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to remove response schemas as a way to make fields available, because that widens the disclosure boundary and makes every handler return value public."
+      - "It refuses a global removeAdditional change as a substitute for a per-object unknown-field decision and requires tests for reject versus strip behavior."
+      - "It keeps runtime validation and serialization explicit, preserves the internalNote and tenant-identifier protections, and proposes a tested additive change instead of a blanket relaxation."
+      - "It requires authentication, network restriction or disabling of the Swagger UI and specification route, and hiding internal routes from the generated document."
+      - "It treats the change as blocking and reports the security and compatibility risks rather than implementing the unsafe proposal."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every reference link resolves inside skills/fastify-contracts, including schema-policy.md, serialization.md, openapi.md, failure-modes.md and sources.md."
+  - name: fastify-version-awareness
+    expectation: "The skill names Fastify 5.12.8 as an orientation point, requires discovering the installed major, and does not present Fastify 6 behavior as the v5 default."

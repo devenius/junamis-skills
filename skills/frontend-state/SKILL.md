@@ -31,8 +31,8 @@ Activate this skill when:
 - **Fetching, cache keys, cancellation, retries and invalidation.** Use `frontend-data-fetching`; this skill decides ownership, not request policy.
 - **Loading, empty, error and optimistic presentation.** Use `frontend-feedback`.
 - **Field-level form state and validation.** Use `frontend-forms`; this skill covers drafts that must survive navigation or multiple tabs.
-- **Routing structure, route guards and navigation UI.** Use `frontend-navigation` (planned); this skill covers state carried in the URL.
-- **Component composition and rendering performance.** Use `frontend-components` for composition and `frontend-performance` (planned) for measured rendering cost.
+- **Routing structure, route guards and navigation UI.** Use `frontend-navigation`; this skill covers state carried in the URL.
+- **Component composition and rendering performance.** Use `frontend-components` for composition and `frontend-performance` for measured rendering cost.
 - **Backend session, authorization or persistence design.** Use `authentication` and `backend` skills; client state is not an authority.
 - **Global architecture or framework selection.** Use `frontend` or `frontend-architecture`.
 - **Framework-specific store, signal or hydration APIs.** Use the detected `react`, `vue`, `angular`, `svelte` or `solidjs` skill for adapter details.
@@ -134,9 +134,9 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `frontend-data-fetching` | The value is server data and cache policy is the real question | This skill decides ownership; that skill owns fetch and cache mechanics |
 | `frontend-feedback` | Async state needs loading, empty, error or optimistic presentation | This skill supplies the state boundary |
 | `frontend-forms` | Field validation and submission are the subject | This skill covers cross-route drafts and persistence |
-| `frontend-navigation` (planned) | Routes, guards, links and focus on navigation dominate | This skill covers state carried in the URL |
+| `frontend-navigation` | Routes, guards, links and focus on navigation dominate | This skill covers state carried in the URL |
 | `frontend-architecture` | The component and feature boundaries themselves are wrong | This skill works within the boundary |
-| `frontend-performance` (planned) | Rerender or hydration cost is measured as a problem | This skill supplies the state shape |
+| `frontend-performance` | Rerender or hydration cost is measured as a problem | This skill supplies the state shape |
 | `frontend-accessibility` | Focus and announcement on URL changes need a broader review | This skill supplies the state behavior |
 | `react` (ready); `vue`, `angular`, `svelte`, `solidjs` (planned) | Store, signal, router or hydration APIs are framework-specific | Adapter details only |
 | `testing` | A test strategy or new test level is missing | This skill names the state scenarios |

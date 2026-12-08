@@ -34,7 +34,7 @@ Do not activate for a pure correctness bug, a security review, or a capacity pur
 - The task is to implement and benchmark a specific fix: use `performance-optimization` (planned).
 - The question is how much traffic, concurrency or headroom a system needs: use `performance-capacity` (planned).
 - Users are currently failing: stabilise and roll back first; analyse performance afterwards.
-- The task is browser-only bundle or rendering work: use `frontend-performance` (planned).
+- The task is browser-only bundle or rendering work: use `frontend-performance`.
 - The task is query plans or indexes: use `database-performance`.
 - The task is load-test design and execution: use `testing-load`.
 - The task is instrumentation design: use `observability`.
@@ -154,7 +154,7 @@ Family children — select by need, never load all:
 - `performance-optimization` (planned) — evidence-driven change, benchmark design and regression gates. Use when the cause is known and a change is approved.
 - `performance-capacity` (planned) — workload, concurrency, throughput and saturation. Use for headroom, scaling or limit questions.
 
-Cross-domain, only when the task requires them: `frontend-performance` (planned) (browser rendering, bundles, images, hydration), `database-performance` (query plans, indexes, pooling), `testing-load` (load-test design and execution), `observability` (metrics, traces, logs and SLO instrumentation).
+Cross-domain, only when the task requires them: `frontend-performance` (browser rendering, bundles, images, hydration), `database-performance` (query plans, indexes, pooling), `testing-load` (load-test design and execution), `observability` (metrics, traces, logs and SLO instrumentation).
 
 If a related skill is unavailable, use this skill's method and state the gap rather than inventing that skill's guidance.
 

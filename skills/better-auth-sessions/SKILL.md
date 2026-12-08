@@ -164,7 +164,7 @@ Complete when effective cookie attributes, lifetimes, cache staleness and storag
 - `testing`, `testing-integration`, `testing-end-to-end` — lifecycle, revocation and denial tests.
 - `observability`, `observability-logging` — auth events, alerting and redaction.
 - `reliability-incident-response` — mass-logout or store-outage response.
-- `email` (planned) — verification and reset delivery.
+- `email` — verification and reset delivery.
 
 ## External recommendations
 

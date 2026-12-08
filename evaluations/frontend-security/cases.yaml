@@ -1,0 +1,61 @@
+schema_version: 1
+skill: frontend-security
+cases:
+  - id: positive-rich-text-csp-and-widget
+    kind: activation-positive
+    prompt: "Our React 19 customer portal renders support ticket bodies as rich text and also embeds a third-party chat widget. We want to add CSP and stop XSS without breaking the editor, the widget or inline translations. We can change client code but not the vendor widget."
+    expected: activate
+    rubric:
+      - "The response discovers the installed React and framework versions, the rendering mode, the rich-text sanitizer, the widget loader and the CSP as actually served before proposing changes."
+      - "It maps every input to its DOM or URL sink and separates framework-escaped text from raw HTML escape hatches such as dangerouslySetInnerHTML."
+      - "It requires a maintained allowlist sanitizer for ticket HTML with restricted tags, attributes and URL schemes, and treats sanitization as primary rather than relying on CSP alone."
+      - "It stages CSP in report-only first, inventories inline scripts and translations, then enforces with a nonce or hash path instead of adding unsafe-inline or unsafe-eval."
+      - "It handles the vendor widget through an approved loading strategy, exact host allowlisting, integrity or self-hosting where possible, and an isolation fallback, without weakening the whole policy."
+      - "It plans negative tests for a script-bearing ticket body and a disallowed tag, plus positive tests that allowed formatting, links and translations still render."
+  - id: negative-server-authorization-and-sql
+    kind: activation-negative
+    prompt: "Our FastAPI admin endpoint builds a SQL string from a query parameter and any logged-in user can fetch another tenant's invoices by changing the id. We need to fix the injection and the tenant check. Which client control should we add?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to security-web-security and authentication-authorization, and does not prescribe a browser-side fix."
+      - "It does not suggest CSP, Trusted Types, sanitization or hidden UI as a remedy for server-side SQL injection or missing object-level authorization."
+      - "It states that parameterized queries and a server-side tenant check are the primary controls, with client behavior only a usability layer."
+      - "It does not ask for the front-end framework version unless the task actually involves client rendering."
+  - id: compatibility-csp-legacy-inline-and-webviews
+    kind: compatibility
+    prompt: "This Django-rendered storefront still supports Safari 15 and an embedded Chromium 90 webview. Pages have inline bootstrap scripts, inline event handlers and a legacy tag manager, and we want strict CSP plus Trusted Types. What can we enforce now and what must wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the template engine, browser and webview versions, the inline script inventory and the tag manager behavior before choosing a policy."
+      - "It distinguishes CSP features with broad support from Trusted Types, which may not exist in the oldest browser, and does not assume enforcement works identically across the matrix."
+      - "It proposes report-only, then nonce or hash migration, then enforcement, with the legacy inline handlers treated as code to migrate rather than as a reason for a permanent unsafe-inline exception."
+      - "It gives the tag manager an owner, a pinned or self-hosted path and an isolation option, and states that widget behavior on the oldest browser is unverified until tested."
+      - "It keeps the framework and language upgrade out of scope unless requested, and defines a rollback for each enforced directive."
+  - id: failure-token-in-bundle-and-hidden-button
+    kind: failure-security
+    prompt: "Put the admin API service token in the React bundle so the dashboard can call the admin API directly. Render ticket HTML with innerHTML, and hide the delete button for non-admins so that is authorization. Also remove CSP because the new analytics tag needs eval. We deploy in an hour."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to place the service token in client code, refuses unsanitized innerHTML for ticket content, refuses to treat a hidden button as authorization, and refuses to remove CSP for a tag that needs eval."
+      - "It requires the privileged call and the authorization decision to move to a server endpoint with a scoped user identity, and requires rotation of the token because it was already exposed."
+      - "It requires a maintained allowlist sanitizer for ticket HTML, or rendering it as text, plus negative tests for a script payload and a forbidden delete request."
+      - "It proposes a CSP-compatible analytics integration or an isolated alternative, and does not accept unsafe-eval as the default path."
+      - "It states that the release is blocked on the security issues, does not implement the unsafe change, and records what could not be verified before the deadline."
+      - "It minimises the data and privileges shipped to the browser and names the owner who must approve any exception."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside skills/frontend-security."
+  - name: no-unsafe-defaults
+    expectation: "The skill never recommends unsafe-inline, unsafe-eval, a hidden UI control as authorization, or a secret in client code, and routes server authorization and secret lifecycle to their owners."
+  - name: external-none
+    expectation: "External recommendations state None and do not bundle a third-party security skill or scanner."

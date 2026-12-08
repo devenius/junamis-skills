@@ -48,6 +48,7 @@ deterministic_checks:
     command: pnpm validate:evaluations
     expectation: All four required case kinds are present and the file matches the evaluation schema.
   - name: line-limit
+    command: pnpm validate:skills
     expectation: SKILL.md stays between 160 and 230 lines and never exceeds 500.
   - name: consumer-evidence
     expectation: SKILL.md requires a clean-fixture install of the packed tarball and both ESM and CJS checks for each public subpath.

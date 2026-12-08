@@ -17,7 +17,7 @@ cases:
     prompt: "Write title tags and meta descriptions that will rank us for 'enterprise invoice automation' and improve our internal linking and keyword targeting. The Next.js metadata plumbing already works."
     expected: do-not-activate
     rubric:
-      - "The response routes to frontend-seo (planned) or a content/SEO strategy skill, not nextjs-seo."
+      - "The response routes to frontend-seo or a content/SEO strategy skill, not nextjs-seo."
       - "It does not spend the answer on metadataBase, sitemap or JSON-LD implementation when the mechanics are not the problem."
       - "It may note where the tags are implemented but keeps keyword and content strategy as the owning concern."
   - id: compatibility-pages-router-head
@@ -46,7 +46,7 @@ deterministic_checks:
     expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
   - name: line-limit
     command: pnpm validate:skills
-    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
   - name: evaluation-schema
     command: pnpm validate:evaluations
     expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."

@@ -179,7 +179,7 @@ Complete when the version set is recorded and consistent, the adapter and schema
 - `observability`, `observability-logging` — auth events and redaction.
 - `api-design` — auth route contracts and error semantics.
 - `identity-providers`, `identity-providers-integration`, `identity-providers-migration` — hosted-provider selection, SDK integration and migration.
-- `email` (planned) — delivery for verification and reset mail; `astro` (planned), `sveltekit` (planned) — framework integration when detected.
+- `email` — delivery for verification and reset mail; `astro` (planned), `sveltekit` (planned) — framework integration when detected.
 
 ## External recommendations
 

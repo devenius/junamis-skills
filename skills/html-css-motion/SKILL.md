@@ -37,7 +37,7 @@ Deactivate when the question is layout, semantics, color or a non-visual interac
 | Page-level review spanning structure, style, layout and motion | `html-css` |
 | Component prop APIs, variants or framework animation libraries | `frontend-components` and the detected framework skill |
 | Brand motion language, choreography or interaction concept | `ui-ux-design` (planned) |
-| Measured INP, long tasks or rendering budgets beyond the animation | `frontend-performance` (planned) |
+| Measured INP, long tasks or rendering budgets beyond the animation | `frontend-performance` |
 | A dedicated vestibular or WCAG audit | `frontend-accessibility` |
 
 This skill does not install an animation library, redesign a brand, or own JavaScript animation architecture beyond the rules that affect accessibility and rendering.

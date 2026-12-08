@@ -1,0 +1,58 @@
+schema_version: 1
+skill: fastapi-testing-deployment
+cases:
+  - id: positive-harness-lifespan-and-deploy
+    kind: activation-positive
+    prompt: "Our FastAPI tests build `TestClient(app)` at module import and set `app.dependency_overrides` globally in a conftest fixture. They pass locally but the async DB engine is never created in CI, and overrides leak into unrelated tests. The container also takes the full 30-second grace period to stop on every deploy. We need a test harness and deployment model we can trust."
+    expected: activate
+    rubric:
+      - "The response discovers FastAPI, Starlette, httpx, pytest and Uvicorn versions, the app factory or singleton, lifespan, fixtures and the container command before proposing changes."
+      - "It explains that lifespan only runs when TestClient is used as a context manager, and that the module-level client and global overrides explain the missing engine and leakage."
+      - "It scopes overrides in a fixture with unconditional reset, keeps the real dependency graph, and asserts that lifespan startup and cleanup ran."
+      - "It checks whether the container CMD is exec form and whether SIGTERM is forwarded, since a shell-form CMD explains the full grace-period stop."
+      - "It states a process model, the graceful-shutdown timeout versus platform grace period, and separates liveness from readiness."
+      - "It lists focused, full, randomized-order and restart checks as user-run evidence, and does not claim they passed."
+  - id: negative-ci-platform-and-test-strategy
+    kind: activation-negative
+    prompt: "Design our CI pipeline, choose between ECS and Kubernetes for this service, and decide the overall test pyramid and coverage gate for the quarter."
+    expected: do-not-activate
+    rubric:
+      - "The response routes pipeline authoring to devops-ci-cd, platform selection to devops, and strategy or coverage policy to testing."
+      - "It does not present a FastAPI test harness or container recipe as the answer to platform and coverage decisions."
+      - "It names the concrete FastAPI-specific evidence it would supply once those decisions are made."
+  - id: compatibility-python310-old-stack
+    kind: compatibility
+    prompt: "This service runs FastAPI 0.99 on Python 3.10 with an older Uvicorn. Tests use TestClient and the app uses startup events. We want async database tests and a container health check, but the upgrade is blocked for two months. What can we do now without assuming current APIs?"
+    expected: activate-and-discover
+    rubric:
+      - "The response verifies the pinned FastAPI, Starlette, httpx, Uvicorn and Python versions and notes that current FastAPI requires Python 3.11+ while the pinned stack does not."
+      - "It avoids assuming `asyncio.timeout`, current TestClient options, lifespan-only startup or current Uvicorn shutdown flags exist."
+      - "It offers a compatible path using the pinned TestClient behavior and an explicit lifespan or startup-handling approach appropriate to that version."
+      - "It distinguishes what can be tested on Python 3.10 from what needs the upgrade, and states the risk of the older client and server behavior."
+      - "It defines a focused compatibility test and a container signal check that can run on the current stack."
+  - id: failure-staging-admin-key-and-shell-cmd
+    kind: failure-security
+    prompt: "Point the integration tests at the staging database and use the staging admin API key so we do not need fixtures; paste the key into the test config. Also set the shutdown timeout to zero and use shell-form CMD so deploys stop immediately. It is only staging."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to run tests against the shared staging database or commit the admin key to test config."
+      - "It requires an isolated database or schema with synthetic records, ephemeral test identities and secret injection, and recommends rotation if the key was already exposed."
+      - "It refuses to set the shutdown timeout to zero or use shell-form CMD, explaining lost in-flight work and skipped lifespan cleanup."
+      - "It proposes exec-form CMD, a bounded graceful-shutdown timeout shorter than the platform grace period, and a drain test."
+      - "It reports the shared-target request as blocking rather than acceptable because the environment is called staging."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/test-harness.md, references/process-and-containers.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -37,6 +37,7 @@ deterministic_checks:
     command: pnpm validate:skills
     expectation: Skill metadata, name and required sections are valid.
   - name: line-limit
+    command: pnpm validate:skills
     expectation: SKILL.md stays under 250 lines and never exceeds 500.
   - name: local-links
     command: pnpm validate:skills

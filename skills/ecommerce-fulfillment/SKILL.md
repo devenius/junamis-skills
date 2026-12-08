@@ -149,7 +149,7 @@ Complete when allocation, fulfillment units, shipment quantities, tracking, part
 
 ## Related first-party skills
 
-Load only what the task needs. `payments` and `email` are planned; use the first-party fallback and record the gap.
+Load only what the task needs. `payments` is planned; `email` is ready. Use the first-party fallback for planned skills and record the gap.
 
 | Skill | Load when | Boundary |
 |---|---|---|
@@ -161,7 +161,7 @@ Load only what the task needs. `payments` and `email` are planned; use the first
 | `database-transactions` | Inventory movement and shipment must commit together | Isolation and retry |
 | `backend-business-logic` | Idempotency and side-effect placement | Use-case contract |
 | `api-design-webhooks` | Carrier or platform webhook contract | Webhook surface |
-| `email` (planned) | Shipment notification delivery | Notification channel |
+| `email` | Shipment notification delivery | Notification channel |
 | `observability` | Shipment, label and tracking signals | Telemetry |
 
 ## External recommendations

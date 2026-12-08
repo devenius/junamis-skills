@@ -154,7 +154,7 @@ Complete when the product/variant model, constraints, price source, taxonomy, me
 
 ## Related first-party skills
 
-Load only what the task needs. `payments`, `search`, `email` and `notifications` are planned; use the first-party fallback and record the gap.
+Load only what the task needs. `payments`, `search` and `notifications` are planned; `email` is ready. Use the first-party fallback for planned skills and record the gap.
 
 | Skill | Load when | Boundary |
 |---|---|---|

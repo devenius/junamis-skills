@@ -188,7 +188,7 @@ Load only what the task needs; this capability is usable without the rest of the
 - `performance` and `performance-budgets` — metric definitions, thresholds and budget practice.
 - `performance-profiling` (planned) — generic profiling methodology when the cost is outside Next.js boundaries.
 - `react-performance` — component render and commit cost after the route payload is understood.
-- `frontend-performance` (planned) — browser-level delivery and rendering outside the framework.
+- `frontend-performance` — browser-level delivery and rendering outside the framework.
 - `nodejs-performance` — server process cost when self-hosting.
 - `playwright-flows` (planned) — repeatable browser measurement where the project has it.
 

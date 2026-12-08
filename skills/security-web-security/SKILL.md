@@ -170,7 +170,7 @@ Complete when every changed sink names its encoder, parameterizer or allowlist; 
 | `authentication-authorization` | The defect is a missing permission or tenant check. | No encoder or header fixes authorization. |
 | `database` | Parameterization, least-privilege roles or query construction is the sink. | It owns data access; this skill names the control. |
 | `frontend`, `react`, `nextjs`, `html-css` | Rendering, escape hatches or framework behavior determines the sink. | They own the framework adaptation. |
-| `frontend-security` (planned) | Browser-side trust and client rendering need deeper treatment. | It owns frontend control depth. |
+| `frontend-security` | Browser-side trust and client rendering need deeper treatment. | It owns frontend control depth. |
 | `frontend-accessibility` | The control affects keyboard, focus, ARIA or readable content. | Accessibility owns the user-facing requirement. |
 | `security-secure-design` | The fix requires network isolation or an architecture change. | It owns isolation; this skill owns the HTTP control. |
 | `testing`, `observability` | You need a repeatable hostile-input suite or CSP report pipeline. | They own the harness and telemetry. |

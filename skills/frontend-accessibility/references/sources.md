@@ -76,7 +76,7 @@ The installed browser and AT versions and the project's support matrix win over 
 - Component API and variants: `frontend-components`.
 - Layout, reflow and target-size implementation: `frontend-layout`.
 - Validation flow and submission states: `frontend-forms`.
-- Route-change focus and skip links at the navigation level: `frontend-navigation` (planned).
+- Route-change focus and skip links at the navigation level: `frontend-navigation`.
 - Loading, toast and live-region behavior: `frontend-feedback`.
 - Native mobile and desktop accessibility: the platform skill.
 - Legal conformance certification: an accredited auditor, not this skill.

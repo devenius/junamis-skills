@@ -154,7 +154,7 @@ Load only what the task needs; none is mandatory.
 - `frontend-accessibility`: a dedicated audit, keyboard model or assistive-technology test plan.
 - `shadcn-ui`: copied component systems that consume Tailwind; use its customization and validation children rather than duplicating them here.
 - `nextjs-frontend`: Next.js rendering and styling integration when the build path matters.
-- `ui-ux-design` (planned), `frontend-performance` (planned): visual-language decisions and measured Web Vitals.
+- `ui-ux-design` (planned), `frontend-performance`: visual-language decisions and measured Web Vitals.
 
 When a named skill is planned or unavailable, apply this family's method and record the gap.
 

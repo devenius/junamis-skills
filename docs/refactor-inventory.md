@@ -178,11 +178,11 @@ The following legacy identifiers are reused as family entry points, not aliases:
 | `library/skills/deploy-verify/SKILL.md` | REFACTOR | `skills/devops-deployment` | R08 |
 | `library/skills/docs-maintenance/SKILL.md` | REFACTOR | `skills/technical-documentation-documentation-maintenance` | R02 |
 | `library/skills/document/SKILL.md` | REFACTOR | `skills/technical-documentation-documentation-maintenance` | R02 |
-| `library/skills/email/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/email` | P27 |
+| `library/skills/email/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/email` | P27 |
 | `library/skills/env-doctor/SKILL.md` | REFACTOR | `skills/project-discovery-compatibility` | R09 |
 | `library/skills/frontend/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/frontend` | P09 |
 | `library/skills/handoff/SKILL.md` | REFACTOR | `skills/technical-documentation-technical-handoff` | R02 |
-| `library/skills/i18n/SKILL.md` | EXTRACT_KNOWLEDGE | `plans/skills/frontend-internationalization` | P09 |
+| `library/skills/i18n/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/frontend-internationalization` | P09 |
 | `library/skills/incident-response/SKILL.md` | REFACTOR | `skills/reliability-incident-response` | R07 |
 | `library/skills/infra/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/devops-infrastructure` | P30 |
 | `library/skills/load-test/SKILL.md` | EXTRACT_KNOWLEDGE | `skills/testing-load` | P29 |
@@ -400,8 +400,8 @@ The following legacy identifiers are reused as family entry points, not aliases:
 
 ## Readiness rationale
 
-- **Promoted to ready (27 legacy sources → 26 targets):** `db-migrate`, `db-perf`, `decision-record`, `dependency-upgrade`, `deploy-verify`, `docs-maintenance`, `document`, `env-doctor`, `handoff`, `incident-response`, `perf-budget`, `refactor-safely`, `release-prep`, `research`, `review`, `rollback`, `security-audit`, `skill-author`, `frontend`, `a11y`, `nextjs`, `nestjs`, `auth`, `load-test`, `observability`, `ci` and `infra`. These contained specific, reusable workflows. Their runtime-specific finish blocks, agent names and `.junamis/` paths were removed or replaced with provider-independent guidance. The `load-test` and `observability` sources were expanded into the ready `testing-load` and `observability` skills by the testing and observability batch; `ci` and `infra` were expanded into the ready `devops-ci-cd` and `devops-infrastructure` skills by the infrastructure foundation batch; `db-perf` was expanded into the ready `database-performance` skill by the platform capabilities batch.
-- **Retained as planned knowledge (7 sources):** `email`, `i18n`, `mobile`, `payments`, `realtime`, `search` and `stack-detect`. These were short outlines, runtime-coupled, or too thin to be production-ready without substantial authoring. Their specific guidance is preserved in the family/capability plans rather than presented as finished skills.
+- **Promoted to ready (29 legacy sources → 28 targets):** `db-migrate`, `db-perf`, `decision-record`, `dependency-upgrade`, `deploy-verify`, `docs-maintenance`, `document`, `env-doctor`, `handoff`, `incident-response`, `perf-budget`, `refactor-safely`, `release-prep`, `research`, `review`, `rollback`, `security-audit`, `skill-author`, `frontend`, `a11y`, `nextjs`, `nestjs`, `auth`, `load-test`, `observability`, `ci`, `infra`, `email` and `i18n`. These contained specific, reusable workflows. Their runtime-specific finish blocks, agent names and `.junamis/` paths were removed or replaced with provider-independent guidance. The `load-test` and `observability` sources were expanded into the ready `testing-load` and `observability` skills by the testing and observability batch; `ci` and `infra` were expanded into the ready `devops-ci-cd` and `devops-infrastructure` skills by the infrastructure foundation batch; `db-perf` was expanded into the ready `database-performance` skill by the platform capabilities batch; `email` and `i18n` were expanded into the ready `email` family and `frontend-internationalization` by the frameworks, languages and frontend batch.
+- **Retained as planned knowledge (5 sources):** `mobile`, `payments`, `realtime`, `search` and `stack-detect`. These were short outlines, runtime-coupled, or too thin to be production-ready without substantial authoring. Their specific guidance is preserved in the family/capability plans rather than presented as finished skills.
 - **Retired (3):** `route`, `route-external` and `agent-permissions` were runtime routing, adapter and permission mechanisms with no portable engineering successor. They remain available at `v1.2.0`.
 - **Reused identifiers (9):** `frontend`, `nextjs`, `nestjs`, `mobile`, `observability`, `payments`, `email`, `search` and `realtime` are family entry points now. Their old runtime content is retired; their portable guidance is in the family and child skills or plans.
 

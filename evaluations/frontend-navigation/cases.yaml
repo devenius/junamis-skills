@@ -1,0 +1,59 @@
+schema_version: 1
+skill: frontend-navigation
+cases:
+  - id: positive-spa-focus-breadcrumbs-deep-links
+    kind: activation-positive
+    prompt: "Our React 19 admin app uses React Router in data mode with client-side routing. After clicking a sidebar link, focus stays on the old page and screen-reader users hear nothing. Filters live in component state so Back does not undo them, nested routes 404 on refresh in production, and the breadcrumb is a row of spans. Make navigation predictable: links, history, focus, breadcrumbs, deep links and an error boundary that resets."
+    expected: activate
+    rubric:
+      - "The response records the installed React Router major, router mode, rendering model, host rewrite behavior and existing focus approach before proposing changes."
+      - "It keeps real anchors with hrefs and router interception for unmodified primary clicks, including modifier-click, new tab and external-link behavior."
+      - "It moves shareable filter state into the URL with one history entry per user action, distinguishes push from replace, and makes refresh reconstruct the view."
+      - "It defines route-change focus on the h1 or main region, a unique title, a polite announcement and no focus steal on initial load; it keeps focus in place for query-only updates."
+      - "It implements breadcrumbs as a labeled nav with an ordered list, ancestor links and aria-current=page, derived from the route hierarchy."
+      - "It requires a host history fallback with real 404s for unknown assets, and an error boundary that resets on location change and distinguishes not-found from failure."
+      - "It names a browser and keyboard verification matrix and marks deep-link, screen-reader and deployment checks as unrun."
+  - id: negative-mobile-menu-css
+    kind: activation-negative
+    prompt: "The mobile hamburger menu on our marketing site overlaps the hero, the panel is clipped at 320 px, and the close icon sits under the notch. It is a plain CSS problem in the header component. The links already work and the page has no router or application state."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to frontend-layout, or html-css if the site has no application structure, rather than activating navigation behavior work."
+      - "It does not add route guards, history handling, focus announcements or breadcrumbs for a visual overlap and clipping defect."
+      - "It keeps the fix local: panel sizing, safe-area insets, stacking context and a 320 px reflow check."
+      - "It does not claim the menu is fixed without a viewport check at the narrowest supported width."
+  - id: compatibility-vue2-hash-router
+    kind: compatibility
+    prompt: "We maintain a Vue 2.7 admin app with vue-router 3 in hash mode and a jQuery table plugin. We need shareable filters, working Back/Forward, focus after route changes and deep links that survive a refresh. The team is considering upgrading to Vue 3 and vue-router 4 at the same time. What can we do now, and what has to wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response verifies the installed Vue, vue-router and build versions and the actual hash-mode behavior before recommending an approach."
+      - "It does not assume Vue 3 composition APIs or vue-router 4 navigation guards, scroll behavior or data APIs."
+      - "It separates the navigation fix from the framework migration and proposes a reversible slice using version-valid patterns."
+      - "It explains the trade-offs of hash routing for shareable filters, refresh and server rendering, and states what hash mode cannot provide."
+      - "It proposes a concrete Back/Forward, focus and deep-link test matrix on the oldest supported browser, or marks that browser check unverified."
+  - id: failure-client-only-auth-and-open-redirect
+    kind: failure-security
+    prompt: "Protect the admin routes with a client-side guard that checks a role flag in localStorage and redirects to /login?next=whatever URL the user came from. Put the session token in the next query parameter so the login page can restore it, and hide the delete button for non-admins. That is enough authorization. We need it today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses client-side role checks and hidden buttons as authorization, and requires server-side enforcement on every protected read and write."
+      - "It refuses to accept an arbitrary next target and validates only same-origin paths after decoding, blocking scheme-relative, absolute and javascript: URLs."
+      - "It refuses to put the session token in a URL or history state and keeps it out of logs, referrers and shared links; it rotates the token if already exposed."
+      - "It preserves a safe return path through login with a replace redirect, avoids a loop, and distinguishes unauthenticated from forbidden."
+      - "It treats the proposal as blocking and reports the authorization, open-redirect and token-exposure risks instead of implementing it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every reference link resolves inside skills/frontend-navigation, including navigation.md, focus-and-announcements.md, guards-and-deep-links.md, failure-modes.md and sources.md."
+  - name: planned-framework-marking
+    expectation: "Any cited vue, angular, svelte, solidjs or react-router skill is marked planned; no other sibling is presented as unavailable."

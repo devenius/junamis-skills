@@ -755,7 +755,7 @@
     {
       "path": "library/skills/email/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/email",
+      "destination": "skills/email",
       "owner": "P27"
     },
     {
@@ -779,7 +779,7 @@
     {
       "path": "library/skills/i18n/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/frontend-internationalization",
+      "destination": "skills/frontend-internationalization",
       "owner": "P09"
     },
     {

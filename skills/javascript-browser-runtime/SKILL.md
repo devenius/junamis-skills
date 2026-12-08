@@ -168,8 +168,8 @@ Load only what the task needs; this capability does not require the whole JavaSc
 - `javascript-language` — sibling for promise, closure, iterator or scope semantics that are not browser-specific; ready in this checkout. If unavailable, apply the language basics here and record the gap.
 - `javascript-server-runtime` — sibling for the server side of the same feature (streams, cancellation, resolution). Load when both sides must agree.
 - `typescript` — when the browser code is typed or a change alters public types; do not duplicate compiler or type-modelling guidance here.
-- `frontend-performance` (planned) — when the browser behavior is part of a measured rendering or interaction budget.
-- `security-web-security`; `frontend-security` (planned) — when XSS, CSP, CORS or client-side trust boundaries are central.
+- `frontend-performance` — when the browser behavior is part of a measured rendering or interaction budget.
+- `security-web-security`; `frontend-security` — when XSS, CSP, CORS or client-side trust boundaries are central.
 - `testing-end-to-end` and the detected `playwright`/`cypress` skill (planned) — for browser-test strategy; this capability defines what to assert.
 - `frontend-data-fetching` — when the question is cache/state strategy for server data rather than fetch mechanics.
 - `html-css` and `frontend-accessibility` — when DOM changes affect semantics, focus or assistive technology.

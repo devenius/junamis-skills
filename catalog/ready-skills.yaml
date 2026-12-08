@@ -40,6 +40,18 @@ skills:
   - id: technical-documentation-technical-handoff
     path: skills/technical-documentation-technical-handoff
     description: completed work, evidence, limitations and next steps
+  - id: go
+    path: skills/go
+    description: Build Go services and command-line programs
+  - id: go-concurrency
+    path: skills/go-concurrency
+    description: goroutines, channels, contexts and races
+  - id: go-language
+    path: skills/go-language
+    description: interfaces, generics, errors and core language semantics
+  - id: go-operations
+    path: skills/go-operations
+    description: builds, profiling, observability, static binaries and deployment
   - id: javascript
     path: skills/javascript
     description: Implement modern JavaScript in browser and server environments
@@ -106,12 +118,30 @@ skills:
   - id: frontend-forms
     path: skills/frontend-forms
     description: labels, field errors, validation, pending and submission states
+  - id: frontend-internationalization
+    path: skills/frontend-internationalization
+    description: translations, RTL, locale formatting and plurals
   - id: frontend-layout
     path: skills/frontend-layout
     description: responsive grid, flex, containers, breakpoints and overflow
+  - id: frontend-navigation
+    path: skills/frontend-navigation
+    description: routes, breadcrumbs, deep links, guards and focus management
+  - id: frontend-performance
+    path: skills/frontend-performance
+    description: Web Vitals, bundles, images, hydration and profiling
+  - id: frontend-security
+    path: skills/frontend-security
+    description: XSS, safe URLs, CSP and client-side secret boundaries
+  - id: frontend-seo
+    path: skills/frontend-seo
+    description: metadata, canonical URLs, robots and structured data
   - id: frontend-state
     path: skills/frontend-state
     description: local, global, URL, server and derived state boundaries
+  - id: frontend-testing
+    path: skills/frontend-testing
+    description: user flows, browser compatibility and visual regression
   - id: html-css
     path: skills/html-css
     description: Implement standards-based web interfaces
@@ -262,6 +292,33 @@ skills:
   - id: backend-validation
     path: skills/backend-validation
     description: input schemas, coercion, limits and safe outputs
+  - id: fastapi
+    path: skills/fastapi
+    description: Build typed Python APIs with FastAPI
+  - id: fastapi-api
+    path: skills/fastapi-api
+    description: routers, Pydantic models, dependencies and OpenAPI
+  - id: fastapi-concurrency
+    path: skills/fastapi-concurrency
+    description: async boundaries, lifespan, background tasks and pooling
+  - id: fastapi-security
+    path: skills/fastapi-security
+    description: OAuth integrations, authorization, validation and error handling
+  - id: fastapi-testing-deployment
+    path: skills/fastapi-testing-deployment
+    description: dependency overrides, ASGI tests, workers and containers
+  - id: fastify
+    path: skills/fastify
+    description: Build Fastify APIs and plugins
+  - id: fastify-architecture
+    path: skills/fastify-architecture
+    description: encapsulation, plugins, hooks and lifecycle
+  - id: fastify-contracts
+    path: skills/fastify-contracts
+    description: JSON Schema, validation, serialization and OpenAPI
+  - id: fastify-operations
+    path: skills/fastify-operations
+    description: logging, graceful shutdown, security and benchmarks
   - id: nestjs
     path: skills/nestjs
     description: Build modular NestJS services and APIs
@@ -289,6 +346,27 @@ skills:
   - id: nestjs-workers
     path: skills/nestjs-workers
     description: queues, scheduled jobs, events and graceful shutdown
+  - id: expo
+    path: skills/expo
+    description: Build Expo applications and release workflows
+  - id: expo-architecture
+    path: skills/expo-architecture
+    description: SDK compatibility, Expo Router, config plugins and monorepos
+  - id: expo-deployment
+    path: skills/expo-deployment
+    description: EAS Build, Update, signing, channels and store release
+  - id: expo-frontend
+    path: skills/expo-frontend
+    description: native UI, NativeWind, themes, skeletons and adaptive screens
+  - id: expo-native
+    path: skills/expo-native
+    description: development builds, native modules, permissions and deep links
+  - id: expo-networking
+    path: skills/expo-networking
+    description: authenticated APIs, offline, query caches and retries
+  - id: expo-testing
+    path: skills/expo-testing
+    description: development clients, devices, simulators and upgrades
   - id: bullmq
     path: skills/bullmq
     description: Build Redis-backed BullMQ workers
@@ -487,6 +565,18 @@ skills:
   - id: ecommerce-orders
     path: skills/ecommerce-orders
     description: order states, snapshots, payment reconciliation and refunds
+  - id: email
+    path: skills/email
+    description: Build transactional email features
+  - id: email-delivery
+    path: skills/email-delivery
+    description: provider API/SMTP integration, SPF/DKIM/DMARC, sender identity, retries and webhook events
+  - id: email-operations
+    path: skills/email-operations
+    description: queues, rate limits, suppression, bounces, templates, observability and failover
+  - id: email-security
+    path: skills/email-security
+    description: phishing and abuse resistance, links and attachments, header injection, tenant isolation, secrets, PII and consent
   - id: performance
     path: skills/performance
     description: Measure and improve system performance

@@ -178,7 +178,7 @@ Load only what the task needs. None is mandatory.
 - `typescript` — when the code is typed or public types change; do not duplicate its compiler guidance here.
 - `software-engineering` — implementation, debugging, refactoring and review discipline around the JavaScript decision.
 - `project-discovery` — when the stack, versions or environment are unknown and the table above is insufficient.
-- `frontend` — when browser behaviour is part of a UI feature; `frontend-performance` (planned) — when the constraint is a measured rendering budget.
+- `frontend` — when browser behaviour is part of a UI feature; `frontend-performance` — when the constraint is a measured rendering budget.
 - `backend` / `backend-http-api` — when server JavaScript is part of an HTTP service; this family does not own API contracts.
 - `testing` / `testing-unit` — when test strategy, not a JavaScript test shape, is the missing input.
 - `security` / `security-web-security` — when untrusted input, XSS, CORS, secrets or supply-chain risk is central.

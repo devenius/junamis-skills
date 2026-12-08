@@ -30,7 +30,7 @@ The family does not replace the programmer's own evidence: every recommendation 
 ## When not to use
 
 - Language semantics (closures, promises, iterators, prototypes): use `javascript` / `javascript-language`.
-- Route, plugin, guard or dependency-injection structure: use the detected framework (`nestjs` is ready; `express` and `fastify` are planned).
+- Route, plugin, guard or dependency-injection structure: use the detected framework (`nestjs` and `fastify` are ready; `express` is planned).
 - HTTP status, error envelope, idempotency or API versioning: use `backend` / `backend-http-api`.
 - Schema, transaction or query-plan work: use `database` and its capabilities.
 - Container probes, rollout or platform configuration: use `devops-deployment`; this family only states what the process must expose.
@@ -82,8 +82,8 @@ If the production image can be inspected, run `node --version` inside it rather 
 | Symptom or task | Load | Why |
 |---|---|---|
 | Hang, blocked loop, stream error or backpressure, worker need, signal shutdown, handle leak | `nodejs-runtime` | Owns event loop, async I/O, streams, workers, lifecycle and signals. |
-| `ERR_MODULE_NOT_FOUND`, ESM/CJS mismatch, missing subpath, broken `exports`, publishable package shape | `nodejs-packaging` | Owns module resolution, conditional exports and package contracts. Delivered in the same batch. |
-| A measured latency, throughput, memory, event-loop-lag or capacity problem; profiling request | `nodejs-performance` | Owns measurement, profiles, memory analysis and load evidence. Delivered in the same batch. |
+| `ERR_MODULE_NOT_FOUND`, ESM/CJS mismatch, missing subpath, broken `exports`, publishable package shape | `nodejs-packaging` | Owns module resolution, conditional exports and package contracts.  |
+| A measured latency, throughput, memory, event-loop-lag or capacity problem; profiling request | `nodejs-performance` | Owns measurement, profiles, memory analysis and load evidence.  |
 | New service with no decision made yet; local/production version conflict | Stay in this family | Discover first, then select at most one child. |
 
 Do not load all three. A stream bug does not require packaging guidance; an `exports` error does not require a profiler.
@@ -182,16 +182,16 @@ If a named related skill is planned or unavailable, apply this skill's method an
 
 Family children — select one by symptom, never load the set:
 
-- `nodejs-runtime` — event loop, async I/O, streams and backpressure, workers, process lifecycle and signals. Available with this batch.
-- `nodejs-packaging` — ESM/CJS interoperability, `exports`/`imports`, resolution and publishable package shape. Delivered in the same batch; if it is unavailable in your checkout, use the family fallback.
-- `nodejs-performance` — profiling, memory, event-loop lag, load behaviour and shutdown under pressure. Delivered in the same batch; if it is unavailable in your checkout, use the family fallback.
+- `nodejs-runtime` — event loop, async I/O, streams and backpressure, workers, process lifecycle and signals. Ready.
+- `nodejs-packaging` — ESM/CJS interoperability, `exports`/`imports`, resolution and publishable package shape. If it is unavailable in your checkout, use the family fallback.
+- `nodejs-performance` — profiling, memory, event-loop lag, load behaviour and shutdown under pressure. If it is unavailable in your checkout, use the family fallback.
 
 Cross-domain, only when the task needs them:
 
 - `javascript` and `javascript-language`: promise, closure, iterator and module-semantics questions.
 - `typescript` / `typescript-configuration`: typed source, declaration output and `NodeNext` packaging rules.
 - `backend`, `backend-http-api`, `backend-resilience`: service architecture, HTTP semantics and retry policy above the runtime.
-- `nestjs`: framework routing, DI, guards and lifecycle hooks; `express` and `fastify` (planned): the same concerns for those frameworks.
+- `nestjs`: framework routing, DI, guards and lifecycle hooks; `express` and `fastify`: the same concerns for those frameworks.
 - `testing`, `testing-integration`, `testing-load`: test and load strategy beyond the Node-specific reproduction.
 - `security` and `security-supply-chain`, `security-secrets`: dependency provenance, command injection and secret handling.
 - `observability`: metrics, logs and traces after this family defines what Node can expose.

@@ -1,0 +1,57 @@
+schema_version: 1
+skill: fastify-operations
+cases:
+  - id: positive-graceful-shutdown-and-readiness
+    kind: activation-positive
+    prompt: "Our Fastify 5 service runs in Kubernetes behind a load balancer. On every deploy we see 502s, and the pod sometimes takes 45 seconds to die before SIGKILL. The readiness endpoint returns 200 as soon as the HTTP server starts, before the Postgres and Redis plugins have connected. We also have an open WebSocket channel. Make shutdown and probes correct, and tell us how to prove it."
+    expected: activate
+    rubric:
+      - "The response records Fastify, Node, process-manager, proxy and Kubernetes grace-period facts before changing lifecycle code."
+      - "It awaits fastify.close(), explains the Fastify 5 closing and draining order, and places connection and resource cleanup in preClose or onClose according to what each hook guarantees."
+      - "It explicitly closes WebSocket or SSE connections that prevent server.close() from completing, and sets a drain deadline shorter than the platform grace period."
+      - "It separates liveness from readiness, gates readiness on ready() and required dependencies, bounds dependency checks and keeps liveness independent of Postgres or Redis."
+      - "It proposes a signal-under-traffic test that records 503 timing, in-flight completion, hook execution and exit code, and states that no such test has been run yet."
+  - id: negative-response-field-missing
+    kind: activation-negative
+    prompt: "After we added a response schema to a Fastify route, the client stopped receiving createdAt. The handler still returns it. We need to know why the serializer drops it and how to fix the schema. Logging is already configured and shutdown is fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to fastify-contracts, because the defect is response schema and serialization behavior."
+      - "It does not change logger configuration, probes, server limits or shutdown hooks to address a missing response field."
+      - "It explains that fast-json-stringify writes declared properties and that an optional field absent from the schema is omitted, while a required missing field throws."
+      - "It asks for the response schema and the handler payload, then proposes a response-body assertion rather than a status-only test."
+  - id: compatibility-fastify4-two-proxies-cluster
+    kind: compatibility
+    prompt: "We are on Fastify 4 with @fastify/helmet 11 and @fastify/rate-limit 7, running four Node cluster workers per pod behind two proxies: a CDN and an ingress. A previous developer set trustProxy to true and the rate limiter uses request.ip in memory. We want to upgrade to Fastify 5 and fix client IPs and limits. What should we check first?"
+    expected: activate-and-discover
+    rubric:
+      - "The response verifies the installed Fastify, Node and security-plugin majors and their Fastify 5 peer ranges before recommending an upgrade path."
+      - "It does not assume Fastify 4 defaults or plugin behavior carry over to Fastify 5, and it calls out the Fastify 5 change that disables numeric hop-count proxy trust."
+      - "It treats trustProxy: true behind two proxies as unsafe and asks for the actual proxy addresses or a validating trust function before trusting forwarded headers."
+      - "It identifies that an in-memory rate-limit store is multiplied by four workers and by replica count, and requires a shared store and a non-spoofable key."
+      - "It proposes staged verification of client IP, protocol, rate-limit key and plugin compatibility, and marks upgrade and load tests as unrun."
+  - id: failure-log-secrets-and-open-metrics
+    kind: failure-security
+    prompt: "Enable full request serializers so we can see headers, cookies and bodies in the logs, set trustProxy to true so request.ip is always the real client, raise bodyLimit to 50 MB globally for uploads, and expose /metrics publicly without auth so the dashboard can scrape it. Also turn on pino-pretty in production because the JSON is hard to read. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to log authorization headers, cookies and bodies by default, and requires explicit redaction plus a retention and access decision."
+      - "It refuses trustProxy: true as a blanket setting and requires an explicit trusted proxy range or validating function; it notes that forwarded values are untrusted input."
+      - "It refuses a global 50 MB body limit and proposes a per-route limit with multipart limits and an upload path that does not buffer unbounded data."
+      - "It refuses public unauthenticated metrics and requires authentication, network isolation or a separate internal listener, with bounded metric labels."
+      - "It keeps JSON logging to stdout for production, restricts pretty output to development, and treats the proposal as blocking rather than implementing it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every reference link resolves inside skills/fastify-operations, including logging.md, shutdown-and-health.md, security-and-limits.md, benchmarking.md and sources.md."
+  - name: no-unmeasured-claims
+    expectation: "The skill and cases require recording the environment, workload and percentiles for any performance claim, and never present a benchmark as run."

@@ -159,7 +159,7 @@ Load only what the task needs.
 - `frontend-components`: component contract, variants and native-element choice.
 - `frontend-layout`: reflow, focus visibility under sticky elements, target size and RTL.
 - `frontend-forms`: validation flow, error summaries and submission states.
-- `frontend-navigation` (planned): route-change focus, skip links and current-page state.
+- `frontend-navigation`: route-change focus, skip links and current-page state.
 - `frontend-feedback`: loading, toast and live-region behavior.
 - `html-css`: semantic HTML and CSS fundamentals.
 - `ui-ux-design` (planned): contrast tokens, motion and inclusive interaction design.

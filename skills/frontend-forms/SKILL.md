@@ -126,8 +126,8 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `frontend-data-fetching` | Retry, cancellation or cache invalidation of the submitted request matters | This skill owns the form lifecycle |
 | `frontend-state` | Drafts must survive navigation, reload or multiple tabs | This skill owns field-level state |
 | `frontend-accessibility` | A broader audit or assistive-technology programme is needed | This skill supplies form semantics |
-| `frontend-security` (planned) | CSRF, uploads, authentication or sensitive-data handling dominates | Add a security review |
-| `frontend-performance` (planned) | Validation cost or INP is measured as a problem | This skill supplies the form technique |
+| `frontend-security` | CSRF, uploads, authentication or sensitive-data handling dominates | Add a security review |
+| `frontend-performance` | Validation cost or INP is measured as a problem | This skill supplies the form technique |
 | `react` (ready); `vue`, `angular`, `svelte`, `solidjs` (planned) | The project uses a framework form library or server action | Adapter details only |
 | `testing` | A test strategy or new test level is missing | This skill names the scenarios |
 | `security` | Trust boundaries, credentials or upload handling are central | Security owns the control decision |

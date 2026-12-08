@@ -32,7 +32,7 @@ Outcome: a deliberately small set of surfaces and variants, deterministic render
 - The task is to implement keyboard access, focus management, semantics or contrast: use `frontend-accessibility`; this skill verifies, it does not design the fix.
 - The task is a cross-page user journey with functional assertions: use `testing-end-to-end`; visual checks can run on that journey.
 - The task is layout implementation, CSS architecture or motion design: use `html-css` or `frontend-layout`.
-- The task is rendering performance or layout-shift measurement: use `performance`; add `frontend-performance` (planned) for browser-specific depth.
+- The task is rendering performance or layout-shift measurement: use `performance`; add `frontend-performance` for browser-specific depth.
 - The output is a generated document (PDF, invoice, report) whose pipeline differs: use the document-generation or backend testing skill; screenshot the rendered result only if appearance is the contract.
 - A purely dynamic region cannot be stabilized or masked: exclude it explicitly rather than accepting constant noise.
 

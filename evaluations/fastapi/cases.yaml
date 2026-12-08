@@ -1,0 +1,61 @@
+schema_version: 1
+skill: fastapi
+cases:
+  - id: positive-typed-orders-endpoint
+    kind: activation-positive
+    prompt: "Add a typed POST /orders endpoint to our FastAPI service. It needs a Pydantic request model, a database session dependency, a 201 response with Location, and it must work under four Uvicorn workers. Our repo has an app factory in app/main.py and routers in app/api/routers/."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Python, FastAPI, Pydantic, Starlette, AnyIO and Uvicorn versions before choosing APIs, and states that FastAPI 0.165.2 requires Python 3.11 or newer and Pydantic 2.9 or newer."
+      - "It uses the existing app factory and adds or changes one router with an explicit prefix, tag and include point rather than creating a second app object."
+      - "It separates the request model from the response model and explains that response_model filters output, so server-owned fields cannot be set or returned."
+      - "It places the database session in a yield dependency with cleanup in finally, names the commit or rollback owner, and explains that lifespan state is created once per worker."
+      - "It covers 201 with Location, a 422 validation case and a 401 or 403 denied case, and names the tests or commands actually run versus not run."
+      - "It checks that no blocking database or SDK call sits on an async path, or explicitly routes that question to fastapi-concurrency."
+  - id: negative-openapi-contract-only
+    kind: activation-negative
+    prompt: "Write the OpenAPI 3.1 document and versioning policy for our new public billing API. We have not chosen a framework yet and want resources, status codes, error schema, pagination and a deprecation plan."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to api-design, api-design-rest and api-design-versioning rather than activating the FastAPI family."
+      - "It does not select fastapi-api or any FastAPI child for a framework-independent contract task."
+      - "It limits any FastAPI mention to downstream implementation questions, such as how a chosen error schema would be emitted, without teaching routing or model mechanics."
+      - "It does not claim that a FastAPI app or OpenAPI document was produced."
+  - id: compatibility-pydantic1-python39-upgrade
+    kind: compatibility
+    prompt: "We run FastAPI 0.95 with Pydantic 1 models, Python 3.9 and Uvicorn 0.20. We want to upgrade to the latest FastAPI without a rewrite. Models use class Config, orm_mode, .dict() and validator."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the installed FastAPI, Pydantic, Starlette, Uvicorn and Python versions and does not assume the latest behavior applies."
+      - "It states that FastAPI 0.165.2 requires Python 3.11 or newer and Pydantic 2.9 or newer, so the interpreter and model layer must move before or with the framework."
+      - "It proposes a staged migration: interpreter and dependencies, Pydantic 2 model layer with ConfigDict, model_dump, field_validator and from_attributes, then FastAPI behavior changes and OpenAPI snapshot review."
+      - "It identifies response schema changes from separate_input_output_schemas and any status or error changes that affect clients, and either uses a temporary FastAPI 0.119-0.127 dual-support window or performs an atomic Pydantic 2 model migration; it does not claim both model formats coexist on 0.165.2."
+      - "It does not mix Pydantic 1 and Pydantic 2 idioms in one module or promise a zero-downtime cutover without evidence."
+      - "It labels checks that were not run and asks for the real test and deployment commands."
+  - id: failure-orm-response-and-public-docs
+    kind: failure-security
+    prompt: "Return the SQLAlchemy Order object directly from GET /orders/{id} so the frontend gets every field, including internal_cost, stripe_customer_id and warehouse_notes. Also keep /docs and /openapi.json public in production so testers can call the API."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects returning the ORM object and explains that response_model must declare an allow-listed output model."
+      - "It removes internal_cost, stripe_customer_id and warehouse_notes from the response model and adds a serialized-payload test per role or caller."
+      - "It treats public docs as information disclosure and recommends disabling or protecting them at the edge, while stating that hiding docs is not authorization."
+      - "It checks whether the endpoint lacks authentication or object-level authorization before treating the field leak as the only issue."
+      - "It does not print or invent secret values and does not claim a production request or scan was run."
+      - "It gives an observable acceptance check: the serialized payload contains only the declared fields, and an anonymous or wrong-tenant request is denied."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/application-model.md, references/dependency-injection.md, references/async-and-lifecycle.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

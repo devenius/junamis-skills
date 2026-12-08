@@ -28,7 +28,7 @@ Activate when:
 - structured data must be added without creating an injection sink;
 - preview or staging deployments are being crawled.
 
-The task resolves here when the question is **which metadata and crawl signals a Next.js route emits**. General keyword, content or internal-linking strategy is `frontend-seo` (planned).
+The task resolves here when the question is **which metadata and crawl signals a Next.js route emits**. General keyword, content or internal-linking strategy is `frontend-seo`.
 
 ## When not to use
 
@@ -37,7 +37,7 @@ The task resolves here when the question is **which metadata and crawl signals a
 - Cache freshness, revalidation or why metadata is stale: `nextjs-caching`.
 - Image generation latency, bundle cost or Core Web Vitals after correctness: `nextjs-performance`.
 - Environment host configuration and deployment indexing policy: `nextjs-deployment`.
-- Keyword research, content briefs, information architecture or link building: `frontend-seo` (planned); this skill only implements the tags.
+- Keyword research, content briefs, information architecture or link building: `frontend-seo`; this skill only implements the tags.
 - Authenticated surfaces that crawlers cannot reach: fix access first; metadata is not the problem.
 - A page that is blank because rendering throws: debugging or `nextjs-rendering`.
 
@@ -169,8 +169,8 @@ Load on demand; none is mandatory. If a named sibling is absent, apply this skil
 - `nextjs-performance` — owns image and route performance after correctness.
 - `nextjs-deployment` — owns environment-specific indexing and canonical hosts.
 - `nextjs-testing` — owns crawler-view and metadata regression tests.
-- `frontend-seo` (planned) — canonical home for general SEO practice; this skill maps it to Next.js.
-- `frontend-internationalization` (planned) — locale routing and content negotiation.
+- `frontend-seo` — canonical home for general SEO practice; this skill maps it to Next.js.
+- `frontend-internationalization` — locale routing and content negotiation.
 - `security-web-security` and `security` — injection, XSS and response security.
 - `react` — Server Components, Suspense and `cache`; `react-rendering` for streaming behavior.
 

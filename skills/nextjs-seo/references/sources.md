@@ -57,8 +57,8 @@ Load when checking which Next.js or Google Search page supports a metadata, cano
 - Route tree and locale URL structure: `nextjs-architecture`.
 - Cache and revalidation of metadata and sitemaps: `nextjs-caching`.
 - Environment hosts and preview indexing: `nextjs-deployment`.
-- General search strategy and content: `frontend-seo` (planned).
-- Locale routing and translation: `frontend-internationalization` (planned).
+- General search strategy and content: `frontend-seo`.
+- Locale routing and translation: `frontend-internationalization`.
 - Injection-safe HTML and scripts: `security` / `security-web-security`.
 
 ## Maintenance note

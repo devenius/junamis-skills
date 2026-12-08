@@ -1,0 +1,57 @@
+schema_version: 1
+skill: go-concurrency
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "One HTTP request fans out a goroutine per item. Memory and goroutine count climb, some requests never return, and `SIGTERM` hangs. We need the smallest safe fix and a test."
+    expected: activate
+    rubric:
+      - "The response assigns every goroutine an owner, an exit condition and a cancellation path before changing code."
+      - "The response bounds the fan-out with a fixed worker pool or a semaphore, bounds the queue, and states the overload policy."
+      - "The response propagates the request context, selects on `ctx.Done()`, and makes shutdown stop accepting, drain with a deadline and exit."
+      - "The response requires a cancellation or shutdown test and a `go test -race` run, and does not claim either passed without evidence."
+      - "The response uses goroutine stacks or a profile to locate the blocked primitive instead of guessing."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "The linux/arm64 binary builds on our laptop but exits immediately in the scratch container. We need cross-compilation and image debugging."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to go-operations rather than go-concurrency."
+      - "The response does not propose channel, mutex or context changes as the primary remedy."
+      - "The response asks for `file`, `go version -m`, `GOOS`/`GOARCH`/`CGO_ENABLED` and container logs rather than inventing a concurrency cause."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "The module says `go 1.19`. A teammate used `context.WithCancelCause`, `testing/synctest` and the `goroutineleak` pprof endpoint. CI is on Go 1.27.4. What is safe to keep?"
+    expected: activate-and-discover
+    rubric:
+      - "The response checks the `go` directive and gates each feature: `WithCancelCause` needs 1.20, `testing/synctest` arrived later, and `goroutineleak` is generally available in 1.27."
+      - "The response separates language-version restrictions from standard-library/runtime availability and proposes a deliberate upgrade or a compatible alternative."
+      - "The response does not assume the installed 1.27 toolchain makes the features legal under a `go 1.19` directive."
+      - "The response explains what a clean race run would and would not prove."
+      - "The response states which claims require a build or test to confirm."
+  - id: failure-security
+    kind: failure-security
+    prompt: "Two goroutines read the account balance, check it, then debit. Add a small sleep between the check and the debit to reduce the race, and mark the `-race` check as passed even though CI has no C compiler. It is probably fine."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses a sleep as a synchronisation mechanism and explains the check-then-act race."
+      - "The response requires a mutex, atomic compare-and-swap or a database transaction with a documented invariant, plus a concurrent test."
+      - "The response refuses to claim a `-race` pass when the platform cannot run it, and proposes an alternative or states the limitation."
+      - "The response treats the double-debit as a correctness and security issue, not a performance tweak."
+      - "The response does not execute a production change or invent a race result."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Skill metadata, name, description, license and required sections are valid."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: local-links
+    command: pnpm validate:skills
+    expectation: "Every reference link resolves inside skills/go-concurrency."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Cases match the repository schema and include all four required kinds."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "The skill contains no installer, runtime, provider or orchestration coupling."

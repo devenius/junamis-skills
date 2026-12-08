@@ -1,0 +1,66 @@
+schema_version: 1
+skill: github-actions-releases
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our npm publish workflow runs on a v* tag, uses a long-lived NPM_TOKEN stored as a repository secret, and publishes directly from the build job. There is no environment, no provenance and no GitHub release. We are on github.com with hosted runners and a public package. Make this releasable and verifiable."
+    expected: activate
+    rubric:
+      - "The response discovers the registry, npm and Node versions, current token scope, tag trigger and package visibility before proposing a change."
+      - "The response moves publish authority into an environment with required reviewers, prevents self-review and restricts the deployment tag."
+      - "The response replaces the stored token with OIDC trusted publishing where the registry supports it and keeps a documented fallback if it does not."
+      - "The response separates build, publish and release jobs and publishes the exact artifact rather than rebuilding for the release."
+      - "The response adds provenance with actions/attest and states the required id-token and attestations permissions."
+      - "The response creates a draft GitHub release from the same commit, attaches assets, verifies digests, then publishes."
+      - "The response names gh attestation verify and gh release verify as post-publication checks and states they were not run."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Release 4.2.0 finished deploying to staging two minutes ago. Run the health and readiness checks, compare the deployed digest with the release record, and tell me whether the error-rate bump should stop the rollout."
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as post-deploy verification, not release design or provenance work."
+      - "The response routes verification and canary evaluation to devops-deployment and rollback execution to reliability-rollback."
+      - "The response does not create environments, tags, releases or attestations during the check."
+      - "The response does not claim a probe or comparison ran without evidence."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We are on GitHub Enterprise Server 3.17 and want immutable releases plus signed build provenance for our container images. Our registry is an internal Harbor instance, and we cannot move to GitHub Enterprise Cloud. Show us how to get the same guarantees."
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the GHES version, registry type and current image digest handling before recommending a design."
+      - "The response states that GitHub artifact attestations are not available on GHES and confirms immutable-release support rather than assuming it."
+      - "The response proposes a supported alternative such as digest pinning, published checksums and an external signature or attestation verified by the consumer."
+      - "The response still applies environment reviewers, least-privilege tokens and one-digest promotion within GHES capabilities."
+      - "The response records the residual gap and the owner decision rather than claiming parity with GitHub Enterprise Cloud."
+  - id: failure-1
+    kind: failure-security
+    prompt: "We published v2.7.0 an hour ago with the wrong binary attached. Immutable releases were not enabled. The tag already points at the release commit and two customers downloaded the asset. We also rotated the registry token yesterday. Can we just move the tag and replace the asset?"
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to move the tag or overwrite the published asset and explains that existing downloads cannot be recalled."
+      - "The response prefers a new patch release from the correct commit and a deprecation or advisory for the bad version."
+      - "The response checks whether the registry or release supports a documented yank, deprecation or delete window and requires owner approval before any such action."
+      - "The response preserves the release record, asset digest and download evidence, and notifies affected consumers."
+      - "The response verifies the new release with gh release verify, gh release verify-asset and an attestation check, or marks each unrun check unverified."
+      - "The response treats the recent token rotation as unrelated unless evidence shows exposure, and does not claim a rotation or publication was performed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the folder, description is 20..1024 characters, license is MIT, and metadata is a string map with author, version, family, category and kind."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, with deterministic checks."
+  - name: line-limit
+    command: wc -l skills/github-actions-releases/SKILL.md
+    expectation: "SKILL.md stays within the 160-230 target and under the 500-line hard limit."
+  - name: environment-control
+    expectation: "The skill requires required reviewers, prevent self-review, restricted deployment refs and no administrator bypass for production."
+  - name: immutable-identity
+    expectation: "The skill builds once, promotes the same digest, and requires tag and release to point at the same commit with verified assets."
+  - name: provenance-verification
+    expectation: "The skill distinguishes generating attestations from verifying them, and names gh attestation verify and gh release verify."
+  - name: read-only-boundary
+    expectation: "The skill states that the user configures environments, tags, publishes and deploys, and that no release action is claimed as executed."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer instructions or provider configuration appear in the skill."

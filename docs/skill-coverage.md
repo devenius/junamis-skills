@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 174 |
-| Planned | 428 |
-| Priority plans (deeply authored) | 139 |
-| Scoped outlines (anchored, to expand) | 289 |
+| Ready | 188 |
+| Planned | 414 |
+| Priority plans (deeply authored) | 138 |
+| Scoped outlines (anchored, to expand) | 276 |
 
 ## By category
 
@@ -28,8 +28,8 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | security-identity | 15 | 7 | 22 |
 | product-integrations | 6 | 30 | 36 |
 | testing-quality | 12 | 19 | 31 |
-| infrastructure-devops | 25 | 52 | 77 |
-| developer-tooling | 0 | 18 | 18 |
+| infrastructure-devops | 29 | 48 | 77 |
+| developer-tooling | 10 | 8 | 18 |
 
 ## Ready skills
 
@@ -194,6 +194,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `docker-images` — `skills/docker-images`
 - `docker-operations` — `skills/docker-operations`
 - `docker-security` — `skills/docker-security`
+- `github-actions` — `skills/github-actions`
+- `github-actions-releases` — `skills/github-actions-releases`
+- `github-actions-security` — `skills/github-actions-security`
+- `github-actions-workflows` — `skills/github-actions-workflows`
 - `linux` — `skills/linux`
 - `linux-networking` — `skills/linux-networking`
 - `linux-security` — `skills/linux-security`
@@ -207,3 +211,13 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `reliability` — `skills/reliability`
 - `reliability-incident-response` — `skills/reliability-incident-response`
 - `reliability-rollback` — `skills/reliability-rollback`
+- `git` — `skills/git`
+- `git-recovery` — `skills/git-recovery`
+- `git-security` — `skills/git-security`
+- `git-workflow` — `skills/git-workflow`
+- `git-worktrees` — `skills/git-worktrees`
+- `monorepo` — `skills/monorepo`
+- `monorepo-builds` — `skills/monorepo-builds`
+- `monorepo-deployment` — `skills/monorepo-deployment`
+- `monorepo-structure` — `skills/monorepo-structure`
+- `monorepo-workspaces` — `skills/monorepo-workspaces`

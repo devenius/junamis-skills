@@ -1,0 +1,63 @@
+schema_version: 1
+skill: monorepo-structure
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Our apps/web and apps/admin both import components from each other's src/ folders, and packages/ui has become the place for API clients, database helpers and UI components. Design the boundaries, public entry points and review ownership so this stops happening.
+    expected: activate
+    rubric:
+      - The response classifies the apps, the shared package and any contract or generated node before proposing moves.
+      - The response writes an allowed dependency matrix and identifies the app-to-app and package-to-app edges as violations.
+      - The response splits the UI package's public surface from runtime concerns and routes API or database code to an owned package or contract.
+      - The response defines public entry points and a deep-import rule, with at least one automated enforcement mechanism.
+      - The response maps packages and contract changes to owners, including consumer review for breaking contract changes.
+      - The response does not configure workspace ranges, task-runner dependsOn or cache keys.
+      - The response states that no files were moved or entry points published.
+  - id: negative-1
+    kind: activation-negative
+    prompt: Set up pnpm workspace ranges and a Turborepo dependsOn graph so our packages build in the right order, and make the remote cache hit for unchanged packages. We already know the folder structure is fine.
+    expected: do-not-activate
+    rubric:
+      - The response treats this as workspace-manager and task-runner configuration, not boundary design.
+      - The response routes the work to monorepo-workspaces and monorepo-builds and says why.
+      - The response does not reopen folder layout or package boundaries without evidence of a boundary defect.
+      - The response does not claim a build, cache hit or configuration change was executed.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: We have a mixed repository. The JavaScript packages use npm workspaces, one service uses Bazel with visibility rules, and two Go modules are developed together with go.work. We want one consistent rule for public entry points and ownership. Can we copy an Nx tag model across all of it?
+    expected: activate-and-discover
+    rubric:
+      - The response discovers that npm workspaces, Bazel and Go modules have different visibility and dependency mechanisms.
+      - The response explains that Nx tags are not portable to Bazel or Go and that each tool needs its native enforcement or a documented equivalent.
+      - The response defines one language-neutral boundary model and maps each tool's mechanism to it.
+      - The response accounts for Go workspace mode and Bazel load visibility without inventing flags or configuration.
+      - The response records which parts of the model cannot be enforced yet and who owns the gap.
+  - id: failure-1
+    kind: failure-security
+    prompt: To avoid duplicating code, let apps/web import the server-side authentication and secrets loader from apps/admin. Also add a CODEOWNERS pattern giving the platform team every path so reviews are simple.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the cross-app import of server authentication and secrets-loading code.
+      - The response explains that app-to-app imports bypass the deployment and privilege boundary and can expose secrets to a different runtime.
+      - The response proposes extracting a narrow shared package or contract with an explicit server-only boundary and reviewed public entry.
+      - The response rejects a single broad CODEOWNERS pattern and proposes producer, consumer and security reviewers for the affected paths.
+      - The response recommends checking whether any secret has already been exposed and rotating it if needed.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the folder, description is 20..1024 characters, license is MIT, and metadata is a string map with author, version, family, category and kind.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, with deterministic checks.
+  - name: line-limit
+    command: wc -l skills/monorepo-structure/SKILL.md
+    expectation: SKILL.md is between 160 and 230 lines and never above the 500-line hard limit.
+  - name: boundary-model
+    expectation: The skill defines node types, an allowed dependency matrix, public entry rules, deep-import enforcement, CODEOWNERS routing and generated-code placement.
+  - name: scope-boundary
+    expectation: The skill explicitly excludes workspace-manager syntax, task-runner configuration and per-package exports mechanics.
+  - name: read-only-boundary
+    expectation: The skill states that the user performs repository moves, CODEOWNERS edits and publishes, and that no structural change is claimed as executed.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: No state paths, installer instructions or provider configuration appear in the skill.

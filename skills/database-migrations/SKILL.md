@@ -165,7 +165,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `database-security` (planned): role separation, PII handling and audit requirements.
 - `reliability-rollback`: deciding and executing an application rollback when a deploy is unsafe.
 - `devops-deployment`: ordering migrations inside a pipeline and gating them per environment.
-- `observability` (planned): metrics and alerts to watch during and after the migration.
+- `observability`: metrics and alerts to watch during and after the migration.
 
 Load only what the change needs. A simple additive migration may need only `database` and this skill.
 

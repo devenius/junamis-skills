@@ -163,8 +163,8 @@ Do not claim a test passed unless it ran.
 - `database-transactions` (planned) — isolation and transaction theory; do not restate it here.
 - `backend` — request-level idempotency, retries and concurrency policy.
 - `backend-resilience` — timeouts, retry budgets and circuit breakers around Redis calls.
-- `testing` (planned) — broader concurrency and fault-injection harnesses.
-- `observability` (planned) — script latency, lock contention and stream-pending metrics.
+- `testing` — broader concurrency and fault-injection harnesses.
+- `observability` — script latency, lock contention and stream-pending metrics.
 
 Load only what the task needs. A script-only task needs this skill and `redis-data-model`; add `database-transactions` only when a relational invariant is also involved.
 

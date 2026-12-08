@@ -31,10 +31,10 @@ Outcome: a risk-to-level map, a minimal testing module with explicit overrides, 
 
 ## When not to use
 
-- The question is the overall test pyramid, coverage policy, fixture strategy or CI topology: use `testing` (planned) and its capabilities.
-- The task is generic unit-test or test-double mechanics with no NestJS wiring: use `testing-unit` (planned).
-- The task is a browser journey through the UI: use `testing-end-to-end` (planned) or the framework's E2E skill.
-- The task is load, stress or capacity testing: use `testing-load` (planned) or `performance-capacity` (planned); a slow endpoint is `backend-performance`.
+- The question is the overall test pyramid, coverage policy, fixture strategy or CI topology: use `testing` and its capabilities.
+- The task is generic unit-test or test-double mechanics with no NestJS wiring: use `testing-unit`.
+- The task is a browser journey through the UI: use `testing-end-to-end` or the framework's E2E skill.
+- The task is load, stress or capacity testing: use `testing-load` or `performance-capacity` (planned); a slow endpoint is `backend-performance`.
 - The task is installing or configuring Jest, Vitest, SWC, ts-jest or Supertest: use the official tool documentation; this skill adapts an existing harness.
 - The task is schema, migration or query design: use `database` and `database-migrations`; this skill only provisions and isolates the test database.
 - The task is authentication or authorization design: use `authentication` and `authentication-authorization`; this skill proves the resulting allow and deny paths.
@@ -160,9 +160,9 @@ Load only what the task needs; this capability is independently usable.
 - `nestjs-realtime` — gateway handshake, rooms, disconnect cleanup and real client tests.
 - `nestjs-deployment` — bootstrap parity, health checks and graceful shutdown.
 - `backend-testing` — backend layer selection, fixtures, containers and fault injection.
-- `testing` (planned), `testing-unit` (planned), `testing-integration` (planned), `testing-end-to-end` (planned) — generic strategy, level design and CI policy; apply this skill for NestJS mechanics.
-- `testing-test-data` (planned) — deterministic fixtures and isolation; report the gap if unavailable.
-- `testing-contract` (planned) — OpenAPI and message contract drift.
+- `testing`, `testing-unit`, `testing-integration`, `testing-end-to-end` — generic strategy, level design and CI policy; apply this skill for NestJS mechanics.
+- `testing-test-data` — deterministic fixtures and isolation; report the gap if unavailable.
+- `testing-contract` — OpenAPI and message contract drift.
 - `database`, `database-migrations` — schema and migration safety for test databases.
 - `typescript`, `nodejs` — typed fakes, module resolution and process behaviour.
 

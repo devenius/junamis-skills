@@ -201,7 +201,7 @@ Capture `.toSQL()`, the driver error and query count; reduce concurrency if the 
 | `drizzle-migrations` | The fix requires applied DDL | Migration lifecycle |
 | `postgresql-queries` | Postgres plans, statistics, sargability or locking need depth | Engine query semantics |
 | `backend-data-access` | Repository/DTO/transaction placement is the question | Persistence seam |
-| `observability` (planned) | Latency/error instrumentation is the deliverable | Telemetry |
+| `observability` | Latency/error instrumentation is the deliverable | Telemetry |
 
 ## External recommendations
 

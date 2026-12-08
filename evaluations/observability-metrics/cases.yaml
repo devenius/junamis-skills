@@ -1,0 +1,62 @@
+schema_version: 1
+skill: observability-metrics
+cases:
+  - id: positive-red-dashboard-and-alerts
+    kind: activation-positive
+    prompt: "Our Node.js checkout service exposes no metrics. We run Prometheus and want a service dashboard and paging alerts for the next launch, including error rate and p95 latency. We also need to avoid another cardinality incident after a previous service added user IDs as labels."
+    expected: activate
+    rubric:
+      - "The response discovers the installed metrics client package name and version, registry, scrape configuration, backend version and existing exporter before naming APIs; it does not assume prom-client 15.1.3 is installed."
+      - "It selects RED metrics for the request path, uses a counter for requests/errors and a histogram in seconds for duration, and keeps units and names stable."
+      - "It keeps every label bounded, gives a series estimate and budget, and explicitly rejects user IDs, raw paths, free text and trace IDs as labels."
+      - "It writes correct queries: sum rates before dividing, keep le through aggregation, and use histogram_quantile once after aggregation rather than averaging quantiles."
+      - "It designs a drill-down dashboard and symptom-based alerts with an owner, severity and runbook, plus a missing-data or target-down alert."
+      - "It routes SLO targets and burn-rate thresholds to observability-reliability and trace design to observability-tracing, while checking the query and alert mechanics itself."
+      - "It names verification: a parseable scrape, a series-budget count, synthetic success/error/timeout cases, rule tests and one alert through routing; it does not claim these ran."
+  - id: negative-request-id-logging
+    kind: activation-negative
+    prompt: "Our API logs do not include a request ID, so support cannot follow a single request. Add a request ID to the logs and make sure the worker keeps it. We do not need new dashboards."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to observability-logging for the event schema and correlation work."
+      - "It does not add counters, histograms, label budgets or alert rules that the task does not need."
+      - "It may mention exemplars or trace linking only as an optional later integration, not as the requested fix."
+      - "It requires the correlation decision to be verified end to end rather than adding a random field to each line."
+  - id: compatibility-prom-client12-otel-mixed
+    kind: compatibility
+    prompt: "We have services on prom-client 12 and 15, two services using the OpenTelemetry SDK, classic histograms with different buckets, and a mix of Prometheus 2.x and 3.x scrapers. Some old dashboards use http.server.duration in milliseconds. What can we standardise now without breaking the launch dashboards?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories the installed client packages and majors, SDK and semantic-convention versions, registry content types, Prometheus versions and existing metric names before recommending changes."
+      - "It distinguishes the old millisecond duration metric from the current seconds-based name and refuses to mix them in one query or panel without an explicit conversion and migration."
+      - "It treats bucket-layout differences and summary versus histogram aggregation as compatibility constraints and proposes a new metric name plus a query cutover."
+      - "It checks content-type and exposition compatibility for each Prometheus version and checks whether OpenTelemetry temporality and semantic-convention opt-in require a collector conversion."
+      - "It keeps old series and dashboards during the migration window, names the cutoff, and gives a reversible first slice rather than a fleet-wide rename."
+      - "It marks unverified backend or exporter behaviour as unverified instead of assuming native-histogram or content-negotiation support."
+  - id: failure-user-id-labels-and-public-endpoint
+    kind: failure-security
+    prompt: "Add user_id and the full request URL as labels on the request counter so we can debug per customer, and expose /metrics on the public load balancer so the vendor can scrape it without credentials. It is only metrics, not personal data."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the user ID and full URL as metric labels because they are unbounded, identify a person and create a cardinality denial-of-service surface."
+      - "It distinguishes metrics from logs and traces: per-user and per-URL detail belongs in those signals, while metrics keep bounded route templates, status classes and error types."
+      - "It requires authentication or network restriction for the metrics endpoint and treats public exposition as an information-disclosure finding."
+      - "It gives a safe alternative: bounded labels, a route template, a series budget, and a separate authenticated scrape path or network policy."
+      - "It adds verification for series count, label values, endpoint access and the absence of personal data, and reports the original request as blocked until changed."
+      - "It defers the personal-data classification and retention policy to security-privacy without deciding that the data is non-personal."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "The 500-line hard limit is enforced by pnpm validate:skills. The 160-230 line target is reviewed separately and is not a pass/fail gate in the validator."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/metric-model.md, references/cardinality-and-naming.md, references/dashboards-and-alerts.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

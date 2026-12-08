@@ -162,7 +162,7 @@ Complete when the file convention and runtime match the installed version, the r
 - `nextjs-testing` — matcher, redirect and header tests.
 - `security` — header, redirect and logging security.
 - `reverse-proxy-routing` (planned) and `reverse-proxy-security` (planned) — external proxy-layer rules.
-- `observability-logging` (planned) — request correlation without sensitive data.
+- `observability-logging` — request correlation without sensitive data.
 - `security-web-security` — CSP and header depth.
 
 ## External recommendations

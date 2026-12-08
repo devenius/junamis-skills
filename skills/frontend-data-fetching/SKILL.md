@@ -135,7 +135,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `frontend-accessibility` | A broader review of announcements and focus is needed | This skill supplies the lifecycle |
 | `frontend-security` (planned) | Cache isolation, CSRF or response handling dominates | Add a security review |
 | `react` (ready); `vue`, `angular`, `svelte`, `solidjs` (planned) | Framework loaders, server components or reactivity change the implementation | Adapter details only |
-| `testing` (planned) | A test strategy or new test level is missing | This skill names the network scenarios |
+| `testing` | A test strategy or new test level is missing | This skill names the network scenarios |
 | `security` | Credentials, CORS, CSRF or cache poisoning cross a trust boundary | Security owns the control decision |
 | `performance` | A measured budget or profiling method is the missing input | Support only |
 

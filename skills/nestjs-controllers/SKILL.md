@@ -186,7 +186,7 @@ Load only what the task needs.
 | `backend-validation` | Schema strictness, coercion, limits or output allowlists need deeper review | This skill applies them in Nest. |
 | `typescript` | DTO typing, unions, strict null or decorator metadata is the problem | This skill owns runtime DTO shape. |
 | `authentication-authorization` | The policy model for a protected resource is being designed | This skill exposes the route. |
-| `observability-logging` (planned) | Request IDs, log fields or redaction are missing | This skill names the HTTP fields. |
+| `observability-logging` | Request IDs, log fields or redaction are missing | This skill names the HTTP fields. |
 
 ## External recommendations
 

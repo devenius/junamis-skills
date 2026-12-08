@@ -29,7 +29,7 @@ The outcome is a scoped change or assessment with reproducible evidence: the com
 
 - System or component design decisions belong to `software-architecture` and its children.
 - Writing, restructuring, or auditing documents belongs to `technical-documentation`.
-- Designing a test strategy belongs to `testing` (planned); this family only runs the project's existing checks.
+- Designing a test strategy belongs to `testing`; this family only runs the project's existing checks.
 - Deep security assessment belongs to `security-auditing`; secret handling belongs to `security-secrets`.
 - Measurement and optimization belong to `performance` and its children.
 - If the task is narrow and the matching child is obvious, load that child directly. Do not route everything through the family.
@@ -138,7 +138,7 @@ Load only what the task needs:
 
 - Children: the seven capabilities in the selection table above.
 - `git` (planned): when history, branching, worktrees, or recovery matters. Use it before any history-changing action.
-- `testing` (planned): when the task needs a strategy, new test levels, or coverage decisions beyond running existing checks.
+- `testing`: when the task needs a strategy, new test levels, or coverage decisions beyond running existing checks.
 - `security`: when the change crosses a trust boundary, handles credentials, or adds a dependency.
 - `performance`: when a budget, regression, or hot path is in scope.
 - `project-discovery`: when the stack, versions, or environment are unknown and the discovery checklist above is not enough.

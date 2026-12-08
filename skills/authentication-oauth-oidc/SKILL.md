@@ -153,8 +153,8 @@ Complete when the flow matches the client type; PKCE uses `S256` for public clie
 - `backend-http-api` — callback routes, redirects, error responses and header handling.
 - `api-design` — API audience and error-contract design.
 - `database-migrations` — provider account links and token storage schema.
-- `testing` (planned), `backend-testing` — hostile callback and token tests.
-- `observability-logging` (planned) — correlation ids and redaction of codes and tokens.
+- `testing`, `backend-testing` — hostile callback and token tests.
+- `observability-logging` — correlation ids and redaction of codes and tokens.
 - `security-privacy` — provider data minimization and account deletion.
 
 Load only the client type and provider in scope; a server-side OIDC web app does not need the SPA storage or native redirect guidance.

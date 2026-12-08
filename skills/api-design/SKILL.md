@@ -90,7 +90,7 @@ Add a cross-domain skill only for a concern the task actually has:
 - `security`, `authentication-authorization`, `authentication-oauth-oidc` for trust boundaries and authorization design.
 - `devops`, `devops-deployment` for rollout, gateways, canaries and rollback of a versioned surface.
 - `reliability` for timeouts, retries, overload and failure behavior that the contract exposes.
-- `testing` (planned) and `backend-testing` for test strategy; contract tests live with the contract.
+- `testing` and `backend-testing` for test strategy; contract tests live with the contract.
 - `performance` only when a measured latency or payload problem exists.
 
 ## Boundaries and sequencing
@@ -161,7 +161,7 @@ Load only what the task needs. All five `api-design-*` children are ready in thi
 - `backend-architecture`, `software-architecture` — process, layering and service-boundary decisions around the API.
 - `security` — threat modelling, object/field authorization and abuse controls.
 - `database`, `reliability`, `devops`, `devops-deployment`, `performance` — data, failure behavior, rollout and measured performance.
-- `testing` (planned), `backend-testing`, `observability` (planned) — test strategy, contract harness and telemetry; name the gap when a planned skill is unavailable.
+- `testing`, `backend-testing`, `observability` — test strategy, contract harness and telemetry; load only what the task needs.
 
 ## External recommendations
 

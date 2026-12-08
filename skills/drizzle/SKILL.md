@@ -168,7 +168,7 @@ Complete when schema, query and migration evidence agree, the generated SQL is u
 | `typescript` | Inferred types, strictness or type-level API design is central | Type system |
 | `backend-validation` | External input needs runtime validation | Request boundary |
 | `security` / `authentication-authorization` | Tenant isolation or authorization policy is at stake | Security policy |
-| `observability` (planned) | Query latency/error instrumentation is the deliverable | Telemetry |
+| `observability` | Query latency/error instrumentation is the deliverable | Telemetry |
 
 ## External recommendations
 

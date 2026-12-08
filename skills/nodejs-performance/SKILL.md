@@ -28,7 +28,7 @@ Outcome: a recorded baseline, a symptom-matched diagnostic, one explained change
 ## When not to use
 
 - **The bug is stream, backpressure, worker, cancellation or event-loop mechanics, or the bottleneck is a database query/connection pool, or the work is frontend rendering/bundle size.** Use `nodejs-runtime`, `database-performance` (planned) or `frontend-performance` (planned) and the detected framework skill; this skill measures the impact.
-- **You need production metrics, dashboards or traces, general profiling, capacity planning beyond one service, or load-test tooling.** Use `observability-metrics`, `performance-profiling`, `performance-capacity` and `testing-load` (all planned); this skill defines the Node measurements and verification.
+- **You need production metrics, dashboards or traces, general profiling, capacity planning beyond one service, or load-test tooling.** Use `observability-metrics` and `testing-load`; use `performance-profiling` and `performance-capacity` (planned) for deeper profiling/capacity. This skill defines the Node measurements and verification.
 - **The change is a package-shape or startup-import question.** Use `nodejs-packaging` for the module graph, then return here to measure it.
 - **The regression is unexplained and urgent.** Stabilize or roll back first with `reliability-rollback`; profile the stable system afterward.
 - **The request is to "just add more memory/CPU" or to disable readiness during deploys.** That is not a diagnosis and can hide a leak or cause dropped traffic.
@@ -203,7 +203,7 @@ Load only what the task needs. If a named skill is planned or unavailable, apply
 
 - `nodejs` and `nodejs-runtime` — family context, or stream/worker/cancellation/event-loop mechanics; `nodejs-packaging` — startup cost, duplicate packages or module-graph shape.
 - `performance` (ready), `performance-profiling` (planned), `performance-optimization` (planned) and `performance-capacity` (planned) — general method, broader optimization and capacity beyond one service.
-- `testing-load` (planned), `observability-metrics` (planned), `backend-performance`, `database-performance` (planned) — load-test design, production instrumentation and bottlenecks above or below Node.
+- `testing-load`, `observability-metrics`, `backend-performance`, `database-performance` (planned) — load-test design, production instrumentation and bottlenecks above or below Node.
 - `reliability-rollback` (ready) and `devops-deployment` (ready) — rollback or a staged deploy after a regression.
 - `kubernetes` (planned) and `security` (ready) — limits, probes and grace periods, or profiles/snapshots/load tests that could expose data; `backend`, `javascript` and `typescript` are adjacent context only.
 

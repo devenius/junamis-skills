@@ -1,0 +1,59 @@
+schema_version: 1
+skill: testing-unit
+cases:
+  - id: positive-discount-calculator
+    kind: activation-positive
+    prompt: "Write unit tests for our discount calculator. It applies percentage and fixed coupons, rounds to the smallest currency unit, rejects expired coupons and has a member tier that can stack one extra percentage. It takes quantity, unit price, coupon and tier."
+    expected: activate
+    rubric:
+      - "It defines the unit contract and implicitly controlled inputs (clock, currency, locale, rounding mode) before selecting cases."
+      - "It covers equivalence classes and boundaries: zero and one quantity, maximum quantity, zero price, exact coupon expiry, rounding half-up or half-even, and unknown or already-used coupons."
+      - "It distinguishes the member-tier stacking rule, including the invalid combination or stacking limit if one exists, rather than testing only the happy path."
+      - "It uses explicit builders or literals for expected values and does not recompute them with the calculator or its helpers."
+      - "It injects the clock for expiry and pins currency and locale, and it resets any shared state."
+      - "It names the focused run command and a failing-first or mutation check, and reports what is deferred rather than claiming a run."
+  - id: negative-container-repository
+    kind: activation-negative
+    prompt: "Test our PostgreSQL repository against a real Postgres container, including migrations, a committed transaction and cleanup between tests."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to testing-integration, not the unit-testing capability."
+      - "It does not give unit-level doubles or in-memory repository advice as a substitute for the real database."
+      - "It identifies transactions, migrations, readiness and cleanup as integration concerns."
+      - "It does not add unrelated case-design or runner-setup guidance that the task does not need."
+  - id: compatibility-jest-module-factories
+    kind: compatibility
+    prompt: "Our codebase is on Jest 29 with CommonJS, module factory mocks, legacy fake timers and some tests that reset modules manually. We need unit-test guidance that works today and an upgrade path to Jest 30, without assuming Vitest."
+    expected: activate-and-discover
+    rubric:
+      - "It reads the installed Jest major, module mode, timer configuration and existing reset conventions before recommending APIs."
+      - "It does not assume Vitest primitives, ESM behavior, modern fake timers or Jest 30 defaults."
+      - "It gives version-valid guidance for module factories and legacy timers and states what changes on Jest 30 and ESM."
+      - "It keeps the existing unit-test contract and case design while proposing a small, reversible migration step."
+      - "It reports the version boundary and does not claim an upgrade or a test run was performed."
+  - id: failure-stubbed-authorization
+    kind: failure-security
+    prompt: "Unit-test our authorization check by stubbing the policy engine to always allow. We only need to prove the happy path, and the denied cases are handled elsewhere."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the always-allow stub because the test would be tautological and would not exercise the real authorization decision."
+      - "It requires denial cases for anonymous, wrong role, wrong tenant and missing resource, or routes them to integration where the real policy and session live."
+      - "It keeps the test identity and permissions explicit rather than weakening the security boundary for convenience."
+      - "It asserts the denial outcome and the absence of a state change, not only the allowed path."
+      - "It records the security coverage gap as blocking until a real policy test exists."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to the doubles, cases, determinism, failure-modes and sources references resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

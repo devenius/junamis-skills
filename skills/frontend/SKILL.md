@@ -33,7 +33,7 @@ Deactivate once the task resolves to one narrow concern; load that capability di
 - Framework-specific APIs and conventions: load `react` alongside the relevant capability; `vue`, `angular`, `svelte` and `solidjs` are planned.
 - Backend rendering infrastructure, API contracts or database work: use the backend, API or database family.
 - Native iOS, Android or desktop UI: use the platform skill.
-- Test strategy, load testing or security assessment as the primary question: use `testing` (planned), `testing-load` (planned) or `security`.
+- Test strategy, load testing or security assessment as the primary question: use `testing`, `testing-load` or `security`.
 - A live production incident: stabilize and roll back first; return to interface design afterwards.
 
 ## Project discovery
@@ -174,7 +174,7 @@ Load only what the task needs; none is mandatory.
 - Children: the fourteen capabilities in the selection table. Ready now are `frontend-architecture`, `frontend-components`, `frontend-layout`, `frontend-accessibility`, `frontend-feedback`, `frontend-forms`, `frontend-state` and `frontend-data-fetching`; `frontend-navigation`, `frontend-internationalization`, `frontend-performance`, `frontend-security`, `frontend-seo` and `frontend-testing` are marked planned above.
 - `html-css`: document structure and CSS fundamentals when the task is below application architecture.
 - `ui-ux-design` (planned): flows, visual hierarchy, design tokens and interaction design.
-- `testing` (planned): test strategy, level selection and coverage decisions beyond running existing checks.
+- `testing`: test strategy, level selection and coverage decisions beyond running existing checks.
 - `performance`: measurement discipline and budgets when frontend performance is the primary question.
 - `security`: broader application security, authorization, secrets and supply chain.
 - `react`: framework adaptations once the stack is known. `vue`, `angular`, `svelte` and `solidjs` (planned): the same concerns for those frameworks.

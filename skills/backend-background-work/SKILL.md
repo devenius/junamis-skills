@@ -31,7 +31,7 @@ Activate when the task is to:
 - **Timeouts and circuit breakers on synchronous calls.** Use `backend-resilience`.
 - **Transaction and outbox implementation details.** Use `database-transactions` (planned) and `backend-data-access`; this skill defines the handoff requirement.
 - **Queue capacity planning or latency measurement.** Use `backend-performance` and `performance`.
-- **Building dashboards, alert routing or trace storage.** Use `observability` (planned); this skill names the signals that must exist.
+- **Building dashboards, alert routing or trace storage.** Use `observability`; this skill names the signals that must exist.
 - **A one-off administrative script.** If it must survive a crash, it is a job; otherwise use `devops` guidance for admin processes.
 
 ## Project discovery
@@ -166,10 +166,10 @@ Do not claim a test passed unless it ran. Report `unverified` with the missing e
 - `database-transactions` (planned) — isolation and outbox implementation depth.
 - `message-queues-design` and `message-queues-consumers` (planned) — topology, delivery and consumer-group mechanics.
 - `bullmq-reliability`, `rabbitmq-reliability`, `kafka-reliability` (planned) — broker-specific stalled, visibility and dead-letter configuration.
-- `observability` (planned) — metrics, traces and alerts for queue health.
+- `observability` — metrics, traces and alerts for queue health.
 - `reliability` — SLOs and error budgets for asynchronous freshness.
 - `devops-deployment` — deploy verification and rollback readiness for worker releases.
-- `testing` (planned) — test strategy beyond the adversarial drill set here.
+- `testing` — test strategy beyond the adversarial drill set here.
 
 Load only what the task needs. A queue-specific skill owns broker configuration; this skill owns the work semantics above it.
 

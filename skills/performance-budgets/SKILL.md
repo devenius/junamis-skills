@@ -31,7 +31,7 @@ Outcome: a documented budget set and an evidence-backed comparison that another 
 - The cause of a regression is unknown and you need a profiler: use `performance-profiling` (planned).
 - The task is to implement the fix and prove it: use `performance-optimization` (planned).
 - The question is concurrency, saturation or headroom: use `performance-capacity` (planned).
-- The user wants a full load or stress test: use `testing-load` (planned).
+- The user wants a full load or stress test: use `testing-load`.
 - The task is browser rendering or bundle optimization only: use `frontend-performance` (planned).
 - The task is query or index tuning only: use `database-performance` (planned).
 - The request is an invoice dispute or price negotiation without usage data: that belongs to finance or procurement.
@@ -150,8 +150,8 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `performance-profiling` (planned) — use when a budget is over and the cause is unknown.
 - `performance-optimization` (planned) — use to implement and verify a fix against the budget.
 - `performance-capacity` (planned) — use when the budget is limited by concurrency, saturation or headroom.
-- `testing-load` (planned) — use for load-test design and execution beyond a simple latency sample.
-- `observability` (planned) — use to instrument field Web Vitals, latency and cost signals.
+- `testing-load` — use for load-test design and execution beyond a simple latency sample.
+- `observability` — use to instrument field Web Vitals, latency and cost signals.
 - `frontend-performance` (planned) — use for browser rendering, bundle and image specifics.
 - `database-performance` (planned) — use for query plans, indexes and pooling when the budget is database-bound.
 

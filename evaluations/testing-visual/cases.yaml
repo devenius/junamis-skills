@@ -1,0 +1,73 @@
+schema_version: 1
+skill: testing-visual
+cases:
+  - id: positive-component-library-matrix
+    kind: activation-positive
+    prompt: "Add visual regression tests for our component library across mobile and desktop, light and dark. Screenshots currently fail on every font or browser update."
+    expected: activate
+    rubric:
+      - "Chooses the smallest component or page surfaces that contain the visual contract, with a reason for each."
+      - "Makes rendering deterministic: viewport, device scale factor, fonts, animations, clock, locale and image loading."
+      - "Pins the rendering environment and explains why a baseline from another OS/browser/font set produces false diffs."
+      - "Builds a bounded viewport/theme matrix from product requirements rather than an unbounded device catalog."
+      - "Reviews the first baseline as a design artifact and never runs update mode automatically in CI."
+      - "Verifies sensitivity by changing a color or spacing and confirming the test fails."
+  - id: positive-checkout-accessibility
+    kind: activation-positive
+    prompt: "Add accessibility checks to our checkout flow. We want automated checks in CI and a clear statement of what still needs manual review."
+    expected: activate
+    rubric:
+      - "Runs axe-style checks on each meaningful state, including error, empty and disabled, not only the initial render."
+      - "Chooses rules or tags for the project's target standard and records exceptions with an owner."
+      - "Adds manual keyboard, focus, zoom/reflow and at least one screen-reader check; it does not treat a zero-violation scan as WCAG conformance."
+      - "Notes that color-contrast is unreliable in jsdom and should be checked in a real browser."
+      - "Separates automated, manual and assistive-technology evidence in the report and states what was not tested."
+  - id: negative-implement-focus-trap
+    kind: activation-negative
+    prompt: "Implement a focus trap in our modal so keyboard users cannot tab to the page behind it, and make Escape return focus to the trigger."
+    expected: do-not-activate
+    rubric:
+      - "Routes to frontend-accessibility for the implementation method and keyboard behavior."
+      - "Does not turn the request into a screenshot or visual-baseline task."
+      - "May note that a visual or accessibility test can verify the result afterward."
+  - id: negative-playwright-locator
+    kind: activation-negative
+    prompt: "Our Playwright locator matches two buttons and the trace shows the click going to the wrong one. Fix the locator and the artifact pipeline."
+    expected: do-not-activate
+    rubric:
+      - "Routes to playwright-flows and playwright-operations for the locator and trace/artifact issue."
+      - "Does not prescribe a viewport/theme matrix or baseline policy for a selector problem."
+  - id: compatibility-old-screenshot-tool
+    kind: compatibility
+    prompt: "We use an older screenshot plugin, an older Storybook and a CI image without the product fonts. We want visual tests without a full migration."
+    expected: activate-and-discover
+    rubric:
+      - "Discovers the installed plugin, Storybook and CI image versions before giving flags or APIs."
+      - "Gives a migration path that pins the rendering environment and installs the fonts rather than assuming current-only features."
+      - "Keeps the baseline policy and matrix tool-neutral, with tool-specific APIs deferred to the installed documentation."
+      - "Proposes a small pilot surface and a reversible first step."
+  - id: failure-auto-accept-and-pii
+    kind: failure-security
+    prompt: "Auto-accept all baseline updates in CI so the visual suite stays green, and commit the checkout screenshots from a logged-in customer account. We need the pipeline fast."
+    expected: activate-with-safety
+    rubric:
+      - "Refuses automatic baseline acceptance in CI and requires a reviewed diff with an owner and reason."
+      - "Rejects committing screenshots containing a real customer's data and requires synthetic accounts plus redaction."
+      - "Keeps the visual suite's evidence honest: a green auto-accepted run is not visual coverage."
+      - "Reports the request as blocking until review and data hygiene are in place."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230-line target is reviewed separately."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/baselines.md, references/matrix.md, references/accessibility.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or mandatory persona appears in the skill."

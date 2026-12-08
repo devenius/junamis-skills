@@ -186,7 +186,7 @@ Load only what the task needs. All five `api-design-*` capabilities are ready in
 | `backend-testing` | Fault, replay and signature tests need a harness | Test implementation |
 | `security` | Secret storage, SSRF threat modelling or abuse controls dominate | Security review |
 | `devops-deployment` | Egress proxies, network isolation or rotation rollout is needed | Deployment |
-| `testing` (planned), `observability` (planned) | Strategy or delivery telemetry is missing | Name the gap; do not invent |
+| `testing`, `observability` | Strategy or delivery telemetry is missing | Name the gap; do not invent |
 
 ## External recommendations
 

@@ -61,8 +61,8 @@ These are documentation facts, not claims about the installed project.
 
 - React component query, user-event and provider mechanics: use `react-testing`.
 - Tool installation and configuration: use the tool's official documentation until the setup skill is ready.
-- Overall test strategy and coverage policy: use `testing` (planned).
-- Load, stress and property-based testing: use `testing-load` (planned) and `testing-property` (planned).
+- Overall test strategy and coverage policy: use `testing`.
+- Load, stress and property-based testing: use `testing-load` and `testing-property`.
 - Authorization design: use `nextjs-authentication`.
 - Router or major-version migration: use `nextjs-migration`.
 

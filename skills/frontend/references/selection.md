@@ -57,7 +57,7 @@ Load when a frontend request is broad, when several concerns meet in one surface
 | Navigation | Semantic links, deep-link and back/forward behavior, focus after route change | Framework router docs; `frontend-accessibility` |
 | Internationalization | Avoid fixed widths, test long text and RTL, use locale-aware formatting | `frontend-layout` |
 | Performance | Measure the production build; use project budgets; do not invent thresholds | `performance`, `frontend-testing` (planned) |
-| Testing | Risk-based manual matrix plus the project's existing commands | `testing` (planned), `software-engineering` |
+| Testing | Risk-based manual matrix plus the project's existing commands | `testing`, `software-engineering` |
 | SEO | Server-rendered metadata, canonical URL, semantic headings | Framework metadata docs |
 | Security | Server authorization, output escaping, URL allowlist, CSP as defense in depth | `security`, `frontend-accessibility` |
 

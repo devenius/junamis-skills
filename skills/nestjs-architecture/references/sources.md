@@ -61,7 +61,7 @@ Load when you need the exact NestJS page behind a structural claim, when recordi
 
 - HTTP contract, guard/filter order, ORM transactions, queues, gateways and deployment mechanics: use the matching `nestjs-*` skill.
 - Framework-neutral layering and dependency rules: use `backend-architecture`.
-- Test strategy and coverage: use `nestjs-testing` for the harness and `testing` (planned) for strategy.
+- Test strategy and coverage: use `nestjs-testing` for the harness and `testing` for strategy.
 - Threat modelling for a new boundary: use `security`.
 - Rollout and incident recovery: use `devops-deployment` and `reliability`.
 

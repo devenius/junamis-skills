@@ -201,7 +201,7 @@ Load only what the task needs; none is mandatory.
 - `security` — threat modelling when a new process, queue or trust boundary appears.
 - `devops-deployment`, `reliability` — rollout, health, rollback and the operational cost of a new deployable.
 - `monorepo-structure` (planned) — workspace and package tooling.
-- `authentication` and `authentication-authorization` for the policy model; `observability` (planned) for telemetry — record the gap rather than inventing the procedure.
+- `authentication` and `authentication-authorization` for the policy model; `observability` for telemetry — record the gap rather than inventing the procedure.
 
 ## External recommendations
 

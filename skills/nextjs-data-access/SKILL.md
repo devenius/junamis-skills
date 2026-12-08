@@ -177,7 +177,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `database-performance` (planned) | A measured query or index problem exists | Query tuning |
 | `prisma`, `drizzle`, `postgresql`; `mysql`, `mongodb` (planned) | Driver or ORM-specific API behaviour is the blocker | Implementation details only |
 | `orm-patterns`, `backend-data-access` | Repository or unit-of-work design outside Next.js is needed | General patterns |
-| `testing-integration`, `testing-test-data` (planned) | The project lacks a real-database test harness | Test level and fixtures |
+| `testing-integration`, `testing-test-data` | The project lacks a real-database test harness | Test level and fixtures |
 | `security` | Credential handling or data exposure crosses a trust boundary | Security owns the control decision |
 | `security-secrets` | Connection strings and secret storage are the problem | Secret management |
 

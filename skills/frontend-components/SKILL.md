@@ -167,7 +167,7 @@ Load only what the task needs.
 - `frontend-forms`: validation, submission and error-summary behavior.
 - `frontend-architecture`: where primitives, patterns and feature components live.
 - `ui-ux-design` (planned): visual variants, tokens and interaction intent.
-- `testing` (planned) and `testing-visual` (planned): test strategy and visual regression.
+- `testing` and `testing-visual`: test strategy and visual regression.
 - `react`: framework-specific component mechanics. `vue`, `angular`, `svelte` and `solidjs` (planned): the same concerns for those frameworks.
 - `security`: XSS, URL handling and sanitization beyond component defaults.
 

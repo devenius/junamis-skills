@@ -175,9 +175,9 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `security` | CORS, cookies, framing, compression or leakage crosses a trust boundary | Security owns the control decision. |
 | `security-web-security` | CSRF, browser policy or transport hardening dominates | This skill applies the mechanics. |
 | `authentication-sessions` | Session lifetime, rotation or cookie policy is open | This skill sets cookie attributes only. |
-| `observability` (planned), `observability-logging` (planned) | Request IDs, metrics or log redaction are missing | This skill names the signals. |
+| `observability`, `observability-logging` | Request IDs, metrics or log redaction are missing | This skill names the signals. |
 | `database` | Cursor ordering, tie-breakers or count cost depends on the store | This skill owns the HTTP cursor format. |
-| `testing` (planned) | Test strategy or a new test level is missing | This skill names the HTTP cases. |
+| `testing` | Test strategy or a new test level is missing | This skill names the HTTP cases. |
 
 ## External recommendations
 

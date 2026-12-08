@@ -160,7 +160,7 @@ Complete when:
 - `software-engineering-dependency-management` — peer ranges, lockfiles and upgrade order.
 - `project-discovery-compatibility` — legacy version and constraint discovery.
 - `reliability-rollback` and `devops-release` — rollback execution and release control.
-- `testing-regression` (planned), `testing-end-to-end` (planned) — parity technique; use `nextjs-testing` meanwhile.
+- `testing-regression`, `testing-end-to-end` — parity technique; use `nextjs-testing` meanwhile.
 - `technical-documentation-documentation-maintenance` — migration record and handoff.
 - `security` — session, secret and authorization review when the migration touches trust boundaries.
 

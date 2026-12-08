@@ -155,7 +155,7 @@ Load only what the task needs.
 - `ui-ux-design` (planned): visual hierarchy, spacing and responsive design intent.
 - `frontend-internationalization` (planned): RTL, locale expansion and writing modes.
 - `frontend-performance` (planned): CLS, image sizing and rendering cost.
-- `testing-visual` (planned): screenshot and viewport regression coverage.
+- `testing-visual`: screenshot and viewport regression coverage.
 
 ## External recommendations
 

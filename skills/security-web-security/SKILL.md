@@ -173,7 +173,7 @@ Complete when every changed sink names its encoder, parameterizer or allowlist; 
 | `frontend-security` (planned) | Browser-side trust and client rendering need deeper treatment. | It owns frontend control depth. |
 | `frontend-accessibility` | The control affects keyboard, focus, ARIA or readable content. | Accessibility owns the user-facing requirement. |
 | `security-secure-design` | The fix requires network isolation or an architecture change. | It owns isolation; this skill owns the HTTP control. |
-| `testing` (planned), `observability` (planned) | You need a repeatable hostile-input suite or CSP report pipeline. | They own the harness and telemetry. |
+| `testing`, `observability` | You need a repeatable hostile-input suite or CSP report pipeline. | They own the harness and telemetry. |
 
 ## External recommendations
 

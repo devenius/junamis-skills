@@ -139,7 +139,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `frontend-performance` (planned) | Rerender or hydration cost is measured as a problem | This skill supplies the state shape |
 | `frontend-accessibility` | Focus and announcement on URL changes need a broader review | This skill supplies the state behavior |
 | `react` (ready); `vue`, `angular`, `svelte`, `solidjs` (planned) | Store, signal, router or hydration APIs are framework-specific | Adapter details only |
-| `testing` (planned) | A test strategy or new test level is missing | This skill names the state scenarios |
+| `testing` | A test strategy or new test level is missing | This skill names the state scenarios |
 | `security` | Persistence or URL state crosses a trust boundary | Security owns the control decision |
 | `ui-ux-design`, `html-css` | The question is interaction design or semantic markup | Support only |
 

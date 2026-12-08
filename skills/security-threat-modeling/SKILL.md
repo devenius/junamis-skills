@@ -174,7 +174,7 @@ Verification methods: compare the diagram with the deployed route table and infr
 | `software-architecture` | System boundaries, ownership or synchronous versus asynchronous flow is unclear. | It supplies the architecture facts the model depends on. |
 | `backend`, `api-design`, `database` | The control is enforced in a handler, contract or query layer. | These own the implementation. |
 | `frontend-security` (planned) | Browser-side rendering and client trust assumptions dominate. | It owns the frontend control depth. |
-| `testing` (planned), `observability` (planned) | A threat needs a regression test or a detection signal. | They own the test harness and telemetry. |
+| `testing`, `observability` | A threat needs a regression test or a detection signal. | They own the test harness and telemetry. |
 | `reliability-incident-response` | A modeled threat has become an active incident. | Incident response contains it; modeling resumes later. |
 
 Load only the skills that own a mitigation or evidence item in the current model.

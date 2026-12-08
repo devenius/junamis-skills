@@ -29,7 +29,7 @@ Outcome: tests at the smallest level that proves the behavior, using stable acce
 
 ## When not to use
 
-- The task is the overall test pyramid, coverage gates, fixture policy, contract or load testing: use `testing` (planned) and its capabilities.
+- The task is the overall test pyramid, coverage gates, fixture policy, contract or load testing: use `testing` and its capabilities.
 - The task is a cross-service checkout flow in a real browser: use the project's E2E skill and `testing`; this skill covers component and integration boundaries.
 - The production page has a hydration mismatch: use `react-rendering`; a test may reproduce it, but the fix is rendering correctness.
 - The task is to profile render cost: use `react-performance`.
@@ -174,7 +174,7 @@ This capability is independently usable; load only what the task needs and do no
 - `react-state` — reducer, context and external-store reset and isolation tests.
 - `react-rendering` — hydration, Suspense and transition correctness under test.
 - `react-performance` — profiler scenarios and performance regression, not correctness tests.
-- `testing` (planned) — test strategy, fixture policy, coverage and CI topology.
+- `testing` — test strategy, fixture policy, coverage and CI topology.
 - `frontend-testing` (planned) — browser compatibility, visual regression and cross-page flows.
 - `frontend-accessibility` — accessibility standard, manual audit method and assistive-technology expectations.
 - `typescript` — typed test helpers, fixture factories and API contracts.

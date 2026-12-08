@@ -164,7 +164,7 @@ Recovery order: stop the job, preserve `_prisma_migrations` and database logs, d
 | `postgresql-schema`, `postgresql-concurrency` | Postgres lock, rewrite or constraint detail dominates | Engine behavior |
 | `devops-deployment` | Migration job ordering, rollout or rollback must change | Pipeline mechanics |
 | `reliability-rollback` | A destructive step needs a rollback decision | Incident and rollback policy |
-| `testing` (planned) | Rehearsal or CI drift checks need a harness | Test implementation |
+| `testing` | Rehearsal or CI drift checks need a harness | Test implementation |
 
 Load only what the change needs. A routine additive migration needs this skill and `database-migrations`; add provider skills only when the lock analysis depends on them.
 

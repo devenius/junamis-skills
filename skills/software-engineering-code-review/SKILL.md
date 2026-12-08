@@ -156,7 +156,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `software-engineering` — parent workflow, risk classes, and reporting conventions.
 - `security-auditing` — when a finding needs impact analysis, exploitability, or remediation evidence.
 - `performance-profiling` (planned) — when a suspected regression needs measurement.
-- `testing` (planned) and `testing-regression` (planned) — when the review must judge test strategy or coverage.
+- `testing` and `testing-regression` — when the review must judge test strategy or coverage.
 - `git` (planned) — for commit ranges, blame context, and safe history inspection.
 - `technical-documentation-technical-handoff` — when the review is one step in a larger handoff.
 

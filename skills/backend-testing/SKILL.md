@@ -30,10 +30,10 @@ Outcome: a risk-to-layer map, a small number of honest tests, isolated determini
 
 ## When not to use
 
-- The question is overall test strategy, the pyramid, coverage policy or CI topology across the product: use `testing` (planned).
-- The task is pure unit-test mechanics or test-double design: use `testing-unit` (planned).
-- The task is a browser journey through the UI: use `testing-end-to-end` (planned).
-- The task is load, stress or capacity testing: use `testing-load` (planned) or `performance-capacity` (planned). Diagnosing an observed bottleneck is `backend-performance`.
+- The question is overall test strategy, the pyramid, coverage policy or CI topology across the product: use `testing`.
+- The task is pure unit-test mechanics or test-double design: use `testing-unit`.
+- The task is a browser journey through the UI: use `testing-end-to-end`.
+- The task is load, stress or capacity testing: use `testing-load` or `performance-capacity` (planned). Diagnosing an observed bottleneck is `backend-performance`.
 - The task is installing or configuring Jest, Vitest, pytest or another runner: use the official tool documentation; installation is not this skill's contract.
 - The task is schema design, query tuning or migration mechanics: use `database`, `database-migrations` or `database-performance` (planned).
 - The task is designing authentication, roles or sessions: use `authentication` or `authentication-authorization`; this skill proves the resulting deny cases.
@@ -173,8 +173,8 @@ Load only what the task needs.
 - `nodejs`, `typescript` — runner, module resolution, typed factories and fixtures on a Node.js stack.
 - `security` — safe handling of credentials, tenants and test data.
 - `reliability` — failure semantics that the fault tests encode.
-- `testing` (planned), `testing-unit` (planned), `testing-integration` (planned), `testing-end-to-end` (planned), `testing-load` (planned) — canonical strategy and technique.
-- `observability` (planned) — signals used to diagnose a failing test or service.
+- `testing`, `testing-unit`, `testing-integration`, `testing-end-to-end`, `testing-load` — canonical strategy and technique.
+- `observability` — signals used to diagnose a failing test or service.
 - `authentication`, `authentication-authorization` — identity and permission design behind the deny cases.
 - `security-web-security`; `database-performance` (planned) — deeper security and query work.
 

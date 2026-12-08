@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 145 |
-| Planned | 457 |
-| Priority plans (deeply authored) | 163 |
-| Scoped outlines (anchored, to expand) | 294 |
+| Ready | 160 |
+| Planned | 442 |
+| Priority plans (deeply authored) | 153 |
+| Scoped outlines (anchored, to expand) | 289 |
 
 ## By category
 
@@ -27,8 +27,8 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | data-persistence | 23 | 66 | 89 |
 | security-identity | 15 | 7 | 22 |
 | product-integrations | 6 | 30 | 36 |
-| testing-quality | 2 | 29 | 31 |
-| infrastructure-devops | 6 | 71 | 77 |
+| testing-quality | 12 | 19 | 31 |
+| infrastructure-devops | 11 | 66 | 77 |
 | developer-tooling | 0 | 18 | 18 |
 
 ## Ready skills
@@ -172,9 +172,24 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `api-design-webhooks` — `skills/api-design-webhooks`
 - `performance` — `skills/performance`
 - `performance-budgets` — `skills/performance-budgets`
+- `testing` — `skills/testing`
+- `testing-contract` — `skills/testing-contract`
+- `testing-end-to-end` — `skills/testing-end-to-end`
+- `testing-integration` — `skills/testing-integration`
+- `testing-load` — `skills/testing-load`
+- `testing-property` — `skills/testing-property`
+- `testing-regression` — `skills/testing-regression`
+- `testing-test-data` — `skills/testing-test-data`
+- `testing-unit` — `skills/testing-unit`
+- `testing-visual` — `skills/testing-visual`
 - `devops` — `skills/devops`
 - `devops-deployment` — `skills/devops-deployment`
 - `devops-release` — `skills/devops-release`
+- `observability` — `skills/observability`
+- `observability-logging` — `skills/observability-logging`
+- `observability-metrics` — `skills/observability-metrics`
+- `observability-reliability` — `skills/observability-reliability`
+- `observability-tracing` — `skills/observability-tracing`
 - `reliability` — `skills/reliability`
 - `reliability-incident-response` — `skills/reliability-incident-response`
 - `reliability-rollback` — `skills/reliability-rollback`

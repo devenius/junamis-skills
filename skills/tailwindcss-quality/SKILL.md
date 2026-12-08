@@ -182,7 +182,7 @@ Load only what the task needs; none is mandatory.
 - `html-css` and `html-css-css`: page semantics, cascade, custom properties and CSS architecture outside Tailwind.
 - `frontend-accessibility`: the audit method behind focus, contrast and assistive-technology evidence.
 - `frontend-performance` (planned): measured Web Vitals and rendering budgets beyond CSS.
-- `testing-visual` (planned): visual-regression strategy and tooling.
+- `testing-visual`: visual-regression strategy and tooling.
 - `shadcn-ui-validation`: copied-component validation and upgrade regression.
 - `software-engineering-code-review`: review discipline when the quality pass is part of a larger change.
 

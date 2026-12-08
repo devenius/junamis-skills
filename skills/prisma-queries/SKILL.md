@@ -203,7 +203,7 @@ Recovery: stop the leaking or runaway path, preserve the SQL and query count, re
 | `backend-data-access` | Repository, DTO and pagination contract | Framework-neutral boundary |
 | `security`, `authentication-authorization` | Field exposure or tenant policy | Authorization |
 
-A slow-read review needs this capability and `database`; add `observability` (planned) for telemetry, and `prisma-schema` only if an index or relation change is required. Framework wiring and DI belong to `nestjs-persistence`.
+A slow-read review needs this capability and `database`; add `observability` for telemetry, and `prisma-schema` only if an index or relation change is required. Framework wiring and DI belong to `nestjs-persistence`.
 
 ## External recommendations
 

@@ -85,7 +85,7 @@ All ten children are independently selectable and ready. Never require all of th
 | `backend-resilience` | Timeout budgets, retry classification and budgets, circuit breakers, bulkheads, backpressure, graceful shutdown or ambiguous writes dominate. | The failure is a logic bug with no dependency interaction. | `backend-business-logic` |
 | `backend-configuration` | Environment schema, precedence, startup validation, secret injection, per-environment defaults, fail-fast or reload dominate. | A single value is missing and its source is already known. | `devops-deployment` |
 | `backend-performance` | A measured latency, throughput or resource problem needs triage and before/after evidence. | No baseline or target exists yet. | Measure first, then return |
-| `backend-testing` | Integration, contract, fault or load test layers, real dependencies, fixture isolation or CI topology dominate. | The request is a single unit test for known behavior. | `testing` (planned) |
+| `backend-testing` | Integration, contract, fault or load test layers, real dependencies, fixture isolation or CI topology dominate. | The request is a single unit test for known behavior. | `testing` |
 
 ### Sequencing rules
 
@@ -169,7 +169,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - `security`, `software-engineering`, `software-engineering-code-review` — threat modelling, safe change and review severity.
 - `devops`, `devops-deployment`, `reliability`, `reliability-incident-response`, `reliability-rollback` — pipeline, rollout, SLOs and recovery.
 - `nodejs`, `typescript` — runtime and type-level behavior of the sampled stack.
-- `authentication` and `authentication-authorization` for identity and policy; `security-secrets` for secret handling; `testing` (planned), `observability` (planned) and `database-transactions` (planned) for homes not yet implemented — record the gap rather than inventing the procedure.
+- `authentication` and `authentication-authorization` for identity and policy; `security-secrets` for secret handling; `testing` and `observability` for test strategy and telemetry; `database-transactions` (planned) for cross-engine transaction theory — record the gap rather than inventing the procedure.
 
 ## External recommendations
 

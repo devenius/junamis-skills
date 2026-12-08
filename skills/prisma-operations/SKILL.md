@@ -198,7 +198,7 @@ Recovery: stop the leak or the retry loop, capture connection counts and error c
 | `postgresql-operations` | Server connections, failover or replication lag dominate | Postgres operations |
 | `backend` | Graceful shutdown, health checks and retry policy | Process lifecycle |
 | `devops-deployment` | Build artifacts, rollout and rollback | Deployment mechanics |
-| `observability` (planned) | Metrics, tracing and alert design | Telemetry |
+| `observability` | Metrics, tracing and alert design | Telemetry |
 | `security` | Secret storage, log redaction or credential rotation | Security review |
 
 ## External recommendations

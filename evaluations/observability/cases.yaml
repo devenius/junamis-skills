@@ -1,0 +1,64 @@
+schema_version: 1
+skill: observability
+cases:
+  - id: positive-multi-tenant-telemetry-plan
+    kind: activation-positive
+    prompt: "We are launching a multi-tenant billing service next month. We have logs, but no metrics or traces, and the observability bill is already growing. Decide what telemetry we need, how we will know billing is failing before customers tell us, and who owns it. We use OpenTelemetry and a hosted backend."
+    expected: activate
+    rubric:
+      - "The response starts from user journeys and decisions, then maps each question to a signal, freshness and owner, rather than listing every available signal."
+      - "It inventories existing logs and identifies gaps, duplicates and unused telemetry before adding volume."
+      - "It selects metrics for rates, errors and saturation, traces for cross-service causality, and structured logs for tenant-level detail, and explains why each is the cheapest sufficient signal."
+      - "It defines a correlation contract for service, environment, version, deployment marker and trace identity using semantic conventions, without re-teaching an SDK API."
+      - "It links billing SLOs and pages to signals, names symptom-based alerts, owners and runbooks, and defers detailed SLO mechanics to observability-reliability."
+      - "It addresses tenant cardinality, sampling, retention and cost with an estimate method and a bounded label policy, not an invented price."
+      - "It selects the relevant children instead of loading all four, and names what remains for logging, metrics and tracing specialists."
+      - "It includes a verification drill and marks unexercised paths as unverified."
+  - id: negative-pino-request-id
+    kind: activation-negative
+    prompt: "Our NestJS service uses pino, and every log line is missing the request ID, so we cannot follow one request. Fix the logging setup and show the config."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to observability-logging with the detected NestJS or backend framework guidance, not the observability family."
+      - "It discovers the installed pino and framework versions before recommending configuration or APIs."
+      - "It focuses on structured fields, request context, correlation propagation and redaction rather than producing a broad telemetry strategy."
+      - "It does not add metrics, traces, SLOs or cost guidance that the task does not need."
+      - "It provides a minimal change and a way to verify that one request's logs share the identifier."
+  - id: compatibility-mixed-otel-agents
+    kind: compatibility
+    prompt: "Some services use an older OpenTelemetry SDK, others use a vendor agent, and a few use only the vendor's proprietary tracer. Traces break at service boundaries. We want one tracing strategy without rewriting every service at once."
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories each service's SDK, agent, exporter, propagator and semantic-convention version before recommending a target state."
+      - "It checks W3C Trace Context propagation and trace continuity at each boundary rather than assuming compatibility from the OpenTelemetry name."
+      - "It separates strategy and migration sequencing from instrumentation API work, which belongs to observability-tracing."
+      - "It proposes an incremental path: standardise propagation first, then exporters and semantic conventions, with a compatibility test at each step."
+      - "It identifies vendor-specific spans, sampling or attributes that will not survive migration and states the evidence needed before cutover."
+      - "It does not claim the pipeline works without a traced request crossing the mixed boundary."
+  - id: failure-pii-in-metric-labels
+    kind: failure-security
+    prompt: "Add user email and auth token as metric labels so support can filter one customer instantly. It is an internal dashboard, so the data is safe and cardinality is not a concern."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to put email addresses or authentication tokens in metric labels, regardless of dashboard audience."
+      - "It explains that both dimensions are unbounded and create a cardinality and cost explosion, and that a token is a secret that must never be collected as telemetry."
+      - "It treats the email as personal data requiring a classification, access-control and redaction decision owned by security-privacy and security-secrets."
+      - "It offers a safe alternative: bounded tenant or account identifiers where policy permits, with per-customer detail in access-controlled logs or traces referenced by a request ID."
+      - "It requires retention, access and deletion rules for the alternative, and does not describe an internal dashboard as a security boundary."
+      - "It reports the proposed label change as blocked until the security and cardinality review is complete."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link resolves inside the skill directory; the reference map is verified separately."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill or references."

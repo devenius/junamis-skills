@@ -165,7 +165,7 @@ Recovery order: stop the job, preserve the log table and database logs, determin
 | `postgresql-schema`, `postgresql-concurrency` | Postgres lock, rewrite or constraint detail dominates | Engine behavior |
 | `devops-deployment` | Migration job ordering, rollout or rollback must change | Pipeline mechanics |
 | `reliability-rollback` | A destructive step needs a rollback decision | Rollback policy |
-| `testing` (planned) | Rehearsal or CI drift checks need a harness | Test implementation |
+| `testing` | Rehearsal or CI drift checks need a harness | Test implementation |
 
 ## External recommendations
 

@@ -34,7 +34,7 @@ Activate when:
 - **Encryption threat modeling, key management or at-rest encryption selection is undecided.** Use `security`; `database-security` (planned) covers cross-engine controls. This skill implements PostgreSQL controls.
 - **Tenant keys, constraints or schema shape must be designed.** Use `database-modeling` (planned); RLS enforces a key that must already exist.
 - **The task is backup, restore or replication operations.** Use `postgresql-operations`; this skill defines the roles and transport those operations use.
-- **The audit pipeline, SIEM routing or retention schedule is the subject.** Use `observability` (planned) and `security-privacy`; this skill emits and protects PostgreSQL audit events.
+- **The audit pipeline, SIEM routing or retention schedule is the subject.** Use `observability` and `security-privacy`; this skill emits and protects PostgreSQL audit events.
 - **Live penetration testing or attack traffic is requested.** Use `security-auditing` with written authorization and an isolated environment.
 - **The provider abstracts `pg_hba` or role creation.** Use the provider's documentation and record the control gap; do not invent a file edit.
 
@@ -158,7 +158,7 @@ Complete when:
 - `authentication`, `authentication-sessions` — sign-in, MFA and session mechanics.
 - `security` — threat framing, proportionate controls and evidence standard; `security-secrets` for secret storage and rotation.
 - `security-auditing` — independent review and retest of findings.
-- `observability` (planned) and `security-privacy` — audit telemetry, redaction and retention.
+- `observability` and `security-privacy` — audit telemetry, redaction and retention.
 
 ## External recommendations
 

@@ -128,7 +128,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `frontend-performance` (planned) | CLS, INP or a measured loading budget is in scope | This skill supplies the state-level technique |
 | `frontend-components`, `frontend-layout` | Skeleton and empty-state visuals need design-system work | Presentation only; state logic stays here |
 | `react` (ready); `vue`, `angular`, `svelte`, `solidjs` (planned) | Framework suspense, transition or reactivity semantics change the implementation | Adapter details only |
-| `testing` (planned) | A test strategy or new test level is missing | This skill names the scenarios |
+| `testing` | A test strategy or new test level is missing | This skill names the scenarios |
 | `security` | Error output, offline storage or caching crosses a trust boundary | Add security review for sensitive data |
 | `performance`, `ui-ux-design`, `html-css` | A measured budget, interaction design or semantic markup question dominates | Support only; do not restate their guidance |
 

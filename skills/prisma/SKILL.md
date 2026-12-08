@@ -182,7 +182,7 @@ Load only what the task needs. Batch siblings are ready; planned cross-domain sk
 | `backend-data-access` | Repository, unit-of-work and DTO boundary | Framework-neutral data-access design |
 | `nestjs-persistence` | NestJS provider wiring and lifecycle | Framework integration |
 | `security`, `authentication-authorization` | Tenant and field-level access control | Policy, which Prisma will not enforce |
-| `database-transactions` (planned), `observability` (planned), `testing` (planned) | Transaction theory, telemetry, test harness | Adjacent depth |
+| `database-transactions` (planned), `observability`, `testing` | Transaction theory, telemetry, test harness | Adjacent depth |
 
 Do not load all children. A schema-only task needs `prisma-schema` and `database`; a production migration review needs `prisma-migrations`, `database` and `devops-deployment`.
 

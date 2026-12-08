@@ -122,9 +122,9 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `security-auditing`, `security-threat-modeling`, `security-web-security`, `security-secrets`, `security-supply-chain`, `security-privacy`, `security-secure-design`: the children above; load by selection criteria, never all at once.
 - `authentication` and `authentication-authorization`: identity, session and permission policy implementation.
 - `software-architecture`: place controls where the architecture already has boundaries; avoid parallel security architecture.
-- `testing` (planned): turn each control into a repeatable negative and positive test.
+- `testing`: turn each control into a repeatable negative and positive test.
 - `software-engineering` and `software-engineering-code-review`: safe change workflow and correctness review; this skill adds security judgment, not general code review.
-- `devops-deployment` and `observability` (planned): enforce controls in delivery and make them observable in operation.
+- `devops-deployment` and `observability`: enforce controls in delivery and make them observable in operation.
 - `reliability-incident-response` and `reliability-rollback`: containment and recovery when a security issue is live.
 - `database`: parameterized access, least-privilege database roles and encryption at rest.
 

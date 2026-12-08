@@ -82,7 +82,7 @@ All nine family IDs are selectable; this entry point plus eight children. Never 
 | `nestjs-persistence` | ORM integration, repository/unit-of-work boundary, transactions, migrations, pooling or N+1. | Schema design, isolation mechanics or query plans dominate. | `database`, `database-transactions` (planned) |
 | `nestjs-workers` | Queues, scheduled jobs, microservice consumers, retries, idempotency, outbox or drain. | Work is synchronous and must finish in the request. | `nestjs-realtime` only for a persistent socket |
 | `nestjs-realtime` | Gateways, rooms, shared adapters, sticky sessions, handshake or per-event auth, presence, backpressure. | The surface is plain HTTP or a one-way job. | `nestjs-workers`, `backend-http-api` |
-| `nestjs-testing` | `TestingModule`, provider overrides, adapter-aware HTTP, guards/filters, timers, gateways or shutdown tests. | The need is generic test strategy or tool setup. | `testing` (planned) |
+| `nestjs-testing` | `TestingModule`, provider overrides, adapter-aware HTTP, guards/filters, timers, gateways or shutdown tests. | The need is generic test strategy or tool setup. | `testing` |
 | `nestjs-deployment` | Adapter, bootstrap, configuration, health/readiness, graceful shutdown, containers, migration ordering. | The runtime target is fixed and unchanged. | `devops-deployment` for rollout |
 
 ### Sequencing and non-selection
@@ -183,7 +183,7 @@ Load on demand; none is mandatory. All eight children and the `authentication` f
 - `authentication`, `authentication-authorization`, `authentication-sessions` — identity, policy and session mechanisms.
 - `typescript`, `nodejs` — typed contracts, runtime, process signals and memory behavior.
 - `security`, `devops`, `devops-deployment`, `reliability` — threat modelling, rollout and recovery.
-- `testing` (planned), `observability` (planned) — canonical strategy and telemetry homes; name the gap rather than inventing the procedure.
+- `testing`, `observability` — canonical strategy and telemetry homes; name the gap rather than inventing the procedure.
 
 ## External recommendations
 

@@ -163,7 +163,7 @@ Load only what the task needs.
 - `frontend-feedback`: loading, toast and live-region behavior.
 - `html-css`: semantic HTML and CSS fundamentals.
 - `ui-ux-design` (planned): contrast tokens, motion and inclusive interaction design.
-- `testing` (planned) and `testing-visual` (planned): regression coverage for accessibility.
+- `testing` and `testing-visual`: regression coverage for accessibility.
 - `security`: authentication, overlays and third-party script risk.
 
 ## External recommendations

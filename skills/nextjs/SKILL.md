@@ -37,7 +37,7 @@ Deactivate once the task resolves to one capability; load that child directly. D
 - The task is cache tags, lifetimes or invalidation: use `nextjs-caching`.
 - The task is a session library, OAuth flow or authorization model: use `authentication` (with `nextjs-authentication` only for request-boundary adaptation).
 - The task is schema, transactions, query plans or business rules: use `database` or `backend`; Next.js is only the caller.
-- The task is test strategy, Playwright setup or CI design: use `testing` (planned) or `playwright-setup` (planned); `nextjs-testing` only adapts the harness.
+- The task is test strategy, Playwright setup or CI design: use `testing` or `playwright-setup` (planned); `nextjs-testing` only adapts the harness.
 - The task is Vercel account, project or billing operations: use `vercel` (planned) when ready.
 - A production incident is active: stabilize and roll back first; return to design after recovery.
 
@@ -88,7 +88,7 @@ All thirteen children are independently selectable; never require all of them.
 | `nextjs-seo` | Metadata, canonical URLs, sitemaps, robots or social images for crawlable routes. | The surface is authenticated and not intended for crawlers. | Do not load |
 | `nextjs-performance` | A measured bundle, image, font or Core Web Vitals problem must be diagnosed. | No measurement or budget exists yet. | Fix correctness, then measure |
 | `nextjs-deployment` | Target choice, runtime, self-hosting, Docker, static export or adapter constraints. | The target is fixed and unchanged. | `devops-deployment` for the rollout |
-| `nextjs-testing` | Next-specific harnesses, async Server Component tests, route-handler or E2E layer selection. | The need is generic test strategy or tool setup. | `testing` (planned), `playwright-setup` (planned) |
+| `nextjs-testing` | Next-specific harnesses, async Server Component tests, route-handler or E2E layer selection. | The need is generic test strategy or tool setup. | `testing`, `playwright-setup` (planned) |
 | `nextjs-migration` | A version upgrade, Pages-to-App move or codemod sequence. | The work is greenfield or a normal feature slice. | `nextjs-architecture` for target shape |
 
 ### Cross-domain composition
@@ -100,7 +100,7 @@ Add a cross-domain skill only for a concern the task actually has:
 - `security` for threat modelling, secrets, CSRF or dependency risk; `performance` for measurement method and budgets.
 - `react` and `react-rendering` for component, hook and hydration semantics; `frontend` and `frontend-*` for UI, forms, feedback and accessibility method.
 - `typescript` or `typescript-contracts` for route, param and payload contracts; `nodejs` for self-hosted runtime behavior.
-- `database` for schema and query design; `testing` (planned) for strategy and CI.
+- `database` for schema and query design; `testing` for strategy and CI.
 
 ## Boundaries and sequencing
 
@@ -182,7 +182,7 @@ Load on demand; none is mandatory. All thirteen `nextjs-*` children are ready. C
 - `database`, `security`, `performance`, `devops`, `devops-deployment`, `software-architecture` — canonical homes for schema, threat modelling, measurement, operations, rollout and architecture decisions.
 - `backend` — HTTP, validation and service design mapped by `nextjs-backend`.
 - `authentication` — canonical session and authorization model adapted by `nextjs-authentication`.
-- `testing` (planned), `playwright-setup` (planned), `database-transactions` (planned), `backend-validation`, `authentication-authorization`, `vercel` (planned), `monorepo-structure` (planned) — name the gap rather than inventing the procedure.
+- `testing`, `playwright-setup` (planned), `database-transactions` (planned), `backend-validation`, `authentication-authorization`, `vercel` (planned), `monorepo-structure` (planned) — name the gap rather than inventing the procedure.
 
 ## External recommendations
 

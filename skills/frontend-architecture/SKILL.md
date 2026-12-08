@@ -152,7 +152,7 @@ Load only what the task needs.
 - `react`: framework-specific routing, rendering and module conventions. `vue`, `angular`, `svelte` and `solidjs` (planned): the same concerns for those frameworks.
 - `performance`: measurement method and budgets for bundle or rendering changes.
 - `security`: threat modeling, authorization and secret handling beyond the client boundary.
-- `testing` (planned): test-level selection for the migrated slice.
+- `testing`: test-level selection for the migrated slice.
 - `software-architecture`: service and system boundaries above the frontend.
 - `software-engineering`: risk classification, baseline and scoped-change discipline.
 

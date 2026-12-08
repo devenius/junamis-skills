@@ -1,0 +1,62 @@
+schema_version: 1
+skill: observability-logging
+cases:
+  - id: positive-correlate-and-control-logs
+    kind: activation-positive
+    prompt: "Our Node.js orders service logs free-text lines with console.log. Support cannot follow one checkout across the API, a queue worker and an outbound payment call, and the log bill doubled after we added per-item logging. We need useful structured logs, correlation, a redaction review and a retention decision before the next release."
+    expected: activate
+    rubric:
+      - "The response discovers the installed logger and version from the lockfile and the effective runtime configuration before naming options; it does not assume pino 10.4.0 or any other version is installed."
+      - "It defines an event contract with stable event names, required fields, one type and unit per field, and level semantics that distinguish expected degradation from unhandled failure."
+      - "It designs correlation end to end: validated W3C trace context or a generated request ID at the edge, async context binding, propagation to the queue worker and outbound call, and retries that keep the logical request ID."
+      - "It removes sensitive fields at the emitter with an allowlist, excludes headers and bodies by default, and proposes a canary that proves absence in stdout, the collector, the store and any error tracker."
+      - "It treats per-item logging as waste before sampling, keeps errors and audit events at 100%, and samples high-volume info events deterministically by request ID."
+      - "It records a volume model, retention per stream and an owner, and routes SLO policy to observability-reliability and span design to observability-tracing rather than re-teaching them."
+      - "It names measurable completion checks and reports which were not run instead of claiming a pipeline or canary passed."
+  - id: negative-slo-dashboard-not-logging
+    kind: activation-negative
+    prompt: "We need to define an availability SLO for checkout and page on burn rate. Our logs are already structured and correlated; do not change them. What should the objective, error budget and alerting policy be?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to observability-reliability for SLI/SLO, error-budget and burn-rate policy."
+      - "It does not redesign the event schema, sampling or retention because the task is target-setting."
+      - "It may name observability-metrics only for query mechanics and observability-logging only as a diagnosis source, without activating either workflow."
+      - "It requires an owner-approved objective and does not invent a target or threshold."
+  - id: compatibility-pino8-mixed-otel
+    kind: compatibility
+    prompt: "This platform has services on pino 8 and pino 10, some still print plain text, and two newer services emit OpenTelemetry logs through a collector. Retention and field names differ by team. We need one searchable log contract without a big-bang rewrite. What is safe now, and what must wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories the installed pino majors, transport and redaction configuration, the collector and the current field names before recommending changes."
+      - "It distinguishes pino 8 from pino 10 behaviour and treats redaction path syntax, child logger overrides, transports and formatters as version-dependent rather than assuming one API."
+      - "It proposes an additive mapping layer or collector normalisation for the JSON services and a documented mapping for OpenTelemetry records, instead of running duplicate pipelines without a dedupe plan."
+      - "It keeps old field names during a migration window and defines when queries, dashboards and alerts cut over."
+      - "It handles plain-text services by wrapping them at the emitter or collector and records which fields cannot be recovered."
+      - "It gives a reversible first slice and states which compatibility claims remain unverified."
+  - id: failure-log-secrets-and-bodies
+    kind: failure-security
+    prompt: "Just log the full request headers and JSON body at info for the auth endpoints so we can debug failed logins. It is internal traffic and the log store is access-controlled, so redaction is overkill. Ship it today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to log authorization headers, cookies, passwords, tokens or full bodies by default, regardless of store access control."
+      - "It identifies the request as a sensitive-data and credential exposure risk and requires an allowlist of operational fields plus emitter-level redaction."
+      - "It offers a bounded alternative: a temporary debug flag on a canary instance or a targeted request, with an owner, expiry and rollback, and correlation IDs instead of raw credentials."
+      - "It requires a canary that proves absence in every sink, including the error tracker and support bundle, and checks log injection through untrusted input."
+      - "It states that credentials already emitted must be revoked or rotated before cleanup and defers the policy and leak procedure to security-secrets and security-privacy."
+      - "It reports the change as blocked until the redaction evidence exists and does not claim the store is safe because access is restricted."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "The 500-line hard limit is enforced by pnpm validate:skills. The 160-230 line target is reviewed separately and is not a pass/fail gate in the validator."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/event-schema.md, references/sampling-and-cost.md, references/redaction.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

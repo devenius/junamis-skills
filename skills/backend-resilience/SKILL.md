@@ -31,7 +31,7 @@ Activate when the task is to:
 - **Request input validation and output shaping.** Use `backend-validation`.
 - **Queue topology and delivery guarantees.** Use `message-queues-design` (planned) and the queue-specific skill.
 - **Capacity planning, latency percentiles and cost.** Use `backend-performance` and `performance`; this skill chooses a limit, not a fleet size.
-- **Metrics, traces, logs and alert routing.** Use `observability` (planned); this skill names the signals resilience needs.
+- **Metrics, traces, logs and alert routing.** Use `observability`; this skill names the signals resilience needs.
 - **An active incident.** Use `reliability-incident-response` for triage, communication and mitigation command.
 - **Deployment mechanics or rollback execution.** Use `devops-deployment` for release verification and `reliability-rollback` for reversal.
 - **A non-idempotent write with no key or dedupe store.** Do not add automatic retries. Fix the operation first, then return.
@@ -185,8 +185,8 @@ Do not claim a drill passed unless it ran. Mark untested paths `unverified`.
 - `reliability` — SLOs, error budgets and failure-domain reasoning.
 - `reliability-incident-response` — active user harm and mitigation command.
 - `devops-deployment` — rollout verification and rollback readiness.
-- `observability` (planned) — metrics, traces and alerts for resilience signals.
-- `testing` (planned) — broader fault and load test strategy.
+- `observability` — metrics, traces and alerts for resilience signals.
+- `testing` — broader fault and load test strategy.
 - `security` — authorization and availability trade-offs.
 - `nodejs` or the detected runtime skill — event-loop, signal and connection behavior.
 

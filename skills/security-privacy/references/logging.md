@@ -10,7 +10,7 @@ Load when logs, traces, error trackers, analytics, session replay or support bun
 |---|---|
 | Which fields may carry personal data | This skill (privacy requirement) |
 | Field allowlist and redaction filter in code | This skill with the emitting team |
-| Pipeline, storage, shipper, index and alerting | `observability` (planned) and `observability-logging` (planned) |
+| Pipeline, storage, shipper, index and alerting | `observability` and `observability-logging` |
 | Retention execution for the telemetry backend | Observability team, using the schedule set here |
 | Access to raw telemetry | `authentication-authorization` |
 

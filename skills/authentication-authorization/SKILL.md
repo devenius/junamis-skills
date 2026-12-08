@@ -137,8 +137,8 @@ Complete when every protected action has a documented decision, tenant and owner
 - `database` — schema, tenant keys and query mechanics; `database-security` (planned), `database-modeling` (planned) and `database-transactions` (planned) for row-level policy and transactional membership changes.
 - `api-design`, `api-design-rest`, `api-design-graphql` — identifiers, error semantics, field-level access and resolver behaviour.
 - `frontend` — UI affordances only; never the enforcement boundary.
-- `testing` (planned), `testing-integration` (planned), `testing-end-to-end` (planned) — the authorization test matrix.
-- `observability` (planned), `observability-logging` (planned) — decision audit and denied-access alerting; `security-privacy` for retention.
+- `testing`, `testing-integration`, `testing-end-to-end` — the authorization test matrix.
+- `observability`, `observability-logging` — decision audit and denied-access alerting; `security-privacy` for retention.
 
 ## External recommendations
 

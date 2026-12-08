@@ -204,7 +204,7 @@ The React family is ready in this repository. Load a referenced skill directly w
 - `react-testing`: provider, reducer and user-flow test harness.
 - `state-management` and `frontend-state`: vendor selection, persistence policy, server-state strategy and framework-neutral boundaries.
 - `frontend-forms`: field UX, labels and validation presentation.
-- `typescript`, `testing` (planned) and `software-engineering`: action unions, overall test strategy and staged-refactor discipline.
+- `typescript`, `testing` and `software-engineering`: action unions, overall test strategy and staged-refactor discipline.
 - `security` and `security-web-security`: storage, XSS and authorization policy beyond this skill's React boundary.
 
 ## External recommendations

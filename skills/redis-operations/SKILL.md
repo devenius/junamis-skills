@@ -32,7 +32,7 @@ Activate when the task is to:
 - **TLS, ACLs, exposure or secret rotation.** Use `redis-security`.
 - **Application retries, timeouts or circuit breakers.** Use `backend` and `backend-resilience`.
 - **A general backup, RTO/RPO or incident process.** Use `database`, `reliability` and `reliability-incident-response`; this skill supplies Redis-specific mechanics and evidence.
-- **Dashboards, alert routing or a metrics platform.** Use `observability` (planned); this skill names the signals.
+- **Dashboards, alert routing or a metrics platform.** Use `observability`; this skill names the signals.
 - **A provider's managed failover internals.** Use the provider documentation; do not assume self-hosted `CONFIG` or Sentinel commands exist.
 
 ## Project discovery
@@ -190,7 +190,7 @@ Do not claim a drill passed unless it ran. Do not present a configuration file a
 - `reliability` and `reliability-incident-response` — RTO/RPO, incident command and failover drills.
 - `devops-deployment` — rollout, canary and rollback mechanics for infrastructure changes.
 - `backend` and `backend-resilience` — client retries, timeouts and reconnect policy.
-- `observability` (planned) — metric pipeline, dashboards and alert routing.
+- `observability` — metric pipeline, dashboards and alert routing.
 - `performance` — measurement method and percentile interpretation.
 
 Load only what the task needs. A capacity review needs this skill plus `redis-data-model`; add `reliability` only when recovery objectives or an incident are in scope.

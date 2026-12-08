@@ -174,7 +174,7 @@ Load only what the task needs. Batch siblings are ready; planned cross-domain sk
 | `backend-data-access` | The single query is fine but the application issues it hundreds of times | N+1, batching and repository shape |
 | `backend-performance` | Latency budget spans the request, cache and database | End-to-end performance |
 | `sql` (planned) | Statement construction or dialect syntax is the question | Language-level SQL |
-| `observability` (planned) | Slow-query capture, dashboards or alerting must be built | Telemetry and alert policy |
+| `observability` | Slow-query capture, dashboards or alerting must be built | Telemetry and alert policy |
 
 ## External recommendations
 

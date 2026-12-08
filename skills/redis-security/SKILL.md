@@ -172,7 +172,7 @@ Do not claim a control works because it is configured. Evidence is an observed a
 - `security-secrets` — canonical secret storage, injection and rotation; do not duplicate it.
 - `authentication` and `authentication-authorization` — application identity and authorization; Redis ACLs do not replace them.
 - `reliability-incident-response` — incident command, communication and containment.
-- `observability` (planned) — auth-failure and denial alerting.
+- `observability` — auth-failure and denial alerting.
 - `devops-deployment` — secret injection and rollout mechanics.
 
 Load only what the task needs. A credential-design task needs this skill and `security-secrets` when secret storage is in scope; add `redis-operations` only when topology or replication is part of the exposure.

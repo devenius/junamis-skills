@@ -129,7 +129,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `frontend-security` (planned) | CSRF, uploads, authentication or sensitive-data handling dominates | Add a security review |
 | `frontend-performance` (planned) | Validation cost or INP is measured as a problem | This skill supplies the form technique |
 | `react` (ready); `vue`, `angular`, `svelte`, `solidjs` (planned) | The project uses a framework form library or server action | Adapter details only |
-| `testing` (planned) | A test strategy or new test level is missing | This skill names the scenarios |
+| `testing` | A test strategy or new test level is missing | This skill names the scenarios |
 | `security` | Trust boundaries, credentials or upload handling are central | Security owns the control decision |
 | `ui-ux-design`, `html-css` | Copy, visual hierarchy or semantic markup is the main question | Support only |
 

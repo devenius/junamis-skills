@@ -198,7 +198,7 @@ Complete when the key catalog is specific enough to implement without guessing, 
 | `redis-security` | Tenant key isolation or ACL key patterns dominate | Access control |
 | `database` | The source-of-truth model and normalization are unresolved | Database modeling |
 | `backend` / `backend-data-access` | Request concurrency, idempotency or repository boundaries shape the access pattern | Application data access |
-| `testing` (planned) | Expiry, cardinality or Cluster-routing fixtures are missing | Test implementation |
+| `testing` | Expiry, cardinality or Cluster-routing fixtures are missing | Test implementation |
 
 A pure key-design task normally needs `redis` plus this skill, and only the siblings whose constraints it touches.
 

@@ -418,6 +418,36 @@ skills:
   - id: performance-budgets
     path: skills/performance-budgets
     description: latency, Web Vitals, resource and cost budgets
+  - id: testing
+    path: skills/testing
+    description: Design risk-based software testing
+  - id: testing-contract
+    path: skills/testing-contract
+    description: schema, consumer compatibility and provider verification
+  - id: testing-end-to-end
+    path: skills/testing-end-to-end
+    description: critical journeys, stable selectors and deterministic state
+  - id: testing-integration
+    path: skills/testing-integration
+    description: real dependencies, containers, transactions and cleanup
+  - id: testing-load
+    path: skills/testing-load
+    description: workload, percentiles, saturation and bottlenecks
+  - id: testing-property
+    path: skills/testing-property
+    description: invariants, randomized inputs and shrinking
+  - id: testing-regression
+    path: skills/testing-regression
+    description: reproduction, test selection and coverage of failure paths
+  - id: testing-test-data
+    path: skills/testing-test-data
+    description: factories, seeds, privacy-safe fixtures and determinism
+  - id: testing-unit
+    path: skills/testing-unit
+    description: isolation, behavior, boundaries and fixtures
+  - id: testing-visual
+    path: skills/testing-visual
+    description: screenshots, accessibility and responsive regressions
   - id: devops
     path: skills/devops
     description: Design safe delivery and infrastructure operations
@@ -427,6 +457,21 @@ skills:
   - id: devops-release
     path: skills/devops-release
     description: semver, changelogs, compatibility and release verification
+  - id: observability
+    path: skills/observability
+    description: Instrument and understand production systems
+  - id: observability-logging
+    path: skills/observability-logging
+    description: structured logs, correlation IDs, redaction and retention
+  - id: observability-metrics
+    path: skills/observability-metrics
+    description: RED or USE, dashboards and alert design
+  - id: observability-reliability
+    path: skills/observability-reliability
+    description: SLI, SLO, error budgets and incident evidence
+  - id: observability-tracing
+    path: skills/observability-tracing
+    description: OpenTelemetry, context propagation and sampling
   - id: reliability
     path: skills/reliability
     description: Build resilient services and recovery processes

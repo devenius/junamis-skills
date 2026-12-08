@@ -2,7 +2,7 @@
 
 ## When to load this reference
 
-Load when writing tests for a processor, scheduler or shutdown path, when deciding which tests need a real broker, when controlling time for cron or retry, or when defining the metrics, logs and alerts that make queue behavior visible. Test strategy beyond this capability belongs to `testing` and `testing-integration` (planned).
+Load when writing tests for a processor, scheduler or shutdown path, when deciding which tests need a real broker, when controlling time for cron or retry, or when defining the metrics, logs and alerts that make queue behavior visible. Test strategy beyond this capability belongs to `testing` and `testing-integration`.
 
 ## Test layers
 

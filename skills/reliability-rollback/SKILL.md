@@ -152,7 +152,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `devops-deployment` — artifact retention, pipelines and rollout mechanics that make a rollback possible.
 - `database-migrations` — expand/contract design and safe migration reversal.
 - `database-reliability` (planned) — restore, replication and recovery of data, which a code rollback does not provide.
-- `observability` (planned) — the signals used to verify the rollback and detect recurrence.
+- `observability` — the signals used to verify the rollback and detect recurrence.
 - `software-engineering` — the approval gate and safe-operation classes for each gated command.
 - `security` — when the target version has a known vulnerability or the rollback affects access controls.
 

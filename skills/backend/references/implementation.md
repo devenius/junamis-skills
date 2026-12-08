@@ -38,7 +38,7 @@ Fill one row per stage for a representative **write** request. Leave the stage b
 | Persistence | Queries, unit of work, pool acquisition | Is the transaction held across a network call? | `backend-data-access` |
 | Side effects | Email, payment, publish, file write | Is a dual write possible, and is the consumer idempotent? | `backend-background-work` |
 | Response | Status, headers, body allow-list, error mapping | Does the body leak an ORM entity or internal message? | `backend-http-api`, `backend-validation` |
-| Telemetry | Correlation ID, log fields, metric, trace span | Can one request be followed across the job boundary? | `observability` (planned) |
+| Telemetry | Correlation ID, log fields, metric, trace span | Can one request be followed across the job boundary? | `observability` |
 
 Repeat for one **job** with these stages: trigger, payload contract, enqueue, delivery, lock, side effect, retry, dead-letter, replay. Mark every stage that is safe to repeat and every stage that is not.
 

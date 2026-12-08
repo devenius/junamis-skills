@@ -33,7 +33,7 @@ Deactivate once the task resolves to one concern; load that capability directly 
 - **Type design, interfaces, generics, errors, slices/maps/strings, embedding or version semantics:** use `go-language`.
 - **Goroutines, channels, select, context, sync, worker pools, leaks or races:** use `go-concurrency`.
 - **Builds, cross-compilation, modules/proxies, binaries, containers, profiling, observability or deployment:** use `go-operations`.
-- **HTTP routing, middleware, handlers, status contracts or a web framework:** use `go-web` or `go-web-*` (planned). If absent, apply the standard-library rule below and record the gap; do not present planned guidance as implemented.
+- **HTTP routing, middleware, handlers, status contracts or a web framework:** use `go-web` or `go-web-*`. If absent, apply the standard-library rule below and record the gap; do not present planned guidance as implemented.
 - **Schema, query plans, transactions or migrations:** use `database` or `database-*`; this family only shapes Go-side data access.
 - **Container platform, orchestration, pipeline or rollout:** use `docker`, `kubernetes` or `devops-*`.
 - **Product API contract design:** use `api-design-*`; this family enforces the chosen contract in Go.
@@ -74,7 +74,7 @@ At authoring time (2026-12-08) Go 1.27.4 is the latest stable release and Go 1.2
 | Language semantics | Type or interface design is unclear; error wrapping does not classify; generics are over- or under-used; slice/map/string behaviour is surprising | `go-language` | Simpler representation, consumer-side interface, constrained generic, typed error, regression test |
 | Concurrency | Goroutine or memory growth; blocked send/receive; cancellation ignored; data race; shutdown hangs | `go-concurrency` | Owned goroutine lifetime, bounded pool, context propagation, race and leak test |
 | Build/operations | Local build passes but the artifact fails; module resolution differs in CI; binary is large, slow or not reproducible; no profiles or shutdown path | `go-operations` | Reproducible build, cross-compile matrix, module/proxy policy, profile and drain path |
-| HTTP application | Routing, middleware order, handler context, server timeouts or status contracts dominate | `go-web` / `go-web-*` (planned) | Framework or stdlib handler design; otherwise apply `net/http` defaults and record the gap |
+| HTTP application | Routing, middleware order, handler context, server timeouts or status contracts dominate | `go-web` / `go-web-*` | Framework or stdlib handler design; otherwise apply `net/http` defaults and record the gap |
 | Data access | Query shape, transaction boundary or migration is the cause | `database-*` | Delegate the data decision; keep the Go seam thin |
 | General engineering | The defect is process, review or refactoring discipline, not Go | `software-engineering` | Hand off; do not invent a Go-specific cause |
 
@@ -147,7 +147,7 @@ Children are ready and independently selectable; never require all of them. If a
 - `go-language` — types, interfaces, generics, errors, slices/maps, strings/runes, embedding, zero values, testing idioms and version semantics.
 - `go-concurrency` — goroutines, channels, select, context, sync, worker pools, leaks, race detector and cancellation.
 - `go-operations` — builds, cross-compilation, modules/proxies, binaries/containers, profiling, observability, graceful shutdown and deployment.
-- `go-web` and `go-web-*` (planned) — HTTP routing, middleware and framework-specific behaviour. Load only if present.
+- `go-web` and `go-web-*` — HTTP routing, middleware and framework-specific behaviour. Load only if present.
 - `backend`, `backend-*` — request lifecycle, validation, resilience and background work around a Go service.
 - `api-design-*` — resource, status and versioning contracts enforced by the Go server.
 - `database-*` — schema, query and transaction decisions behind `database/sql` or a driver.

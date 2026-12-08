@@ -2969,8 +2969,8 @@ skills:
     kind: framework
     category: full-stack
     family: react-router
-    status: planned
-    path: plans/skills/react-router
+    status: ready
+    path: skills/react-router
     scope: Build React Router apps in declarative, data or framework mode
     related:
       - frontend
@@ -2986,8 +2986,8 @@ skills:
     kind: capability
     category: full-stack
     family: react-router
-    status: planned
-    path: plans/skills/react-router-migration
+    status: ready
+    path: skills/react-router-migration
     scope: existing Remix or React Router version, adapter and upgrade compatibility
     related:
       - frontend
@@ -3001,8 +3001,8 @@ skills:
     kind: capability
     category: full-stack
     family: react-router
-    status: planned
-    path: plans/skills/react-router-rendering
+    status: ready
+    path: skills/react-router-rendering
     scope: SSR, SPA, hydration and progressive enhancement
     related:
       - frontend
@@ -3016,8 +3016,8 @@ skills:
     kind: capability
     category: full-stack
     family: react-router
-    status: planned
-    path: plans/skills/react-router-routing
+    status: ready
+    path: skills/react-router-routing
     scope: nested routes, loaders, actions and error boundaries
     related:
       - frontend
@@ -3568,8 +3568,8 @@ skills:
     kind: framework
     category: backend
     family: express
-    status: planned
-    path: plans/skills/express
+    status: ready
+    path: skills/express
     scope: Build Express APIs and services
     related:
       - backend
@@ -3586,8 +3586,8 @@ skills:
     kind: capability
     category: backend
     family: express
-    status: planned
-    path: plans/skills/express-production
+    status: ready
+    path: skills/express-production
     scope: shutdown, testing, logging and scaling
     related:
       - api-design
@@ -3602,8 +3602,8 @@ skills:
     kind: capability
     category: backend
     family: express
-    status: planned
-    path: plans/skills/express-routing
+    status: ready
+    path: skills/express-routing
     scope: routers, middleware order, request lifecycle and validation
     related:
       - api-design
@@ -3618,8 +3618,8 @@ skills:
     kind: capability
     category: backend
     family: express
-    status: planned
-    path: plans/skills/express-security
+    status: ready
+    path: skills/express-security
     scope: errors, auth, CORS, body limits and proxy trust
     related:
       - api-design
@@ -3779,8 +3779,8 @@ skills:
     kind: framework
     category: backend
     family: flask
-    status: planned
-    path: plans/skills/flask
+    status: ready
+    path: skills/flask
     scope: Build Flask web applications and APIs
     related:
       - backend
@@ -3796,8 +3796,8 @@ skills:
     kind: capability
     category: backend
     family: flask
-    status: planned
-    path: plans/skills/flask-architecture
+    status: ready
+    path: skills/flask-architecture
     scope: app factories, blueprints, contexts and extensions
     related:
       - authentication
@@ -3811,8 +3811,8 @@ skills:
     kind: capability
     category: backend
     family: flask
-    status: planned
-    path: plans/skills/flask-operations
+    status: ready
+    path: skills/flask-operations
     scope: WSGI deployment, configuration and testing
     related:
       - authentication
@@ -3826,8 +3826,8 @@ skills:
     kind: capability
     category: backend
     family: flask
-    status: planned
-    path: plans/skills/flask-security-data
+    status: ready
+    path: skills/flask-security-data
     scope: sessions, CSRF, validation, ORM and migrations
     related:
       - authentication
@@ -3841,8 +3841,8 @@ skills:
     kind: framework
     category: backend
     family: go-web
-    status: planned
-    path: plans/skills/go-web
+    status: ready
+    path: skills/go-web
     scope: Build Go HTTP services with standard library and detected routers
     related:
       - backend
@@ -3858,8 +3858,8 @@ skills:
     kind: capability
     category: backend
     family: go-web
-    status: planned
-    path: plans/skills/go-web-api
+    status: ready
+    path: skills/go-web-api
     scope: net/http, Gin, Echo or Chi, middleware and context
     related:
       - backend
@@ -3873,8 +3873,8 @@ skills:
     kind: capability
     category: backend
     family: go-web
-    status: planned
-    path: plans/skills/go-web-data
+    status: ready
+    path: skills/go-web-data
     scope: database/sql, migrations, transactions and errors
     related:
       - backend
@@ -3888,8 +3888,8 @@ skills:
     kind: capability
     category: backend
     family: go-web
-    status: planned
-    path: plans/skills/go-web-operations
+    status: ready
+    path: skills/go-web-operations
     scope: health, cancellation, profiling and deployment
     related:
       - backend
@@ -3903,8 +3903,8 @@ skills:
     kind: framework
     category: backend
     family: hono
-    status: planned
-    path: plans/skills/hono
+    status: ready
+    path: skills/hono
     scope: Build Hono applications across edge and server runtimes
     related:
       - backend
@@ -3921,8 +3921,8 @@ skills:
     kind: capability
     category: backend
     family: hono
-    status: planned
-    path: plans/skills/hono-routing
+    status: ready
+    path: skills/hono-routing
     scope: middleware, validators, context and typed clients
     related:
       - api-design
@@ -3936,8 +3936,8 @@ skills:
     kind: capability
     category: backend
     family: hono
-    status: planned
-    path: plans/skills/hono-runtime
+    status: ready
+    path: skills/hono-runtime
     scope: adapters, bindings, platform limits and portability
     related:
       - api-design
@@ -3951,8 +3951,8 @@ skills:
     kind: capability
     category: backend
     family: hono
-    status: planned
-    path: plans/skills/hono-security-testing
+    status: ready
+    path: skills/hono-security-testing
     scope: auth, CORS, error handling and request tests
     related:
       - api-design
@@ -4337,8 +4337,8 @@ skills:
     kind: framework
     category: backend
     family: rust-web
-    status: planned
-    path: plans/skills/rust-web
+    status: ready
+    path: skills/rust-web
     scope: Build Rust web services using detected frameworks
     related:
       - backend
@@ -4354,8 +4354,8 @@ skills:
     kind: capability
     category: backend
     family: rust-web
-    status: planned
-    path: plans/skills/rust-web-api
+    status: ready
+    path: skills/rust-web-api
     scope: Axum or Actix, extractors, middleware and error types
     related:
       - backend
@@ -4369,8 +4369,8 @@ skills:
     kind: capability
     category: backend
     family: rust-web
-    status: planned
-    path: plans/skills/rust-web-data
+    status: ready
+    path: skills/rust-web-data
     scope: SQLx or Diesel, pools, transactions and migrations
     related:
       - backend
@@ -4384,8 +4384,8 @@ skills:
     kind: capability
     category: backend
     family: rust-web
-    status: planned
-    path: plans/skills/rust-web-operations
+    status: ready
+    path: skills/rust-web-operations
     scope: Tokio lifecycle, observability, security and tests
     related:
       - backend
@@ -4505,8 +4505,8 @@ skills:
     kind: framework
     category: backend
     family: symfony
-    status: planned
-    path: plans/skills/symfony
+    status: ready
+    path: skills/symfony
     scope: Build Symfony applications and services
     related:
       - backend
@@ -4522,8 +4522,8 @@ skills:
     kind: capability
     category: backend
     family: symfony
-    status: planned
-    path: plans/skills/symfony-architecture
+    status: ready
+    path: skills/symfony-architecture
     scope: services, DI, bundles, routing and configuration
     related:
       - backend
@@ -4537,8 +4537,8 @@ skills:
     kind: capability
     category: backend
     family: symfony
-    status: planned
-    path: plans/skills/symfony-data-security
+    status: ready
+    path: skills/symfony-data-security
     scope: Doctrine, validation, security voters and transactions
     related:
       - backend
@@ -4552,8 +4552,8 @@ skills:
     kind: capability
     category: backend
     family: symfony
-    status: planned
-    path: plans/skills/symfony-operations
+    status: ready
+    path: skills/symfony-operations
     scope: Messenger, console, testing and deployment
     related:
       - backend

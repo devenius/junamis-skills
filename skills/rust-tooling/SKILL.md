@@ -37,7 +37,7 @@ Deactivate when the problem is a language error (`rust-language`) or task lifeti
 - **General test strategy, coverage policy or risk model:** use `testing` or `testing-*`; this skill covers the Rust runner and its configuration.
 - **CI/CD platform, container orchestration or deployment:** use `devops-*`, `docker` or `kubernetes`.
 - **Supply-chain incident response or secret handling:** use `security-*`; this skill covers dependency policy and lockfile hygiene.
-- **A web framework's build integration:** use `rust-web` or `rust-web-*` (planned).
+- **A web framework's build integration:** use `rust-web` or `rust-web-*`.
 - **General engineering process:** use `software-engineering`.
 
 ## Project discovery
@@ -145,7 +145,7 @@ Complete when:
 - `rust` — family entry: routing and cross-cutting discovery.
 - `rust-language` — compiler errors and type-level design that the build surfaces.
 - `rust-async` — runtime features, task lifetime and test timeouts that the build must enable.
-- `rust-web`, `rust-web-*` (planned) — framework build integration and deployment shape.
+- `rust-web`, `rust-web-*` — framework build integration and deployment shape.
 - `testing`, `testing-*` — test strategy, integration topology and coverage.
 - `devops-*`, `docker`, `kubernetes` — pipelines, images and rollout; this skill prepares the artifact.
 - `security`, `security-*` — supply-chain and secret-handling policy.

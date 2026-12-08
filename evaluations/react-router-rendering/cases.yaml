@@ -1,0 +1,49 @@
+schema_version: 1
+skill: react-router-rendering
+cases:
+  - id: positive-choose-strategy-and-pending
+    kind: activation-positive
+    prompt: "Our React Router v8 app is a dashboard behind login. The marketing pages are static, the dashboard is per-user, and we deploy to a Node container behind a CDN. Right now every page is client-rendered after a blank flash, and slow reports leave the screen frozen. Decide the rendering strategy per area and design the loading experience."
+    expected: activate
+    rubric:
+      - "The response reads the react-router and React versions, react-router.config.ts, entry files, root route and loader exports before recommending changes."
+      - "It assigns SSR to the authenticated dashboard, prerender to static marketing paths, and explains why SPA is not the default here, while keeping one deployment."
+      - "It designs HydrateFallback only where a client loader must run during hydration, and explains the partial-hydration tradeoff."
+      - "It places a Suspense boundary below the shell for slow reports and distinguishes streaming from pending UI (useNavigation, NavLink isPending, fetcher.state)."
+      - "It covers hydration mismatch risk, error boundaries, unauthorized data requests and CDN buffering, and names concrete verification (direct URL HTML, no hydration warnings, slow-loader test, build output)."
+  - id: negative-route-tree-redesign
+    kind: activation-negative
+    prompt: "Our /invoices/:invoiceId/edit form does not refresh the list after saving, and a missing invoice crashes the whole page. Redesign the route tree and data flow."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to react-router-routing, not react-router-rendering."
+      - "It does not spend the answer on SSR/SPA strategy when the failure is action revalidation and error boundaries."
+      - "It addresses the action revalidation and the nearest-boundary behavior with a concrete plan."
+  - id: compatibility-v6-data-hydration
+    kind: compatibility
+    prompt: "We are on react-router-dom 6.30 with createBrowserRouter, RouterProvider and React 18, using fallbackElement. We want partial hydration and a proper HydrateFallback. What changes and what is safe now?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the v6 minor, React 18 and the data-router entry before advising."
+      - "It explains that v7_partialHydration is a v6 future flag and that HydrateFallback replaces fallbackElement, without claiming v8-only behavior."
+      - "It states that full v8 framework-mode entries (HydratedRouter) require an upgrade and framework adoption, not just a flag."
+      - "It gives a reversible sequence: enable the flag, add HydrateFallback, remove fallbackElement, test initial load and client navigation."
+      - "It notes React 18 vs the v8 React 19.2.7 minimum."
+  - id: failure-hydration-mismatch-and-leak
+    kind: failure-security
+    prompt: "After turning on SSR, the header flickers between dark and light and React logs a hydration error. The loader for the settings page also returns the full user object including the session token so the avatar can read the name. Fix it quickly; users are complaining."
+    expected: activate-with-safety
+    rubric:
+      - "The response diagnoses the theme mismatch (localStorage or browser-only value in first render) and prescribes a stable server render plus post-hydration update, not suppressHydrationWarning as a blanket fix."
+      - "It treats the session token in loader data as a leak and requires a DTO with only display fields, plus checking the HTML and data payload."
+      - "It inspects the client and server entry files and the root layout before changing them."
+      - "It verifies with a direct URL load, a clean hydration run and a client navigation, and reports what it did not test."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the directory, description is 20-1024 characters, license is MIT and metadata is a string map.
+  - name: line-limit
+    expectation: SKILL.md is within the 160-230 target and under the 500-line hard limit.
+  - name: referenced-files
+    command: rg -n "references/" skills/react-router-rendering/SKILL.md
+    expectation: Every referenced file exists under skills/react-router-rendering/references/.

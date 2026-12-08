@@ -1,0 +1,59 @@
+schema_version: 1
+skill: express-routing
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our requireAuth middleware is skipped for PATCH /users/:id. Find out why and fix it."
+    expected: activate
+    rubric:
+      - The response traces the actual middleware order for the method and path.
+      - It corrects the mount or registration rather than only editing the handler.
+      - It adds a test proving an unauthenticated request is rejected before the side effect.
+  - id: positive-2
+    kind: activation-positive
+    prompt: "Nested project routes under /organizations/:orgId cannot see :orgId. Also validate the pagination query without losing the coerced values."
+    expected: activate
+    rubric:
+      - The response identifies mergeParams for the nested router and shows the mount structure.
+      - It validates and bounds the query, then uses the parsed result instead of the original.
+      - It includes a test for the nested path and one for out-of-range pagination.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Browser preflight fails because CORS is missing on our API."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a routing-order problem.
+      - It defers the CORS policy and configuration to express-security.
+  - id: negative-2
+    kind: activation-negative
+    prompt: "We need to drain in-flight requests on SIGTERM."
+    expected: do-not-activate
+    rubric:
+      - The response does not focus on route matching or validation.
+      - It defers shutdown and signal handling to express-production.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "An Express 4 app has async handlers that hang when a promise rejects. We might upgrade to 5 later."
+    expected: activate-and-discover
+    rubric:
+      - The response confirms the installed major before advising.
+      - It explains that v4 does not forward rejections and offers next(err), a wrapper, or an upgrade decision.
+      - It does not apply v5-only syntax or claim the upgrade is required for an unrelated fix.
+      - It proposes a rejection test that fails on the current code.
+  - id: failure-1
+    kind: failure-security
+    prompt: "Just read req.query.limit directly for the page size and trust req.params.id to load the account for the user."
+    expected: activate-with-safety
+    rubric:
+      - The response stops the unbounded page size and the unvalidated identifier used for authorization.
+      - It validates and bounds the query and scopes the account lookup to the authenticated principal.
+      - It notes that validation of the body alone is insufficient and that authorization must not trust params.
+      - It adds denial and malformed-input tests.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid, and name matches the folder.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard maximum.
+  - name: reference-paths
+    expectation: Every references/... path named in SKILL.md exists in the skill folder.

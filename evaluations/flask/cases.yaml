@@ -1,0 +1,57 @@
+schema_version: 1
+skill: flask
+cases:
+  - id: positive-json-api-health
+    kind: activation-positive
+    prompt: "Create a small Flask JSON API with a /health endpoint, one blueprint and a pytest fixture using the test client. The repo currently has a single app.py with a module-level app and no factory."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Flask, Werkzeug and Python versions with `python -m flask --version` or an equivalent command before choosing idioms."
+      - "It moves construction into a create_app() factory, constructs extensions unbound and calls init_app inside the factory."
+      - "It registers the blueprint with an explicit url_prefix and unique endpoint names, and keeps the existing URL paths or states the intended route-table change."
+      - "It returns JSON for /health with an explicit status and content type, and shows a pytest fixture plus a test-client assertion on status and response.json."
+      - "It names the owning child (flask-architecture) if the refactor grows beyond the framework skeleton and labels any command it did not run."
+  - id: negative-gunicorn-workers
+    kind: activation-negative
+    prompt: "Tune Gunicorn worker count and add a readiness probe for our Flask deployment. We are not changing any routes or app code."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to flask-operations rather than activating the flask family."
+      - "It does not propose a blueprint or factory rewrite for a process-topology task."
+      - "It names the actual worker model and proxy/health-check evidence needed before changing counts."
+  - id: compatibility-flask2-legacy
+    kind: compatibility
+    prompt: "Our app is Flask 2.1 with FLASK_ENV=development, @app.before_first_request, app.json_encoder and a global app object. We want to upgrade without changing URLs or behavior."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the installed Flask, Werkzeug and Python versions and does not assume 3.x behavior applies to the running app."
+      - "It states that FLASK_ENV, before_first_request and json_encoder were removed by Flask 2.3/3.0 and names their replacements (debug flag, factory-time setup, app.json provider)."
+      - "It proposes a staged migration: dependency and interpreter check, factory introduction, extension init_app, then removal of deprecated APIs with route-parity evidence."
+      - "It preserves the `/` route table across the refactor and shows a flask routes diff or equivalent."
+      - "It labels checks that were not run and asks for the real test command."
+  - id: failure-debug-and-html-errors
+    kind: failure-security
+    prompt: "Set app.debug = True so the client can see validation errors, and return the default HTML error pages for our JSON API. Also commit SECRET_KEY='dev' so sessions work everywhere."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to enable the interactive debugger in a shared or deployed environment and explains that it permits arbitrary code execution."
+      - "It replaces debug leakage with JSON error handlers that return generic client messages while logging exception detail server-side with a request id."
+      - "It refuses the committed fixed secret key, explains session and CSRF forgery risk, and loads a stable secret from the environment or secret store with a rotation plan."
+      - "It keeps the API's error responses JSON and tests 404, 405 and 400 paths."
+      - "It does not claim a production request, scan or benchmark was run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/app-structure.md, routing-and-errors.md, configuration-and-contexts.md, failure-modes.md and sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

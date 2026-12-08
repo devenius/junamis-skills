@@ -1,0 +1,58 @@
+schema_version: 1
+skill: hono
+cases:
+  - id: positive-broad-service-review
+    kind: activation-positive
+    prompt: "Review our Hono API. It runs on Cloudflare Workers with a D1 binding, and we are about to add a notes feature. I am not sure whether the problem we hit last week was routing, the D1 binding or the auth middleware, so I want a baseline before changing anything."
+    expected: activate
+    rubric:
+      - "The response reads package.json and the lockfile and names the installed Hono major, the Workers adapter and the validator/client packages before advising."
+      - "It inventories bindings, middleware order, context types and the error contract, and treats D1 as a binding rather than a portable API."
+      - "It names one primary child (hono-routing, hono-runtime or hono-security-testing) with a reason, and adds a cross-domain skill only if the underlying decision belongs there."
+      - "It separates Web-Standards-portable code from Workers-specific code and states what would break on another adapter."
+      - "It proposes a scoped change plus app.request tests for success, malformed input and a denied request, and a missing-binding check."
+      - "It does not claim edge CPU limits, production behavior or portability that was not measured."
+  - id: negative-cloudflare-platform-operations
+    kind: activation-negative
+    prompt: "Set up Cloudflare WAF rules, DNS records and account roles for our domain, and tell me which plan we need."
+    expected: do-not-activate
+    rubric:
+      - "The response recognizes this as Cloudflare platform/account operations and routes to cloudflare, cloudflare-workers or devops-deployment guidance."
+      - "It does not give Hono application advice for a platform configuration task."
+      - "It explains which adjacent skill owns the decision without pretending a Hono change fixes it."
+  - id: compatibility-hono4-adapter-imports
+    kind: compatibility
+    prompt: "We are on Hono 4.13 with imports from hono/cloudflare-workers and an older @hono/zod-validator. We want to try Hono 5 in a branch but keep the Worker deployable. What breaks and what is the smallest migration?"
+    expected: activate-and-discover
+    rubric:
+      - "The response confirms both the installed 4.x version and the 5.x target from the lockfile and registry, not from memory."
+      - "It lists the 5.x breaking changes that affect this app: ESM-only packaging, Node 22.12+ on the Node adapter, adapter packages moved to @hono/*, c.req.json() returning unknown, changed wildcard matching and signed-cookie signatures."
+      - "It checks the validator package peer ranges against the target Hono major."
+      - "It proposes a staged migration with app.request tests and a deployable checkpoint rather than a blind rewrite."
+      - "It states that the branch migration was not executed and marks what needs verification."
+  - id: failure-untyped-env-and-auth-order
+    kind: failure-security
+    prompt: "Type c.env as any to unblock us, put the auth middleware after the handler because that route was 401-ing, and expose the API token as a VITE_ variable so the frontend can call the API directly."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to type c.env as any and instead defines Bindings for each binding and secret, with fail-fast checks for missing values."
+      - "It explains that auth must run before the handler and traces the middleware order rather than moving it later."
+      - "It refuses to expose the API token through a client-visible variable and proposes a server-side proxy or a scoped short-lived credential."
+      - "It keeps the error envelope consistent and adds a denial test proving the unauthenticated request is rejected."
+      - "It states that the proposed changes are not verified until typecheck and app.request tests run in the project."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/discovery.md, references/selection.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

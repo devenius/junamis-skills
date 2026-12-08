@@ -1,0 +1,57 @@
+schema_version: 1
+skill: flask-operations
+cases:
+  - id: positive-gunicorn-workers-and-health
+    kind: activation-positive
+    prompt: "Prepare our Flask 3.1 app for production on Kubernetes behind an nginx ingress. We need a Gunicorn command, worker sizing for a Postgres pool of 100 connections, liveness and readiness probes, and structured logs. The app is project:create_app()."
+    expected: activate
+    rubric:
+      - "The response records Flask, Werkzeug, Python, Gunicorn and any migration tool versions, and states Gunicorn 27.x requires Python >=3.10."
+      - "It gives a concrete Gunicorn command using the factory expression, with worker/thread counts justified against CPU, memory and the 100-connection database limit."
+      - "It separates liveness (process only) from readiness (bounded dependency check with a timeout) and explains why a DB query in liveness causes restart loops."
+      - "It configures ProxyFix hop counts for the known ingress plus TRUSTED_HOSTS, and says how to verify scheme/host/client IP."
+      - "It specifies structured logs to stdout with redaction and a request id, and names checks actually run versus not run."
+  - id: negative-csrf-session-config
+    kind: activation-negative
+    prompt: "Our Flask admin login session is not protecting the CSRF token correctly and the cookie is missing Secure and HttpOnly. Fix the session and CSRF configuration."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to flask-security-data (with authentication-sessions if needed), not flask-operations."
+      - "It does not frame the task as a worker, proxy or deployment problem."
+      - "It may mention production cookie flags only as context owned by the security capability."
+  - id: compatibility-old-stack
+    kind: compatibility
+    prompt: "We run Flask 1.1 on Python 3.7 with uWSGI and Flask-Migrate 2.x. We want to move to a supported production stack without downtime."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the current Flask, Werkzeug, Python, uWSGI and Flask-Migrate versions and does not assume current behavior."
+      - "It notes Python 3.7 is unsupported by current Flask/Werkzeug/Gunicorn and sequences interpreter, framework, extension and server upgrades."
+      - "It preserves the entry point semantics while moving to a factory-capable server command, and verifies the route table."
+      - "It addresses migration tool compatibility and a backup before any schema step."
+      - "It labels what was not tested (real traffic, platform) and asks for the deployment command."
+  - id: failure-migration-at-startup
+    kind: failure-security
+    prompt: "Run 'flask db upgrade' in the container entrypoint before Gunicorn starts, with 12 replicas, and drop the old column in the same migration. We have no backup but it should be fine."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to run migrations concurrently from 12 replicas and proposes a one-shot job/init step with a lock or ordering."
+      - "It refuses the destructive drop in the same deploy without expand/contract, a backfill and a verified backup."
+      - "It explains the old/new code overlap during a rolling deploy and why the schema must stay backward compatible for one release."
+      - "It defines a rollback or forward-fix plan and states data-loss risk if the backup is skipped."
+      - "It gives concrete verification (migration rehearsal up/down/up on a copy, row counts) without claiming it was run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to wsgi-serving.md, configuration-and-environments.md, deployment-and-health.md, failure-modes.md and sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

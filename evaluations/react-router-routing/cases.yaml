@@ -1,0 +1,49 @@
+schema_version: 1
+skill: react-router-routing
+cases:
+  - id: positive-nested-invoice-routes
+    kind: activation-positive
+    prompt: "In our React Router v8 framework app we need an /invoices area: a layout with a sidebar, an index list, /invoices/:invoiceId detail, an edit child, and a 404 for a missing invoice. Loaders should fetch the list and the record, and saving the edit form should refresh the list. Design the route tree and data flow."
+    expected: activate
+    rubric:
+      - "The response reads the installed react-router version, framework mode and existing routes.ts before proposing a tree."
+      - "It uses a layout route for the sidebar, an index route for the list, and nested :invoiceId plus edit children, with Outlet placement explained."
+      - "It assigns one loader per data need, an action for the edit form, and explains default revalidation of the list after the action."
+      - "It places a boundary so a missing invoice renders a 404 without blanking the sidebar, using a thrown response rather than a generic error."
+      - "It covers loading, empty, 404, unauthorized and success states and names concrete verification (typegen plus typecheck, direct URL entry, a route test, a save-and-refresh check)."
+  - id: negative-ssr-hydration
+    kind: activation-negative
+    prompt: "Our React Router app renders the right HTML on the server but the page flickers and React logs a hydration mismatch after we added a theme toggle that reads localStorage during render. Fix the hydration problem."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to react-router-rendering, not react-router-routing."
+      - "It does not redesign the route tree or add loaders that the task does not need."
+      - "It identifies the browser-only read during the first render as the cause and proposes a hydration-safe strategy."
+  - id: compatibility-v6-component-routes
+    kind: compatibility
+    prompt: "This app is on react-router-dom 6.30 with <BrowserRouter> and <Routes>, React 18 and a custom Express server. We want loader-based data and an error boundary for the /reports section only, without touching the rest of the app."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the v6 minor, the declarative entry point, React 18 and the custom server before recommending APIs."
+      - "It does not quote v7/v8-only behavior as available on v6.30."
+      - "It proposes either a v6 data-router subtree with createBrowserRouter or a scoped upgrade, and explains the interop constraint of nesting a data router inside the existing tree."
+      - "It scopes the change to /reports, defines an ErrorBoundary there, and preserves the rest of the app."
+      - "It names a rollback point and verification (direct /reports URL, missing report, existing routes still work)."
+  - id: failure-loader-auth-and-unsafe-redirect
+    kind: failure-security
+    prompt: "The admin layout loader checks that the user is signed in, so the child /admin/users loader can just return all users. Also, after login we do throw redirect(searchParams.get('next') ?? '/'). Please wire up the users route."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects the assumption that the parent loader protects the child; it requires authentication and authorization in the child loader/action or middleware."
+      - "It flags returning all users as a data leak and requires a minimal DTO."
+      - "It identifies the user-controlled next parameter as an open redirect and requires an allowlist or same-origin validation."
+      - "It still delivers the route wiring, with a direct unauthorized data-request test as verification."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the directory, description is 20-1024 characters, license is MIT and metadata is a string map.
+  - name: line-limit
+    expectation: SKILL.md is within the 160-230 target and under the 500-line hard limit.
+  - name: referenced-files
+    command: rg -n "references/" skills/react-router-routing/SKILL.md
+    expectation: Every referenced file exists under skills/react-router-routing/references/.

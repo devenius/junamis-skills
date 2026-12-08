@@ -48,7 +48,7 @@ All pages in this skill were opened and checked on 2026-12-08. The release histo
 - Blog posts, conference talks or community benchmarks as proof of a project's behaviour.
 - A version number remembered from training rather than observed with `go version` or read from the official page.
 - Benchmark or profile numbers from another machine, presented as the user's result.
-- Planned `go-web`, `go-web-*` or future release notes as if they described shipped behaviour.
+- Unloaded `go-web`, `go-web-*` guidance or future release notes as if they described shipped behaviour.
 
 ## Sources
 

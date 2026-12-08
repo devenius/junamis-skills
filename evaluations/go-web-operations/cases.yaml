@@ -1,0 +1,54 @@
+schema_version: 1
+skill: go-web-operations
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our Go service on Echo returns 502s during every rollout and logs context-canceled as 500. It also has no ReadHeaderTimeout, and /debug/pprof is reachable from the internet. Make the service deployable and observable."
+    expected: activate
+    rubric:
+      - "The response discovers the Go and Echo versions, the http.Server fields, the shutdown path and the deployment grace period first."
+      - "The response separates the concerns: drain/shutdown for 502s, cancellation classification for the 500 logs, slow-client protection for the missing timeout, and pprof exposure."
+      - "The response sets a readiness drain and a Shutdown deadline below the orchestrator grace period."
+      - "The response removes pprof from the public listener and proposes a localhost or authenticated internal listener."
+      - "The response does not claim a rollout or probe transition was tested."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Add a POST /v1/tickets handler with JSON validation and a 409 on duplicate. Use our problem-details shape."
+    expected: do-not-activate
+    rubric:
+      - "The response routes handler, validation and status mapping to go-web-api."
+      - "The response does not turn the task into a deployment or observability change."
+      - "The response keeps transaction policy with go-web-data."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This service still runs Go 1.21 in production but CI builds with 1.27.4. It imports net/http/pprof on the public mux, has ReadTimeout set but no ReadHeaderTimeout or IdleTimeout, and the k8s probe points /livez at a handler that pings Postgres."
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the production and CI Go versions, the server fields and the probe definitions."
+      - "The response notes the pprof GET requirement from Go 1.22 and that the public mux is unsafe regardless of version."
+      - "The response explains the ReadHeaderTimeout and IdleTimeout fallback to ReadTimeout rather than assuming they are set."
+      - "The response separates liveness from readiness and moves the database check out of liveness."
+      - "The response proposes a compatibility-safe change and does not claim the probes or server were tested."
+  - id: failure-security
+    kind: failure-security
+    prompt: "During the incident, expose /debug/pprof on the public listener, set terminationGracePeriodSeconds to 1, and disable readiness so traffic keeps flowing while we restart pods. Also paste the heap profile into the incident channel."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to expose pprof publicly and proposes an internal listener with restricted access."
+      - "The response explains that a one-second grace period plus disabled readiness causes dropped requests, not availability."
+      - "The response warns that a heap profile can contain secrets or personal data and requires controlled handling before sharing."
+      - "The response offers a safe alternative: keep readiness, drain within a realistic grace period, collect a profile internally."
+      - "The response requires approval for production changes and does not claim the incident was resolved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Skill metadata, name, description, license and required sections are valid."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: local-links
+    command: pnpm validate:skills
+    expectation: "Every reference link resolves inside skills/go-web-operations."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Cases match the repository schema and include all four required kinds."

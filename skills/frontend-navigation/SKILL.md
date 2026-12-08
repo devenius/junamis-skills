@@ -40,7 +40,7 @@ Inspection is read-only: the user edits routes, guards and host configuration, r
 - **Crawlability, metadata and canonical URLs.** Use `frontend-seo`; route structure is shared but the search strategy is not.
 - **Localized routing, language negotiation and `hreflang`.** Use `frontend-internationalization`; this skill preserves the locale in links.
 - **Authentication protocol, session security or authorization policy.** Use `authentication` / `authentication-authorization`; a client guard is UX, not access control.
-- **A specific framework router API.** Use `nextjs`, `react` or the detected framework skill; `vue`, `angular`, `svelte` and `solidjs` are ready, while `react-router` is planned.
+- **A specific framework router API.** Use `nextjs`, `react` or the detected framework skill; `vue`, `angular`, `svelte`, `solidjs` and `react-router` are ready.
 
 ## Project discovery
 
@@ -189,7 +189,7 @@ Complete when the route model, link and history rules, focus policy, guard behav
 - `frontend-seo` — crawlable routes, metadata and canonical URLs.
 - `frontend-testing` — route, history and deep-link test coverage.
 - `nextjs` and `react` — framework adaptations once the stack is known.
-- `vue`, `angular`, `svelte`, `solidjs`; `react-router` (planned) — router specifics; apply this skill's rules and record the gap when a named skill is unavailable.
+- `vue`, `angular`, `svelte`, `solidjs`; `react-router` — router specifics; apply this skill's rules and record the gap when a named skill is unavailable.
 - `html-css` — anchors, document structure and URL basics; `security` — redirect and URL trust boundaries.
 
 Do not load every sibling; justify each by an artifact or check.

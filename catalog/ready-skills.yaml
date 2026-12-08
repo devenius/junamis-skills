@@ -496,6 +496,18 @@ skills:
   - id: nuxt-frontend
     path: skills/nuxt-frontend
     description: pages, layouts, composables, components and hydration
+  - id: react-router
+    path: skills/react-router
+    description: Build React Router apps in declarative, data or framework mode
+  - id: react-router-migration
+    path: skills/react-router-migration
+    description: existing Remix or React Router version, adapter and upgrade compatibility
+  - id: react-router-rendering
+    path: skills/react-router-rendering
+    description: SSR, SPA, hydration and progressive enhancement
+  - id: react-router-routing
+    path: skills/react-router-routing
+    description: nested routes, loaders, actions and error boundaries
   - id: sveltekit
     path: skills/sveltekit
     description: Build full-stack SvelteKit applications
@@ -577,6 +589,18 @@ skills:
   - id: django-security
     path: skills/django-security
     description: middleware, sessions, permissions, CSRF and admin
+  - id: express
+    path: skills/express
+    description: Build Express APIs and services
+  - id: express-production
+    path: skills/express-production
+    description: shutdown, testing, logging and scaling
+  - id: express-routing
+    path: skills/express-routing
+    description: routers, middleware order, request lifecycle and validation
+  - id: express-security
+    path: skills/express-security
+    description: errors, auth, CORS, body limits and proxy trust
   - id: fastapi
     path: skills/fastapi
     description: Build typed Python APIs with FastAPI
@@ -604,6 +628,42 @@ skills:
   - id: fastify-operations
     path: skills/fastify-operations
     description: logging, graceful shutdown, security and benchmarks
+  - id: flask
+    path: skills/flask
+    description: Build Flask web applications and APIs
+  - id: flask-architecture
+    path: skills/flask-architecture
+    description: app factories, blueprints, contexts and extensions
+  - id: flask-operations
+    path: skills/flask-operations
+    description: WSGI deployment, configuration and testing
+  - id: flask-security-data
+    path: skills/flask-security-data
+    description: sessions, CSRF, validation, ORM and migrations
+  - id: go-web
+    path: skills/go-web
+    description: Build Go HTTP services with standard library and detected routers
+  - id: go-web-api
+    path: skills/go-web-api
+    description: net/http, Gin, Echo or Chi, middleware and context
+  - id: go-web-data
+    path: skills/go-web-data
+    description: database/sql, migrations, transactions and errors
+  - id: go-web-operations
+    path: skills/go-web-operations
+    description: health, cancellation, profiling and deployment
+  - id: hono
+    path: skills/hono
+    description: Build Hono applications across edge and server runtimes
+  - id: hono-routing
+    path: skills/hono-routing
+    description: middleware, validators, context and typed clients
+  - id: hono-runtime
+    path: skills/hono-runtime
+    description: adapters, bindings, platform limits and portability
+  - id: hono-security-testing
+    path: skills/hono-security-testing
+    description: auth, CORS, error handling and request tests
   - id: laravel
     path: skills/laravel
     description: Build Laravel applications and APIs
@@ -664,6 +724,18 @@ skills:
   - id: rails-security
     path: skills/rails-security
     description: auth, strong parameters, CSRF and authorization
+  - id: rust-web
+    path: skills/rust-web
+    description: Build Rust web services using detected frameworks
+  - id: rust-web-api
+    path: skills/rust-web-api
+    description: Axum or Actix, extractors, middleware and error types
+  - id: rust-web-data
+    path: skills/rust-web-data
+    description: SQLx or Diesel, pools, transactions and migrations
+  - id: rust-web-operations
+    path: skills/rust-web-operations
+    description: Tokio lifecycle, observability, security and tests
   - id: spring-boot
     path: skills/spring-boot
     description: Build Java or Kotlin Spring Boot applications
@@ -682,6 +754,18 @@ skills:
   - id: spring-boot-web
     path: skills/spring-boot-web
     description: MVC or WebFlux, controllers, validation and error handling
+  - id: symfony
+    path: skills/symfony
+    description: Build Symfony applications and services
+  - id: symfony-architecture
+    path: skills/symfony-architecture
+    description: services, DI, bundles, routing and configuration
+  - id: symfony-data-security
+    path: skills/symfony-data-security
+    description: Doctrine, validation, security voters and transactions
+  - id: symfony-operations
+    path: skills/symfony-operations
+    description: Messenger, console, testing and deployment
   - id: android
     path: skills/android
     description: Build native Android applications

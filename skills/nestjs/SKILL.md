@@ -31,7 +31,7 @@ Deactivate once the task resolves to one concern. Load that child directly; do n
 ## When not to use
 
 - **A known child owns the task**: a guard-order bug is `nestjs-security`; a failing migration is `nestjs-persistence`; a gateway handshake is `nestjs-realtime`. Load the child.
-- **A non-NestJS Node service**, an Express-only app or a general backend question: use `backend`, `backend-http-api`, `nodejs` or the relevant `express-*` skill (planned).
+- **A non-NestJS Node service**, an Express-only app or a general backend question: use `backend`, `backend-http-api`, `nodejs` or the relevant `express-*` skill.
 - **Public API contract design** (resources, pagination, error model, versioning): use `api-design` and `api-design-rest`; NestJS only adapts the implementation.
 - **Identity and policy design**: use `authentication` and `authentication-authorization`; the family only places enforcement at Nest boundaries.
 - **Schema, isolation, query plans**: use `database` and its children; `nestjs-persistence` owns the Nest integration.

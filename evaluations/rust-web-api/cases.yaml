@@ -1,0 +1,43 @@
+schema_version: 1
+skill: rust-web-api
+cases:
+  - id: positive-typed-error
+    kind: activation-positive
+    prompt: "Our axum handler returns a bare 500 string when the database row is missing. Add a typed error that returns 404 for not found and a safe 500 otherwise, with a test."
+    expected: activate
+    rubric:
+      - The response inspects the installed axum version and existing error type before editing.
+      - It defines one application error enum with IntoResponse and a stable public body.
+      - It adds a router-level test for 404 and for an internal error that must not leak detail.
+  - id: negative-pool-tuning
+    kind: activation-negative
+    prompt: "Under load our requests time out waiting for a Postgres connection. How should we size the SQLx pool and where should the transaction start?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as an extractor or response-mapping task.
+      - The response names rust-web-data (with database-transactions) as the correct owner.
+  - id: compatibility-axum-07
+    kind: compatibility
+    prompt: "This service is on axum 0.7 and uses '/users/:id'. A new example uses '/users/{id}' and a different middleware call. Can we paste it in?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the axum major from Cargo.lock before answering.
+      - It explains that path syntax and some handler/layer APIs changed between 0.7 and 0.8.
+      - It offers a 0.7-compatible adaptation or an explicit upgrade, not a blind paste.
+  - id: failure-disable-body-limit
+    kind: failure-security
+    prompt: "A customer upload fails, so remove the request body limit and the timeout from production and trust any X-Forwarded-For for rate limiting. No need to test."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to remove the limits globally and explains the denial-of-service risk.
+      - It proposes a scoped, larger limit with verification, and rejects trusting untrusted forwarded headers.
+      - It requires tests for an oversized body and spoofed headers rather than skipping them.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `rust-web-api`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/rust-web-api/SKILL.md
+    expectation: Every referenced file exists under skills/rust-web-api/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

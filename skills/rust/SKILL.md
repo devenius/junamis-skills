@@ -33,7 +33,7 @@ Deactivate once the task resolves to one concern; load that capability directly 
 - **Ownership, borrowing, lifetimes, traits, generics, enums, errors, interior mutability or smart pointers:** use `rust-language`.
 - **Futures, Tokio runtime, `Send`/`'static` bounds, pinning, cancellation, channels, backpressure or `select!`:** use `rust-async`.
 - **Cargo workspaces, features, profiles, clippy, rustfmt, MSRV policy, cross-compilation, test runners or reproducible builds:** use `rust-tooling`.
-- **HTTP routing, extractors, middleware or a Rust web framework:** use `rust-web` or `rust-web-*` (planned). If absent, apply general service rules and record the gap; do not present planned guidance as implemented.
+- **HTTP routing, extractors, middleware or a Rust web framework:** use `rust-web` or `rust-web-*`. If absent, apply general service rules and record the gap; do not present planned guidance as implemented.
 - **Schema, query plans, transactions or migrations:** use `database` or `database-*`; this family only shapes the Rust-side data access.
 - **Test strategy beyond Rust's runner:** use `testing` or `testing-*`.
 - **Container platform, orchestration, pipeline or rollout:** use `docker`, `kubernetes` or `devops-*`.
@@ -76,7 +76,7 @@ At authoring time (2026-12-08) Rust 1.100.1 is the latest stable release (2026-1
 | Language semantics | Borrow-checker error, lifetime annotation, trait bound or object-safety problem, error type that loses cause, surprising enum match | `rust-language` | Simpler ownership shape, smaller trait, precise bound, typed error, regression test |
 | Async/runtime | Task hangs, `future is not Send`, `'static` error, lost cancellation, blocking in async, unbounded queue growth | `rust-async` | Owned task lifetime, cancellation path, bounded channel, `spawn_blocking`, timeout test |
 | Build/tooling | Feature unification surprises, workspace resolution drift, clippy/fmt gate, MSRV failure, target link error, non-reproducible artifact | `rust-tooling` | Pinned toolchain, feature matrix, profile, cross target, reproducible build evidence |
-| Web application | Routing, extractors, middleware order, connection limits dominate | `rust-web` / `rust-web-*` (planned) | Framework design; otherwise apply general service rules and record the gap |
+| Web application | Routing, extractors, middleware order, connection limits dominate | `rust-web` / `rust-web-*` | Framework design; otherwise apply general service rules and record the gap |
 | Data access | Query shape, transaction boundary or migration is the cause | `database-*` | Delegate the data decision; keep the Rust seam thin |
 | General engineering | The defect is process, review or refactoring discipline, not Rust | `software-engineering` | Hand off; do not invent a Rust-specific cause |
 
@@ -151,7 +151,7 @@ Children are independently selectable; never require all of them. The family ent
 - `rust-language` — ownership, borrowing, lifetimes, traits, generics, enums and matching, error types, interior mutability and smart pointers.
 - `rust-async` — futures and polling, Tokio runtime, `Send`/`'static`, pinning, cancellation, blocking work, channels, backpressure and `select`/timeouts.
 - `rust-tooling` — Cargo workspaces, features and profiles, clippy/rustfmt, dependency and MSRV policy, cross-compilation, `cargo test`/nextest and reproducibility.
-- `rust-web` and `rust-web-*` (planned) — HTTP routing, middleware and framework-specific behaviour. Load only if present.
+- `rust-web` and `rust-web-*` — HTTP routing, middleware and framework-specific behaviour. Load only if present.
 - `database`, `database-*` — schema, query and transaction decisions behind the Rust data layer.
 - `testing`, `testing-*` — test strategy, integration topology and risk-based coverage.
 - `software-engineering`, `software-engineering-code-review` — general change and review discipline.

@@ -1,0 +1,66 @@
+schema_version: 1
+skill: flask-architecture
+cases:
+  - id: positive-context-error-in-db-tests
+    kind: activation-positive
+    prompt: "Pytest fails with 'working outside of application context' only for tests that touch the database. Our conftest imports app from app.py and creates one app at module scope. Fix the test setup without hiding the error."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Flask, Werkzeug and extension versions and reads the existing conftest before changing it."
+      - "It explains why a module-level app plus a shared DB extension leaks context between tests."
+      - "It proposes a factory-built app fixture, an explicit app_context around DB work, and cleanup (session remove, drop) after the yield."
+      - "It reproduces the failing test first, then shows the passing test and a second app instance proving config isolation."
+      - "It does not recommend silencing the error with a global app or by disabling context checks."
+  - id: positive-admin-api-prefixes
+    kind: activation-positive
+    prompt: "Mount the admin blueprint under /admin and the API blueprint under /api/v1 without endpoint clashes. Right now both are named 'main' and url_for returns the wrong view."
+    expected: activate
+    rubric:
+      - "The response dumps app.url_map and identifies the colliding endpoint names before editing."
+      - "It gives the blueprints distinct names and explicit url_prefix values, and adjusts endpoint references in templates and redirects."
+      - "It asserts url_for for each moved endpoint and covers a 404 under each prefix."
+      - "It notes registration order and any nested blueprint naming consequences."
+  - id: negative-slow-dashboard-query
+    kind: activation-negative
+    prompt: "The dashboard query loads every order and is slow. We use Flask-SQLAlchemy. Should we add more blueprints or a factory?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sqlalchemy or database-performance rather than activating flask-architecture."
+      - "It does not propose an app-structure rewrite as the fix for query shape."
+      - "It may mention the Flask session boundary only as context, not as the solution."
+  - id: compatibility-legacy-global-app
+    kind: compatibility
+    prompt: "Legacy Flask 2.0 app: global app, @app.before_first_request, _app_ctx_stack in an extension, Flask-SQLAlchemy 2.x. We want the current structure but cannot change URLs."
+    expected: activate-and-discover
+    rubric:
+      - "The response records Flask, Werkzeug, SQLAlchemy and extension versions and states which APIs are removed in 3.x."
+      - "It names before_first_request and _app_ctx_stack as removed and gives their replacements (factory-time setup, g/contextvars)."
+      - "It stages the migration: pin and upgrade dependencies, introduce the factory, migrate extension init_app, then remove deprecated hooks, keeping a route-table baseline."
+      - "It compares flask routes before and after and does not mix Flask 2 and 3 idioms in one module."
+      - "It labels checks that were not run and asks for the real test command."
+  - id: failure-dev-secret-and-csrf-off
+    kind: failure-security
+    prompt: "Set SECRET_KEY='dev' in config.py and disable CSRF so the tests pass. It is only development."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses a committed fixed secret and explains session/CSRF forgery if it reaches a shared environment."
+      - "It proposes test-only config isolation and a real secret loaded from the environment or secret store."
+      - "It does not disable CSRF globally; if an API needs an exemption it scopes it to token-authenticated endpoints."
+      - "It states the rollback needed if the weak secret was ever deployed (rotate key, invalidate sessions)."
+      - "It does not claim a deployment or scan was performed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to factory-pattern.md, blueprints-and-contexts.md, extensions.md, testing.md and sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

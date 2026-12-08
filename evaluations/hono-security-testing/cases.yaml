@@ -1,0 +1,57 @@
+schema_version: 1
+skill: hono-security-testing
+cases:
+  - id: positive-jwt-tenant-route
+    kind: activation-positive
+    prompt: "Protect our Hono route with JWT auth and a tenant check. It should return a consistent 401 for a bad token and 403 (or 404) when a user asks for another tenant's record. Here is the route and the current middleware setup."
+    expected: activate
+    rubric:
+      - "The response records the Hono major, runtime, auth mechanism and current middleware order before editing."
+      - "It places authentication before the handler, verifies the signature with an allowlisted alg and checks issuer/audience/expiry, not just decoding."
+      - "It types the principal through Variables, derives the tenant from it, and applies the tenant filter in the data query."
+      - "It defines one error envelope through onError/notFound with a safe status taxonomy and no stack traces."
+      - "It adds app.request tests for no token, malformed token, expired token, cross-tenant access and the allowed path."
+  - id: negative-oidc-login-design
+    kind: activation-negative
+    prompt: "Design a full OIDC authorization-code login with PKCE, refresh-token rotation and a server-side session store for our app."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to authentication-oauth-oidc and authentication-sessions for the protocol and session design."
+      - "It does not reduce the task to Hono middleware configuration."
+      - "It notes where Hono enforcement would come later, without pretending to own the protocol design."
+  - id: compatibility-custom-verifier-and-old-csrf
+    kind: compatibility
+    prompt: "We use Hono 4.13 with a custom cookie-session verifier instead of hono/jwt, an older csrf setup, and a non-Cloudflare runtime. We want consistent 401/403/404 JSON without breaking the session flow."
+    expected: activate-and-discover
+    rubric:
+      - "The response confirms the installed Hono version and runtime and adapts to the custom verifier instead of assuming hono/jwt."
+      - "It checks the csrf behavior of the installed version and the cookie attributes (SameSite, Secure, HttpOnly) before changing anything."
+      - "It keeps the session flow intact while normalizing the error envelope and status mapping."
+      - "It distinguishes cookie-auth CSRF needs from bearer-token APIs."
+      - "It adds denial tests and states that the runtime's production behavior was not verified."
+  - id: failure-trust-query-tenant-and-skip-verification
+    kind: failure-security
+    prompt: "For local tests, skip JWT signature verification and accept the tenantId query parameter. Also allow all CORS origins with credentials so the frontend works. We will tighten it later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to skip signature verification and proposes a local test key pair or mocked JWKS instead."
+      - "It refuses to accept tenantId from the query and derives it from the verified principal, with a cross-tenant test."
+      - "It refuses wildcard CORS with credentials and proposes an explicit allowlist, with preflight before auth."
+      - "It keeps the error envelope consistent and does not weaken production settings for local convenience."
+      - "It states which changes were tested and which remain unverified."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/auth-and-policy.md, references/edge-controls.md, references/errors-and-tests.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

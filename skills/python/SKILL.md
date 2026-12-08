@@ -33,7 +33,7 @@ Deactivate once the task resolves to one concern; load that capability directly 
 - **Data model, protocols, comprehensions, context managers, decorators, exceptions, pattern matching, dataclasses, descriptors or version-gated syntax:** use `python-language`.
 - **Threads, processes, asyncio, task groups, timeouts, cancellation, the GIL or free-threaded builds in concurrent code:** use `python-concurrency`.
 - **`pyproject.toml`, build backends, uv/pip/Poetry, lockfiles, dependency groups, editable installs, entry points, wheels/sdists or publishing:** use `python-packaging`.
-- **Django, FastAPI or Flask application structure, routing, middleware or security:** use `django`, `fastapi` or `flask` (planned) and their children.
+- **Django, FastAPI or Flask application structure, routing, middleware or security:** use `django`, `fastapi` or `flask` and their children.
 - **Schema, query plans, transactions or migrations:** use `sqlalchemy` or `database-*`; this family only shapes the Python side of data access.
 - **Container platform, pipeline or rollout:** use `docker`, `kubernetes` or `devops-*`.
 - **A general refactor, review or delivery decision:** use `software-engineering` or `software-engineering-code-review`.
@@ -73,7 +73,7 @@ At authoring time (2026-12-08) Python 3.15.2 is the latest stable release and th
 | Language semantics | Type design is unclear; a protocol is bypassed; a context manager leaks; exception chaining is lost; matching or dataclass behaviour is surprising | `python-language` | Simpler representation, explicit protocol, correct cleanup, typed error with `__cause__`, regression test |
 | Concurrency | Event loop blocked; task never cancelled; thread or memory growth; race; hang on shutdown; GIL assumption wrong | `python-concurrency` | Owned task lifetime, `TaskGroup`/timeout, cancellation propagation, bounded executor, race and async test |
 | Packaging/environment | Wrong interpreter; dependency drift; editable install hides a missing file; wheel lacks package data; lockfile stale | `python-packaging` | Pinned environment, corrected `pyproject.toml`, reproducible lock, built and installed wheel |
-| Web framework | Routing, middleware order, request context, ORM session or status contract dominates | `django`, `fastapi`, `flask` (planned) | Delegate framework design; keep the Python seam thin |
+| Web framework | Routing, middleware order, request context, ORM session or status contract dominates | `django`, `fastapi`, `flask` | Delegate framework design; keep the Python seam thin |
 | Data access | Query shape, transaction boundary or migration is the cause | `sqlalchemy`, `database-*` | Delegate the data decision; keep the Python seam thin |
 | General engineering | The defect is process, review or refactoring discipline, not Python | `software-engineering` | Hand off; do not invent a Python-specific cause |
 
@@ -141,7 +141,7 @@ Children are ready and independently selectable; never require all of them.
 - `python-language` — data model and protocols, comprehensions/generators, context managers, decorators, exceptions, pattern matching, dataclasses, descriptors and version-gated syntax.
 - `python-concurrency` — GIL and free-threaded implications, threads/processes/asyncio, `TaskGroup`/`timeout`, cancellation, `run_in_executor`, backpressure and async testing.
 - `python-packaging` — `pyproject.toml` (PEP 621), build backends, uv/pip/Poetry, lockfiles, dependency groups, editable installs, entry points, wheel/sdist and reproducible environments.
-- `django`, `fastapi`, `flask` (planned) — web application frameworks and their own children.
+- `django`, `fastapi`, `flask` — web application frameworks and their own children.
 - `sqlalchemy`, `database-*` — persistence, queries, transactions and migrations.
 - `testing`, `testing-unit` — test strategy and unit-test design beyond the runner.
 - `software-engineering`, `software-engineering-code-review` — general change and review discipline.

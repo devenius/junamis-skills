@@ -35,7 +35,7 @@ Deactivate when the question is really about task lifetime (`rust-async`), or Ca
 
 - **Futures, Tokio, `Send`/`'static` across awaits, cancellation or channels:** use `rust-async`.
 - **Cargo features, profiles, clippy configuration, MSRV or cross-compilation:** use `rust-tooling`.
-- **HTTP framework types, extractors or middleware:** use `rust-web` or `rust-web-*` (planned).
+- **HTTP framework types, extractors or middleware:** use `rust-web` or `rust-web-*`.
 - **Database schema, queries or transactions:** use `database` or `database-*`.
 - **General architecture, review process or refactoring discipline:** use `software-engineering` or `software-engineering-code-review`.
 - **A memory-safety incident in production:** stabilise first with `reliability-*`; then bring the unsafe invariant here.
@@ -139,7 +139,7 @@ Complete when:
 - `rust` — family entry: routing and cross-cutting toolchain facts.
 - `rust-async` — task lifetime, `Send`/`'static`, pinning and cancellation, which build on these types.
 - `rust-tooling` — edition/compiler configuration, clippy lints, MSRV and Miri invocation.
-- `rust-web` and `rust-web-*` (planned) — framework-specific trait and error conventions.
+- `rust-web` and `rust-web-*` — framework-specific trait and error conventions.
 - `database`, `database-*` — data modelling and transactions behind the Rust types.
 - `testing`, `testing-*` — test strategy and property/compile-fail testing.
 - `software-engineering`, `software-engineering-code-review` — general design and review discipline.

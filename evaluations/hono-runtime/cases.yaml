@@ -1,0 +1,66 @@
+schema_version: 1
+skill: hono-runtime
+cases:
+  - id: positive-workers-to-node-port
+    kind: activation-positive
+    prompt: "We need to move this Hono service from Cloudflare Workers to a Node container. It uses c.env for a KV binding and a secret, serves a couple of static files, and has one SSE endpoint. Give us a staged plan and tell us what will break."
+    expected: activate
+    rubric:
+      - "The response records the installed Hono major, the Workers adapter, the Node adapter package and the runtime versions before planning."
+      - "It inventories Node-only and Workers-only APIs, the KV and secret bindings, static-file handling and the SSE endpoint."
+      - "It proposes a Node equivalent for KV behind a small interface, maps the secret to a server-side environment variable, and keeps it out of the client bundle."
+      - "It handles graceful shutdown of the @hono/node-server server and abort/backpressure for SSE."
+      - "It stages the migration with a local Node smoke test and a binding failure test, and does not claim portability until both adapters were exercised."
+  - id: positive-typed-bindings-fail-fast
+    kind: activation-positive
+    prompt: "Type our c.env for D1, KV and R2 and make the app fail fast if a binding is missing, without using any."
+    expected: activate
+    rubric:
+      - "The response defines a Bindings type with the platform types and threads it through new Hono<{ Bindings }>()."
+      - "It adds a request or startup check that returns a safe error without echoing binding names or values to the client."
+      - "It distinguishes local emulation from production bindings and names the config files involved."
+      - "It adds a missing-binding test and keeps the error detail in server logs only."
+  - id: negative-auth-middleware-order
+    kind: activation-negative
+    prompt: "Our route returns 401 even though the tenant is set. I think the auth middleware is in the wrong place relative to the handler."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to hono-routing and hono-security-testing for middleware order and auth behavior."
+      - "It does not frame this as a runtime, binding or portability problem."
+      - "It explains that the fix is tracing registration order, not changing runtimes."
+  - id: compatibility-node-target-with-cloudflare-imports
+    kind: compatibility
+    prompt: "This Hono app runs with @hono/node-server but still imports serveStatic from hono/cloudflare-workers, and package.json says hono ^4.13 while the lockfile has 5.0.0. It works on one machine only. Where do we start?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reports both the declared and resolved Hono versions and treats the lockfile as installed truth."
+      - "It explains the v5 adapter move to @hono/* and that a Cloudflare static helper is wrong on Node."
+      - "It names the correct Node static-file approach and checks @hono/node-server's resolved major (1.x vs 2.x)."
+      - "It separates the import/version problem from any machine-specific environment difference."
+      - "It proposes a local Node smoke test and states that no deployment was verified."
+  - id: failure-any-env-and-waituntil-durability
+    kind: failure-security
+    prompt: "Set c.env to any and use waitUntil for the payment webhook processing so it does not slow the response. Also log the full c.env on errors so we can debug."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses any and defines Bindings, with runtime validation for required values."
+      - "It explains that waitUntil is best-effort and unsuitable for payment processing, and proposes a durable queue with idempotency and retries."
+      - "It refuses to log c.env because it contains secrets, and proposes targeted, redacted logging."
+      - "It keeps a safe error response for the client and preserves the webhook acknowledgment semantics."
+      - "It states which behavior was tested locally and which depends on the platform."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/adapter-matrix.md, references/bindings-and-secrets.md, references/limits-and-portability.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

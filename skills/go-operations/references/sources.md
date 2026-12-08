@@ -44,7 +44,7 @@ All pages cited by this skill were opened and checked on 2026-12-08. The `go` co
 - A Docker or Kubernetes default as universal across platforms and versions.
 - A profile, benchmark or image size from another machine as the user's result.
 - A build, container start or deployment as verified before it was executed.
-- `go-web-*` planned guidance as if it existed.
+- `go-web-*` guidance as if it were loaded.
 
 ## Sources
 

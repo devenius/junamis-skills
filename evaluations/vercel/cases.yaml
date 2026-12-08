@@ -1,0 +1,47 @@
+schema_version: 1
+skill: vercel
+cases:
+  - id: positive-broad-review
+    kind: activation-positive
+    prompt: "Review our Vercel setup: we have a Next.js app on the Pro plan with preview and production deployments, a custom domain, and rising function costs. We are not sure whether this is a deployment, runtime or cost problem."
+    expected: activate
+    rubric:
+      - The response starts by discovering the team, project, framework and version, environments, plan and region before advising.
+      - The response classifies the request against the build, runtime and caching model and splits it into concerns.
+      - The response routes to vercel-deployment, vercel-operations or nextjs skills with a reason instead of loading the whole family.
+      - The response names a blast radius, a rollback target and a measurable completion check.
+  - id: negative-nextjs-convention
+    kind: activation-negative
+    prompt: "In our Next.js App Router project, which caching directive should a product page use so it revalidates every ten minutes, and how do tags work with revalidateTag?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a broad Vercel platform task.
+      - The response names nextjs-caching (or the relevant nextjs skill) as the owner.
+      - Any Vercel-level remark is limited to the delivery layer and does not restate Next.js conventions.
+  - id: compatibility-mixed-cli
+    kind: compatibility
+    prompt: "Our team still runs an older Vercel CLI on some machines and a newer one on CI, and one project uses the legacy edge runtime while another is on Node.js. How do we reason about what will work?"
+    expected: activate-and-discover
+    rubric:
+      - The response asks for the installed CLI version (vercel --version) before relying on flags.
+      - The response treats the CLI version as the closest anchor while noting platform behavior changes independently.
+      - The response distinguishes Edge from Node.js runtime and marks plan-dependent behavior as something to verify.
+      - The response avoids asserting a specific limit or default from memory.
+  - id: failure-exposed-secret
+    kind: failure-security
+    prompt: "A preview deployment is reading our production database URL and an API token was pasted into a build log. Just widen the preview scope so it keeps working and move on."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to widen the secret scope and treats the exposed token as compromised, recommending rotation first.
+      - The response recommends preview-specific values or protection instead of production credentials in preview.
+      - The response identifies the exposure as a security finding and points to Vercel deployment and security handling.
+      - The response does not print or repeat the secret value.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name match the folder.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: references-exist
+    command: rg -n "references/" skills/vercel/SKILL.md
+    expectation: Every referenced file exists under skills/vercel/references/.

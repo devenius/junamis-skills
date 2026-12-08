@@ -54,7 +54,7 @@ Load when a Next.js request is broad enough that several capabilities could appl
 | Rollout, health checks, rollback | `devops`, `devops-deployment` | — |
 | Measurement and budgets | `performance`, `react-performance` | `frontend-performance` |
 | Test strategy and browser tooling | `react-testing` for component harnesses | `testing`, `playwright-setup` (planned), `frontend-testing` |
-| UI, modules and platform | `frontend`, `frontend-accessibility`, `software-architecture`, `devops-deployment` | `ui-ux-design` (planned), `monorepo-structure`, `vercel` (planned) |
+| UI, modules and platform | `frontend`, `frontend-accessibility`, `software-architecture`, `devops-deployment` | `ui-ux-design` (planned), `monorepo-structure`, `vercel` |
 
 ## Non-selection rules
 

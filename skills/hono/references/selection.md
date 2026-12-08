@@ -36,7 +36,7 @@ Load a cross-domain skill only when the underlying decision is outside the Hono 
 - `message-queues` (planned) for durable work that `waitUntil` cannot guarantee.
 - `testing` / `testing-integration` for test strategy.
 - `observability` / `observability-logging` for telemetry and redaction.
-- `cloudflare` / `cloudflare-workers` (planned) only when the target is Cloudflare; `vercel` (planned) for Vercel platform operations.
+- `cloudflare` / `cloudflare-workers` only when the target is Cloudflare; `vercel` for Vercel platform operations.
 - `devops-deployment` for release pipelines; `reliability-incident-response` for an active incident.
 
 Do not load a skill whose concern the Hono family already owns, and do not load the whole list for one route.

@@ -61,7 +61,7 @@ Load when you need the exact Next.js, React or platform page behind a claim, whe
 - Child-specific procedures for rendering, data access, caching, authentication, middleware and deployment: use the matching `nextjs-*` reference.
 - General React component, hook and state semantics: use `react` and `react-*`.
 - Test strategy and tool setup: use `testing` and `playwright-setup` (planned) when ready.
-- Vercel operations: use `vercel` (planned).
+- Vercel operations: use `vercel`.
 
 ## Maintenance note
 

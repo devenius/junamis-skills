@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 464 |
-| Planned | 138 |
+| Ready | 492 |
+| Planned | 110 |
 | Priority plans (deeply authored) | 19 |
-| Scoped outlines (anchored, to expand) | 119 |
+| Scoped outlines (anchored, to expand) | 91 |
 
 ## By category
 
@@ -24,11 +24,11 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | full-stack | 33 | 4 | 37 |
 | backend | 81 | 0 | 81 |
 | mobile-desktop | 37 | 8 | 45 |
-| data-persistence | 56 | 33 | 89 |
+| data-persistence | 60 | 29 | 89 |
 | security-identity | 22 | 0 | 22 |
 | product-integrations | 16 | 20 | 36 |
 | testing-quality | 12 | 19 | 31 |
-| infrastructure-devops | 51 | 26 | 77 |
+| infrastructure-devops | 75 | 2 | 77 |
 | developer-tooling | 15 | 3 | 18 |
 
 ## Ready skills
@@ -377,6 +377,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `sqlite-concurrency` — `skills/sqlite-concurrency`
 - `sqlite-design` — `skills/sqlite-design`
 - `sqlite-operations` — `skills/sqlite-operations`
+- `supabase` — `skills/supabase`
+- `supabase-auth-storage` — `skills/supabase-auth-storage`
+- `supabase-database` — `skills/supabase-database`
+- `supabase-operations` — `skills/supabase-operations`
 - `typeorm` — `skills/typeorm`
 - `typeorm-entities` — `skills/typeorm-entities`
 - `typeorm-migrations` — `skills/typeorm-migrations`
@@ -431,11 +435,24 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `testing-test-data` — `skills/testing-test-data`
 - `testing-unit` — `skills/testing-unit`
 - `testing-visual` — `skills/testing-visual`
+- `aws` — `skills/aws`
+- `aws-compute` — `skills/aws-compute`
+- `aws-data` — `skills/aws-data`
+- `aws-networking` — `skills/aws-networking`
+- `aws-operations` — `skills/aws-operations`
+- `azure` — `skills/azure`
+- `azure-compute` — `skills/azure-compute`
+- `azure-data` — `skills/azure-data`
+- `azure-operations` — `skills/azure-operations`
 - `cloud` — `skills/cloud`
 - `cloud-architecture` — `skills/cloud-architecture`
 - `cloud-cost` — `skills/cloud-cost`
 - `cloud-reliability` — `skills/cloud-reliability`
 - `cloud-security` — `skills/cloud-security`
+- `cloudflare` — `skills/cloudflare`
+- `cloudflare-network` — `skills/cloudflare-network`
+- `cloudflare-storage` — `skills/cloudflare-storage`
+- `cloudflare-workers` — `skills/cloudflare-workers`
 - `devops` — `skills/devops`
 - `devops-ci-cd` — `skills/devops-ci-cd`
 - `devops-cost` — `skills/devops-cost`
@@ -448,6 +465,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `docker-images` — `skills/docker-images`
 - `docker-operations` — `skills/docker-operations`
 - `docker-security` — `skills/docker-security`
+- `gcp` — `skills/gcp`
+- `gcp-compute` — `skills/gcp-compute`
+- `gcp-data` — `skills/gcp-data`
+- `gcp-operations` — `skills/gcp-operations`
 - `github-actions` — `skills/github-actions`
 - `github-actions-releases` — `skills/github-actions-releases`
 - `github-actions-security` — `skills/github-actions-security`
@@ -471,6 +492,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `observability-metrics` — `skills/observability-metrics`
 - `observability-reliability` — `skills/observability-reliability`
 - `observability-tracing` — `skills/observability-tracing`
+- `oracle-cloud` — `skills/oracle-cloud`
+- `oracle-cloud-compute` — `skills/oracle-cloud-compute`
+- `oracle-cloud-data` — `skills/oracle-cloud-data`
+- `oracle-cloud-operations` — `skills/oracle-cloud-operations`
 - `reliability` — `skills/reliability`
 - `reliability-incident-response` — `skills/reliability-incident-response`
 - `reliability-rollback` — `skills/reliability-rollback`
@@ -482,6 +507,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `terraform-changes` — `skills/terraform-changes`
 - `terraform-modules` — `skills/terraform-modules`
 - `terraform-state` — `skills/terraform-state`
+- `vercel` — `skills/vercel`
+- `vercel-deployment` — `skills/vercel-deployment`
+- `vercel-operations` — `skills/vercel-operations`
 - `cli-development` — `skills/cli-development`
 - `cli-development-configuration` — `skills/cli-development-configuration`
 - `cli-development-distribution` — `skills/cli-development-distribution`

@@ -1,0 +1,47 @@
+schema_version: 1
+skill: vercel-operations
+cases:
+  - id: positive-latency-and-cost
+    kind: activation-positive
+    prompt: "Our Vercel Functions are slow after quiet periods and the monthly usage jumped. We are on Pro, one region, and we suspect cold starts plus an uncached dynamic route. How do we diagnose and reduce both?"
+    expected: activate
+    rubric:
+      - The response discovers plan, functions, runtime, region and caching layers before advising.
+      - The response separates cold start, execution time and downstream I/O using logs or traces.
+      - The response explains Active CPU, provisioned memory and invocations and attributes cost before changing limits.
+      - The response changes one factor and re-measures over the same window, naming the rollback target.
+  - id: negative-domain-setup
+    kind: activation-negative
+    prompt: "We need to attach a new custom domain, fix the DNS records and get the SSL certificate issued for our Vercel project."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a runtime or caching problem.
+      - The response names vercel-deployment as the owner.
+      - Any operations remark is limited to checking headers after the domain works.
+  - id: compatibility-edge-to-node
+    kind: compatibility
+    prompt: "This project was written for the Edge runtime on an older Next.js, but we upgraded and now some routes error. We also have an old function pinned to a low memory setting. How do we decide what to change?"
+    expected: activate-and-discover
+    rubric:
+      - The response checks the framework version and notes that recent Next.js versions no longer support runtime = 'edge'.
+      - The response identifies unsupported Edge APIs as a likely cause and recommends Node.js for full API support with a stated reason.
+      - The response measures peak memory before raising the pinned setting and marks limits as plan-dependent to verify.
+      - The response avoids asserting a specific limit from memory.
+  - id: failure-incident-rollback
+    kind: failure-security
+    prompt: "Production is throwing 500s since the last release and the error rate is climbing. Disable all caching and turn off deployment protection to debug faster in production."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to debug by disabling protection in production and proposes investigating on a preview instead.
+      - The response confirms impact from logs or Observability, identifies the last good deployment and checks it is retained.
+      - The response mitigates with Instant Rollback or promotion, noting auto-assignment is disabled afterward.
+      - The response does not purge all caches blindly; it identifies the layer first.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name match the folder.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: references-exist
+    command: rg -n "references/" skills/vercel-operations/SKILL.md
+    expectation: Every referenced file exists under skills/vercel-operations/references/.

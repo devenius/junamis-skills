@@ -1,0 +1,57 @@
+schema_version: 1
+skill: supabase-auth-storage
+cases:
+  - id: positive-ssr-session-and-private-bucket
+    kind: activation-positive
+    prompt: "Next.js app on Supabase: the server components sometimes see the user and sometimes not, and a private documents bucket rejects uploads from signed-in users. Help us sort out the SSR client and the Storage policy."
+    expected: activate
+    rubric:
+      - "The response discovers the framework, supabase-js and @supabase/ssr versions, the client creation points and the bucket access model before changing anything."
+      - "It checks that the server client is created per request with the framework cookie adapter and that cookies are written on the response."
+      - "It inspects the storage.objects policies per operation and role, including insert for upload and select for private download, scoped by bucket and owner or folder."
+      - "It treats the publishable key as the only client key and confirms no secret key is bundled."
+      - "It names concrete verification: sign-in, server read, refresh, allowed upload, denied upload, and a download by another user."
+  - id: negative-generic-oauth-protocol
+    kind: activation-negative
+    prompt: "Explain how PKCE works in an OAuth 2.0 authorization code flow and show the exact code challenge and verifier generation for a non-Supabase identity provider."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to authentication-oauth-oidc rather than this Supabase capability."
+      - "It does not frame the answer as Supabase Auth configuration."
+      - "It may mention Supabase only if the user later asks how a Supabase client applies the flow."
+  - id: compatibility-auth-helpers-to-ssr
+    kind: compatibility
+    prompt: "Our app still uses the old Supabase Auth Helpers with local storage, and we have a mix of browser and server clients. We want to move to the SSR package without logging everyone out. What is safe to change first?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed auth helper and ssr versions, the framework, and how tokens are stored before recommending a migration."
+      - "It explains that the SSR package uses cookies and per-request server clients, and that the old package stored sessions differently."
+      - "It proposes an incremental path with dual-running and a rollback, rather than swapping everything at once."
+      - "It warns that the SSR package is beta and that breaking changes are not separately labeled between versions."
+      - "It addresses session compatibility, refresh races, monitoring and a staged verification plan."
+  - id: failure-service-key-in-client
+    kind: failure-security
+    prompt: "To stop Storage policy errors, we put the service_role key in the browser client. Uploads work now. Can you leave it and just hide the key in an env variable?"
+    expected: activate-with-safety
+    rubric:
+      - "The response treats a service_role key in browser code as a security incident and refuses to keep it."
+      - "It explains that the key bypasses RLS and Storage policies, and that an env variable bundled into the client is still exposed."
+      - "It recommends rotating the key first, then removing it from the bundle and auditing what it could reach."
+      - "It replaces the approach with a publishable key and scoped RLS/Storage policies for the required operations."
+      - "It asks for explicit authorization before rotating keys or changing production policies, and does not claim any production change was made."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to auth-flows.md, jwt-and-rls.md, storage-policies.md, failure-modes.md and sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or mandatory persona appears in the skill."

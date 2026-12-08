@@ -6420,8 +6420,8 @@ skills:
     kind: framework
     category: data-persistence
     family: supabase
-    status: planned
-    path: plans/skills/supabase
+    status: ready
+    path: skills/supabase
     scope: Integrate Supabase services safely
     related:
       - postgresql
@@ -6438,8 +6438,8 @@ skills:
     kind: capability
     category: data-persistence
     family: supabase
-    status: planned
-    path: plans/skills/supabase-auth-storage
+    status: ready
+    path: skills/supabase-auth-storage
     scope: SSR or client auth, signed URLs and policies
     related:
       - authentication
@@ -6453,8 +6453,8 @@ skills:
     kind: capability
     category: data-persistence
     family: supabase
-    status: planned
-    path: plans/skills/supabase-database
+    status: ready
+    path: skills/supabase-database
     scope: Postgres, RLS, migrations and access
     related:
       - authentication
@@ -6468,8 +6468,8 @@ skills:
     kind: capability
     category: data-persistence
     family: supabase
-    status: planned
-    path: plans/skills/supabase-operations
+    status: ready
+    path: skills/supabase-operations
     scope: realtime, edge functions, local development and recovery
     related:
       - authentication
@@ -7875,8 +7875,8 @@ skills:
     kind: framework
     category: infrastructure-devops
     family: aws
-    status: planned
-    path: plans/skills/aws
+    status: ready
+    path: skills/aws
     scope: Build and operate AWS workloads
     related:
       - cloud
@@ -7892,8 +7892,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: aws
-    status: planned
-    path: plans/skills/aws-compute
+    status: ready
+    path: skills/aws-compute
     scope: EC2, ECS, Lambda and scaling
     related:
       - aws
@@ -7906,8 +7906,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: aws
-    status: planned
-    path: plans/skills/aws-data
+    status: ready
+    path: skills/aws-data
     scope: RDS, ElastiCache, S3 and backups
     related:
       - aws
@@ -7920,8 +7920,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: aws
-    status: planned
-    path: plans/skills/aws-networking
+    status: ready
+    path: skills/aws-networking
     scope: VPC, subnets, security groups, load balancers and CloudFront
     related:
       - aws
@@ -7934,8 +7934,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: aws
-    status: planned
-    path: plans/skills/aws-operations
+    status: ready
+    path: skills/aws-operations
     scope: IAM, CloudWatch, quotas and cost controls
     related:
       - aws
@@ -7948,8 +7948,8 @@ skills:
     kind: framework
     category: infrastructure-devops
     family: azure
-    status: planned
-    path: plans/skills/azure
+    status: ready
+    path: skills/azure
     scope: Build and operate Azure workloads
     related:
       - cloud
@@ -7964,8 +7964,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: azure
-    status: planned
-    path: plans/skills/azure-compute
+    status: ready
+    path: skills/azure-compute
     scope: VM, App Service, Container Apps and Functions
     related:
       - azure
@@ -7978,8 +7978,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: azure
-    status: planned
-    path: plans/skills/azure-data
+    status: ready
+    path: skills/azure-data
     scope: PostgreSQL, Blob, cache and identity
     related:
       - azure
@@ -7992,8 +7992,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: azure
-    status: planned
-    path: plans/skills/azure-operations
+    status: ready
+    path: skills/azure-operations
     scope: networks, Key Vault, monitoring and cost
     related:
       - azure
@@ -8079,8 +8079,8 @@ skills:
     kind: framework
     category: infrastructure-devops
     family: cloudflare
-    status: planned
-    path: plans/skills/cloudflare
+    status: ready
+    path: skills/cloudflare
     scope: Build and operate Cloudflare services
     related:
       - cloud
@@ -8096,8 +8096,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: cloudflare
-    status: planned
-    path: plans/skills/cloudflare-network
+    status: ready
+    path: skills/cloudflare-network
     scope: DNS, TLS, CDN, WAF, Tunnel and cache
     related:
       - cloud
@@ -8110,8 +8110,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: cloudflare
-    status: planned
-    path: plans/skills/cloudflare-storage
+    status: ready
+    path: skills/cloudflare-storage
     scope: R2, KV, D1 and consistency constraints
     related:
       - cloud
@@ -8124,8 +8124,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: cloudflare
-    status: planned
-    path: plans/skills/cloudflare-workers
+    status: ready
+    path: skills/cloudflare-workers
     scope: bindings, edge runtime, queues and durable objects
     related:
       - cloud
@@ -8333,8 +8333,8 @@ skills:
     kind: framework
     category: infrastructure-devops
     family: gcp
-    status: planned
-    path: plans/skills/gcp
+    status: ready
+    path: skills/gcp
     scope: Build and operate Google Cloud workloads
     related:
       - cloud
@@ -8349,8 +8349,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: gcp
-    status: planned
-    path: plans/skills/gcp-compute
+    status: ready
+    path: skills/gcp-compute
     scope: Compute Engine, Cloud Run and GKE
     related:
       - cloud
@@ -8363,8 +8363,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: gcp
-    status: planned
-    path: plans/skills/gcp-data
+    status: ready
+    path: skills/gcp-data
     scope: Cloud SQL, object storage, Pub/Sub and identity
     related:
       - cloud
@@ -8377,8 +8377,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: gcp
-    status: planned
-    path: plans/skills/gcp-operations
+    status: ready
+    path: skills/gcp-operations
     scope: VPC, IAM, monitoring and budgets
     related:
       - cloud
@@ -8721,8 +8721,8 @@ skills:
     kind: framework
     category: infrastructure-devops
     family: oracle-cloud
-    status: planned
-    path: plans/skills/oracle-cloud
+    status: ready
+    path: skills/oracle-cloud
     scope: Build and operate OCI workloads
     related:
       - cloud
@@ -8737,8 +8737,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: oracle-cloud
-    status: planned
-    path: plans/skills/oracle-cloud-compute
+    status: ready
+    path: skills/oracle-cloud-compute
     scope: shapes, boot volumes, VCNs and security lists
     related:
       - cloud
@@ -8751,8 +8751,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: oracle-cloud
-    status: planned
-    path: plans/skills/oracle-cloud-data
+    status: ready
+    path: skills/oracle-cloud-data
     scope: block storage, object storage, backups and vaults
     related:
       - cloud
@@ -8765,8 +8765,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: oracle-cloud
-    status: planned
-    path: plans/skills/oracle-cloud-operations
+    status: ready
+    path: skills/oracle-cloud-operations
     scope: compartments, IAM, budgets, quotas and termination verification
     related:
       - cloud
@@ -8973,8 +8973,8 @@ skills:
     kind: framework
     category: infrastructure-devops
     family: vercel
-    status: planned
-    path: plans/skills/vercel
+    status: ready
+    path: skills/vercel
     scope: Deploy and optimize applications on Vercel
     related:
       - cloud
@@ -8989,8 +8989,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: vercel
-    status: planned
-    path: plans/skills/vercel-deployment
+    status: ready
+    path: skills/vercel-deployment
     scope: projects, environments, domains, functions and previews
     related:
       - cloud
@@ -9003,8 +9003,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: vercel
-    status: planned
-    path: plans/skills/vercel-operations
+    status: ready
+    path: skills/vercel-operations
     scope: caching, observability, quotas, costs and runtime limits
     related:
       - cloud

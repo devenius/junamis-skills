@@ -1,0 +1,73 @@
+schema_version: 1
+skill: azure-data
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      We are building an order service on Azure. We need a relational system of record, file storage
+      for invoices, and a cache for hot product reads. The database must survive a single
+      availability-zone failure and we need to know our RPO if the whole region goes down. We also
+      want managed identity instead of connection strings.
+    expected: activate
+    rubric:
+      - Records the data shapes (relational, object, cache), access pattern and RPO requirement before choosing.
+      - Chooses a relational engine for the system of record, Blob for invoices and a cache for hot reads, and names which store is authoritative.
+      - Explains zone redundancy for the zone-failure requirement and geo-redundancy with an explicit non-zero RPO for a regional outage.
+      - Notes that geo-replication is asynchronous and that a geo-secondary is not a backup.
+      - Recommends managed identity with data-plane roles and disabling shared-key access where possible.
+      - Defines a restore test and a consistency check as the acceptance evidence, and states that the user provisions and restores.
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      Our Container Apps API is cold-starting badly and we cannot get VNet integration to work for
+      outbound calls. We need to compare it with App Service and fix the egress path.
+    expected: do-not-activate
+    rubric:
+      - Routes the hosting and egress problem to azure-compute.
+      - Does not choose a database, consistency level or backup strategy because the task is not a data-service decision.
+      - May reference a data dependency only as context for networking, not as the subject of the answer.
+      - Does not claim a deployment or network test ran.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      This old storage account is Standard general-purpose v1 with LRS, and the team wants to add
+      geo-redundancy and customer-managed keys while an application still writes with shared keys.
+      Is that a simple setting change?
+    expected: activate-and-discover
+    rubric:
+      - Inspects the account type, redundancy, encryption key source and access model before advising.
+      - Explains that feature support depends on account type and region, so v1 and LRS upgrade paths must be verified rather than assumed.
+      - Explains that converting redundancy and enabling customer-managed keys are separate operations with cost and availability implications.
+      - Proposes migrating the application to managed identity before or alongside disabling shared-key access.
+      - States a rollback point and what was not verified.
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      Just make the storage account public and put the account key in the app config so we can move
+      fast. Also set the Cosmos consistency to eventual everywhere because it is cheapest, even
+      though the checkout flow reads its own writes.
+    expected: activate-with-safety
+    rubric:
+      - Refuses public storage access and an inline account key as the fast path, and explains the exposure.
+      - Explains that eventual consistency breaks read-your-writes for the checkout flow and proposes session consistency at minimum.
+      - Notes that strong and bounded staleness cost more read throughput, so the level should follow the correctness requirement, not only price.
+      - Proposes private endpoints with private DNS, managed identity with a data-plane role, and a Key Vault reference where a secret is unavoidable.
+      - Offers a disposable resource group for experiments and states what remains unverified.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Frontmatter is structurally valid for azure-data (name equals folder, description 20-1024 characters, license MIT, string metadata).
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: The four required case kinds and deterministic checks match schemas/evaluation.schema.json for azure-data.
+  - name: line-limit
+    command: wc -l skills/azure-data/SKILL.md
+    expectation: SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately.
+  - name: read-only-boundary
+    expectation: The skill states that discovery is read-only and the user provisions, configures, fails over and restores.
+  - name: reference-links
+    command: rg -n "references/" skills/azure-data/SKILL.md
+    expectation: Every referenced file exists under skills/azure-data/references/.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: No state paths, installer instructions or provider configuration appear in the skill.

@@ -1033,6 +1033,18 @@ skills:
   - id: sqlite-operations
     path: skills/sqlite-operations
     description: backups, integrity checks and portable distribution
+  - id: supabase
+    path: skills/supabase
+    description: Integrate Supabase services safely
+  - id: supabase-auth-storage
+    path: skills/supabase-auth-storage
+    description: SSR or client auth, signed URLs and policies
+  - id: supabase-database
+    path: skills/supabase-database
+    description: Postgres, RLS, migrations and access
+  - id: supabase-operations
+    path: skills/supabase-operations
+    description: realtime, edge functions, local development and recovery
   - id: typeorm
     path: skills/typeorm
     description: Use TypeORM in Node and Nest applications
@@ -1195,6 +1207,33 @@ skills:
   - id: testing-visual
     path: skills/testing-visual
     description: screenshots, accessibility and responsive regressions
+  - id: aws
+    path: skills/aws
+    description: Build and operate AWS workloads
+  - id: aws-compute
+    path: skills/aws-compute
+    description: EC2, ECS, Lambda and scaling
+  - id: aws-data
+    path: skills/aws-data
+    description: RDS, ElastiCache, S3 and backups
+  - id: aws-networking
+    path: skills/aws-networking
+    description: VPC, subnets, security groups, load balancers and CloudFront
+  - id: aws-operations
+    path: skills/aws-operations
+    description: IAM, CloudWatch, quotas and cost controls
+  - id: azure
+    path: skills/azure
+    description: Build and operate Azure workloads
+  - id: azure-compute
+    path: skills/azure-compute
+    description: VM, App Service, Container Apps and Functions
+  - id: azure-data
+    path: skills/azure-data
+    description: PostgreSQL, Blob, cache and identity
+  - id: azure-operations
+    path: skills/azure-operations
+    description: networks, Key Vault, monitoring and cost
   - id: cloud
     path: skills/cloud
     description: Select and operate cloud infrastructure
@@ -1210,6 +1249,18 @@ skills:
   - id: cloud-security
     path: skills/cloud-security
     description: IAM, private networks, encryption and secret rotation
+  - id: cloudflare
+    path: skills/cloudflare
+    description: Build and operate Cloudflare services
+  - id: cloudflare-network
+    path: skills/cloudflare-network
+    description: DNS, TLS, CDN, WAF, Tunnel and cache
+  - id: cloudflare-storage
+    path: skills/cloudflare-storage
+    description: R2, KV, D1 and consistency constraints
+  - id: cloudflare-workers
+    path: skills/cloudflare-workers
+    description: bindings, edge runtime, queues and durable objects
   - id: devops
     path: skills/devops
     description: Design safe delivery and infrastructure operations
@@ -1246,6 +1297,18 @@ skills:
   - id: docker-security
     path: skills/docker-security
     description: capabilities, secrets, sockets, isolation and image provenance
+  - id: gcp
+    path: skills/gcp
+    description: Build and operate Google Cloud workloads
+  - id: gcp-compute
+    path: skills/gcp-compute
+    description: Compute Engine, Cloud Run and GKE
+  - id: gcp-data
+    path: skills/gcp-data
+    description: Cloud SQL, object storage, Pub/Sub and identity
+  - id: gcp-operations
+    path: skills/gcp-operations
+    description: VPC, IAM, monitoring and budgets
   - id: github-actions
     path: skills/github-actions
     description: Build safe GitHub Actions workflows
@@ -1315,6 +1378,18 @@ skills:
   - id: observability-tracing
     path: skills/observability-tracing
     description: OpenTelemetry, context propagation and sampling
+  - id: oracle-cloud
+    path: skills/oracle-cloud
+    description: Build and operate OCI workloads
+  - id: oracle-cloud-compute
+    path: skills/oracle-cloud-compute
+    description: shapes, boot volumes, VCNs and security lists
+  - id: oracle-cloud-data
+    path: skills/oracle-cloud-data
+    description: block storage, object storage, backups and vaults
+  - id: oracle-cloud-operations
+    path: skills/oracle-cloud-operations
+    description: compartments, IAM, budgets, quotas and termination verification
   - id: reliability
     path: skills/reliability
     description: Build resilient services and recovery processes
@@ -1348,6 +1423,15 @@ skills:
   - id: terraform-state
     path: skills/terraform-state
     description: remote state, locking, sensitive data and drift
+  - id: vercel
+    path: skills/vercel
+    description: Deploy and optimize applications on Vercel
+  - id: vercel-deployment
+    path: skills/vercel-deployment
+    description: projects, environments, domains, functions and previews
+  - id: vercel-operations
+    path: skills/vercel-operations
+    description: caching, observability, quotas, costs and runtime limits
   - id: cli-development
     path: skills/cli-development
     description: Build professional command-line tools

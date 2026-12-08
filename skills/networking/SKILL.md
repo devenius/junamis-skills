@@ -154,7 +154,7 @@ Select by the failing layer; do not load the whole family.
 - `security`, `security-secrets`, `security-threat-modeling` — exposure, identity, credentials and boundary analysis.
 - `devops`, `devops-deployment`, `devops-environments` — delivery, environment parity and change control.
 - `kubernetes-networking` and `kubernetes` — pods, services, ingress controllers and cluster network policy.
-- `cloud`, `cloud-security`; `aws-networking` and `cloudflare-network` (planned) — provider VPCs, security groups and edge networks.
+- `cloud`, `cloud-security`; `aws-networking` and `cloudflare-network` — provider VPCs, security groups and edge networks.
 - `observability` and `reliability` — what the network telemetry can and cannot prove.
 
 If a named skill is unavailable, use this skill's method, state the gap and do not invent its procedure.

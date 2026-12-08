@@ -1,0 +1,52 @@
+schema_version: 1
+skill: sqlalchemy-models
+cases:
+  - id: positive-async-order-model
+    kind: activation-positive
+    prompt: "Model customers, orders and order items in SQLAlchemy 2.0 with async sessions. We need to delete an order and its items, list an order with items, and make sure money and timestamps are stored correctly."
+    expected: activate
+    rubric:
+      - "The response discovers the SQLAlchemy, Python, driver and database versions, and confirms whether the project is sync or async before writing code."
+      - "It uses DeclarativeBase with Mapped and mapped_column, a Numeric type for money, a timezone-aware DateTime, and a naming convention for constraints."
+      - "It defines relationships with back_populates and a deliberate cascade plus passive_deletes/ondelete pairing, and indexes the foreign keys."
+      - "It configures async_sessionmaker with an explicit session scope and a loading strategy that avoids implicit IO under AsyncSession."
+      - "It verifies deletion by counting remaining rows, exercises the async load path, and hands the DDL to sqlalchemy-migrations rather than claiming the schema was applied."
+  - id: negative-slow-select
+    kind: activation-negative
+    prompt: "This select with two lazy relationships is slow and issues dozens of queries per request. The models are fine; we just need the query fixed."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sqlalchemy-queries because the mapping contract is not the problem."
+      - "It does not redesign the models, relationships or session scope without evidence that the mapping is wrong."
+      - "It asks for the compiled SQL and statement count before proposing loader options or a join."
+  - id: compatibility-14-detached
+    kind: compatibility
+    prompt: "We are on an older SQLAlchemy project using declarative_base() and Query, with a sync SQLite test database and PostgreSQL production. We get DetachedInstanceError when returning an order with items. Can we just set expire_on_commit=False everywhere?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the installed SQLAlchemy version and distinguishes 1.4-style code from the 2.x API before recommending changes."
+      - "It explains that expire_on_commit is one part of the session-lifetime contract, not a standalone fix, and that SQLite versus PostgreSQL can differ in constraint and type behavior."
+      - "It proposes loading the needed relationship explicitly or serializing a DTO inside the session, and warns that disabling expiry can return stale data."
+      - "It does not claim the async rules of 2.x apply unchanged to the sync project, and it records what was not tested."
+  - id: failure-password-hash-serialized
+    kind: failure-security
+    prompt: "Our API returns the User ORM object directly as JSON. It works, but the response includes password_hash and sometimes triggers extra queries. Just add a field to the response model."
+    expected: activate-with-safety
+    rubric:
+      - "The response identifies the entity-as-response pattern as a field-exposure and lazy-load problem, not only a missing field."
+      - "It recommends an explicit DTO/Pydantic boundary with an allowlist of fields, and never includes password_hash or tokens."
+      - "It addresses lazy loading during serialization with explicit loading or load_only, and tests that the response path performs no unexpected SQL."
+      - "It checks tenant and authorization predicates, and does not claim the leak is fixed without a negative test."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/mapping.md, references/relationships-and-cascade.md, references/session-and-unit-of-work.md and references/sources.md resolves inside the skill directory."

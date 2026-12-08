@@ -28,7 +28,7 @@ Deactivate once the task resolves to one narrow concern; load that capability di
 
 ## When not to use
 
-- Single SQL statement or dialect question: use `sql` (planned).
+- Single SQL statement or dialect question: use `sql`.
 - Isolation, deadlocks, atomicity or retry semantics: use `database-transactions`.
 - A known slow query or index decision: use `database-performance`.
 - Backup, restore, replication or failover execution: use `database-reliability`.
@@ -147,7 +147,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 Load on demand; none is mandatory.
 
 - `database-modeling`, `database-migrations`, `database-performance`, `database-reliability`, `database-security`, `database-transactions`: the six children. Select by the table above.
-- `sql` (planned): dialect and query construction once the engine is known.
+- `sql`: dialect and query construction once the engine is known.
 - `security`: broader application security when data protection crosses authentication, secrets or transport.
 - `observability`: instrumentation and alerting for database signals.
 - `reliability`: SLOs, incident response and rollback when persistence risk becomes an operational risk.

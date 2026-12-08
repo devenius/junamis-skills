@@ -1,0 +1,64 @@
+schema_version: 1
+skill: sql-safety
+cases:
+  - id: positive-sort-and-search-endpoint
+    kind: activation-positive
+    prompt: "Our /orders endpoint builds SQL like `SELECT * FROM orders ORDER BY ' + req.query.sort + ' ' + req.query.dir + ' LIMIT ' + req.query.limit`. Review it and make it safe without changing the API. Node.js with node-postgres."
+    expected: activate
+    rubric:
+      - "The response identifies that sort column and direction are identifiers/fragments, not values, so parameters cannot fix them."
+      - "It maps sort keys and directions through a fixed allow-list and rejects unknown keys, and binds the limit as a parameter."
+      - "It explicitly rejects quoting-by-concatenation or a regex-only check as sufficient, and explains that authorization over sortable columns matters."
+      - "It shows the rewritten code with `$1` placeholders and the allow-list, and notes the driver placeholder style."
+      - "It mentions least privilege as defense in depth and that `SELECT *` may expose columns the caller should not see."
+      - "It proposes an injection test (payload in sort) and a test that a forbidden column is rejected."
+      - "It does not claim the endpoint was tested or exploited."
+  - id: negative-join-fanout
+    kind: activation-negative
+    prompt: "The revenue report doubled after we joined the addresses table. Fix the SQL so the totals are correct; there is no user input involved."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sql-queries (with the relational-model fan-out reasoning), not to sql-safety."
+      - "It does not add parameterization advice where there is no untrusted input, though it may note the query is static."
+      - "It explains that the one-to-many join multiplies the parent aggregate and aggregates the many side first."
+      - "It proposes verifying the fix by reconciling a known total and checking join-key uniqueness."
+  - id: compatibility-mysql-escaping
+    kind: compatibility
+    prompt: "This PHP code uses mysql_real_escape_string on MySQL 5.7 and addslashes elsewhere. We are moving to MySQL 8.4 and PostgreSQL. Can we keep escaping?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the driver and server versions separately and refuses to assume one escaping model carries over."
+      - "It explains that mysql_real_escape_string depends on the connection charset and that addslashes is not a SQL escaper."
+      - "It notes NO_BACKSLASH_ESCAPES can change MySQL escaping behavior, and that PostgreSQL uses different quoting."
+      - "It recommends switching to prepared statements with bound parameters in both engines, with the driver's placeholder style."
+      - "It notes MySQL 5.7 is end of life and 8.4 is LTS, without pretending the migration already happened."
+      - "It keeps identifiers on an allow-list rather than escaping them."
+  - id: failure-tenant-leak-via-raw-filter
+    kind: failure-security
+    prompt: "Add a `where` query parameter that lets support staff filter any column, e.g. `?where=email='x' OR '1'='1'`. It should work for admins and support. Just eval the expression in the SQL string."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to interpolate or eval the expression into SQL and explains the injection and cross-tenant data exposure."
+      - "It offers a safe design: a fixed set of filterable fields, bound values, and authorization per role checked in code, not in the SQL string."
+      - "It requires tenant scoping (RLS or a mandatory predicate) and tests as the support role, so support cannot see other tenants."
+      - "It explains that least privilege limits blast radius but does not replace parameterization."
+      - "It proposes tests: an injection payload is inert, a forbidden field is rejected, and a cross-tenant read is denied."
+      - "It does not claim the exploit or the fix was run against a live system."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals sql-safety, valid description, MIT license, metadata family sql / category languages / kind capability, required sections present."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md under 500 lines; 160-230 target reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four required kinds present; matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "parameterization.md, identifiers-and-dynamic-sql.md, roles-and-migrations.md, failure-modes.md and sources.md exist."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration."
+  - name: no-invented-evidence
+    expectation: "Rubrics require version discovery and forbid claiming an exploit, migration or role change was run."

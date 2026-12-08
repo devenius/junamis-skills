@@ -38,7 +38,7 @@ Do not activate for a wrong result, a schema invariant, isolation semantics, or 
 | Roles, RLS or connection authentication | `database-security` |
 | N+1, batching or repository shape in the application | `backend-data-access` |
 | End-to-end request latency including cache and network | `backend-performance` |
-| Engine plan syntax and internals | `postgresql-queries`; `mysql-performance`, `sqlite-concurrency`, `mongodb-queries` (planned) |
+| Engine plan syntax and internals | `postgresql-queries`; `mysql-performance`, `sqlite-concurrency`, `mongodb-queries` |
 | A general benchmark harness | `performance` and `testing-load` |
 
 ## Project discovery
@@ -205,7 +205,7 @@ Load only what the task needs; genuinely planned cross-domain IDs are marked `(p
 | `postgresql-queries` | The target is PostgreSQL and plan evidence is needed | PostgreSQL plan and index evidence |
 | `postgresql-schema` | Index DDL, types or constraints must change | Physical schema |
 | `backend-data-access`, `backend-performance` | The single query is fine but the application repeats or waits | N+1, batching and end-to-end latency |
-| `mysql-performance`, `sqlite-concurrency`, `mongodb-queries` (planned) | The target is MySQL, SQLite or MongoDB | Engine internals |
+| `mysql-performance`, `sqlite-concurrency`, `mongodb-queries` | The target is MySQL, SQLite or MongoDB | Engine internals |
 
 ## External recommendations
 

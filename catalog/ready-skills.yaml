@@ -202,6 +202,18 @@ skills:
   - id: rust-tooling
     path: skills/rust-tooling
     description: Cargo, clippy, tests, FFI boundaries and builds
+  - id: sql
+    path: skills/sql
+    description: Write correct portable SQL with dialect-aware behavior
+  - id: sql-queries
+    path: skills/sql-queries
+    description: joins, window functions, CTEs, null semantics and aggregation
+  - id: sql-safety
+    path: skills/sql-safety
+    description: parameterization, access controls and migration verification
+  - id: sql-transactions
+    path: skills/sql-transactions
+    description: isolation, atomicity, locking and retries
   - id: typescript
     path: skills/typescript
     description: Use sound TypeScript types and safe runtime boundaries
@@ -826,6 +838,42 @@ skills:
   - id: drizzle-schema
     path: skills/drizzle-schema
     description: typed columns, relations, constraints and dialect differences
+  - id: mongodb
+    path: skills/mongodb
+    description: Design and operate MongoDB document databases
+  - id: mongodb-modeling
+    path: skills/mongodb-modeling
+    description: embedding, references, schema validation and access patterns
+  - id: mongodb-operations
+    path: skills/mongodb-operations
+    description: transactions, replica sets, backups and security
+  - id: mongodb-queries
+    path: skills/mongodb-queries
+    description: indexes, aggregation and pagination
+  - id: mysql
+    path: skills/mysql
+    description: Build and operate MySQL or compatible databases
+  - id: mysql-operations
+    path: skills/mysql-operations
+    description: replication, backups, privileges and migration
+  - id: mysql-performance
+    path: skills/mysql-performance
+    description: plans, pooling, transactions and locks
+  - id: mysql-schema
+    path: skills/mysql-schema
+    description: InnoDB, types, constraints and indexes
+  - id: orm-patterns
+    path: skills/orm-patterns
+    description: Use ORMs without hiding database behavior
+  - id: orm-patterns-mapping
+    path: skills/orm-patterns-mapping
+    description: entity lifecycle, unit of work and relationships
+  - id: orm-patterns-migration
+    path: skills/orm-patterns-migration
+    description: tooling, generated SQL and compatibility checks
+  - id: orm-patterns-querying
+    path: skills/orm-patterns-querying
+    description: N+1, eager loading, batching and transactions
   - id: postgresql
     path: skills/postgresql
     description: Build and operate PostgreSQL databases
@@ -877,6 +925,42 @@ skills:
   - id: redis-security
     path: skills/redis-security
     description: ACLs, private networking, TLS and secret management
+  - id: sqlalchemy
+    path: skills/sqlalchemy
+    description: Use SQLAlchemy with Python data applications
+  - id: sqlalchemy-migrations
+    path: skills/sqlalchemy-migrations
+    description: Alembic, compatibility and drift
+  - id: sqlalchemy-models
+    path: skills/sqlalchemy-models
+    description: mappings, relationships, sessions and unit of work
+  - id: sqlalchemy-queries
+    path: skills/sqlalchemy-queries
+    description: select, transactions, sync or async and loading
+  - id: sqlite
+    path: skills/sqlite
+    description: Use embedded SQLite safely
+  - id: sqlite-concurrency
+    path: skills/sqlite-concurrency
+    description: WAL, busy timeouts, single-writer behavior and durability
+  - id: sqlite-design
+    path: skills/sqlite-design
+    description: schema, transactions, foreign keys and migrations
+  - id: sqlite-operations
+    path: skills/sqlite-operations
+    description: backups, integrity checks and portable distribution
+  - id: typeorm
+    path: skills/typeorm
+    description: Use TypeORM in Node and Nest applications
+  - id: typeorm-entities
+    path: skills/typeorm-entities
+    description: mappings, relations, constraints and loading
+  - id: typeorm-migrations
+    path: skills/typeorm-migrations
+    description: generation, SQL review and production apply
+  - id: typeorm-queries
+    path: skills/typeorm-queries
+    description: query builder, transactions and N+1
   - id: authentication
     path: skills/authentication
     description: Implement reliable identity and access controls

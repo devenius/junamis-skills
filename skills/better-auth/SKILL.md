@@ -171,7 +171,7 @@ Complete when the version set is recorded and consistent, the adapter and schema
 - `authentication-credentials`, `authentication-sessions`, `authentication-oauth-oidc`, `authentication-authorization`, `authentication-service-auth` — canonical depth that Better Auth configures but does not replace.
 - `backend`, `backend-configuration`, `backend-http-api`, `backend-validation` — route handlers, startup validation and enforcement.
 - `database`, `database-migrations`, `database-modeling`, `database-security`, `database-transactions` — adapter semantics, schema review, least privilege and transactional writes.
-- `drizzle`, `prisma`, `postgresql`; `mysql`, `sqlite`, `mongodb` (planned) — the detected ORM and engine.
+- `drizzle`, `prisma`, `postgresql`; `mysql`, `sqlite`, `mongodb` — the detected ORM and engine.
 - `nextjs`, `nextjs-backend`, `nextjs-middleware`, `nextjs-authentication`, `react` — mounting, middleware and client integration.
 - `typescript`, `typescript-configuration` — module boundaries and type inference.
 - `security`, `security-secrets`, `security-web-security`, `security-privacy` — threat framing, secret lifecycle, cookie/CSRF depth and user data.

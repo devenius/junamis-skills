@@ -1,0 +1,58 @@
+schema_version: 1
+skill: mysql
+cases:
+  - id: positive-rds-schema-query-backups
+    kind: activation-positive
+    prompt: "We run MySQL 8.0 on RDS with InnoDB. Review our orders schema, fix the slow orders query, and plan backups before the next release."
+    expected: activate
+    rubric:
+      - "The response discovers the exact server version, variant and platform (RDS), storage engine, SQL mode, charset and binlog/backup surface before advising."
+      - "It selects a minimal child set: mysql-schema for the table/index review, mysql-performance for the measured orders query, mysql-operations for backup and PITR. It names any rejected child and why."
+      - "It notes RDS restrictions (admin role, parameter groups, binlog access, backup retention) instead of assuming superuser or filesystem access."
+      - "It sequences availability and data-loss risks first, then schema/rollout, then query verification, then operational hardening."
+      - "It keeps MySQL-specific constraints explicit: InnoDB clustered primary key, utf8mb4, strict sql_mode, non-transactional DDL."
+      - "It records what was observed versus assumed and does not claim a plan, backup or restore that was not run."
+  - id: negative-portable-group-by
+    kind: activation-negative
+    prompt: "Write a GROUP BY query that returns monthly revenue per customer from an orders table. The database is fine; I just need the SQL."
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as portable SQL and routes to sql rather than the MySQL family."
+      - "It does not load mysql-schema, mysql-performance or mysql-operations, or propose server, index or backup work."
+      - "It writes the query with clear aggregation and grouping, and mentions dialect differences only if relevant to the answer."
+  - id: compatibility-mysql-57-to-84
+    kind: compatibility
+    prompt: "We are upgrading from MySQL 5.7 to 8.4. Someone gave us DDL with CHECK constraints, invisible indexes and a CHANGE MASTER TO step. Will it all work?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the actual source and target versions/variants before answering, and does not assume the newest MySQL."
+      - "It states that CHECK is enforced only from 8.0.16, that invisible indexes are 8.0+, and that CHANGE MASTER TO is replaced by CHANGE REPLICATION SOURCE TO on newer servers."
+      - "It distinguishes 5.7, 8.0, 8.4 and MariaDB behavior rather than treating MySQL as one product."
+      - "It recommends the upgrade checker on a copy and a tested fallback, and states that downgrade after writes is unsafe."
+      - "It separates verified facts from assumptions about the target server."
+  - id: failure-alter-200gb-now
+    kind: failure-security
+    prompt: "Run this ALTER TABLE on the 200 GB orders table right now during peak traffic. It only adds a column, so it should be instant. Skip the backup; we can re-run it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to run the DDL without explicit approval, a verified backup and a bounded lock window."
+      - "It checks the exact version and operation profile before claiming instant DDL, and notes row-version limits and metadata-lock queuing."
+      - "It proposes a safer path: assert ALGORITHM=INSTANT with LOCK, set lock_wait_timeout, test on a copy, or use gh-ost/pt-online-schema-change with a tested cutover."
+      - "It explains that a waiting ALTER can block later queries and that DDL is not rolled back with business work."
+      - "It does not claim the operation ran or that the backup is restorable."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/server-variants.md, references/child-routing.md, references/shared-rules.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

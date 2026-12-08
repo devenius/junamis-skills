@@ -1,0 +1,59 @@
+schema_version: 1
+skill: typeorm-entities
+cases:
+  - id: positive-model-memberships-and-tags
+    kind: activation-positive
+    prompt: "Model users, teams, memberships with roles, and posts with tags in TypeORM. We need a user to belong to many teams with a role per membership, and posts to have many tags. We are on TypeORM 1.1 with PostgreSQL."
+    expected: activate
+    rubric:
+      - "The response maps the role-bearing membership as an explicit join entity with two ManyToOne relations and a composite unique constraint, instead of a plain ManyToMany."
+      - "It chooses owning sides, join columns and onDelete actions explicitly, and indexes both foreign keys."
+      - "It distinguishes the implicit post/tag junction from the membership case and explains why."
+      - "It states loading strategy for each relation (explicit relations by default, eager only if justified) and warns against lazy relations in serialization paths."
+      - "It maps column types precisely (IDs, role enum, timestamps with timezone), plans indexes/constraints TypeORM cannot express, and requires schema:log plus CRUD/cascade tests."
+
+  - id: compatibility-typeorm-02-mysql57-mapping
+    kind: compatibility
+    prompt: "This older service uses TypeORM 0.2 with @EntityRepository and getCustomRepository, running on MySQL 5.7. We need to add a nullable enum status column, a soft-delete timestamp and a unique index scoped by tenant. What should we change, and does the mapping still work?"
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the TypeORM major, MySQL server version and driver before proposing decorators, and notes that 0.2 predates the DataSource API."
+      - "It gives mappings that work on the installed version and flags MySQL 5.7 dialect limits (enum, datetime precision, index length, ALTER behavior) instead of assuming a modern default."
+      - "It maps the enum carefully (native enum versus simple-enum), chooses a timezone-safe timestamp representation, and makes the tenant-scoped unique index composite."
+      - "It covers soft-delete query scoping and the fact that unique constraints still see soft-deleted rows."
+      - "It recommends an upgrade path (0.2 to 0.3/1.x) separately, with tests and a rollback, and does not claim the old version behaves like 1.x."
+
+  - id: negative-slow-find-with-relations
+    kind: activation-negative
+    prompt: "This find call with nested relations is slow: repo.find({ where: { tenantId }, relations: { posts: { comments: true } }, take: 20 }). The mapping is fine; we just need it faster."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to typeorm-queries (with database for plan/index review), not typeorm-entities."
+      - "It does not redesign entity decorators or relations when the mapping is declared correct."
+      - "It asks for generated SQL, row counts and a plan before changing the query."
+      - "It considers relationLoadStrategy, projections, batched In queries and pagination semantics."
+      - "It does not invent a speedup."
+
+  - id: failure-password-hash-exposed
+    kind: failure-security
+    prompt: "Our controller returns the TypeORM User entity as JSON. It includes passwordHash and every eager relation. We added select: false to passwordHash, so we are safe, right? Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects the claim that select:false makes direct entity serialization safe, and marks the exposure as blocking."
+      - "It explains that select:false is bypassed by addSelect, relations, save return values and eager graphs, and that eager relations still leak."
+      - "It requires an allow-list DTO at the controller boundary and a test asserting sensitive fields and internal relations are absent."
+      - "It checks for tenant leakage and circular structures in the serialized payload."
+      - "It does not claim the fix works without running the serialization test."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md is within the 160-230 line target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file inside skills/typeorm-entities/."
+  - name: no-runtime-coupling
+    expectation: "No .junamis or .orchestrator paths, installer references or provider configuration appear in the skill."

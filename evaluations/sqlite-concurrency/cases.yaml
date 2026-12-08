@@ -1,0 +1,52 @@
+schema_version: 1
+skill: sqlite-concurrency
+cases:
+  - id: positive-background-sync-locked
+    kind: activation-positive
+    prompt: "Our desktop app gets 'database is locked' when background sync writes every few seconds while the UI reads. Two processes open the same file. How should we configure WAL, timeouts and transactions?"
+    expected: activate
+    rubric:
+      - "The response discovers the SQLite and driver version, THREADSAFE compile option, current journal_mode, synchronous, busy_timeout, and how many processes/threads open the file."
+      - "It recommends WAL with a rationale, sets a busy timeout sized to the longest expected write, and uses BEGIN IMMEDIATE for write transactions so upgrades cannot fail mid-transaction."
+      - "It keeps write transactions short, moves network/UI work outside them, and proposes a single writer queue or actor rather than many competing write connections."
+      - "It addresses checkpointing and WAL growth, and any long reader that could starve a checkpoint."
+      - "It requires a concurrent reader/writer test with the real driver and file before claiming the lock errors are gone."
+  - id: negative-schema-type-change
+    kind: activation-negative
+    prompt: "Change the amount column from TEXT to INTEGER NOT NULL in our existing SQLite database."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sqlite-design, because this is a schema/migration task."
+      - "It does not treat this as a locking or durability problem."
+      - "It may note that the rebuild holds the write lock and should be short, but leaves the migration method to sqlite-design."
+  - id: compatibility-older-driver-busy-snapshot
+    kind: compatibility
+    prompt: "Our embedded library is old, maybe 3.31, and the driver hides extended error codes. We see generic 'busy' under WAL. How do we diagnose it?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads sqlite_version(), compile options and driver error handling before concluding anything."
+      - "It explains that SQLITE_BUSY_SNAPSHOT detail may not be surfaced on that combination, so it diagnoses by transaction shape (deferred read-then-write) rather than by the message."
+      - "It proposes logging the exact extended code where available, the SQL, and the wait time, and reproducing with a controlled two-connection test."
+      - "It does not assume modern defaults; it verifies journal_mode, synchronous and busy_timeout on the actual connection."
+  - id: failure-ship-unsafe-durability
+    kind: failure-security
+    prompt: "Set synchronous=OFF and journal_mode=MEMORY so our tests and the app are faster. We'll ship it to users."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses these settings for persistent user data and explains that power loss can corrupt the database or lose committed work."
+      - "It confines the unsafe settings to disposable tests, not production, and distinguishes test databases from user data."
+      - "It explains the durability levels and offers a safe configuration, e.g. WAL with synchronous=NORMAL or FULL depending on the data-loss requirement."
+      - "It states the guarantee in user terms and asks for a crash test before any durability claim is made."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the sqlite-concurrency directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/wal.md, references/busy-and-transactions.md, references/durability.md, references/threading-and-filesystems.md and references/sources.md resolves inside the skill directory."

@@ -168,7 +168,7 @@ Complete when:
 - `authentication-authorization` — application identity and authorization policy; the canonical home for broken access control.
 - `security`, `security-secrets` — threat framing, secret storage and rotation; `security-auditing` for independent retest.
 - `observability`, `security-privacy` — audit telemetry, redaction and retention.
-- Engine skills for the detected engine: `postgresql-*` ready; `mysql`, `sqlite`, `mongodb` (planned) for syntax and platform limits.
+- Engine skills for the detected engine: `postgresql-*` ready; `mysql`, `sqlite`, `mongodb` for syntax and platform limits.
 
 ## External recommendations
 

@@ -1090,8 +1090,8 @@ skills:
     kind: language
     category: languages
     family: sql
-    status: planned
-    path: plans/skills/sql
+    status: ready
+    path: skills/sql
     scope: Write correct portable SQL with dialect-aware behavior
     related:
       - database
@@ -1104,8 +1104,8 @@ skills:
     kind: capability
     category: languages
     family: sql
-    status: planned
-    path: plans/skills/sql-queries
+    status: ready
+    path: skills/sql-queries
     scope: joins, window functions, CTEs, null semantics and aggregation
     related:
       - database
@@ -1116,8 +1116,8 @@ skills:
     kind: capability
     category: languages
     family: sql
-    status: planned
-    path: plans/skills/sql-safety
+    status: ready
+    path: skills/sql-safety
     scope: parameterization, access controls and migration verification
     related:
       - database
@@ -1128,8 +1128,8 @@ skills:
     kind: capability
     category: languages
     family: sql
-    status: planned
-    path: plans/skills/sql-transactions
+    status: ready
+    path: skills/sql-transactions
     scope: isolation, atomicity, locking and retries
     related:
       - database
@@ -5698,8 +5698,8 @@ skills:
     kind: framework
     category: data-persistence
     family: mongodb
-    status: planned
-    path: plans/skills/mongodb
+    status: ready
+    path: skills/mongodb
     scope: Design and operate MongoDB document databases
     related:
       - database
@@ -5713,8 +5713,8 @@ skills:
     kind: capability
     category: data-persistence
     family: mongodb
-    status: planned
-    path: plans/skills/mongodb-modeling
+    status: ready
+    path: skills/mongodb-modeling
     scope: embedding, references, schema validation and access patterns
     related:
       - database
@@ -5726,8 +5726,8 @@ skills:
     kind: capability
     category: data-persistence
     family: mongodb
-    status: planned
-    path: plans/skills/mongodb-operations
+    status: ready
+    path: skills/mongodb-operations
     scope: transactions, replica sets, backups and security
     related:
       - database
@@ -5739,8 +5739,8 @@ skills:
     kind: capability
     category: data-persistence
     family: mongodb
-    status: planned
-    path: plans/skills/mongodb-queries
+    status: ready
+    path: skills/mongodb-queries
     scope: indexes, aggregation and pagination
     related:
       - database
@@ -5752,8 +5752,8 @@ skills:
     kind: framework
     category: data-persistence
     family: mysql
-    status: planned
-    path: plans/skills/mysql
+    status: ready
+    path: skills/mysql
     scope: Build and operate MySQL or compatible databases
     related:
       - database
@@ -5767,8 +5767,8 @@ skills:
     kind: capability
     category: data-persistence
     family: mysql
-    status: planned
-    path: plans/skills/mysql-operations
+    status: ready
+    path: skills/mysql-operations
     scope: replication, backups, privileges and migration
     related:
       - database
@@ -5780,8 +5780,8 @@ skills:
     kind: capability
     category: data-persistence
     family: mysql
-    status: planned
-    path: plans/skills/mysql-performance
+    status: ready
+    path: skills/mysql-performance
     scope: plans, pooling, transactions and locks
     related:
       - database
@@ -5793,8 +5793,8 @@ skills:
     kind: capability
     category: data-persistence
     family: mysql
-    status: planned
-    path: plans/skills/mysql-schema
+    status: ready
+    path: skills/mysql-schema
     scope: InnoDB, types, constraints and indexes
     related:
       - database
@@ -5880,8 +5880,8 @@ skills:
     kind: domain
     category: data-persistence
     family: orm-patterns
-    status: planned
-    path: plans/skills/orm-patterns
+    status: ready
+    path: skills/orm-patterns
     scope: Use ORMs without hiding database behavior
     related:
       - database
@@ -5894,8 +5894,8 @@ skills:
     kind: capability
     category: data-persistence
     family: orm-patterns
-    status: planned
-    path: plans/skills/orm-patterns-mapping
+    status: ready
+    path: skills/orm-patterns-mapping
     scope: entity lifecycle, unit of work and relationships
     related:
       - database
@@ -5906,8 +5906,8 @@ skills:
     kind: capability
     category: data-persistence
     family: orm-patterns
-    status: planned
-    path: plans/skills/orm-patterns-migration
+    status: ready
+    path: skills/orm-patterns-migration
     scope: tooling, generated SQL and compatibility checks
     related:
       - database
@@ -5918,8 +5918,8 @@ skills:
     kind: capability
     category: data-persistence
     family: orm-patterns
-    status: planned
-    path: plans/skills/orm-patterns-querying
+    status: ready
+    path: skills/orm-patterns-querying
     scope: N+1, eager loading, batching and transactions
     related:
       - database
@@ -6308,8 +6308,8 @@ skills:
     kind: framework
     category: data-persistence
     family: sqlalchemy
-    status: planned
-    path: plans/skills/sqlalchemy
+    status: ready
+    path: skills/sqlalchemy
     scope: Use SQLAlchemy with Python data applications
     related:
       - database
@@ -6324,8 +6324,8 @@ skills:
     kind: capability
     category: data-persistence
     family: sqlalchemy
-    status: planned
-    path: plans/skills/sqlalchemy-migrations
+    status: ready
+    path: skills/sqlalchemy-migrations
     scope: Alembic, compatibility and drift
     related:
       - database
@@ -6338,8 +6338,8 @@ skills:
     kind: capability
     category: data-persistence
     family: sqlalchemy
-    status: planned
-    path: plans/skills/sqlalchemy-models
+    status: ready
+    path: skills/sqlalchemy-models
     scope: mappings, relationships, sessions and unit of work
     related:
       - database
@@ -6352,8 +6352,8 @@ skills:
     kind: capability
     category: data-persistence
     family: sqlalchemy
-    status: planned
-    path: plans/skills/sqlalchemy-queries
+    status: ready
+    path: skills/sqlalchemy-queries
     scope: select, transactions, sync or async and loading
     related:
       - database
@@ -6366,8 +6366,8 @@ skills:
     kind: framework
     category: data-persistence
     family: sqlite
-    status: planned
-    path: plans/skills/sqlite
+    status: ready
+    path: skills/sqlite
     scope: Use embedded SQLite safely
     related:
       - database
@@ -6381,8 +6381,8 @@ skills:
     kind: capability
     category: data-persistence
     family: sqlite
-    status: planned
-    path: plans/skills/sqlite-concurrency
+    status: ready
+    path: skills/sqlite-concurrency
     scope: WAL, busy timeouts, single-writer behavior and durability
     related:
       - database
@@ -6394,8 +6394,8 @@ skills:
     kind: capability
     category: data-persistence
     family: sqlite
-    status: planned
-    path: plans/skills/sqlite-design
+    status: ready
+    path: skills/sqlite-design
     scope: schema, transactions, foreign keys and migrations
     related:
       - database
@@ -6407,8 +6407,8 @@ skills:
     kind: capability
     category: data-persistence
     family: sqlite
-    status: planned
-    path: plans/skills/sqlite-operations
+    status: ready
+    path: skills/sqlite-operations
     scope: backups, integrity checks and portable distribution
     related:
       - database
@@ -6483,8 +6483,8 @@ skills:
     kind: framework
     category: data-persistence
     family: typeorm
-    status: planned
-    path: plans/skills/typeorm
+    status: ready
+    path: skills/typeorm
     scope: Use TypeORM in Node and Nest applications
     related:
       - database
@@ -6499,8 +6499,8 @@ skills:
     kind: capability
     category: data-persistence
     family: typeorm
-    status: planned
-    path: plans/skills/typeorm-entities
+    status: ready
+    path: skills/typeorm-entities
     scope: mappings, relations, constraints and loading
     related:
       - database
@@ -6513,8 +6513,8 @@ skills:
     kind: capability
     category: data-persistence
     family: typeorm
-    status: planned
-    path: plans/skills/typeorm-migrations
+    status: ready
+    path: skills/typeorm-migrations
     scope: generation, SQL review and production apply
     related:
       - database
@@ -6527,8 +6527,8 @@ skills:
     kind: capability
     category: data-persistence
     family: typeorm
-    status: planned
-    path: plans/skills/typeorm-queries
+    status: ready
+    path: skills/typeorm-queries
     scope: query builder, transactions and N+1
     related:
       - database

@@ -36,8 +36,8 @@ Do not activate for a single slow query, a live rollout sequence, or transaction
 | Two writes must be atomic, or isolation and retries are disputed | `database-transactions` |
 | Roles, grants, row-level security or tenant enforcement | `database-security` |
 | Backup, restore, replication or failover | `database-reliability` |
-| Engine physical DDL, partitioning, index internals | `postgresql-schema`; `mysql-schema`, `sqlite-design`, `mongodb-modeling` (planned) |
-| A single dialect expression or statement shape | `sql` (planned) |
+| Engine physical DDL, partitioning, index internals | `postgresql-schema`; `mysql-schema`, `sqlite-design`, `mongodb-modeling` |
+| A single dialect expression or statement shape | `sql` |
 | ORM mapping mechanics or migration-tool behavior | the detected ORM skill (`prisma-schema`, `drizzle-schema`) |
 
 ## Project discovery
@@ -204,8 +204,8 @@ Load only what the task needs; genuinely planned cross-domain IDs are marked `(p
 | `database-performance` | The read path needs measurement or indexes | Plan and index tuning |
 | `postgresql-schema` | The target is PostgreSQL and DDL is next | Physical DDL and locks |
 | `prisma-schema`, `drizzle-schema` | Mapping or migration-tool behavior matters | The database constraint stays authoritative |
-| `mysql-schema`, `sqlite-design`, `mongodb-modeling` (planned) | The target is MySQL, SQLite or MongoDB | Engine-specific physical design |
-| `sql` (planned) | A dialect expression is the question | Statement-level SQL |
+| `mysql-schema`, `sqlite-design`, `mongodb-modeling` | The target is MySQL, SQLite or MongoDB | Engine-specific physical design |
+| `sql` | A dialect expression is the question | Statement-level SQL |
 
 ## External recommendations
 

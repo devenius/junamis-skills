@@ -35,7 +35,7 @@ Outcome: a named execution model per endpoint, a measured baseline, bounded conc
 - The task is authentication, authorization, CORS or security headers: use `fastapi-security`.
 - The task is test harnessing, dependency override strategy, server topology or containers: use `fastapi-testing-deployment`.
 - The question is Python-level `asyncio`, threads or processes outside FastAPI: use `python-concurrency`; apply this skill's request-lifecycle method and record the gap.
-- The question is SQLAlchemy query shape, eager loading or index design: use `sqlalchemy-queries` (planned) or `database`; this skill owns session and pool lifetime only.
+- The question is SQLAlchemy query shape, eager loading or index design: use `sqlalchemy-queries` or `database`; this skill owns session and pool lifetime only.
 - The task is capacity planning, load-test design or a service-wide saturation SLO: use `backend-performance` or `testing-load`; this skill consumes the measurement.
 - The work must survive a process restart and needs retries or scheduling: use `backend-background-work` and the queue skill; `BackgroundTasks` is not durable.
 - Users are failing right now: stabilise and roll back with `reliability-incident-response`, then diagnose.
@@ -156,7 +156,7 @@ Load only what the task needs; family links are advisory.
 - `backend-resilience` — timeout budgets, retry classification and graceful shutdown policy.
 - `backend-background-work` — durable job state, retries and idempotency.
 - `backend-data-access`, `database`, `database-transactions` — pool sizing, connection lifetime and transaction boundaries.
-- `sqlalchemy` (planned), `sqlalchemy-queries` (planned) — async engine and query design; record the gap if unavailable.
+- `sqlalchemy`, `sqlalchemy-queries` — async engine and query design; record the gap if unavailable.
 - `python`, `python-concurrency` — asyncio and process semantics; record the gap if unavailable.
 - `observability` — loop-lag, pool-wait and task metrics.
 - `testing`, `testing-integration` — test strategy and concurrent integration design.

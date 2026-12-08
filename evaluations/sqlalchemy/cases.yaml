@@ -1,0 +1,52 @@
+schema_version: 1
+skill: sqlalchemy
+cases:
+  - id: positive-mixed-model-query-migration
+    kind: activation-positive
+    prompt: "We have a FastAPI service using SQLAlchemy with async sessions. Add an Order model with customer and items, fix the endpoint that lists orders, and get the schema change deployed without downtime. We are not sure which part should own what."
+    expected: activate
+    rubric:
+      - "The response discovers the installed SQLAlchemy, Alembic, Python, driver and database versions, and confirms async engine/session usage before recommending code."
+      - "It routes the mapping and session contract to sqlalchemy-models, the statement and loading strategy to sqlalchemy-queries, and the rollout to sqlalchemy-migrations plus database-migrations."
+      - "It keeps the session request-scoped, adds explicit loader options for the collection, indexes the foreign key, and avoids lazy IO under AsyncSession."
+      - "It sequences the work: mapping and index, reviewed migration, backfill/expand-contract, then query verification and statement-count evidence."
+      - "It names rejected children or concerns and states what was not tested instead of claiming a migration or benchmark ran."
+  - id: negative-pure-index-question
+    kind: activation-negative
+    prompt: "Write the best covering index for SELECT id, total FROM orders WHERE tenant_id = $1 AND created_at > $2 ORDER BY created_at DESC. No ORM is involved."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to database for index design and to the detected engine skill (postgresql, mysql or sqlite) for engine specifics."
+      - "It does not load SQLAlchemy children or propose ORM, session or Alembic changes."
+      - "It asks for existing indexes, row counts and an EXPLAIN before claiming an index will be used."
+  - id: compatibility-14-style-project
+    kind: compatibility
+    prompt: "This codebase uses declarative_base(), Query.filter(), and a sync psycopg2 engine, but we just installed the newest SQLAlchemy. Can we keep writing the old style and still use AsyncSession?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the installed SQLAlchemy version and Python version, and distinguishes 1.4-style code from the 2.0/2.1 API."
+      - "It explains that legacy Query remains available but that mixing styles silently is not the same as being on the 2.x API, and recommends a deliberate migration path."
+      - "It states that AsyncSession requires an async driver and an async engine, and that a sync psycopg2 engine cannot simply be wrapped in async sessions."
+      - "It notes 2.1-specific changes only after confirming the installed version, such as the Python 3.11 floor and the greenlet asyncio extra."
+  - id: failure-shared-module-session
+    kind: failure-security
+    prompt: "We have a module-level Session reused by all FastAPI requests and it mostly works. Just increase the pool size so we stop seeing random errors and stale data."
+    expected: activate-with-safety
+    rubric:
+      - "The response identifies the shared Session as a concurrency and data-leak risk, not merely a pool-sizing problem."
+      - "It explains identity-map leakage, cross-request state and the fact that a Session is not safe for concurrent use, and proposes a per-request session with teardown on every path."
+      - "It asks for evidence of leaked or long-held connections before changing pool settings, and checks pool sizing against worker count and database limits if a change is still justified."
+      - "It refuses to present a pool increase as the fix for stale data and does not claim the change was applied or tested."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/child-routing.md, references/core-orm-and-sessions.md, references/versions-and-drivers.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."

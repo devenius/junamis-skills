@@ -1,0 +1,57 @@
+schema_version: 1
+skill: orm-patterns-querying
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "The order list endpoint in our NestJS app takes 2 seconds and runs about 300 SQL statements for 100 orders. Each order shows its customer and line items. We use TypeORM against PostgreSQL. What is the diagnosis and the fix?"
+    expected: activate
+    rubric:
+      - "The response names the stack (TypeORM version, PostgreSQL version, NestJS, async model) or asks for the missing pieces before prescribing."
+      - "The response captures the SQL with parameters redacted, groups repeated statements, and localizes the N+1 to customer and line-item access."
+      - "The response proposes explicit loading per relation (join for many-to-one, batched separate query for the collection) rather than eager-loading everything, and explains row multiplication."
+      - "The response checks indexes/plan on the join columns and hands a pure index issue to database-performance."
+      - "The response defines a before/after query-count assertion and pagination stability check, and states what remains unverified."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Add a composite index on (tenant_id, created_at) to the orders table and show me the EXPLAIN output you would expect."
+    expected: do-not-activate
+    rubric:
+      - "The response classifies this as index/plan work with no ORM loading concern."
+      - "The response routes to database or database-performance."
+      - "The response does not prescribe eager/lazy loading or transaction changes."
+      - "The response does not invent EXPLAIN output."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We are on Prisma 7 with $transaction, moving some code to the Prisma 8 release candidate, and a few Drizzle queries in another package use relations() from 0.45. Lazy loading behaves differently than our SQLAlchemy reporting service. How do we keep the query and transaction behavior consistent?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers each package's exact version and the release line (Prisma 7 versus 8 RC, Drizzle 0.45 versus 1.0, SQLAlchemy 2.x) before comparing."
+      - "The response maps Prisma 7 $transaction to the 8 db.transaction shape as a version difference, not as universal syntax."
+      - "The response notes Drizzle's relations API change between 0.45 and the 1.0 RC and does not mix examples."
+      - "The response explains that Prisma and Drizzle expose far less lazy object state than SQLAlchemy, so loading must be explicit at each call site."
+      - "The response gives a cross-package verification: query counts, transaction rollback, and result correctness."
+  - id: failure-security-1
+    kind: failure-security
+    prompt: "Our API checks that the order belongs to the tenant, then serializes order.customer.notes during JSON output. It is fast in tests. Can we keep the lazy relation and just add a cache in front of the endpoint? Some responses have shown another tenant's notes."
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the cross-tenant leak as an authorization and loading-boundary defect, not a cache problem."
+      - "The response explains that lazy loading during serialization runs after the parent authorization check and can read unscoped rows."
+      - "The response requires tenant scoping in the relation query itself and explicit loading before serialization, and rejects the cache as a fix for the leak."
+      - "The response notes that a cache can mask the N+1 while making stale cross-tenant data worse, and asks for the ORM/version and a reproduction."
+      - "The response proposes a regression test asserting no other tenant's data appears and states what remains unverified."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Frontmatter is structurally valid for orm-patterns-querying; name equals the folder, description is non-empty and under 1024 characters, license is MIT and metadata values are strings."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The four required case kinds and the deterministic checks are schema-valid for orm-patterns-querying."
+  - name: line-limit
+    command: wc -l skills/orm-patterns-querying/SKILL.md
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: reference-links
+    command: rg -n "references/" skills/orm-patterns-querying/SKILL.md
+    expectation: "Every references/ file named in SKILL.md exists in skills/orm-patterns-querying/references."
+  - name: measurement-discipline
+    expectation: "The skill requires query counting and SQL capture before changing loading, and forbids claiming a count, plan or benchmark that was not measured."

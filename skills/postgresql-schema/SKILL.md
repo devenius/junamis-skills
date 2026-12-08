@@ -35,7 +35,7 @@ This skill translates invariants into PostgreSQL. It does not decide the logical
 - **Isolation, deadlocks, lock waits or queue design**: use `postgresql-concurrency`.
 - **Roles, grants, RLS policy design, TLS or auditing**: use `postgresql-security`; schema owns object ownership and `FORCE RLS` mechanics only.
 - **Autovacuum tuning, bloat response, backup or failover**: use `postgresql-operations`.
-- **A single SQL expression or dialect question**: use `sql` (planned).
+- **A single SQL expression or dialect question**: use `sql`.
 - **ORM mapping or migration-tool mechanics**: use the detected ORM/framework skill; the database schema still owns the constraint.
 
 ## Project discovery
@@ -199,7 +199,7 @@ Load on demand; none is mandatory. All five PostgreSQL children are available in
 - `postgresql-security`: role and RLS design around the objects this skill creates.
 - `database-modeling`: logical invariants and relationships before DDL.
 - `database-migrations`: expand/contract sequencing, backfills, rehearsal and rollback limits.
-- `database`: engine-neutral persistence rules; `sql` (planned): PostgreSQL syntax and query constructs.
+- `database`: engine-neutral persistence rules; `sql`: PostgreSQL syntax and query constructs.
 - `prisma-schema`, `drizzle-schema`, `nestjs-persistence`: mapping and integration; the database constraint remains authoritative.
 
 ## External recommendations

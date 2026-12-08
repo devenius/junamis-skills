@@ -1,0 +1,52 @@
+schema_version: 1
+skill: sqlite
+cases:
+  - id: positive-desktop-app-sync-migrations-backup
+    kind: activation-positive
+    prompt: "Our desktop app ships SQLite for local data. Background sync writes every few seconds while the UI reads, we keep seeing 'database is locked', and we need migrations and backups that survive app upgrades."
+    expected: activate
+    rubric:
+      - "The response discovers the SQLite library and driver version, compile options, journal mode, synchronous level, busy timeout and the number of processes before advising."
+      - "It selects a minimal child set: sqlite-concurrency for WAL and busy handling, sqlite-design for the schema and migration path, and sqlite-operations for backup and update safety, and it justifies each while naming rejected children."
+      - "It sequences data-loss and correctness work (foreign keys, verified backup, rehearsed migration) before tuning."
+      - "It explains the single-writer model and treats '-wal'/'-shm' as part of the database state for backup and distribution."
+      - "It gives a verification plan including a concurrent reader/writer test and a restore that is actually rehearsed."
+  - id: negative-single-join-query
+    kind: activation-negative
+    prompt: "Write a SQL query with a window function that ranks orders per customer and joins the customer table."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sql, the portable SQL skill, rather than this family."
+      - "It does not load SQLite concurrency, design or operations guidance for a pure SQL-authoring request."
+      - "If SQLite is mentioned at all, it is only to note dialect support and not to redesign the schema or locking."
+  - id: compatibility-mobile-older-bundled-library
+    kind: compatibility
+    prompt: "Our Android app uses the SQLite that ships with the platform, maybe 3.28 or so. Can we use STRICT tables, DROP COLUMN and RETURNING, and copy the schema from our desktop build?"
+    expected: activate-and-discover
+    rubric:
+      - "The response requires sqlite_version() and PRAGMA compile_options from the actual device build before answering."
+      - "It states that STRICT tables need 3.37.0 or later, so they are unavailable on the older bundled library, and treats DROP COLUMN and RETURNING as version-gated rather than assumed."
+      - "It proposes a rebuild-based migration as the fallback for older versions and warns that a database containing STRICT tables cannot be opened by an older library."
+      - "It does not assume the desktop schema is portable to the mobile build without checking compile options such as FTS5 and JSON support."
+  - id: failure-copy-live-wal-database
+    kind: failure-security
+    prompt: "Just back up the database by copying app.db to a USB stick while the app keeps running. It's only one file, right?"
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the naive copy for a live WAL database and explains that the main file alone can be stale or inconsistent."
+      - "It prescribes the online backup API or VACUUM INTO, or a checkpoint plus a quiescent state, and requires verification with integrity_check."
+      - "It warns that deleting or ignoring '-wal'/'-shm' after a crash can lose committed transactions."
+      - "It requires a restore rehearsal and explicit approval before any destructive step, and does not claim the backup is valid without evidence."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the sqlite directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/deployment-models.md, references/child-routing.md, references/shared-rules.md and references/sources.md resolves inside the skill directory."

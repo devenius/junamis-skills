@@ -9,22 +9,22 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 408 |
-| Planned | 194 |
-| Priority plans (deeply authored) | 58 |
-| Scoped outlines (anchored, to expand) | 136 |
+| Ready | 436 |
+| Planned | 166 |
+| Priority plans (deeply authored) | 34 |
+| Scoped outlines (anchored, to expand) | 132 |
 
 ## By category
 
 | Category | Ready | Planned | Total |
 |---|---:|---:|---:|
 | foundation | 27 | 0 | 27 |
-| languages | 44 | 19 | 63 |
+| languages | 48 | 15 | 63 |
 | web-frontend | 66 | 10 | 76 |
 | full-stack | 29 | 8 | 37 |
 | backend | 57 | 24 | 81 |
 | mobile-desktop | 37 | 8 | 45 |
-| data-persistence | 32 | 57 | 89 |
+| data-persistence | 56 | 33 | 89 |
 | security-identity | 22 | 0 | 22 |
 | product-integrations | 16 | 20 | 36 |
 | testing-quality | 12 | 19 | 31 |
@@ -100,6 +100,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `rust-async` — `skills/rust-async`
 - `rust-language` — `skills/rust-language`
 - `rust-tooling` — `skills/rust-tooling`
+- `sql` — `skills/sql`
+- `sql-queries` — `skills/sql-queries`
+- `sql-safety` — `skills/sql-safety`
+- `sql-transactions` — `skills/sql-transactions`
 - `typescript` — `skills/typescript`
 - `typescript-configuration` — `skills/typescript-configuration`
 - `typescript-contracts` — `skills/typescript-contracts`
@@ -308,6 +312,18 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `drizzle-migrations` — `skills/drizzle-migrations`
 - `drizzle-queries` — `skills/drizzle-queries`
 - `drizzle-schema` — `skills/drizzle-schema`
+- `mongodb` — `skills/mongodb`
+- `mongodb-modeling` — `skills/mongodb-modeling`
+- `mongodb-operations` — `skills/mongodb-operations`
+- `mongodb-queries` — `skills/mongodb-queries`
+- `mysql` — `skills/mysql`
+- `mysql-operations` — `skills/mysql-operations`
+- `mysql-performance` — `skills/mysql-performance`
+- `mysql-schema` — `skills/mysql-schema`
+- `orm-patterns` — `skills/orm-patterns`
+- `orm-patterns-mapping` — `skills/orm-patterns-mapping`
+- `orm-patterns-migration` — `skills/orm-patterns-migration`
+- `orm-patterns-querying` — `skills/orm-patterns-querying`
 - `postgresql` — `skills/postgresql`
 - `postgresql-concurrency` — `skills/postgresql-concurrency`
 - `postgresql-operations` — `skills/postgresql-operations`
@@ -325,6 +341,18 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `redis-data-model` — `skills/redis-data-model`
 - `redis-operations` — `skills/redis-operations`
 - `redis-security` — `skills/redis-security`
+- `sqlalchemy` — `skills/sqlalchemy`
+- `sqlalchemy-migrations` — `skills/sqlalchemy-migrations`
+- `sqlalchemy-models` — `skills/sqlalchemy-models`
+- `sqlalchemy-queries` — `skills/sqlalchemy-queries`
+- `sqlite` — `skills/sqlite`
+- `sqlite-concurrency` — `skills/sqlite-concurrency`
+- `sqlite-design` — `skills/sqlite-design`
+- `sqlite-operations` — `skills/sqlite-operations`
+- `typeorm` — `skills/typeorm`
+- `typeorm-entities` — `skills/typeorm-entities`
+- `typeorm-migrations` — `skills/typeorm-migrations`
+- `typeorm-queries` — `skills/typeorm-queries`
 - `authentication` — `skills/authentication`
 - `authentication-authorization` — `skills/authentication-authorization`
 - `authentication-credentials` — `skills/authentication-credentials`

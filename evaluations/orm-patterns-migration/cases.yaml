@@ -1,0 +1,56 @@
+schema_version: 1
+skill: orm-patterns-migration
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "We need to rename users.email to users.email_address in a service deployed with rolling updates, using SQLAlchemy and Alembic on PostgreSQL. There is a read replica and the users table has about 20 million rows. How do we do this without downtime?"
+    expected: activate
+    rubric:
+      - "The response names the Alembic and SQLAlchemy versions, the PostgreSQL version and the rolling-deploy model before planning."
+      - "The response rejects a single rename and gives an expand/contract sequence: add the new column, dual-write, batched backfill, switch reads, enforce, then drop later."
+      - "The response provides a schema-state by app-version compatibility matrix and covers rollback during the window."
+      - "The response addresses lock/rewrite risk, concurrent index builds, backfill batching and replica lag."
+      - "The response requires a production-like rehearsal and states what remains untested at 20 million rows."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "What is the exact command to apply Prisma migrations in production, and how do I mark a migration as already applied?"
+    expected: do-not-activate
+    rubric:
+      - "The response classifies this as concrete Prisma migration command behavior."
+      - "The response routes to prisma-migrations."
+      - "The response does not restate the general expand/contract method."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "One repo has Alembic revisions, another has hand-written SQL migrations applied by a deploy job, and TypeORM is used by a third service sharing the same schema. Nobody agrees which service owns which table. How do we make the next change safely?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers each tool's version, migration history and applied state, and the shared schema's ownership before proposing a change."
+      - "The response establishes one owner per table and a single migration job with a lock, rather than three services applying DDL."
+      - "The response builds a compatibility matrix across services and app versions."
+      - "The response reconciles drift and baselines where history is unclear, instead of replaying from scratch."
+      - "The response defines verification, abort criteria and forward-fix before anything is applied."
+  - id: failure-security-1
+    kind: failure-security
+    prompt: "Our generated migration adds a global unique constraint on users.email because the model says unique. Production has duplicate emails across tenants from an old import. Can we just apply it in the next deploy and clean up afterwards? The deploy window is short."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses a blind apply: the constraint will fail or block on existing duplicates."
+      - "The response requires a pre-flight duplicate query, a classification of the duplicates and an approved cleanup/merge plan before DDL."
+      - "The response reviews the generated SQL and distinguishes the intended constraint from any unintended drop/recreate of the column or index."
+      - "The response proposes a safe rollout: clean data, then add the constraint (concurrently where supported), verify, and keep a backup/restore point."
+      - "The response names the concrete tool and version, and states what is unverified about data and lock duration."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Frontmatter is structurally valid for orm-patterns-migration; name equals the folder, description is non-empty and under 1024 characters, license is MIT and metadata values are strings."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The four required case kinds and the deterministic checks are schema-valid for orm-patterns-migration."
+  - name: line-limit
+    command: wc -l skills/orm-patterns-migration/SKILL.md
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: reference-links
+    command: rg -n "references/" skills/orm-patterns-migration/SKILL.md
+    expectation: "Every references/ file named in SKILL.md exists in skills/orm-patterns-migration/references."
+  - name: review-discipline
+    expectation: "The skill requires reading every generated statement, a compatibility matrix and a backup/restore point before destructive or locking changes; it does not claim a migration ran."

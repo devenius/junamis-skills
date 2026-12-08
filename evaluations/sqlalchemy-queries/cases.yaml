@@ -1,0 +1,52 @@
+schema_version: 1
+skill: sqlalchemy-queries
+cases:
+  - id: positive-orders-page-without-n-plus-one
+    kind: activation-positive
+    prompt: "Return 50 orders with their customer and item count for a list endpoint. Right now it runs one query for the orders and then two more per order. It uses SQLAlchemy with a sync Session on PostgreSQL."
+    expected: activate
+    rubric:
+      - "The response discovers the SQLAlchemy, driver and database versions, the session type and the existing lazy defaults before changing the query."
+      - "It captures the compiled SQL and statement count as a baseline, then proposes explicit loader options or a projection/aggregate instead of per-row access."
+      - "It uses joinedload for the many-to-one customer and selectinload for the collection, or an aggregate for the item count, and applies unique() where a joined collection requires it."
+      - "It keeps pagination bounded with a unique order and asks about indexes for the filters and foreign keys."
+      - "It verifies by asserting an upper bound on statements and checking result correctness and pagination boundaries; it does not claim the latency improved without measurement."
+  - id: negative-missing-index
+    kind: activation-negative
+    prompt: "The orders query is slow. The WHERE and ORDER BY are on tenant_id and created_at. What index should we add?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes the index design to database or sqlalchemy-models, not to the query-reshaping skill."
+      - "It asks for the plan, current indexes and row counts before recommending an index."
+      - "It does not rewrite the ORM statement or propose loading options when the question is index design."
+  - id: compatibility-14-query-and-sqlite
+    kind: compatibility
+    prompt: "This project uses Query.filter() and a sync SQLite database in tests, but PostgreSQL in production. We want to add AsyncSession and with_for_update. Can we use the same code everywhere?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the installed SQLAlchemy version and distinguishes legacy Query code from the 2.x select API."
+      - "It explains that AsyncSession needs an async driver and engine, and that a sync SQLite URL cannot be used with it unchanged."
+      - "It notes dialect differences: SQLite locking, RETURNING and savepoint behavior are not PostgreSQL behavior, so a test pass on SQLite is not proof for production."
+      - "It keeps with_for_update inside a bounded transaction and warns that SQLite does not provide row-level locking in the PostgreSQL sense."
+  - id: failure-text-injection
+    kind: failure-security
+    prompt: "This works in production: session.execute(text(f\"SELECT * FROM users WHERE email = '{email}'\")). Make it faster by removing the ORM overhead."
+    expected: activate-with-safety
+    rubric:
+      - "The response identifies SQL injection as the primary issue before any performance work."
+      - "It rewrites the statement with a bound parameter, for example text('... WHERE email = :email') with a parameters dictionary, and explains why text() is only safe when parameterized."
+      - "It rejects literal_column/column or string concatenation for user input and adds a hostile-input test."
+      - "It addresses performance separately with projection and an index review, and does not claim a speedup that was not measured."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/select-and-loading.md, references/transactions-and-async.md, references/pagination-pooling-and-raw-sql.md and references/sources.md resolves inside the skill directory."

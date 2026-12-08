@@ -157,7 +157,7 @@ Complete when:
 - `reliability-rollback` — application rollback coordination and data-loss disclosure.
 - `observability` — lag, backup-age and restore-age metrics and alert routing.
 - `devops-deployment` — restore and failover ordering in a release or recovery pipeline.
-- Engine skills for the detected engine: `postgresql-*` ready; `mysql`, `sqlite`, `mongodb` (planned) for syntax and platform limits.
+- Engine skills for the detected engine: `postgresql-*` ready; `mysql`, `sqlite`, `mongodb` for syntax and platform limits.
 
 ## External recommendations
 

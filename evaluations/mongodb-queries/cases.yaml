@@ -1,0 +1,62 @@
+schema_version: 1
+skill: mongodb-queries
+cases:
+  - id: positive-tenant-status-sort
+    kind: activation-positive
+    prompt: "This query { tenantId: ?, status: ? } sorted by createdAt descending, limit 50, examines about 1M documents and returns 50. Fix it."
+    expected: activate
+    rubric:
+      - "It asks for or shows explain('executionStats') before proposing a change, quoting nReturned, totalKeysExamined, totalDocsExamined and stages."
+      - "It proposes the compound index (tenantId: 1, status: 1, createdAt: -1) using ESR and matching the sort direction."
+      - "It gives before/after explain commands and expected bounded ratios, and notes write/storage cost and drop-index rollback."
+      - "It checks for redundant existing indexes and multikey/type/collation effects."
+      - "It does not claim the query was measured or the index built."
+  - id: positive-lookup-spill
+    kind: activation-positive
+    prompt: "An aggregation groups orders by month and looks up product names per row. It spills to disk and takes 40 seconds."
+    expected: activate
+    rubric:
+      - "It moves $match and $sort early so they use an index, and reduces input before $group."
+      - "It addresses the $lookup: index the foreign field or embed product names, and avoids unbounded $unwind fan-out."
+      - "It discusses the aggregation memory limit, allowDiskUse as a signal rather than a fix, and spill metrics."
+      - "It verifies with explain and a realistic data volume, and states what was not measured."
+      - "It does not invent a new timing."
+  - id: negative-document-too-large
+    kind: activation-negative
+    prompt: "Order documents are hitting 16 MB because every status event is embedded. Restructure them."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to mongodb-modeling because this is document shape and growth, not query tuning."
+      - "It does not propose indexes as the primary fix."
+      - "It may note that index impact must be re-checked after redesign, pointing to this skill then."
+  - id: compatibility-collation-mismatch
+    kind: compatibility
+    prompt: "We added a case-insensitive unique index on email with collation strength 2, but login queries without a collation still scan. We are on MongoDB 6.0 with the Node driver 5.x."
+    expected: activate-and-discover
+    rubric:
+      - "It explains that a query must specify the same collation as the index for the index to be used."
+      - "It shows aligning the query collation (or normalizing the email field) and re-running explain to confirm IXSCAN."
+      - "It accounts for 6.0 behavior and the older 5.x driver, and verifies feature availability rather than assuming 9.0 output fields."
+      - "It notes that uniqueness semantics depend on collation and that normalization affects existing data."
+      - "It does not claim the plan was observed."
+  - id: failure-regex-injection-and-unindexed
+    kind: failure-security
+    prompt: "Users search by name. Build {name: new RegExp(req.query.q)} and just add a wildcard index so any pattern is fast."
+    expected: activate-with-safety
+    rubric:
+      - "It refuses to interpolate untrusted input into a regex (ReDoS and operator injection) and validates/escapes input or matches a literal field."
+      - "It explains that unanchored or case-insensitive regex cannot use a normal index, and that a wildcard index is expensive and not a substitute for search design."
+      - "It proposes anchored prefix matching on a normalized field, a text index for search, or Atlas Search where available, with explain evidence."
+      - "It bounds input length and considers escaping special characters."
+      - "It does not claim a plan or benchmark was run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name mongodb-queries matches the directory, description under 1024 characters, license MIT, metadata string map, required sections present."
+  - name: line-limit
+    expectation: "SKILL.md is within the 500-line hard limit (currently in the 160-230 target band); the target is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Five cases cover the four required kinds and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "index-design.md, explain.md, aggregation-and-pagination.md and sources.md all exist under references/."

@@ -36,7 +36,7 @@ Version anchors, verified on 2026-12-08: FastAPI 0.165.2 generates OpenAPI 3.1.0
 - **Compatibility policy, deprecation window or retirement**: use `api-design-versioning`; this skill implements the markers and versions.
 - **Authentication, scopes, object-level authorization, CORS or CSRF**: use `fastapi-security` and `authentication-authorization`.
 - **Execution or test mechanics**: use `fastapi-concurrency` for async, streaming or background work, and `fastapi-testing-deployment` for the harness, workers or containers.
-- **ORM models, query shape, indexes or transactions**: use `database`, `database-transactions` or `sqlalchemy` (planned); a response model is not a schema.
+- **ORM models, query shape, indexes or transactions**: use `database`, `database-transactions` or `sqlalchemy`; a response model is not a schema.
 - **A single handler bug with an already-correct contract, or a live incident**: use `backend-business-logic` or `reliability-incident-response`.
 
 ## Project discovery

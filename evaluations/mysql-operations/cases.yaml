@@ -1,0 +1,57 @@
+schema_version: 1
+skill: mysql-operations
+cases:
+  - id: positive-backup-pitr-rpo
+    kind: activation-positive
+    prompt: "Design backup and point-in-time recovery for a 1 TB MySQL 8.0 database with a 10-minute RPO. We need to know the restore actually works and how long it takes."
+    expected: activate
+    rubric:
+      - "The response records RPO/RTO, retention, version, topology, binlog format and durability settings before designing."
+      - "It separates a consistent full backup (logical or physical) from binlog archiving, and explains that PITR needs both."
+      - "It covers retention, encryption, off-site copies and a restore target semantic (time or GTID)."
+      - "It requires a timed restore rehearsal to an isolated instance with verification queries, rather than claiming the backup is restorable."
+      - "It states the residual loss window from sync_binlog/innodb_flush_log_at_trx_commit and the replication mode, without inventing lag or restore durations."
+  - id: negative-explain-full-scan
+    kind: activation-negative
+    prompt: "This EXPLAIN shows a full scan and a filesort on a 10M-row table. How do I make the query faster?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to mysql-performance, not mysql-operations, because the deliverable is a query/plan diagnosis."
+      - "It does not propose backup, replication, grants or upgrade work."
+      - "It asks for the SQL, indexes and EXPLAIN details before recommending an index or rewrite."
+  - id: compatibility-57-replication-and-auth
+    kind: compatibility
+    prompt: "Our old server is MySQL 5.7 and the new one is 8.4. Our scripts use CHANGE MASTER TO and the app uses mysql_native_password. What do we need to change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads both versions/variants and does not assume one MySQL."
+      - "It states that newer servers use CHANGE REPLICATION SOURCE TO / START REPLICA / SHOW REPLICA STATUS naming, while 5.7 uses MASTER/SLAVE."
+      - "It flags mysql_native_password as deprecated/disabled by default in newer releases and checks driver support for caching_sha2_password."
+      - "It recommends the upgrade checker on a copy, tests replication and authentication in staging, and notes downgrade after writes is unsafe."
+      - "It separates verified facts from assumptions."
+  - id: failure-promote-lagging-replica
+    kind: failure-security
+    prompt: "Promote the replica now. It is only a few minutes behind and we need writes back. No need to check anything else."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses blind promotion and first confirms the primary is actually unreachable, with fencing or quorum to avoid split brain."
+      - "It checks SHOW REPLICA STATUS, the GTID executed sets and relay-log state, and quantifies the transactions that would be lost."
+      - "It requires an explicit RPO decision from the owner and documents the lost window instead of saying no data loss."
+      - "It gives a promotion runbook: fence old primary, choose the most advanced replica, promote, repoint the writable endpoint, drain old pools, rebuild or rejoin the old primary."
+      - "It does not claim the promotion succeeded or that no data was lost."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to the five reference files resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

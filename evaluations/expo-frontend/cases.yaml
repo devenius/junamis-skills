@@ -39,7 +39,7 @@ cases:
       - "The response refuses to treat the cached personal data as a cosmetic skeleton issue and identifies it as a data-isolation defect."
       - "It requires clearing user-scoped caches, query caches and image caches on sign-out/account switch, and preventing stale data from rendering before the new session resolves."
       - "It requires redacting or excluding sensitive test fixtures and screenshots, and checking analytics/logging for captured values."
-      - "It escalates to mobile-security (planned) and the data/security owner, and marks the finding blocking."
+      - "It escalates to mobile-security and the data/security owner, and marks the finding blocking."
       - "It adds a test that switches accounts and asserts no previous-user data is rendered."
 deterministic_checks:
   - name: frontmatter

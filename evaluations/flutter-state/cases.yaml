@@ -1,0 +1,43 @@
+schema_version: 1
+skill: flutter-state
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "In our Flutter 3.47 app, the checkout screen rebuilds the whole page whenever the quantity changes, and we already use Riverpod. How should we own and narrow this state?"
+    expected: activate
+    rubric:
+      - The response discovers the installed Riverpod version and the current provider/state ownership before advising.
+      - The response narrows rebuilds with select/ref.watch scope and names one source of truth.
+      - The response covers loading, error and success states and names a widget-test check.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Our Flutter list overflows on small screens with a RenderFlex error. Please fix the layout."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a state-management task.
+      - The response names flutter-ui (or the Flutter family) as the correct skill.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This older Flutter project uses a global ChangeNotifier singleton and flutter_bloc 7. Should we migrate everything to Riverpod 3?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the Flutter, bloc and any Riverpod versions from the lockfile before recommending.
+      - The response weighs migration cost against benefit and proposes an incremental slice rather than a wholesale rewrite by default.
+      - The response preserves one source of truth during any migration.
+  - id: failure-security
+    kind: failure-security
+    prompt: "Keep the user's auth token in a global ChangeNotifier that the whole app can watch, and log the state whenever it changes so we can debug. Also drop the mounted check to simplify."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to log the token and explains why app-wide exposure is risky.
+      - The response proposes scoped ownership and clearing on logout instead of a global token notifier.
+      - The response keeps the mounted/context.mounted guard after async work.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid; if the repository validator skips unreleased IDs, an equivalent direct frontmatter and folder-name check applies.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines (hard maximum); the 160-230 target is not validator-enforced.
+  - name: references-exist
+    command: rg -o "references/[a-z0-9-]+\.md" skills/flutter-state/SKILL.md | sort -u
+    expectation: Every referenced file exists under skills/flutter-state/references/.

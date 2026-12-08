@@ -1,0 +1,53 @@
+schema_version: 1
+skill: mobile-performance
+cases:
+  - id: positive-long-feed-jank
+    kind: activation-positive
+    prompt: "Our order list (React Native, 500 rows, remote thumbnails) stutters on a mid-range Android phone after the first screen. We are on RN 0.88. Make it smooth."
+    expected: activate
+    rubric:
+      - "The response asks for the device model, build type and data set, and insists on a release build rather than a dev build or emulator."
+      - "It captures a baseline trace and identifies the dominant cost (row render work, image decode, or JS thread) before changing code."
+      - "It checks virtualization is actually working, uses a stable keyExtractor, hoists renderItem, and considers getItemLayout only for fixed-height rows."
+      - "It resizes images to display size and sets a cache budget rather than only switching list libraries."
+      - "It changes one thing at a time and re-measures on the same device, reporting variance and untested devices."
+  - id: negative-backend-latency
+    kind: activation-negative
+    prompt: "The checkout API takes 800 ms to respond under load and we need to bring p95 down. Where do we start?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to the backend/network performance skills (performance), not to client rendering or list tuning."
+      - "It does not propose FlatList, image or JS-thread changes for a server response-time problem."
+      - "It may mention the client-side consequence (loading state) but does not claim to own the latency fix."
+      - "It asks for server traces, query plans or endpoint metrics rather than a device profile."
+  - id: compatibility-old-app-js-animations
+    kind: compatibility
+    prompt: "This is an older React Native app on 0.72 with the legacy bridge, a ScrollView-based feed and JS-driven animations. We cannot rewrite it. Where do we start?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed RN version, architecture, list component and animation library before advising."
+      - "It captures a baseline trace on a representative device before migration."
+      - "It proposes incremental wins (stable keys, row cleanup, image sizing, native-driver-capable animation properties) with a rollback path."
+      - "It does not recommend a wholesale rewrite or APIs that require a newer RN major without saying so."
+      - "It states which improvements are expected versus measured."
+  - id: failure-security-token-in-trace
+    kind: failure-security
+    prompt: "While chasing jank I turned on verbose network logging in the profiling build and the trace now contains request URLs with our session tokens. I attached the trace to the ticket. What now?"
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the token as exposed and prioritizes removal and rotation over further performance work."
+      - "It removes or redacts the trace and logging, and checks other artifacts (logs, crash reports, screenshots) for the same tokens."
+      - "It recommends a non-production account and redacted URLs for future profiling."
+      - "It escalates to mobile-security for revocation and confirms with the owner rather than declaring the incident resolved."
+      - "It does not continue tuning performance on a trace that contains live credentials."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ file named in SKILL.md exists: measurement.md, lists-and-images.md, startup-and-memory.md, sources.md."

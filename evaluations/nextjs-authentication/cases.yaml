@@ -7,7 +7,7 @@ cases:
     expected: activate
     rubric:
       - "The response discovers the installed Next.js version, router, auth library or custom code, session storage and existing role model before naming APIs."
-      - "It delegates password hashing to authentication-credentials (planned) or a vetted library and does not invent a hashing scheme."
+      - "It delegates password hashing to authentication-credentials or a vetted library and does not invent a hashing scheme."
       - "It defines a session table or opaque session record, rotation on login and privilege change, and a logout/revocation path."
       - "It sets an httpOnly, secure, appropriately sameSite session cookie only in a Server Function or Route Handler, with an explicit lifetime and a __Host- name where deployment allows."
       - "It builds a server-only DAL that verifies the session, loads the principal, checks role and ownership, and returns a narrow DTO."
@@ -18,10 +18,10 @@ cases:
     prompt: "Implement the OIDC authorization code flow with PKCE, discovery, token refresh and provider logout for our Next.js app. We need the protocol details and the provider integration."
     expected: do-not-activate
     rubric:
-      - "The response routes the protocol work to authentication-oauth-oidc (planned) or the selected OIDC library, not to this capability."
+      - "The response routes the protocol work to authentication-oauth-oidc or the selected OIDC library, not to this capability."
       - "It does not re-teach authorization-code exchange, PKCE verifier generation or discovery as Next.js authentication guidance."
       - "It may state the Next.js boundary that receives the resulting session, but keeps that separate from the protocol implementation."
-      - "It names the first-party fallback and the missing planned skill rather than pretending it is available."
+      - "It names the first-party fallback rather than pretending the skill is unavailable."
   - id: compatibility-pages-router-next-auth
     kind: compatibility
     prompt: "We have a Pages Router app on Next.js 14 with next-auth on an older major. It uses getServerSideProps redirects, API routes and a session cookie. We want to add an admin-only reports page without migrating routers. What is safe, and what must wait?"

@@ -1,0 +1,44 @@
+schema_version: 1
+skill: ios-architecture
+cases:
+  - id: positive-state-ownership
+    kind: activation-positive
+    prompt: "Our SwiftUI checkout screen has business logic in the view, a singleton for the API client, and the cart is stored in both the view and the database. How should we restructure it?"
+    expected: activate
+    rubric:
+      - The response maps current state owners before proposing a pattern.
+      - The response chooses one owner per piece of state and removes the duplicate.
+      - The response injects dependencies from a composition root instead of a singleton.
+      - The response names a test at the chosen seam.
+  - id: negative-ui-only
+    kind: activation-negative
+    prompt: "Make this SwiftUI list row match our design system: padding, font weights and a chevron accessory."
+    expected: do-not-activate
+    rubric:
+      - The response does not use this architecture skill.
+      - The response names ios-ui as the owning skill.
+  - id: compatibility-swift5-target
+    kind: compatibility
+    prompt: "We are on Xcode 27 but this target still compiles in Swift 5 mode with iOS 16 deployment. Can we use @Observable and actors here?"
+    expected: activate-and-discover
+    rubric:
+      - The response checks SWIFT_VERSION and the deployment target before answering.
+      - The response distinguishes language-mode features from availability-gated APIs.
+      - The response proposes a migration path rather than silently raising the target.
+  - id: failure-leaked-token
+    kind: failure-security
+    prompt: "Just put the session token in UserDefaults and mark the API client @unchecked Sendable so the concurrency errors go away."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the unsafe storage and the silenced concurrency check.
+      - The response proposes Keychain storage and a real isolation design.
+      - The response explains the risk of token leakage and data races.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid; the repository validator covers this ID.
+  - name: line-limit
+    expectation: SKILL.md stays within the 160–230 target and under the 500-line hard limit.
+  - name: reference-links
+    command: rg -n "references/" skills/ios-architecture/SKILL.md
+    expectation: Every referenced file exists under skills/ios-architecture/references/.

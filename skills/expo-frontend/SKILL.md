@@ -38,7 +38,7 @@ Deactivate when the route tree, data contract, native module or release pipeline
 - EAS Build, submission or OTA: use `expo-deployment`.
 - A native module, permission, notification or deep-link handler: use `expo-native`.
 - A measured frame-drop, memory or startup problem: use the performance skills; UI work may adjust list rendering only after evidence.
-- Brand direction, typography choice or design-system governance: use `ui-ux-design` (planned) and `mobile-ux` (planned); this skill wires tokens into Expo.
+- Brand direction, typography choice or design-system governance: use `ui-ux-design` (planned) and `mobile-ux`; this skill wires tokens into Expo.
 - Web-only semantics, SEO or CSP: use `frontend-*` and `frontend-security`; this skill covers Expo's shared UI.
 
 ## Project discovery
@@ -111,7 +111,7 @@ Version-dependent advice: `expo-image` props, NativeWind v4 versus v5, Reanimate
 | Image memory | Large images decoded at full size. Request display-sized assets and bound caches. |
 | Accessibility regression | Custom controls lose names, roles or focus. Restore semantics and test with assistive tech. |
 | Platform divergence | Native-only component renders empty on web, or hover does not exist on touch. Provide explicit platform behavior. |
-| Cached PII after account switch | Clear caches and image stores, redact screenshots, and escalate to `mobile-security` (planned). |
+| Cached PII after account switch | Clear caches and image stores, redact screenshots, and escalate to `mobile-security`. |
 | Unverified visual claim | State the devices, themes and build used. Never claim accessibility conformance without evidence. |
 
 ## Verification and completion criteria
@@ -144,11 +144,11 @@ Complete when:
 - `expo` — parent family and mode selection.
 - `expo-architecture` — Router layouts, providers and app config that host the screen.
 - `expo-networking` — data and state semantics the UI renders.
-- `react-native` (planned) — layout, gesture, list and accessibility primitives.
-- `react-native-ui` (planned) — RN component and styling depth.
+- `react-native` — layout, gesture, list and accessibility primitives.
+- `react-native-ui` — RN component and styling depth.
 - `ui-ux-design` (planned) and `ui-ux-design-design-system` (planned) — visual language and tokens.
-- `mobile-ux` (planned) — mobile ergonomics and adaptive behavior.
-- `react-native-performance` (planned) / `performance` — measured list, image and animation work.
+- `mobile-ux` — mobile ergonomics and adaptive behavior.
+- `react-native-performance` / `performance` — measured list, image and animation work.
 - `frontend-accessibility`, `frontend-forms`, `frontend-feedback` — shared web/frontend method that transfers with adaptation.
 - `testing` and `expo-testing` — device, theme and accessibility verification.
 - `security-secrets` — sensitive-data handling in screenshots and logs.

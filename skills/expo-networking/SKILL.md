@@ -32,10 +32,10 @@ Outcome: a per-data cache and retry policy, a single-flight auth-refresh path, e
 
 ## When not to use
 
-- The task is where and how the refresh token is stored, biometric gating or token revocation policy: use `mobile-security` (planned) and `security-secrets`; this skill consumes the token but does not own its storage.
+- The task is where and how the refresh token is stored, biometric gating or token revocation policy: use `mobile-security` and `security-secrets`; this skill consumes the token but does not own its storage.
 - The task is token issuance, refresh rotation, scopes or server-side authorization: use `authentication` and `authentication-authorization`; hiding a control is not access control.
 - The task is designing the API contract, pagination shape, idempotency keys or error schema: use `api-design`; this skill consumes the contract.
-- The task is local-first conflict resolution, source-of-truth or sync protocol design: use `mobile-data` (planned); this skill implements the Expo client portion.
+- The task is local-first conflict resolution, source-of-truth or sync protocol design: use `mobile-data`; this skill implements the Expo client portion.
 - The task is loading, empty, error or offline presentation: use `expo-frontend`.
 - The task is why a native network module is missing or a permission blocks networking: use `expo-native`.
 - The task is test strategy, device matrix or E2E tooling: use `testing` and `expo-testing`.
@@ -147,8 +147,8 @@ Complete when each data class has an explicit freshness/persistence/scope decisi
 | `authentication` | Token issuance, refresh rotation, scopes or revocation is being designed | Auth protocol |
 | `authentication-mobile-auth` | Native OAuth, PKCE and redirect handling need protocol guidance | Mobile auth flow |
 | `authentication-authorization` | Server-side roles, tenants and denial semantics are the risk | Authorization model |
-| `mobile-data` (planned) | Offline sync, conflict resolution and source of truth are the real question | Local-first data design |
-| `mobile-security` (planned) | Token storage, biometric gating or PII retention policy is in scope | Mobile security |
+| `mobile-data` | Offline sync, conflict resolution and source of truth are the real question | Local-first data design |
+| `mobile-security` | Token storage, biometric gating or PII retention policy is in scope | Mobile security |
 | `security-secrets` | A credential may be exposed or needs rotation/redaction | Secret lifecycle |
 | `api-design` | The API contract, pagination or idempotency semantics must change | API design |
 | `testing` | The evidence must fit a broader risk portfolio | Test strategy |

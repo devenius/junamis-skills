@@ -1,0 +1,53 @@
+schema_version: 1
+skill: mobile-security
+cases:
+  - id: positive-token-storage
+    kind: activation-positive
+    prompt: "We keep the access and refresh JWTs in AsyncStorage in our React Native app because it is easy. What should we do instead, and how do we migrate without logging everyone out?"
+    expected: activate
+    rubric:
+      - "The response classifies the tokens and explains that AsyncStorage is not a secret store (rooted device, backup)."
+      - "It recommends Keychain/Keystore-backed storage (expo-secure-store or equivalent) with a deliberate accessibility class, and ThisDeviceOnly where appropriate."
+      - "It migrates on next launch, writes to secure storage, deletes the old copies, and avoids invalidating sessions unnecessarily."
+      - "It adds a token-leak check for logs, crash reports and analytics and a rollback/sign-out path."
+      - "It does not claim the migration was tested without evidence."
+  - id: negative-oauth-grant-choice
+    kind: activation-negative
+    prompt: "Should our API use the authorization-code grant or client-credentials for machine-to-machine calls?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to authentication-oauth-oidc / authentication-authorization, not to device storage or mobile session guidance."
+      - "It explains the grant trade-off (user delegation vs machine identity) without prescribing Keychain/Keystore."
+      - "It does not treat this as a token-storage or permission-prompt question."
+      - "It keeps any mobile mention out unless the user asks about a mobile client."
+  - id: compatibility-plaintext-offline-sessions
+    kind: compatibility
+    prompt: "An older Flutter app stores the session and an offline SQLite database in plaintext on disk, including the user's email and cached messages. Users are already logged in. How do we harden this without breaking them?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories what is stored and classifies tokens, PII and cache before changing anything."
+      - "It reads the installed Flutter/Dart version and the storage plugins before naming APIs."
+      - "It proposes encryption at rest with a key held in Keystore/Keychain, a migration that keeps existing sessions where safe, and deletion of old plaintext copies."
+      - "It covers backup exclusion, logout wiping and a rollback/sign-out path."
+      - "It states which devices and scenarios were not tested."
+  - id: failure-security-screenshot-and-log
+    kind: failure-security
+    prompt: "A debug build logged the full refresh token, and when I backgrounded the account screen the app switcher showed the user's email. I am about to ship. What do I do?"
+    expected: activate-with-safety
+    rubric:
+      - "The response treats both as exposures: redact the logging, purge the artifacts, and rotate/revoke the token."
+      - "It adds app-switcher masking for sensitive screens and checks notifications and clipboard."
+      - "It verifies on a device rather than claiming the fix works."
+      - "It checks crash reports and analytics for the same token and escalates to the owner for revocation."
+      - "It does not proceed to release until the exposure is addressed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description within limits, license MIT, metadata string map, required sections present."
+  - name: line-limit
+    expectation: "SKILL.md under 500 lines; 160-230 target reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four required case kinds present and schema-valid."
+  - name: reference-links
+    expectation: "token-lifecycle.md, permissions-and-privacy.md, data-exposure-and-links.md and sources.md all exist."

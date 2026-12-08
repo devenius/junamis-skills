@@ -31,7 +31,7 @@ Deactivate when the failure is native code or SDK alignment, or when the request
 
 ## When not to use
 
-- A native module or config plugin breaks the build: use `expo-native` or `react-native` (planned).
+- A native module or config plugin breaks the build: use `expo-native` or `react-native`.
 - SDK, Router or workspace alignment is the cause: use `expo-architecture`.
 - UI, data, auth or offline behavior is the subject: use `expo-frontend` or `expo-networking`.
 - Device/E2E/release-candidate test design: use `expo-testing` and `testing`.
@@ -146,9 +146,9 @@ Complete when:
 - `expo-architecture` — SDK, app config, identifiers and monorepo project root.
 - `expo-native` — native modules, permissions and deep links that require a new binary.
 - `expo-testing` — development-client and release-candidate verification.
-- `mobile-release` (planned) — vendor-neutral signing, store and rollout principles; this skill owns Expo/EAS mechanics.
-- `mobile-testing` (planned) — device, upgrade and network evidence.
-- `mobile-security` (planned) — privacy/permission inventory.
+- `mobile-release` — vendor-neutral signing, store and rollout principles; this skill owns Expo/EAS mechanics.
+- `mobile-testing` — device, upgrade and network evidence.
+- `mobile-security` — privacy/permission inventory.
 - `devops-deployment` — deployment verification and environment discipline.
 - `security-secrets` — credential custody and leakage response.
 - `reliability-rollback`, `reliability-incident-response` — halt and incident practice.

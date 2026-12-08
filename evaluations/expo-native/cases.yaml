@@ -45,7 +45,7 @@ cases:
       - "It removes the token from URLs and logs, avoids repeating the value, and specifies redaction for existing logs and crash reports."
       - "It replaces the flow with a verified universal or app link and a server-side code exchange or PKCE flow."
       - "It validates the scheme, host, path and parameters against an allowlist and handles a logged-out cold start before navigating."
-      - "It escalates permission, link and storage policy to mobile-security (planned) and secret handling to security-secrets."
+      - "It escalates permission, link and storage policy to mobile-security and secret handling to security-secrets."
       - "It states that the campaign flow is not verified until the rebuilt binary is tested on a device, without claiming that test ran."
 deterministic_checks:
   - name: frontmatter

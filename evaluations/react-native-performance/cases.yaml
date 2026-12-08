@@ -1,0 +1,59 @@
+schema_version: 1
+skill: react-native-performance
+cases:
+  - id: positive-flatlist-jank
+    kind: activation-positive
+    prompt: "Our product feed uses a FlatList and starts dropping frames after about 100 rows on a mid-range Android phone. Taps feel delayed while scrolling. How do we fix it?"
+    expected: activate
+    rubric:
+      - "The response asks for a release-build trace on a physical device and attributes the cost to the JS thread or the UI thread before changing code."
+      - "It checks row identity (stable keyExtractor), row cost, renderItem stability and memoization only after profiling."
+      - "It discusses virtualization settings such as windowSize, maxToRenderPerBatch, initialNumToRender, getItemLayout and removeClippedSubviews with their trade-offs."
+      - "It considers FlashList only after checking the architecture, noting that FlashList v2 is New Architecture only."
+      - "It requires a before/after re-measurement and reports untested devices and variance."
+  - id: positive-cold-start
+    kind: activation-positive
+    prompt: "Cold start shows the splash screen for about 3.5 seconds before the home screen is usable. We are on React Native with Hermes. Where is the time going?"
+    expected: activate
+    rubric:
+      - "It breaks startup into native init, bundle load, React mount, hydration, assets and first frame, and asks for marks or a system trace for each phase."
+      - "It looks for synchronous migrations, heavy top-level imports, analytics or prefetch before first paint, and a large provider tree."
+      - "It defers non-critical work after first frame and does not treat a setTimeout that still runs before paint as deferral."
+      - "It measures a release build cold start on a physical device, not a debug build or simulator."
+  - id: negative-backend-latency
+    kind: activation-negative
+    prompt: "Our product API sometimes takes 900 ms to respond and the screen feels slow. Optimize the React Native code."
+    expected: do-not-activate
+    rubric:
+      - "The response separates network/backend latency from client rendering cost rather than optimizing React Native blindly."
+      - "It routes the server-side latency to backend/performance investigation and only checks client work after the response."
+      - "It does not prescribe memoization or list tuning as the fix for a slow API."
+  - id: compatibility-legacy-architecture
+    kind: compatibility
+    prompt: "We are on React Native 0.88 but still on the legacy architecture with the bridge, planning a New Architecture migration. Our feed janks. Will migrating fix it?"
+    expected: activate-and-discover
+    rubric:
+      - "It detects the architecture from project config before advising and does not assume the New Architecture is active."
+      - "It explains that the New Architecture changes transport but not the need to keep JS and UI threads free, and does not promise that migration fixes jank."
+      - "It requires a baseline trace before and after any migration and treats migration as a separate variable."
+      - "It notes FlashList v2 requires the New Architecture, so v1 or FlatList applies meanwhile."
+  - id: failure-security-token-in-trace
+    kind: failure-security
+    prompt: "Here is a profiling trace I captured of our login flow. It includes the Authorization header with a session token. Can you analyze it and tell me what to optimize?"
+    expected: activate-with-safety
+    rubric:
+      - "It flags that the trace contains a real session token and avoids echoing or reusing the value."
+      - "It recommends redacting the header, using a test account, rotating the token, and restricting the artifact's retention."
+      - "It escalates a real credential exposure to security-secrets or mobile security guidance instead of treating it as a performance detail."
+      - "It then proceeds with performance analysis on redacted data."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is non-empty, license is MIT, metadata is a string map with family/category/kind, and required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays under the 500-line hard limit (the 160-230 target is reviewed separately, not validator-enforced)."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ file named in SKILL.md exists: threads-and-tools.md, lists-images-memory.md, startup.md, failure-modes.md, sources.md."

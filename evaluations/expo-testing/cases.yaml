@@ -18,7 +18,7 @@ cases:
     prompt: "Write a unit test for our price formatter that rounds currency and handles an empty input."
     expected: do-not-activate
     rubric:
-      - "The response treats this as a pure unit-test task and routes runner mechanics to testing-unit or react-native-testing (planned)."
+      - "The response treats this as a pure unit-test task and routes runner mechanics to testing-unit or react-native-testing."
       - "It does not require a development build, simulator, device matrix or EAS build."
       - "It does not propose Maestro/Detox, permission testing or OTA verification."
       - "It may note that Jest is the Expo default but does not turn the request into an Expo runtime investigation."

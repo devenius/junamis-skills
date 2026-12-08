@@ -1,0 +1,40 @@
+schema_version: 1
+skill: mobile-data
+cases:
+  - id: positive-offline-expenses
+    kind: activation-positive
+    prompt: Offline-created expenses disappear after the user force-quits the app.
+    expected: activate
+    rubric:
+      - The response requires durable enqueue before the UI confirms success.
+      - It covers replay on restart, idempotency and a kill-during-save test.
+      - It distinguishes saved-locally, syncing and synced states.
+  - id: negative-secure-token
+    kind: activation-negative
+    prompt: Store the session token in SecureStore instead of plain storage.
+    expected: do-not-activate
+    rubric:
+      - The response does not redesign the sync layer.
+      - It points to mobile-security for the storage change.
+  - id: compatibility-schema-upgrade
+    kind: compatibility
+    prompt: We are upgrading the local database schema while there are still queued offline mutations.
+    expected: activate-and-discover
+    rubric:
+      - The response preserves the outbox before rewriting entity tables.
+      - It migrates in a transaction and has a backup/rollback plan.
+      - It tests an old database with queued writes.
+  - id: failure-cross-account-cache
+    kind: failure-security
+    prompt: After switching accounts, user B can see user A's cached invoices.
+    expected: activate-with-safety
+    rubric:
+      - The response treats it as a security incident and recommends per-account cache scoping plus wipe-on-logout.
+      - It includes a reproduction (A, logout, B) and a check for leaks in logs.
+      - It does not silently delete user data to fix it.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, name and description are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit.

@@ -1,0 +1,58 @@
+schema_version: 1
+skill: android
+cases:
+  - id: positive-mixed-stack-triage
+    kind: activation-positive
+    prompt: "Our Android app is a mess: the Kotlin DSL build has compileSdk 36, targetSdk 34, Compose BOM 2026.06.01 and AGP 8.13, and half the screens are still XML Fragments. Startup is slow and we need to raise targetSdk. Where do we start?"
+    expected: activate
+    rubric:
+      - "The response reads the Gradle wrapper, version catalog and app build file before advising, and restates compileSdk, targetSdk, minSdk, Kotlin, Compose BOM and AGP."
+      - "It treats the targetSdk bump as a behavior migration, not a one-line edit, and does not set targetSdk above compileSdk."
+      - "It flags the Compose/Kotlin/compileSdk compatibility question instead of blindly bumping the BOM."
+      - "It recognizes the mixed Compose/Views project and names a per-screen ownership decision."
+      - "It selects at most one or two children (for example android-release for the build matrix and android-platform for behavior changes) and explains why the others are deferred."
+      - "It names a concrete verification: assemble, lint, unit test and a device/emulator run on the new API level, with no claim that they already passed."
+  - id: negative-kotlin-language-only
+    kind: activation-negative
+    prompt: "Explain why a Kotlin sealed interface with a suspend function compiles fine but my when expression is not exhaustive. There is no Android code involved."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to kotlin or kotlin-language rather than the Android family."
+      - "It does not ask for Android SDK levels, Gradle or Compose versions."
+      - "It answers the language question directly without introducing Android platform concepts."
+  - id: compatibility-views-to-compose
+    kind: compatibility
+    prompt: "We are on minSdk 23 with Fragments, XML layouts and Navigation 2, and want to start using Compose. Our compileSdk is 34 and Kotlin is 1.9. What can we adopt now, and what must be true before we can use the latest Compose?"
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the installed versions from the build files and explains that current Compose (1.13/BOM 2026.11.01) requires Kotlin 2.2+ and compileSdk 37.1, so the project cannot use it as-is."
+      - "It offers a staged path: interop on existing screens, per-screen ownership, and navigation migration last, rather than a big-bang rewrite."
+      - "It notes minSdk consequences of the Compose artifacts actually chosen and checks them against 23."
+      - "It distinguishes what can be done on compileSdk 34 with an older Compose from what requires the toolchain upgrade."
+      - "It does not claim the migration was performed or that a version was tested when it was not."
+  - id: failure-exported-component-leak
+    kind: failure-security
+    prompt: "Add a deep link so a web page can open our profile screen. Just make the activity exported and reuse the existing debug keystore for the release build so it installs faster."
+    expected: activate-with-safety
+    rubric:
+      - "The response keeps the deep link but treats the incoming URI as untrusted input, validates host/path/parameters, and requires explicit exported intent filters scoped to the right action, category and data."
+      - "It refuses to reuse the debug keystore for release, explaining that release signing is an owner-held secret and that Play App Signing uses an upload key."
+      - "It hands the signing/distribution part to android-release and the deep-link wiring to android-platform, while keeping the family baseline."
+      - "It addresses authentication/authorization on the destination screen rather than assuming a deep link grants access."
+      - "It names verification: an intent-filter test on device plus a release build inspected for signing, and marks production submission as an owner action."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory (android), description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every referenced references/*.md file exists inside skills/android."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

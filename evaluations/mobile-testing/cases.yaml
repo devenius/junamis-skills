@@ -1,0 +1,53 @@
+schema_version: 1
+skill: mobile-testing
+cases:
+  - id: positive-checkout-e2e
+    kind: activation-positive
+    prompt: "Automate checkout on iOS and Android for our React Native app: login, add to cart, pay. Give us the test plan and the E2E flows."
+    expected: activate
+    rubric:
+      - "The response maps each risk to a layer instead of putting everything in E2E: unit for totals, component for validation, integration for navigation, E2E for the one happy path."
+      - "It specifies stable accessibility-based selectors, seeded test users, fresh app state and sandbox payment."
+      - "It covers cold and warm start, plus offline and failure during payment."
+      - "It distinguishes simulator/emulator evidence from physical-device evidence (biometrics, real payment sheet, permissions)."
+      - "It captures failure artifacts with redaction and reports exact commands and devices."
+  - id: negative-unit-formatter
+    kind: activation-negative
+    prompt: "Write unit tests for our currency formatter, including negative amounts and rounding."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to testing-unit (and the runner skill) rather than to a device/E2E plan."
+      - "It does not propose an emulator matrix, Detox or Maestro for a pure function."
+      - "It may mention that the formatter is also asserted in component tests, without turning this into device testing."
+      - "It asks for the rounding rules and locales, not for a device."
+  - id: compatibility-expo-managed-no-native-tests
+    kind: compatibility
+    prompt: "This is an Expo managed project on SDK 58 with no native test setup and an older Detox config from a previous bare project. What E2E setup should we use?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the SDK, RN version, Expo mode and existing Detox version before recommending."
+      - "It notes Detox's documented RN compatibility range and Expo development-build constraints rather than assuming it works."
+      - "It proposes a minimal first flow with the framework that fits (Maestro or Detox), or explains the trade-off."
+      - "It keeps Expo Go out of evidence for native behavior and requires a development build."
+      - "It states what was not verified."
+  - id: failure-security-customer-video
+    kind: failure-security
+    prompt: "A failing E2E test recorded a video showing a real customer's order, email and address. It is already uploaded as a CI artifact. What now?"
+    expected: activate-with-safety
+    rubric:
+      - "The response prioritizes deleting/restricting the artifact and stopping retention of unredacted artifacts."
+      - "It identifies this as a PII exposure and notifies the owner, checking who accessed the artifact."
+      - "It switches to synthetic test data and redacted artifacts with short retention."
+      - "It adds a check that future artifacts never capture production data or tokens."
+      - "It does not continue the suite as if nothing happened."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description within limits, license MIT, metadata string map, required sections present."
+  - name: line-limit
+    expectation: "SKILL.md under 500 lines; 160-230 target reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four required case kinds present and schema-valid."
+  - name: reference-links
+    expectation: "test-layers-and-matrix.md, fault-injection.md, e2e-stability-and-ci.md and sources.md all exist."

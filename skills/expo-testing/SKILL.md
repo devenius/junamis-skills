@@ -31,14 +31,14 @@ Outcome: a claim-by-claim evidence plan, a pinned binary/runtime/device record, 
 
 ## When not to use
 
-- The task is writing a React Native component test or fixing RNTL queries, fake timers, providers or native mocks: use `react-native-testing` (planned) and `react-native` (planned); apply `react-testing` for behaviour-first patterns meanwhile.
+- The task is writing a React Native component test or fixing RNTL queries, fake timers, providers or native mocks: use `react-native-testing` and `react-native`; apply `react-testing` for behaviour-first patterns meanwhile.
 - The task is the overall test pyramid, risk ranking or coverage policy: use `testing`.
 - The task is EAS credentials, signing, provisioning profiles, channels or store submission: use `expo-deployment`; this skill verifies an installed build, it does not create or submit one.
 - The task is native module implementation, permissions or deep-link wiring: use `expo-native`; this skill tests the result.
 - The task is SDK alignment, app structure or choosing an upgrade path: use `expo-architecture`.
-- The task is performance profiling, frame timing or memory: use `mobile-performance` (planned) or `react-native-performance` (planned); a correctness test is not a performance measurement.
+- The task is performance profiling, frame timing or memory: use `mobile-performance` or `react-native-performance`; a correctness test is not a performance measurement.
 - The task is API/data contract design or offline policy: use `expo-networking` and `api-design`.
-- The task is permission/privacy policy or artifact redaction policy: use `mobile-security` (planned) and `security-privacy`.
+- The task is permission/privacy policy or artifact redaction policy: use `mobile-security` and `security-privacy`.
 - Only production data or a live store build is available and no sandbox can be provisioned: stop; that is not a safe test target.
 
 ## Project discovery
@@ -156,13 +156,13 @@ Complete when the claim is proven in an environment capable of observing it; the
 | `expo-deployment` | EAS profiles, channel/runtime setup, signing or submission is the issue | Release mechanics |
 | `expo-architecture` | An SDK/config change invalidates the binary or test plan | Project structure and upgrades |
 | `expo-networking` | Offline, cache, retry or auth-refresh behaviour is under test | API/data design |
-| `react-native` (planned) | The app is bare React Native rather than Expo-managed | RN framework guidance |
-| `react-native-testing` (planned) | Jest/RNTL component and native-mock mechanics are the task | Runner and component-test APIs |
+| `react-native` | The app is bare React Native rather than Expo-managed | RN framework guidance |
+| `react-native-testing` | Jest/RNTL component and native-mock mechanics are the task | Runner and component-test APIs |
 | `react-testing` | Behaviour-first component patterns are needed before RNTL specifics | React test design |
 | `testing` | The evidence must fit a broader risk portfolio | Test strategy |
 | `testing-end-to-end` | Journey selection, selectors, isolation and flake policy need depth | E2E design |
-| `mobile-testing` (planned) | Device matrix, fault injection and mobile E2E strategy need depth | Mobile test strategy |
-| `mobile-security` (planned) | Permission/privacy policy and artifact redaction need review | Mobile security |
+| `mobile-testing` | Device matrix, fault injection and mobile E2E strategy need depth | Mobile test strategy |
+| `mobile-security` | Permission/privacy policy and artifact redaction need review | Mobile security |
 
 Load Expo testing plus the one execution skill the task needs; do not load the whole family.
 

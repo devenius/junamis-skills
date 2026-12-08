@@ -35,8 +35,8 @@ The question belongs here when the problem is **how the mobile client obtains, s
 - **Password hashing, reset tokens, TOTP/WebAuthn enrolment or account recovery policy.** Use `authentication-credentials`.
 - **What a signed-in user may do, tenant derivation and object-level checks.** Use `authentication-authorization`.
 - **Provider-specific native SDK setup, console configuration or tenant branding.** Use `identity-providers-integration` and the provider documentation; this skill owns the boundary and the app-side contract.
-- **The login screen's visual design, navigation or form components.** Use `mobile` (planned) or the detected UI framework skill; this skill owns auth mechanics only.
-- **Release signing, store submission or OS migration mechanics.** Use `ios-release` (planned), `android-release` (planned) or `devops-deployment`.
+- **The login screen's visual design, navigation or form components.** Use `mobile` or the detected UI framework skill; this skill owns auth mechanics only.
+- **Release signing, store submission or OS migration mechanics.** Use `ios-release`, `android-release` or `devops-deployment`.
 - **Reverse-engineering an app, extracting another person's tokens, or penetration testing without written authorization.** Out of scope. Testing is limited to apps, accounts and devices you own or are authorized to use.
 
 ## Project discovery
@@ -166,9 +166,9 @@ Complete when the flow uses the system browser and PKCE; redirects are verified 
 | `security` | You need a threat model, risk acceptance or cross-boundary control decision | This skill supplies mobile-specific mechanics. |
 | `security-secrets` | Client secrets, key handling or leak response is the main issue | Public mobile apps should not hold a client secret. |
 | `security-privacy` | Local personal data, screenshots, notification content or retention is in scope | Privacy owns the data lifecycle. |
-| `mobile`, `mobile-security`, `mobile-data` (planned) | App architecture, local data or platform hardening dominates | This skill stays on authentication. |
-| `ios-platform`, `android-platform` (planned) | Keychain, Keystore, app links, backup rules or OS version constraints need platform depth | This skill sets the requirement; the platform skill implements it. |
-| `react-native` (planned) | The detected framework is React Native and native modules or storage plugins are involved | This skill is framework-neutral. |
+| `mobile`, `mobile-security`, `mobile-data` | App architecture, local data or platform hardening dominates | This skill stays on authentication. |
+| `ios-platform`, `android-platform` | Keychain, Keystore, app links, backup rules or OS version constraints need platform depth | This skill sets the requirement; the platform skill implements it. |
+| `react-native` | The detected framework is React Native and native modules or storage plugins are involved | This skill is framework-neutral. |
 | `testing`, `mobile-testing`, `testing-end-to-end` | A device lab or end-to-end strategy must be built | This skill names the auth scenarios. |
 
 Load only the platform and flow in scope. A web-only application should not load this skill.

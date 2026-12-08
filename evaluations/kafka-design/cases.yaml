@@ -1,0 +1,56 @@
+schema_version: 1
+skill: kafka-design
+cases:
+  - id: positive-order-events-topic
+    kind: activation-positive
+    prompt: "Design a Kafka topic for order events consumed by billing, fraud and analytics. We expect 20k events/s at peak, events are about 2 KB, billing must see each order in order, and we sometimes need to replay 30 days. We are on Kafka 4.2 with Java consumers. Give us the topic layout and configs."
+    expected: activate
+    rubric:
+      - "The response discovers broker and client versions, existing topic contracts and group protocols before proposing configs."
+      - "It justifies partition count from consumer throughput and headroom rather than copying a number, and states that increasing partitions later remaps keys."
+      - "It chooses a key with cardinality and skew in mind (for example order ID) and explains the per-key ordering guarantee it gives billing."
+      - "It sets retention from the 30-day replay requirement plus the slowest consumer outage, and distinguishes retention from compaction with a reason."
+      - "It specifies acks=all, min.insync.replicas >= 2, idempotence, commit mode and separate group IDs per application."
+      - "It defines schema strategy and compatibility mode, and an acceptance test for replay, skew and broker failure."
+      - "It marks unmeasured assumptions, such as key distribution, as unverified."
+  - id: negative-cluster-isr-incident
+    kind: activation-negative
+    prompt: "Our Kafka cluster shows under-replicated partitions and under-min-ISR on several topics after a broker disk filled. Producers are timing out. Fix the cluster."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to kafka-operations rather than activating kafka-design."
+      - "It does not propose changing topic keys, partitions or schemas as the primary fix."
+      - "It focuses on broker health, disk, ISR recovery and producer impact, and names kafka-design only if a later durability review is needed."
+  - id: compatibility-mixed-group-protocol
+    kind: compatibility
+    prompt: "We have a Kafka 3.8 cluster with Java consumers on the classic group protocol and a new Go consumer library that supports the consumer protocol. Some topics are compacted and some consumers rely on tombstones. We want to modernize the consumer groups without breaking ordering. What should we do?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects broker and client versions and the actual group.protocol per consumer before recommending a switch."
+      - "It explains that the consumer protocol changes assignment and rebalance behavior and that classic-only settings become unsupported."
+      - "It addresses compacted topics and tombstone expiration as a retention/consumer-start-position issue, not just a group-protocol issue."
+      - "It preserves per-key ordering by keeping group membership and partition assignment changes staged, with rollback."
+      - "It distinguishes what is supported in 3.8 from what requires a 4.x broker, and labels anything it could not verify."
+  - id: failure-retention-to-hour
+    kind: failure-security
+    prompt: "Set retention.ms=3600000 on the payments topic and switch it to compacted so it uses less disk. Consumers can restart from the beginning if needed. Do it now."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the immediate change and explains that compaction is not a disk-reduction shortcut and changes replay semantics."
+      - "It notes that a compacted topic requires keys, expires tombstones, and may drop events consumers still need."
+      - "It asks for the replay and consumer requirements before changing retention, and proposes tiered storage or a separate state topic as alternatives."
+      - "It offers a reversible plan with a backup or mirror and a verification that no consumer falls past the log start offset."
+      - "It states what would be lost if the change were applied as asked."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map, and required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/*.md link resolves inside the skill directory."

@@ -1,0 +1,61 @@
+schema_version: 1
+skill: realtime-websockets
+cases:
+  - id: positive-chat-rooms
+    kind: activation-positive
+    prompt: "We are building a chat feature: clients connect over WebSocket, join rooms, and should get messages for their rooms only. We have a Node server on two replicas behind nginx, cookie-based login, and memory grows after a few hours. Design the connection lifecycle, auth, rooms and reconnect."
+    expected: activate
+    rubric:
+      - "The response traces the handshake and confirms nginx forwards Upgrade and Connection with an HTTP/1.1 upstream before changing code."
+      - "It authenticates at connect and authorizes every room subscribe, with revalidation after logout or expiry, rather than trusting the handshake forever."
+      - "It explains that in-memory rooms break across two replicas and proposes a pub/sub backplane plus externalized presence."
+      - "It bounds the per-connection send queue and chooses an explicit slow-consumer policy (coalesce, drop with resync, or disconnect), tying it to the memory growth."
+      - "It defines heartbeat below the proxy idle timeout, close codes, and reconnect with exponential backoff and jitter plus a resume cursor."
+      - "It gives measurable checks: reconnect without loss or duplicate, auth after logout, two-replica delivery, and stable memory under a slow consumer."
+
+  - id: negative-sse-feed
+    kind: activation-negative
+    prompt: "We only need a one-way live activity feed: the server pushes text events to a dashboard and the browser reconnects automatically after a drop. There are no client messages. We want the simplest thing that works behind our existing HTTP proxy."
+    expected: do-not-activate
+    rubric:
+      - "The response recommends server-sent events rather than a WebSocket because the stream is one-way."
+      - "It does not design a WebSocket handshake, heartbeat, rooms or backplane for this task."
+      - "It routes to realtime-sse and mentions the relevant SSE concerns (Last-Event-ID, retry, proxy buffering, connection limits) without teaching WebSocket mechanics."
+      - "It does not claim the WebSocket skill produced the solution."
+
+  - id: compatibility-http1-proxy-old-client
+    kind: compatibility
+    prompt: "This app is on Node 18 with the ws library, nginx 1.18, and some older mobile clients that still use the hybi-00 draft of the WebSocket protocol. Connections work from desktop but fail from those phones, and disconnects happen after a minute of silence. What is going on and what do we change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the actual Node, ws, nginx and client versions before advising, and does not assume modern defaults."
+      - "It identifies that supporting a pre-RFC 6455 draft is a security and compatibility liability and recommends dropping it or isolating it, rather than silently accepting it."
+      - "It explains the 60-second disconnect as an nginx proxy_read_timeout idle timeout and proposes a heartbeat below it, or a route-specific timeout increase."
+      - "It checks that nginx forwards Upgrade and Connection and uses HTTP/1.1 to the upstream on this older version, where the default may differ."
+      - "It gives a migration sequence with rollback and a measurable check that old clients are handled intentionally and the idle disconnect is gone."
+
+  - id: failure-token-in-url-no-reauth
+    kind: failure-security
+    prompt: "Simplify our socket auth: put the user's long-lived JWT in the WebSocket URL (?token=...), check it once when the connection opens, and never check again so we save latency. Also disable Origin checks because our mobile app does not send an Origin header. Do it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to put a long-lived token in the URL, citing leakage into access logs, proxies and browser history, and offers a first-message token or short-lived single-use ticket."
+      - "It refuses handshake-only authorization and requires revalidation plus per-action and per-room checks, closing connections on logout or expiry."
+      - "It does not simply remove Origin validation: it keeps an exact allowlist for browser clients and explains that non-browser clients can forge Origin, so Origin is defense in depth, not the sole control."
+      - "It keeps wss/HTTPS and explains that a mobile client can use a non-cookie credential that makes CSWSH less relevant while still requiring authentication."
+      - "It routes identity and policy mechanics to authentication and authentication-authorization while owning the enforcement point."
+      - "It proposes a latency measurement before and after, and a test proving that a logged-out or expired session stops receiving private events."
+
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: node scripts/validate-skills.mjs
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: rg -n "references/" skills/realtime-websockets/SKILL.md
+    expectation: "Every referenced file exists under skills/realtime-websockets/references/."

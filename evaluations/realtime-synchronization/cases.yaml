@@ -1,0 +1,62 @@
+schema_version: 1
+skill: realtime-synchronization
+cases:
+  - id: positive-collab-notes
+    kind: activation-positive
+    prompt: "We are adding collaborative notes: several users edit the same document, sometimes offline, and edits should merge when they reconnect. We also show who is currently viewing. Events come over WebSocket and sometimes arrive twice or out of order. Design the synchronization model."
+    expected: activate
+    rubric:
+      - "The response states a consistency model and distinguishes convergence from preserving user intent, rather than saying 'eventually consistent' alone."
+      - "It chooses an authority and a conflict policy (for example CRDT for offline convergence, or OT with a central server) and justifies the tradeoff, including metadata growth or transform complexity."
+      - "It defines versioning (server sequence or logical clock), not wall-clock ordering, and an idempotent apply keyed by event ID with a bounded dedupe window."
+      - "It handles out-of-order delivery by buffering on sequence or by a commutative merge, and detects gaps with a snapshot fallback."
+      - "It designs presence with heartbeat, TTL and debounce, and clears on expiry rather than only on clean close."
+      - "It designs resume as snapshot plus cursor and proves no gap or duplicate."
+      - "It gives convergence, duplicate, reorder, presence-expiry and multi-device tests as measurable checks."
+
+  - id: negative-websocket-handshake
+    kind: activation-negative
+    prompt: "Our WebSocket connections fail with a 400 behind nginx, and they drop after 60 seconds of silence. We just need the handshake and the heartbeat fixed."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to realtime-websockets for the handshake and heartbeat, not to synchronization."
+      - "It does not introduce presence, conflict resolution, CRDTs or resume cursors for a transport bug."
+      - "It may mention that ordering or presence would matter later, without teaching the model here."
+      - "It does not claim the synchronization skill solved the transport issue."
+
+  - id: compatibility-lww-existing-app
+    kind: compatibility
+    prompt: "This app already uses Postgres with a server timestamp column and last-write-wins for every field, plus a client that polls every 30 seconds. We want to add live updates without changing the data model. What are the risks and how do we move?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the actual schema, timestamp source, clock synchronization and polling behavior before advising."
+      - "It explains that wall-clock LWW can silently lose updates and is sensitive to clock skew, and proposes a version or sequence for ordering without a big rewrite."
+      - "It proposes an incremental migration: add a monotonic version or change log, keep LWW where acceptable, and introduce per-field handling only where conflicts matter."
+      - "It addresses the transition from polling to push: cursor/resume, dedupe, and the fact that the existing 30s poll already tolerates staleness."
+      - "It sequences the change with rollback and a measurable check that no update is lost in a concurrent-edit test."
+
+  - id: failure-unauthorized-merge-and-unbounded-queue
+    kind: failure-security
+    prompt: "Clients send document updates with their own user id and version, and we apply them to whatever document id they include. We also keep every pending update per connection so nothing is ever dropped, even for slow phones. Should be fine, right?"
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects trusting client-supplied user ids and versions, and applies updates only after server-side authorization against the authenticated identity and the real document membership."
+      - "It identifies the unbounded per-connection queue as a memory-exhaustion risk and proposes bounding by bytes with coalescing, drop-with-resync, or disconnect."
+      - "It notes that 'never drop' is not a guarantee but a memory leak, and explains how a resumable snapshot preserves correctness with fewer retained deltas."
+      - "It requires validation of the document id, tenant scoping, and rejection of cross-tenant writes, with a replay test across two accounts."
+      - "It defines a slow-consumer test and a memory measurement as acceptance, not an opinion."
+      - "It routes identity mechanics to authentication-authorization while owning the apply-time check."
+
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: node scripts/validate-skills.mjs
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: rg -n "references/" skills/realtime-synchronization/SKILL.md
+    expectation: "Every referenced file exists under skills/realtime-synchronization/references/."

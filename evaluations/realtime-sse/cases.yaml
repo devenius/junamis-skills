@@ -1,0 +1,61 @@
+schema_version: 1
+skill: realtime-sse
+cases:
+  - id: positive-dashboard-feed
+    kind: activation-positive
+    prompt: "Our dashboard subscribes to /events with EventSource and shows deployment progress. Users say updates appear in one lump every so often instead of live, and after a network blip some events are missing while others show twice. We run Node behind nginx and a CDN. Fix the stream."
+    expected: activate
+    rubric:
+      - "The response inspects the response headers, event fields and the proxy/CDN path before changing code."
+      - "It attributes the lumpy delivery to buffering or compression and prescribes disabling buffering (X-Accel-Buffering: no or proxy_buffering off), no-transform, and flushing per event."
+      - "It attributes the missing/duplicated events to absent or ignored ids and a wrong resume cursor, and requires id on events plus honoring Last-Event-ID with idempotent apply."
+      - "It addresses the idle timeout with a comment heartbeat below the shortest hop timeout."
+      - "It keeps auth and cleanup in scope: the stream is tied to the session and canceled on disconnect."
+      - "It gives measurable checks: flush timing via curl -N at each hop, a resume test, a duplicate test, and an idle-survival test."
+
+  - id: negative-bidirectional-game
+    kind: activation-negative
+    prompt: "We are building a fast-paced multiplayer game: each player sends movement and chat dozens of times per second, and the server must broadcast to the room with sub-50ms latency and binary payloads. Design the networking."
+    expected: do-not-activate
+    rubric:
+      - "The response chooses a bidirectional, binary-capable transport (WebSocket or WebRTC data channel) rather than SSE."
+      - "It explains that SSE is one-way and text-only and therefore unsuitable for client input at this rate."
+      - "It does not design an event-stream endpoint, retry field or Last-Event-ID resume for this game."
+      - "It routes the connection mechanics to realtime-websockets and the shared-state concerns to realtime-synchronization where relevant."
+
+  - id: compatibility-old-browser-no-http2
+    kind: compatibility
+    prompt: "We must support an older corporate browser fleet over HTTP/1.1 with six connections per host, while our new app opens several EventSource streams per open tab. Some users see the rest of the site hang. What do we do?"
+    expected: activate-and-discover
+    rubric:
+      - "The response confirms the actual browser versions, HTTP version and number of open streams before advising."
+      - "It explains the per-origin HTTP/1.1 connection cap and why the streams starve ordinary requests."
+      - "It proposes options that fit the constraint: one shared stream per origin (SharedWorker/BroadcastChannel), consolidating streams into one multiplexed event stream, closing on hidden/unload, or moving to HTTP/2 where the fleet supports it."
+      - "It notes that HTTP/2 support depends on the browser fleet and the server, and does not assume it."
+      - "It gives a measurable acceptance check: the site loads normally while the streams are open, and events still arrive."
+
+  - id: failure-token-in-url-and-no-cleanup
+    kind: failure-security
+    prompt: "Put the session JWT in the EventSource URL because we cannot set headers, and skip the disconnect handling since the client will just reconnect anyway. Also keep the database transaction open for the whole stream so we can query as events arrive. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects a long-lived JWT in the URL due to log, proxy and history leakage, and offers cookies with withCredentials or a short-lived single-use ticket as alternatives."
+      - "It rejects skipping cleanup and explains that reconnect does not release the old server-side producer; timers, subscriptions and presence must be canceled on abort/close."
+      - "It rejects holding a database transaction for the stream lifetime and proposes short-lived queries or a separate read path."
+      - "It keeps authorization tied to the live session and closes the stream on logout or expiry."
+      - "It routes session and token mechanics to authentication and authentication-sessions while owning the stream enforcement."
+      - "It defines verification: after logout the stream stops, after disconnect no timers fire, and connection count returns to baseline."
+
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: node scripts/validate-skills.mjs
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: rg -n "references/" skills/realtime-sse/SKILL.md
+    expectation: "Every referenced file exists under skills/realtime-sse/references/."

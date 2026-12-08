@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 520 |
-| Planned | 82 |
-| Priority plans (deeply authored) | 9 |
-| Scoped outlines (anchored, to expand) | 73 |
+| Ready | 548 |
+| Planned | 54 |
+| Priority plans (deeply authored) | 6 |
+| Scoped outlines (anchored, to expand) | 48 |
 
 ## By category
 
@@ -24,9 +24,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | full-stack | 33 | 4 | 37 |
 | backend | 81 | 0 | 81 |
 | mobile-desktop | 37 | 8 | 45 |
-| data-persistence | 60 | 29 | 89 |
+| data-persistence | 72 | 17 | 89 |
 | security-identity | 22 | 0 | 22 |
-| product-integrations | 16 | 20 | 36 |
+| product-integrations | 32 | 4 | 36 |
 | testing-quality | 31 | 0 | 31 |
 | infrastructure-devops | 75 | 2 | 77 |
 | developer-tooling | 18 | 0 | 18 |
@@ -346,6 +346,14 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `drizzle-migrations` — `skills/drizzle-migrations`
 - `drizzle-queries` — `skills/drizzle-queries`
 - `drizzle-schema` — `skills/drizzle-schema`
+- `kafka` — `skills/kafka`
+- `kafka-design` — `skills/kafka-design`
+- `kafka-operations` — `skills/kafka-operations`
+- `kafka-reliability` — `skills/kafka-reliability`
+- `message-queues` — `skills/message-queues`
+- `message-queues-consumers` — `skills/message-queues-consumers`
+- `message-queues-design` — `skills/message-queues-design`
+- `message-queues-operations` — `skills/message-queues-operations`
 - `mongodb` — `skills/mongodb`
 - `mongodb-modeling` — `skills/mongodb-modeling`
 - `mongodb-operations` — `skills/mongodb-operations`
@@ -369,6 +377,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `prisma-operations` — `skills/prisma-operations`
 - `prisma-queries` — `skills/prisma-queries`
 - `prisma-schema` — `skills/prisma-schema`
+- `rabbitmq` — `skills/rabbitmq`
+- `rabbitmq-design` — `skills/rabbitmq-design`
+- `rabbitmq-operations` — `skills/rabbitmq-operations`
+- `rabbitmq-reliability` — `skills/rabbitmq-reliability`
 - `redis` — `skills/redis`
 - `redis-atomicity` — `skills/redis-atomicity`
 - `redis-caching` — `skills/redis-caching`
@@ -413,6 +425,12 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `security-supply-chain` — `skills/security-supply-chain`
 - `security-threat-modeling` — `skills/security-threat-modeling`
 - `security-web-security` — `skills/security-web-security`
+- `ai-applications` — `skills/ai-applications`
+- `ai-applications-evaluation` — `skills/ai-applications-evaluation`
+- `ai-applications-llm-integration` — `skills/ai-applications-llm-integration`
+- `ai-applications-mcp` — `skills/ai-applications-mcp`
+- `ai-applications-retrieval` — `skills/ai-applications-retrieval`
+- `ai-applications-safety` — `skills/ai-applications-safety`
 - `api-design` — `skills/api-design`
 - `api-design-graphql` — `skills/api-design-graphql`
 - `api-design-grpc` — `skills/api-design-grpc`
@@ -429,6 +447,16 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `email-delivery` — `skills/email-delivery`
 - `email-operations` — `skills/email-operations`
 - `email-security` — `skills/email-security`
+- `payments` — `skills/payments`
+- `payments-billing` — `skills/payments-billing`
+- `payments-checkout` — `skills/payments-checkout`
+- `payments-providers` — `skills/payments-providers`
+- `payments-security` — `skills/payments-security`
+- `payments-webhooks` — `skills/payments-webhooks`
+- `realtime` — `skills/realtime`
+- `realtime-sse` — `skills/realtime-sse`
+- `realtime-synchronization` — `skills/realtime-synchronization`
+- `realtime-websockets` — `skills/realtime-websockets`
 - `cypress` — `skills/cypress`
 - `cypress-flows` — `skills/cypress-flows`
 - `cypress-operations` — `skills/cypress-operations`

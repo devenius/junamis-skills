@@ -2,7 +2,7 @@
 
 ## When to load this reference
 
-Load when mail backs up, one stream starves another, a provider throttles a burst, a new sending domain needs warm-up, or retry concurrency must be sized. It covers the operating model above the broker; broker internals belong to `message-queues` (planned).
+Load when mail backs up, one stream starves another, a provider throttles a burst, a new sending domain needs warm-up, or retry concurrency must be sized. It covers the operating model above the broker; broker internals belong to `message-queues`.
 
 ## Queue model
 

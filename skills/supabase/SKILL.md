@@ -159,7 +159,7 @@ Complete when:
 - `postgresql`, `postgresql-schema`, `postgresql-security`, `postgresql-operations` — Postgres modeling, indexing, roles, locking and maintenance beneath Supabase.
 - `authentication`, `authentication-authorization`, `authentication-sessions`, `authentication-oauth-oidc` — identity contract, authorization model, session and OAuth/OIDC protocols.
 - `object-storage` (planned) — bucket and object design beyond Supabase's Storage implementation.
-- `realtime` (planned) — realtime architecture, subscriptions and fan-out beyond Supabase Realtime.
+- `realtime` — realtime architecture, subscriptions and fan-out beyond Supabase Realtime.
 - `frontend`, `frontend-data-fetching`, `frontend-security` — client rendering, data access and browser security.
 - `devops`, `devops-deployment`, `devops-environments` — delivery, environment separation and release verification.
 - `security`, `security-secrets` — threat framing and secret lifecycle.

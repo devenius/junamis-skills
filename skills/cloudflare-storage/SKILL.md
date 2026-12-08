@@ -30,7 +30,7 @@ Activate when:
 - **The task is runtime APIs, bindings, `wrangler` config, compatibility dates or deployment.** Use `cloudflare-workers`; storage choice comes first.
 - **The task is account, zone or token structure.** Use `cloudflare`.
 - **The task is the SQL engine itself, indexes, query plans or Postgres internals.** Use `database*`; D1's SQLite semantics are one input.
-- **The task is message-queue architecture in general.** Use `message-queues-design` (planned); Queues is one implementation.
+- **The task is message-queue architecture in general.** Use `message-queues-design`; Queues is one implementation.
 - **The task is application-level authorization over stored data.** Use `authentication-authorization`; this skill covers access policy at the storage boundary only.
 - **A destructive operation is requested without confirmation or backup.** Stop and require both.
 
@@ -145,7 +145,7 @@ Complete when:
 - `cloudflare-workers`: binding syntax, runtime APIs and deployment for the Worker that uses the storage.
 - `cloudflare-network`: when R2 is served through a cached public domain or the data path crosses the edge.
 - `database`, `database-migrations`, `database-transactions`: schema, migration and transaction correctness beyond D1's basic semantics.
-- `message-queues-design` (planned): delivery guarantees, idempotency and dead-letter design in general.
+- `message-queues-design`: delivery guarantees, idempotency and dead-letter design in general.
 - `security`, `security-secrets`: data classification, encryption and secret handling.
 - `devops-cost`: general cost reasoning when the storage bill is part of a larger FinOps question.
 

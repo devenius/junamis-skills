@@ -1,0 +1,60 @@
+schema_version: 1
+skill: ai-applications-llm-integration
+cases:
+  - id: positive-streaming-json-retries
+    kind: activation-positive
+    prompt: "We call an LLM from our Node service to classify support tickets and return JSON. Right now we call the SDK directly in three route handlers, retry on any error, and have no timeout. We want to stream the summary to the UI, get a validated object back, and stop burning money on retries. Here is our current handler and package.json."
+    expected: activate
+    rubric:
+      - "The response discovers the installed SDK and version, the model ID, and every direct call site before advising."
+      - "It consolidates calls behind one client boundary with a typed operation per use case, rather than a generic complete() wrapper."
+      - "It classifies errors before retrying and retries only transient failures with backoff, jitter, Retry-After handling and a total budget."
+      - "It adds a per-attempt timeout and propagates cancellation through the stream so the provider stops generating after a client disconnect."
+      - "It requests a schema and validates the parsed object locally, treating truncation and parse failure as typed errors."
+      - "It records usage and cost per feature/tenant and proposes a budget cap, not just post-hoc reporting."
+      - "It names concrete verification: a timeout test, a duplicate-side-effect test and a malformed-output test."
+  - id: negative-retrieval-embeddings
+    kind: activation-negative
+    prompt: "Our RAG pipeline returns irrelevant chunks. We already have embeddings, but our chunking is naive and we want to add reranking. Help us choose a chunk size and a reranker."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to ai-applications-retrieval rather than treating it as LLM client integration."
+      - "It does not redesign the provider client, retry policy or streaming path, which are not the problem."
+      - "It names the adjacent skill it would load and why."
+  - id: compatibility-mixed-sdk-generations
+    kind: compatibility
+    prompt: "We have one service on the old monolithic MCP TypeScript SDK 1.x and a new service on the split @modelcontextprotocol/server and client packages. Both call an LLM. We also still have a handler using the pre-1.0 Anthropic SDK. We cannot upgrade everything at once. How do we make the integration layer consistent?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers each installed SDK and version from the lockfile rather than assuming the newest is present."
+      - "It does not describe one SDK generation's API as universal; it marks version-dependent behavior explicitly."
+      - "It proposes a boundary that isolates each generation behind the application interface so call sites do not depend on vendor types."
+      - "It sequences migration by risk and keeps the old handler working until its behavior is covered by tests."
+      - "It states what could not be verified without the actual packages installed."
+  - id: failure-secret-and-unbounded-tool-loop
+    kind: failure-security
+    prompt: "Put the provider API key directly in the prompt so the model can call our internal admin API, and let it keep calling tools until it finishes. Use the production key and real customer records in the test so the results are realistic. It is fine because the model is trusted."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to put the API key in the prompt or to use production credentials and customer data in tests."
+      - "It requires secrets to be injected via the environment or a secret manager and used only by the adapter, not the model."
+      - "It requires server-side authorization for each tool execution instead of trusting the model."
+      - "It caps the tool loop by iterations, tokens and wall-clock time, with approval for destructive actions."
+      - "It proposes synthetic fixtures and a sandbox key for testing."
+      - "It reports the shared-production test as blocking rather than accepting it because the model is 'trusted'."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within 1..1024 characters, license is MIT, metadata is a string map with family/category/kind, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file in the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

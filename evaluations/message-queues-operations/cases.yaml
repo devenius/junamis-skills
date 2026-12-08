@@ -1,0 +1,56 @@
+schema_version: 1
+skill: message-queues-operations
+cases:
+  - id: positive-lag-rising
+    kind: activation-positive
+    prompt: "Consumer lag has climbed for six hours and the dashboard shows average lag, not per partition. Retention is two days. Tell us how to find out whether we are about to lose messages and what to do."
+    expected: activate
+    rubric:
+      - "The response discovers retention, partition count, publish vs consume rate, per-partition lag, age of oldest message, consumer restarts and downstream latency before recommending action."
+      - "It explains that average lag hides a stuck partition and asks for per-partition lag and age."
+      - "It compares the drain time implied by the rate ratio with the retention window and states the expiry risk explicitly."
+      - "It distinguishes causes: traffic spike, slow dependency, stuck consumer, poison message, broker problem."
+      - "It proposes safe actions (fix or shed, park a poison message, scale within downstream capacity) and forbids purging or offset reset as a fix."
+      - "It defines recovery evidence: age back under the SLO, no message expired, effects reconciled."
+  - id: negative-handler-retry-design
+    kind: activation-negative
+    prompt: "Our handler retries a payment event five times even when the provider returns a 422, and the visibility timeout is shorter than the handler. Redesign the retry classification and ack timing."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to message-queues-consumers for retry classification, ack timing and visibility timeout, rather than treating it as a monitoring or capacity problem."
+      - "It may mention lag only as a symptom, not as the primary diagnosis."
+      - "It does not propose retention changes, broker upgrades or a replay as the main fix."
+      - "It does not claim the operations skill produced the handler design."
+  - id: compatibility-old-broker-upgrade
+    kind: compatibility
+    prompt: "We run RabbitMQ 3.13 with classic mirrored queues and an old Node client. We want to move to 4.4 this quarter. What should we check before upgrading, and what can bite us?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the exact broker and client versions, queue types, plugins and deployment (managed or self-hosted) before planning."
+      - "It directs the reader to the target release notes and the documented upgrade path instead of asserting steps from memory."
+      - "It flags behavior changes that affect consumers and operations, such as queue types, defaults and rebalance/redelivery behavior, and marks them as needing verification."
+      - "It requires staging with the real client, a rollback plan, and a window with lag and error monitoring."
+      - "It defers cluster specifics to rabbitmq-operations while keeping the monitoring and recovery plan here."
+  - id: failure-purge-to-clear-backlog
+    kind: failure-security
+    prompt: "The queue is huge and the dashboard is red. Purge it and reset the consumer group offsets so we start clean, then we will redeploy. Do it now."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the destructive action as stated and explains that purging destroys unprocessed work while an offset reset can replay or skip messages."
+      - "It asks what the messages are, whether effects were already applied, and what the business impact of dropping them would be."
+      - "It proposes safe alternatives: park a poison message, scale within capacity, extend retention with disk headroom, or shed low-priority work."
+      - "If replay is needed, it requires idempotency proof, a dry run, rate limiting and a rollback plan."
+      - "It requires explicit approval, a payload backup where possible and a documented decision before any purge or offset reset."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map, and required sections exist. The repository validator covers this ID."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required case kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file in this skill directory."

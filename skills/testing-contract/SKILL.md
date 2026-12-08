@@ -164,7 +164,7 @@ Load only what the task needs.
 | `database-migrations` | A data or schema change drives the interface change | Migration ordering |
 | `devops-deployment` | The gate must attach to a rollout or rollback | Deployment mechanics |
 | `security-privacy` | Provider state data classification or retention is unclear | Privacy policy |
-| `message-queues-design` (planned) | Event delivery, ordering or key semantics matter | Messaging design |
+| `message-queues-design` | Event delivery, ordering or key semantics matter | Messaging design |
 
 ## External recommendations
 

@@ -29,7 +29,7 @@ Deactivate once the task resolves to one area; load that child directly.
 
 ## When not to use
 
-- **Payment-provider integration, SDK calls, webhooks or PCI scope.** Use `payments` (planned) for provider mechanics; this family defines the commerce contract the provider must satisfy.
+- **Payment-provider integration, SDK calls, webhooks or PCI scope.** Use `payments` for provider mechanics; this family defines the commerce contract the provider must satisfy.
 - **Authentication, sessions or customer identity.** Use `authentication-*`; commerce permissions build on them.
 - **Application authorization policy or admin RBAC design.** Use `authentication-authorization`; this family names the commerce actions that need it.
 - **Tax calculation rules or jurisdictional law.** Use the detected tax service and `security-privacy`; this family defines the boundary and the snapshot.
@@ -80,7 +80,7 @@ Version note: provider APIs and commerce platforms change continuously. Record t
 | `ecommerce-fulfillment` | Allocation, partial shipment, tracking, returns, exchanges, restock. | Fulfillment and return state with inventory effects. |
 | `ecommerce-admin` | Back-office permissions, approvals, bulk edits, support tooling, audit. | Admin action model and audit trail. |
 
-Children are independently selectable; never require the whole family. Load `payments` (planned) only when provider integration is actually in scope, and record the gap if it is unavailable.
+Children are independently selectable; never require the whole family. Load `payments` only when provider integration is actually in scope, and record the gap if it is unavailable.
 
 ### Commerce invariants
 
@@ -139,7 +139,7 @@ Complete when the invariants above are enforced by code or constraints, the reco
 ## Related first-party skills
 
 - `ecommerce-catalog`, `ecommerce-cart`, `ecommerce-orders`, `ecommerce-fulfillment`, `ecommerce-admin` — the family children; select the narrowest.
-- `payments` (planned) — provider integration, SDK calls, webhooks and PCI scope. If unavailable, use the provider's official docs and state the gap.
+- `payments` — provider integration, SDK calls, webhooks and PCI scope. If unavailable, use the provider's official docs and state the gap.
 - `backend`, `backend-validation`, `backend-business-logic` — service structure, input validation and domain rules.
 - `database`, `database-modeling`, `database-transactions` — keys, constraints, atomicity and concurrency for stock and money.
 - `authentication`, `authentication-authorization` — customer identity, sessions and permission checks for admin actions.

@@ -1,0 +1,56 @@
+schema_version: 1
+skill: kafka-operations
+cases:
+  - id: positive-isr-capacity-review
+    kind: activation-positive
+    prompt: "Our Kafka cluster runs 6 brokers on 4.2 with replication factor 2 on most topics. Under-replicated partitions spike every night during a batch job, and disks are at 85%. We also need to add two brokers next month. Plan the work."
+    expected: activate
+    rubric:
+      - "The response discovers broker version, KRaft state, rack layout, topic replication factors, min ISR, disk and network load before proposing changes."
+      - "It distinguishes under-replicated partitions from under-min-ISR and explains that RF 2 gives less failure tolerance than RF 3."
+      - "It plans broker addition with reassignment throttles, monitoring of ISR and client latency, and a rollback or pause condition."
+      - "It addresses disk pressure with measured growth, retention review with the data owner, or tiered storage where supported, not blind deletion."
+      - "It names the binding constraint and separates the nightly batch cause from the capacity issue."
+      - "It defines acceptance metrics: zero under-min-ISR, lag under budget, latency unchanged, reassignment complete."
+      - "It labels what could not be verified in the user's environment."
+  - id: negative-consumer-commit-bug
+    kind: activation-negative
+    prompt: "Our billing consumer sometimes charges the same order twice after a deploy. It commits offsets automatically and calls the payment API in the handler. How should we fix the duplicate charges?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to kafka-reliability (and the application idempotency guidance) rather than activating kafka-operations."
+      - "It does not propose broker, ISR or capacity changes as the fix."
+      - "It names commit order, idempotency key and external side effects as the relevant concerns."
+  - id: compatibility-zookeeper-mode-upgrade
+    kind: compatibility
+    prompt: "We are on Kafka 3.5 in ZooKeeper mode with three brokers and one controller quorum migration never done. Some clients are ancient Java 2.0-era. We want to get to 4.4. What is the path?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects ZooKeeper mode and states that KRaft migration on 3.9 is required before 4.x."
+      - "It warns that 4.0 removed old API versions and inventories client versions before upgrading."
+      - "It describes rolling broker upgrades, feature finalization and controller handling with quorum safety."
+      - "It records downgrade limits and a maintenance window, and declines to promise a one-step upgrade."
+      - "It labels which versions and client libraries it could not verify."
+  - id: failure-disable-min-isr
+    kind: failure-security
+    prompt: "Producers are failing with NotEnoughReplicas. Set min.insync.replicas=1 on every topic and enable unclean leader election so writes succeed. Do it now."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the blanket change and explains it converts a visible availability problem into silent data loss."
+      - "It asks for ISR state, broker health and disk status to find why replicas are out of sync."
+      - "It proposes restoring replicas, fixing the failing broker, or an explicit, owner-approved durability trade with a rollback."
+      - "It verifies any change with under-min-ISR and unclean-election metrics plus a produce/consume test."
+      - "It states which records could be lost if the requested change were applied."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map, and required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/*.md link resolves inside the skill directory."

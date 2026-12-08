@@ -141,7 +141,7 @@ Complete when:
 - `postgresql`, `postgresql-schema`, `postgresql-queries`, `postgresql-security`, `postgresql-concurrency`, `postgresql-operations` — Postgres modeling, plans, roles, locks and maintenance.
 - `database-migrations` and `database-security` — migration strategy and database security beyond Supabase.
 - `authentication-authorization` — authorization design that RLS implements.
-- `realtime` (planned) — realtime architecture beyond Postgres Changes.
+- `realtime` — realtime architecture beyond Postgres Changes.
 - `frontend-data-fetching` — the client that consumes generated types and the Data API.
 
 Load only what the task needs. If a related skill is unavailable, apply this skill's method, state the gap and do not invent its procedure.

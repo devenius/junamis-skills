@@ -31,7 +31,7 @@ Activate when:
 - **Provider API or SMTP integration, SPF/DKIM/DMARC, sender identity, request retries or webhook authenticity mechanics.** Use `email-delivery`.
 - **Stream and provider selection, sender domain model or template authority.** Use `email`.
 - **Abuse resistance, link/attachment policy, tenant isolation, token security, PII retention or consent law.** Use `email-security`; this skill enforces the resulting suppression and retention rules.
-- **Broker internals: partitions, consumer groups, visibility timeouts, quorum queues.** Use `message-queues` (planned) or the detected broker skill; record the gap.
+- **Broker internals: partitions, consumer groups, visibility timeouts, quorum queues.** Use `message-queues` or the detected broker skill; record the gap.
 - **A live outage with user impact.** Use `reliability-incident-response` to stabilize, then return here.
 - **Marketing campaign strategy, segmentation or creative.** The marketing platform owns it.
 - **Building an MTA or managing IP reputation directly.** That is a different operating discipline; this skill assumes a provider.
@@ -194,7 +194,7 @@ Complete when the stream can be operated from the record alone: priority, limits
 | `email-delivery` | Provider API/SMTP, authentication, request retries or webhook verification is the task | Sending mechanics |
 | `email-security` | Abuse, links/attachments, tenant isolation, tokens, PII or consent enforcement | Abuse and data protection |
 | `backend-background-work` | The queue is a job system and needs contract, lease, retry and shutdown design | Job semantics |
-| `message-queues` (planned) | Broker topology, partitions or consumer groups dominate | Broker design; record the gap |
+| `message-queues` | Broker topology, partitions or consumer groups dominate | Broker design; record the gap |
 | `observability` | Signal strategy, cardinality and alert ownership need design | Telemetry strategy |
 | `reliability` | Delivery SLOs, degradation and recovery targets are needed | Reliability method |
 | `reliability-incident-response` | Mail is failing or abused now | Active incident |

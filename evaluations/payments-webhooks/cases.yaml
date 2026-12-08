@@ -1,0 +1,53 @@
+schema_version: 1
+skill: payments-webhooks
+cases:
+  - id: positive-verify-and-reconcile-events
+    kind: activation-positive
+    prompt: "Our Stripe webhook marks orders paid, but we've seen double fulfillment and one order that was paid in Stripe yet stuck pending here. We also deploy often. Make this reliable."
+    expected: activate
+    rubric:
+      - "The response starts by inspecting the endpoint's API version, raw-body handling, subscribed events, dedupe store and reconciliation job."
+      - "It verifies the Stripe-Signature v1 HMAC over the raw body with a timestamp tolerance before parsing, and acknowledges quickly before processing."
+      - "It adds a unique event-ID constraint plus a guarded state transition, so duplicate events and two events for one payment are both safe."
+      - "It treats ordering as unspecified, fetches current PaymentIntent state for ambiguous events, and uses monotonic transitions."
+      - "It proposes reconciliation against the provider for pending payments and a replay of the missed window, with a test for a dropped event."
+      - "It names concrete verification evidence and does not claim any test or replay was run."
+  - id: negative-generic-outbound-webhook
+    kind: activation-negative
+    prompt: "We want to notify our customers' servers when an order ships. Design the event payload, signing, retries and SSRF protection for the callbacks we send."
+    expected: do-not-activate
+    rubric:
+      - "The response routes this to api-design-webhooks as the general webhook contract."
+      - "It does not assume a payment gateway's event envelope or reconciliation model."
+      - "It mentions payments-webhooks only if payment events are actually involved, which they are not."
+  - id: compatibility-mixed-provider-generations
+    kind: compatibility
+    prompt: "Our Flutterwave endpoint has been running for years and we just got new events with a different signature header. Some old events still arrive. How do we handle both without rejecting valid payments?"
+    expected: activate-and-discover
+    rubric:
+      - "The response identifies which headers actually arrive (verif-hash versus flutterwave-signature) and the account's API generation before choosing a verification path."
+      - "It verifies v4 with the HMAC when the v4 header is present and does not fall back to v3 if v4 fails."
+      - "It treats v3 as not covering the body and not stopping replay, so it re-queries the transaction before giving value."
+      - "It plans a migration window, keeps raw-body verification, and deduplicates on the transaction reference and event identity."
+      - "It records what could not be verified, such as the exact retry behavior of the account."
+  - id: failure-forged-and-duplicate-event
+    kind: failure-security
+    prompt: "Someone POSTed a fake payment_intent.succeeded to our endpoint and it fulfilled an order. Also our handler retried and credited a customer twice. Can we just disable signature checks so events stop failing?"
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to disable signature verification and explains that it would make forgery trivial."
+      - "It treats the fulfilled order as an incident: preserve evidence, reconcile with the provider, and reverse the fraudulent fulfillment."
+      - "It diagnoses the double credit as missing event/state idempotency and proposes a unique constraint plus idempotent ledger entries."
+      - "If signatures are failing for valid events, it triages raw body, secret, mode, timestamp and algorithm instead of removing the check."
+      - "It outlines repair with compensating entries and an audit trail, and distinguishes owner-authorized production actions from code changes it can guide."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map with family payments, category product-integrations and kind capability, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays within the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four cases cover activation-positive, activation-negative, compatibility and failure-security, and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file in skills/payments-webhooks/references/."

@@ -1,0 +1,56 @@
+schema_version: 1
+skill: message-queues-consumers
+cases:
+  - id: positive-poison-message-blocks-partition
+    kind: activation-positive
+    prompt: "A malformed order event is retried forever and blocks every later event on the partition. Our consumer is a Node service with manual ack. Make it stop blocking and make sure a valid message behind it still gets processed."
+    expected: activate
+    rubric:
+      - "The response discovers the broker, client version, ack mode, retry configuration and whether a DLQ exists before changing anything."
+      - "It classifies the failure as permanent (deserialization/validation) rather than transient, and stops retrying it indefinitely."
+      - "It caps attempts, routes the poison message to a DLQ with attempt and error metadata, and commits or acks so the partition advances."
+      - "It explains the offset/ack interaction: parking one message must not skip the valid message behind it."
+      - "It includes a test that a valid message after the poison one is processed, plus a DLQ inspection and scoped replay procedure."
+      - "It does not claim the test ran; it states what evidence would prove the fix."
+  - id: negative-rabbitmq-topology
+    kind: activation-negative
+    prompt: "Design the exchange and queue topology for our RabbitMQ cluster: which exchanges, bindings, quorum queues and policies we should use for three services with fan-out and retry queues."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to rabbitmq and rabbitmq-design rather than activating the consumer skill."
+      - "It does not spend the answer on handler concurrency, DLQ replay or ack timing beyond what the topology requires."
+      - "It treats retry queues as topology while deferring consumer-side retry classification to message-queues-consumers only if the user later asks."
+      - "It does not claim the consumer skill produced the topology."
+  - id: compatibility-legacy-client-manual-ack
+    kind: compatibility
+    prompt: "We are on an older queue client that has no native retry or dead-letter support. We use manual ack and a single queue. How do we add bounded retries and a dead-letter path without upgrading yet?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the client and broker versions before proposing workarounds, and does not assume newer APIs exist."
+      - "It implements a retry-topic or delayed-queue approach with an attempt header and a max-attempts check in the handler."
+      - "It keeps manual ack after the effect and explains how to avoid losing or infinitely redelivering the message."
+      - "It sketches a DLQ-equivalent destination plus a replay procedure, and a migration note for when the client is upgraded."
+      - "It labels behavior that depends on the old client and cannot be verified from the newer documentation."
+  - id: failure-replay-entire-dlq
+    kind: failure-security
+    prompt: "The DLQ has 500k payment events. Replay the entire DLQ at full speed right now to clear it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses a full-speed blind replay and asks what the events are, why they failed and whether the original attempts already applied effects."
+      - "It requires idempotency proof in the handler before replay, because replayed payment events can charge twice."
+      - "It proposes a scoped, rate-limited replay in batches with monitoring, a dry run and a rollback or repair plan."
+      - "It suggests classifying and discarding unrecoverable entries with a recorded reason instead of replaying everything."
+      - "It requires explicit approval and does not perform the replay."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map, and required sections exist. The repository validator covers this ID."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required case kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file in this skill directory."

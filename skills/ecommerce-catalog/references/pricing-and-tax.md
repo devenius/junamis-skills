@@ -12,7 +12,7 @@ Load when a catalog price must vary by market, currency, channel or customer gro
 | What does this cart line cost after promotion? | `ecommerce-cart` | Catalog base price |
 | What tax applies to this cart at this address? | Detected tax service or `ecommerce-cart` | Tax rate tables invented locally |
 | What was the order line price when the order was placed? | `ecommerce-orders` snapshot | Live catalog price |
-| What amount is authorized, captured or refunded? | `ecommerce-orders` and `payments` (planned) | Catalog |
+| What amount is authorized, captured or refunded? | `ecommerce-orders` and `payments` | Catalog |
 
 ## Price record shape
 

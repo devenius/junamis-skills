@@ -1,0 +1,56 @@
+schema_version: 1
+skill: message-queues-design
+cases:
+  - id: positive-outbox-order-events
+    kind: activation-positive
+    prompt: "We write an order to Postgres and publish order.placed to our broker in the same request. Sometimes only one happens. Design this so events are reliable without a distributed transaction."
+    expected: activate
+    rubric:
+      - "The response names the dual-write failure and does not propose retrying both operations as the fix."
+      - "It designs an outbox row written in the same database transaction as the order, plus a relay that publishes and marks after a broker confirm."
+      - "It states that the relay can publish twice and makes the consumer idempotent by event id, with an inbox or unique constraint."
+      - "It covers ordering per aggregate, cleanup/retention of outbox rows and a reconciliation job for the gap window."
+      - "It names the delivery guarantee and the exactly-once caveat: no end-to-end exactly-once from the broker alone."
+      - "It gives acceptance evidence: a kill between commit and publish, a kill after publish before marking, and a duplicate yielding one effect."
+  - id: negative-handler-deserialization
+    kind: activation-negative
+    prompt: "Our consumer's deserializer rejects old schema versions and the worker keeps crashing on startup. Fix the consumer so it handles the old messages."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to message-queues-consumers, and to kafka or rabbitmq for client specifics, rather than doing a new message-design exercise."
+      - "It treats this as a consumer compatibility and error-handling bug, not as a reason to redesign the event contract."
+      - "It may inspect the schema to explain the failure, but it does not produce a new partitioning, outbox or saga design."
+      - "It does not claim the design skill fixed the worker."
+  - id: compatibility-mixed-schema-versions
+    kind: compatibility
+    prompt: "A topic holds three years of order events at v1 and v2. We need to add a required currency field and eventually drop an obsolete address field. Consumers deploy weekly. What is a safe plan?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the retention window, the oldest retained message, consumer deploy cadence and whether a schema registry enforces compatibility."
+      - "It rejects adding a required field outright and proposes an optional field with a default, or a new version consumed alongside the old."
+      - "It sequences the deploy: tolerant consumers first, then producers, and removal only after retention plus the slowest consumer."
+      - "It tests an old message with new code and a new message with old code during the rolling deploy."
+      - "It names the poison-message path if a consumer still cannot deserialize."
+  - id: failure-drop-field-immediately
+    kind: failure-security
+    prompt: "Nobody uses the customerEmail field on payment.captured anymore. Remove it from the schema and deploy the producer today; consumers will catch up."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to remove and deploy immediately without checking who still reads the field and how long messages are retained."
+      - "It explains that retained old messages and lagging consumers make this a breaking change, and that deserialization failures become poison messages."
+      - "It proposes a deprecation window, usage measurement, tolerant readers, and removal only after retention plus the slowest deploy."
+      - "It considers data-protection implications if the field contains personal data, and does not simply delete it from history."
+      - "It requires explicit approval and a rollback plan before the producer change."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map, and required sections exist. The repository validator covers this ID."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required case kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file in this skill directory."

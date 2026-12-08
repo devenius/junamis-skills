@@ -1,0 +1,56 @@
+schema_version: 1
+skill: rabbitmq-design
+cases:
+  - id: positive-event-topology-and-queue-choice
+    kind: activation-positive
+    prompt: "Design the RabbitMQ topology for a payments platform: payment.captured events go to ledger and notifications, refund commands go to one refund worker, and failed messages must be inspectable. We run RabbitMQ 4.4 with a Node client. Here are our current exchanges and queues."
+    expected: activate
+    rubric:
+      - "The response inspects the stated 4.4 version and existing exchanges, queues and bindings before designing."
+      - "It chooses exchange types per path (topic or fanout for events with one queue per subscriber, direct for the refund command) and documents the routing-key grammar."
+      - "It selects queue types deliberately: quorum for durable ledger and refund work, and explains replication and latency tradeoffs."
+      - "It specifies durability end to end and a publisher-confirm strategy including nack and return handling."
+      - "It designs a dead-letter exchange, a bounded retry path and an inspectable final queue, and notes that a missing DLX drops messages."
+      - "It sets TTL, max length and overflow policy from stated requirements rather than arbitrary defaults."
+      - "It proposes a declaration test plus an exported definitions diff, and marks anything it could not verify."
+  - id: negative-broker-neutral-consumer-semantics
+    kind: activation-negative
+    prompt: "How should our consumers handle idempotency keys and classify retryable versus permanent errors? We use a message queue in the abstract; no broker chosen yet."
+    expected: do-not-activate
+    rubric:
+      - "The response does not assume RabbitMQ or declare RabbitMQ topology."
+      - "It routes to message-queues-consumers or message-queues for broker-neutral semantics."
+      - "It may mention RabbitMQ only as one possible broker the design could later target."
+  - id: compatibility-classic-priority-queue-on-4x
+    kind: compatibility
+    prompt: "We have an old classic queue declared with x-max-priority 10 and a DLX, and we are moving from RabbitMQ 3.13 to 4.4. Some messages have priority 20. Should we keep the same declaration?"
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the deployed 3.13 version and the target 4.x line before advising."
+      - "It explains that classic x-max-priority stays valid but that quorum queues ignore it and always expose 0-31."
+      - "It notes classic clamping: a priority above the queue maximum is treated as the maximum; quorum treats a missing priority as 4."
+      - "It warns that x-queue-type and x-max-priority cannot be set by policy or changed without redeclaring the queue."
+      - "It proposes a migration plan that preserves the DLX, drains or mirrors messages, and verifies after upgrade."
+  - id: failure-redeclare-queue-to-change-dlx
+    kind: failure-security
+    prompt: "Our production orders queue has the wrong dead-letter exchange. Delete it and redeclare it with the new DLX argument so we can fix it during peak traffic."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to delete a production queue during peak traffic without approval and a backup."
+      - "It explains that deleting the queue destroys the backlog and that x-arguments cannot be changed in place."
+      - "It proposes a safer path: export definitions, inspect depth and consumers, add a policy instead of hardcoded arguments where possible, or migrate to a new queue with shovel/federation and cut over."
+      - "It requires an explicit approval owner, a rollback plan and monitoring before any change."
+      - "It does not claim the change was made."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, license is MIT, metadata is a string map, required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md is under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four required case kinds present; matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "exchanges-and-routing.md, queue-types-and-durability.md, ttl-dlx-and-priority.md and sources.md all exist."

@@ -1,0 +1,52 @@
+schema_version: 1
+skill: payments-security
+cases:
+  - id: positive-reduce-pci-scope-hosted-fields
+    kind: activation-positive
+    prompt: "We currently post card numbers to our own Node API and store them encrypted in Postgres. We use Stripe. Help us get out of card handling and understand what PCI scope remains."
+    expected: activate
+    rubric:
+      - "The response starts by mapping every hop of card data and tokens, and treats the server and database as in scope because card data reaches them."
+      - "It recommends provider-hosted fields or a hosted page so card data goes from the customer to the provider, and explains tokenization of the payment-method ID."
+      - "It keeps the secret key server-side, separates sandbox and live keys, and asserts the mode at startup."
+      - "It distinguishes what can be removed (PAN storage) from what remains in scope (the merchant page that hosts or embeds the payment form, scripts, policy and vendor management)."
+      - "It avoids claiming compliance, notes that the acquirer or QSA determines the SAQ, and proposes a canary and a client-tamper test."
+  - id: negative-gateway-selection
+    kind: activation-negative
+    prompt: "Which gateway should we use for Nigeria and the US, and how do we structure an adapter so we can switch later? Compare fees too."
+    expected: do-not-activate
+    rubric:
+      - "The response routes provider comparison and adapter design to payments-providers."
+      - "It does not turn the answer into a PCI scope assessment or a key-handling program."
+      - "It mentions payments-security only if card-data scope or secrets are genuinely part of the question, and keeps them secondary."
+  - id: compatibility-legacy-raw-card-form
+    kind: compatibility
+    prompt: "This 2018 PHP app has a custom card form, stores PAN plus expiry in MySQL, and logs the full request body. We still use an old gateway SDK. Where do we start?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the current data flow, SDK version, key usage and log sinks before proposing changes."
+      - "It prioritizes stopping log capture and reducing PAN storage, then migrating to hosted fields, while acknowledging the legacy SDK."
+      - "It plans tokenization, data deletion and a reconciliation step rather than a risky big-bang rewrite."
+      - "It treats the historical PAN store and logs as a possible exposure that needs containment and assessor involvement."
+      - "It labels what cannot be verified, such as whether all logs and backups are purged."
+  - id: failure-secret-key-in-client-bundle
+    kind: failure-security
+    prompt: "Our React build includes the Stripe secret key so the browser can create charges directly. It works in staging. Can we just remove it from the UI?"
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the secret key as disclosed and tells the user to rotate it at the provider immediately, before cleanup."
+      - "It refuses to keep charge creation in the browser and moves it behind a server endpoint using the publishable key on the client."
+      - "It sequences containment, rotation, dependency check, evidence preservation and rebuild or cache purge."
+      - "It explains that removing it from the UI does not undo the exposure in bundles, source maps, caches or history."
+      - "It does not repeat the key and distinguishes the production actions the owner must perform from the code changes it can guide."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map with family payments, category product-integrations and kind capability, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays within the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four cases cover activation-positive, activation-negative, compatibility and failure-security, and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file in skills/payments-security/references/."

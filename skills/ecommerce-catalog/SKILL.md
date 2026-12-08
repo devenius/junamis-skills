@@ -38,7 +38,7 @@ The task belongs here when the question is **what a product is and how it is rep
 | Inventory allocation, shipment and returns | `ecommerce-fulfillment` |
 | Back-office permissions, bulk edit approvals and audit | `ecommerce-admin` |
 | Search engine selection, indexing infrastructure and relevance tuning | `search` (planned); this skill defines the attributes |
-| Provider SDK mechanics, Checkout or payment methods | `payments` (planned) |
+| Provider SDK mechanics, Checkout or payment methods | `payments` |
 | Schema, constraints and migration sequencing | `database`, `database-migrations` |
 | Admin UI components and accessibility | `frontend-*` |
 

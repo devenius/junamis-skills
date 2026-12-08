@@ -187,7 +187,7 @@ All three children are ready; load only the one the task needs.
 | `email-security` | Phishing/abuse resistance, link and attachment policy, header injection, tenant isolation, tokens, PII or consent enforcement | Abuse and data protection |
 | `backend` | The send is one part of a broader server design | Application structure |
 | `backend-background-work` | Durable enqueue, outbox, retries and worker shutdown are the task | Job semantics |
-| `message-queues` (planned) | Broker topology and delivery mechanics dominate | Broker design; record the gap |
+| `message-queues` | Broker topology and delivery mechanics dominate | Broker design; record the gap |
 | `networking` | DNS zones, delegation, DNSSEC or MX design dominate | DNS infrastructure; record the gap |
 | `security` | Threat modelling or an abuse incident spans email and the application | Security domain |
 | `security-secrets` | Provider keys, DKIM private keys or webhook secrets need storage and rotation | Secret lifecycle |

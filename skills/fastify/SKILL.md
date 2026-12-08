@@ -33,7 +33,7 @@ Outcome: an inventory of the installed stack, a primary child selected with reas
 - The task is narrowly about JSON Schema, Ajv options, serialization or OpenAPI: use `fastify-contracts`.
 - The task is narrowly about Pino redaction, metrics, shutdown, security plugins or benchmarks: use `fastify-operations`.
 - The task is generic HTTP semantics, resource naming, pagination or error envelopes: use `backend-http-api` or `api-design`.
-- The task is choosing a database, auth provider, broker or hosting platform: use `database`, `authentication`, `message-queues` (planned) or `devops`.
+- The task is choosing a database, auth provider, broker or hosting platform: use `database`, `authentication`, `message-queues` or `devops`.
 - The runtime is blocked, leaking handles or mishandling signals below Fastify: use `nodejs-runtime`.
 - Users are failing in production right now: stabilise and roll back with `reliability-incident-response`.
 
@@ -83,7 +83,7 @@ If the lockfile and `package.json` disagree, treat the lockfile as the installed
 | Why is input accepted/rejected, or why is an output field missing? | `fastify-contracts` | JSON Schema, Ajv, serialization, shared schemas, OpenAPI |
 | Why is the service hard to operate? | `fastify-operations` | Pino, metrics, health, shutdown, security plugins, benchmarks |
 
-Cross-domain composition, only as required: `backend`/`backend-http-api` for HTTP semantics; `nodejs`/`nodejs-runtime` for process behavior; `typescript`/`typescript-contracts` for typed handlers and schemas; `api-design`/`api-design-rest` for resources and errors; `authentication`/`authentication-authorization` for policy; `database`/`database-transactions` for persistence; `message-queues` (planned) for background work; `testing`/`testing-integration` for strategy; `observability` for telemetry. Do not load all of them for one route.
+Cross-domain composition, only as required: `backend`/`backend-http-api` for HTTP semantics; `nodejs`/`nodejs-runtime` for process behavior; `typescript`/`typescript-contracts` for typed handlers and schemas; `api-design`/`api-design-rest` for resources and errors; `authentication`/`authentication-authorization` for policy; `database`/`database-transactions` for persistence; `message-queues` for background work; `testing`/`testing-integration` for strategy; `observability` for telemetry. Do not load all of them for one route.
 
 ### Baseline review
 
@@ -155,7 +155,7 @@ Children, advisory and independently selectable:
 - `fastify-contracts` — JSON Schema, Ajv, serialization, shared schemas and OpenAPI.
 - `fastify-operations` — Pino, health, shutdown, security plugins and benchmarks.
 
-Cross-domain, only as required: `backend`, `backend-http-api`, `backend-architecture`; `nodejs`, `nodejs-runtime`; `typescript`, `typescript-contracts`; `api-design`, `api-design-rest`; `authentication`, `authentication-authorization`; `database`, `database-transactions`; `message-queues` (planned); `testing`, `testing-integration`; `observability`, `observability-logging`; `devops-deployment`, `docker`, `kubernetes`.
+Cross-domain, only as required: `backend`, `backend-http-api`, `backend-architecture`; `nodejs`, `nodejs-runtime`; `typescript`, `typescript-contracts`; `api-design`, `api-design-rest`; `authentication`, `authentication-authorization`; `database`, `database-transactions`; `message-queues`; `testing`, `testing-integration`; `observability`, `observability-logging`; `devops-deployment`, `docker`, `kubernetes`.
 
 ## External recommendations
 

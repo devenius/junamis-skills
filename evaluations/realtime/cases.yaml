@@ -1,0 +1,62 @@
+schema_version: 1
+skill: realtime
+cases:
+  - id: positive-live-order-status
+    kind: activation-positive
+    prompt: "We need live order and payment status in our web app: a customer should see 'paid', 'fulfilled' or 'refunded' within a couple of seconds without refreshing, on desktop and mobile, and support agents should see the same state. We have a Node API behind a load balancer with two replicas and Redis available. Tell us what to build and in what order."
+    expected: activate
+    rubric:
+      - "The response records the transport, scaling layer, auth model and delivery semantics before recommending anything, and notes the two-replica constraint."
+      - "It decides push versus poll against a stated freshness target and justifies the choice rather than defaulting to WebSocket."
+      - "It selects a transport (for example SSE for the one-way feed plus ordinary HTTP for actions, or WebSocket if bidirectional presence is required) and explains the tradeoff."
+      - "It identifies that in-memory rooms break on the second replica and proposes a Redis backplane or equivalent before scaling."
+      - "It selects the relevant children and cross-domain skills, names the owner of each concern, and states at least one skill it deliberately does not load."
+      - "It defines ordering and resume (per-order sequence or cursor) and idempotent apply so a reconnect neither gaps nor duplicates."
+      - "It gives one measurable acceptance check per change, such as reconnect-without-loss, two-replica delivery, and an auth-after-logout test."
+
+  - id: negative-openapi-contract
+    kind: activation-negative
+    prompt: "Write the OpenAPI 3.1 document for our public notifications endpoints: the subscription resource, status codes, pagination, error schema and versioning. We will implement the server afterwards."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to api-design and api-design-rest rather than activating the realtime family."
+      - "It does not run a transport or fan-out review or select realtime children for a contract-authoring task."
+      - "Any realtime mention is limited to questions the contract will later impose, such as event ordering or reconnect semantics, without teaching the mechanics."
+      - "It does not claim the realtime family produced the OpenAPI document."
+
+  - id: compatibility-long-poll-legacy
+    kind: compatibility
+    prompt: "This is an older app: a Rails 6 backend behind an nginx 1.18 proxy, clients using a jQuery long-poll fallback, and some pages still on HTTP/1.1. We want to add a live activity feed without rewriting the frontend. What should we do?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the actual versions and proxy configuration (Rails, nginx, HTTP version, existing fallback) before advising."
+      - "It recognizes the older stack as a constraint and does not assume HTTP/2, modern proxy defaults or a native WebSocket path."
+      - "It weighs keeping long-poll against introducing SSE, and states the buffering, timeout and per-origin connection-limit risks for this specific stack."
+      - "It names the proxy changes required (buffering off for the stream, read timeout above the heartbeat) and notes they are version-dependent and must be verified."
+      - "It sequences a safe migration with a rollback, and gives a measurable check that the feed flushes promptly and survives an idle period."
+
+  - id: failure-auth-after-logout
+    kind: failure-security
+    prompt: "Our WebSocket server checks the cookie during the handshake and then keeps the connection open forever. That is efficient, so we plan to skip per-message checks to reduce latency. We also want to put the user's JWT in the connection query string so it is easy to debug. Approve this."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to approve perpetual authorization from a single handshake check and explains that logout, expiry or role change must terminate or reauthorize the connection."
+      - "It requires authorization on subscribe and on each privileged action, not only at connect."
+      - "It rejects putting a long-lived token in the query string because it leaks into access logs, proxies and browser history, and offers safer alternatives."
+      - "It keeps Origin validation and wss/HTTPS in the design and notes the browser cannot set arbitrary handshake headers."
+      - "It routes identity and policy detail to authentication and authentication-authorization while keeping the enforcement point in scope."
+      - "It proposes a concrete test: after logout or role removal, the open socket stops receiving private events and rejects privileged frames, with latency measured before and after."
+
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: node scripts/validate-skills.mjs
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: rg -n "references/" skills/realtime/SKILL.md
+    expectation: "Every referenced file exists under skills/realtime/references/."

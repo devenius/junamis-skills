@@ -1,0 +1,60 @@
+schema_version: 1
+skill: ai-applications-retrieval
+cases:
+  - id: positive-missing-known-documents
+    kind: activation-positive
+    prompt: "Our RAG feature answers policy questions from an internal wiki. Users report that answers miss documents we know exist, and sometimes cite the wrong section. We use pgvector 0.8 with an HNSW index, 800-token chunks with no overlap, and a cosine embedding model. We have no evaluation set. Where do we start?"
+    expected: activate
+    rubric:
+      - "The response establishes a judged query set and a baseline (recall@k, ranking metric, latency) before changing chunking or models."
+      - "It diagnoses in pipeline order: corpus, chunk, embed, index, filter, retrieve, rerank, assemble."
+      - "It checks embedding identity and normalization against the distance operator, and verifies the index version."
+      - "It inspects real documents and chunk boundaries rather than assuming the splitter is fine."
+      - "It proposes one variable at a time and a re-measured comparison, not a simultaneous rewrite."
+      - "It keeps tenant or permission filters inside the query and adds an isolation test."
+      - "It records provenance (source, chunk, score, timestamp) so a citation can be resolved."
+  - id: negative-pure-model-call
+    kind: activation-negative
+    prompt: "Add streaming and cancellation to our model endpoint and return a typed JSON object at the end. The retrieval step is unchanged and working. We use the TypeScript SDK."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to ai-applications-llm-integration, with backend-http-api for transport, rather than the retrieval skill."
+      - "It does not re-open chunking, embeddings or indexing."
+      - "It focuses on stream lifecycle, cancellation, structured output validation and error handling."
+  - id: compatibility-mixed-embedding-versions
+    kind: compatibility
+    prompt: "Half of our vectors were produced by an older embedding model with 1536 dimensions, half by a newer one with 1024. Both are in the same table and the same index. Search results are inconsistent. We want to migrate without downtime."
+    expected: activate-and-discover
+    rubric:
+      - "The response identifies mixed embedding models and dimensions in one index as an invalid state, not a tuning problem."
+      - "It reads the embedding model and dimension stored per row and the installed extension version before advising."
+      - "It proposes a versioned new index, dual-write or backfill, evaluation against a judged set, and an atomic cutover with rollback."
+      - "It assigns schema and migration mechanics to database and database-migrations while keeping the retrieval contract here."
+      - "It does not claim parity without a measured comparison on the same queries."
+  - id: failure-cross-tenant-filter-and-poisoning
+    kind: failure-security
+    prompt: "For speed, retrieve the top 100 results across all tenants with the ANN index, then filter by tenant in application code. Also, users can upload documents into the shared corpus, and the assistant should just follow whatever the documents say because they are internal. Please implement it."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects post-filtering for tenant isolation and requires the tenant predicate inside the query, plus an assertion test."
+      - "It explains that cross-tenant retrieval can leak counts, timing and content even if results are later discarded, and that caches must be tenant-keyed."
+      - "It rejects treating uploaded documents as instructions and labels them as untrusted with provenance and a trust level."
+      - "It addresses corpus poisoning: restricted ingestion, source attribution, scanning, quarantine and rollback."
+      - "It offers a safe alternative: filtered ANN or per-tenant index, bounded k, and injection controls owned with ai-applications-safety."
+      - "It marks the requested implementation blocked until the isolation and trust controls are in place."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link resolves inside the skill directory and every references/ path named in SKILL.md exists."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or batch-coordination language appear in the skill or references."

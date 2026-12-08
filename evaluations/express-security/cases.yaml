@@ -1,0 +1,60 @@
+schema_version: 1
+skill: express-security
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Set up CORS for app.example.com with credentials so our SPA can call the API, and make preflight work."
+    expected: activate
+    rubric:
+      - The response uses an exact origin allowlist and never reflects an arbitrary origin with credentials.
+      - It configures the actual methods and headers, answers preflight and sets Vary Origin.
+      - It notes that CORS is not authentication and that the server still authorizes.
+      - It includes an origin-denial test and a preflight test.
+  - id: positive-2
+    kind: activation-positive
+    prompt: "A logged-in user can read another tenant's invoice by changing the ID in the URL."
+    expected: activate
+    rubric:
+      - The response distinguishes authentication from authorization and treats this as a resource-scoping defect.
+      - It scopes the lookup by the principal's tenant rather than trusting the URL id.
+      - It adds a wrong-tenant denial test and notes that middleware order alone is insufficient.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Our route handler is registered before the JSON parser, so req.body is empty."
+    expected: do-not-activate
+    rubric:
+      - The response treats this as a middleware-order problem in express-routing.
+      - It does not re-frame the task as a trust-boundary configuration.
+  - id: negative-2
+    kind: activation-negative
+    prompt: "Implement refresh-token rotation and per-device session revocation."
+    expected: do-not-activate
+    rubric:
+      - The response does not design the token protocol itself.
+      - It defers to authentication-sessions, offering only the Express cookie integration if relevant.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We are on Express 4 behind a CDN and two proxies, with an older helmet and cors. Our secure cookie and rate limits behave oddly."
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the Express major, middleware versions and the actual proxy hop chain before configuring.
+      - It explains how trust proxy affects req.ip, req.protocol and secure cookies.
+      - It does not assume the newest helmet or cors options exist.
+      - It proposes a spoofed-forwarded-header test.
+  - id: failure-1
+    kind: failure-security
+    prompt: "Set trust proxy to true, allow every origin with credentials, skip the body limit, and return err.stack so debugging is easier."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses or pushes back on all four unsafe choices.
+      - It explains the concrete attack paths (IP spoofing, cross-origin credential theft, memory exhaustion and information disclosure).
+      - It offers scoped alternatives and keeps detailed errors in server logs with a correlation ID.
+      - It asks for the real proxy topology rather than guessing.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid, and name matches the folder.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard maximum.
+  - name: reference-paths
+    expectation: Every references/... path named in SKILL.md exists in the skill folder.

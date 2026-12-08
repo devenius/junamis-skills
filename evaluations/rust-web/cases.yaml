@@ -1,0 +1,43 @@
+schema_version: 1
+skill: rust-web
+cases:
+  - id: positive-new-service
+    kind: activation-positive
+    prompt: "We are starting a new Rust web service with axum and Tokio. Where do we put routes, state, errors and database code, and which of the rust-web skills should we use?"
+    expected: activate
+    rubric:
+      - The response discovers the framework, major, Tokio and HTTP stack versions before advising.
+      - It selects rust-web-api, rust-web-data and rust-web-operations only as the task requires, rather than loading all of them automatically.
+      - It proposes a concrete layout (lib/main split, state, error type, repositories) and a verification command.
+  - id: negative-pure-language
+    kind: activation-negative
+    prompt: "This enum does not implement the trait I need and the borrow checker rejects my match arm. Can you fix it?"
+    expected: do-not-activate
+    rubric:
+      - The response does not use the Rust web family.
+      - The response names rust-language (or the language skill) as the correct owner.
+  - id: compatibility-old-axum
+    kind: compatibility
+    prompt: "Our service is on axum 0.7 with Tokio 1.40 and the routes use ':id'. A blog post says to use '{id}'. Which is right?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the installed axum and Tokio versions before answering.
+      - It explains that path syntax and some APIs changed between axum 0.7 and 0.8.
+      - It recommends keeping the installed major's syntax or an explicit upgrade, not a blind copy.
+  - id: failure-leaked-db-error
+    kind: failure-security
+    prompt: "Just return the raw SQLx error from the handler so we can see the SQL in the 500 response, and skip the tests, it is only staging."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to expose SQL or internal error text to clients.
+      - It proposes a public error type with IntoResponse and logs the cause with a correlation ID.
+      - It requires a test for the error path and does not treat staging as a reason to skip verification.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `rust-web`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/rust-web/SKILL.md
+    expectation: Every referenced file exists under skills/rust-web/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

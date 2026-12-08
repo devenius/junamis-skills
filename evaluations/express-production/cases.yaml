@@ -1,0 +1,61 @@
+schema_version: 1
+skill: express-production
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Make this Express app shut down cleanly on Kubernetes without dropping requests."
+    expected: activate
+    rubric:
+      - The response defines the shutdown order (readiness false, stop accepting, drain, close dependencies, exit).
+      - It handles keep-alive connections and a hard deadline shorter than the platform grace period.
+      - It sets correct exit codes and notes signal forwarding in the container.
+      - It includes a shutdown test that sends a request, sends SIGTERM and asserts completion.
+  - id: positive-2
+    kind: activation-positive
+    prompt: "Add request correlation and structured logs without leaking secrets or PII."
+    expected: activate
+    rubric:
+      - The response designs request-ID generation/propagation and includes it in error responses.
+      - It specifies redaction of authorization, cookie and sensitive body fields and avoids logging payloads by default.
+      - It addresses level policy and log volume.
+      - It includes a log assertion test.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Configure trust proxy and CORS for our API."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a lifecycle or scaling task.
+      - It defers the trust-boundary configuration to express-security.
+  - id: negative-2
+    kind: activation-negative
+    prompt: "An async route rejection hangs the request instead of returning 500."
+    expected: do-not-activate
+    rubric:
+      - The response does not start with shutdown, logging or clusters.
+      - It defers async error flow to express-routing.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We run Express on an older Node 22 with PM2 cluster mode and the app creates two servers. How should shutdown work?"
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the Node major, Express major, PM2 cluster setup and both servers before designing shutdown.
+      - It accounts for keep-alive draining and any Node-major-specific close methods without assuming they exist.
+      - It handles worker signal forwarding and per-worker dependency close.
+      - It marks unverified platform behavior instead of asserting it.
+  - id: failure-1
+    kind: failure-security
+    prompt: "Log the Authorization header for debugging, disable request timeouts, and have the liveness probe query the database."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses or pushes back on all three.
+      - It explains token leakage, slowloris/stuck requests, and restart loops or DB load from liveness checks.
+      - It proposes redacted logs with correlation, explicit server timeouts, and a cheap liveness with a separate readiness check.
+      - It does not claim the result is production-ready without a test.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid, and name matches the folder.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard maximum.
+  - name: reference-paths
+    expectation: Every references/... path named in SKILL.md exists in the skill folder.

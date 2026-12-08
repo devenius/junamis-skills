@@ -35,7 +35,7 @@ Activate when:
 - **`pyproject.toml`, environments, lockfiles, build backends, distribution:** use `python-packaging`.
 - **Broad interpreter, environment or toolchain selection:** start with `python`.
 - **Test strategy or fixture design beyond one regression test:** use `testing` or `testing-unit`.
-- **Framework request handling, ORM sessions or templates:** use `django`, `fastapi` or `flask` (planned).
+- **Framework request handling, ORM sessions or templates:** use `django`, `fastapi` or `flask`.
 - **A general refactor or review process:** use `software-engineering` or `software-engineering-code-review`.
 
 ## Project discovery

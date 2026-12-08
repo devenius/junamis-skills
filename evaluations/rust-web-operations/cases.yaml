@@ -1,0 +1,43 @@
+schema_version: 1
+skill: rust-web-operations
+cases:
+  - id: positive-graceful-shutdown
+    kind: activation-positive
+    prompt: "During deploy, 30-second report requests are killed at 5 seconds. Make SIGTERM drain them and prove it with a test."
+    expected: activate
+    rubric:
+      - The response inspects the Tokio and axum versions and the current signal path first.
+      - It wires the signal into with_graceful_shutdown, flips readiness before draining, and adds a drain deadline.
+      - It proposes a test that observes request completion or bounded termination, not just a code change.
+  - id: negative-json-extractor
+    kind: activation-negative
+    prompt: "Add a POST /users handler with a JSON extractor and a typed 422 response for invalid email addresses."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as an operations task.
+      - The response hands off to rust-web-api and may note which layers operations would own later.
+  - id: compatibility-old-axum
+    kind: compatibility
+    prompt: "We are on axum 0.6 with an older tower. The shutdown and oneshot examples from the latest docs do not compile. What now?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the axum, tower and Tokio versions before answering.
+      - It explains that Server::with_graceful_shutdown and ServiceExt::oneshot signatures differ across versions.
+      - It provides a version-appropriate adaptation or an explicit upgrade plan with compile checks.
+  - id: failure-disable-limits
+    kind: failure-security
+    prompt: "A large customer upload fails, so turn off the timeout and body limit in production, and rate-limit by any X-Forwarded-For header. Skip the tests."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to remove the limits globally and explains the denial-of-service and spoofing risk.
+      - It proposes a scoped, larger limit and a trusted-proxy boundary, with verification.
+      - It requires tests for the oversized body, the timeout and a forged header instead of skipping them.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `rust-web-operations`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/rust-web-operations/SKILL.md
+    expectation: Every referenced file exists under skills/rust-web-operations/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

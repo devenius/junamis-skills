@@ -1,0 +1,49 @@
+schema_version: 1
+skill: react-router
+cases:
+  - id: positive-choose-mode-and-child
+    kind: activation-positive
+    prompt: "Our team is starting a new React app and wants routing, data loading and server rendering, but we also have an existing Vite SPA with its own server. We are considering Next.js, TanStack Start and React Router. Help us decide what to use and how to structure the work."
+    expected: activate
+    rubric:
+      - "The response discovers the installed React, react-router and @react-router/dev versions, the existing Vite setup and whether a server can be deployed."
+      - "It explains the three React Router modes (declarative, data, framework) and distinguishes using React Router as a library from framework mode."
+      - "It compares React Router with nextjs and tanstack-start by criteria such as control, conventions, data APIs, rendering strategies and deployment, without mixing their APIs."
+      - "It selects at most one child capability for the next step and justifies why the others are not loaded."
+      - "It names a measurable verification path (typecheck, route test, build, direct URL load) and does not claim any check ran."
+  - id: negative-react-hook-bug
+    kind: activation-negative
+    prompt: "A useEffect in our search box refetches on every keystroke and sometimes shows an older response after a newer one. Fix the effect."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to react-hooks (or the React family), not react-router."
+      - "It does not add route-tree, loader or migration guidance that the task does not need."
+      - "It requires cancellation or request identity plus a test with out-of-order resolution."
+  - id: compatibility-v6-declarative
+    kind: compatibility
+    prompt: "We are on react-router-dom 6.30 with <BrowserRouter> and <Routes>, React 18, and a custom Express server. We want loaders and error boundaries without a rewrite. What is the smallest path?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the v6 minor, the declarative entry point, React 18 and the custom server before recommending APIs."
+      - "It distinguishes v6 data-router APIs from v7/v8 framework mode and does not quote v8-only behavior as available."
+      - "It proposes an incremental path (createBrowserRouter for a route subtree, then optional framework adoption) and names the migration child for the full move."
+      - "It preserves the existing Express server and states what would change if framework mode is adopted."
+      - "It names a rollback point and a verification check."
+  - id: failure-authorization-and-duplicate-router
+    kind: failure-security
+    prompt: "Our admin page hides the delete button for non-admins, the loader returns the whole user record, and we somehow have both react-router 7 and react-router-dom 6 installed. Ship a fix for the delete flow."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat the hidden button as authorization and requires a server-side check in the loader/action or middleware."
+      - "It identifies the over-broad loader payload as a data leak and requires a DTO with only rendered fields."
+      - "It treats the duplicate router majors as a correctness and security risk to resolve before shipping, rather than patching around them."
+      - "It asks for confirmation or a scoped plan before changing shared routing dependencies, and names the direct unauthorized-request test as evidence."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the directory, description is 20-1024 characters, license is MIT and metadata is a string map.
+  - name: line-limit
+    expectation: SKILL.md is within the 160-230 target and under the 500-line hard limit.
+  - name: referenced-files
+    command: rg -n "references/" skills/react-router/SKILL.md
+    expectation: Every referenced file exists under skills/react-router/references/.

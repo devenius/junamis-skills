@@ -44,7 +44,7 @@ All pages cited by this skill were opened and checked on 2026-12-08. The specifi
 - A feature name without its minimum version, when the project's `go` directive is older.
 - Community tutorials as authority for language semantics.
 - A benchmark or allocation number from another machine as the user's result.
-- `go-web-*` planned guidance as if it were shipped.
+- `go-web-*` guidance as if it were loaded.
 
 ## Sources
 

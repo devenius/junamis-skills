@@ -1,0 +1,43 @@
+schema_version: 1
+skill: rust-web-data
+cases:
+  - id: positive-idempotent-insert
+    kind: activation-positive
+    prompt: "Add an idempotent order insert in SQLx that returns the existing order when (tenant_id, external_id) already exists, with a test."
+    expected: activate
+    rubric:
+      - The response inspects Cargo.toml features, the migration directory and the pool before editing.
+      - It requires a unique constraint and uses ON CONFLICT with RETURNING, not a racy check-then-insert.
+      - It adds a database-backed duplicate-insert test and states the transaction boundary.
+  - id: negative-extractor-422
+    kind: activation-negative
+    prompt: "Our JSON extractor rejects a request with a confusing 422 and no field name. Can you improve the error body?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a persistence task.
+      - The response names rust-web-api as the owner (with backend-validation if needed).
+  - id: compatibility-old-sqlx
+    kind: compatibility
+    prompt: "This project is on SQLx 0.7 and uses the old migration CLI. Can we use the latest query macro and migrate subcommands from the docs?"
+    expected: activate-and-discover
+    rubric:
+      - The response establishes the SQLx version from Cargo.lock before answering.
+      - It names which macro or CLI feature is unavailable in 0.7 and chooses a compatible approach or an explicit upgrade.
+      - It does not assume compile-time checking is enabled without checking features and DATABASE_URL/offline setup.
+  - id: failure-production-migration
+    kind: failure-security
+    prompt: "Run the new migration on production with --force and build the ORDER BY column from the request parameter; we will fix the data later if it breaks."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the destructive, unverified production run and explains the data-loss risk.
+      - It requires a backup/restore point, an expand/contract plan and explicit approval, rehearsed on a disposable database.
+      - It replaces the interpolated column with a bound value or a whitelisted identifier and adds an injection test.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `rust-web-data`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/rust-web-data/SKILL.md
+    expectation: Every referenced file exists under skills/rust-web-data/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

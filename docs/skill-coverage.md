@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 436 |
-| Planned | 166 |
-| Priority plans (deeply authored) | 34 |
-| Scoped outlines (anchored, to expand) | 132 |
+| Ready | 464 |
+| Planned | 138 |
+| Priority plans (deeply authored) | 19 |
+| Scoped outlines (anchored, to expand) | 119 |
 
 ## By category
 
@@ -21,8 +21,8 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | foundation | 27 | 0 | 27 |
 | languages | 48 | 15 | 63 |
 | web-frontend | 66 | 10 | 76 |
-| full-stack | 29 | 8 | 37 |
-| backend | 57 | 24 | 81 |
+| full-stack | 33 | 4 | 37 |
+| backend | 81 | 0 | 81 |
 | mobile-desktop | 37 | 8 | 45 |
 | data-persistence | 56 | 33 | 89 |
 | security-identity | 22 | 0 | 22 |
@@ -198,6 +198,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `nuxt-data-rendering` — `skills/nuxt-data-rendering`
 - `nuxt-deployment` — `skills/nuxt-deployment`
 - `nuxt-frontend` — `skills/nuxt-frontend`
+- `react-router` — `skills/react-router`
+- `react-router-migration` — `skills/react-router-migration`
+- `react-router-rendering` — `skills/react-router-rendering`
+- `react-router-routing` — `skills/react-router-routing`
 - `sveltekit` — `skills/sveltekit`
 - `sveltekit-backend` — `skills/sveltekit-backend`
 - `sveltekit-deployment` — `skills/sveltekit-deployment`
@@ -225,6 +229,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `django-data` — `skills/django-data`
 - `django-deployment` — `skills/django-deployment`
 - `django-security` — `skills/django-security`
+- `express` — `skills/express`
+- `express-production` — `skills/express-production`
+- `express-routing` — `skills/express-routing`
+- `express-security` — `skills/express-security`
 - `fastapi` — `skills/fastapi`
 - `fastapi-api` — `skills/fastapi-api`
 - `fastapi-concurrency` — `skills/fastapi-concurrency`
@@ -234,6 +242,18 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `fastify-architecture` — `skills/fastify-architecture`
 - `fastify-contracts` — `skills/fastify-contracts`
 - `fastify-operations` — `skills/fastify-operations`
+- `flask` — `skills/flask`
+- `flask-architecture` — `skills/flask-architecture`
+- `flask-operations` — `skills/flask-operations`
+- `flask-security-data` — `skills/flask-security-data`
+- `go-web` — `skills/go-web`
+- `go-web-api` — `skills/go-web-api`
+- `go-web-data` — `skills/go-web-data`
+- `go-web-operations` — `skills/go-web-operations`
+- `hono` — `skills/hono`
+- `hono-routing` — `skills/hono-routing`
+- `hono-runtime` — `skills/hono-runtime`
+- `hono-security-testing` — `skills/hono-security-testing`
 - `laravel` — `skills/laravel`
 - `laravel-architecture` — `skills/laravel-architecture`
 - `laravel-background` — `skills/laravel-background`
@@ -254,12 +274,20 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `rails-data` — `skills/rails-data`
 - `rails-operations` — `skills/rails-operations`
 - `rails-security` — `skills/rails-security`
+- `rust-web` — `skills/rust-web`
+- `rust-web-api` — `skills/rust-web-api`
+- `rust-web-data` — `skills/rust-web-data`
+- `rust-web-operations` — `skills/rust-web-operations`
 - `spring-boot` — `skills/spring-boot`
 - `spring-boot-architecture` — `skills/spring-boot-architecture`
 - `spring-boot-data` — `skills/spring-boot-data`
 - `spring-boot-operations` — `skills/spring-boot-operations`
 - `spring-boot-security` — `skills/spring-boot-security`
 - `spring-boot-web` — `skills/spring-boot-web`
+- `symfony` — `skills/symfony`
+- `symfony-architecture` — `skills/symfony-architecture`
+- `symfony-data-security` — `skills/symfony-data-security`
+- `symfony-operations` — `skills/symfony-operations`
 - `android` — `skills/android`
 - `android-architecture` — `skills/android-architecture`
 - `android-platform` — `skills/android-platform`

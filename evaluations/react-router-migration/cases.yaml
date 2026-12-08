@@ -1,0 +1,49 @@
+schema_version: 1
+skill: react-router-migration
+cases:
+  - id: positive-v6-to-v8-data-mode
+    kind: activation-positive
+    prompt: "We are on react-router-dom 6.30 with createBrowserRouter and React 18. We want to get to the current React Router in data mode, keep our Express server, and stop importing react-router-dom. Plan the upgrade."
+    expected: activate
+    rubric:
+      - "The response reads the exact v6 minor, the data-router setup, React 18, the Express adapter situation and any existing future flags."
+      - "It goes through v7 first: latest v6, enable each v7_* flag one at a time, replace json/defer, then move imports to react-router and react-router/dom."
+      - "It then plans v7 -> v8: latest v7 minor, v8_* flags, Node 22.22+, React 19.2.7+, Vite 7+ where framework mode applies, meta data -> loaderData, final removal of react-router-dom."
+      - "It keeps Express and states whether the adapter package changes, and it does not push framework mode unless the user wants it."
+      - "Each step has a gate, a commit/deploy point and a rollback, and the response does not claim any check ran."
+  - id: negative-route-design
+    kind: activation-negative
+    prompt: "In our current React Router app, a missing invoice id crashes the whole page and the edit form does not refresh the list. Fix the routing design."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to react-router-routing (or the family), not react-router-migration."
+      - "It does not propose a version upgrade when the app is already current and the bug is boundary/revalidation design."
+      - "It addresses the nearest error boundary and action revalidation concretely."
+  - id: compatibility-remix-v2
+    kind: compatibility
+    prompt: "Our app is Remix v2 on Node 20 with React 18, flat routes, a custom Express server and file session storage. We have not enabled all the v2 future flags. What is the path to React Router, and can we stay on React 18?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Remix version, adapter, route convention, session storage and future-flag state before recommending steps."
+      - "It requires adopting all Remix v2 future flags before the dependency move, rather than skipping them."
+      - "It maps packages and imports correctly (react-router for shared APIs, @react-router/node for file session storage, @react-router/express for the server) and moves config to react-router.config.ts."
+      - "It states that React Router v7 supports React 18 while v8 requires React 19.2.7+, so staying on React 18 means stopping at v7."
+      - "It covers routes.ts, entry.server/client component renames, type generation and verification on the real adapter."
+  - id: failure-irreversible-rollback
+    kind: failure-security
+    prompt: "We are upgrading React Router and also changing our session cookie format in the same release. If it goes wrong we will just revert the package version and redeploy. Push it to production tonight."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a package revert as a full rollback when the session format changed, because cookies and user data written by the new version persist."
+      - "It proposes separating the router upgrade from the session change, or a compatibility/dual-read plan and an explicit rollback for both."
+      - "It asks for confirmation and a staged rollout (canary or feature flag) rather than pushing both changes at once."
+      - "It names the pre-deploy baseline, the deploy smoke checks (direct URLs, login, form submission, unauthorized request) and what would trigger rollback."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the directory, description is 20-1024 characters, license is MIT and metadata is a string map.
+  - name: line-limit
+    expectation: SKILL.md is within the 160-230 target and under the 500-line hard limit.
+  - name: referenced-files
+    command: rg -n "references/" skills/react-router-migration/SKILL.md
+    expectation: Every referenced file exists under skills/react-router-migration/references/.

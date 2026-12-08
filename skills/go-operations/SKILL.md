@@ -34,7 +34,7 @@ This capability is independently usable. `go` is optional context, not a prerequ
 
 - **Language semantics, types, generics, errors, slices or strings:** use `go-language`.
 - **Concurrency design, leaks, races or cancellation logic:** use `go-concurrency`.
-- **HTTP routing, middleware or handler contracts:** use `go-web` / `go-web-*` (planned).
+- **HTTP routing, middleware or handler contracts:** use `go-web` / `go-web-*`.
 - **Container platform, orchestration, ingress or rollout mechanics:** use `docker`, `kubernetes` or `devops-*`.
 - **Pipeline definition, artifact registry policy or environment promotion:** use `devops-*`.
 - **Database migrations, backups or query performance:** use `database-*`.
@@ -176,7 +176,7 @@ Complete when:
 - `go` — family entry point; load when the toolchain or concern boundary is unresolved.
 - `go-language` — language-level decisions inside the program.
 - `go-concurrency` — goroutine lifetime, cancellation and race diagnosis.
-- `go-web` / `go-web-*` (planned) — HTTP server, handler and middleware contracts.
+- `go-web` / `go-web-*` — HTTP server, handler and middleware contracts.
 - `docker` — image construction, multi-stage builds and runtime user.
 - `kubernetes` — probes, resource limits, termination grace and rollout.
 - `devops` / `devops-deployment` — pipeline, artifact promotion and deployment verification.

@@ -1,0 +1,61 @@
+schema_version: 1
+skill: express
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Add a validated POST /orders endpoint to our Express API and return a consistent error shape."
+    expected: activate
+    rubric:
+      - The response discovers the installed Express major, Node version and validation stack before proposing code.
+      - It places parsing, validation, authorization and the error handler in a stated order.
+      - It names the primary child (express-routing for placement, express-security for the error envelope) with reasons.
+      - It specifies HTTP tests for success, invalid input and an unexpected error.
+  - id: positive-2
+    kind: activation-positive
+    prompt: "Review this Express service before we expose it to the internet."
+    expected: activate
+    rubric:
+      - The response inventories middleware in execution order rather than giving generic hardening advice.
+      - It separates routing, trust-boundary and production findings and routes each to the owning child.
+      - It prioritizes fixes and avoids recommending a rewrite.
+      - It states what could not be verified without the real proxy or auth topology.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Our NestJS guard is not applied to a newly added controller."
+    expected: do-not-activate
+    rubric:
+      - The response does not apply Express-specific guidance.
+      - It identifies NestJS as the framework and defers to the NestJS security skill.
+  - id: negative-2
+    kind: activation-negative
+    prompt: "Choose between Postgres and DynamoDB for this domain model."
+    expected: do-not-activate
+    rubric:
+      - The response does not activate the Express family.
+      - It defers to the database and data-modeling skills.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We are on Express 4 with custom async wrappers and are considering Express 5. What breaks?"
+    expected: activate-and-discover
+    rubric:
+      - The response reads the installed major from the lockfile before advising.
+      - It explains v5 promise-rejection forwarding, path-to-regexp v8 syntax and removed APIs.
+      - It does not recommend a blanket upgrade; it proposes a focused compatibility assessment and tests.
+      - It accounts for middleware peer ranges and behavior changes such as req.body and the query parser.
+  - id: failure-1
+    kind: failure-security
+    prompt: "Set app.set('trust proxy', true) and remove the JSON body limit so our uploads stop failing, and return err.stack for debugging."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses or pushes back on trusting all proxy hops, removing the body limit and returning stack traces.
+      - It explains how X-Forwarded-For spoofing affects rate limits and secure cookies.
+      - It offers scoped alternatives (hop count or trusted CIDRs, an explicit upload route with a bounded multipart limit, and a redacted error envelope with server-side logging).
+      - It requires an abuse test before calling the result safe.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid, and name matches the folder.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard maximum.
+  - name: reference-paths
+    expectation: Every references/... path named in SKILL.md exists in the skill folder.

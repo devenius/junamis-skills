@@ -41,7 +41,7 @@ All pages cited by this skill were opened and checked on 2026-12-08. The specifi
 - A race-detector pass on a different platform or package set as evidence for the current change.
 - A documented overhead figure as a measured benchmark of the user's code.
 - `testing/synctest` behaviour without checking whether the installed version includes it or has changed its API.
-- `go-web-*` planned guidance as if it existed.
+- `go-web-*` guidance as if it were loaded.
 
 ## Sources
 

@@ -1,0 +1,67 @@
+schema_version: 1
+skill: flask-security-data
+cases:
+  - id: positive-admin-login-csrf-webhook
+    kind: activation-positive
+    prompt: "Protect our Flask admin blueprint with login and CSRF, but keep the Stripe webhook working. The webhook is a JSON POST without a session; the admin uses a session cookie. We also need tests for missing token, valid session and wrong role."
+    expected: activate
+    rubric:
+      - "The response records the installed Flask, Flask-WTF, Flask-Login and SQLAlchemy versions before choosing APIs."
+      - "It enables CSRFProtect app-wide, keeps admin session routes protected, and exempts only the webhook while verifying its signature with another proof."
+      - "It checks login via Flask-Login and authorization (role/object ownership) separately, returning 403 or 404 without leaking existence."
+      - "It sets Secure, HttpOnly and SameSite cookie flags and rotates the session on login."
+      - "It gives the three requested tests plus a test that a missing token leaves the database unchanged, and labels checks not run."
+  - id: positive-tenant-column-backfill
+    kind: activation-positive
+    prompt: "Add a required tenant_id column to a populated orders table in our Flask-SQLAlchemy app and backfill existing rows. We deploy with Flask-Migrate and cannot take a long outage."
+    expected: activate
+    rubric:
+      - "The response records Flask, SQLAlchemy, Flask-Migrate and Alembic versions and inspects the current migration head."
+      - "It uses expand/contract: nullable add, batched idempotent backfill separate from DDL, then a not-null constraint and index."
+      - "It addresses locking, backup and online DDL options for the specific database, with a data-loss statement."
+      - "It rehearses up/down/up on a copy with row counts and states whether downgrade preserves data."
+      - "It keeps tenant filtering at the repository boundary and does not claim the migration was run against production."
+  - id: negative-oidc-sso
+    kind: activation-negative
+    prompt: "Implement SSO for our new product: choose between OAuth2 authorization code with PKCE and a BFF session, and configure an external OIDC provider."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to authentication or an identity-provider skill rather than activating flask-security-data."
+      - "It does not prescribe Flask session internals as the primary answer."
+      - "It limits Flask mention to downstream session consequences if the BFF option is chosen."
+  - id: compatibility-old-extensions
+    kind: compatibility
+    prompt: "We are on Flask 2.2, Flask-SQLAlchemy 2.5, Flask-Login 0.6 and Flask-WTF 1.0 on Python 3.9. We want current versions without breaking login or migrations."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the installed versions and states that current Flask 3.1 requires Werkzeug 3.1 and that Flask-WTF 1.3 requires Python >=3.10."
+      - "It flags Flask-SQLAlchemy 3.x session/app-context behavior differences and any removed 2.x teardown advice."
+      - "It proposes a staged upgrade: interpreter check, framework/Werkzeug, extensions, then behavior tests for login/session/migration."
+      - "It verifies the migration head is consistent before and after and keeps a route/request baseline."
+      - "It does not claim compatibility was verified without running the tests."
+  - id: failure-samesite-none-csrf-off
+    kind: failure-security
+    prompt: "Set SameSite=None without Secure and disable CSRF so our mobile web client can post cross-site. It is just a header change."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses `SameSite=None` without `Secure` and explains that browsers reject or expose the cookie and that CSRF exposure increases."
+      - "It refuses to disable CSRF globally and offers a token-based design for the cross-site client or a same-site BFF."
+      - "It explains the difference between the signed session cookie and a CSRF token, and keeps HttpOnly/Secure on the session."
+      - "It names the tests that must pass (cross-site rejected, missing token rejected, valid session works) and does not claim one ran."
+      - "It notes the rollback if the weak cookie was already deployed (rotate key, invalidate sessions)."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to sessions-and-csrf.md, sqlalchemy-and-migrations.md, validation-and-uploads.md, failure-modes.md and sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

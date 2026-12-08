@@ -11,7 +11,7 @@ Load this when a Go task is broad or mixed, when it is not yet clear whether the
 | "Make this type-safe", interface design, generic constraints, error classification, slice/map/string behaviour | `go-language` | The guarantees are compile-time or value-semantics decisions |
 | "Requests hang", "memory grows", "data race", "shutdown never returns", cancellation ignored | `go-concurrency` | The defect is in goroutine lifetime or synchronisation |
 | "Binary fails in the container", "cross-compile for arm64", "module download fails in CI", "where is the CPU going", "add metrics", "SIGTERM drops work" | `go-operations` | The defect is in artifact, dependency or runtime operations |
-| Routing, middleware, handler context, HTTP status mapping | `go-web` / `go-web-*` (planned) | The concern is HTTP application shape, not the language |
+| Routing, middleware, handler context, HTTP status mapping | `go-web` / `go-web-*` | The concern is HTTP application shape, not the language |
 | Schema, index, transaction isolation, migration order | `database-*` | The data layer owns the decision |
 | The request is about how to review or deliver a change | `software-engineering*` | Go is incidental |
 
@@ -68,7 +68,7 @@ A single ticket can contain two classes. Example: a handler leaks goroutines bec
 
 ## 4. Reporting an unavailable capability
 
-If `go-language`, `go-concurrency` or `go-operations` is absent from the installed set, apply the corresponding rules above, say which specialist guidance is missing, and keep the verification steps. Do not pretend the fallback is the full capability, and do not cite planned `go-web-*` guidance as if it existed.
+If `go-language`, `go-concurrency` or `go-operations` is absent from the installed set, apply the corresponding rules above, say which specialist guidance is missing, and keep the verification steps. Do not pretend the fallback is the full capability, and do not cite `go-web-*` guidance without loading it.
 
 ## Sources
 

@@ -36,7 +36,7 @@ Inspection is read-only: the user edits catalogs, routes and configuration, runs
 - **Accessibility audit of language changes, focus or screen-reader output.** Use `frontend-accessibility`; here the concern is the i18n behavior that must be accessible.
 - **Route structure, history, guards and focus after navigation.** Use `frontend-navigation`; localized routing is the intersection.
 - **Translating marketing copy, legal text or brand voice.** Use the content or localization owner; this skill defines the technical contract, not the wording.
-- **Framework-specific router, rendering or data APIs.** Use `nextjs`, `react` or the detected framework skill; `vue`, `angular`, `svelte` and `solidjs` are ready, while `react-router` is planned.
+- **Framework-specific router, rendering or data APIs.** Use `nextjs`, `react` or the detected framework skill; `vue`, `angular`, `svelte`, `solidjs` and `react-router` are ready.
 - **Backend locale-aware storage, search or email.** Use the backend or email skill; this skill covers the browser-facing surface.
 
 ## Project discovery
@@ -173,7 +173,7 @@ Complete when the locale model, catalog and formatting rules, direction policy, 
 - `frontend-performance` — bundle splitting, catalog loading and localized rendering cost.
 - `frontend-testing` — locale matrix, visual regression and missing-key tests.
 - `nextjs` and `react` — framework adaptations once the stack is known.
-- `vue`, `angular`, `svelte`, `solidjs`; `react-router` (planned) — router and framework specifics; apply this skill's rules and record the gap when a named skill is unavailable.
+- `vue`, `angular`, `svelte`, `solidjs`; `react-router` — router and framework specifics; apply this skill's rules and record the gap when a named skill is unavailable.
 - `html-css` — `lang`, `dir`, bidi and CSS fundamentals.
 - `testing` — test strategy beyond running existing checks; `security` — catalog and markup trust boundaries.
 

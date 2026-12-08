@@ -30,7 +30,7 @@ The family does not replace the programmer's own evidence: every recommendation 
 ## When not to use
 
 - Language semantics (closures, promises, iterators, prototypes): use `javascript` / `javascript-language`.
-- Route, plugin, guard or dependency-injection structure: use the detected framework (`nestjs` and `fastify` are ready; `express` is planned).
+- Route, plugin, guard or dependency-injection structure: use the detected framework (`nestjs`, `fastify` and `express` are ready).
 - HTTP status, error envelope, idempotency or API versioning: use `backend` / `backend-http-api`.
 - Schema, transaction or query-plan work: use `database` and its capabilities.
 - Container probes, rollout or platform configuration: use `devops-deployment`; this family only states what the process must expose.

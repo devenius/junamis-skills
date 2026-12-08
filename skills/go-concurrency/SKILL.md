@@ -33,7 +33,7 @@ This capability is independently usable. `go` is optional context, not a prerequ
 
 - **Type, interface, error, slice or string semantics:** use `go-language`.
 - **Builds, cross-compilation, profiling methodology, containers or deployment:** use `go-operations`.
-- **HTTP handler and middleware contracts:** use `go-web` / `go-web-*` (planned).
+- **HTTP handler and middleware contracts:** use `go-web` / `go-web-*`.
 - **Durable queue semantics, retries, dead-letter and exactly-once claims:** use `backend-background-work` or a queue skill; this capability owns execution, not delivery guarantees.
 - **A measured CPU or latency problem with no concurrency defect:** profile first; the fix may be algorithmic.
 - **A live incident with failing users:** stabilise and roll back with `reliability-*` first.
@@ -165,7 +165,7 @@ Complete when:
 - `go` — family entry point; load when the toolchain/module context or the concern boundary is unresolved.
 - `go-language` — types, interfaces, errors and value semantics around the concurrent code.
 - `go-operations` — profiling methodology, builds, containers and deployment.
-- `go-web` / `go-web-*` (planned) — HTTP request lifetime, middleware and server shutdown.
+- `go-web` / `go-web-*` — HTTP request lifetime, middleware and server shutdown.
 - `backend-resilience` — timeout, retry, circuit-breaker and bulkhead policy above the runtime.
 - `backend-background-work` — durable job semantics, retries and idempotency.
 - `observability-*` — metrics, traces and dashboards for saturation and cancellation.

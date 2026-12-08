@@ -33,7 +33,7 @@ This capability is independently usable. `go` is optional context, not a prerequ
 
 - **Goroutine lifetime, channels, select, cancellation, sync or races:** use `go-concurrency`.
 - **Builds, cross-compilation, modules/proxies, profiling, containers or deployment:** use `go-operations`.
-- **HTTP routing, middleware or handler contracts:** use `go-web` / `go-web-*` (planned).
+- **HTTP routing, middleware or handler contracts:** use `go-web` / `go-web-*`.
 - **Schema, query plans or transactions:** use `database-*`.
 - **Product API resource or versioning design:** use `api-design-*`.
 - **A general refactor or review whose subject is not Go semantics:** use `software-engineering`.
@@ -174,7 +174,7 @@ Complete when:
 - `go` — family entry point; load when the task is broad or the toolchain/module context is unresolved.
 - `go-concurrency` — goroutine lifetime, channels, context, sync, leaks and races.
 - `go-operations` — builds, modules, profiling and deployment.
-- `go-web` / `go-web-*` (planned) — HTTP application shape.
+- `go-web` / `go-web-*` — HTTP application shape.
 - `software-engineering` and `software-engineering-code-review` — refactoring and review discipline around the language change.
 - `testing` / `testing-*` — test strategy beyond a single package.
 - `security` / `security-*` — untrusted input, template safety and secret handling.

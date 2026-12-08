@@ -34,7 +34,7 @@ Deactivate when the task is only about ownership types with no async execution m
 
 - **Ownership, lifetimes, trait bounds, error enums or smart pointers outside async:** use `rust-language`.
 - **Runtime feature flags, workspace layout, clippy/fmt gates or MSRV:** use `rust-tooling`.
-- **HTTP routing, extractors, middleware or framework-specific async behaviour:** use `rust-web` or `rust-web-*` (planned).
+- **HTTP routing, extractors, middleware or framework-specific async behaviour:** use `rust-web` or `rust-web-*`.
 - **Async database transactions and pooling:** use `database` or `database-*` for the data decision; keep the Rust task seam thin.
 - **Threads, `std::sync` primitives or rayon-style parallelism without async:** this is standard concurrency; use `rust-language` for the type-level reasoning and general engineering guidance for the design.
 - **General test strategy:** use `testing` or `testing-*`.
@@ -141,7 +141,7 @@ Complete when:
 - `rust` — family entry: toolchain, edition, MSRV and routing when the problem is mixed.
 - `rust-language` — ownership, lifetimes, traits, `Pin` types, error handling and smart pointers that async code builds on.
 - `rust-tooling` — Tokio feature flags, workspace layout, clippy/fmt gates, nextest and MSRV.
-- `rust-web` and `rust-web-*` (planned) — HTTP-specific async behaviour; load only if present.
+- `rust-web` and `rust-web-*` — HTTP-specific async behaviour; load only if present.
 - `database`, `database-*` — async pools, transactions and query behaviour behind the task.
 - `testing`, `testing-*` — test strategy beyond the Rust runner.
 - `observability-*` — spans, metrics and SLOs for running tasks.

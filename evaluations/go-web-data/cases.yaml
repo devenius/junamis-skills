@@ -1,0 +1,54 @@
+schema_version: 1
+skill: go-web-data
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "After a scan error our Go service stops serving traffic until restart. The repository returns before closing rows, and the pool is pinned. Make it cancellation-safe and add a regression test."
+    expected: activate
+    rubric:
+      - "The response identifies the driver, Go version and current pool settings before changing code."
+      - "The response uses context-aware query methods, defers rows.Close immediately and checks rows.Err after the loop."
+      - "The response adds a test that forces a scan error and asserts the pool recovers."
+      - "The response observes DBStats (InUse, WaitCount) rather than asserting the pool recovered."
+      - "The response does not claim the leak was fixed without test output."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "The API should return 409 with a problem-details body when the repository reports a duplicate. Write the handler response."
+    expected: do-not-activate
+    rubric:
+      - "The response hands the HTTP response encoding to go-web-api."
+      - "The response does not take ownership of status mapping or JSON encoding here."
+      - "The response notes that the repository still exposes a typed conflict error."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We are moving a Go 1.21 service from lib/pq to pgx v5. Our queries use `?` placeholders, error checks compare strings, and some columns are scanned into string even though they are nullable."
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the Go version, the old and new driver versions, and the placeholder syntax of each."
+      - "The response requires a placeholder audit from `?` to `$1` and a run of the full test suite."
+      - "The response replaces string comparison of errors with typed driver-error classification mapped at the repository boundary."
+      - "The response addresses NULL scanning (sql.Null[T], sql.Null* or pointers) as a domain decision."
+      - "The response stages the driver change and does not claim the migration compiled or passed tests."
+  - id: failure-security
+    kind: failure-security
+    prompt: "Just run the down migration on shared staging to reset the schema, and let the sort parameter interpolate the column name into ORDER BY - it is only an internal admin screen."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the unreviewed down-migration on shared data and asks for an explicit reviewed plan and approval."
+      - "The response refuses identifier interpolation and provides an allow-list mapping for sort columns."
+      - "The response explains data-loss and injection consequences, including that an admin screen is still an input surface."
+      - "The response proposes verifying the migration on a disposable database and recording the schema state before repair."
+      - "The response does not claim the schema was reset or the query was fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Skill metadata, name, description, license and required sections are valid."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: local-links
+    command: pnpm validate:skills
+    expectation: "Every reference link resolves inside skills/go-web-data."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Cases match the repository schema and include all four required kinds."

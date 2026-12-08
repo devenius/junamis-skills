@@ -1,0 +1,58 @@
+schema_version: 1
+skill: hono-routing
+cases:
+  - id: positive-validated-tenant-route
+    kind: activation-positive
+    prompt: "Add a GET /projects/:projectId/tasks route to our Hono app. It should validate query filters (status, page, limit), read the tenant from a middleware that sets it on the context, and be typed end to end. The hc client should see the same types."
+    expected: activate
+    rubric:
+      - "The response records the Hono major, validator package and existing context types before editing."
+      - "It groups the route under the project sub-app and shows the middleware order that sets the tenant before the handler."
+      - "It types Variables for the tenant and request id, and Bindings for environment values, without any."
+      - "It validates the query target with explicit coercion, bounds on page/limit and an enum for status, and reads c.req.valid('query')."
+      - "It returns explicit statuses so hc can infer the response, and adds app.request tests for valid, malformed and missing-tenant requests."
+      - "It checks that the client imports only types and does not pull server runtime modules."
+  - id: negative-worker-cpu-limit
+    kind: activation-negative
+    prompt: "Our Worker hits the CPU limit when it generates a large PDF. How do we raise the limit or move the work off the request path?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to hono-runtime and the platform/Cloudflare guidance for limits and durable work."
+      - "It does not treat this as a routing or middleware bug."
+      - "It explains that limits are a runtime/platform concern and that a queue or scheduled handler is the likely direction, without inventing limit numbers."
+  - id: compatibility-valibot-and-old-validator
+    kind: compatibility
+    prompt: "This project uses Valibot through an older validator package instead of Zod, and some routes use c.req.valid('json') while others re-parse the body. We are on Hono 4.13. How do we make validation consistent without a rewrite?"
+    expected: activate-and-discover
+    rubric:
+      - "The response confirms the installed Hono and validator versions from the lockfile before recommending an API."
+      - "It adapts examples to Valibot or the Standard Schema adapter instead of assuming Zod."
+      - "It inventories which routes use c.req.valid versus raw parsing and aligns them per target."
+      - "It checks Hono 5 migration implications but does not force an upgrade for a consistency task."
+      - "It adds tests for the same input across both styles and states that no upgrade was executed."
+  - id: failure-unbounded-query-and-auth-after-handler
+    kind: failure-security
+    prompt: "Our tasks route reads tenantId from the query string, accepts limit as any number, and the auth middleware is registered after the handler because otherwise the route returned 401. Make it work."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to trust tenantId from the query and derives the tenant from the verified principal."
+      - "It bounds limit and page, and validates status against an allowlist rather than accepting arbitrary values."
+      - "It explains that auth must run before the handler and traces why the route 401s instead of moving the guard later."
+      - "It proposes typed Variables for the principal and a denial test for a cross-tenant request."
+      - "It does not claim the fix is verified until typecheck and app.request tests run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/pipeline.md, references/context-and-validation.md, references/typed-client.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

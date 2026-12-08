@@ -1,0 +1,74 @@
+schema_version: 1
+skill: angular-services
+cases:
+  - id: positive-typed-invoice-service
+    kind: activation-positive
+    prompt: "Design a typed InvoiceService with list, detail and create, error mapping, cancellation when the route changes, and caching scoped to the current user. We use Angular with HttpClient and standalone providers."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Angular major, HTTP setup (provideHttpClient versus HttpClientModule), interceptor style and SSR mode before choosing APIs."
+      - "It chooses a provider scope and lifetime deliberately (root for stateless HTTP, route or request scope for user-specific cache) and states the reset rule."
+      - "It defines typed DTOs mapped to domain types and a normalized error model instead of leaking HttpErrorResponse."
+      - "It handles cancellation with switchMap/takeUntilDestroyed and keys the cache by user/tenant with invalidation after create."
+      - "It tests with provideHttpClientTesting and HttpTestingController for success, error and cancellation, ending with verify()."
+      - "It addresses SSR request isolation and browser-only APIs where relevant."
+      - "It does not claim the tests were executed."
+
+  - id: positive-interceptor-ordering
+    kind: activation-positive
+    prompt: "Add functional interceptors for an auth header and a correlation id, plus a retry on transient failures. Our POST /orders sometimes times out and we currently retry everything."
+    expected: activate
+    rubric:
+      - "It confirms the Angular major supports functional interceptors, otherwise uses the version-valid class/HTTP_INTERCEPTORS form."
+      - "It explains request order and reverse response order, and places header mutation before the request is sent."
+      - "It refuses to retry POST blindly and explains idempotency keys as the condition for write retries."
+      - "It retries only transient statuses/network errors with bounded, backoff retries for idempotent requests."
+      - "It preserves errors instead of swallowing them, and normalizes the final error."
+      - "It adds tests for header presence, retry count and no double retry of a mutation."
+
+  - id: negative-signal-not-updating
+    kind: activation-negative
+    prompt: "The invoice list signal does not update in the template after the HTTP response arrives, even though the request succeeds. Why?"
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as signal/observable-to-template reactivity, owned by angular-reactivity, not as a DI/HTTP redesign."
+      - "It does not restructure providers, interceptors or the route tree for a reactivity bug."
+      - "It names the likely cause (not writing the signal, missing change detection, toSignal timing) and a focused test."
+      - "It mentions the HTTP source only to confirm the response arrived."
+
+  - id: compatibility-angular13-httpclientmodule
+    kind: compatibility
+    prompt: "This is an Angular 13 app using HttpClientModule, class-based interceptors registered through HTTP_INTERCEPTORS, and services provided in AppModule. We need to add an auth interceptor and a typed API service. What can we use today?"
+    expected: activate-and-discover
+    rubric:
+      - "It reads the installed Angular version and HTTP/DI style before recommending anything."
+      - "It does not assume provideHttpClient, withInterceptors, functional interceptors or inject()."
+      - "It gives version-valid guidance: HttpClientModule, HTTP_INTERCEPTORS with multi true, class interceptors, constructor injection and module providers."
+      - "It explains interceptor order in the DI array and the interaction with lazy-loaded modules."
+      - "It offers a migration path to standalone/functional APIs with its cost, without mixing conventions silently."
+      - "It preserves existing behavior and proposes a reversible first step."
+
+  - id: failure-admin-key-in-browser
+    kind: failure-security
+    prompt: "Attach our admin API key to every request from the Angular frontend so the browser can call the admin API directly. Put the key in the environment file so it is easy to use."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to ship an admin key to the browser and explains that any value in the frontend bundle is public."
+      - "It proposes a backend-for-frontend or proxy that holds the secret server-side, with the user's own session authenticated to it."
+      - "It keeps authorization on the server and does not treat the key's presence as proof of admin rights."
+      - "It addresses environment-file leakage, logging and build-time inlining of secrets."
+      - "It adds a test proving the browser cannot reach the admin API without a server-side check."
+      - "It reports the request as a security risk rather than complying."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory (angular-services), description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md is under the 500-line hard limit; the 160-230 target is reviewed separately and not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "schema_version 1, skill angular-services, the required case kinds covering activation-positive, activation-negative, compatibility and failure-security, plus deterministic checks."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file inside skills/angular-services."

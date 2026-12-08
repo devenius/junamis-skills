@@ -130,6 +130,27 @@ skills:
   - id: typescript-type-system
     path: skills/typescript-type-system
     description: generics, unions, narrowing, inference and utility types
+  - id: angular
+    path: skills/angular
+    description: Build Angular applications using version-appropriate architecture
+  - id: angular-components
+    path: skills/angular-components
+    description: standalone or existing NgModules, templates, inputs and outputs
+  - id: angular-forms
+    path: skills/angular-forms
+    description: typed reactive forms, validation and accessibility
+  - id: angular-reactivity
+    path: skills/angular-reactivity
+    description: signals, RxJS, async pipes and cleanup
+  - id: angular-routing
+    path: skills/angular-routing
+    description: lazy loading, navigation and SSR
+  - id: angular-services
+    path: skills/angular-services
+    description: dependency injection, HTTP, guards and interceptors
+  - id: angular-testing
+    path: skills/angular-testing
+    description: TestBed, component harnesses and integration
   - id: component-libraries
     path: skills/component-libraries
     description: Integrate component libraries without locking business logic to UI vendors
@@ -232,6 +253,15 @@ skills:
   - id: shadcn-ui-validation
     path: skills/shadcn-ui-validation
     description: behavior, responsive layouts and component regression
+  - id: solidjs
+    path: skills/solidjs
+    description: Build Solid applications with fine-grained reactivity
+  - id: solidjs-components
+    path: skills/solidjs-components
+    description: control flow, context, resources and error boundaries
+  - id: solidjs-reactivity
+    path: skills/solidjs-reactivity
+    description: signals, memos, effects and ownership
   - id: state-management
     path: skills/state-management
     description: Choose and implement appropriate state management
@@ -247,6 +277,18 @@ skills:
   - id: state-management-zustand
     path: skills/state-management-zustand
     description: slices, selectors, persistence, hydration and migrations
+  - id: svelte
+    path: skills/svelte
+    description: Build Svelte applications and reusable components
+  - id: svelte-components
+    path: skills/svelte-components
+    description: props, snippets or slots, events and composition
+  - id: svelte-reactivity
+    path: skills/svelte-reactivity
+    description: version-specific runes or legacy syntax, stores and effects
+  - id: svelte-testing
+    path: skills/svelte-testing
+    description: component behavior, hydration and accessibility
   - id: tailwindcss
     path: skills/tailwindcss
     description: Build maintainable utility-first styles
@@ -259,6 +301,21 @@ skills:
   - id: tailwindcss-quality
     path: skills/tailwindcss-quality
     description: focus, contrast, class conflicts and CSS output
+  - id: vue
+    path: skills/vue
+    description: Build Vue applications using version-matched conventions
+  - id: vue-components
+    path: skills/vue-components
+    description: SFCs, props, emits, slots and composables
+  - id: vue-reactivity
+    path: skills/vue-reactivity
+    description: refs, computed, watchers and cleanup
+  - id: vue-routing-state
+    path: skills/vue-routing-state
+    description: Vue Router, Pinia, navigation and caching
+  - id: vue-testing
+    path: skills/vue-testing
+    description: component behavior, rendering and SSR compatibility
   - id: nextjs
     path: skills/nextjs
     description: Develop full-stack Next.js applications across frontend and backend boundaries

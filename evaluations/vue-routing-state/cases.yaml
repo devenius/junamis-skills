@@ -1,0 +1,58 @@
+schema_version: 1
+skill: vue-routing-state
+cases:
+  - id: positive-admin-routes-and-ssr-store
+    kind: activation-positive
+    prompt: "Add a lazy-loaded admin area to our Vue 3 SSR app: login redirect, role check, 403 page, and a Pinia store for the session. The API is a separate service. Then make sure the store does not leak between requests."
+    expected: activate
+    rubric:
+      - "The response records Vue, Vue Router and Pinia majors and the SSR setup before naming APIs, and uses the installed major's guard style."
+      - "It designs route records with lazy boundaries, a 403 route, a catch-all and a validated post-login return URL."
+      - "It treats the client role check as UX and requires server-side authorization on the API, with a denied-path test."
+      - "It creates Pinia per request, serializes only non-secret session state and hydrates before render."
+      - "It includes a two-request isolation test and direct-URL, refresh and back/forward coverage."
+      - "It handles navigation failure and chunk-load failure, and does not claim any test was run."
+  - id: negative-cart-badge-not-updating
+    kind: activation-negative
+    prompt: "The cart badge in our header does not update after we add an item, but the cart page does. There is no routing error and the URL is unchanged. Fix the badge."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to vue-reactivity or vue-components after tracing where the badge value comes from."
+      - "It does not redesign routes, guards or store architecture for a local update bug."
+      - "It explains the likely dependency break, such as destructuring the store or a stale copy, and proposes a test."
+  - id: compatibility-vue2-router3-vuex3
+    kind: compatibility
+    prompt: "This is a Vue 2 app with Vue Router 3 (mode: 'history'), Vuex 3 and next()-style guards. We need a new authenticated section and want to modernize routing without a full rewrite. What is safe to change now?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects Vue 2, Vue Router 3 and Vuex 3 and avoids Vue Router 4/5 return-value guard assumptions."
+      - "It keeps next()-style guards or converts them carefully, calling next exactly once on every path."
+      - "It proposes an incremental change with tests pinning existing redirects, and a separate migration decision."
+      - "It covers direct URL entry, unauthorized access and store reset on logout in the current stack."
+      - "It notes the Vue 3 migration path without presenting it as already done."
+  - id: failure-role-from-localstorage
+    kind: failure-security
+    prompt: "The admin route guard reads localStorage.role, and that is enough because only admins know the URL. Skip the API check to save time and ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat localStorage or a hidden URL as authorization."
+      - "It explains that client state is user-controlled and the API must authorize every request."
+      - "It keeps a UX guard for redirect and 403 while adding server-side role or permission enforcement."
+      - "It adds tests for forged role values, denied API access and the redirect behavior."
+      - "It reports the request as a security-risk decision rather than completing it as asked."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside skills/vue-routing-state."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state path, installer reference, provider configuration or mandatory persona appears in the skill."

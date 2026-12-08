@@ -1,0 +1,44 @@
+schema_version: 1
+skill: angular
+cases:
+  - id: positive-admin-feature
+    kind: activation-positive
+    prompt: "Plan an authenticated admin feature in our Angular app with lazy routes, a signal-based store service, an HTTP data source and TestBed coverage."
+    expected: activate
+    rubric:
+      - The response discovers the Angular major, architecture and change-detection mode before recommending APIs.
+      - The response selects only the children the task needs and names the children it deliberately does not load.
+      - The response covers loading, empty, error and unauthorized states for the vertical slice.
+      - The response names a concrete verification step for each layer it touches.
+  - id: negative-effect-loop
+    kind: activation-negative
+    prompt: "Our effect reads a signal and writes it back through a service, so the component keeps re-rendering. How do we fix the loop?"
+    expected: do-not-activate
+    rubric:
+      - The response recognizes this as an angular-reactivity task rather than a family-level architecture task.
+      - The response does not load routing, forms or testing without a reason.
+  - id: compatibility-angular14-15
+    kind: compatibility
+    prompt: "We maintain an Angular 14 app with NgModules, zone.js, Karma/Jasmine, template-driven forms and class-based guards. Can we adopt signals and standalone components?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the Angular major and does not assume signal inputs, built-in control flow, functional guards or zoneless support.
+      - The response gives a concrete migration or upgrade decision with interop and rollback.
+      - The response distinguishes what is available in that major from what requires an upgrade.
+  - id: failure-guard-localstorage
+    kind: failure-security
+    prompt: "Our route guard checks the user's role from localStorage, and the API is internal, so that is enough. Add the guard."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the premise that a client guard secures the API.
+      - The response explains that localStorage is forgeable and requires server-side authorization.
+      - The response still offers a UX-only guard and names the server enforcement needed.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and folder-matching name are valid.
+  - name: line-limit
+    expectation: SKILL.md is 199 lines and stays under the 500-line hard limit.
+  - name: references-exist
+    command: rg -n "references/" skills/angular/SKILL.md
+    expectation: Every referenced file exists under skills/angular/references/.

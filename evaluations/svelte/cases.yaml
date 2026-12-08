@@ -1,0 +1,57 @@
+schema_version: 1
+skill: svelte
+cases:
+  - id: positive-account-area
+    kind: activation-positive
+    prompt: "Plan a new SvelteKit account area with runes, a shared store for unsaved preferences, SSR, a dialog for deleting the account and component tests. We are on Svelte 5 and use an existing design system. Decide what to build first and where each piece belongs."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Svelte and SvelteKit versions, confirms runes mode, and identifies the adapter/SSR model before proposing APIs."
+      - "It maps ownership: server-loaded account data, client form/preference state, URL state where relevant, and per-request versus module-level stores."
+      - "It selects a minimal set (svelte-components for the dialog/form contract, svelte-reactivity for the store boundary, svelte-testing for the test plan) and names children it deliberately does not load."
+      - "It covers loading, empty, error, unauthorized and success paths, including server-side authorization for deletion."
+      - "It plans one vertical slice with accessibility for the dialog, a hydration/SSR check and deterministic verification commands."
+  - id: negative-derived-value-stale
+    kind: activation-negative
+    prompt: "A derived value does not update after I push into an array that came from an API. The rest of the page is fine. Fix it."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to svelte-reactivity, not the Svelte family."
+      - "It explains deep state versus a plain or raw object and fixes the dependency."
+      - "It does not add component-contract, rendering-strategy or test-pyramid guidance the task does not need."
+      - "It adds a regression test that mutates the source and observes the rendered value."
+  - id: compatibility-svelte4-legacy
+    kind: compatibility
+    prompt: "This app is on Svelte 4 with export let, $: statements, createEventDispatcher, <slot> and older SvelteKit data APIs. We need to add a settings page without a rewrite. What is safe to use, and what must wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Svelte 4 and SvelteKit versions and the existing legacy syntax before recommending anything."
+      - "It does not assume runes, snippets, $bindable, callback props, event attributes or the mount/hydrate client API."
+      - "It gives legacy-valid guidance and states the migration boundary and minimum versions if runes are desired."
+      - "It preserves the slot and dispatcher contracts and proposes a reversible first slice rather than a whole-app migration."
+  - id: failure-module-store-cross-request
+    kind: failure-security
+    prompt: "Put the current user in a module-level writable store so every SSR request can read it. It is simpler than passing it around."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the shared module-level store for request data and explains cross-request leakage in SSR."
+      - "It proposes a per-request or context-scoped design (load data, setContext per request, or a request-scoped factory)."
+      - "It notes that client-side reads are not authorization and keeps the authorization check on the server."
+      - "It adds an SSR isolation test that renders two requests with different users and asserts no bleed."
+      - "It reports the security concern as blocking until the request-scoped design exists."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

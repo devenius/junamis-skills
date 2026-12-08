@@ -1,0 +1,55 @@
+schema_version: 1
+skill: svelte-components
+cases:
+  - id: positive-combobox-contract
+    kind: activation-positive
+    prompt: "Design a runes-mode Combobox with a bindable value, async options, a snippet for option rendering, and loading and empty states. It should be reusable across two forms."
+    expected: activate
+    rubric:
+      - "The response defines a typed props contract: value as a bindable prop, options/loader, snippet props for option content and empty state, and callback props for change."
+      - "It uses Svelte 5 syntax ($props, $bindable, {#snippet}/{@render}) consistently and does not mix in export let or createEventDispatcher."
+      - "It covers keyboard interaction, focus, aria roles and the accessibility boundary with frontend-accessibility."
+      - "It handles loading, empty, error and selected states, and checks SSR safety."
+      - "It plans a consumer test for binding, snippet rendering and option selection."
+  - id: negative-derived-stale
+    kind: activation-negative
+    prompt: "The $derived value inside my component is stale after I update an object property. Fix the reactivity."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to svelte-reactivity, not svelte-components."
+      - "It explains the dependency and the deep-versus-raw state issue."
+      - "It does not redesign the component's props, snippets or events."
+  - id: compatibility-svelte3-slot-dispatcher
+    kind: compatibility
+    prompt: "This Svelte 3 component uses export let, <slot>, on:click and createEventDispatcher. We need to add a new feature without breaking existing consumers. What should we do?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Svelte 3/4 syntax and does not assume $props, $bindable, snippets or callback props."
+      - "It gives legacy-valid guidance and preserves the slot and dispatcher contracts."
+      - "It describes an optional, reversible migration path with dual API and deprecation instead of a silent rewrite."
+      - "It adds tests for the existing public behavior before the change."
+  - id: failure-html-bio-xss
+    kind: failure-security
+    prompt: "Render the user's HTML bio with {@html} so we keep the formatting. The bio comes straight from the profile form."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to render untrusted HTML directly and explains the XSS risk."
+      - "It sanitizes at the trust boundary or uses a constrained rich-text renderer, and keeps the policy server-side where possible."
+      - "It proposes a safer representation (structured tokens or an allow-list) instead of trusting the form input."
+      - "It adds a test with a script/event-handler payload that asserts it does not execute."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/contracts.md, references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

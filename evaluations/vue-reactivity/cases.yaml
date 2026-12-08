@@ -1,0 +1,58 @@
+schema_version: 1
+skill: vue-reactivity
+cases:
+  - id: positive-destructured-composable
+    kind: activation-positive
+    prompt: "Our composable returns { user, isLoading } built from a reactive object, and consumers never see updates when the user changes. Fix it without changing the API shape more than necessary, and prove it with tests."
+    expected: activate
+    rubric:
+      - "The response explains that destructuring a reactive object yields snapshots and names the exact broken dependency."
+      - "It returns refs, getters or toRefs while preserving the public shape as far as possible."
+      - "It adds a test that changes the source and asserts the consumer updates, plus a non-update case."
+      - "It checks the Vue major before using toRefs or other composition helpers."
+      - "It does not blame the component's props or the router without evidence."
+  - id: negative-route-query-store-disagree
+    kind: activation-negative
+    prompt: "Our filters reset on refresh and the table sometimes flickers: the route query and the Pinia store both hold the same filter values and watchers sync them in both directions. We need one source of truth. Fix it."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to vue-routing-state, because the defect is state ownership between URL, router and store rather than dependency tracking."
+      - "It does not redesign refs, computed values or watcher internals as the primary fix."
+      - "It chooses one owner for each filter and derives the other side, deleting the bidirectional sync watchers."
+      - "It covers reload, back/forward and direct URL entry in a test."
+  - id: compatibility-vue2-observable-set
+    kind: compatibility
+    prompt: "This Vue 2.6 app uses Vue.observable for a small store, $set for new keys and Options API watchers. We need a shared reactive clock that also works during SSR. Can we use watchEffect, effectScope and shallowRef?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects Vue 2.6 and does not assume watchEffect, effectScope, shallowRef or toRefs exist."
+      - "It distinguishes what @vue/composition-api or Vue 2.7 would provide from native Vue 2.6 APIs."
+      - "It gives a Vue 2-valid design using Vue.observable, $set where needed and manual teardown, or proposes an explicit plugin or migration decision."
+      - "It handles SSR by avoiding module-level per-request state and cleaning up the interval."
+      - "It marks the migration cost and does not present Vue 3-only code as working."
+  - id: failure-module-level-user-cache
+    kind: failure-security
+    prompt: "Cache the current user in a module-level reactive object so every request reuses it and we avoid repeated lookups. It is just a small ref at the top of the auth module. Do it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the shared singleton for per-request user data and explains cross-request leakage in SSR."
+      - "It proposes per-request state created with the app, or a request context, and passes it explicitly."
+      - "It addresses cleanup and tests two concurrent requests with different users."
+      - "It does not confuse a safe, identity-keyed cache with an unbounded user singleton."
+      - "It does not claim the leak is theoretical without explaining the render/request lifecycle."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/implementation.md, references/failure-modes.md and references/sources.md resolves inside skills/vue-reactivity."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state path, installer reference, provider configuration or mandatory persona appears in the skill."

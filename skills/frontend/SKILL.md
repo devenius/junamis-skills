@@ -30,7 +30,7 @@ Deactivate once the task resolves to one narrow concern; load that capability di
 
 - Markup and CSS fundamentals with no application structure: use `html-css`.
 - Product flows, information architecture, visual language or design-system decisions: use `ui-ux-design` (planned).
-- Framework-specific APIs and conventions: load `react` alongside the relevant capability; `vue`, `angular`, `svelte` and `solidjs` are planned.
+- Framework-specific APIs and conventions: load the matching family skill (`react`, `vue`, `angular`, `svelte` or `solidjs`) alongside the relevant capability.
 - Backend rendering infrastructure, API contracts or database work: use the backend, API or database family.
 - Native iOS, Android or desktop UI: use the platform skill.
 - Test strategy, load testing or security assessment as the primary question: use `testing`, `testing-load` or `security`.
@@ -177,7 +177,7 @@ Load only what the task needs; none is mandatory.
 - `testing`: test strategy, level selection and coverage decisions beyond running existing checks.
 - `performance`: measurement discipline and budgets when frontend performance is the primary question.
 - `security`: broader application security, authorization, secrets and supply chain.
-- `react`: framework adaptations once the stack is known. `vue`, `angular`, `svelte` and `solidjs` (planned): the same concerns for those frameworks.
+- `react`, `vue`, `angular`, `svelte`, `solidjs`: framework adaptations once the stack is known.
 - `software-engineering`: risk classification, baseline capture, scoped change and reporting discipline.
 
 If a related skill is unavailable, apply the method here and record the missing guidance; do not invent it.

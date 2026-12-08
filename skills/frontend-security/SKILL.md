@@ -170,7 +170,7 @@ Complete when:
 | `frontend-accessibility` | The control affects keyboard, focus or assistive technology | Accessible UI |
 | `testing` | Hostile-input and regression cases need a durable home | Test strategy |
 | `frontend-performance` | A tag, sanitizer or policy change has a measured cost | Browser performance |
-| `vue`, `angular`, `svelte`, `solidjs` (planned) | The detected framework is one of these | Framework adaptation; no guidance exists yet |
+| `vue`, `angular`, `svelte`, `solidjs` | The detected framework is one of these | Framework adaptation |
 
 ## External recommendations
 

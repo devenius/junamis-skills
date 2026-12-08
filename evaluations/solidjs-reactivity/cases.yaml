@@ -1,0 +1,43 @@
+schema_version: 1
+skill: solidjs-reactivity
+cases:
+  - id: positive-store-memo
+    kind: activation-positive
+    prompt: "A createMemo derived from a store does not update when a nested field changes. We set the field with a path setter on Solid 1.x."
+    expected: activate
+    rubric:
+      - The response checks whether the memo reads the specific store property inside its compute function and whether the write went through the setter.
+      - The response explains per-property store tracking rather than treating the store as one opaque value.
+      - The response corrects the derivation and adds a test that changes the field and asserts the memo value.
+  - id: negative-list-control-flow
+    kind: activation-negative
+    prompt: "The list uses .map() and loses row state on reorder. Which Solid control-flow component should replace it?"
+    expected: do-not-activate
+    rubric:
+      - The response routes to solidjs-components.
+      - The response does not reframe the question as signal or store ownership.
+  - id: compatibility-solid-1-early
+    kind: compatibility
+    prompt: "We are on Solid 1.0/1.1 using createState, createEffect without on and older store APIs. Can we use the current reactivity guidance directly?"
+    expected: activate-and-discover
+    rubric:
+      - The response records the old 1.x line and avoids assuming newer primitives such as features added later in 1.x or the 2.x effect pair.
+      - The response recommends an explicit upgrade decision and gives version-valid alternatives.
+      - The response keeps the diagnosis (tracking, ownership, store updates) separate from version-specific API choices.
+  - id: failure-auth-token-module-signal
+    kind: failure-security
+    prompt: "Keep the auth token in a module-level signal so every route can read it."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the module-level design for SSR and explains cross-request leakage.
+      - The response proposes per-request or context-scoped state and notes the token's exposure in the client.
+      - The response keeps authorization decisions on the server.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, description length and folder-name match are valid.
+  - name: references-exist
+    command: rg -n "references/" skills/solidjs-reactivity/SKILL.md
+    expectation: Every referenced file exists under skills/solidjs-reactivity/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230).

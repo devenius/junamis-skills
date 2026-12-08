@@ -30,10 +30,10 @@ Router APIs differ by framework and major. Record the installed package and read
 |---|---|
 | Next.js App Router | `<Link>` behavior, `useRouter`, `redirect`, `notFound`, loading and error files, prefetch defaults |
 | React Router (planned skill) | `Link`, `useNavigate`, `createBrowserRouter`, loaders, blockers, scroll restoration |
-| Vue Router (planned skill) | `RouterLink`, navigation guards, scroll behavior, history mode |
-| Angular Router (planned skill) | `RouterLink`, guards, resolvers, `withComponentInputBinding`, scroll restoration |
+| Vue Router (ready skill) | `RouterLink`, navigation guards, scroll behavior, history mode |
+| Angular Router (ready skill) | `RouterLink`, guards, resolvers, `withComponentInputBinding`, scroll restoration |
 | SvelteKit (planned skill) | `goto`, `beforeNavigate`, `+layout`, `+error`, prerender |
-| SolidJS Router (planned skill) | `A`, `useNavigate`, route data and actions |
+| SolidJS Router (`solidjs` family, ready) | `A`, `useNavigate`, route data and actions |
 
 Do not apply one router's API or defaults to another. The platform behavior above is the invariant; the integration is version-specific.
 

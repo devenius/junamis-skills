@@ -186,7 +186,7 @@ Load only what the task needs; genuinely planned IDs are marked `(planned)`.
 - `component-libraries-adaptation` — wrapper layer, tokens, theming, slots, escape hatches, upgrade isolation.
 - `frontend-components` — generic component contract, states, composition, and semantics.
 - `react-components` — React prop, ref, identity, and boundary mechanics.
-- `vue`, `angular`, `svelte` and `solidjs` (planned) — equivalent framework mechanics when the project is not React; record the gap until available.
+- `vue`, `angular`, `svelte` and `solidjs` — equivalent framework mechanics when the project is not React.
 - `react-rendering` and `nextjs-rendering` — SSR, hydration, streaming, and client boundaries.
 - `frontend-accessibility` — WCAG, APG keyboard patterns, focus, and AT verification.
 - `frontend-architecture` — where the wrapper layer sits and which module may import it.

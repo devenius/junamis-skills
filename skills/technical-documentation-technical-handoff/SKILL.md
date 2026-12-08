@@ -34,7 +34,7 @@ Also activate when reading an existing handoff at the start of work, to verify i
 | Writing an incident postmortem or timeline | `reliability-incident-response` |
 | Recording a design choice and its consequences | `software-architecture-architecture-decisions` |
 | Writing the project's general documentation | `technical-documentation` |
-| A handoff that must also explain a public API | `technical-documentation-api-documentation` (planned) |
+| A handoff that must also explain a public API | `technical-documentation-api-documentation` |
 
 ## Project discovery
 

@@ -9,16 +9,16 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 262 |
-| Planned | 340 |
+| Ready | 284 |
+| Planned | 318 |
 | Priority plans (deeply authored) | 106 |
-| Scoped outlines (anchored, to expand) | 234 |
+| Scoped outlines (anchored, to expand) | 212 |
 
 ## By category
 
 | Category | Ready | Planned | Total |
 |---|---:|---:|---:|
-| foundation | 13 | 14 | 27 |
+| foundation | 27 | 0 | 27 |
 | languages | 16 | 47 | 63 |
 | web-frontend | 43 | 33 | 76 |
 | full-stack | 14 | 23 | 37 |
@@ -28,22 +28,36 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | security-identity | 22 | 0 | 22 |
 | product-integrations | 16 | 20 | 36 |
 | testing-quality | 12 | 19 | 31 |
-| infrastructure-devops | 43 | 34 | 77 |
+| infrastructure-devops | 51 | 26 | 77 |
 | developer-tooling | 15 | 3 | 18 |
 
 ## Ready skills
 
 - `project-discovery` — `skills/project-discovery`
 - `project-discovery-compatibility` — `skills/project-discovery-compatibility`
+- `project-discovery-repository-analysis` — `skills/project-discovery-repository-analysis`
+- `project-discovery-requirements` — `skills/project-discovery-requirements`
+- `project-discovery-stack-detection` — `skills/project-discovery-stack-detection`
 - `software-architecture` — `skills/software-architecture`
 - `software-architecture-architecture-decisions` — `skills/software-architecture-architecture-decisions`
+- `software-architecture-domain-modeling` — `skills/software-architecture-domain-modeling`
+- `software-architecture-microservices` — `skills/software-architecture-microservices`
+- `software-architecture-modular-monolith` — `skills/software-architecture-modular-monolith`
+- `software-architecture-scalability` — `skills/software-architecture-scalability`
+- `software-architecture-system-design` — `skills/software-architecture-system-design`
 - `software-engineering` — `skills/software-engineering`
 - `software-engineering-code-review` — `skills/software-engineering-code-review`
+- `software-engineering-concurrency` — `skills/software-engineering-concurrency`
+- `software-engineering-debugging` — `skills/software-engineering-debugging`
 - `software-engineering-dependency-management` — `skills/software-engineering-dependency-management`
+- `software-engineering-error-handling` — `skills/software-engineering-error-handling`
+- `software-engineering-implementation` — `skills/software-engineering-implementation`
 - `software-engineering-refactoring` — `skills/software-engineering-refactoring`
 - `technical-documentation` — `skills/technical-documentation`
+- `technical-documentation-api-documentation` — `skills/technical-documentation-api-documentation`
 - `technical-documentation-documentation-maintenance` — `skills/technical-documentation-documentation-maintenance`
 - `technical-documentation-research` — `skills/technical-documentation-research`
+- `technical-documentation-runbooks` — `skills/technical-documentation-runbooks`
 - `technical-documentation-skill-authoring` — `skills/technical-documentation-skill-authoring`
 - `technical-documentation-technical-handoff` — `skills/technical-documentation-technical-handoff`
 - `go` — `skills/go`
@@ -268,6 +282,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `linux-security` — `skills/linux-security`
 - `linux-storage` — `skills/linux-storage`
 - `linux-system` — `skills/linux-system`
+- `networking` — `skills/networking`
+- `networking-diagnostics` — `skills/networking-diagnostics`
+- `networking-protocols` — `skills/networking-protocols`
+- `networking-topology` — `skills/networking-topology`
 - `observability` — `skills/observability`
 - `observability-logging` — `skills/observability-logging`
 - `observability-metrics` — `skills/observability-metrics`
@@ -276,6 +294,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `reliability` — `skills/reliability`
 - `reliability-incident-response` — `skills/reliability-incident-response`
 - `reliability-rollback` — `skills/reliability-rollback`
+- `reverse-proxy` — `skills/reverse-proxy`
+- `reverse-proxy-implementations` — `skills/reverse-proxy-implementations`
+- `reverse-proxy-routing` — `skills/reverse-proxy-routing`
+- `reverse-proxy-security` — `skills/reverse-proxy-security`
 - `terraform` — `skills/terraform`
 - `terraform-changes` — `skills/terraform-changes`
 - `terraform-modules` — `skills/terraform-modules`

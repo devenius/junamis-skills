@@ -191,7 +191,7 @@ Complete when:
 - `devops-deployment`, `devops-release` — release verification once the workload is deployed.
 - `observability`, `reliability`, `reliability-rollback` — signals, availability targets, disruption and rollback.
 - `database`, `database-migrations` — stateful data, backup and restore when a StatefulSet owns storage; `database-reliability` for deeper engine reliability.
-- `cloud`, `terraform` — load balancer, storage class and node-pool behavior; `networking` (planned) — DNS or TLS outside the cluster.
+- `cloud`, `terraform` — load balancer, storage class and node-pool behavior; `networking` — DNS or TLS outside the cluster.
 
 Load only the skill that owns the next layer. A manifest-only change normally needs this skill; add `kubernetes-security` when the security context or service account changes.
 

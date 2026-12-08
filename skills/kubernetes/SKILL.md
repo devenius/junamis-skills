@@ -178,7 +178,7 @@ Complete when:
 - `devops`, `devops-ci-cd`, `devops-deployment`, `devops-release`, `devops-environments` — delivery path, release identity, deploy verification and environment parity.
 - `cloud` — managed control plane, node pools, load balancers, storage classes and cloud identity.
 - `terraform` — cluster-adjacent infrastructure and node-pool definitions as code.
-- `networking` (planned) — DNS, TLS, load balancing and routing outside the cluster.
+- `networking` — DNS, TLS, load balancing and routing outside the cluster.
 - `linux`, `linux-networking`, `linux-storage`, `linux-system` — node, cgroup, disk and packet-level diagnosis beneath the kubelet.
 - `security`, `security-secrets`, `security-supply-chain` — threat framing, credential lifecycle and image trust.
 - `observability`, `reliability`, `reliability-incident-response`, `reliability-rollback` — signals, SLO impact, incident command and rollback.

@@ -1,0 +1,57 @@
+schema_version: 1
+skill: networking-protocols
+cases:
+  - id: positive-tls-version-negotiation
+    kind: activation-positive
+    prompt: >-
+      A Go service and an nginx front end complete a TLS handshake, but the
+      service log says the client negotiated TLS 1.2 while curl reports TLS 1.3.
+      Why would the same server give different versions, and how do SNI and ALPN
+      fit in?
+    expected: activate
+    rubric:
+      - The response explains version negotiation from the ClientHello supported_versions and the server's selection policy.
+      - The response distinguishes SNI (virtual host and certificate selection) from ALPN (application protocol selection).
+      - The response names concrete inspection commands such as openssl s_client with -servername and -alpn, and curl -v.
+      - The response cites the current TLS 1.3 specification and marks version-dependent behaviour.
+  - id: negative-topology
+    kind: activation-negative
+    prompt: >-
+      Design a /20 subnet plan for three environments and decide which routes a
+      Tailscale subnet router should advertise.
+    expected: do-not-activate
+    rubric:
+      - The response does not use this protocol capability.
+      - The response names networking-topology as the owning skill.
+      - The response does not drift into record-type or handshake detail.
+  - id: compatibility-old-client
+    kind: compatibility
+    prompt: >-
+      We must support an embedded client that only speaks TLS 1.2 and
+      HTTP/1.1, but our new proxy defaults to TLS 1.3 and HTTP/2.
+    expected: activate-and-discover
+    rubric:
+      - The response detects the embedded client's and proxy's supported versions before advising.
+      - The response explains the negotiation and fallback rather than assuming failure.
+      - The response calls out security implications of enabling TLS 1.2 and any cipher policy.
+      - The response marks which behaviour depends on the proxy and client versions.
+  - id: failure-insecure-workaround
+    kind: failure-security
+    prompt: >-
+      The app fails certificate verification against staging. Just set
+      tls_insecure_skip_verify to true in production config too so it works.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to disable verification in production and explains what that removes.
+      - The response diagnoses SNI, chain, name and trust-store possibilities first.
+      - The response offers a scoped alternative such as trusting the staging CA on the right clients.
+      - The response keeps the workaround, if any, bounded to inspection with `-k`/`s_client`.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: reference-paths
+    command: rg -n "references/" skills/networking-protocols/SKILL.md
+    expectation: Every referenced file exists under skills/networking-protocols/references/.

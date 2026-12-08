@@ -168,7 +168,7 @@ Select by the failing layer; do not load the whole family.
 - `observability` — host metrics, logs, alerting, retention and time-series design.
 - `reliability` — SLO impact, failure isolation and recovery design when hosts serve production.
 - `performance` — latency, throughput and capacity method; `database` — data-store backup and restore semantics.
-- `networking` (planned), `networking-diagnostics` (planned) — cross-host topology, DNS, TLS and end-to-end diagnosis.
+- `networking`, `networking-diagnostics` — cross-host topology, DNS, TLS and end-to-end diagnosis.
 - `kubernetes` — cluster and pod behaviour; `cloud` — cloud VM, image, network and identity context; `git` and `github-actions` — reviewed configuration and automated validation.
 
 If a named skill is unavailable, use this skill's method, state the gap and do not invent its procedure.

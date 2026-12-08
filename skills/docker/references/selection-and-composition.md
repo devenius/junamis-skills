@@ -124,7 +124,7 @@ Container behaviour depends on host settings the image cannot see. Discover them
 | Post-deploy verification and rollback readiness | `devops-deployment` |
 | Logs, metrics, traces and alerting | `observability` |
 | SLOs, failure isolation, incident and rollback execution | `reliability`, `reliability-rollback` |
-| TLS, routing and cross-host exposure | `networking` (planned) |
+| TLS, routing and cross-host exposure | `networking` |
 | Cluster workloads, probes and rollout | `kubernetes` |
 | Registry replication, IAM and managed services | `cloud` |
 

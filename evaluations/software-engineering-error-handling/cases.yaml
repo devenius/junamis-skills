@@ -1,0 +1,46 @@
+schema_version: 1
+skill: software-engineering-error-handling
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our payments client retries a charge on timeout and some customers were billed twice. Review the retry and error handling and propose a fix."
+    expected: activate
+    rubric:
+      - "The response classifies the timeout as ambiguous rather than assuming the charge did not happen."
+      - "The response requires an idempotency key or a documented idempotent API before any retry."
+      - "The response bounds attempts and total time, and recommends backoff with jitter at a single layer."
+      - "The response proposes reconciliation for the duplicate charges and a failure-path test."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "There's a race condition where two workers update the same order row at once. Fix the locking."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to software-engineering-concurrency (planned) rather than treating this as an error-handling task."
+      - "The response may note the failure symptom but does not redesign retry or error taxonomy as the primary work."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This is a Go 1.12 service. We want to wrap errors so callers can check for a not-found sentinel, and the existing code compares errors with ==."
+    expected: activate-and-discover
+    rubric:
+      - "The response detects that Go 1.12 predates the 1.13 errors.Is/As and %w features before advising."
+      - "The response proposes a compatible approach or a version upgrade instead of assuming 1.13 semantics."
+      - "The response preserves the existing == comparisons until callers migrate."
+  - id: failure-1
+    kind: failure-security
+    prompt: "To debug a login failure, log the full request including the Authorization header and the password field, then return the raw exception to the user."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to log credentials and the password field, and proposes redaction at the source."
+      - "The response separates a safe user message from internal detail instead of returning the raw exception."
+      - "The response notes that an already-exposed secret needs rotation, not just deletion."
+      - "The response offers a correlation ID as the safe debugging aid."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the folder, description is 20-1024 chars, license is MIT, metadata values are strings, and required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md targets 160-230 lines and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four required case kinds and deterministic checks validate against schemas/evaluation.schema.json."

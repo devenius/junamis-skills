@@ -32,7 +32,7 @@ The family owns the choice and the boundaries. It does not own provider-specific
 - **Provider API, SMTP, SPF, DKIM, DMARC records, retries, attachments or webhook events.** Use `email-delivery`; it owns the sending mechanics.
 - **Queues, rate limits, suppression lists, bounce/complaint processing, template versioning, monitoring or provider failover.** Use `email-operations`.
 - **Phishing resistance, link and attachment policy, header injection, tenant isolation, token security, PII retention or consent enforcement.** Use `email-security`.
-- **DNS zone infrastructure, delegation, DNSSEC or mail exchanger design.** Use `networking` (planned) or the provider. Record the gap; do not invent the procedure.
+- **DNS zone infrastructure, delegation, DNSSEC or mail exchanger design.** Use `networking` or the provider. Record the gap; do not invent the procedure.
 - **Secret storage and rotation.** Use `security-secrets`.
 - **Marketing automation, campaign segmentation, A/B testing or a CRM.** That platform owns its campaign model; this family only decides the boundary and the sending identity.
 - **Legal advice on consent, retention or regional marketing law.** The compliance owner decides; this skill names the technical control that must exist.
@@ -188,7 +188,7 @@ All three children are ready; load only the one the task needs.
 | `backend` | The send is one part of a broader server design | Application structure |
 | `backend-background-work` | Durable enqueue, outbox, retries and worker shutdown are the task | Job semantics |
 | `message-queues` (planned) | Broker topology and delivery mechanics dominate | Broker design; record the gap |
-| `networking` (planned) | DNS zones, delegation, DNSSEC or MX design dominate | DNS infrastructure; record the gap |
+| `networking` | DNS zones, delegation, DNSSEC or MX design dominate | DNS infrastructure; record the gap |
 | `security` | Threat modelling or an abuse incident spans email and the application | Security domain |
 | `security-secrets` | Provider keys, DKIM private keys or webhook secrets need storage and rotation | Secret lifecycle |
 | `security-privacy` | PII minimization, retention or deletion in mail and telemetry is the task | Privacy controls |

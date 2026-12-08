@@ -166,7 +166,7 @@ Complete when the requester can answer from the record: what failed, why, which 
 - `database` — backup, restore and data-store behaviour behind a failing service.
 - `security`, `security-auditing`, `security-secrets` — privilege review, audit evidence and credential handling.
 - `devops`, `devops-ci-cd`, `devops-deployment`, `devops-environments` — delivery and environment context when a host change is part of a release.
-- `networking` (planned), `networking-diagnostics` (planned), `kubernetes`, `cloud`, `git`, `github-actions` — cross-host, cluster, cloud and reviewed-configuration context. Do not invent their procedures.
+- `networking`, `networking-diagnostics`, `kubernetes`, `cloud`, `git`, `github-actions` — cross-host, cluster, cloud and reviewed-configuration context. Do not invent their procedures.
 
 ## External recommendations
 

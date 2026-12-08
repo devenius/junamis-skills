@@ -29,7 +29,7 @@ Activate even when the cause seems obvious. Obvious causes are frequently wrong,
 
 ## When not to use
 
-- **A bug reproduces only in development or staging.** Use the project's debugging workflow (`software-engineering-debugging` (planned) when available). Incidents are defined by live user impact.
+- **A bug reproduces only in development or staging.** Use the project's debugging workflow (`software-engineering-debugging`). Incidents are defined by live user impact.
 - **The task is a planned maintenance window with a known, rehearsed procedure.** Follow the runbook; this skill applies if the window goes wrong.
 - **The request is to design prevention after the incident is closed.** Use `reliability` and the relevant design skill.
 - **A specific release must be reverted.** Use `reliability-rollback`; it owns the named confirmation and verification.

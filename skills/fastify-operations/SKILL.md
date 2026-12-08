@@ -184,7 +184,7 @@ Complete when the lifecycle, log fields, redaction, health semantics, edge contr
 - `backend-resilience` — timeouts, degradation and dependency failure behavior.
 - `observability` / `observability-logging` / `observability-metrics` / `observability-tracing` — telemetry design.
 - `security` / `security-web-security` / `security-secrets` — hardening, headers and secret lifecycle.
-- `reverse-proxy` (planned) — trusted hops, TLS, buffering and timeouts.
+- `reverse-proxy` — trusted hops, TLS, buffering and timeouts.
 - `testing-integration` / `testing-load` / `performance` — integration, load and measurement strategy.
 - `devops` / `devops-deployment` / `docker` / `kubernetes` — pipeline, container and rollout mechanics.
 

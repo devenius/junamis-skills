@@ -35,8 +35,8 @@ skills:
     kind: capability
     category: foundation
     family: project-discovery
-    status: planned
-    path: plans/skills/project-discovery-repository-analysis
+    status: ready
+    path: skills/project-discovery-repository-analysis
     scope: module boundaries, dependency graph, ownership and generated files
     related:
       - project-discovery
@@ -49,8 +49,8 @@ skills:
     kind: capability
     category: foundation
     family: project-discovery
-    status: planned
-    path: plans/skills/project-discovery-requirements
+    status: ready
+    path: skills/project-discovery-requirements
     scope: acceptance criteria, constraints, non-goals and ambiguity
     related:
       - project-discovery
@@ -64,8 +64,8 @@ skills:
     kind: capability
     category: foundation
     family: project-discovery
-    status: planned
-    path: plans/skills/project-discovery-stack-detection
+    status: ready
+    path: skills/project-discovery-stack-detection
     scope: manifests, lockfiles, runtime versions, configuration and actual entrypoints
     related:
       - project-discovery
@@ -115,8 +115,8 @@ skills:
     kind: capability
     category: foundation
     family: software-architecture
-    status: planned
-    path: plans/skills/software-architecture-domain-modeling
+    status: ready
+    path: skills/software-architecture-domain-modeling
     scope: entities, aggregates, invariants, value objects and bounded contexts
     related:
       - project-discovery
@@ -130,8 +130,8 @@ skills:
     kind: capability
     category: foundation
     family: software-architecture
-    status: planned
-    path: plans/skills/software-architecture-microservices
+    status: ready
+    path: skills/software-architecture-microservices
     scope: contracts, independent deployment, failure isolation and distributed tradeoffs
     related:
       - project-discovery
@@ -145,8 +145,8 @@ skills:
     kind: capability
     category: foundation
     family: software-architecture
-    status: planned
-    path: plans/skills/software-architecture-modular-monolith
+    status: ready
+    path: skills/software-architecture-modular-monolith
     scope: modules, dependency direction and domain boundaries
     related:
       - project-discovery
@@ -160,8 +160,8 @@ skills:
     kind: capability
     category: foundation
     family: software-architecture
-    status: planned
-    path: plans/skills/software-architecture-scalability
+    status: ready
+    path: skills/software-architecture-scalability
     scope: capacity estimates, bottlenecks, horizontal scaling and cost constraints
     related:
       - project-discovery
@@ -175,8 +175,8 @@ skills:
     kind: capability
     category: foundation
     family: software-architecture
-    status: planned
-    path: plans/skills/software-architecture-system-design
+    status: ready
+    path: skills/software-architecture-system-design
     scope: boundaries, quality attributes, tradeoffs and diagrams
     related:
       - project-discovery
@@ -229,8 +229,8 @@ skills:
     kind: capability
     category: foundation
     family: software-engineering
-    status: planned
-    path: plans/skills/software-engineering-concurrency
+    status: ready
+    path: skills/software-engineering-concurrency
     scope: race conditions, synchronization, cancellation and backpressure
     related:
       - git
@@ -245,8 +245,8 @@ skills:
     kind: capability
     category: foundation
     family: software-engineering
-    status: planned
-    path: plans/skills/software-engineering-debugging
+    status: ready
+    path: skills/software-engineering-debugging
     scope: reproduce, isolate, hypothesis, evidence and regression
     related:
       - git
@@ -277,8 +277,8 @@ skills:
     kind: capability
     category: foundation
     family: software-engineering
-    status: planned
-    path: plans/skills/software-engineering-error-handling
+    status: ready
+    path: skills/software-engineering-error-handling
     scope: typed failures, recovery, logging and safe user messages
     related:
       - git
@@ -293,8 +293,8 @@ skills:
     kind: capability
     category: foundation
     family: software-engineering
-    status: planned
-    path: plans/skills/software-engineering-implementation
+    status: ready
+    path: skills/software-engineering-implementation
     scope: small changes, existing conventions, acceptance tests and verification
     related:
       - git
@@ -347,8 +347,8 @@ skills:
     kind: capability
     category: foundation
     family: technical-documentation
-    status: planned
-    path: plans/skills/technical-documentation-api-documentation
+    status: ready
+    path: skills/technical-documentation-api-documentation
     scope: examples, errors, auth, compatibility and contracts
     related:
       - project-discovery
@@ -390,8 +390,8 @@ skills:
     kind: capability
     category: foundation
     family: technical-documentation
-    status: planned
-    path: plans/skills/technical-documentation-runbooks
+    status: ready
+    path: skills/technical-documentation-runbooks
     scope: prerequisites, recovery steps, verification and escalation
     related:
       - project-discovery
@@ -8595,8 +8595,8 @@ skills:
     kind: domain
     category: infrastructure-devops
     family: networking
-    status: planned
-    path: plans/skills/networking
+    status: ready
+    path: skills/networking
     scope: Design and troubleshoot application networking
     related:
       - linux
@@ -8611,8 +8611,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: networking
-    status: planned
-    path: plans/skills/networking-diagnostics
+    status: ready
+    path: skills/networking-diagnostics
     scope: reachability, packet evidence, DNS failures and safe firewall changes
     related:
       - devops
@@ -8625,8 +8625,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: networking
-    status: planned
-    path: plans/skills/networking-protocols
+    status: ready
+    path: skills/networking-protocols
     scope: DNS, HTTP, TLS, TCP and WebSockets
     related:
       - devops
@@ -8639,8 +8639,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: networking
-    status: planned
-    path: plans/skills/networking-topology
+    status: ready
+    path: skills/networking-topology
     scope: segmentation, routing, VPNs, Tailscale and private services
     related:
       - devops
@@ -8857,8 +8857,8 @@ skills:
     kind: framework
     category: infrastructure-devops
     family: reverse-proxy
-    status: planned
-    path: plans/skills/reverse-proxy
+    status: ready
+    path: skills/reverse-proxy
     scope: Configure reverse proxies and gateways
     related:
       - networking
@@ -8873,8 +8873,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: reverse-proxy
-    status: planned
-    path: plans/skills/reverse-proxy-implementations
+    status: ready
+    path: skills/reverse-proxy-implementations
     scope: Nginx, Caddy or Traefik configuration and validation
     related:
       - linux
@@ -8887,8 +8887,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: reverse-proxy
-    status: planned
-    path: plans/skills/reverse-proxy-routing
+    status: ready
+    path: skills/reverse-proxy-routing
     scope: host rules, path rewrites, forwarding and load balancing
     related:
       - linux
@@ -8901,8 +8901,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: reverse-proxy
-    status: planned
-    path: plans/skills/reverse-proxy-security
+    status: ready
+    path: skills/reverse-proxy-security
     scope: TLS, trusted proxy headers, access controls and rate limits
     related:
       - linux

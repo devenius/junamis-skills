@@ -68,9 +68,9 @@ Do not infer a stack from one file extension. Do not assume a script exists beca
 
 | Child | Select when | Availability |
 |---|---|---|
-| `project-discovery-stack-detection` (planned) | You need the factual stack, manifest fields, lockfile, runtime versions, configuration and real entrypoints. | Planned. Until available, use the manifest and entrypoint method in `references/discovery-method.md` and say the specialist guidance was unavailable. |
-| `project-discovery-repository-analysis` (planned) | You need module boundaries, a dependency graph, ownership, generated files or change impact. | Planned. Until available, collect the evidence with the family method and hand the analysis to `software-architecture`. |
-| `project-discovery-requirements` (planned) | The missing input is acceptance criteria, constraints, non-goals or ambiguity in the request. | Planned. Until available, use the family's constraint checklist and ask the owner to confirm criteria. |
+| `project-discovery-stack-detection` | You need the factual stack, manifest fields, lockfile, runtime versions, configuration and real entrypoints. | Use it for manifests, lockfiles, runtime versions and real entrypoints; `references/discovery-method.md` keeps the family fallback. |
+| `project-discovery-repository-analysis` | You need module boundaries, a dependency graph, ownership, generated files or change impact. | Use it for module boundaries, dependency graphs, ownership and generated files; hand architecture conclusions to `software-architecture`. |
+| `project-discovery-requirements` | The missing input is acceptance criteria, constraints, non-goals or ambiguity in the request. | Use it when the missing input is acceptance criteria, constraints, non-goals or ambiguity. |
 | `project-discovery-compatibility` | Supported versions, deprecations, end-of-life status, environment checks or migration evidence are the question. | Ready. Load it directly when the stack is already known. |
 
 Load at most the child the task needs. The family is an entry point, not a requirement to load every child.
@@ -102,7 +102,7 @@ Load at most the child the task needs. The family is an entry point, not a requi
 | Secret value exposed | A token or connection string appears in notes or output | Stop, do not repeat it, redact the artifact, and tell the owner to rotate if it was displayed |
 | Running untrusted scripts | An install or lifecycle hook executes during "discovery" | Stop, report what ran, and treat the environment as potentially changed |
 | Prose docs trusted over files | Documented command does not exist or is stale | Confirm against the manifest and CI; report the documentation drift |
-| Planned child presented as ready | Advice claims specialist guidance that does not exist | Say the child is planned, apply the family method, and name the gap |
+| Child guidance claimed without the child | Advice claims specialist guidance that was not loaded | Apply the family method and name the gap |
 | Mismatched routing | A non-JavaScript project is sent to a JavaScript skill because nothing closer exists | Withdraw the route, record the capability gap, and keep the discovery evidence ecosystem-neutral |
 | Unverified claim | Brief says "should work" with no evidence | Mark `unknown`, name the missing check, and leave it open |
 
@@ -136,7 +136,7 @@ The task is complete when:
 
 If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
 
-- `project-discovery-stack-detection` (planned), `project-discovery-repository-analysis` (planned), `project-discovery-requirements` (planned), `project-discovery-compatibility`: the children above; load only the one that matches the question and only if it is available.
+- `project-discovery-stack-detection`, `project-discovery-repository-analysis`, `project-discovery-requirements`, `project-discovery-compatibility`: the children above; load only the one that matches the question.
 - `software-architecture`: use the discovered boundaries and dependencies to make design decisions; do not duplicate its analysis here.
 - `technical-documentation`: turn the brief into durable project documentation, with provenance.
 - `software-engineering`: apply the discovered commands and conventions during implementation, debugging or review.

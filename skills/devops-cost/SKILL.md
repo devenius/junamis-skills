@@ -197,7 +197,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `docker-operations`: container resource limits and log volume when Docker is the target.
 - `kubernetes-operations`: requests, limits, autoscaling and cluster capacity when Kubernetes is the target.
 - `cloud`: provider account structure, pricing model and managed-service tradeoffs; `cloud-cost`: provider-specific meters, quotas, egress, storage lifecycle and commitment mechanics.
-- `networking` (planned): traffic paths that drive egress, NAT, cross-zone and CDN cost.
+- `networking`: traffic paths that drive egress, NAT, cross-zone and CDN cost.
 - `terraform` and `terraform-changes`: deeper Terraform procedures for the approved diff when available.
 
 ## External recommendations

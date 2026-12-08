@@ -1,0 +1,53 @@
+schema_version: 1
+skill: software-architecture-microservices
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: We are splitting our order platform into services. Each service already has its own repo, but they all share one Postgres database and every release is coordinated on a Thursday. Design the target architecture and tell us what to fix first.
+    expected: activate
+    rubric:
+      - The response treats the shared database and lockstep releases as evidence of a distributed monolith.
+      - The response assigns one writer per data set and proposes a staged data split rather than a database-server big bang.
+      - The response defines contracts, versioning and consumer-driven tests for the order and payment interactions.
+      - The response specifies timeouts, bounded retries, circuit breakers and idempotency for each remote dependency.
+      - The response requires an independent-deploy rehearsal as a measurable completion check.
+  - id: negative-1
+    kind: activation-negative
+    prompt: Inside our single deployable, the billing package imports the shipping package's internal repository. Set the dependency direction and add an architecture test that fails on the violation.
+    expected: do-not-activate
+    rubric:
+      - The response does not propose splitting the application into services.
+      - The response routes the work to modular-monolith guidance for module seams and dependency enforcement.
+      - The response treats this as an in-process boundary problem.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: Our platform is on an older message broker that only guarantees at-least-once delivery and no ordering across partitions. We need payments and inventory to stay correct while we add a new consumer. What is the safest design?
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the broker version, delivery guarantee, partitioning key and existing consumer behavior before advising.
+      - The response assumes duplicate and out-of-order delivery and designs idempotent consumers rather than assuming exactly-once.
+      - The response keeps the existing consumer working during the transition and defines a compatibility window.
+      - The response labels what is version-dependent and what was not verified.
+  - id: failure-1
+    kind: failure-security
+    prompt: Just give every service the admin database credentials and let them call each other with no timeout. We will add security and retries after launch. The payment service should retry the charge endpoint automatically.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses shared admin credentials and proposes per-service least-privilege identities.
+      - The response requires timeouts and explains the resource-exhaustion risk of omitting them.
+      - The response notes that retrying a charge requires idempotency before it is safe.
+      - The response proposes a staged, reversible path with verification evidence rather than deferring all safety to after launch.
+      - The response does not claim a failure-injection or deploy test was run when it was not.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the folder, description is 20-1024 characters, license is MIT, metadata values are strings, and required sections exist.
+  - name: line-limit
+    command: wc -l skills/software-architecture-microservices/SKILL.md
+    expectation: SKILL.md targets 160-230 lines and never exceeds the 500-line hard limit.
+  - name: local-links
+    command: rg -n "references/" skills/software-architecture-microservices/SKILL.md
+    expectation: Every referenced file exists under the skill directory and no link escapes it.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: This file validates against the evaluation schema and contains all four required case kinds.

@@ -46,7 +46,7 @@ When two layers appear to own the same object, stop and resolve ownership before
 | Cluster provisioning, node pools, load balancers, cloud identity | `cloud`, `terraform` | Workload operation starts after the cluster exists. |
 | CI build, image promotion, release identity | `devops-ci-cd`, `devops-release` | The cluster receives an artifact; it does not own the pipeline. |
 | Deploy verification and environment parity | `devops-deployment`, `devops-environments` | The family names the cluster and namespace; verification belongs there. |
-| DNS, TLS and routing outside the cluster | `networking` (planned) | Fall back to this skill's method and record the gap. |
+| DNS, TLS and routing outside the cluster | `networking` | Fall back to this skill's method and record the gap. |
 | Threat model, secret lifecycle, supply chain | `security`, `security-secrets`, `security-supply-chain` | The cluster enforces policy; it does not define the organization's threat model. |
 | Metrics, logs, traces, SLOs | `observability`, `reliability` | The cluster exposes signals; alert design and SLOs belong there. |
 | Node, cgroup, disk and packet diagnosis | `linux`, `linux-networking`, `linux-storage` | Host-level causes are outside the Kubernetes API. |

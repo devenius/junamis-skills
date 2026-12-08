@@ -7,33 +7,75 @@ skills:
   - id: project-discovery-compatibility
     path: skills/project-discovery-compatibility
     description: supported versions, deprecations, environment checks and migration evidence
+  - id: project-discovery-repository-analysis
+    path: skills/project-discovery-repository-analysis
+    description: module boundaries, dependency graph, ownership and generated files
+  - id: project-discovery-requirements
+    path: skills/project-discovery-requirements
+    description: acceptance criteria, constraints, non-goals and ambiguity
+  - id: project-discovery-stack-detection
+    path: skills/project-discovery-stack-detection
+    description: manifests, lockfiles, runtime versions, configuration and actual entrypoints
   - id: software-architecture
     path: skills/software-architecture
     description: Design maintainable systems and choose architecture based on requirements
   - id: software-architecture-architecture-decisions
     path: skills/software-architecture-architecture-decisions
     description: alternatives, consequences, ADR lifecycle and review
+  - id: software-architecture-domain-modeling
+    path: skills/software-architecture-domain-modeling
+    description: entities, aggregates, invariants, value objects and bounded contexts
+  - id: software-architecture-microservices
+    path: skills/software-architecture-microservices
+    description: contracts, independent deployment, failure isolation and distributed tradeoffs
+  - id: software-architecture-modular-monolith
+    path: skills/software-architecture-modular-monolith
+    description: modules, dependency direction and domain boundaries
+  - id: software-architecture-scalability
+    path: skills/software-architecture-scalability
+    description: capacity estimates, bottlenecks, horizontal scaling and cost constraints
+  - id: software-architecture-system-design
+    path: skills/software-architecture-system-design
+    description: boundaries, quality attributes, tradeoffs and diagrams
   - id: software-engineering
     path: skills/software-engineering
     description: Apply general engineering workflows without provider dependencies
   - id: software-engineering-code-review
     path: skills/software-engineering-code-review
     description: correctness, risks, maintainability, evidence and severity
+  - id: software-engineering-concurrency
+    path: skills/software-engineering-concurrency
+    description: race conditions, synchronization, cancellation and backpressure
+  - id: software-engineering-debugging
+    path: skills/software-engineering-debugging
+    description: reproduce, isolate, hypothesis, evidence and regression
   - id: software-engineering-dependency-management
     path: skills/software-engineering-dependency-management
     description: lockfiles, vulnerability review, upgrades and reproducibility
+  - id: software-engineering-error-handling
+    path: skills/software-engineering-error-handling
+    description: typed failures, recovery, logging and safe user messages
+  - id: software-engineering-implementation
+    path: skills/software-engineering-implementation
+    description: small changes, existing conventions, acceptance tests and verification
   - id: software-engineering-refactoring
     path: skills/software-engineering-refactoring
     description: behavior preservation, incremental seams, compatibility and rollback
   - id: technical-documentation
     path: skills/technical-documentation
     description: Create and maintain accurate technical documents
+  - id: technical-documentation-api-documentation
+    path: skills/technical-documentation-api-documentation
+    description: examples, errors, auth, compatibility and contracts
   - id: technical-documentation-documentation-maintenance
     path: skills/technical-documentation-documentation-maintenance
     description: drift detection, navigation, deprecation and ownership
   - id: technical-documentation-research
     path: skills/technical-documentation-research
     description: official sources, version matching, uncertainty and citations
+  - id: technical-documentation-runbooks
+    path: skills/technical-documentation-runbooks
+    description: prerequisites, recovery steps, verification and escalation
   - id: technical-documentation-skill-authoring
     path: skills/technical-documentation-skill-authoring
     description: skill design, progressive disclosure, evaluation and provenance
@@ -706,6 +748,18 @@ skills:
   - id: linux-system
     path: skills/linux-system
     description: permissions, processes, systemd, services and logs
+  - id: networking
+    path: skills/networking
+    description: Design and troubleshoot application networking
+  - id: networking-diagnostics
+    path: skills/networking-diagnostics
+    description: reachability, packet evidence, DNS failures and safe firewall changes
+  - id: networking-protocols
+    path: skills/networking-protocols
+    description: DNS, HTTP, TLS, TCP and WebSockets
+  - id: networking-topology
+    path: skills/networking-topology
+    description: segmentation, routing, VPNs, Tailscale and private services
   - id: observability
     path: skills/observability
     description: Instrument and understand production systems
@@ -730,6 +784,18 @@ skills:
   - id: reliability-rollback
     path: skills/reliability-rollback
     description: known-good artifacts, database compatibility and verification
+  - id: reverse-proxy
+    path: skills/reverse-proxy
+    description: Configure reverse proxies and gateways
+  - id: reverse-proxy-implementations
+    path: skills/reverse-proxy-implementations
+    description: Nginx, Caddy or Traefik configuration and validation
+  - id: reverse-proxy-routing
+    path: skills/reverse-proxy-routing
+    description: host rules, path rewrites, forwarding and load balancing
+  - id: reverse-proxy-security
+    path: skills/reverse-proxy-security
+    description: TLS, trusted proxy headers, access controls and rate limits
   - id: terraform
     path: skills/terraform
     description: Manage declarative infrastructure with Terraform or OpenTofu

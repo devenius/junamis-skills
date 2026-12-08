@@ -198,7 +198,7 @@ Load only the skills the pipeline actually crosses.
 - `git` — branch protection and commit identity the pipeline trusts.
 - `github-actions`, `github-actions-workflows` — only when GitHub is the detected platform.
 - `monorepo` — affected-project selection and shared pipeline structure.
-- `kubernetes`, `terraform`, `cloud` — only when the deployment target is the actual constraint; `networking` (planned) — when the network path itself is the constraint.
+- `kubernetes`, `terraform`, `cloud` — only when the deployment target is the actual constraint; `networking` — when the network path itself is the constraint.
 
 If a named skill is planned or unavailable, apply this skill's method and record the gap; do not invent its procedure.
 

@@ -30,7 +30,7 @@ Activate when:
 - **Choosing the stream model, provider or sender domain.** Use `email`; this skill implements the decision.
 - **Queue topology, rate limits, suppression, bounce policy, template versioning, monitoring or failover.** Use `email-operations`.
 - **Anti-phishing policy, link/attachment safety rules, header-injection threat modelling, tenant isolation, token security, PII or consent.** Use `email-security`; this skill implements the mechanics those rules require.
-- **DNS zones, delegation, DNSSEC or MX design.** Use `networking` (planned) or the provider; record the gap.
+- **DNS zones, delegation, DNSSEC or MX design.** Use `networking` or the provider; record the gap.
 - **Provider key storage and rotation.** Use `security-secrets`.
 - **Marketing automation, segmentation or campaign scheduling.** That platform owns it; this skill only covers the sending path.
 - **A live delivery outage with user impact.** Use `reliability-incident-response` to stabilize, then return here.
@@ -195,11 +195,11 @@ Complete when the sending contract can be read without the code: identity, authe
 | `backend-background-work` | Durable enqueue, outbox and worker shutdown are required | Job semantics |
 | `api-design-webhooks` | The event contract, signature scheme or SSRF controls need design | Webhook contract |
 | `security-secrets` | Provider keys, DKIM private keys or webhook secrets need lifecycle management | Secret handling |
-| `networking` (planned) | DNS records, delegation or MX routing is the blocker | DNS infrastructure; record the gap |
+| `networking` | DNS records, delegation or MX routing is the blocker | DNS infrastructure; record the gap |
 | `observability` | Delivery metrics, traces and alert ownership need design | Signal strategy |
 | `reliability-incident-response` | Mail is failing now | Active incident |
 
-All email siblings are ready. `networking` is planned; do not present its procedure as implemented.
+All email siblings are ready. Load `networking` for DNS, delegation or MX design when that layer is the blocker.
 
 ## External recommendations
 

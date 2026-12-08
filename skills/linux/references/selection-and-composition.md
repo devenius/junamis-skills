@@ -58,7 +58,7 @@ Composition does not mean duplicating procedure. Each skill owns its layer; the 
 | Daemon socket, capabilities, seccomp, rootless | `docker-security` | Host LSM and user namespaces are referenced, not re-designed. |
 | Container resource limits, logs, restarts, volumes | `docker-operations` | Host cgroup pressure is escalated to `linux`. |
 | Pod crash, ingress 503, cluster scheduling | `kubernetes` | Use host evidence only when the node or kubelet is implicated. |
-| Cross-host DNS, TLS, load balancer, topology | `networking` (planned), `networking-diagnostics` (planned) | Host-local sockets and routes stay with `linux-networking`. |
+| Cross-host DNS, TLS, load balancer, topology | `networking`, `networking-diagnostics` | Host-local sockets and routes stay with `linux-networking`. |
 | Cloud VM, image, network, IAM | `cloud`, `devops-infrastructure` | Guest OS state stays with `linux`. |
 | Delivery pipeline, environment parity, rollout | `devops`, `devops-ci-cd`, `devops-deployment`, `devops-environments` | Host changes produced by delivery return here for execution. |
 | Threat model, audit evidence, secret handling | `security`, `security-auditing`, `security-secrets` | Host baseline is an input, not the whole control set. |
@@ -91,7 +91,7 @@ A handoff that omits the access path or the evidence invites a second, riskier d
 - **Fixing a symptom in the wrong layer.** Clearing disk space by deleting another team's logs, or fixing permissions by granting root.
 - **Container/host confusion.** Applying boot, kernel or systemd advice inside a container, or debugging a pod as a host service.
 - **Ping-ponging.** Bouncing between two skills without a decision record; write the boundary and the evidence.
-- **Named skill unavailable.** If `networking` or `networking-diagnostics` (planned) is unavailable, use this family's method, state the gap and do not invent the missing procedure.
+- **Named skill unavailable.** If `networking` or `networking-diagnostics` is unavailable, use this family's method, state the gap and do not invent the missing procedure.
 
 ## 8. Decision record
 

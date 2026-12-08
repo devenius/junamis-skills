@@ -164,7 +164,7 @@ Complete when the requester can answer: who can become root and how, what proves
 - `observability` — authentication events, audit logs and alerting.
 - `reliability`, `reliability-incident-response` — access loss during an incident and emergency recovery.
 - `docker-security` — container privilege and isolation when the workload is containerized.
-- `networking` (planned) — bastion, VPN and segmentation design around host access.
+- `networking` — bastion, VPN and segmentation design around host access.
 - `cloud` — cloud IAM and provider-specific access paths.
 - `kubernetes` — cluster access policy; not host sshd/sudo procedure.
 

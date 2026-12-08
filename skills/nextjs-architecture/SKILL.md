@@ -197,7 +197,7 @@ Load on demand; none is mandatory. All `nextjs-*` siblings are ready.
 - `frontend-architecture` — general frontend module and state boundaries.
 - `software-architecture`, `software-architecture-architecture-decisions` — module boundaries, dependency direction and decision records.
 - `typescript-contracts` — shared route, param and payload contracts.
-- `software-architecture-modular-monolith` (planned), `monorepo-structure` — when the app needs a larger module or workspace structure; name the gap.
+- `software-architecture-modular-monolith`, `monorepo-structure` — when the app needs a larger module or workspace structure; name the gap.
 
 ## External recommendations
 

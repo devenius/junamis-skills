@@ -165,7 +165,7 @@ Complete when:
 - `aws-compute`, `aws-data`, `aws-networking`: the resources being operated.
 - `security`, `security-secrets`, `security-auditing`, `security-secure-design`: control design and evidence.
 - `observability`, `observability-logging`, `observability-metrics`: telemetry design beyond CloudWatch.
-- `reliability`, `reliability-incident-response`, `reliability-rollback`, `reliability-disaster-recovery` (planned): SLOs, incident command, reversal and DR.
+- `reliability`, `reliability-incident-response`, `reliability-rollback`, `reliability-disaster-recovery`: SLOs, incident command, reversal and DR.
 - `devops-cost`, `cloud-cost`: cost method beyond AWS meters.
 - `authentication-authorization`: authorization protocol design.
 - `kubernetes-operations`, `kubernetes-security`: cluster-level operations.

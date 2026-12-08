@@ -82,6 +82,18 @@ skills:
   - id: technical-documentation-technical-handoff
     path: skills/technical-documentation-technical-handoff
     description: completed work, evidence, limitations and next steps
+  - id: cpp
+    path: skills/cpp
+    description: Build C and C++ systems with safe boundaries
+  - id: cpp-memory
+    path: skills/cpp-memory
+    description: RAII, ownership, lifetimes, sanitizers and undefined behavior
+  - id: cpp-performance
+    path: skills/cpp-performance
+    description: profiling, concurrency, ABI and resource usage
+  - id: cpp-tooling
+    path: skills/cpp-tooling
+    description: CMake, compilers, linking, testing and packaging
   - id: csharp
     path: skills/csharp
     description: Build maintainable C# and .NET applications
@@ -94,6 +106,18 @@ skills:
   - id: csharp-performance
     path: skills/csharp-performance
     description: allocations, diagnostics, cancellation and concurrency
+  - id: dart
+    path: skills/dart
+    description: Build maintainable Dart applications
+  - id: dart-concurrency
+    path: skills/dart-concurrency
+    description: isolates, streams and lifecycle
+  - id: dart-language
+    path: skills/dart-language
+    description: null safety, generics, patterns and async
+  - id: dart-tooling
+    path: skills/dart-tooling
+    description: pub, analyzer, formatting and tests
   - id: go
     path: skills/go
     description: Build Go services and command-line programs
@@ -223,6 +247,18 @@ skills:
   - id: sql-transactions
     path: skills/sql-transactions
     description: isolation, atomicity, locking and retries
+  - id: swift
+    path: skills/swift
+    description: Build Swift applications and packages
+  - id: swift-concurrency
+    path: skills/swift-concurrency
+    description: actors, tasks, isolation and main actor
+  - id: swift-language
+    path: skills/swift-language
+    description: value types, protocols, optionals and error handling
+  - id: swift-tooling
+    path: skills/swift-tooling
+    description: SwiftPM, Xcode, tests and interoperability
   - id: typescript
     path: skills/typescript
     description: Use sound TypeScript types and safe runtime boundaries
@@ -562,6 +598,18 @@ skills:
   - id: sveltekit-rendering
     path: skills/sveltekit-rendering
     description: SSR, prerender, client navigation and invalidation
+  - id: tanstack-start
+    path: skills/tanstack-start
+    description: Build TanStack Start applications
+  - id: tanstack-start-rendering
+    path: skills/tanstack-start-rendering
+    description: SSR, hydration, query caching and deployment compatibility
+  - id: tanstack-start-routing
+    path: skills/tanstack-start-routing
+    description: file routes, loaders, navigation and type safety
+  - id: tanstack-start-server
+    path: skills/tanstack-start-server
+    description: server functions, validation, authorization and serialization
   - id: aspnet-core
     path: skills/aspnet-core
     description: Build ASP.NET Core web apps and services
@@ -820,6 +868,18 @@ skills:
   - id: android-ui
     path: skills/android-ui
     description: Jetpack Compose or existing views, navigation and accessibility
+  - id: electron
+    path: skills/electron
+    description: Build cross-platform Electron desktop applications
+  - id: electron-architecture
+    path: skills/electron-architecture
+    description: main, renderer, preload and IPC boundaries
+  - id: electron-release
+    path: skills/electron-release
+    description: packaging, signing, auto-updates and smoke tests
+  - id: electron-security
+    path: skills/electron-security
+    description: sandbox, context isolation, navigation and updates
   - id: expo
     path: skills/expo
     description: Build Expo applications and release workflows
@@ -916,6 +976,18 @@ skills:
   - id: react-native-ui
     path: skills/react-native-ui
     description: native layout, gestures, lists and accessibility
+  - id: tauri
+    path: skills/tauri
+    description: Build Tauri desktop applications
+  - id: tauri-architecture
+    path: skills/tauri-architecture
+    description: frontend, Rust commands, events and state
+  - id: tauri-release
+    path: skills/tauri-release
+    description: bundling, signing, testing and platform compatibility
+  - id: tauri-security
+    path: skills/tauri-security
+    description: capabilities, IPC validation, filesystem scope and updates
   - id: bullmq
     path: skills/bullmq
     description: Build Redis-backed BullMQ workers
@@ -1636,9 +1708,15 @@ skills:
   - id: reliability
     path: skills/reliability
     description: Build resilient services and recovery processes
+  - id: reliability-disaster-recovery
+    path: skills/reliability-disaster-recovery
+    description: RPO, RTO, restore drills and failover
   - id: reliability-incident-response
     path: skills/reliability-incident-response
     description: detection, triage, containment, mitigation and communication
+  - id: reliability-resilience-testing
+    path: skills/reliability-resilience-testing
+    description: dependency faults, timeouts, load and recovery
   - id: reliability-rollback
     path: skills/reliability-rollback
     description: known-good artifacts, database compatibility and verification

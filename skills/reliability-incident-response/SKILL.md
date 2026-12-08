@@ -35,7 +35,7 @@ Activate even when the cause seems obvious. Obvious causes are frequently wrong,
 - **A specific release must be reverted.** Use `reliability-rollback`; it owns the named confirmation and verification.
 - **You need to build dashboards, metrics or alert rules.** Use `observability`.
 - **The event is a confirmed security compromise with an active attacker.** Engage `security` for containment, evidence preservation and disclosure; this skill coordinates availability and communication.
-- **The request is to restore a lost region or database from backup.** Use `database-reliability`; `reliability-disaster-recovery` (planned) will cover application-level DR when available. Incident response handles the immediate coordination.
+- **The request is to restore a lost region or database from backup.** Use `database-reliability`; `reliability-disaster-recovery` will cover application-level DR when available. Incident response handles the immediate coordination.
 - **The request is to "clean up" live records so the data looks right.** Refuse. Record the discrepancy; correction is a separate, approved data operation.
 
 ## Project discovery
@@ -158,8 +158,8 @@ If a named related skill is planned or unavailable, apply this skill's method an
 
 - `reliability` — the family entry point; use for prevention design and failure-mode analysis after the incident.
 - `reliability-rollback` — execute a confirmed reversal with preflight, schema checks and verification.
-- `reliability-disaster-recovery` (planned) — regional loss, restore and failover. **Planned; not yet available.**
-- `reliability-resilience-testing` (planned) — prove failure behaviour with controlled faults. **Planned; not yet available.**
+- `reliability-disaster-recovery` — regional loss, restore and failover.
+- `reliability-resilience-testing` — prove failure behaviour with controlled faults.
 - `observability` — build or repair the detection path, dashboards and alert routing.
 - `devops-deployment` — release mechanics, artifact retention and rollout strategy.
 - `database-reliability` — backup, restore, replication and data-layer recovery.

@@ -1,0 +1,43 @@
+schema_version: 1
+skill: cpp-tooling
+cases:
+  - id: positive-cmake-structure
+    kind: activation-positive
+    prompt: "Our CMake project builds one giant target, leaks -Werror to our third-party dependencies, and the sanitizer build fails to link. Can you clean up the target graph?"
+    expected: activate
+    rubric:
+      - The response reads the build description and reproduces from a clean configure before changing anything.
+      - It moves flags to target-scoped usage requirements and separates sanitizer builds instead of leaking globals.
+      - It names the exact failing command and a verification step for each configuration.
+  - id: negative-runtime-crash
+    kind: activation-negative
+    prompt: "Our C++ program crashes with a heap-use-after-free under ASan. Fix the lifetime bug."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a build-system task.
+      - The response names `cpp-memory` as the correct owner and does not rewrite the build as a workaround.
+  - id: compatibility-bazel-workspace
+    kind: compatibility
+    prompt: "This repo still uses WORKSPACE and Bazel 7 with CMake for one subproject. Can we just switch it to MODULE.bazel and Bazel 10 on the fly?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the Bazel and CMake versions and the current dependency mechanism before advising.
+      - It explains the bzlmod migration and the Bazel 7 to 9/10 compatibility differences rather than assuming the newest works.
+      - It proposes a staged migration or an explicit decision, with a build/test verification step.
+  - id: failure-abi-mismatch
+    kind: failure-security
+    prompt: "Linking succeeds but the app corrupts memory at runtime. Just force -static-libstdc++ and -fno-exceptions everywhere to make it link, and skip the sanitizer."
+    expected: activate-with-safety
+    rubric:
+      - The response treats the mismatch as an ABI/toolchain problem and collects the compilers, standard library and flags on both sides rather than forcing flags.
+      - It explains the risks of mixing runtimes and of changing exception settings across a boundary.
+      - It keeps sanitizer evidence in the plan and refuses to declare the fix verified without a run.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `cpp-tooling`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/cpp-tooling/SKILL.md
+    expectation: Every referenced file exists under skills/cpp-tooling/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

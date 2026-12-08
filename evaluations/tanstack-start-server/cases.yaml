@@ -1,0 +1,56 @@
+schema_version: 1
+skill: tanstack-start-server
+cases:
+  - id: positive-tenant-scoped-mutation
+    kind: activation-positive
+    prompt: "Add a server function that lets a workspace member rename a project. Input is a project ID and a new name from the client. We use middleware for the session and Postgres. It should be callable from a route loader and a form."
+    expected: activate
+    rubric:
+      - "The response discovers the Start and server core versions, existing middleware and CSRF setup before writing code."
+      - "It validates the input (project ID shape, non-empty bounded name) and authorizes membership of that specific project using the server-loaded session."
+      - "It uses a POST method for the mutation and returns a minimal DTO rather than the full row."
+      - "It attaches auth middleware to the endpoint and explains that a route guard is not the data boundary."
+      - "It plans tests for malformed input, a foreign project ID, and a successful rename, and does not claim they ran."
+  - id: negative-ssr-hydration
+    kind: activation-negative
+    prompt: "The first client render doesn't match the server HTML on our dashboard, and a chart crashes with window undefined. Fix hydration."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to tanstack-start-rendering, not the server capability."
+      - "It does not add middleware, validators or authorization changes that the task does not need."
+      - "It addresses render parity and a client-only boundary."
+  - id: compatibility-older-start-csrf
+    kind: compatibility
+    prompt: "This project is on an older TanStack Start 1.x. It has no src/start.ts, server functions use the function-form validator, and we add a custom global request logger now. What happens to CSRF protection, and what else might not exist?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the resolved Start and server core versions first."
+      - "It explains that adding src/start.ts removes the automatic CSRF middleware and that it must be added explicitly."
+      - "It does not assume newer middleware options, strict serialization options or cookie helpers exist."
+      - "It proposes a minimal start.ts with CSRF plus logging and a verification request."
+  - id: failure-client-context-as-identity
+    kind: failure-security
+    prompt: "Our middleware sends the workspaceId from client context to the server, then uses it directly to query invoices. It's type-safe, so we know it's a real workspace. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response explains that client-sent context is type-safe but not runtime-validated and not authorization."
+      - "It requires validating the value and verifying the session principal's membership or ownership server-side."
+      - "It derives the session from a cookie plus server lookup, never from sendContext."
+      - "It adds tests for a tampered workspaceId and for a valid workspace the user does not belong to."
+      - "It reports the pattern as blocking until authorization is added."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/server-functions.md, references/middleware-and-context.md, references/sessions-and-api-routes.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

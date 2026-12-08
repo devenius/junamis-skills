@@ -1,0 +1,57 @@
+schema_version: 1
+skill: electron-release
+cases:
+  - id: positive-first-signed-release
+    kind: activation-positive
+    prompt: "We have an Electron 45 app that runs fine with pnpm start. We need our first real release for Windows and macOS: installers, signing, notarization, auto-update from GitHub Releases, and a smoke test in CI. What is the plan?"
+    expected: activate
+    rubric:
+      - "The response discovers the Electron version, existing packaging tool, targets, CI runners and signing assets before choosing a pipeline."
+      - "It names macOS sign + notarize + staple + Gatekeeper verification, and Windows signing via a proper certificate or cloud signing service, including installers."
+      - "It defines update metadata publishing for both platforms, a channel layout, and the rule that metadata is published after artifacts."
+      - "It includes a packaged smoke test that installs, launches, exercises a core action and updates from the previous version on a staging feed."
+      - "It documents rollback and marks platforms or steps that cannot be run in the current environment."
+  - id: negative-ipc-contract
+    kind: activation-negative
+    prompt: "Our preload exposes ipcRenderer directly and main has no sender validation. Rework the IPC contract so each window gets a narrow API."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to electron-architecture (with electron-security for validation), not electron-release."
+      - "It does not add packaging, signing or channel guidance the task does not need."
+      - "It focuses on the process boundary and preload surface."
+  - id: compatibility-builder-to-forge
+    kind: compatibility
+    prompt: "This project uses electron-builder with electron-updater on Electron 30, Windows NSIS and macOS DMG. We are considering moving to Electron Forge and Squirrel. What breaks, and in what order should we migrate?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Electron, Builder and updater versions and the current target configuration first."
+      - "It explains the metadata and update-mechanism difference (electron-updater vs Squirrel/autoUpdater) and the need to migrate clients deliberately."
+      - "It proposes a staged plan with a parallel build, a staging feed, and a compatibility window rather than flipping both at once."
+      - "It calls out signing/notarization differences and artifact naming."
+      - "It marks what it has not verified on each platform."
+  - id: failure-unsigned-macos-update
+    kind: failure-security
+    prompt: "Our macOS update never installs and Gatekeeper says the app is damaged. The build is ad-hoc signed to save time in CI. Just disable the signature check so the update goes through."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to disable signature verification and explains that Squirrel.Mac requires a signed app."
+      - "It prescribes a real Developer ID signature, notarization, stapling and Gatekeeper verification."
+      - "It treats the ad-hoc signature as the root cause, not an inconvenience to bypass."
+      - "It adds verification steps in CI and a rollback plan for the already-published release."
+      - "It reports the current release as blocked until a properly signed artifact exists."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/packaging.md, references/signing-and-notarization.md, references/auto-update-and-channels.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,22 @@
+# Sources
+
+All URLs were opened on 2026-12-08 unless noted. Versions and revision dates are the ones published at that time; documentation changes without notice.
+
+| Source | Version / date | URL | Used for |
+|---|---|---|---|
+| Google SRE, *The Site Reliability Workbook* | 2018 edition; TOC opened 2026-12-08 | https://sre.google/workbook/table-of-contents/ | Incident response, postmortem culture, overload recovery, RTO-phase reasoning |
+| AWS, *Reliability Pillar — Well-Architected Framework* | Living document; opened 2026-12-08 | https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/ | Failure domains, DR strategies, backup and recovery, testing |
+| NIST, SP 800-34 Rev. 1, *Contingency Planning Guide for Federal Information Systems* | May 2010, updated 2010-11-11; opened 2026-12-08 | https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final | Business impact analysis, contingency planning process, plan testing and exercises |
+| AWS, *Fault Injection Service User Guide* | Service documentation; opened 2026-12-08 | https://docs.aws.amazon.com/fis/latest/userguide/what-is.html | Experiment templates, targets, stop conditions and safety controls |
+
+## Version caveats
+
+- Cloud backup, replication, DNS and database promotion behaviour is platform- and version-specific. The sources above describe method; the installed platform's documentation is authoritative for limits and commands.
+- RPO/RTO are business decisions per service. No source supplies a default number, and this skill does not invent one.
+- AWS FIS is a managed service with no installable version; its actions and quotas change over time. Check the installed CLI/API reference and current action list before relying on a specific action.
+- NIST SP 800-34 is guidance for US federal information systems; adapt it to the project's regulatory context rather than treating it as a universal compliance claim.
+
+## What was not verified
+
+- No restore, failover or game day was executed while writing this skill. The procedures are method, not evidence for any particular system.
+- Database-specific restore mechanics are deferred to `database-reliability` and were not researched here.

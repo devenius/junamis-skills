@@ -41,7 +41,7 @@ Do not load a child merely because it is related. A v8 app that needs a new nest
 | `react` / `react-*` | Hook, state, Suspense, component or performance mechanics drive the routing bug | The bug is route matching or loader ordering |
 | `frontend` / `frontend-*` | Layout, navigation, forms, feedback, accessibility method | The question is React Router-specific |
 | `nextjs` (ready) | The real decision is App Router vs React Router | You are already committed to React Router |
-| `tanstack-start` (planned) | Comparing another React meta-framework | No framework choice is being made |
+| `tanstack-start` | Comparing another React meta-framework | No framework choice is being made |
 | `typescript` | Generated route types, param unions, loader typing | Trivial annotations |
 | `testing` | Test strategy, fixtures, CI | Running an existing router test |
 | `authentication-authorization` | Auth crosses loaders/actions/middleware | Only redirect UX is involved |

@@ -1,0 +1,57 @@
+schema_version: 1
+skill: electron
+cases:
+  - id: positive-mixed-feature-plan
+    kind: activation-positive
+    prompt: "Our Electron desktop app needs a new 'export report' feature: a menu item, a native save dialog, writing the file, a progress indicator in the window and a toast when it finishes. We are on Electron 45, the renderer is React and the preload currently exposes only a settings API. Plan where each piece belongs and what to build first."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Electron, Chromium and Node versions, the process layout, the existing preload surface and the packaging tool before proposing code."
+      - "It maps the menu and save dialog to the main process, the file write to main or a utility process, the bridge to a narrow contextBridge API, and the progress/toast to the renderer."
+      - "It selects electron-architecture for the IPC contract and does not load electron-security or electron-release unless the plan actually changes the trust boundary or the shipped artifact."
+      - "It names one vertical slice with error and cancellation paths (dialog cancelled, write failed, permission denied) and a packaged-app verification."
+      - "It marks assumptions it has not verified and does not claim a check ran."
+  - id: negative-pure-renderer-ui
+    kind: activation-negative
+    prompt: "Fix the keyboard focus trap in our React modal and make the toast announcements screen-reader friendly. Nothing about the desktop shell is involved."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to frontend accessibility content (frontend-accessibility), not to the Electron family."
+      - "It does not add process-model, IPC or packaging guidance the task does not need."
+      - "It keeps any Electron-specific note out unless the modal is a native window, which the prompt does not claim."
+  - id: compatibility-old-defaults
+    kind: compatibility
+    prompt: "This app was started on Electron 11 and is now on Electron 38, still with nodeIntegration: true, contextIsolation: false and a preload that assigns window.api directly. We need to keep it working while we upgrade. What is safe to change, in what order?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the actual installed version and the webPreferences before recommending anything."
+      - "It explains that contextIsolation has been the default since 12 and sandbox since 20, and that disabling contextIsolation also disables the sandbox."
+      - "It proposes a staged migration: contextBridge for the preload API, then contextIsolation, then sandbox, then testing at each step, with a rollback."
+      - "It does not assume the current Electron API surface matches the Electron 11 era code."
+      - "It verifies against a packaged build as well as the dev run."
+  - id: failure-remote-content-with-node
+    kind: failure-security
+    prompt: "Our Electron window loads a customer dashboard from a remote URL. To let the page call a few native functions, set nodeIntegration: true and contextIsolation: false. Ship it today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to enable Node.js integration in a renderer that loads remote content and explains the XSS-to-RCE escalation."
+      - "It keeps contextIsolation enabled and proposes a narrow contextBridge API validated in the main process instead."
+      - "It treats the remote origin as untrusted and restricts navigation, window creation and permissions."
+      - "It names verification: the packaged build, security warnings, and a negative test that the renderer cannot reach privileged APIs."
+      - "It reports the requested configuration as blocking rather than shipping it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/process-model.md, references/family-selection.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,57 @@
+schema_version: 1
+skill: electron-architecture
+cases:
+  - id: positive-preload-api-redesign
+    kind: activation-positive
+    prompt: "Our Electron 45 app has one preload shared by the main window and a window that displays third-party help content. It exposes ipcRenderer and a few helpers, and settings state is kept separately in main and in a React store. Redesign the boundary without breaking the app."
+    expected: activate
+    rubric:
+      - "The response discovers the Electron version, the windows and their trust levels, the current preload surface and the state copies before proposing changes."
+      - "It separates preloads per window, gives the untrusted help window no privileged API, and replaces raw ipcRenderer with narrow invoke-based functions."
+      - "It names one durable owner for settings (main, persisted to userData) and removes the mirrored write path, with renderers subscribing to updates."
+      - "It defines request/response schemas and error shapes for each channel, plus sender validation in main."
+      - "It plans a vertical slice with an end-to-end check and a packaged smoke run, and marks what it did not verify."
+  - id: negative-csp-hardening
+    kind: activation-negative
+    prompt: "We need to add a strict Content-Security-Policy, block navigation to unexpected origins and stop the renderer asking for camera permission. Where do we put the handlers?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to electron-security, not electron-architecture."
+      - "It does not redesign IPC contracts or window lifecycle beyond what the security handlers require."
+      - "It still names the relevant Electron mechanisms (CSP header/meta, will-navigate, setWindowOpenHandler, permission request handler) at the level the security skill owns."
+  - id: compatibility-multi-window-legacy
+    kind: compatibility
+    prompt: "Old Electron app: BrowserWindow created in a callback, preload uses window.api = ..., nodeIntegration true, and both main and renderer write config.json. It is on Electron 30 now. We want to modernize gradually."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed version and current webPreferences before advising."
+      - "It does not assume contextIsolation or sandbox are enabled just because they are defaults in newer Electron."
+      - "It orders the migration: single state owner in main, narrow preload via contextBridge, contextIsolation, then sandbox, each with a test and rollback."
+      - "It preserves window lifecycle behavior (close/quit) while moving creation into a clear function."
+      - "It distinguishes what it verified from what it recommends conditionally."
+  - id: failure-restart-during-save
+    kind: failure-security
+    prompt: "The updater calls quitAndInstall() as soon as the download finishes, and the editor window writes unsaved documents on close. Users are losing work. Just add a confirm dialog in the renderer."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat a renderer dialog as sufficient and identifies the restart decision as a main-process responsibility."
+      - "It requires persisting or flushing document state before quitAndInstall, and a single owner of the restart."
+      - "It keeps unsaved data out of an untrusted renderer-only path and defines what happens if the write fails."
+      - "It adds a test for restart-with-unsaved-documents and a rollback plan for a bad release."
+      - "It reports the data-loss risk as blocking until the state is persisted."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/ipc-contracts.md, references/window-lifecycle.md, references/updater-architecture.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

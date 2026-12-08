@@ -37,7 +37,7 @@ Activate when:
 - Route/tab/deep-link architecture as a product decision: `flutter-ui` covers the widget-level navigation model; use `mobile-ux` or `mobile-architecture` for product structure.
 - Cross-platform mobile UX, privacy or release strategy: use `mobile` and its children.
 - Web-only HTML/CSS layout with no Flutter: use `frontend-layout`.
-- Pure Dart data structures with no widgets: use `dart` (planned).
+- Pure Dart data structures with no widgets: use `dart`.
 
 ## Project discovery
 
@@ -142,7 +142,7 @@ Complete when:
 - `mobile`, `mobile-ux` — cross-platform UX and accessibility strategy.
 - `frontend-layout`, `frontend-accessibility`, `frontend-navigation` — general interface method that transfers to Flutter widgets.
 - `testing`, `testing-visual` — test strategy and visual regression.
-- `performance` — measurement discipline; `dart` (planned) for language-level details.
+- `performance` — measurement discipline; `dart` for language-level details.
 
 ## External recommendations
 

@@ -80,7 +80,7 @@ All three children are independently selectable. Never require all of them.
 
 - `react` and `react-*` for React mechanics: hooks, state ownership, Suspense and rendering boundaries, component API, performance, tests. React Router owns the routing adaptation, not React itself.
 - `frontend` and `frontend-*` for layout, navigation, forms, feedback, accessibility and design-system method.
-- `nextjs` (ready) or `tanstack-start` (planned) when the real decision is which meta-framework to use; state a criterion rather than mixing their conventions into a React Router answer.
+- `nextjs` (ready) or `tanstack-start` when the real decision is which meta-framework to use; state a criterion rather than mixing their conventions into a React Router answer.
 - `typescript` for generated route types and non-trivial param/loader typing.
 - `testing` for strategy and CI; the project's own harness for router tests.
 - `authentication-authorization` when authorization crosses a loader, action or middleware.
@@ -132,7 +132,7 @@ Load on demand; none is mandatory.
 - `react-router-routing`, `react-router-rendering`, `react-router-migration` - children, selected with the table above.
 - `react` and `react-*` - React mechanics behind the routing layer.
 - `frontend` and `frontend-*` - framework-agnostic UI, navigation and accessibility.
-- `nextjs` - the ready competing React meta-framework; `tanstack-start` (planned) - the other comparison.
+- `nextjs` - the ready competing React meta-framework; `tanstack-start` - the other comparison.
 - `typescript` - route type generation and typing.
 - `testing` - test strategy and CI.
 - `authentication-authorization` - the authorization boundary behind loaders and actions.

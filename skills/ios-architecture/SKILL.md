@@ -35,8 +35,8 @@ Deactivate once the task is only a view's appearance (`ios-ui`), only a system c
 - Keychain, notifications, background tasks, deep links, widgets or URLSession: use `ios-platform`.
 - Signing, TestFlight or App Store submission: use `ios-release`.
 - Cross-platform product architecture that is not Apple-specific: use `mobile-architecture`.
-- Pure Swift language questions (value semantics, protocols, result builders): use `swift-language` (planned).
-- Concurrency semantics with no app boundary: use `swift-concurrency` (planned).
+- Pure Swift language questions (value semantics, protocols, result builders): use `swift-language`.
+- Concurrency semantics with no app boundary: use `swift-concurrency`.
 
 ## Project discovery
 
@@ -146,7 +146,7 @@ Complete when:
 - `ios-platform` — Keychain, persistence adapters, networking and system integration.
 - `ios-release` — test plans, device testing and shipping.
 - `mobile-architecture` — cross-platform architecture method; this skill owns the Apple adaptation.
-- `swift` (planned), `swift-language` (planned), `swift-concurrency` (planned) — language and concurrency semantics.
+- `swift`, `swift-language`, `swift-concurrency` — language and concurrency semantics.
 - `testing`, `testing-unit`, `testing-integration`, `testing-end-to-end` — test strategy and technique.
 - `software-architecture` — general architectural tradeoffs.
 - `authentication-authorization` / `authentication-sessions` when session semantics are involved.

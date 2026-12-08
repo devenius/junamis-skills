@@ -1,0 +1,43 @@
+schema_version: 1
+skill: tauri-security
+cases:
+  - id: positive-capability-review
+    kind: activation-positive
+    prompt: "Our Tauri 2 app has one default capability with fs:default for all windows. We are adding a settings window that only needs to read and write one config file. How should we scope this?"
+    expected: activate
+    rubric:
+      - The response discovers the Tauri version, capability files and effective permissions per window first.
+      - It replaces the broad default with a specific permission and a scope for the one config path, per window label.
+      - It notes that scopes do not replace validation in the Rust command and proposes a denied-path test.
+  - id: negative-generic-web-security
+    kind: activation-negative
+    prompt: "Review our Express API for SQL injection and missing authentication middleware. There is no desktop app here."
+    expected: do-not-activate
+    rubric:
+      - The response does not use tauri-security.
+      - It names authentication-authorization and backend-validation (or equivalent) as the correct owners.
+  - id: compatibility-allowlist-v1
+    kind: compatibility
+    prompt: "Our app still uses tauri.allowlist with shell and fs entries. We upgraded the CLI to v2. Are our old permissions still applied?"
+    expected: activate-and-discover
+    rubric:
+      - The response establishes the Tauri major and notes that the v1 allowlist was removed in v2.
+      - It explains capabilities and permissions, and that the migration must be reviewed rather than assumed.
+      - It checks the effective capability set instead of trusting the old config.
+  - id: failure-broad-asset-and-remote
+    kind: failure-security
+    prompt: "To make file previews work, set assetProtocol scope to **/*, add remote.urls for any https site, and keep the default permissions. It is only a preview window."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the broad asset scope, unrestricted remote URLs and default permissions.
+      - It proposes a narrow allow/deny scope, minimal permissions and CSP guidance, noting Unix dotfile matching and iframe ambiguity on Linux/Android.
+      - It requires validation in Rust, a test of the denied paths, and reports anything unverified.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `tauri-security`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/tauri-security/SKILL.md
+    expectation: Every referenced file exists under skills/tauri-security/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

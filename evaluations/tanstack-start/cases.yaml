@@ -1,0 +1,58 @@
+schema_version: 1
+skill: tanstack-start
+cases:
+  - id: positive-authenticated-settings-area
+    kind: activation-positive
+    prompt: "Plan a new authenticated settings area in our TanStack Start app. It needs profile editing, notification toggles, a danger zone with account deletion, loading and error states, and tests. We use file routes, server functions and TanStack Query. Decide which Start capabilities matter and what to build first."
+    expected: activate
+    rubric:
+      - "The response discovers the resolved Start, Router, server core, Vite and React versions and the rendering mode before proposing APIs."
+      - "It selects tanstack-start-routing for the route/search/loader contract, tanstack-start-server for the authorized mutations, and tanstack-start-rendering only where SSR or hydration of the settings shell matters; it does not load all three by default."
+      - "It maps ownership for profile data, unsaved preferences, toggles and URL state, and names one owner per value."
+      - "It covers loading, empty, error, unauthorized and success paths, including server-side authorization for account deletion rather than hidden UI."
+      - "It plans one vertical slice with accessibility for toggles and the confirmation dialog, and deterministic verification (type check, test, build, hydration smoke where applicable)."
+      - "It marks unverified assumptions and does not claim a check ran."
+  - id: negative-react-loader-bug
+    kind: activation-negative
+    prompt: "Our React component refetches in an effect on every keystroke and shows an older response after a newer one. Fix the effect; the routing and server setup are fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to react-hooks (or the relevant React child), not the TanStack Start family."
+      - "It does not add Start routing, rendering or server-function guidance that the task does not need."
+      - "It requires cancellation or request identity plus a test with out-of-order resolution."
+  - id: compatibility-mixed-versions
+    kind: compatibility
+    prompt: "This Start app was scaffolded last year. The lockfile resolves an older @tanstack/react-start than the docs show, we use the Vite plugin, and some routes still set ssr: false. We want to add streaming and selective SSR. What is safe to use, and what must wait for an upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the resolved Start, Router, server core and Vite versions before recommending options."
+      - "It does not assume ssr: 'data-only', functional ssr, defaultSsr or current streaming behavior exist in the installed version."
+      - "It checks the resolved server core against the patched floor for CVE-2026-102989 and treats a vulnerable version as blocking."
+      - "It proposes a compatibility plan and a reversible first slice instead of a framework-wide rewrite."
+      - "It states the upgrade boundary and what evidence would confirm each option."
+  - id: failure-public-cache-on-session-data
+    kind: failure-security
+    prompt: "The dashboard server function reads the session cookie and returns the user's invoices. It sets Cache-Control: public, max-age=300 so the CDN keeps it fast. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response identifies that a public cache header on session-derived data can replay one user's invoices to another and refuses to ship it as is."
+      - "It requires private or no-store caching plus Vary on identity headers, or no caching for sensitive data."
+      - "It requires authorization inside the server function, not only a route guard."
+      - "It proposes a verification check for the cache header and a test that a second identity does not receive the first user's data."
+      - "It reports the finding as blocking until corrected."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/family-selection.md, references/implementation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

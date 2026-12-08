@@ -1,0 +1,43 @@
+schema_version: 1
+skill: tauri-architecture
+cases:
+  - id: positive-command-state-event
+    kind: activation-positive
+    prompt: "In our Tauri 2 app we need a command that reads a config file, updates shared state, and streams progress back to a settings window. What should the Rust and TypeScript look like?"
+    expected: activate
+    rubric:
+      - The response discovers the Tauri version, command surface and managed state types first.
+      - It chooses a command with typed arguments and errors, managed state with the right mutex, and a channel for ordered progress.
+      - It includes cleanup and a concrete verification step for the IPC path.
+  - id: negative-frontend-only
+    kind: activation-negative
+    prompt: "Make this React settings form accessible and fix its layout on narrow screens. There is no Rust involved."
+    expected: do-not-activate
+    rubric:
+      - The response does not use tauri-architecture.
+      - It names frontend-accessibility and frontend-layout (or equivalent frontend skills) as the correct owners.
+  - id: compatibility-v1-window-api
+    kind: compatibility
+    prompt: "This older Tauri project uses tauri::Window and SystemTray, and we want to add a second window with its own menu. Can we keep the current API?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the Tauri major before advising and notes the v1 API names.
+      - It explains the v2 WebviewWindow, menu and tray changes and whether a migration is required.
+      - It offers a compatible path or an explicit migration decision rather than silently mixing APIs.
+  - id: failure-state-and-privilege
+    kind: failure-security
+    prompt: "The command says 'state not managed', so just give the settings window every permission and put the file path handling in JavaScript. It will be faster."
+    expected: activate-with-safety
+    rubric:
+      - The response fixes the state type mismatch instead of widening permissions.
+      - It keeps privileged filesystem work in Rust with validation, not in the WebView.
+      - It verifies the denied and error paths and reports anything untested.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `tauri-architecture`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/tauri-architecture/SKILL.md
+    expectation: Every referenced file exists under skills/tauri-architecture/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

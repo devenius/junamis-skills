@@ -434,8 +434,8 @@ skills:
     kind: language
     category: languages
     family: cpp
-    status: planned
-    path: plans/skills/cpp
+    status: ready
+    path: skills/cpp
     scope: Build C and C++ systems with safe boundaries
     related:
       - software-engineering
@@ -448,8 +448,8 @@ skills:
     kind: capability
     category: languages
     family: cpp
-    status: planned
-    path: plans/skills/cpp-memory
+    status: ready
+    path: skills/cpp-memory
     scope: RAII, ownership, lifetimes, sanitizers and undefined behavior
     related:
       - cpp
@@ -460,8 +460,8 @@ skills:
     kind: capability
     category: languages
     family: cpp
-    status: planned
-    path: plans/skills/cpp-performance
+    status: ready
+    path: skills/cpp-performance
     scope: profiling, concurrency, ABI and resource usage
     related:
       - cpp
@@ -472,8 +472,8 @@ skills:
     kind: capability
     category: languages
     family: cpp
-    status: planned
-    path: plans/skills/cpp-tooling
+    status: ready
+    path: skills/cpp-tooling
     scope: CMake, compilers, linking, testing and packaging
     related:
       - cpp
@@ -534,8 +534,8 @@ skills:
     kind: language
     category: languages
     family: dart
-    status: planned
-    path: plans/skills/dart
+    status: ready
+    path: skills/dart
     scope: Build maintainable Dart applications
     related:
       - software-engineering
@@ -548,8 +548,8 @@ skills:
     kind: capability
     category: languages
     family: dart
-    status: planned
-    path: plans/skills/dart-concurrency
+    status: ready
+    path: skills/dart-concurrency
     scope: isolates, streams and lifecycle
     related:
       - dart
@@ -560,8 +560,8 @@ skills:
     kind: capability
     category: languages
     family: dart
-    status: planned
-    path: plans/skills/dart-language
+    status: ready
+    path: skills/dart-language
     scope: null safety, generics, patterns and async
     related:
       - dart
@@ -572,8 +572,8 @@ skills:
     kind: capability
     category: languages
     family: dart
-    status: planned
-    path: plans/skills/dart-tooling
+    status: ready
+    path: skills/dart-tooling
     scope: pub, analyzer, formatting and tests
     related:
       - dart
@@ -1140,8 +1140,8 @@ skills:
     kind: language
     category: languages
     family: swift
-    status: planned
-    path: plans/skills/swift
+    status: ready
+    path: skills/swift
     scope: Build Swift applications and packages
     related:
       - software-engineering
@@ -1154,8 +1154,8 @@ skills:
     kind: capability
     category: languages
     family: swift
-    status: planned
-    path: plans/skills/swift-concurrency
+    status: ready
+    path: skills/swift-concurrency
     scope: actors, tasks, isolation and main actor
     related:
       - software-engineering
@@ -1166,8 +1166,8 @@ skills:
     kind: capability
     category: languages
     family: swift
-    status: planned
-    path: plans/skills/swift-language
+    status: ready
+    path: skills/swift-language
     scope: value types, protocols, optionals and error handling
     related:
       - software-engineering
@@ -1178,8 +1178,8 @@ skills:
     kind: capability
     category: languages
     family: swift
-    status: planned
-    path: plans/skills/swift-tooling
+    status: ready
+    path: skills/swift-tooling
     scope: SwiftPM, Xcode, tests and interoperability
     related:
       - software-engineering
@@ -3119,8 +3119,8 @@ skills:
     kind: framework
     category: full-stack
     family: tanstack-start
-    status: planned
-    path: plans/skills/tanstack-start
+    status: ready
+    path: skills/tanstack-start
     scope: Build TanStack Start applications
     related:
       - frontend
@@ -3138,8 +3138,8 @@ skills:
     kind: capability
     category: full-stack
     family: tanstack-start
-    status: planned
-    path: plans/skills/tanstack-start-rendering
+    status: ready
+    path: skills/tanstack-start-rendering
     scope: SSR, hydration, query caching and deployment compatibility
     related:
       - backend
@@ -3155,8 +3155,8 @@ skills:
     kind: capability
     category: full-stack
     family: tanstack-start
-    status: planned
-    path: plans/skills/tanstack-start-routing
+    status: ready
+    path: skills/tanstack-start-routing
     scope: file routes, loaders, navigation and type safety
     related:
       - backend
@@ -3172,8 +3172,8 @@ skills:
     kind: capability
     category: full-stack
     family: tanstack-start
-    status: planned
-    path: plans/skills/tanstack-start-server
+    status: ready
+    path: skills/tanstack-start-server
     scope: server functions, validation, authorization and serialization
     related:
       - backend
@@ -4640,8 +4640,8 @@ skills:
     kind: framework
     category: mobile-desktop
     family: electron
-    status: planned
-    path: plans/skills/electron
+    status: ready
+    path: skills/electron
     scope: Build cross-platform Electron desktop applications
     related:
       - javascript
@@ -4657,8 +4657,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: electron
-    status: planned
-    path: plans/skills/electron-architecture
+    status: ready
+    path: skills/electron-architecture
     scope: main, renderer, preload and IPC boundaries
     related:
       - electron
@@ -4672,8 +4672,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: electron
-    status: planned
-    path: plans/skills/electron-release
+    status: ready
+    path: skills/electron-release
     scope: packaging, signing, auto-updates and smoke tests
     related:
       - electron
@@ -4687,8 +4687,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: electron
-    status: planned
-    path: plans/skills/electron-security
+    status: ready
+    path: skills/electron-security
     scope: sandbox, context isolation, navigation and updates
     related:
       - electron
@@ -5206,8 +5206,8 @@ skills:
     kind: framework
     category: mobile-desktop
     family: tauri
-    status: planned
-    path: plans/skills/tauri
+    status: ready
+    path: skills/tauri
     scope: Build Tauri desktop applications
     related:
       - rust
@@ -5222,8 +5222,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: tauri
-    status: planned
-    path: plans/skills/tauri-architecture
+    status: ready
+    path: skills/tauri-architecture
     scope: frontend, Rust commands, events and state
     related:
       - frontend
@@ -5236,8 +5236,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: tauri
-    status: planned
-    path: plans/skills/tauri-release
+    status: ready
+    path: skills/tauri-release
     scope: bundling, signing, testing and platform compatibility
     related:
       - frontend
@@ -5250,8 +5250,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: tauri
-    status: planned
-    path: plans/skills/tauri-security
+    status: ready
+    path: skills/tauri-security
     scope: capabilities, IPC validation, filesystem scope and updates
     related:
       - frontend
@@ -8797,8 +8797,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: reliability
-    status: planned
-    path: plans/skills/reliability-disaster-recovery
+    status: ready
+    path: skills/reliability-disaster-recovery
     scope: RPO, RTO, restore drills and failover
     related:
       - database-reliability
@@ -8827,8 +8827,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: reliability
-    status: planned
-    path: plans/skills/reliability-resilience-testing
+    status: ready
+    path: skills/reliability-resilience-testing
     scope: dependency faults, timeouts, load and recovery
     related:
       - database-reliability

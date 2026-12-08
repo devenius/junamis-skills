@@ -41,7 +41,7 @@ This skill inspects, models and specifies. It does not run a restore, promote a 
 - **IAM, private networking and encryption.** Use `cloud-security`; cross-region replication still needs its key and trust design checked there.
 - **Kubernetes workload availability, probes, PDB and HPA.** Use `kubernetes-workloads` and `kubernetes-operations`.
 - **Database engine replication, consistency and migration semantics.** Use `database` and `database-migrations`.
-- **Executing chaos or load experiments.** Use `reliability-resilience-testing` (planned) when available; this skill defines the scenario and acceptance evidence.
+- **Executing chaos or load experiments.** Use `reliability-resilience-testing` when available; this skill defines the scenario and acceptance evidence.
 
 ## Project discovery
 
@@ -177,8 +177,8 @@ If a named skill is planned, apply this skill's method and record the gap rather
 - `reliability` — SLOs, error budgets and the service-level target this design serves.
 - `reliability-incident-response` — command during an outage; this skill prepares the recovery path.
 - `reliability-rollback` — returning a release to a known-good artifact.
-- `reliability-disaster-recovery` (planned) — deeper application-level DR procedure when available.
-- `reliability-resilience-testing` (planned) — fault and load experiments that prove the behavior.
+- `reliability-disaster-recovery` — deeper application-level DR procedure when available.
+- `reliability-resilience-testing` — fault and load experiments that prove the behavior.
 - `devops-deployment` — rollout verification and release health.
 - `devops-infrastructure` — reproducible infrastructure and change review for the recovery site.
 - `observability`, `observability-metrics`, `observability-reliability` — health signals, dependency dashboards and alerting.

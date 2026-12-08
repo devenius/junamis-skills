@@ -34,7 +34,7 @@ Activate when:
 - Plugin, channel, permission or native state: use `flutter-platform`.
 - Test design, profiling or release checks: use `flutter-performance-testing`.
 - Generic cross-app state concepts (stores, reducers, optimistic updates) with no Flutter specifics: use `state-management` and its children.
-- Pure Dart value semantics with no widget tree: use `dart` (planned).
+- Pure Dart value semantics with no widget tree: use `dart`.
 
 ## Project discovery
 
@@ -147,7 +147,7 @@ Complete when:
 - `flutter-performance-testing` — when rebuilds or jank need measurement.
 - `mobile` and `mobile-architecture` — cross-platform architecture concerns that are not Flutter-specific.
 - `state-management`, `state-management-alternative-stores` — general state concepts when the problem is not Flutter-specific.
-- `testing`, `testing-unit` — test strategy; `dart` (planned) for language-level value semantics.
+- `testing`, `testing-unit` — test strategy; `dart` for language-level value semantics.
 
 ## External recommendations
 

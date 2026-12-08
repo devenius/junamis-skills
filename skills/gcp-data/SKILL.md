@@ -162,7 +162,7 @@ Complete when:
 - `gcp-operations` — IAM, monitoring, budgets and incident response.
 - `cloud-architecture`, `cloud-reliability`, `cloud-cost` — provider-neutral design, resilience and billing.
 - `database`, `database-migrations`, `database-transactions`, `postgresql*` — engine internals, migration and transaction design.
-- `security-secrets`, `security-secure-design`; `observability`, `reliability-disaster-recovery` (planned) — secret handling, secure design, telemetry and DR.
+- `security-secrets`, `security-secure-design`; `observability`, `reliability-disaster-recovery` — secret handling, secure design, telemetry and DR.
 - `terraform`, `terraform-changes`, `terraform-state` — repeatable data infrastructure and plan review.
 
 Load only the skill that owns the next layer. If a related skill is unavailable, apply this skill's method, state the gap and do not invent its procedure.

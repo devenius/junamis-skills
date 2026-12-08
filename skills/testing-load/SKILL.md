@@ -30,7 +30,7 @@ Do not activate for a functional test, a performance budget with no execution, o
 
 - **Frontend rendering, bundles or Core Web Vitals.** Use `performance` and the frontend performance guidance; a protocol-level load generator does not measure a browser.
 - **Query plans, indexes or pool tuning after a bottleneck is located.** Use `database-performance`.
-- **Chaos, fault injection or failover experiments.** Use `reliability` and `reliability-resilience-testing` (planned); load may accompany them but does not own the experiment.
+- **Chaos, fault injection or failover experiments.** Use `reliability` and `reliability-resilience-testing`; load may accompany them but does not own the experiment.
 - **Abuse, rate-limit bypass or fuzzing.** Use `security`; capacity testing is not an attack.
 - **A business capacity or spend decision with no measurement plan.** Use `performance-capacity`.
 - **Instrumentation, dashboards or alert design.** Use `observability` and its children.
@@ -157,7 +157,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `observability-metrics` — server-side throughput, latency, saturation and pool signals during the run.
 - `observability-tracing` — request-path evidence for the bottleneck and downstream latency.
 - `reliability` — overload behaviour, degradation and recovery design.
-- `reliability-resilience-testing` (planned) — fault and failover experiments; load is a companion, not the owner.
+- `reliability-resilience-testing` — fault and failover experiments; load is a companion, not the owner.
 - `devops-deployment` — release identity, environment parity and post-deploy verification.
 - `testing-test-data` — realistic, privacy-safe datasets and cleanup.
 - `security` — authorization for production access and abuse or rate-limit testing.

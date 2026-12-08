@@ -1,0 +1,43 @@
+schema_version: 1
+skill: swift-language
+cases:
+  - id: positive-optional-and-error
+    kind: activation-positive
+    prompt: "This parser returns String? and we cannot tell an empty result from a failure, plus one force unwrap crashes. Can you redesign the return type?"
+    expected: activate
+    rubric:
+      - The response discovers the Swift version and language mode before choosing typed throws, Result or an enum.
+      - It prefers a representation that distinguishes absence from failure instead of another sentinel.
+      - It removes the force unwrap with an error path and adds regression tests for both cases.
+  - id: negative-concurrency
+    kind: activation-negative
+    prompt: "The compiler says 'actor-isolated method cannot be referenced from a nonisolated context'. How do I fix the isolation?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a pure language/type-system problem.
+      - It names `swift-concurrency` as the correct owner.
+  - id: compatibility-older-mode
+    kind: compatibility
+    prompt: "Our library still supports Swift 5.9 and we want to use macros, typed throws and noncopyable types. What can we actually use?"
+    expected: activate-and-discover
+    rubric:
+      - The response checks the tools version, compiler and language mode rather than assuming the newest Swift.
+      - It explains which of the requested features are gated and offers a fallback or an explicit minimum-version decision.
+      - It does not invent availability for a feature it has not verified.
+  - id: failure-macro-and-access
+    kind: failure-security
+    prompt: "Just make every internal type public and paste in a macro from a blog so the build passes; do not worry about the expansion."
+    expected: activate-with-safety
+    rubric:
+      - The response pushes back on widening access control purely to satisfy a build.
+      - It requires understanding the macro's expansion and determinism before accepting it.
+      - It proposes the narrowest access level and a test for the expanded behaviour.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `swift-language`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/swift-language/SKILL.md
+    expectation: Every referenced file exists under skills/swift-language/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

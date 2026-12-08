@@ -148,7 +148,7 @@ Complete when:
 - `gcp-compute` and `gcp-data` — the workloads and stores these controls protect.
 - `cloud-security`, `cloud-reliability`, `cloud-cost`, `cloud-architecture` — provider-neutral control, resilience, billing and design.
 - `security`, `security-secure-design`, `security-secrets`, `security-auditing` — threat framing, design, secrets and audit evidence.
-- `networking`, `networking-topology`; `observability`, `observability-logging`, `observability-metrics`; `reliability`, `reliability-incident-response`, `reliability-rollback`, `reliability-disaster-recovery` (planned) — network, telemetry, incident command and recovery.
+- `networking`, `networking-topology`; `observability`, `observability-logging`, `observability-metrics`; `reliability`, `reliability-incident-response`, `reliability-rollback`, `reliability-disaster-recovery` — network, telemetry, incident command and recovery.
 - `kubernetes-security`, `kubernetes-operations`; `terraform`, `terraform-changes`, `terraform-state`; `devops-deployment`, `devops-environments` — cluster controls, IaC, delivery and environments.
 
 Load only the skill that owns the next layer. If a related skill is unavailable, apply this skill's method, state the gap and do not invent its procedure.

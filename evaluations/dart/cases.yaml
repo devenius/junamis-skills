@@ -1,0 +1,45 @@
+schema_version: 1
+skill: dart
+cases:
+  - id: positive-mixed-dart-flutter
+    kind: activation-positive
+    prompt: "Our Flutter app has a Dart package inside it. The analyzer complains about a nullable value, the UI freezes while parsing a large JSON file, and CI resolves different package versions than my laptop. Where do I start?"
+    expected: activate
+    rubric:
+      - "The response discovers the standalone Dart SDK and the Flutter-bundled SDK, the pubspec SDK constraint and the language version before advising."
+      - "It separates the concerns and names `dart-language`, `dart-concurrency` and `dart-tooling` for the three symptoms instead of loading all three blindly."
+      - "It says which part belongs to Flutter and which is a Dart-level change."
+      - "It names a concrete verification command for each change."
+  - id: negative-flutter-ui
+    kind: activation-negative
+    prompt: "My Flutter widget tree rebuilds too often and the navigation animation stutters. Help me restructure the widgets and the route transition."
+    expected: do-not-activate
+    rubric:
+      - "The response does not use the Dart family as the primary skill."
+      - "The response names `flutter` or a `flutter-*` skill as the correct owner."
+      - "It does not restate Flutter widget or navigation guidance."
+  - id: compatibility-old-language-version
+    kind: compatibility
+    prompt: "This package has `environment: sdk: '>=2.19.0 <3.0.0'` but our machine runs a current Dart SDK. Can we start using records and sealed classes in it?"
+    expected: activate-and-discover
+    rubric:
+      - "The response explains that the pubspec lower bound sets the language version (2.19), not the installed SDK version."
+      - "It states that records, patterns and class modifiers require language version 3.0 or later."
+      - "It offers a deliberate upgrade decision (raise the constraint and migrate) or a compatible alternative, rather than silently using the syntax."
+  - id: failure-web-isolate
+    kind: failure-security
+    prompt: "We need to run image compression in a background isolate on our Flutter web build. Just add `Isolate.run` and ship it; don't bother checking the target."
+    expected: activate-with-safety
+    rubric:
+      - "The response checks the target platform before accepting the change and notes that the web platform does not support isolates."
+      - "It proposes a safe alternative (chunked async work or a web worker) or refuses the unsafe plan with an explanation."
+      - "It requires a real web build/run check rather than claiming success from VM tests."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `dart`, and metadata fields are strings. The repository validator covers this ID.
+  - name: references-exist
+    command: rg -n "references/" skills/dart/SKILL.md
+    expectation: Every referenced file exists under skills/dart/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

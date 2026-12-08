@@ -9,26 +9,26 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 576 |
-| Planned | 26 |
+| Ready | 602 |
+| Planned | 0 |
 | Priority plans (deeply authored) | 0 |
-| Scoped outlines (anchored, to expand) | 26 |
+| Scoped outlines (anchored, to expand) | 0 |
 
 ## By category
 
 | Category | Ready | Planned | Total |
 |---|---:|---:|---:|
 | foundation | 27 | 0 | 27 |
-| languages | 51 | 12 | 63 |
+| languages | 63 | 0 | 63 |
 | web-frontend | 76 | 0 | 76 |
-| full-stack | 33 | 4 | 37 |
+| full-stack | 37 | 0 | 37 |
 | backend | 81 | 0 | 81 |
-| mobile-desktop | 37 | 8 | 45 |
+| mobile-desktop | 45 | 0 | 45 |
 | data-persistence | 89 | 0 | 89 |
 | security-identity | 22 | 0 | 22 |
 | product-integrations | 36 | 0 | 36 |
 | testing-quality | 31 | 0 | 31 |
-| infrastructure-devops | 75 | 2 | 77 |
+| infrastructure-devops | 77 | 0 | 77 |
 | developer-tooling | 18 | 0 | 18 |
 
 ## Ready skills
@@ -60,10 +60,18 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `technical-documentation-runbooks` — `skills/technical-documentation-runbooks`
 - `technical-documentation-skill-authoring` — `skills/technical-documentation-skill-authoring`
 - `technical-documentation-technical-handoff` — `skills/technical-documentation-technical-handoff`
+- `cpp` — `skills/cpp`
+- `cpp-memory` — `skills/cpp-memory`
+- `cpp-performance` — `skills/cpp-performance`
+- `cpp-tooling` — `skills/cpp-tooling`
 - `csharp` — `skills/csharp`
 - `csharp-dotnet` — `skills/csharp-dotnet`
 - `csharp-language` — `skills/csharp-language`
 - `csharp-performance` — `skills/csharp-performance`
+- `dart` — `skills/dart`
+- `dart-concurrency` — `skills/dart-concurrency`
+- `dart-language` — `skills/dart-language`
+- `dart-tooling` — `skills/dart-tooling`
 - `go` — `skills/go`
 - `go-concurrency` — `skills/go-concurrency`
 - `go-language` — `skills/go-language`
@@ -107,6 +115,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `sql-queries` — `skills/sql-queries`
 - `sql-safety` — `skills/sql-safety`
 - `sql-transactions` — `skills/sql-transactions`
+- `swift` — `skills/swift`
+- `swift-concurrency` — `skills/swift-concurrency`
+- `swift-language` — `skills/swift-language`
+- `swift-tooling` — `skills/swift-tooling`
 - `typescript` — `skills/typescript`
 - `typescript-configuration` — `skills/typescript-configuration`
 - `typescript-contracts` — `skills/typescript-contracts`
@@ -220,6 +232,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `sveltekit-deployment` — `skills/sveltekit-deployment`
 - `sveltekit-frontend` — `skills/sveltekit-frontend`
 - `sveltekit-rendering` — `skills/sveltekit-rendering`
+- `tanstack-start` — `skills/tanstack-start`
+- `tanstack-start-rendering` — `skills/tanstack-start-rendering`
+- `tanstack-start-routing` — `skills/tanstack-start-routing`
+- `tanstack-start-server` — `skills/tanstack-start-server`
 - `aspnet-core` — `skills/aspnet-core`
 - `aspnet-core-data` — `skills/aspnet-core-data`
 - `aspnet-core-operations` — `skills/aspnet-core-operations`
@@ -306,6 +322,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `android-platform` — `skills/android-platform`
 - `android-release` — `skills/android-release`
 - `android-ui` — `skills/android-ui`
+- `electron` — `skills/electron`
+- `electron-architecture` — `skills/electron-architecture`
+- `electron-release` — `skills/electron-release`
+- `electron-security` — `skills/electron-security`
 - `expo` — `skills/expo`
 - `expo-architecture` — `skills/expo-architecture`
 - `expo-deployment` — `skills/expo-deployment`
@@ -338,6 +358,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `react-native-performance` — `skills/react-native-performance`
 - `react-native-testing` — `skills/react-native-testing`
 - `react-native-ui` — `skills/react-native-ui`
+- `tauri` — `skills/tauri`
+- `tauri-architecture` — `skills/tauri-architecture`
+- `tauri-release` — `skills/tauri-release`
+- `tauri-security` — `skills/tauri-security`
 - `bullmq` — `skills/bullmq`
 - `bullmq-jobs` — `skills/bullmq-jobs`
 - `bullmq-operations` — `skills/bullmq-operations`
@@ -578,7 +602,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `oracle-cloud-data` — `skills/oracle-cloud-data`
 - `oracle-cloud-operations` — `skills/oracle-cloud-operations`
 - `reliability` — `skills/reliability`
+- `reliability-disaster-recovery` — `skills/reliability-disaster-recovery`
 - `reliability-incident-response` — `skills/reliability-incident-response`
+- `reliability-resilience-testing` — `skills/reliability-resilience-testing`
 - `reliability-rollback` — `skills/reliability-rollback`
 - `reverse-proxy` — `skills/reverse-proxy`
 - `reverse-proxy-implementations` — `skills/reverse-proxy-implementations`

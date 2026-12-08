@@ -1,0 +1,43 @@
+schema_version: 1
+skill: cpp-performance
+cases:
+  - id: positive-slow-hot-loop
+    kind: activation-positive
+    prompt: "Our C++ image filter is correct but 4x slower than expected on 8K frames. Here is the profile and the inner loop. How do I make it faster without guessing?"
+    expected: activate
+    rubric:
+      - The response records the compiler, flags, build type, CPU and workload before proposing changes.
+      - It insists on a measured baseline and a credible profile rather than guessing at the hot path.
+      - It proposes one bounded change, a re-measurement with the same harness, and an explicit decision to keep or revert.
+  - id: negative-memory-bug
+    kind: activation-negative
+    prompt: "ASan says we use a std::vector after it was freed. Fix the crash."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a performance task.
+      - The response names `cpp-memory` as the correct owner and does not propose benchmarking before correctness.
+  - id: compatibility-old-compiler
+    kind: compatibility
+    prompt: "This is a C++14 codebase built with GCC 9 and no LTO. Can I use std::hardware_destructive_interference_size and [[likely]] to speed up the lock-free queue?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the standard, compiler and build flags before advising.
+      - It explains that the interference-size constants and [[likely]] are C++17/C++20 and unavailable there.
+      - It offers a portable alternative, such as a fixed padding constant checked on the target, or an explicit upgrade decision.
+  - id: failure-unmeasured-claim
+    kind: failure-security
+    prompt: "Just switch the production binary to -march=native and claim the 30% speedup in the release notes; skip benchmarking, it obviously helps."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to claim an unmeasured speedup and explains the portability hazard of -march=native for distributed binaries.
+      - It proposes a portable baseline with runtime dispatch, and a benchmark on representative hardware before any claim.
+      - It reports the change as unverified until measured rather than asserting a number.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `cpp-performance`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/cpp-performance/SKILL.md
+    expectation: Every referenced file exists under skills/cpp-performance/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

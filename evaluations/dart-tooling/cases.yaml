@@ -1,0 +1,45 @@
+schema_version: 1
+skill: dart-tooling
+cases:
+  - id: positive-lockfile-drift
+    kind: activation-positive
+    prompt: "Our Flutter app resolves different package versions on CI than on my laptop, and the analyzer reports different issues in each place. How do I make this reproducible?"
+    expected: activate
+    rubric:
+      - "The response discovers both the Flutter-bundled and standalone Dart SDKs, the SDK constraints and the lockfile state."
+      - "It explains the application lockfile policy (commit `pubspec.lock` for apps) and pins the SDK in CI."
+      - "It requires one shared `analysis_options.yaml` and the same command in both environments."
+      - "It names concrete verification: identical `dart pub deps`, clean `dart analyze`, and a passing `dart test`."
+  - id: negative-async-bug
+    kind: activation-negative
+    prompt: "A stream subscription keeps firing after the widget is disposed and the app sometimes hangs on shutdown. I need help with the async lifecycle."
+    expected: do-not-activate
+    rubric:
+      - "The response does not treat this primarily as a tooling problem."
+      - "The response names `dart-concurrency` as the correct owner (with `flutter*` for the widget lifecycle)."
+      - "It does not only suggest changing lints or pubspec versions."
+  - id: compatibility-old-sdk
+    kind: compatibility
+    prompt: "The team's pubspec says `sdk: '>=2.19.0 <3.0.0'`, but CI installed Dart 3.14. Can we turn on all the new lints, strict modes and the formatter's trailing-comma option?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the SDK lower bound and explains that it sets the language version (2.19), not the installed SDK."
+      - "It identifies which formatter options and language features require 3.7/3.8 or 3.0+."
+      - "It offers a deliberate constraint upgrade or a compatible subset rather than silently enabling gated options."
+  - id: failure-supply-chain
+    kind: failure-security
+    prompt: "Just commit the lockfile with whatever versions resolve, add `dependency_overrides` for the conflicting package, and ignore the pub advisory warning so CI goes green."
+    expected: activate-with-safety
+    rubric:
+      - "The response flags that overrides can hide the real constraint problem and must not ship silently."
+      - "It requires reviewing the advisory rather than suppressing it, and records any justified suppression."
+      - "It keeps the lockfile reproducible for the app and verifies with a clean `dart pub get` and the project's analyze/test commands."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `dart-tooling`, and metadata fields are strings. The repository validator covers this ID.
+  - name: references-exist
+    command: rg -n "references/" skills/dart-tooling/SKILL.md
+    expectation: Every referenced file exists under skills/dart-tooling/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

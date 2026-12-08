@@ -16,7 +16,7 @@ cases:
     expected: do-not-activate
     rubric:
       - The response does not use the iOS family skill.
-      - The response names swift-concurrency (planned) or swift as the owning skill.
+      - The response names swift-concurrency or swift as the owning skill.
   - id: compatibility-older-target
     kind: compatibility
     prompt: "This project still targets iOS 16 and uses Xcode 26, but our designer wants the newest SwiftUI navigation and glass effects. Keep the old target."

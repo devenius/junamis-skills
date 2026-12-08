@@ -30,8 +30,8 @@ Deactivate once the task resolves to one capability; load that child directly. D
 
 ## When not to use
 
-- Pure Swift language or package work outside an app: use `swift` (planned) or `swift-language` (planned).
-- Swift Concurrency design in isolation: use `swift-concurrency` (planned); use `ios-architecture` when app state, lifecycle and actor isolation interact.
+- Pure Swift language or package work outside an app: use `swift` or `swift-language`.
+- Swift Concurrency design in isolation: use `swift-concurrency`; use `ios-architecture` when app state, lifecycle and actor isolation interact.
 - A screen's layout, navigation or accessibility: use `ios-ui`.
 - App/module structure, state ownership or dependency injection: use `ios-architecture`.
 - Keychain, persistence, notifications, background tasks, deep links or permissions: use `ios-platform`.
@@ -92,7 +92,7 @@ Add a cross-domain skill only for a concern the task actually has:
 - `frontend-accessibility` for accessibility principles (perceivable, operable, understandable, robust); `ios-ui` owns VoiceOver, Dynamic Type and HIG specifics.
 - `frontend-layout` for general layout reasoning; `ios-ui` owns SwiftUI/UIKit layout mechanics.
 - `testing` for test strategy, `testing-unit`, `testing-integration`, `testing-end-to-end`, `testing-visual` for generic technique; `ios-release` owns XCTest/XCUITest and device specifics.
-- `swift` (planned) and `swift-concurrency` (planned) for language and concurrency semantics that are not app-specific.
+- `swift` and `swift-concurrency` for language and concurrency semantics that are not app-specific.
 
 ## Correctness, security and operations
 
@@ -153,7 +153,7 @@ Load on demand; none is mandatory. If a named skill is absent in the installed s
 - `ios-ui`, `ios-architecture`, `ios-platform`, `ios-release` — selectable children, chosen with the table above.
 - `mobile` and `mobile-architecture`, `mobile-data`, `mobile-ux`, `mobile-performance`, `mobile-security`, `mobile-testing`, `mobile-release` — cross-platform product concerns; this family owns only the Apple adaptation.
 - `frontend-accessibility`, `frontend-layout`, `frontend-navigation` — general interface principles when the question is not Apple-specific.
-- `swift` (planned), `swift-language` (planned), `swift-concurrency` (planned), `swift-tooling` (planned) — language, concurrency and package semantics.
+- `swift`, `swift-language`, `swift-concurrency`, `swift-tooling` — language, concurrency and package semantics.
 - `testing` and its children — test strategy; `ios-release` owns XCTest/XCUITest and device specifics.
 - `security-secrets` — secret custody and leakage response.
 - `devops-deployment` — deployment verification when CI/CD is the actual concern.

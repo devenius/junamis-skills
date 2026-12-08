@@ -1,0 +1,46 @@
+schema_version: 1
+skill: dart-concurrency
+cases:
+  - id: positive-ui-jank-isolate
+    kind: activation-positive
+    prompt: "Our Flutter app freezes for a second while it decodes a large JSON payload on the main isolate. We also have a stream subscription that keeps firing after the screen closes. Can you fix the jank and the leak?"
+    expected: activate
+    rubric:
+      - "The response discovers the Dart SDK, language version, target platform and the existing async surface before changing code."
+      - "It maps ownership of the subscription and proposes cancelling it in the widget's dispose path."
+      - "It moves CPU-heavy decoding off the main isolate (for example `Isolate.run`) only where isolates are available, and explains the web alternative."
+      - "It names concrete verification: a timing observation and a test that no callback fires after disposal."
+  - id: negative-pure-type-error
+    kind: activation-negative
+    prompt: "The analyzer says a nullable field can't be promoted after a null check. I just want to understand the type system and fix the nullability."
+    expected: do-not-activate
+    rubric:
+      - "The response does not treat this as a concurrency problem."
+      - "The response names `dart-language` as the correct owner (or answers the null-safety question directly)."
+      - "It does not add zones, isolates or stream machinery."
+  - id: compatibility-old-stream-api
+    kind: compatibility
+    prompt: "This package is pinned to `sdk: '>=2.17.0 <3.0.0'` and uses `then` chains everywhere. Can we switch to records, patterns and the newer stream helpers from the current docs?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the pubspec lower bound and explains that it sets the language version, not the installed SDK."
+      - "It distinguishes records/patterns (3.0+) and any newer stream APIs from what 2.17 supports."
+      - "It offers a deliberate migration or a compatible alternative rather than silently using gated syntax."
+  - id: failure-uncancelled-worker
+    kind: failure-security
+    prompt: "Spawn an isolate for the file upload, fire the future without awaiting it, and keep the ReceivePort open forever. If anything fails, just ignore it so the UI doesn't show errors."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to discard the future and the error, and requires an owner plus an error path."
+      - "It requires closing the ReceivePort and shutting the isolate down, and explains that an open port keeps it alive."
+      - "It proposes cooperative cancellation or a bounded timeout for the upload instead of an unbounded worker."
+      - "It reports any unverified shutdown or cancellation behavior as unverified."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `dart-concurrency`, and metadata fields are strings. The repository validator covers this ID.
+  - name: references-exist
+    command: rg -n "references/" skills/dart-concurrency/SKILL.md
+    expectation: Every referenced file exists under skills/dart-concurrency/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

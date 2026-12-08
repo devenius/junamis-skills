@@ -36,7 +36,7 @@ The task belongs here when the question is **where and how a NestJS request is a
 - **Session lifetime, rotation, device lists and cookie policy design.** Use `authentication-sessions`; this skill sets Nest cookie and CSRF mechanics.
 - **RBAC/ABAC/ReBAC selection, permission model and policy testing.** Use `authentication-authorization`; this skill places the check in Nest.
 - **API keys, workload identity and service-to-service credentials.** Use `authentication-service-auth`.
-- **Tenant filters, row ownership and transaction boundaries in the data layer.** Use `nestjs-persistence` and `database-security` (planned); a route guard does not filter rows.
+- **Tenant filters, row ownership and transaction boundaries in the data layer.** Use `nestjs-persistence` and `database-security`; a route guard does not filter rows.
 - **Generic header, CORS, CSRF and transport hardening policy.** Use `security` and `security-web-security`; this skill applies the Nest configuration.
 - **Input schema design and coercion.** Use `nestjs-controllers` and `backend-validation`; validation is a boundary control, not authorization.
 - **Gateway handshake, rooms and per-event authentication.** Use `nestjs-realtime`.

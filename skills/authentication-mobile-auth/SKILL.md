@@ -34,7 +34,7 @@ The question belongs here when the problem is **how the mobile client obtains, s
 - **Web session cookies, `SameSite`, server session stores or browser refresh families.** Use `authentication-sessions`.
 - **Password hashing, reset tokens, TOTP/WebAuthn enrolment or account recovery policy.** Use `authentication-credentials`.
 - **What a signed-in user may do, tenant derivation and object-level checks.** Use `authentication-authorization`.
-- **Provider-specific native SDK setup, console configuration or tenant branding.** Use `identity-providers-integration` (planned) and the provider documentation; this skill owns the boundary and the app-side contract.
+- **Provider-specific native SDK setup, console configuration or tenant branding.** Use `identity-providers-integration` and the provider documentation; this skill owns the boundary and the app-side contract.
 - **The login screen's visual design, navigation or form components.** Use `mobile` (planned) or the detected UI framework skill; this skill owns auth mechanics only.
 - **Release signing, store submission or OS migration mechanics.** Use `ios-release` (planned), `android-release` (planned) or `devops-deployment`.
 - **Reverse-engineering an app, extracting another person's tokens, or penetration testing without written authorization.** Out of scope. Testing is limited to apps, accounts and devices you own or are authorized to use.

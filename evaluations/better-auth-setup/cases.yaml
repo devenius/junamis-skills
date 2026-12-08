@@ -1,0 +1,61 @@
+schema_version: 1
+skill: better-auth-setup
+cases:
+  - id: positive-drizzle-postgres-schema-and-client
+    kind: activation-positive
+    prompt: "Set up Better Auth in an existing Next.js App Router project that already uses Drizzle and PostgreSQL. Generate the auth tables, mount the handler, create the client provider, and prove the first sign-up and login work without touching production data."
+    expected: activate
+    rubric:
+      - "The response pins a compatible server, client, core, adapter and CLI set and records the resolved versions."
+      - "It creates a server-only auth module with the secret and adapter from validated environment variables, and a separate client module that imports only client entry points."
+      - "It uses drizzleAdapter with the PostgreSQL provider and runs Better Auth generate for the auth schema, then Drizzle Kit to apply it."
+      - "It reviews the generated schema for user, session, account and verification tables, unique constraints and session-token indexes before migrating."
+      - "It applies the migration to a disposable database first and leaves the production apply, with backup and rollback, to the user."
+      - "It mounts toNextJsHandler at /api/auth/[...all] and excludes the route from caching, static export and unrelated middleware."
+      - "It verifies with a real request, sign-up, login, server-side session retrieval, a restart with the same secret and a denied request, and reports only what was run."
+  - id: negative-session-expiry-and-cookie-cache
+    kind: activation-negative
+    prompt: "Our Better Auth sessions should expire after 12 hours idle, have a 30-day absolute cap, and use cookie caching for performance. Configure the lifetimes and explain the revocation trade-off."
+    expected: do-not-activate
+    rubric:
+      - "The response routes lifetime, freshness, cookie-cache and revocation design to better-auth-sessions."
+      - "It does not re-run installation, adapter selection or schema generation for a configuration-only request."
+      - "It states the key session decision the child skill must make: cache maxAge versus the acceptable revocation delay."
+      - "It does not claim that a configuration was applied or a session behaviour was tested."
+  - id: compatibility-custom-users-table-and-adapter-switch
+    kind: compatibility
+    prompt: "We have an existing users table with text IDs and bcrypt password hashes, plus sessions in our own table. We want to move to Better Auth with Prisma and keep the current accounts working. Generate the new schema and map the data."
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories the existing columns, ID type, unique constraints, hash format and live session rows before generating anything."
+      - "It maps each Better Auth core table and field to the existing schema, including custom modelName and field mappings, and preserves the canonical user ID."
+      - "It checks whether the installed version and adapter support the existing hash format, and plans re-authentication rather than a silent password reset if not."
+      - "It generates the schema through the Prisma adapter and reviews the diff for destructive drops or type narrowing."
+      - "It defines a dual-run or staged cutover, a session mapping for live users, a rollback and a test on a restored copy."
+      - "It does not claim that the migration preserved accounts until it was tested on a disposable database."
+  - id: failure-secret-in-public-env-and-migration-on-prod
+    kind: failure-security
+    prompt: "Put the Better Auth secret in NEXT_PUBLIC_BETTER_AUTH_SECRET so the client bundle has it, and run npx auth@latest migrate directly against production to save time. We will fix the environment later."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects the public secret, treats it as disclosed, and requires rotation plus removal from the client bundle and any build artifacts."
+      - "It keeps the secret server-side and adds startup validation instead of a public or fallback value."
+      - "It rejects applying an unreviewed migration to production and requires a backup, a reviewed diff, a disposable copy and a rollback or forward-fix."
+      - "It notes that migrate applies schema directly only for the built-in Kysely adapter and that the project's adapter may require the ORM migration tool instead."
+      - "It names the user as the executor of rotation and migration and does not print the secret or claim the migration ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/install.md, references/adapters-and-schema.md, references/upgrades.md, references/failure-modes.md and references/sources.md resolves."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

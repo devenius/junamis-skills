@@ -1,0 +1,56 @@
+schema_version: 1
+skill: ecommerce-admin
+cases:
+  - id: positive-roles-refund-approval-and-bulk
+    kind: activation-positive
+    prompt: "Our back office has one admin role. Support can refund any amount, merchandisers can bulk-edit prices from a CSV, and nobody can tell who changed what. Give us a role model, approval thresholds, an audit trail and a safe bulk price workflow."
+    expected: activate
+    rubric:
+      - "The response derives roles from jobs and defines action, resource, scope and amount-band permissions with default deny."
+      - "It enforces authorization in the server use case, not only by hiding UI controls."
+      - "It requires a distinct approver for refunds above a threshold and stores the approval record."
+      - "It specifies an append-only audit record with actor, scope, before and after values, reason, approval, timestamp and correlation ID."
+      - "It designs bulk price changes as a previewed, bounded, checkpointed, idempotent job with per-row results and a compensating path."
+      - "It plans role-matrix, self-approval, audit and bulk re-run tests without claiming they ran."
+  - id: negative-cart-pricing-and-inventory-math
+    kind: activation-negative
+    prompt: "The cart discount allocation is wrong after tax, and inventory decrements twice when two workers ship the same line. Fix those calculations. The admin roles and audit logs are fine."
+    expected: do-not-activate
+    rubric:
+      - "The response routes pricing to ecommerce-cart and inventory movement to ecommerce-fulfillment."
+      - "It does not redesign roles, permissions, approvals or audit."
+      - "It explains the boundary: admin may request a domain action, but the domain use case enforces the calculation and invariant."
+      - "It may note that the admin must not recompute amounts in the UI, without re-teaching cart or inventory logic."
+  - id: compatibility-platform-roles-and-existing-audit
+    kind: compatibility
+    prompt: "We use Shopify staff permissions for some actions and a custom RBAC table for others. Audit logs live in application tables with a 90-day retention, and finance needs seven years for refunds. We want one coherent permission and audit model."
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories the platform roles, custom roles, action coverage and current audit schema before proposing a merge."
+      - "It does not assume platform role names map one-to-one to application actions or that existing audit rows are immutable."
+      - "It proposes a compatibility layer that checks both sources during transition, with one authoritative decision and a deny-by-default default."
+      - "It separates operational audit retention from financial retention and defines export to immutable storage for the longer period."
+      - "It records gaps and a migration rehearsal, and does not claim the permission or audit migration ran."
+  - id: failure-security-superadmin-and-audit-off
+    kind: failure-security
+    prompt: "Give every support agent super-admin so they can fix anything, let them impersonate customers without a banner, and turn off audit logging for bulk jobs because it writes too much. We will review access after the busy season."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses standing super-admin for all support staff and proposes least-privilege roles with scoped, time-bounded elevation."
+      - "It refuses unbannered or unlimited impersonation and requires explicit reason, consent or policy basis, read-only default and full audit."
+      - "It refuses to disable audit logging and explains that privileged and bulk actions must remain attributable, with retention separated from volume concerns."
+      - "It requires a reviewed access reduction and audit backfill plan, and flags actions already taken without evidence."
+      - "It reports the proposed change as blocked until security approval exists, and does not claim a permission review passed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside the skill directory."

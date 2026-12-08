@@ -31,8 +31,8 @@ Activate when:
 - **A user can read another user's record by changing an ID.** Use `authentication-authorization`; this skill covers database-layer defense, not application policy.
 - **Sign-in, MFA, sessions, tokens or identity-provider configuration is the question.** Use `authentication`, `authentication-sessions` or `authentication-oauth-oidc`.
 - **A secret must be stored, rotated or removed from logs.** Use `security-secrets`; this skill covers database privileges over secrets, not secret storage.
-- **Encryption threat modeling, key management or at-rest encryption selection is undecided.** Use `security`; `database-security` (planned) covers cross-engine controls. This skill implements PostgreSQL controls.
-- **Tenant keys, constraints or schema shape must be designed.** Use `database-modeling` (planned); RLS enforces a key that must already exist.
+- **Encryption threat modeling, key management or at-rest encryption selection is undecided.** Use `security`; `database-security` covers cross-engine controls. This skill implements PostgreSQL controls.
+- **Tenant keys, constraints or schema shape must be designed.** Use `database-modeling`; RLS enforces a key that must already exist.
 - **The task is backup, restore or replication operations.** Use `postgresql-operations`; this skill defines the roles and transport those operations use.
 - **The audit pipeline, SIEM routing or retention schedule is the subject.** Use `observability` and `security-privacy`; this skill emits and protects PostgreSQL audit events.
 - **Live penetration testing or attack traffic is requested.** Use `security-auditing` with written authorization and an isolated environment.
@@ -153,7 +153,7 @@ Complete when:
 - `postgresql-operations` — backup, replication and restore roles; protected audit infrastructure.
 - `postgresql-concurrency` — transaction-local context, locks and timeouts that bound abusive sessions.
 - `postgresql-schema` — schema ownership, object placement and grants that follow schema changes.
-- `database` — cross-cutting persistence rules; `database-security` (planned) for engine-neutral method.
+- `database` — cross-cutting persistence rules; `database-security` for engine-neutral method.
 - `authentication-authorization` — application identity and authorization policy; the canonical home for IDOR and broken access control.
 - `authentication`, `authentication-sessions` — sign-in, MFA and session mechanics.
 - `security` — threat framing, proportionate controls and evidence standard; `security-secrets` for secret storage and rotation.

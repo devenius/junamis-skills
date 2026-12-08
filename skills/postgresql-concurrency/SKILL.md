@@ -32,7 +32,7 @@ Do not activate for a single slow query with no contention, schema design alone,
 
 | Concern | Use instead |
 |---|---|
-| Generic transaction boundaries, outbox, cross-engine retry classification | `database-transactions` (planned) |
+| Generic transaction boundaries, outbox, cross-engine retry classification | `database-transactions` |
 | Query plan, index choice, statistics or pagination without contention | `postgresql-queries` |
 | Table design, keys, constraints, index definitions, partitioning | `postgresql-schema` |
 | Autovacuum configuration, bloat, wraparound, `VACUUM FULL` scheduling | `postgresql-operations` |
@@ -167,7 +167,7 @@ Load only what the task needs. Batch siblings are ready; planned cross-domain sk
 | `postgresql-schema` | The fix needs an index, unique constraint, exclusion constraint or partition | Schema and DDL |
 | `postgresql-operations` | Vacuum, bloat, wraparound or xmin horizon is the dominant risk | Maintenance and capacity |
 | `postgresql-security` | RLS, grants or privileged lock intervention is involved | Roles and policy |
-| `database-transactions` (planned) | Cross-engine transaction boundary, outbox or retry policy is needed | Generic policy; this skill owns PostgreSQL semantics |
+| `database-transactions` | Cross-engine transaction boundary, outbox or retry policy is needed | Generic policy; this skill owns PostgreSQL semantics |
 | `backend-business-logic` | The use-case invariant and idempotency record must be designed | Business boundary |
 | `backend-data-access` | ORM session scope, pooler behavior or unit of work is the question | Persistence seam |
 | `backend-resilience` | The retry budget spans HTTP, jobs and the database | End-to-end resilience |

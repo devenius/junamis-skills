@@ -719,7 +719,7 @@
     {
       "path": "library/skills/db-perf/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/database-performance",
+      "destination": "skills/database-performance",
       "owner": "P21"
     },
     {

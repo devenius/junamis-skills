@@ -158,7 +158,7 @@ Complete when the session model, cookie policy, DAL checks, per-mutation authori
 - `react-rendering` — server/client boundaries, streaming and Suspense placement.
 - `frontend-accessibility` — accessible login, logout and error experiences.
 - `authentication`, `authentication-authorization`, `authentication-sessions`, `authentication-credentials`, `authentication-oauth-oidc` — canonical homes for the auth concern.
-- `better-auth` (planned), `better-auth-sessions` (planned), `identity-providers` (planned) — concrete library/provider guidance when selected.
+- `better-auth`, `better-auth-sessions`, `identity-providers` — concrete library/provider guidance when selected.
 - `security-web-security`, `security-secrets`, `security-privacy` — CSRF, secrets and personal-data depth.
 
 ## External recommendations

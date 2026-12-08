@@ -27,7 +27,7 @@ Activate when the task is to:
 ## When not to use
 
 - **Single `INCR`, `SET NX`, `HSETNX`, `ZADD NX` or `LPUSH` already enforces the invariant.** Use the command; adding a script or lock only adds failure modes.
-- **The invariant spans Redis and a relational database.** That is a cross-store transaction or outbox problem; use `database`; `database-transactions` (planned) covers cross-engine atomicity. A Redis script cannot make a Postgres commit atomic with a cache write.
+- **The invariant spans Redis and a relational database.** That is a cross-store transaction or outbox problem; use `database`; `database-transactions` covers cross-engine atomicity. A Redis script cannot make a Postgres commit atomic with a cache write.
 - **Key or type selection, cardinality or TTL policy.** Use `redis-data-model`; this skill consumes the resulting key layout.
 - **Cache invalidation, stampede policy or layer coordination.** Use `redis-caching`.
 - **Persistence, replication, failover or memory pressure.** Use `redis-operations`; this skill states what durability the guarantee needs, not how to configure it.
@@ -160,7 +160,7 @@ Do not claim a test passed unless it ran.
 - `redis-operations` — persistence, replication, script latency and failover loss.
 - `redis-security` — restricting scripting and admin commands through ACLs.
 - `database` — the source-of-truth transaction and outbox patterns behind cross-store invariants.
-- `database-transactions` (planned) — isolation and transaction theory; do not restate it here.
+- `database-transactions` — isolation and transaction theory; do not restate it here.
 - `backend` — request-level idempotency, retries and concurrency policy.
 - `backend-resilience` — timeouts, retry budgets and circuit breakers around Redis calls.
 - `testing` — broader concurrency and fault-injection harnesses.

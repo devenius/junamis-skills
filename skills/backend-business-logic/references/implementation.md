@@ -87,7 +87,7 @@ Zero rows means a record already exists: load it, compare the fingerprint, and r
 
 ### Isolation and retries
 
-PostgreSQL documents serialization failures under Repeatable Read and Serializable (`SQLSTATE 40001`); MySQL/InnoDB reports deadlocks (`1213`) and lock wait timeouts (`1205`). Verify the code your driver exposes. Retry the whole transaction, not a statement, with a small bounded count and jitter. Isolation and lock modes belong to `database-transactions` (planned).
+PostgreSQL documents serialization failures under Repeatable Read and Serializable (`SQLSTATE 40001`); MySQL/InnoDB reports deadlocks (`1213`) and lock wait timeouts (`1205`). Verify the code your driver exposes. Retry the whole transaction, not a statement, with a small bounded count and jitter. Isolation and lock modes belong to `database-transactions`.
 
 ## 5. Idempotency record design
 

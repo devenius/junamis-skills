@@ -76,6 +76,15 @@ skills:
   - id: typescript-type-system
     path: skills/typescript-type-system
     description: generics, unions, narrowing, inference and utility types
+  - id: component-libraries
+    path: skills/component-libraries
+    description: Integrate component libraries without locking business logic to UI vendors
+  - id: component-libraries-adaptation
+    path: skills/component-libraries-adaptation
+    description: design tokens, composition, theming and upgrades
+  - id: component-libraries-selection
+    path: skills/component-libraries-selection
+    description: Radix, Headless UI, MUI, Chakra UI or detected library, compatibility and accessible primitives
   - id: frontend
     path: skills/frontend
     description: Implement accessible, responsive, maintainable web user interfaces
@@ -280,12 +289,39 @@ skills:
   - id: nestjs-workers
     path: skills/nestjs-workers
     description: queues, scheduled jobs, events and graceful shutdown
+  - id: bullmq
+    path: skills/bullmq
+    description: Build Redis-backed BullMQ workers
+  - id: bullmq-jobs
+    path: skills/bullmq-jobs
+    description: queues, processors, concurrency, delays and repeat scheduling
+  - id: bullmq-operations
+    path: skills/bullmq-operations
+    description: Redis connections, shutdown, metrics and deployment
+  - id: bullmq-reliability
+    path: skills/bullmq-reliability
+    description: retries, idempotency, stalled jobs and failure recovery
   - id: database
     path: skills/database
     description: Design and operate data persistence systems
   - id: database-migrations
     path: skills/database-migrations
     description: expand-contract, backfills, rollback and verification
+  - id: database-modeling
+    path: skills/database-modeling
+    description: normalization, constraints, ownership and invariants
+  - id: database-performance
+    path: skills/database-performance
+    description: indexes, plans, query profiling and pooling
+  - id: database-reliability
+    path: skills/database-reliability
+    description: backups, restore tests, replication and failover
+  - id: database-security
+    path: skills/database-security
+    description: least privilege, encryption, tenant isolation and audit
+  - id: database-transactions
+    path: skills/database-transactions
+    description: isolation, deadlocks, consistency and retries
   - id: drizzle
     path: skills/drizzle
     description: Use Drizzle ORM and migrations
@@ -370,6 +406,27 @@ skills:
   - id: authentication-sessions
     path: skills/authentication-sessions
     description: cookies, rotation, revocation, expiry and fixation
+  - id: better-auth
+    path: skills/better-auth
+    description: Integrate Better Auth with version-matched APIs
+  - id: better-auth-security
+    path: skills/better-auth-security
+    description: trusted origins, account linking, MFA and authorization checks
+  - id: better-auth-sessions
+    path: skills/better-auth-sessions
+    description: cookies, verification, plugins and revocation
+  - id: better-auth-setup
+    path: skills/better-auth-setup
+    description: server config, adapters, schema and client boundaries
+  - id: identity-providers
+    path: skills/identity-providers
+    description: Integrate managed identity services
+  - id: identity-providers-integration
+    path: skills/identity-providers-integration
+    description: Clerk, Auth0, Firebase Auth or Supabase Auth as detected
+  - id: identity-providers-migration
+    path: skills/identity-providers-migration
+    description: identity mapping, sessions, token validation and account transfer
   - id: security
     path: skills/security
     description: Engineer secure software and infrastructure
@@ -412,6 +469,24 @@ skills:
   - id: api-design-webhooks
     path: skills/api-design-webhooks
     description: signature verification, replay protection and retries
+  - id: ecommerce
+    path: skills/ecommerce
+    description: Build commerce systems with consistent business rules
+  - id: ecommerce-admin
+    path: skills/ecommerce-admin
+    description: access controls, audit logs and safe product management
+  - id: ecommerce-cart
+    path: skills/ecommerce-cart
+    description: totals, promotion rules, stock and concurrency
+  - id: ecommerce-catalog
+    path: skills/ecommerce-catalog
+    description: products, variants, categories, search and pricing
+  - id: ecommerce-fulfillment
+    path: skills/ecommerce-fulfillment
+    description: shipping, tracking, inventory and returns
+  - id: ecommerce-orders
+    path: skills/ecommerce-orders
+    description: order states, snapshots, payment reconciliation and refunds
   - id: performance
     path: skills/performance
     description: Measure and improve system performance
@@ -577,6 +652,21 @@ skills:
   - id: terraform-state
     path: skills/terraform-state
     description: remote state, locking, sensitive data and drift
+  - id: cli-development
+    path: skills/cli-development
+    description: Build professional command-line tools
+  - id: cli-development-configuration
+    path: skills/cli-development-configuration
+    description: precedence, schema validation and safe defaults
+  - id: cli-development-distribution
+    path: skills/cli-development-distribution
+    description: packaging, updates, compatibility and uninstall safety
+  - id: cli-development-interface
+    path: skills/cli-development-interface
+    description: subcommands, interactive prompts, flags, JSON output and exit codes
+  - id: cli-development-operations
+    path: skills/cli-development-operations
+    description: cancellation, idempotency, logging and cross-platform compatibility
   - id: git
     path: skills/git
     description: Use Git safely and maintain coherent history

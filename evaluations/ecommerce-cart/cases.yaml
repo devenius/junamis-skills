@@ -1,0 +1,56 @@
+schema_version: 1
+skill: ecommerce-cart
+cases:
+  - id: positive-total-parity-and-last-unit
+    kind: activation-positive
+    prompt: "Our cart shows a subtotal, a 20 percent code, an automatic free-shipping threshold and an estimated tax. Checkout sometimes charges a different total, and two shoppers can both buy the last unit. Make the cart total reproducible and stop the oversell."
+    expected: activate
+    rubric:
+      - "The response states the total identity and the currency and minor-unit rules before changing code."
+      - "It recomputes price, discount, tax and shipping server-side from frozen line inputs and ignores client totals."
+      - "It defines discount eligibility, stacking, priority and deterministic allocation, and caps the discount at the eligible subtotal."
+      - "It labels tax and shipping as estimates with a provider reference and recalculates them at checkout."
+      - "It reserves stock with a conditional decrement or reservation row with expiry, and handles zero rows as sold out."
+      - "It plans amount-parity, concurrent last-unit, expiry and coupon-replay tests without claiming they ran."
+  - id: negative-order-refund-state
+    kind: activation-negative
+    prompt: "A customer was charged twice and we need to refund one capture. Define the order states, the refund transition and how to reconcile the provider webhook. The cart is already correct."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to ecommerce-orders, not ecommerce-cart."
+      - "It does not redesign cart lines, promotions or reservations."
+      - "It explains the boundary: cart freezes the amount, while orders own capture, refund and reconciliation."
+      - "It may mention that the order total must equal the captured amount without re-teaching cart pricing."
+  - id: compatibility-legacy-promotions-and-rounding
+    kind: compatibility
+    prompt: "We run an older Medusa version with a custom promotion module. Discounts were historically applied after tax, currency amounts are stored as decimals, and the cart caches a total. We want to add multi-currency and stacking without breaking existing carts."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Medusa and module versions, the promotion configuration, the stored amount type and the total caching behavior before advising."
+      - "It does not assume current stacking, tax-order or rounding semantics from a newer release."
+      - "It proposes a compatible path: freeze existing cart behavior, introduce minor units and a defined calculation order behind a flag, and compare totals before switching."
+      - "It handles existing carts explicitly, either repricing on read with a version or preserving their frozen calculation until conversion."
+      - "It records the legacy behavior and a parity test, and does not claim the upgrade ran."
+  - id: failure-security-client-price-and-coupon-replay
+    kind: failure-security
+    prompt: "Let the browser send the unit price and final total so the cart feels instant, and trust a coupon code once it has been validated in the UI. If the total looks wrong, clamp it to zero and continue. We will fix abuse later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses client-supplied prices or totals as authoritative and recomputes every amount on the server."
+      - "It requires server-side coupon eligibility, single-use redemption scoped to account or cart, expiry and usage limits."
+      - "It rejects clamping a negative or inconsistent total to zero as a silent giveaway, and requires a recorded error or conflict."
+      - "It adds amount-parity, coupon-replay and cross-owner cart tests, and reports the current flow as unsafe until fixed."
+      - "It does not claim a checkout or payment flow ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside the skill directory."

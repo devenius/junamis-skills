@@ -54,7 +54,7 @@ Do not cite a vendor's retention window, key length or status code as universal.
 
 ## 5. Known limits
 
-- This reference does not choose an isolation level or lock mode; that belongs to `database-transactions` (planned).
+- This reference does not choose an isolation level or lock mode; that belongs to `database-transactions`.
 - It does not provide schema, index or migration detail; use `database` and `database-migrations`.
 - It does not replace the provider's idempotency documentation for a specific payment or messaging API.
 - It does not define the public HTTP contract; use `api-design-rest` and `backend-http-api`.

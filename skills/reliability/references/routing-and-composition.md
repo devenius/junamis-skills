@@ -13,7 +13,7 @@ Use this reference when the request is broad, when several reliability concerns 
 | Define SLOs, failure modes, degradation for a new or existing service | `reliability` (this family) | No active harm and no single narrow capability yet |
 | Instrumentation, dashboards, alert routing | `observability` | Reliability decides what to measure; observability builds it |
 | Pipeline, environment and release strategy design | `devops-deployment` | Reliability states the requirement; deployment implements it |
-| Backup, replication, failover of the database | `database`, `database-migrations`; `database-reliability` (planned) | Data-layer recovery is a distinct discipline |
+| Backup, replication, failover of the database | `database`, `database-migrations`; `database-reliability` | Data-layer recovery is a distinct discipline |
 
 ## 2. Worked compositions
 

@@ -32,7 +32,7 @@ Activate when:
 - **An index, partition, constraint or table rewrite must be designed.** Use `postgresql-schema` with `database-migrations`.
 - **Roles, grants, RLS, `pg_hba`, TLS or audit logging must be designed.** Use `postgresql-security`.
 - **Isolation levels, deadlocks, lock waits or `SKIP LOCKED` queues are the question.** Use `postgresql-concurrency`; this skill owns the operational impact of long transactions on vacuum and slots.
-- **Generic RPO/RTO, SLO, failover policy or disaster-recovery method is still undecided.** Use `reliability`; `database-reliability` (planned) covers cross-engine method.
+- **Generic RPO/RTO, SLO, failover policy or disaster-recovery method is still undecided.** Use `reliability`; `database-reliability` covers cross-engine method.
 - **The task is deploy sequencing or a maintenance window in a pipeline.** Use `database-migrations` and `devops-deployment`.
 - **Production is failing now.** Use `reliability-incident-response` first; return here for the database-specific recovery.
 - **The provider control plane is the subject.** Use the detected provider's documentation; this skill verifies behavior, it does not invent provider features.
@@ -139,8 +139,8 @@ Complete when:
 - `postgresql-schema` — storage parameters, partitioning and index maintenance that change bloat and rewrite cost.
 - `postgresql-queries` — plan regressions after statistics, configuration or upgrade changes.
 - `database` — technology-neutral persistence rules.
-- `reliability` and `reliability-incident-response` — targets, failure policy and live recovery; `database-reliability` (planned) covers cross-engine method.
-- `database-security` (planned) — backup encryption, retention and access classification.
+- `reliability` and `reliability-incident-response` — targets, failure policy and live recovery; `database-reliability` covers cross-engine method.
+- `database-security` — backup encryption, retention and access classification.
 - `database-migrations` and `devops-deployment` — maintenance windows, deploy ordering and change approval.
 - `security` — access, compromise and evidence handling when a backup or replica is exposed.
 - `observability` — dashboards, metrics pipelines and alert routing.

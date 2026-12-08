@@ -55,7 +55,7 @@ Provider-specific behavior belongs to the provider's official documentation, rea
 - Local session cookie, expiry, rotation and device management: use `authentication-sessions`.
 - Role, permission and tenant policy: use `authentication-authorization`.
 - Native app storage and biometric gating: use `authentication-mobile-auth`.
-- A specific managed provider's SDK, tenant or organization model: use `identity-providers-integration` (planned).
+- A specific managed provider's SDK, tenant or organization model: use `identity-providers-integration`.
 - Client credentials, API keys and workload identity: use `authentication-service-auth`.
 - Legal or regulatory conclusions: the project's compliance owner.
 

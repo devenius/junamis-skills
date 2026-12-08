@@ -32,9 +32,9 @@ The task belongs here when the question is **which persistence library is instal
 
 | Concern | Use instead |
 |---|---|
-| Tables, keys, constraints, normalization, data types, index design | `database`, `database-modeling` (planned) |
-| Which isolation level prevents an anomaly, lock modes, deadlock theory | `database-transactions` (planned); this skill places the transaction |
-| A measured slow query, execution plan or index strategy | `database-performance` (planned) |
+| Tables, keys, constraints, normalization, data types, index design | `database`, `database-modeling` |
+| Which isolation level prevents an anomaly, lock modes, deadlock theory | `database-transactions`; this skill places the transaction |
+| A measured slow query, execution plan or index strategy | `database-performance` |
 | Rollout and rehearsal mechanics for a live schema change | `database-migrations`; this skill orders it against Nest code |
 | Queue consumer retries, idempotency and outbox relay operation | `nestjs-workers`; this skill owns the write boundary |
 | Module/provider ownership of the data source and repository tokens | `nestjs-architecture` |
@@ -194,8 +194,8 @@ Load only what the task needs. All NestJS siblings are ready; cross-domain plans
 | `nestjs-testing` | The real-database or migration test harness is missing | Test module and fixtures |
 | `database` | Engine, schema or persistence approach is still open | Family entry point |
 | `database-migrations` | A live schema or data change must ship | Migration strategy and rehearsal |
-| `database-transactions` (planned) | Isolation, locking or retry semantics dominate | Transaction policy |
-| `database-performance` (planned) | A query plan or index is the real problem | Query tuning |
+| `database-transactions` | Isolation, locking or retry semantics dominate | Transaction policy |
+| `database-performance` | A query plan or index is the real problem | Query tuning |
 | `backend-data-access` | The framework-neutral repository or pool pattern is the question | Data-access architecture |
 | `typeorm` (planned), `prisma`, `drizzle` | The project uses that library and its query API is needed | Technology-specific syntax |
 

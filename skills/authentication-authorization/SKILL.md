@@ -29,7 +29,7 @@ Activate this skill when:
 ## When not to use
 
 - **Establishing identity, credentials, MFA, sessions or token protocols.** Use `authentication`, `authentication-credentials`, `authentication-sessions` and `authentication-oauth-oidc`; this skill consumes the resulting subject and claims.
-- **Writing the SQL query, index or migration for the membership table.** Use `database`, `backend-data-access` or `database-performance` (planned); this skill defines the access rule the query must enforce.
+- **Writing the SQL query, index or migration for the membership table.** Use `database`, `backend-data-access` or `database-performance`; this skill defines the access rule the query must enforce.
 - **Hiding a control in the UI.** Client-side hiding is not authorization. Use this skill for the server check and `frontend` for the affordance.
 - **Deciding whether a risk is acceptable or assigning finding severity.** Use `security` and `security-auditing`.
 - **Inventing business policy.** The product owner defines who may do what; this skill makes the rule explicit, consistent and testable.
@@ -134,7 +134,7 @@ Complete when every protected action has a documented decision, tenant and owner
 - `security` — deny-by-default, isolation and failure behaviour; `security-secure-design` for architecture-level abuse cases.
 - `security-auditing` — independent review, severity and retest of authorization findings.
 - `backend`, `backend-business-logic`, `backend-data-access`, `backend-http-api` — where the policy call and resource resolution live.
-- `database` — schema, tenant keys and query mechanics; `database-security` (planned), `database-modeling` (planned) and `database-transactions` (planned) for row-level policy and transactional membership changes.
+- `database` — schema, tenant keys and query mechanics; `database-security`, `database-modeling` and `database-transactions` for row-level policy and transactional membership changes.
 - `api-design`, `api-design-rest`, `api-design-graphql` — identifiers, error semantics, field-level access and resolver behaviour.
 - `frontend` — UI affordances only; never the enforcement boundary.
 - `testing`, `testing-integration`, `testing-end-to-end` — the authorization test matrix.

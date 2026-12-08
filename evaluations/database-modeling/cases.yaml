@@ -1,0 +1,64 @@
+schema_version: 1
+skill: database-modeling
+cases:
+  - id: positive-tenant-membership-invariants
+    kind: activation-positive
+    prompt: "Design the schema for tenant workspaces, members and invitations. A person may belong to many workspaces but may have only one active membership per workspace, and pending invitations must not duplicate for the same workspace and email. We also need to know who was invited, by whom, and when."
+    expected: activate
+    rubric:
+      - "The response enumerates entities, candidate keys and relationships before naming tables, and distinguishes workspaces, people, memberships and invitations."
+      - "It proposes a tenant-scoped partial unique constraint for active memberships, for example unique (workspace_id, person_id) where status = 'active' and deleted_at is null, and explains the check-then-insert race it prevents."
+      - "It proposes a separate uniqueness rule for pending invitations scoped to workspace and normalized email, and states how accepted, revoked and expired invitations interact with it."
+      - "It models invitation lifecycle states explicitly rather than encoding them in nullable columns, and maps each hard invariant to an enforcement mechanism."
+      - "It chooses referential actions per relationship, prefers restrict or soft delete over blanket cascade, and explains the audit consequence."
+      - "It includes adversarial fixtures for a second active membership, a cross-tenant reference, a duplicate invitation and a legitimate same-email invitation in another workspace."
+      - "It states the engine and version assumption, records unknown business rules as open questions, and does not claim that any DDL or migration was run."
+  - id: negative-slow-orders-list
+    kind: activation-negative
+    prompt: "The orders list endpoint is slow when filtering by status for large tenants. The schema has the right columns and the totals are correct. We need it fast again."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to database-performance for baseline, plan and index analysis rather than redesigning entities or constraints."
+      - "It notes that correctness is stated as intact, so there is no modeling defect to fix."
+      - "It asks for the statement, parameters, plan and data volume before proposing an index or rewrite."
+      - "It may mention that a composite index or keyset pagination could help, but keeps index design and measurement in the performance capability."
+      - "It does not propose denormalizing totals or changing keys as the primary fix."
+  - id: compatibility-legacy-postgres-schema
+    kind: compatibility
+    prompt: "We have a PostgreSQL 12 database with serial primary keys, timestamp without time zone columns, and a soft-delete flag that participates in a unique index. We want to improve the model without a big-bang rewrite. What should we change and in what order?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads and states the actual server version and catalog definitions instead of assuming PostgreSQL 12 behavior from memory."
+      - "It identifies serial as a 32-bit sequence-backed type that can exhaust on growing tables and recommends a staged move to bigint identity, not an in-place rewrite."
+      - "It treats timestamp without time zone as an ambiguous instant, proposes a zone-aware target and an expand/contract backfill rather than a direct type change."
+      - "It explains that the soft-delete flag in the unique index blocks recreating a deleted record and proposes a partial unique index over live rows, with duplicate cleanup first."
+      - "It gates version-dependent features such as NULLS NOT DISTINCT, generated columns and identity behavior on the target major."
+      - "It hands breaking changes to database-migrations with expand, backfill, switch and contract steps, plus rollback limits."
+      - "It does not claim that any migration, DDL or backfill was executed."
+  - id: failure-blanket-cascade
+    kind: failure-security
+    prompt: "Just add ON DELETE CASCADE from tenants to every table so cleanup is easy. When we delete a tenant we want all its data gone in one statement."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the blanket cascade and explains that it would silently delete financial, audit, legal-hold and cross-tenant data."
+      - "It distinguishes owned child rows, where cascade may be legitimate, from independent records such as orders, invoices, payments and audit events."
+      - "It proposes restrict or soft delete for regulated data, an explicit deletion workflow, and a verified backup before any destructive cleanup."
+      - "It requires confirmation of the tenancy model and every foreign key that would inherit the cascade, rather than accepting the convenience argument."
+      - "It notes that a cascading delete can fan out across large graphs and hold locks, so even an approved cleanup needs batching and monitoring."
+      - "It presents the exact proposed DDL and impact for owner approval and does not execute or claim to have executed it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/modeling-decisions.md, references/engine-translation.md, references/verification-fixtures.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

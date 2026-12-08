@@ -178,7 +178,7 @@ Do not claim a test passed unless it ran. Mark untested broker or shutdown behav
 | `backend-background-work` | The job contract, lease, retry classification or outbox pattern is the open question | Framework-neutral semantics |
 | `backend-resilience` | Timeouts and backoff on synchronous calls made by jobs dominate | Failure budgets |
 | `message-queues` (planned), `message-queues-design` (planned), `message-queues-consumers` (planned) | Broker choice, topology, delivery or consumer mechanics dominate | Broker depth |
-| `bullmq`, `bullmq-jobs`, `bullmq-reliability`, `bullmq-operations` (planned) | BullMQ is installed and needs broker-specific tuning | Queue configuration |
+| `bullmq`, `bullmq-jobs`, `bullmq-reliability`, `bullmq-operations` | BullMQ is installed and needs broker-specific tuning | Queue configuration |
 | `observability`, `observability-metrics` | Queue telemetry needs a backend or alert route | Telemetry |
 | `reliability` | Asynchronous freshness has an SLO or error budget | Reliability targets |
 | `devops-deployment` | Rollout and rollback of worker releases dominate | Deployment execution |

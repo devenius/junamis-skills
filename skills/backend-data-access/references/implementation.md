@@ -108,7 +108,7 @@ If the ORM uses a global or async-local transaction context, verify its scope un
 | ORM error parsed in handler | Vendor-specific code scattered, leaks messages | Translate once in the repository |
 | Change tracking kept across requests | Stale writes, memory growth | Scope the session to the request/unit of work |
 
-Translate errors to a small set at the seam: `not_found`, `conflict`/unique violation, `invalid_reference`/foreign key, `serialization_failure`, `deadlock`, `timeout`, `unavailable`, `unexpected`. Retry policy for the last four belongs to `database-transactions` (planned) and `backend-resilience`; the repository should expose enough classification without leaking the driver.
+Translate errors to a small set at the seam: `not_found`, `conflict`/unique violation, `invalid_reference`/foreign key, `serialization_failure`, `deadlock`, `timeout`, `unavailable`, `unexpected`. Retry policy for the last four belongs to `database-transactions` and `backend-resilience`; the repository should expose enough classification without leaking the driver.
 
 ## 6. Read/write split
 

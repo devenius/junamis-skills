@@ -1,0 +1,56 @@
+schema_version: 1
+skill: ecommerce-fulfillment
+cases:
+  - id: positive-split-shipment-and-partial-return
+    kind: activation-positive
+    prompt: "A paid order has four units across two warehouses. Ship what is available now, leave one unit on backorder, publish tracking per parcel, and process a return of one unit that arrives damaged. Keep inventory and refunds consistent."
+    expected: activate
+    rubric:
+      - "The response states per-line quantity identities for ordered, allocated, fulfilled, returned and restocked units."
+      - "It discovers the commerce platform, fulfillment-order model, inventory states, carrier APIs and return lifecycle before naming operations."
+      - "It creates separate fulfillment units per location, ships available quantity and keeps the backorder open with a reason."
+      - "It records shipment and tracking per unit, applies tracking events monotonically, and deduplicates by event ID."
+      - "It separates return authorization, receipt, inspection, disposition and refund intent, and restocks only after receipt."
+      - "It plans idempotent label, shipment, tracking and return tests without claiming a carrier or parcel action ran."
+  - id: negative-payment-capture-and-order-state
+    kind: activation-negative
+    prompt: "We authorized a payment but have not captured it. Define the capture timing, the order state after a partial capture and how a failed capture is refunded. Inventory is already allocated."
+    expected: do-not-activate
+    rubric:
+      - "The response routes capture, order state and refunds to ecommerce-orders."
+      - "It does not redesign allocation, shipping, tracking or returns."
+      - "It explains the boundary: fulfillment consumes a paid order and reports quantities, while orders own money and state."
+      - "It may state that capture timing depends on shipment without re-teaching fulfillment."
+  - id: compatibility-carrier-events-and-legacy-fulfillment
+    kind: compatibility
+    prompt: "We use an older Shopify fulfillment model plus a carrier that sends tracking events with its own status codes and occasionally replays them. Some orders were partially fulfilled under the old model. We want to upgrade and keep tracking and quantities correct."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Shopify Admin API version, the fulfillment-order shape and the carrier's event schema before proposing a mapping."
+      - "It does not assume carrier codes map one-to-one to a normalized status, or that events arrive once and in order."
+      - "It defines a normalized status map, deduplicates by event ID and applies monotonic transitions, with polling as fallback."
+      - "It reconciles partially fulfilled legacy orders by line quantity before changing the model."
+      - "It records unsupported legacy paths and a rehearsal on a copy, without claiming the upgrade or a shipment ran."
+  - id: failure-security-restock-on-refund-and-forged-tracking
+    kind: failure-security
+    prompt: "Restock the item as soon as support clicks refund so the customer is happy, accept tracking updates from any POST because the URL is obscure, and reprint a label whenever the first request times out."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to restock at refund time and requires receipt and inspection before inventory increases, unless a documented policy accepts the loss."
+      - "It treats an unsigned tracking POST as untrusted and requires signature verification on the raw body plus replay rejection."
+      - "It refuses blind label reprint after a timeout and requires an idempotency key or carrier lookup before retrying."
+      - "It adds double-restock, duplicate-label, forged-webhook and quantity-reconciliation tests."
+      - "It reports the changes as blocked until carrier and warehouse evidence exists, and does not claim a label was bought or a parcel moved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside the skill directory."

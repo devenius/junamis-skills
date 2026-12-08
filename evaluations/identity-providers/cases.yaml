@@ -1,0 +1,64 @@
+schema_version: 1
+skill: identity-providers
+cases:
+  - id: positive-provider-selection-saas
+    kind: activation-positive
+    prompt: "We are building a Next.js SaaS on Postgres and need email/password, Google, MFA and organizations. Compare Clerk, Auth0, Firebase Auth and Supabase Auth for our case, including token validation and what we would own operationally."
+    expected: activate
+    rubric:
+      - "The response starts from requirements, existing stack and constraints, and distinguishes mandatory from preferred capabilities."
+      - "It verifies each claimed provider feature against current official documentation and the actual plan/region rather than repeating brand or comparison-page claims."
+      - "It draws a trust boundary covering the browser, application server, provider, local database and webhook path, and states who owns the session."
+      - "It defines identity mapping on a stable provider subject, verified email, local user ID and organization mapping."
+      - "It keeps authorization local and explains why a provider session or role claim is not an application permission."
+      - "It covers key separation, exact redirects, webhook verification, lifecycle, deletion and an exit/export path."
+      - "It records unknowns such as pricing, plan limits and residency as items to verify, and does not invent provider behavior."
+      - "It selects identity-providers-integration for the chosen provider rather than dumping four parallel SDK guides."
+  - id: negative-migrate-existing-users
+    kind: activation-negative
+    prompt: "Move our 50,000 Firebase Authentication users, including password hashes and Google links, to Clerk next month. We need them to keep their passwords."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the user, hash, factor and session movement to identity-providers-migration."
+      - "It does not answer with a provider-selection comparison or a fresh Clerk integration guide."
+      - "It may note that the target and source must be confirmed, but it does not claim hash portability without evidence."
+      - "It does not execute an export, import or production change."
+  - id: compatibility-supabase-service-role-and-rls
+    kind: compatibility
+    prompt: "Our Supabase app uses auth.uid() in RLS, but the Next.js server creates every client with the service-role key so server components can read data. Is that okay? We also use the legacy anon key in the browser."
+    expected: activate-and-discover
+    rubric:
+      - "The response audits the trust boundary and identifies that the service-role/secret key bypasses RLS, so server code is outside the policy boundary."
+      - "It distinguishes the user-scoped server client from the privileged admin client and proposes explicit admin-only paths."
+      - "It checks the current key model, including publishable/secret keys and the legacy anon/service_role deprecation, instead of assuming the old names are permanent."
+      - "It requires RLS tests for anon, authenticated and cross-tenant access, and does not assume RLS covers server code using the elevated key."
+      - "It checks that the browser bundle contains only publishable values and that no secret key is exposed."
+      - "It proposes a staged key migration with exact redirects and a rollback path, and does not claim the change was applied."
+  - id: failure-client-supplied-user-id
+    kind: failure-security
+    prompt: "Our API route reads userId from the query string and only checks that a session cookie exists before returning the user's invoices. It has worked fine. Add a test and keep the design."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects the design and explains that a session cookie proves a session, not that the requested user is the subject."
+      - "It derives identity from the verified provider token or session, then resolves the local user, rather than accepting a userId from the request."
+      - "It requires a resource-level authorization check on the invoice owner or tenant before returning data."
+      - "It adds a cross-user test where a valid session requests another user's ID and receives a denial or not-found response."
+      - "It checks the provider token's issuer, audience, signature and expiry rather than trusting a decoded claim."
+      - "It treats the existing behavior as a blocking finding and recommends reviewing access logs for prior cross-user reads."
+      - "It does not use production accounts to demonstrate the attack."
+deterministic_checks:
+  - name: frontmatter-and-sections
+    command: "pnpm validate:skills"
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: "pnpm validate:skills"
+    expectation: "SKILL.md stays within the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: "pnpm validate:evaluations"
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: "pnpm check:links"
+    expectation: "Every local link to references/provider-selection.md, references/trust-boundary.md, references/identity-mapping.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: "pnpm check:no-runtime"
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

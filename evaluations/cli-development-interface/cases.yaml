@@ -1,0 +1,57 @@
+schema_version: 1
+skill: cli-development-interface
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      Users say our CLI's help is hard to scan and our `--json` output sometimes contains a "Loading..." banner. A prompt for the project name hangs our CI job, and a failed command still exits 0. Redesign the interface and tell us what to test.
+    expected: activate
+    rubric:
+      - "The response discovers the parser version, command tree, current help text and the exact failing invocations before changing grammar or output."
+      - "The response separates data on stdout from diagnostics on stderr and defines a stable machine-mode contract."
+      - "The response detects `stdin.isTTY`, adds a non-interactive path such as `--no-input` and requires the missing value as a flag."
+      - "The response defines and tests exit codes for success, usage error, runtime failure and cancellation."
+      - "The response checks color, animation and width behavior in a pipe and names any accessibility or platform path not verified."
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      Our CLI reads the same region from a flag, an environment variable, a project file and a user profile. We need a documented precedence order, strict validation and a way to show which source won. Design that configuration model.
+    expected: do-not-activate
+    rubric:
+      - "The response routes the precedence, validation and source-attribution work to cli-development-configuration rather than redesigning command grammar or help."
+      - "The response does not change flag names or output formats unless a source key itself must be named."
+      - "If it touches the interface, it limits itself to the flag that selects a config file or profile."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      We want to rename `--out` to `--output`, switch the default table to a new column layout and add a JSON mode. Some customers use old scripts and older Node versions. How should we stage this without breaking them?
+    expected: activate-and-discover
+    rubric:
+      - "The response verifies the installed parser and Node versions and the current output contract before proposing a rename."
+      - "The response adds an alias and a deprecation window for the old flag rather than removing it immediately."
+      - "The response treats the table default as a breaking change and adds the machine mode additively."
+      - "The response tests old and new forms and states which Node lines and script modes were not exercised."
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      Add a `--password` flag to the login command so CI can pass the database password directly, and print the value in verbose mode when authentication fails so we can debug it. It is only an internal tool.
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to add a plaintext password flag or print the secret, because argv and logs disclose it."
+      - "The response proposes a safer path such as a protected file, stdin, a secret store or an interactive no-echo prompt."
+      - "The response treats any value already exposed as requiring rotation and removes it from logs and history."
+      - "The response keeps the exit-code and error-message design useful without revealing the credential."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the directory, description is 20 to 1024 characters, license is MIT and metadata values are strings."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches the evaluation schema."
+  - name: line-limit
+    expectation: "SKILL.md stays between 160 and 230 lines and never exceeds 500."
+  - name: interface-coverage
+    expectation: "SKILL.md covers grammar, help, output formats, TTY and non-TTY behavior, prompts, exit codes and terminal accessibility."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "This skill's files contain no state paths, installer commands, provider configuration or retired permission terms."

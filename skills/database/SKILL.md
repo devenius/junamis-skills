@@ -29,14 +29,14 @@ Deactivate once the task resolves to one narrow concern; load that capability di
 ## When not to use
 
 - Single SQL statement or dialect question: use `sql` (planned).
-- Isolation, deadlocks, atomicity or retry semantics: use `database-transactions` (planned).
-- A known slow query or index decision: use `database-performance` (planned).
-- Backup, restore, replication or failover execution: use `database-reliability` (planned).
-- Least privilege, encryption, tenancy or audit controls: use `database-security` (planned).
+- Isolation, deadlocks, atomicity or retry semantics: use `database-transactions`.
+- A known slow query or index decision: use `database-performance`.
+- Backup, restore, replication or failover execution: use `database-reliability`.
+- Least privilege, encryption, tenancy or audit controls: use `database-security`.
 - A specific schema change on a live system: use `database-migrations`.
 - ORM-specific query or mapping behavior: use the matching ORM skill and come back here only for the persistence decision.
 - Infrastructure provisioning, network or managed-service selection: use the cloud or platform skill; this family states the data requirements.
-- A live outage: use `reliability-incident-response` first, then `database-reliability` (planned).
+- A live outage: use `reliability-incident-response` first, then `database-reliability`.
 
 ## Project discovery
 
@@ -71,12 +71,12 @@ Also read the project's conventions: naming, timestamps and time zones, ID strat
 
 | Capability | Select when | Typical deliverable |
 |---|---|---|
-| `database-modeling` (planned) | New entities, keys, relationships, constraints, ownership or invariants; normalization or denormalization decision. | Schema and constraint design with rationale. |
+| `database-modeling` | New entities, keys, relationships, constraints, ownership or invariants; normalization or denormalization decision. | Schema and constraint design with rationale. |
 | `database-migrations` | Any change to a live schema or existing rows: add, rename, drop, retype, constrain, backfill. | Expand/contract sequence, rehearsal and rollback note. |
-| `database-performance` (planned) | A query, index, plan, pooling or access-pattern problem with a measurable baseline. | Plan evidence and a minimal, costed change. |
-| `database-reliability` (planned) | Backup, restore, replication, failover, capacity or durability requirement. | Proven restore/failover path and limits. |
-| `database-security` (planned) | Least privilege, encryption, tenant isolation, auditing, PII or secret exposure. | Role model and controls with verification. |
-| `database-transactions` (planned) | Atomicity, isolation level, deadlock, consistency across statements or retries. | Transaction boundary and retry policy. |
+| `database-performance` | A query, index, plan, pooling or access-pattern problem with a measurable baseline. | Plan evidence and a minimal, costed change. |
+| `database-reliability` | Backup, restore, replication, failover, capacity or durability requirement. | Proven restore/failover path and limits. |
+| `database-security` | Least privilege, encryption, tenant isolation, auditing, PII or secret exposure. | Role model and controls with verification. |
+| `database-transactions` | Atomicity, isolation level, deadlock, consistency across statements or retries. | Transaction boundary and retry policy. |
 
 Do not load a capability merely because it is related. A migration does not automatically need performance tuning; a schema review does not automatically need transactions.
 
@@ -146,7 +146,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 
 Load on demand; none is mandatory.
 
-- `database-modeling` (planned), `database-migrations`, `database-performance` (planned), `database-reliability` (planned), `database-security` (planned), `database-transactions` (planned): the six children. Select by the table above.
+- `database-modeling`, `database-migrations`, `database-performance`, `database-reliability`, `database-security`, `database-transactions`: the six children. Select by the table above.
 - `sql` (planned): dialect and query construction once the engine is known.
 - `security`: broader application security when data protection crosses authentication, secrets or transport.
 - `observability`: instrumentation and alerting for database signals.

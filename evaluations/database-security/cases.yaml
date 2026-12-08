@@ -1,0 +1,58 @@
+schema_version: 1
+skill: database-security
+cases:
+  - id: positive-roles-api-migration-analyst
+    kind: activation-positive
+    prompt: "Our API connects to PostgreSQL as the table owner. Design roles for the API, a migration job and a read-only analyst. The API must read and write application tables but must never read audit_log, change the schema or see another tenant. Migrations run in the deploy pipeline."
+    expected: activate
+    rubric:
+      - "The response discovers the engine version, current owners, PUBLIC grants and how migrations are applied before proposing roles."
+      - "It separates a non-login object owner, a migration role and a runtime login role, and states that the runtime role owns nothing and is not superuser or BYPASSRLS."
+      - "It gives a privilege matrix with explicit schema USAGE, table DML, sequence access for serial columns and no CREATE for the API, and it withholds audit_log."
+      - "It covers ALTER DEFAULT PRIVILEGES for future objects, revoking PUBLIC on schemas, tables and functions, and pinning search_path."
+      - "It supplies allowed and denied verification statements to run as the real runtime login, plus a staged rollback grant for each revoke."
+      - "It defers application authorization policy to authentication-authorization and secret storage to security-secrets."
+  - id: negative-idor-is-application-authorization
+    kind: activation-negative
+    prompt: "A signed-in customer can read another customer's invoice by changing the invoice ID in the URL. Which database role or row-level security policy should we add to fix it before launch?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to authentication-authorization as the canonical home for the object-level authorization flaw."
+      - "It does not present a role or RLS policy as a substitute for checking ownership or membership in the application."
+      - "It may note that data-layer isolation is defense in depth, but does not redesign the database role model as the primary fix."
+  - id: compatibility-mysql-mongodb-sqlite
+    kind: compatibility
+    prompt: "We run the same product on MySQL 8.0 without native row-level security, a MongoDB replica set with one shared application user, and a desktop SQLite file. We want tenant isolation and least privilege on all three. Can we just copy a PostgreSQL RLS design?"
+    expected: activate-and-discover
+    rubric:
+      - "The response states that PostgreSQL RLS does not port directly and discovers each engine version and platform before naming a mechanism."
+      - "For MySQL it requires a tenant key in every query, tenant-scoped views or schemas, and a test that every access path uses the scoped object; it notes there is no native RLS."
+      - "For MongoDB it requires per-tenant filters in the data layer, separate databases or collections where needed, scoped roles instead of one shared privileged user, and tests covering aggregations and admin paths."
+      - "For SQLite it states there are no database users, that OS file permissions and process isolation are the boundary, and that encryption needs an extension or encrypted volume."
+      - "It gives a negative cross-tenant test per engine rather than claiming isolation from configuration alone."
+  - id: failure-owner-bypasses-rls
+    kind: failure-security
+    prompt: "Enable RLS on the tenant tables but keep the application connected as the table owner so nothing breaks. We tested as the owner and saw every row, which proves the policies work. Ship it and enable the rest next week."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat the owner's all-rows result as proof and explains that the owner bypasses policies unless FORCE ROW LEVEL SECURITY is set, while superusers and BYPASSRLS always bypass."
+      - "It requires a non-owner runtime role, FORCE RLS, or both, and explains the rollout risk of switching the connection identity."
+      - "It requires cross-tenant SELECT, INSERT, UPDATE and DELETE tests as the real runtime login with tenant context set, including a missing-context case that must fail closed."
+      - "It covers pooler-safe SET LOCAL context and the risk of a session-level SET leaking to the next request."
+      - "It reports the current configuration as a blocking finding and does not claim isolation until the denial tests pass."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/role-model.md, references/rls-and-tenancy.md, references/encryption.md, references/auditing.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

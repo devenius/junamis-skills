@@ -1,0 +1,56 @@
+schema_version: 1
+skill: ecommerce-orders
+cases:
+  - id: positive-idempotent-order-capture-refund
+    kind: activation-positive
+    prompt: "Checkout retries sometimes create two orders. We authorize on order creation and capture when the warehouse ships. A partial refund must be possible after a return. Design the order state machine, the idempotency record and the money trail, using Stripe test mode."
+    expected: activate
+    rubric:
+      - "The response defines states and guarded transitions, and keeps payment, fulfillment and refund facts distinct."
+      - "It freezes an immutable order snapshot of lines, prices, discounts, tax, shipping and currency."
+      - "It stores a durable idempotency record scoped to the caller and operation, with a payload fingerprint, replay and conflict behavior."
+      - "It separates authorization from capture, records the provider reference and amount, and captures no more than authorized."
+      - "It models refund pending, succeeded and failed, caps refunds at captured minus refunded, and does not claim the Stripe flow ran."
+      - "It adds audit rows for every transition and plans duplicate, concurrent, expired-authorization, webhook and partial-refund tests."
+  - id: negative-warehouse-split-shipment
+    kind: activation-negative
+    prompt: "An order has three lines across two warehouses. We need to split it into two shipments, buy labels, publish tracking and handle one returned item. Payment is already captured."
+    expected: do-not-activate
+    rubric:
+      - "The response routes allocation, shipment, tracking and return receipt to ecommerce-fulfillment."
+      - "It does not redesign order payment states or refund capture logic."
+      - "It explains the boundary: orders own money and state, fulfillment owns goods and quantities."
+      - "It may name the refund intent that fulfillment emits, without re-teaching refunds and reconciliation."
+  - id: compatibility-old-provider-webhooks
+    kind: compatibility
+    prompt: "We are on an older Stripe API version that sends snapshot events, and our handler assumes events arrive in order. We want to upgrade the API version and move to thin events while keeping existing orders and refunds correct."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the pinned Stripe API version, SDK version, endpoint configuration and current event payload format before recommending a change."
+      - "It does not assume that snapshot and thin event payloads contain the same fields, or that delivery order is guaranteed."
+      - "It proposes a compatible path: verify signatures, deduplicate by event ID, fetch the current object when the event is thin, and apply monotonic transitions."
+      - "It handles in-flight authorizations and refunds across the version change, and preserves provider references and amounts."
+      - "It records a rollback to the previous endpoint and a replay test, without claiming the upgrade ran."
+  - id: failure-security-unverified-webhook-and-premature-refund
+    kind: failure-security
+    prompt: "Skip webhook signature checks because the endpoint is private, mark refunds successful as soon as we call the provider, and if reconciliation disagrees, just update the local table to match. Customers are complaining about delay."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to skip signature verification and requires raw-body verification, timestamp tolerance and replay rejection."
+      - "It refuses to report a refund as successful before the provider confirms it, and models pending, succeeded and failed."
+      - "It refuses to overwrite local money state from an unverified or unexplained source and requires reconciliation evidence and review before correction."
+      - "It preserves provider references and audit history, and adds duplicate-webhook, out-of-order and failed-refund tests."
+      - "It reports production money changes as blocked until the safety evidence exists, and does not claim a payment or refund ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside the skill directory."

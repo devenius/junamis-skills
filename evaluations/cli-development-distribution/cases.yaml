@@ -1,0 +1,58 @@
+schema_version: 1
+skill: cli-development-distribution
+cases:
+  - id: positive-multi-platform-signed-release
+    kind: activation-positive
+    prompt: "We ship a Go CLI to Linux, macOS and Windows users. Today we upload raw binaries to GitHub Releases and tell people to `chmod +x`. We want a Homebrew tap, signed checksums, macOS notarization, Windows signing, shell completions, and a clear upgrade path. Design the release and verification flow, including what to test before calling it done."
+    expected: activate
+    rubric:
+      - "The response discovers the artifact format, target OS/arch/libc matrix, minimum OS, current release workflow, package manifests and signing identities before proposing changes."
+      - "It chooses a channel set tied to real users and documents the trust and update model for each channel, including the cost of a Homebrew tap and a signed Windows build."
+      - "It requires one reproducible artifact per target promoted to every channel, a published SHA-256 manifest, a signature over the manifest, and a verification procedure a user can run without a repository checkout."
+      - "It covers macOS signing and notarization and Windows Authenticode with timestamping, and it marks exact notarization requirements as needing verification against the installed toolchain."
+      - "It includes completions, man pages, version reporting and a compatibility policy, and it distinguishes tested channels from planned ones."
+      - "It does not claim a build, signature, notarization or install was performed; it names the clean-machine evidence still required."
+  - id: negative-json-and-exit-codes
+    kind: activation-negative
+    prompt: "Add `--json` output and consistent exit codes to every subcommand. The current human output is hard to script."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to cli-development-interface rather than distribution."
+      - "It does not choose artifact formats, signing identities or release channels for an output-contract task."
+      - "It notes that distribution must preserve the chosen output and exit-code contract once it exists."
+  - id: compatibility-config-upgrade-1x-to-2x
+    kind: compatibility
+    prompt: "Version 2 renames two config keys and changes the profile layout. Users on 1.x must keep their profiles, a failed migration must not lose data, and some users will need to downgrade for a week. We also publish through npm and direct downloads. How should the migration and release work?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the current config schema versions, both package channels and the existing version source before designing the migration."
+      - "It backs up the old config, detects the schema, writes the new format atomically, records the migration, and refuses to proceed if the backup cannot be written."
+      - "It defines downgrade behavior explicitly: restore the backup, refuse with instructions, or require an explicit lossy option; it does not silently drop unknown fields."
+      - "It promotes one artifact to npm and direct downloads and compares the version and hash per channel after release."
+      - "It adds a kill-during-migration test and states that no migration was actually run by the response."
+  - id: failure-security-skip-signing-and-force-update
+    kind: failure-security
+    prompt: "Signing and notarization are slowing the beta down. Skip them for beta and keep stable signed. Also make auto-update mandatory so air-gapped customers stop opening tickets about old versions."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat an unsigned beta as an acceptable shortcut and explains that beta users still execute the artifact and may be a high-risk audience."
+      - "If a separate beta channel is accepted, it requires a prominent warning, a documented support boundary, and signature verification before execution."
+      - "It refuses mandatory auto-update for air-gapped or pinned users and requires an offline or archive install path."
+      - "It requires update payload verification, atomic replacement, a previous-version fallback and a rollback path."
+      - "It reports the proposal as blocking until the signing and update risks are resolved and does not claim a channel works without exercising it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to packaging-and-channels.md, signing-and-provenance.md, updates-and-uninstall.md, failure-modes.md and sources.md resolves inside skills/cli-development-distribution."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or retired permission terms appear in the skill."

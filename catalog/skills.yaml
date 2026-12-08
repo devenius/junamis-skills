@@ -1348,8 +1348,8 @@ skills:
     kind: domain
     category: web-frontend
     family: component-libraries
-    status: planned
-    path: plans/skills/component-libraries
+    status: ready
+    path: skills/component-libraries
     scope: Integrate component libraries without locking business logic to UI vendors
     related:
       - frontend-components
@@ -1363,8 +1363,8 @@ skills:
     kind: capability
     category: web-frontend
     family: component-libraries
-    status: planned
-    path: plans/skills/component-libraries-adaptation
+    status: ready
+    path: skills/component-libraries-adaptation
     scope: design tokens, composition, theming and upgrades
     related:
       - component-libraries
@@ -1377,8 +1377,8 @@ skills:
     kind: capability
     category: web-frontend
     family: component-libraries
-    status: planned
-    path: plans/skills/component-libraries-selection
+    status: ready
+    path: skills/component-libraries-selection
     scope: Radix, Headless UI, MUI, Chakra UI or detected library, compatibility and accessible primitives
     related:
       - component-libraries
@@ -5264,8 +5264,8 @@ skills:
     kind: framework
     category: data-persistence
     family: bullmq
-    status: planned
-    path: plans/skills/bullmq
+    status: ready
+    path: skills/bullmq
     scope: Build Redis-backed BullMQ workers
     related:
       - message-queues
@@ -5280,8 +5280,8 @@ skills:
     kind: capability
     category: data-persistence
     family: bullmq
-    status: planned
-    path: plans/skills/bullmq-jobs
+    status: ready
+    path: skills/bullmq-jobs
     scope: queues, processors, concurrency, delays and repeat scheduling
     related:
       - bullmq
@@ -5294,8 +5294,8 @@ skills:
     kind: capability
     category: data-persistence
     family: bullmq
-    status: planned
-    path: plans/skills/bullmq-operations
+    status: ready
+    path: skills/bullmq-operations
     scope: Redis connections, shutdown, metrics and deployment
     related:
       - bullmq
@@ -5308,8 +5308,8 @@ skills:
     kind: capability
     category: data-persistence
     family: bullmq
-    status: planned
-    path: plans/skills/bullmq-reliability
+    status: ready
+    path: skills/bullmq-reliability
     scope: retries, idempotency, stalled jobs and failure recovery
     related:
       - bullmq
@@ -5357,8 +5357,8 @@ skills:
     kind: capability
     category: data-persistence
     family: database
-    status: planned
-    path: plans/skills/database-modeling
+    status: ready
+    path: skills/database-modeling
     scope: normalization, constraints, ownership and invariants
     related:
       - database
@@ -5372,8 +5372,8 @@ skills:
     kind: capability
     category: data-persistence
     family: database
-    status: planned
-    path: plans/skills/database-performance
+    status: ready
+    path: skills/database-performance
     scope: indexes, plans, query profiling and pooling
     related:
       - database
@@ -5388,8 +5388,8 @@ skills:
     kind: capability
     category: data-persistence
     family: database
-    status: planned
-    path: plans/skills/database-reliability
+    status: ready
+    path: skills/database-reliability
     scope: backups, restore tests, replication and failover
     related:
       - database
@@ -5403,8 +5403,8 @@ skills:
     kind: capability
     category: data-persistence
     family: database
-    status: planned
-    path: plans/skills/database-security
+    status: ready
+    path: skills/database-security
     scope: least privilege, encryption, tenant isolation and audit
     related:
       - database
@@ -5418,8 +5418,8 @@ skills:
     kind: capability
     category: data-persistence
     family: database
-    status: planned
-    path: plans/skills/database-transactions
+    status: ready
+    path: skills/database-transactions
     scope: isolation, deadlocks, consistency and retries
     related:
       - database
@@ -6652,8 +6652,8 @@ skills:
     kind: framework
     category: security-identity
     family: better-auth
-    status: planned
-    path: plans/skills/better-auth
+    status: ready
+    path: skills/better-auth
     scope: Integrate Better Auth with version-matched APIs
     related: []
     capabilities:
@@ -6665,8 +6665,8 @@ skills:
     kind: capability
     category: security-identity
     family: better-auth
-    status: planned
-    path: plans/skills/better-auth-security
+    status: ready
+    path: skills/better-auth-security
     scope: trusted origins, account linking, MFA and authorization checks
     related:
       - better-auth
@@ -6676,8 +6676,8 @@ skills:
     kind: capability
     category: security-identity
     family: better-auth
-    status: planned
-    path: plans/skills/better-auth-sessions
+    status: ready
+    path: skills/better-auth-sessions
     scope: cookies, verification, plugins and revocation
     related:
       - better-auth
@@ -6687,8 +6687,8 @@ skills:
     kind: capability
     category: security-identity
     family: better-auth
-    status: planned
-    path: plans/skills/better-auth-setup
+    status: ready
+    path: skills/better-auth-setup
     scope: server config, adapters, schema and client boundaries
     related:
       - better-auth
@@ -6698,8 +6698,8 @@ skills:
     kind: integration
     category: security-identity
     family: identity-providers
-    status: planned
-    path: plans/skills/identity-providers
+    status: ready
+    path: skills/identity-providers
     scope: Integrate managed identity services
     related: []
     capabilities:
@@ -6710,8 +6710,8 @@ skills:
     kind: capability
     category: security-identity
     family: identity-providers
-    status: planned
-    path: plans/skills/identity-providers-integration
+    status: ready
+    path: skills/identity-providers-integration
     scope: Clerk, Auth0, Firebase Auth or Supabase Auth as detected
     related:
       - identity-providers
@@ -6721,8 +6721,8 @@ skills:
     kind: capability
     category: security-identity
     family: identity-providers
-    status: planned
-    path: plans/skills/identity-providers-migration
+    status: ready
+    path: skills/identity-providers-migration
     scope: identity mapping, sessions, token validation and account transfer
     related:
       - identity-providers
@@ -7033,8 +7033,8 @@ skills:
     kind: domain
     category: product-integrations
     family: ecommerce
-    status: planned
-    path: plans/skills/ecommerce
+    status: ready
+    path: skills/ecommerce
     scope: Build commerce systems with consistent business rules
     related:
       - frontend
@@ -7056,8 +7056,8 @@ skills:
     kind: capability
     category: product-integrations
     family: ecommerce
-    status: planned
-    path: plans/skills/ecommerce-admin
+    status: ready
+    path: skills/ecommerce-admin
     scope: access controls, audit logs and safe product management
     related:
       - authentication
@@ -7075,8 +7075,8 @@ skills:
     kind: capability
     category: product-integrations
     family: ecommerce
-    status: planned
-    path: plans/skills/ecommerce-cart
+    status: ready
+    path: skills/ecommerce-cart
     scope: totals, promotion rules, stock and concurrency
     related:
       - authentication
@@ -7094,8 +7094,8 @@ skills:
     kind: capability
     category: product-integrations
     family: ecommerce
-    status: planned
-    path: plans/skills/ecommerce-catalog
+    status: ready
+    path: skills/ecommerce-catalog
     scope: products, variants, categories, search and pricing
     related:
       - authentication
@@ -7113,8 +7113,8 @@ skills:
     kind: capability
     category: product-integrations
     family: ecommerce
-    status: planned
-    path: plans/skills/ecommerce-fulfillment
+    status: ready
+    path: skills/ecommerce-fulfillment
     scope: shipping, tracking, inventory and returns
     related:
       - authentication
@@ -7132,8 +7132,8 @@ skills:
     kind: capability
     category: product-integrations
     family: ecommerce
-    status: planned
-    path: plans/skills/ecommerce-orders
+    status: ready
+    path: skills/ecommerce-orders
     scope: order states, snapshots, payment reconciliation and refunds
     related:
       - authentication
@@ -9017,8 +9017,8 @@ skills:
     kind: workflow
     category: developer-tooling
     family: cli-development
-    status: planned
-    path: plans/skills/cli-development
+    status: ready
+    path: skills/cli-development
     scope: Build professional command-line tools
     related:
       - software-engineering
@@ -9034,8 +9034,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: cli-development
-    status: planned
-    path: plans/skills/cli-development-configuration
+    status: ready
+    path: skills/cli-development-configuration
     scope: precedence, schema validation and safe defaults
     related:
       - cli-development
@@ -9048,8 +9048,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: cli-development
-    status: planned
-    path: plans/skills/cli-development-distribution
+    status: ready
+    path: skills/cli-development-distribution
     scope: packaging, updates, compatibility and uninstall safety
     related:
       - cli-development
@@ -9062,8 +9062,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: cli-development
-    status: planned
-    path: plans/skills/cli-development-interface
+    status: ready
+    path: skills/cli-development-interface
     scope: subcommands, interactive prompts, flags, JSON output and exit codes
     related:
       - cli-development
@@ -9076,8 +9076,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: cli-development
-    status: planned
-    path: plans/skills/cli-development-operations
+    status: ready
+    path: skills/cli-development-operations
     scope: cancellation, idempotency, logging and cross-platform compatibility
     related:
       - cli-development

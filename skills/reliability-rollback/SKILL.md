@@ -32,8 +32,8 @@ Do not activate from a general request to "undo the change" when no deployed art
 - **The incident is still unfolding and no decision to revert exists.** Use `reliability-incident-response`; it may recommend rollback and hand off here.
 - **No previous artifact is resolvable.** Stop with `blocked`; a forward fix or restore is the alternative, and the owner must choose.
 - **The schema has moved forward incompatibly and no compatible artifact exists.** Do not roll back code; state the incompatibility and escalate.
-- **The intent is to reverse a database migration.** Use `database-migrations` and `database-reliability` (planned). This skill decides only whether a code rollback is safe against the current schema.
-- **The intent is to restore lost data.** That is a restore from backup, owned by `database-reliability` (planned); a code rollback does not recover writes.
+- **The intent is to reverse a database migration.** Use `database-migrations` and `database-reliability`. This skill decides only whether a code rollback is safe against the current schema.
+- **The intent is to restore lost data.** That is a restore from backup, owned by `database-reliability`; a code rollback does not recover writes.
 - **The intent is to rewrite history, force-push or move a tag.** Refuse. Deploy the older artifact; history is not a deployment mechanism.
 - **The change is configuration only and has its own versioned revert.** Follow the configuration system's revert path; use this skill's confirmation and verification principles.
 
@@ -151,7 +151,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `reliability-incident-response` — the incident that motivated the rollback; it owns triage and communication.
 - `devops-deployment` — artifact retention, pipelines and rollout mechanics that make a rollback possible.
 - `database-migrations` — expand/contract design and safe migration reversal.
-- `database-reliability` (planned) — restore, replication and recovery of data, which a code rollback does not provide.
+- `database-reliability` — restore, replication and recovery of data, which a code rollback does not provide.
 - `observability` — the signals used to verify the rollback and detect recurrence.
 - `software-engineering` — the approval gate and safe-operation classes for each gated command.
 - `security` — when the target version has a known vulnerability or the rollback affects access controls.

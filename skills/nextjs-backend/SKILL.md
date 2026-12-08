@@ -35,7 +35,7 @@ The task belongs here when the question is **which server primitive handles this
 - **Session design, cookie rotation, CSRF policy or authorization rules.** Use `nextjs-authentication`; this skill requires the check at each endpoint.
 - **Cache lifetime, tags and revalidation policy.** Use `nextjs-caching`; this skill sets headers only when the endpoint contract requires them.
 - **Resource modelling, versioning and general REST design.** Use `api-design-rest` and `backend-http-api`.
-- **Transaction isolation, deadlocks and retry policy.** Use `database-transactions` (planned); this skill ensures the action or handler uses one unit of work.
+- **Transaction isolation, deadlocks and retry policy.** Use `database-transactions`; this skill ensures the action or handler uses one unit of work.
 - **Validation technique and schema design outside Next.js.** Use `backend-validation`; this skill applies it to `FormData`, JSON, query strings and route params.
 - **Webhook product design and provider event models.** Use `api-design-webhooks`; this skill owns the Next.js handler mechanics.
 - **Proxy or middleware routing, host checks and matchers.** Use `nextjs-middleware`; a proxy check is not a substitute for endpoint authorization.
@@ -175,7 +175,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `backend-validation` | Schema technique and coercion rules dominate | Validation method |
 | `api-design-rest` | Resource modelling, versioning or pagination is open | API design |
 | `api-design-webhooks` | Provider event model and delivery policy are open | Webhook design |
-| `database-transactions` (planned) | Atomicity or retry policy for a multi-write mutation is unresolved | Transaction policy |
+| `database-transactions` | Atomicity or retry policy for a multi-write mutation is unresolved | Transaction policy |
 | `security` | The endpoint crosses a trust boundary broadly | Security review |
 | `security-web-security`, `security-secrets` | Input handling, CSRF or secret storage dominates | Specific controls |
 | `observability-logging` | Structured logs, correlation IDs or error reporting are missing | Telemetry |

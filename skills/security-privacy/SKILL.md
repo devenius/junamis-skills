@@ -131,7 +131,7 @@ Complete when every in-scope category has a purpose, owner, storage map and rete
 - `authentication-authorization` — who may access, export or delete personal data; this skill does not design permissions.
 - `authentication-credentials` — re-authentication and account-deletion flows that gate export or deletion.
 - `database`, `database-migrations` — schema, cascades, soft deletes, partitioning and retention jobs.
-- `database-security` (planned) — row-level access, roles and encryption at rest.
+- `database-security` — row-level access, roles and encryption at rest.
 - `backend-background-work` — scheduled deletion, retries and idempotent cleanup jobs.
 - `api-design` — export and deletion endpoints, idempotency and error semantics.
 - `observability`, `observability-logging` — pipeline operation; this skill defines the field allowlist and retention requirement.

@@ -79,7 +79,7 @@ All nine family IDs are selectable; this entry point plus eight children. Never 
 | `nestjs-architecture` | Module graph, provider tokens, DI scopes, dynamic modules, cycles or feature boundaries are the decision. | The structure is settled and one handler changes. | `nestjs-controllers`, `nestjs-security` |
 | `nestjs-controllers` | Routes, DTO shape, validation pipes, serialization, OpenAPI, versioning or HTTP error mapping dominate. | The contract is fixed and the defect is data or policy. | `api-design-rest`, `backend-http-api` |
 | `nestjs-security` | Guard/interceptor/filter order, authentication integration, tenant or resource checks, CORS, CSRF or rate limiting. | Identity protocol or policy model is the question. | `authentication`, `authentication-authorization` |
-| `nestjs-persistence` | ORM integration, repository/unit-of-work boundary, transactions, migrations, pooling or N+1. | Schema design, isolation mechanics or query plans dominate. | `database`, `database-transactions` (planned) |
+| `nestjs-persistence` | ORM integration, repository/unit-of-work boundary, transactions, migrations, pooling or N+1. | Schema design, isolation mechanics or query plans dominate. | `database`, `database-transactions` |
 | `nestjs-workers` | Queues, scheduled jobs, microservice consumers, retries, idempotency, outbox or drain. | Work is synchronous and must finish in the request. | `nestjs-realtime` only for a persistent socket |
 | `nestjs-realtime` | Gateways, rooms, shared adapters, sticky sessions, handshake or per-event auth, presence, backpressure. | The surface is plain HTTP or a one-way job. | `nestjs-workers`, `backend-http-api` |
 | `nestjs-testing` | `TestingModule`, provider overrides, adapter-aware HTTP, guards/filters, timers, gateways or shutdown tests. | The need is generic test strategy or tool setup. | `testing` |
@@ -179,7 +179,7 @@ Load on demand; none is mandatory. All eight children and the `authentication` f
 - Children: `nestjs-architecture`, `nestjs-controllers`, `nestjs-security`, `nestjs-persistence`, `nestjs-workers`, `nestjs-realtime`, `nestjs-testing`, `nestjs-deployment` — select with the table above.
 - `backend`, `backend-http-api`, `backend-validation`, `backend-background-work`, `backend-resilience` — framework-neutral HTTP, validation, job and failure semantics.
 - `api-design`, `api-design-rest`, `api-design-versioning` — resource, pagination, error and compatibility contracts.
-- `database`, `database-migrations` — schema, query and migration mechanics; `database-transactions` (planned) for isolation depth.
+- `database`, `database-migrations` — schema, query and migration mechanics; `database-transactions` for isolation depth.
 - `authentication`, `authentication-authorization`, `authentication-sessions` — identity, policy and session mechanisms.
 - `typescript`, `nodejs` — typed contracts, runtime, process signals and memory behavior.
 - `security`, `devops`, `devops-deployment`, `reliability` — threat modelling, rollout and recovery.

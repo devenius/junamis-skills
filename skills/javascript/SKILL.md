@@ -35,7 +35,7 @@ Deactivate when the task resolves to one host or one mechanism; load that capabi
 - Type-system design, compiler options or declaration output: use `typescript`.
 - HTTP status codes, API envelopes or service architecture: use `api-design` or `backend-http-api`.
 - Bundler aliases, chunk splitting or transform configuration: use the detected `vite`/`webpack`-class skill; this family states only the module semantics the bundler must preserve.
-- Package `exports`, lockfiles, workspaces or registry behaviour: use `nodejs-packaging` (ready) or `package-managers-javascript` (planned).
+- Package `exports`, lockfiles, workspaces or registry behaviour: use `nodejs-packaging` (ready) or `package-managers-javascript`.
 - One host-independent semantic defect: use `javascript-language` directly.
 
 ## Project discovery
@@ -182,7 +182,7 @@ Load only what the task needs. None is mandatory.
 - `backend` / `backend-http-api` — when server JavaScript is part of an HTTP service; this family does not own API contracts.
 - `testing` / `testing-unit` — when test strategy, not a JavaScript test shape, is the missing input.
 - `security` / `security-web-security` — when untrusted input, XSS, CORS, secrets or supply-chain risk is central.
-- `package-managers` / `package-managers-javascript` (planned) — when the module problem is really lockfile, workspace or registry behaviour.
+- `package-managers` / `package-managers-javascript` — when the module problem is really lockfile, workspace or registry behaviour.
 - The detected `vite`, `webpack` or other bundler skill — when the answer depends on bundler configuration.
 
 ## External recommendations

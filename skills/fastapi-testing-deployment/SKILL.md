@@ -162,7 +162,7 @@ Load only what the task needs.
 - `fastapi-security` — auth dependencies whose deny paths are tested.
 - `backend`, `backend-testing` — test-layer selection, isolation and fault injection.
 - `testing`, `testing-integration` — runner-agnostic strategy and integration technique.
-- `pytest` (planned) — runner mechanics; record the gap if unavailable.
+- `pytest` — runner mechanics; record the gap if unavailable.
 - `database`, `database-migrations`, `database-transactions` — test data, schema isolation and migration safety.
 - `devops-deployment` — rollout verification, canary and rollback readiness; this skill does not deploy.
 - `devops-ci-cd`, `devops-environments` — pipeline and environment parity.

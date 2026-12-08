@@ -53,7 +53,7 @@ Activate when:
 | Observability | Query duration, slow-query log, pool saturation, correlation IDs; no PII in parameters. |
 | Acceptance | A failing test, a cancelled query that returns, a transaction that rolls back, a migration that applies and reverts. |
 
-Version facts (checked 2026-12-08): Go 1.27.4 is the latest stable release and Go 1.26.11 is supported. Latest modules at that date are pgx v5.13.0, golang-migrate v4.20.1 and goose v3.30.2. PostgreSQL 19 documentation is current. Confirm the project's driver, database and migration-tool versions before relying on an error code or default.
+Version facts (checked 2026-12-08): Go 1.27.5 is the latest stable release and Go 1.26.11 is supported. Latest modules at that date are pgx v5.13.0, golang-migrate v4.20.1 and goose v3.30.2. PostgreSQL 19 documentation is current. Confirm the project's driver, database and migration-tool versions before relying on an error code or default.
 
 ## Workflow
 
@@ -96,7 +96,7 @@ The handler sees `ErrNotFound` or an opaque wrapped error; it never sees `sql.Er
 
 ## Correctness, security and operations
 
-- **`*sql.DB` is a pool, not a connection.** It is safe for concurrent use. Defaults verified on go1.27.4: `MaxIdleConns` is 2, `MaxOpenConns` is 0 (unlimited); non-positive lifetime/idle-time values mean connections are not closed for age/idle. Set all four from the database's connection budget, including poolers.
+- **`*sql.DB` is a pool, not a connection.** It is safe for concurrent use. Defaults verified on go1.27.5: `MaxIdleConns` is 2, `MaxOpenConns` is 0 (unlimited); non-positive lifetime/idle-time values mean connections are not closed for age/idle. Set all four from the database's connection budget, including poolers.
 - **Every query takes the request context.** Use `QueryContext`, `QueryRowContext`, `ExecContext`, `BeginTx`. Cancellation only helps if the driver supports it; the `database/sql` documentation warns that drivers without cancellation support do not return until the query completes.
 - **Close rows and check `rows.Err()`.** A scan error is often reported only by `rows.Err()`; an early return without `defer rows.Close()` holds a connection.
 - **`QueryRow` defers errors to `Scan`.** Map `sql.ErrNoRows` explicitly; an empty result set from `Query` is not the same as no row.
@@ -164,8 +164,8 @@ None. `catalog/external-skills.yaml` was consulted on 2026-12-08 and contains no
 
 ## Sources
 
-- `database/sql` documentation, go1.27.4 (published 2026-11-10): pool settings and defaults, context methods, `BeginTx`, `ErrNoRows`, `DBStats`. Accessed 2026-12-08. https://pkg.go.dev/database/sql
-- Go Release History: Go 1.27.4 (2026-11-10), Go 1.26.11 (2026-11-10). https://go.dev/doc/devel/release
+- `database/sql` documentation, go1.27.5 (published 2026-12-04): pool settings and defaults, context methods, `BeginTx`, `ErrNoRows`, `DBStats`. Accessed 2026-12-08. https://pkg.go.dev/database/sql
+- Go Release History: Go 1.27.5 (2026-12-04), Go 1.26.11 (2026-11-10). https://go.dev/doc/devel/release
 - Go database guide: querying, transactions and context. https://go.dev/doc/database/
 - PostgreSQL 19 documentation, Transaction Isolation (current on 2026-12-08): Read Committed default, Repeatable Read, Serializable, SQLSTATE 40001. https://www.postgresql.org/docs/current/transaction-iso.html
 - pgx v5 latest module version v5.13.0 (2026-11-11) via https://proxy.golang.org/github.com/jackc/pgx/v5/@latest, checked 2026-12-08.

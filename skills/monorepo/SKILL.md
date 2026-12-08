@@ -56,7 +56,7 @@ node -p "require('./package.json').packageManager || 'not declared'"
 find . -maxdepth 3 \( -name pnpm-workspace.yaml -o -name turbo.json -o -name nx.json -o -name lerna.json -o -name go.work -o -name Cargo.toml \) -not -path '*/node_modules/*'
 ```
 
-Record the installed versions of the package manager, task runner and release tool. The reference anchors are pnpm 12.28.0, Turborepo 2.11.14 and Nx 24.1.1 as checked on 2026-12-08; they are orientation only, not an assumption about this repository. Nx 24 changed affected selection from project-based to task-based, and older workspaces can retain the legacy behavior through configuration — confirm the installed major before describing affected behavior.
+Record the installed versions of the package manager, task runner and release tool. The reference anchors are pnpm 12.26.0 (2026-12-02), Turborepo 2.11.14 and Nx 24.1.1 as checked on 2026-12-08; they are orientation only, not an assumption about this repository. Nx 24 changed affected selection from project-based to task-based, and older workspaces can retain the legacy behavior through configuration — confirm the installed major before describing affected behavior.
 
 ## Workflow
 
@@ -200,7 +200,7 @@ The four monorepo children are ready and independently selectable. Load only the
 - `devops-ci-cd`, `devops-release`, `devops-deployment` — stage contracts, version records and post-deploy verification.
 - `software-architecture`, `software-engineering`, `testing`, `testing-integration`, `typescript-configuration` — repository boundaries, staged change discipline, consumer test suites and project references.
 - `nodejs-packaging`, `software-engineering-dependency-management`, `security-supply-chain`, `security-secrets`, `docker` — one package's export contract, one dependency change, provenance, credentials and artifact shape.
-- `package-managers` (planned), `rust`, `go`, `java`, `python`, `kubernetes`, `terraform` — language-, manager- or deploy-specific mechanics when the repository uses them.
+- `package-managers`, `rust`, `go`, `java`, `python`, `kubernetes`, `terraform` — language-, manager- or deploy-specific mechanics when the repository uses them.
 
 If a named skill is planned or unavailable, apply this skill's model and record the gap; do not invent its procedure.
 
@@ -210,7 +210,7 @@ None. No external skill, monorepo template, starter repository, task-runner pres
 
 ## Sources
 
-- pnpm, *Workspaces*, living documentation — `pnpm-workspace.yaml`, workspace protocol conversion, linking, cycles and filtering. https://pnpm.io/workspaces — accessed 2026-12-08. pnpm 12.28.0 is the reference anchor; verify the installed minor before quoting a default.
+- pnpm, *Workspaces*, living documentation — `pnpm-workspace.yaml`, workspace protocol conversion, linking, cycles and filtering. https://pnpm.io/workspaces — accessed 2026-12-08. pnpm 12.26.0 (2026-12-02) is the reference anchor; verify the installed minor before quoting a default.
 - Turborepo, *Running tasks*, *Configuring tasks* and *Caching*, last updated 2026-12-04 to 2026-12-07 — package and task graphs, filters, `dependsOn`, inputs and outputs, cache hashes, dry runs and remote cache. https://turborepo.dev/docs/crafting-your-repository/running-tasks, https://turborepo.dev/docs/crafting-your-repository/configuring-tasks, https://turborepo.dev/docs/crafting-your-repository/caching — accessed 2026-12-08. Turborepo 2.11.14 is the reference anchor.
 - Nx, *Run Only Tasks Affected by a PR* and *Explore your Workspace*, living documentation — project and task graphs, task-based affected in Nx 24, base and head, `--explain`, lockfile behavior, legacy affected and JSON graph export. https://nx.dev/docs/features/ci-features/affected, https://nx.dev/docs/features/explore-graph — accessed 2026-12-08. Nx 24.1.1 is the reference anchor.
 - npm, *Workspaces*, CLI v11.21.3 documentation, last edited 2026-02-11, and Yarn, *Workspaces* — `workspaces` field, symlinking, `workspace:` protocol, constraints and topological `foreach`. https://docs.npmjs.com/cli/v11/using-npm/workspaces, https://yarnpkg.com/features/workspaces — accessed 2026-12-08.

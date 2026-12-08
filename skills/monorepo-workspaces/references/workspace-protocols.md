@@ -120,7 +120,7 @@ Rollback is the previous manifests plus the previous lockfile. Keep both until t
 
 ## Sources
 
-- pnpm, *Workspaces* (accessed 2026-12-08): https://pnpm.io/workspaces — declaration, `workspace:` forms, aliases, relative paths, publish conversion, linking settings, shared lockfile and cycles. Anchor pnpm 12.28.0; current docs also describe behavior added in 12.x minors.
+- pnpm, *Workspaces* (accessed 2026-12-08): https://pnpm.io/workspaces — declaration, `workspace:` forms, aliases, relative paths, publish conversion, linking settings, shared lockfile and cycles. Anchor pnpm 12.26.0 (2026-12-02); current docs also describe behavior added in 12.x minors.
 - pnpm, *Catalogs* (accessed 2026-12-08): https://pnpm.io/catalogs — default and named catalogs, workspace and local entries, publish replacement, `catalog.mode` and error codes.
 - pnpm, *Settings* (accessed 2026-12-08): https://pnpm.io/settings — workspace globs, overrides, hoisting, peer rules, lockfile and versioning settings.
 - npm CLI v11.21.3, *Workspaces* (last edited 2026-02-11, accessed 2026-12-08): https://docs.npmjs.com/cli/v11/using-npm/workspaces — declaration, symlinking, `-w`, `--workspaces`, `--if-present` and run order.

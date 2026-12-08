@@ -32,7 +32,7 @@ Do not activate for a functional test, a performance budget with no execution, o
 - **Query plans, indexes or pool tuning after a bottleneck is located.** Use `database-performance`.
 - **Chaos, fault injection or failover experiments.** Use `reliability` and `reliability-resilience-testing` (planned); load may accompany them but does not own the experiment.
 - **Abuse, rate-limit bypass or fuzzing.** Use `security`; capacity testing is not an attack.
-- **A business capacity or spend decision with no measurement plan.** Use `performance-capacity` (planned).
+- **A business capacity or spend decision with no measurement plan.** Use `performance-capacity`.
 - **Instrumentation, dashboards or alert design.** Use `observability` and its children.
 - **Users are failing in production now.** Use `reliability-incident-response`; do not add load during an incident.
 - **The target is production with write traffic, real payment cards or personal data.** Refuse and propose an approved isolated environment. Read-only production probing still needs explicit authorization.
@@ -152,7 +152,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 
 - `testing` — portfolio placement: whether load evidence is the right test level and what risk it covers.
 - `performance` — performance budgets, measurement method and optimization framing.
-- `performance-capacity` (planned) — headroom, scaling and capacity decisions after load evidence exists.
+- `performance-capacity` — headroom, scaling and capacity decisions after load evidence exists.
 - `database-performance` — query, index, pool and storage tuning once the database is the proven bottleneck.
 - `observability-metrics` — server-side throughput, latency, saturation and pool signals during the run.
 - `observability-tracing` — request-path evidence for the bottleneck and downstream latency.

@@ -8,7 +8,7 @@ All sources were opened and checked on 2026-12-08. Versions are what the page sh
 | Postmortem Culture: Learning from Failure (Google SRE Book, ch. 15) | Book published 2017; page opened 2026-12-08 | Postmortem triggers, blameless culture, review and sharing | https://sre.google/sre-book/postmortem-culture/ |
 | git-bisect(1) | Git manual, last updated in 2.56.0 (2.56.1 unchanged) | Bisect workflow, `run`, `skip`, `reset`, alternate terms | https://git-scm.com/docs/git-bisect |
 | GDB User Manual | GNU GDB current documentation; index last modified 2023-12-22 | Breakpoints, stack inspection, attach, core dumps | https://sourceware.org/gdb/current/onlinedocs/gdb.html/ |
-| pdb — The Python Debugger | Python 3.15.2 documentation | Breakpoints, stepping, post-mortem, attach by PID (3.14+) | https://docs.python.org/3/library/pdb.html |
+| pdb — The Python Debugger | Python 3.15.3 documentation | Breakpoints, stepping, post-mortem, attach by PID (3.14+) | https://docs.python.org/3/library/pdb.html |
 | strace(1) | Linux man-pages, page opened 2026-12-08 | Syscall/signal tracing, `-p`, `-f`, `-e trace=`, `-T`, `-r`, `-k`, `-c` | https://man7.org/linux/man-pages/man1/strace.1.html |
 | Diagnostics (Go) | Go documentation, page opened 2026-12-08 | pprof profiles, execution tracer, Delve/GDB, runtime stats | https://go.dev/doc/diagnostics |
 | Debugging Node.js | Node.js Learn, page opened 2026-12-08 | `--inspect`, `--inspect-brk`, inspector security, remote debugging | https://nodejs.org/learn/getting-started/debugging |

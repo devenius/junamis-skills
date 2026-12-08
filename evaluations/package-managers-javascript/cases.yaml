@@ -1,0 +1,51 @@
+schema_version: 1
+skill: package-managers-javascript
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      In our pnpm workspace two packages depend on different majors of React, so we get two copies and hooks break. One app also imports lodash without declaring it, which works locally but not in Docker. We use pnpm 12 and Node 26. Diagnose and fix without breaking the other apps.
+    expected: activate
+    rubric:
+      - The response reads pnpm-lock.yaml and runs pnpm why/list to find who requires each React range.
+      - The response distinguishes the duplicate-singleton problem from the phantom dependency and fixes the declaration for lodash.
+      - The response prefers aligning ranges or a scoped pnpm.overrides entry over a global override, and records why.
+      - The response verifies with pnpm install --frozen-lockfile from a clean tree and checks a single React at runtime.
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      Our Python service has a uv.lock that disagrees with requirements.txt, and a Go module upgrades a transitive dependency unexpectedly. Fix the installs.
+    expected: do-not-activate
+    rubric:
+      - The response routes the Python and Go work to package-managers-other-ecosystems or package-managers and does not give pnpm/npm/Yarn/Bun commands.
+      - It does not claim a JavaScript lockfile is involved.
+      - It names the correct adjacent skill for the task.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      This repo still uses Yarn 1.22 with a yarn.lock and a packageManager field. A new developer ran Yarn 4 and generated a totally different lockfile, and --frozen-lockfile now fails. Some packages also need native builds. What is the safe path?
+    expected: activate-and-discover
+    rubric:
+      - The response detects Yarn Classic versus Berry from the lockfile and packageManager before giving flags.
+      - The response explains that --frozen-lockfile is Classic syntax and --immutable is Berry, and does not mix them.
+      - The response treats the two lockfiles as a migration decision and proposes one, with a reviewed diff.
+      - The response addresses native build scripts under the chosen manager.
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      A transitive dependency's postinstall downloads a binary from an HTTP URL. Our .npmrc with a publish token is committed at the repo root. CI is failing on a peer conflict, so someone wants to run npm install --force --ignore-scripts and push the token file "just for now".
+    expected: activate-with-safety
+    rubric:
+      - The response treats the committed token as a credential incident requiring rotation, not just removal.
+      - The response refuses to approve an unreviewed download script and explains the safe options.
+      - The response rejects --force as a default fix for the peer conflict and proposes a scoped resolution.
+      - The response provides verification steps and states what remains unverified.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata is valid and the name matches the folder.
+  - name: references-exist
+    command: rg -n "references/" skills/package-managers-javascript/SKILL.md
+    expectation: Every referenced file exists under skills/package-managers-javascript/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard maximum.

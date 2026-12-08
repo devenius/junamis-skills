@@ -20,7 +20,7 @@ Load when a security/data claim depends on a version or date, or when recording 
 | Flask-SQLAlchemy, PyPI | 3.1.1 | Session scope | Opened 2026-12-08 |
 | Flask-Migrate, PyPI | 4.1.0 | Alembic integration | Opened 2026-12-08 |
 | Alembic, PyPI/docs | 1.20.1 | Migration mechanics | Opened 2026-12-08 |
-| Python.org, *Downloads* | 3.15.2, 2026-10-25 | Current interpreter | Opened 2026-12-08 |
+| Python.org, *Downloads* | 3.15.3, 2026-12-08 | Current interpreter | Opened 2026-12-08 |
 
 ## Version-dependent behavior
 

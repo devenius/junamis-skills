@@ -179,7 +179,7 @@ Load only what the task needs; genuinely planned IDs are marked `(planned)`.
 - `security-supply-chain` — signing, provenance, dependency integrity, and release-account controls.
 - `devops-release` and `devops-ci-cd` — release pipeline, artifact retention, and deployment gates.
 - `nodejs-packaging` — npm file set, `bin`/`exports`, ESM/CJS shape, and consumer testing.
-- `package-managers` (planned) — cross-ecosystem install and registry policy; use `nodejs-packaging` for npm specifics until it is available.
+- `package-managers` — cross-ecosystem install and registry policy; use `nodejs-packaging` for npm specifics until it is available.
 - `testing` and `testing-end-to-end` — lifecycle test design and clean-environment verification.
 - `software-engineering` and `software-engineering-dependency-management` — risk gates and version policy.
 

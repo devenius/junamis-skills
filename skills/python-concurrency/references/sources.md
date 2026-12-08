@@ -4,12 +4,12 @@ All pages were opened on **2026-12-08**. Versions move; re-check before quoting 
 
 | Source | URL | Version / note |
 |---|---|---|
-| `asyncio` | https://docs.python.org/3/library/asyncio.html | 3.15.2; `TaskGroup`/`timeout` from 3.11 |
+| `asyncio` | https://docs.python.org/3/library/asyncio.html | 3.15.3; `TaskGroup`/`timeout` from 3.11 |
 | asyncio tasks | https://docs.python.org/3/library/asyncio-task.html | `TaskGroup`, `timeout`, cancellation |
-| `threading` | https://docs.python.org/3/library/threading.html | 3.15.2 |
-| `multiprocessing` | https://docs.python.org/3/library/multiprocessing.html | 3.15.2 |
-| `concurrent.futures` | https://docs.python.org/3/library/concurrent.futures.html | 3.15.2 |
-| Free-threading HOWTO | https://docs.python.org/3/howto/free-threading-python.html | 3.15.2 |
+| `threading` | https://docs.python.org/3/library/threading.html | 3.15.3 |
+| `multiprocessing` | https://docs.python.org/3/library/multiprocessing.html | 3.15.3 |
+| `concurrent.futures` | https://docs.python.org/3/library/concurrent.futures.html | 3.15.3 |
+| Free-threading HOWTO | https://docs.python.org/3/howto/free-threading-python.html | 3.15.3 |
 | PEP 703 | https://peps.python.org/pep-0703/ | Accepted |
 | PEP 779 | https://peps.python.org/pep-0779/ | Final; supported from 3.14 |
 | What's new in 3.14 (free-threading) | https://docs.python.org/3/whatsnew/3.14.html | 3.14.0 |

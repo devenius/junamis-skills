@@ -148,7 +148,7 @@ Recommendations are optional, disabled by default and never bundled. If one is l
 - *Postmortem Culture: Learning from Failure*, John Lunney and Sue Lueder, Google SRE Book (2017), https://sre.google/sre-book/postmortem-culture/ — blameless postmortem triggers, review and handoff.
 - *git-bisect(1)*, Git manual, current as of Git 2.56.0/2.56.1, https://git-scm.com/docs/git-bisect — binary search over history and `git bisect run`.
 - *GDB User Manual*, GNU Project, https://sourceware.org/gdb/current/onlinedocs/gdb.html/ (documentation index last modified 2023-12-22) — breakpoints, inspection, attach and core dumps.
-- *pdb — The Python Debugger*, Python 3.15.2 documentation, https://docs.python.org/3/library/pdb.html — breakpoints, post-mortem, attach by PID (3.14+).
+- *pdb — The Python Debugger*, Python 3.15.3 documentation, https://docs.python.org/3/library/pdb.html — breakpoints, post-mortem, attach by PID (3.14+).
 - *strace(1)*, Linux manual page, https://man7.org/linux/man-pages/man1/strace.1.html — syscall and signal tracing, timestamps, filtering, `-p` attach.
 - *Diagnostics*, Go documentation, https://go.dev/doc/diagnostics — pprof profiles, execution tracer, debuggers, runtime statistics.
 - *Debugging Node.js*, Node.js Learn, https://nodejs.org/learn/getting-started/debugging — `--inspect`, inspector security and remote-debugging guidance.

@@ -8,11 +8,11 @@ Load this when you need to check which official page, version or release note su
 
 | Fact | Value at authoring | Source |
 |---|---|---|
-| Latest stable Go | 1.27.4, released 2026-11-10 | Release History |
+| Latest stable Go | 1.27.5, released 2026-12-04 | Release History |
 | Supported previous major | 1.26.11, released 2026-11-10 | Release History |
 | Support policy | Each major supported until two newer majors exist | Release History |
 | Specification version | go1.27, May 26, 2026 | Go spec |
-| `go` command docs | go1.27.4, published 2026-11-10 | cmd/go |
+| `go` command docs | go1.27.5, published 2026-12-04 | cmd/go |
 | Generics | Go 1.18 | Go 1.18 notes |
 | Per-iteration loop variables; range-over-int | Go 1.22 | Go 1.22 notes |
 | `tool` directives; `B.Loop`; `T.Context` | Go 1.24 | Go 1.24 notes |
@@ -54,7 +54,7 @@ All pages in this skill were opened and checked on 2026-12-08. The release histo
 
 - Go Release History. Accessed 2026-12-08. https://go.dev/doc/devel/release
 - The Go Programming Language Specification, go1.27 (May 26, 2026). Accessed 2026-12-08. https://go.dev/ref/spec
-- `go` command documentation, go1.27.4. Accessed 2026-12-08. https://go.dev/cmd/go/
+- `go` command documentation, go1.27.5. Accessed 2026-12-08. https://go.dev/cmd/go/
 - Go Modules Reference. Accessed 2026-12-08. https://go.dev/ref/mod
 - Organizing a Go module. Accessed 2026-12-08. https://go.dev/doc/modules/layout
 - Effective Go. Accessed 2026-12-08. https://go.dev/doc/effective_go

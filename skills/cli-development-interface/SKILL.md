@@ -179,7 +179,7 @@ Complete when the interface contract is written; the grammar, help, output modes
 - `nodejs` and `nodejs-runtime` — TTY, signals, streams and process behavior on the detected runtime.
 - `typescript-configuration` — typed parser definitions and declaration output.
 - `frontend-accessibility` — accessibility principles that transfer to terminal UX; `observability-logging` — structured diagnostics.
-- `package-managers` (planned) — registry and install policy; not owned here.
+- `package-managers` — registry and install policy; not owned here.
 
 ## External recommendations
 

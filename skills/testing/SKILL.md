@@ -29,8 +29,8 @@ Outcome: a short risk register, an explicit level and oracle for each top risk, 
 
 ## When not to use
 
-- The question is a runner API, configuration flag or fake-timer detail: use `vitest-tests` or `jest-tests` (planned); apply `testing-unit` and the runner's official docs meanwhile.
-- The journey and tool are already chosen and the task is to write the Playwright spec: use `playwright-flows` (planned); load `testing-end-to-end` only for journey selection.
+- The question is a runner API, configuration flag or fake-timer detail: use `vitest-tests` or `jest-tests`; apply `testing-unit` and the runner's official docs meanwhile.
+- The journey and tool are already chosen and the task is to write the Playwright spec: use `playwright-flows`; load `testing-end-to-end` only for journey selection.
 - The task is only to write isolated unit cases for one module: use `testing-unit`.
 - The task is only to provision a database or broker for a repository test: use `testing-integration`.
 - The task is production latency diagnosis, capacity planning or incident response: use `performance` or the incident skill; a test suite is not a production measurement.

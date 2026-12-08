@@ -184,7 +184,7 @@ Cross-domain, only when the task needs them:
 - `typescript-configuration` — typed parser configuration, declaration output and consumer type checks.
 - `devops-release`, `devops-deployment` — release gates and rollout; `observability-logging` — structured logs and telemetry design.
 - `reliability-rollback`, `reliability-incident-response` — recovery when a release or destructive command goes wrong.
-- `package-managers` (planned) — registry, lockfile and workspace policy; this family does not own it.
+- `package-managers` — registry, lockfile and workspace policy; this family does not own it.
 
 ## External recommendations
 

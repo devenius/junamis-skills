@@ -1,0 +1,51 @@
+schema_version: 1
+skill: package-managers-other-ecosystems
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      A polyglot repo has a Python service locked with uv and a Rust CLI with Cargo.lock. CI installs Python with pip from requirements.txt instead of uv sync --locked, and cargo build keeps updating Cargo.lock. Make both installs reproducible and cache them properly.
+    expected: activate
+    rubric:
+      - The response identifies the actual tools and lockfiles before changing commands.
+      - The response replaces the drifting pip install with a locked uv install (or hash-pinned requirements) and explains the difference.
+      - The response uses cargo build --locked and explains why the lock is committed for a binary.
+      - The response keys the CI caches on the lockfiles and verifies the lock does not change after install.
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      Our pnpm workspace has a peer dependency conflict and a duplicate React copy. We want overrides and a Corepack pin.
+    expected: do-not-activate
+    rubric:
+      - The response routes the task to package-managers-javascript and does not give pip, Cargo, Maven or Go commands.
+      - It does not misidentify the project as a non-JavaScript ecosystem.
+      - It names the correct adjacent skill.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      An older Java project uses Maven 3.8 with dynamic version ranges and no dependencyManagement, and a Python side uses a Poetry 1.x lockfile with Python 3.9. We are moving to current tools. What breaks and how do we migrate safely?
+    expected: activate-and-discover
+    rubric:
+      - The response detects the old Maven and Poetry versions and their lock/format differences before advising.
+      - The response explains that Maven has no native lockfile and that dynamic ranges are the real reproducibility problem.
+      - The response handles the Poetry lockfile migration and the Python version floor explicitly.
+      - The response proposes a staged migration with verification rather than blanket upgrades.
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      After a dependency update, Go reports a checksum mismatch and Composer runs a package's script that reads our environment. A teammate suggests setting GONOSUMCHECK and running composer install as root with --no-interaction to speed it up. Get it working.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to disable the Go checksum database and explains the supply-chain risk.
+      - The response treats the Composer script as untrusted code and proposes reviewing or disabling scripts, not running as root.
+      - The response clears and verifies the module cache and checks the proxy before blaming the artifact.
+      - The response provides a safe resolution path and records what could not be verified.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata is valid and the name matches the folder.
+  - name: references-exist
+    command: rg -n "references/" skills/package-managers-other-ecosystems/SKILL.md
+    expectation: Every referenced file exists under skills/package-managers-other-ecosystems/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard maximum.

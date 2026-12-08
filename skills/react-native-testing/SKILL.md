@@ -133,7 +133,7 @@ Load on demand; none is mandatory. If a named skill is absent, apply this skill'
 - `testing` — strategy, pyramid and evidence standards.
 - `mobile` and `mobile-testing` — device matrix, network faults and E2E risk selection.
 - `expo-testing` and `expo` — development clients and Expo Go limits when Expo is detected.
-- `jest-tests` (planned) — generic Jest configuration when the question is not RN-specific.
+- `jest-tests` — generic Jest configuration when the question is not RN-specific.
 - `typescript` — typed test fixtures and props.
 - `security-secrets` — artifact leakage and credential handling.
 

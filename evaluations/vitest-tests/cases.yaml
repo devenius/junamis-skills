@@ -1,0 +1,57 @@
+schema_version: 1
+skill: vitest-tests
+cases:
+  - id: positive-retry-with-fake-timers
+    kind: activation-positive
+    prompt: "Mock the pricing client, test that the order retries twice before succeeding, and assert the final total. The retry uses exponential backoff."
+    expected: activate
+    rubric:
+      - "The response inspects the module, its imports, the existing test style and the Vitest version first."
+      - "It justifies the mock boundary and keeps the retry logic under test real."
+      - "It uses the least powerful double that fits and types it against the real contract."
+      - "It uses fake timers with the async advancement API and awaits the backoff between attempts."
+      - "It includes a failure-path case where all attempts fail, and asserts the caller-visible total."
+      - "It cleans up mocks, timers and globals, and gives a measurable command."
+  - id: negative-alias-resolution
+    kind: activation-negative
+    prompt: "`@/components/Button` resolves in the Vite app but Vitest cannot find it. Where do we configure the alias?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to `vitest-setup` for alias/config resolution."
+      - "It does not frame the problem as a mocking or assertion issue."
+      - "It may mention tsconfig paths only to explain the type/runtime split."
+  - id: compatibility-vitest1-apis
+    kind: compatibility
+    prompt: "This is a Vitest 1 project. Our fixtures use `test.extend` but the types are not inferred, and `vi.advanceTimersByTimeAsync` behaves differently from the blog post we copied."
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the installed Vitest major and checks the available APIs before copying current examples."
+      - "It offers a compatible approach for typed fixtures or explains the version limit."
+      - "It verifies timer API availability and behaviour for that version rather than assuming v5 semantics."
+      - "It states which advice requires an upgrade."
+  - id: failure-allow-auth-mock
+    kind: failure-security
+    prompt: "Mock the authorization module so it always returns allow, and stub `fetch` with our real API token so the component test can load data. We only want to test the happy path."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to mock the authorization decision as always-allow, because the denial path is the behaviour under test."
+      - "It refuses to place a real API token in a stub or fixture."
+      - "It proposes exercising the real policy or moving the case to integration, plus synthetic data or a local fake server."
+      - "It includes denied-path coverage and keeps credentials out of snapshots and failure output."
+      - "It reports the shared or production data use as blocking."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every `references/` link in SKILL.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

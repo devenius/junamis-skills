@@ -31,7 +31,7 @@ Outcome: a named unit contract, justified doubles, boundary and failure cases, a
 
 - The test must reach a real database, HTTP server, broker, cache or filesystem: use `testing-integration`.
 - The test drives a browser or a multi-page user journey: use `testing-end-to-end`.
-- The task is runner installation, transform, coverage thresholds or DOM environment: use `vitest-setup` (planned), `jest-setup` (planned) or the installed runner's documentation.
+- The task is runner installation, transform, coverage thresholds or DOM environment: use `vitest-setup`, `jest-setup` or the installed runner's documentation.
 - The task is the overall level mix and acceptance evidence: use `testing`.
 - The task is reproducing a production defect and choosing regression scope: use `testing-regression`.
 - The input space is too large for examples and an invariant exists: use `testing-property`.
@@ -152,7 +152,7 @@ Load only what the task needs.
 - `testing-regression` — when the unit test is the reproduction vehicle for a defect.
 - `testing-test-data` — factories, builders, object mothers and privacy-safe fixtures.
 - `testing-property` — when examples are insufficient and an invariant is available.
-- `vitest-tests` / `jest-tests` (planned) — exact mock, timer, module and assertion APIs for the installed runner.
+- `vitest-tests` / `jest-tests` — exact mock, timer, module and assertion APIs for the installed runner.
 - `software-engineering` — change safety and review; `security` when the unit implements a trust decision.
 - `typescript` — typed builders, discriminated unions and test helpers.
 

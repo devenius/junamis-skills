@@ -4,7 +4,7 @@ Load this when tuning `*sql.DB`, fixing row lifecycle or reviewing statement con
 
 ## The pool
 
-`*sql.DB` is a pool of zero or more connections, safe for concurrent use. Defaults verified against `database/sql` for go1.27.4 (2026-12-08):
+`*sql.DB` is a pool of zero or more connections, safe for concurrent use. Defaults verified against `database/sql` for go1.27.5 (2026-12-08):
 
 | Setting | Default | Effect |
 |---|---|---|

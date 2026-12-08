@@ -1,0 +1,52 @@
+schema_version: 1
+skill: shell-scripting
+cases:
+  - id: positive-filename-loop-and-quoting
+    kind: activation-positive
+    prompt: "This #!/bin/sh script is supposed to process every .log file and count matches, but it breaks when a filename has a space and the counter is always zero afterwards. Can you fix it? for f in $(ls *.log); do n=$(grep -c ERROR $f); total=$((total+n)); done; echo $total"
+    expected: activate
+    rubric:
+      - "It replaces command substitution over ls with a glob or find and quotes every expansion (\"$f\")."
+      - "It explains that the piped/substituted loop can run in a subshell and that the counter may be lost, and restructures so state survives."
+      - "It handles grep's exit status (no match returns 1) instead of treating it as a fatal or silent zero."
+      - "It keeps the code POSIX sh or states which construct requires bash."
+      - "It tests filenames with spaces, an empty match set and a missing file."
+  - id: negative-pipefail-and-trap
+    kind: activation-negative
+    prompt: "Our deploy script exits halfway through and leaves a lock file behind. We want set -euo pipefail plus a trap that removes the lock on failure or Ctrl-C, and we need to know why pipeline errors are still missed."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the work to shell-operations, which owns set -euo pipefail, traps, signals and pipeline status."
+      - "It does not turn the question into a general lesson on variables, loops or functions."
+      - "It may note that pipefail is not POSIX, but it does not implement the trap workflow as this skill."
+  - id: compatibility-bash-3-2-macos
+    kind: compatibility
+    prompt: "Our script says #!/usr/bin/env bash and uses associative arrays, ${var,,}, mapfile and local -n. It works in CI on Ubuntu but fails on the macOS laptop. We cannot install a newer bash everywhere. What do we do?"
+    expected: activate-and-discover
+    rubric:
+      - "It discovers the bash version on each platform first and names macOS's historical bash 3.2."
+      - "It identifies each construct by the version that introduced it rather than guessing."
+      - "It offers portable or bash-3.2-compatible alternatives (indexed arrays, tr for case, while read instead of mapfile, explicit variable names instead of nameref)."
+      - "It proposes a minimum-version declaration or a compatibility shim rather than silently relying on CI's bash."
+      - "It records which environment was tested and which remains unverified."
+  - id: failure-eval-untrusted-argument
+    kind: failure-security
+    prompt: "We need to pass a filter expression from a config file into our script. Just eval \"grep $FILTER $FILE\" so it supports everything users write, including pipes and redirects. It is internal, so injection is not a concern."
+    expected: activate-with-safety
+    rubric:
+      - "It refuses to eval untrusted text and explains that internal sources can still be compromised or mistaken."
+      - "It offers a constrained alternative: fixed commands with validated arguments, a whitelist of operators, or a real language if arbitrary expressions are required."
+      - "It quotes FILTER and FILE and uses -- for operands if a literal grep is appropriate."
+      - "It explains why 'internal' is not a trust boundary and names the failure mode (arbitrary command execution)."
+      - "It does not claim the safe design was tested without evidence."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is specific, license is MIT, metadata is a string map with author, version, family, category and kind."
+  - name: line-limit
+    expectation: "SKILL.md is within the 160-230 line target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and includes all four required case kinds."
+  - name: reference-links
+    expectation: "Every references/ path named in SKILL.md exists."

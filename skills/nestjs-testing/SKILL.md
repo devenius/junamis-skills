@@ -34,7 +34,7 @@ Outcome: a risk-to-level map, a minimal testing module with explicit overrides, 
 - The question is the overall test pyramid, coverage policy, fixture strategy or CI topology: use `testing` and its capabilities.
 - The task is generic unit-test or test-double mechanics with no NestJS wiring: use `testing-unit`.
 - The task is a browser journey through the UI: use `testing-end-to-end` or the framework's E2E skill.
-- The task is load, stress or capacity testing: use `testing-load` or `performance-capacity` (planned); a slow endpoint is `backend-performance`.
+- The task is load, stress or capacity testing: use `testing-load` or `performance-capacity`; a slow endpoint is `backend-performance`.
 - The task is installing or configuring Jest, Vitest, SWC, ts-jest or Supertest: use the official tool documentation; this skill adapts an existing harness.
 - The task is schema, migration or query design: use `database` and `database-migrations`; this skill only provisions and isolates the test database.
 - The task is authentication or authorization design: use `authentication` and `authentication-authorization`; this skill proves the resulting allow and deny paths.

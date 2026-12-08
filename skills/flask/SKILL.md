@@ -28,7 +28,7 @@ Activate when:
 
 Deactivate once the task resolves to one capability; load that child directly. Do not carry the family for a single route or a single cookie flag.
 
-Version anchor, verified on 2026-12-08: Flask 3.1.3 was released 2026-02-18, and Werkzeug 3.1.9 was released 2026-09-27. Both declare Python `>=3.9` on PyPI. Python 3.15.2 is the latest stable interpreter (2026-10-25); Python 3.10 reached end of life on 2026-10-01. Flask 3.2.0 is unreleased on `main` and its changelog says it will drop Python 3.9 and 3.10. These are orientation points, not the project's versions; always discover the installed set.
+Version anchor, verified on 2026-12-08: Flask 3.1.3 was released 2026-02-18, and Werkzeug 3.1.9 was released 2026-09-27. Both declare Python `>=3.9` on PyPI. Python 3.15.3 is the latest stable interpreter (2026-12-08); Python 3.10 reached end of life on 2026-10-01. Flask 3.2.0 is unreleased on `main` and its changelog says it will drop Python 3.9 and 3.10. These are orientation points, not the project's versions; always discover the installed set.
 
 ## When not to use
 
@@ -196,7 +196,7 @@ None. This skill relies on official Flask, Werkzeug, Jinja, Click, ItsDangerous 
 - Flask, *Command Line Interface* and *Deploying to Production*. https://flask.palletsprojects.com/en/stable/cli/ and https://flask.palletsprojects.com/en/stable/deploying/ — accessed 2026-12-08.
 - Werkzeug, *Changes* (3.1.9, 2026-09-27; 3.1.0, 2024-10-31; 3.0.0, 2023-09-30). https://werkzeug.palletsprojects.com/en/stable/changes/ — accessed 2026-12-08.
 - PyPI JSON API, checked 2026-12-08: Flask 3.1.3 (`requires_python >=3.9`), Werkzeug 3.1.9 (`requires_python >=3.9`).
-- Python.org, *Download Python* and *Python 3.15.2 release* (3.15.2, 2026-10-25; 3.10 end of life 2026-10-01). https://www.python.org/downloads/ and https://www.python.org/downloads/release/python-3152/ — accessed 2026-12-08.
+- Python.org, *Download Python* and *Python 3.15.3 release* (3.15.3, 2026-12-08; 3.10 end of life 2026-10-01). https://www.python.org/downloads/ and https://www.python.org/downloads/release/python-3153/ — accessed 2026-12-08.
 
 The dated register with per-claim anchors is [sources](references/sources.md).
 

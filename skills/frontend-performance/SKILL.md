@@ -31,7 +31,7 @@ Frontend performance is browser work: network discovery, main-thread execution, 
 
 - The slowness is server, API, database or queue time: use `performance`.
 - The only task is to define, record or gate an agreed threshold: use `performance-budgets`.
-- The task is CPU, heap or allocation analysis inside one process: use `performance-profiling` (planned).
+- The task is CPU, heap or allocation analysis inside one process: use `performance-profiling`.
 - The measurement question itself is unresolved (which metric, region, sample): use `performance` first.
 - The task is visual hierarchy, motion design or density: use `ui-ux-design` (planned); performance only prices the result.
 - The task is load, soak or capacity testing: use `testing-load`.

@@ -8,7 +8,7 @@ Load when you need the dated source list behind a claim, the version boundary fo
 
 | Source | Version or state | Used for | Accessed |
 |---|---|---|---|
-| pnpm, *Workspaces* | Living documentation; pnpm 12.28.0 reference anchor | Workspace declaration, `workspace:` conversion, linking, cycles | 2026-12-08 |
+| pnpm, *Workspaces* | Living documentation; pnpm 12.26.0 (2026-12-02) reference anchor | Workspace declaration, `workspace:` conversion, linking, cycles | 2026-12-08 |
 | npm, *Workspaces* | CLI v11.21.3; page last edited 2026-02-11 | `workspaces` field, symlinking, workspace-scoped commands | 2026-12-08 |
 | Yarn, *Workspaces* | Documentation for 4.19.0-dev | `workspace:` protocol, constraints, topological `foreach` | 2026-12-08 |
 | Turborepo, *Running tasks* | Last updated 2026-12-04; 2.11.14 reference anchor | Package graph, filters, dependents and dependencies | 2026-12-08 |

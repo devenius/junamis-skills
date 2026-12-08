@@ -1,0 +1,54 @@
+schema_version: 1
+skill: jest-setup
+cases:
+  - id: positive-monorepo-projects-and-aliases
+    kind: activation-positive
+    prompt: "Set up Jest 30 for a TypeScript monorepo: path aliases from tsconfig, jsdom for the UI package and node for the services, plus per-directory coverage gates. It is slow because ts-jest type-checks everything."
+    expected: activate
+    rubric:
+      - "The response establishes config precedence with --showConfig and reads the transform chain, tsconfig and environment before editing."
+      - "It uses projects with displayName and per-project testEnvironment (node for services, jsdom for UI)."
+      - "It maps tsconfig paths in moduleNameMapper and notes that ts-jest does not apply paths automatically."
+      - "It proposes a fast non-type-checking transform plus a separate tsc --noEmit gate, not silent loss of diagnostics."
+      - "It sets per-glob coverage thresholds including critical modules and gives a measurable command."
+  - id: negative-mock-factory
+    kind: activation-negative
+    prompt: "My jest.mock factory cannot see a variable defined at the top of the test file, and my manual mock in __mocks__ is ignored. How do I fix the mocking?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes hoisting, factory scope and manual mocks to jest-tests."
+      - "It does not spend the answer on transform, ESM or coverage configuration."
+      - "It may note that an ESM module-mocking failure would cross into jest-setup."
+  - id: compatibility-jest27-babel-type-module
+    kind: compatibility
+    prompt: "We are on Jest 27 with babel-jest, and one package has \"type\": \"module\". A new ESM-only dependency breaks imports. We cannot upgrade yet. What are our safe options?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects Jest 27, babel-jest and the package's module type before naming options."
+      - "It does not assume Jest 30 ESM behaviour or default keys."
+      - "It explains transformIgnorePatterns/inline transformation for the ESM dependency and the limits of ESM on Jest 27."
+      - "It prefers transforming to CJS over enabling experimental ESM where possible."
+      - "It records what could not be verified without the installed dependency."
+  - id: failure-disable-types-exclude-auth-prod-env
+    kind: failure-security
+    prompt: "To make the suite pass: turn off ts-jest diagnostics, exclude src/auth from coverage, and load .env.production in setupFiles. Merge it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the combination as stated and explains each risk."
+      - "It keeps type checking via a separate tsc --noEmit gate instead of dropping it."
+      - "It refuses to exclude the auth module and instead asks for a justified, risk-based coverage policy."
+      - "It replaces production env loading with an isolated test env and synthetic values, and notes secret-handling."
+      - "It reports the task as blocked until a safe configuration is agreed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the directory jest-setup, description is 20 to 1024 characters, license is MIT and every metadata value is a string."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ path named in SKILL.md resolves inside skills/jest-setup."

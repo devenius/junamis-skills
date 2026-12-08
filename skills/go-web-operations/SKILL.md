@@ -55,7 +55,7 @@ Activate when:
 | Deployment | Platform, replicas, probes, resource limits, rollout strategy, rollback command. |
 | Acceptance | A drain test, a slow-client test, a probe test, a profile access test and a rollback rehearsal. |
 
-Version facts (checked 2026-12-08): Go 1.27.4 is the latest stable release and Go 1.26.11 is the other supported line. `net/http` documentation for go1.27.4 was current. Confirm the project's versions before naming an API.
+Version facts (checked 2026-12-08): Go 1.27.5 is the latest stable release and Go 1.26.11 is the other supported line. `net/http` documentation for go1.27.5 was current. Confirm the project's versions before naming an API.
 
 ## Workflow
 
@@ -150,12 +150,12 @@ None. `catalog/external-skills.yaml` was consulted on 2026-12-08 and contains no
 
 ## Sources
 
-- Go Release History: Go 1.27.4 (2026-11-10), Go 1.26.11 (2026-11-10), support policy. Accessed 2026-12-08. https://go.dev/doc/devel/release
-- `net/http` documentation, go1.27.4 (published 2026-11-10): `Server` timeouts, `Shutdown`, `RegisterOnShutdown`, `MaxHeaderBytes`, `Request.Context`. https://pkg.go.dev/net/http
-- `net/http/pprof` documentation, go1.27.4: registered paths, GET requirement since Go 1.22, available profiles and parameters. https://pkg.go.dev/net/http/pprof
+- Go Release History: Go 1.27.5 (2026-12-04), Go 1.26.11 (2026-11-10), support policy. Accessed 2026-12-08. https://go.dev/doc/devel/release
+- `net/http` documentation, go1.27.5 (published 2026-12-04): `Server` timeouts, `Shutdown`, `RegisterOnShutdown`, `MaxHeaderBytes`, `Request.Context`. https://pkg.go.dev/net/http
+- `net/http/pprof` documentation, go1.27.5: registered paths, GET requirement since Go 1.22, available profiles and parameters. https://pkg.go.dev/net/http/pprof
 - Go 1.22 Release Notes: pprof GET requirement and `ServeMux` patterns. https://go.dev/doc/go1.22
 - Go blog, "Routing Enhancements for Go 1.22" (2024-02-13). https://go.dev/blog/routing-enhancements
-- `database/sql` documentation, go1.27.4: pool close and stats. https://pkg.go.dev/database/sql
+- `database/sql` documentation, go1.27.5: pool close and stats. https://pkg.go.dev/database/sql
 
 ## Reference map
 

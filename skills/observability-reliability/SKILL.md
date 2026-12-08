@@ -36,7 +36,7 @@ Observability is not the goal. A target nobody uses to freeze a release, add cap
 - **You are implementing structured logs, redaction or retention.** Use `observability-logging`.
 - **You are instrumenting spans, propagation, sampling or exporters.** Use `observability-tracing`.
 - **The request is broad reliability design: failure domains, redundancy, degradation, recovery.** Use `reliability`; this skill supplies the measurement and alerting layer.
-- **You need a latency, throughput or cost benchmark.** Use `performance` or `performance-budgets`; use `performance-capacity` (planned) when available.
+- **You need a latency, throughput or cost benchmark.** Use `performance` or `performance-budgets`; use `performance-capacity` when available.
 - **You need pipelines, environments or rollout mechanics.** Use `devops-deployment`.
 - **The event is a security compromise.** Use `security`; coordinate availability through `reliability-incident-response`.
 - **The request is to invent a target so a comparison can pass.** Leave the value `unset`, name the owner question and report the comparison as blocked.
@@ -167,7 +167,7 @@ Do not claim an alert, probe or drill passed unless it ran.
 - `reliability-incident-response` — active user harm, incident command, evidence and communication.
 - `reliability-rollback` — confirmed reversal of a deployed release.
 - `performance` and `performance-budgets` — measurement method, latency and cost thresholds.
-- `performance-capacity` (planned) — headroom, concurrency and saturation modelling; use when available.
+- `performance-capacity` — headroom, concurrency and saturation modelling; use when available.
 - `devops-deployment` — rollout, environments and release verification.
 - `security` — compromise handling, access control and disclosure.
 - `software-engineering` — approval gates and safe-operation classes for production change.

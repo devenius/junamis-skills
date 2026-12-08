@@ -55,7 +55,7 @@ Record evidence before recommending anything. Every later claim inherits these f
 | Artifact | Binary or library, target OS/architecture, container base, static versus cgo-linked, version metadata, deployment target. |
 | Acceptance | The observable guarantee: a failing test, a reproducible build, a race-free run, a profile comparison, a binary that starts in the target image. |
 
-At authoring time (2026-12-08) Go 1.27.4 is the latest stable release and Go 1.26.11 remains supported; the release policy supports each major until two newer majors exist. Do not assume either is installed. Since Go 1.21 the `go` directive is a strict minimum, and `go mod init` on Go 1.26+ writes a lower `go` line than the running toolchain to encourage compatibility. Language features are version-gated: generics (1.18), per-iteration loop variables and range-over-int (1.22), `tool` directives (1.24), `new(expr)` and `errors.AsType` (1.26), generic methods and `encoding/json/v2` (1.27). Verify the feature in the installed version before relying on it.
+At authoring time (2026-12-08) Go 1.27.5 is the latest stable release and Go 1.26.11 remains supported; the release policy supports each major until two newer majors exist. Do not assume either is installed. Since Go 1.21 the `go` directive is a strict minimum, and `go mod init` on Go 1.26+ writes a lower `go` line than the running toolchain to encourage compatibility. Language features are version-gated: generics (1.18), per-iteration loop variables and range-over-int (1.22), `tool` directives (1.24), `new(expr)` and `errors.AsType` (1.26), generic methods and `encoding/json/v2` (1.27). Verify the feature in the installed version before relying on it.
 
 ## Workflow
 
@@ -164,14 +164,14 @@ None. The Go specification, release notes, `go` command documentation and standa
 ## Sources
 
 - The Go Programming Language Specification, language version go1.27 (May 26, 2026). Accessed 2026-12-08. https://go.dev/ref/spec
-- Go Release History: Go 1.27.4 released 2026-11-10; Go 1.26.11 released 2026-11-10; support policy. Accessed 2026-12-08. https://go.dev/doc/devel/release
+- Go Release History: Go 1.27.5 released 2026-12-04; Go 1.26.11 released 2026-11-10; support policy. Accessed 2026-12-08. https://go.dev/doc/devel/release
 - Go 1.27 Release Notes: generic methods, `encoding/json/v2`, goroutine-leak profile, vet and `go mod tidy` changes. Accessed 2026-12-08. https://go.dev/doc/go1.27
 - Go 1.26 Release Notes: `new(expr)`, self-referential type constraints, `errors.AsType`, `go fix`. Accessed 2026-12-08. https://go.dev/doc/go1.26
 - Go 1.24 Release Notes: `tool` directives, `B.Loop`, `testing/synctest`, `T.Context`. Accessed 2026-12-08. https://go.dev/doc/go1.24
 - Go 1.22 Release Notes: per-iteration loop variables, range-over-int. Accessed 2026-12-08. https://go.dev/doc/go1.22
 - Go 1.18 Release Notes: generics, `any`, `comparable`. Accessed 2026-12-08. https://go.dev/doc/go1.18
 - Go Modules Reference: `go.mod` directives, minimum version selection, `tool` directive. Accessed 2026-12-08. https://go.dev/ref/mod
-- `go` command documentation (go1.27.4): build flags, `go test`, `go env`, `go version -m`. Accessed 2026-12-08. https://go.dev/cmd/go/
+- `go` command documentation (go1.27.5): build flags, `go test`, `go env`, `go version -m`. Accessed 2026-12-08. https://go.dev/cmd/go/
 - Organizing a Go module: `cmd/`, `internal/` and package layout guidance. Accessed 2026-12-08. https://go.dev/doc/modules/layout
 - Effective Go: core idioms, with the official caveat that it predates generics and modules. Accessed 2026-12-08. https://go.dev/doc/effective_go
 

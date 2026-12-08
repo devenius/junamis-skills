@@ -4,8 +4,8 @@ Opened for this skill on 2026-12-08. Versions are those shown at that time; proj
 
 | Source | Version / date | Used for |
 |---|---|---|
-| https://pkg.go.dev/database/sql | go1.27.4 (2026-11-10) | Pool defaults, context methods, `BeginTx`, `ErrNoRows`, `DBStats`, driver cancellation caveat |
-| https://go.dev/doc/devel/release | Go 1.27.4 (2026-11-10), Go 1.26.11 (2026-11-10) | Current release and support policy |
+| https://pkg.go.dev/database/sql | go1.27.5 (2026-12-04) | Pool defaults, context methods, `BeginTx`, `ErrNoRows`, `DBStats`, driver cancellation caveat |
+| https://go.dev/doc/devel/release | Go 1.27.5 (2026-12-04), Go 1.26.11 (2026-11-10) | Current release and support policy |
 | https://go.dev/doc/database/ | Current guide | Querying, transactions and context usage |
 | https://www.postgresql.org/docs/current/transaction-iso.html | PostgreSQL 19 (current) | Isolation levels, anomalies, `40001` retry guidance |
 | https://proxy.golang.org/github.com/jackc/pgx/v5/@latest | v5.13.0 (2026-11-11) | pgx latest module |

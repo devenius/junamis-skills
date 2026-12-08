@@ -145,7 +145,7 @@ None. The Python language reference and standard-library documentation are the a
 
 ## Sources
 
-- Python language reference, version 3.15.2. Accessed 2026-12-08. https://docs.python.org/3/reference/
+- Python language reference, version 3.15.3. Accessed 2026-12-08. https://docs.python.org/3/reference/
 - Python data model. Accessed 2026-12-08. https://docs.python.org/3/reference/datamodel.html
 - What's new in Python 3.15 and 3.14. Accessed 2026-12-08. https://docs.python.org/3/whatsnew/3.15.html and https://docs.python.org/3/whatsnew/3.14.html
 - Status of Python versions. Accessed 2026-12-08. https://devguide.python.org/versions/

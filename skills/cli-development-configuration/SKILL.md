@@ -188,7 +188,7 @@ Complete when the source inventory and precedence order are documented; the sche
 - `typescript-contracts` — runtime schema validation and typed boundaries.
 - `software-engineering` — discovery and scoped change; `testing` — test strategy and fixtures.
 - `nodejs-runtime` — filesystem, environment and process behavior on the detected runtime.
-- `package-managers` (planned) — install and registry policy; not owned here.
+- `package-managers` — install and registry policy; not owned here.
 
 ## External recommendations
 

@@ -36,7 +36,7 @@ Outcome: a risk-to-layer map, deterministic tests, fault and lifecycle coverage,
 - The task is general test strategy, coverage, or suite economics: use `testing`.
 - The task is release certificates, store submission or rollout: use `mobile-release`.
 - The list drops frames and you need to explain why: use `mobile-performance`; a test can guard the budget but not explain it.
-- The task is only the web surface of a hybrid app: use `playwright`/`cypress` (planned) for the web part.
+- The task is only the web surface of a hybrid app: use `playwright`/`cypress` for the web part.
 - The task is backend contract or load testing: use the backend testing skills.
 
 ## Project discovery
@@ -133,7 +133,7 @@ Completion test: covered risks pass at the stated layer and environment, failure
 - `expo-testing` - development clients, Expo Go limits, EAS internal builds and SDK-upgrade testing.
 - `flutter-performance-testing` - Flutter `integration_test`, DevTools and performance tests.
 - `security-secrets` - artifact redaction and test-account handling.
-- `jest-tests` (planned), `testing-unit` - lower-layer runner details.
+- `jest-tests`, `testing-unit` - lower-layer runner details.
 
 Load the testing capability plus the framework-specific testing child; do not load release unless the task is release acceptance.
 

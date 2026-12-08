@@ -37,7 +37,7 @@ Load this when checking which official page, release note or platform document s
 
 ## Verification dates
 
-All pages cited by this skill were opened and checked on 2026-12-08. The `go` command documentation reports go1.27.4, published 2026-11-10. The Kubernetes documentation was the current v1.37 page on that date; the Docker multi-stage page was current on that date. Platform defaults can change; re-check the target platform.
+All pages cited by this skill were opened and checked on 2026-12-08. The `go` command documentation reports go1.27.5, published 2026-12-04. The Kubernetes documentation was the current v1.37 page on that date; the Docker multi-stage page was current on that date. Platform defaults can change; re-check the target platform.
 
 ## What not to cite
 
@@ -48,7 +48,7 @@ All pages cited by this skill were opened and checked on 2026-12-08. The `go` co
 
 ## Sources
 
-- `go` command documentation, go1.27.4. Accessed 2026-12-08. https://go.dev/cmd/go/
+- `go` command documentation, go1.27.5. Accessed 2026-12-08. https://go.dev/cmd/go/
 - Go Modules Reference. Accessed 2026-12-08. https://go.dev/ref/mod
 - Profiling Go Programs. Accessed 2026-12-08. https://go.dev/blog/pprof
 - Go Release History. Accessed 2026-12-08. https://go.dev/doc/devel/release

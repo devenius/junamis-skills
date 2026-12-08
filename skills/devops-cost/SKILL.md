@@ -33,7 +33,7 @@ Activate this skill when:
 - **Procurement, contracts, private pricing or vendor selection.** Out of scope; cost is one input to a commercial decision, not the decision.
 - **Financial accounting, statutory reporting, capitalization or tax.** Hand to finance; this skill reconciles engineering cost data to an export or invoice for analysis but does not close the books.
 - **Provider-specific bill meters, quota mechanics, egress paths or commitment products.** Use `cloud-cost`; this skill keeps the cross-provider method, unit economics and reduction ranking. A cost review may consume provider evidence.
-- **Performance tuning or latency diagnosis.** Use `performance`; `performance-profiling` (planned) covers deeper profiling once available. A cost review may consume their utilization evidence.
+- **Performance tuning or latency diagnosis.** Use `performance`; `performance-profiling` covers deeper profiling once available. A cost review may consume their utilization evidence.
 - **An active incident or a suspected compromised account.** Use `reliability-incident-response` and `security` first; stabilize before optimizing.
 - **Kubernetes workload mechanics such as requests, limits or HPA implementation.** Use `kubernetes-operations` or the owning platform skill; this skill supplies the cost and capacity reasoning.
 - **Deleting snapshots, backups or "idle" data without ownership and restore evidence.** Refuse; retention and recovery are part of the reliability floor.

@@ -48,7 +48,7 @@ All pages cited by this skill were opened and checked on 2026-12-08. The specifi
 - The Go Memory Model (June 6, 2022). Accessed 2026-12-08. https://go.dev/ref/mem
 - Data Race Detector. Accessed 2026-12-08. https://go.dev/doc/articles/race_detector
 - The Go Programming Language Specification, go1.27. Accessed 2026-12-08. https://go.dev/ref/spec
-- `go` command documentation, go1.27.4: `-race`, `-count`, test flags. Accessed 2026-12-08. https://go.dev/cmd/go/
+- `go` command documentation, go1.27.5: `-race`, `-count`, test flags. Accessed 2026-12-08. https://go.dev/cmd/go/
 - `context` package documentation. Accessed 2026-12-08. https://pkg.go.dev/context
 - `sync` and `sync/atomic` package documentation. Accessed 2026-12-08. https://pkg.go.dev/sync
 - `runtime/pprof` package documentation. Accessed 2026-12-08. https://pkg.go.dev/runtime/pprof

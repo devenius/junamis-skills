@@ -87,7 +87,7 @@ file /tmp/app-arm64
 
 ## Sources
 
-- `go` command documentation, go1.27.4: build flags, `go env`, `go version -m`, `go tool dist`. Accessed 2026-12-08. https://go.dev/cmd/go/
+- `go` command documentation, go1.27.5: build flags, `go env`, `go version -m`, `go tool dist`. Accessed 2026-12-08. https://go.dev/cmd/go/
 - Go Modules Reference: proxies, checksums, vendor, `replace`, `exclude`, `tool`. Accessed 2026-12-08. https://go.dev/ref/mod
 - Go 1.13 Release Notes: `-trimpath`. Accessed 2026-12-08. https://go.dev/doc/go1.13
 - Go 1.18 Release Notes: embedded VCS and build information. Accessed 2026-12-08. https://go.dev/doc/go1.18

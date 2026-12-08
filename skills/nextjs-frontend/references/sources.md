@@ -59,7 +59,7 @@ Load when checking which official page, version gate or release note supports a 
 - Cache and revalidation: `nextjs-caching`.
 - Route structure and URL architecture: `nextjs-architecture`.
 - Forms, feedback, navigation model and accessibility method: `frontend-forms`, `frontend-feedback`, `frontend-accessibility`, `frontend-navigation`.
-- Browser verification: `frontend-testing` and `playwright-flows` (planned).
+- Browser verification: `frontend-testing` and `playwright-flows`.
 
 ## Maintenance note
 

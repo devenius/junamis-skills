@@ -151,7 +151,7 @@ Recommendations are optional, disabled by default and never bundled. If one is l
 - *The Go Memory Model*, Go project, version of June 6, 2022, https://go.dev/ref/mem — happens-before, data races, DRF-SC.
 - *Go Concurrency Patterns: Pipelines and cancellation*, Sameer Ajmani, 13 March 2014, https://go.dev/blog/pipelines — bounded work, explicit cancellation and goroutine leaks.
 - *Data Race Detector*, Go project, https://go.dev/doc/articles/race_detector — `-race` usage and limits.
-- *Coroutines and tasks*, Python 3.15.2 documentation, https://docs.python.org/3/library/asyncio-task.html — cancellation, `TaskGroup`, timeouts.
+- *Coroutines and tasks*, Python 3.15.3 documentation, https://docs.python.org/3/library/asyncio-task.html — cancellation, `TaskGroup`, timeouts.
 - *Backpressuring in Streams*, Node.js Learn, https://nodejs.org/learn/modules/backpressuring-in-streams — `write()` return value, `drain`, bounded buffering.
 - *Package java.util.concurrent*, Java SE 21 & JDK 21 API, Oracle, https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html — executors, blocking queues, synchronizers, happens-before.
 - *Jepsen Analyses*, Jepsen LLC, https://jepsen.io/analyses — generative, fault-injecting tests checked against a model.

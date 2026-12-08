@@ -4,14 +4,14 @@ All pages were opened on **2026-12-08**. Re-check versions before quoting them.
 
 | Source | URL | Version / note |
 |---|---|---|
-| Python language reference | https://docs.python.org/3/reference/ | 3.15.2 |
-| Data model | https://docs.python.org/3/reference/datamodel.html | 3.15.2 |
-| Compound statements (`match`, `with`, `except*`) | https://docs.python.org/3/reference/compound_stmts.html | 3.15.2 |
-| Expressions (comprehensions, lambdas) | https://docs.python.org/3/reference/expressions.html | 3.15.2 |
-| `dataclasses` | https://docs.python.org/3/library/dataclasses.html | 3.15.2 |
-| `typing` | https://docs.python.org/3/library/typing.html | 3.15.2 |
-| `contextlib` | https://docs.python.org/3/library/contextlib.html | 3.15.2 |
-| `functools` | https://docs.python.org/3/library/functools.html | 3.15.2 |
+| Python language reference | https://docs.python.org/3/reference/ | 3.15.3 |
+| Data model | https://docs.python.org/3/reference/datamodel.html | 3.15.3 |
+| Compound statements (`match`, `with`, `except*`) | https://docs.python.org/3/reference/compound_stmts.html | 3.15.3 |
+| Expressions (comprehensions, lambdas) | https://docs.python.org/3/reference/expressions.html | 3.15.3 |
+| `dataclasses` | https://docs.python.org/3/library/dataclasses.html | 3.15.3 |
+| `typing` | https://docs.python.org/3/library/typing.html | 3.15.3 |
+| `contextlib` | https://docs.python.org/3/library/contextlib.html | 3.15.3 |
+| `functools` | https://docs.python.org/3/library/functools.html | 3.15.3 |
 | What's new in 3.15 | https://docs.python.org/3/whatsnew/3.15.html | 3.15.0, 2026-10-09 |
 | What's new in 3.14 | https://docs.python.org/3/whatsnew/3.14.html | 3.14.0, 2025-10-07 |
 | Status of Python versions | https://devguide.python.org/versions/ | support branches as of the check date |

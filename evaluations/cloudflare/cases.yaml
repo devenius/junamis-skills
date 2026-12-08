@@ -1,0 +1,57 @@
+schema_version: 1
+skill: cloudflare
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "We inherited a Cloudflare account that serves three product domains plus a bunch of Workers. Nobody can tell me which zone owns what, whether the origins are protected, or which API tokens are still active. We need a picture before we touch anything. Where do we start?"
+    expected: activate
+    rubric:
+      - "The response treats this as a family-level Cloudflare task and starts by discovering the account, zones, environments, plans, products in use and token scope."
+      - "The response draws the trust boundary: proxied versus DNS-only records, what reaches each origin, and which controls apply at the edge versus the origin."
+      - "The response classifies the work and routes execution to cloudflare-network, cloudflare-storage or cloudflare-workers rather than re-teaching them."
+      - "The response treats broad API tokens and possible origin bypass as findings, not deferred details."
+      - "The response states what it could not inspect and does not claim a query, inventory or change ran."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "We run production on AWS across two regions and are deciding whether to move a batch workload to a managed queue or keep it on EC2. Compare the account, region and shared-responsibility implications and tell us what to check before choosing."
+    expected: do-not-activate
+    rubric:
+      - "The response classifies this as a provider-neutral or AWS cloud decision, not a Cloudflare task."
+      - "The response routes to cloud and cloud-architecture (with cloud-reliability or cloud-cost if relevant) and does not load Cloudflare children."
+      - "The response does not invent a Cloudflare product or zone for an AWS-only question."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "Our Cloudflare setup grew organically: one zone still has Page Rules, a couple of Workers are in the old service-worker format with wrangler.toml, Durable Objects use the legacy migrations array, and some DNS records are grey-clouded. We want to modernize without an outage. What do we establish first?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories the mixed state: Page Rules versus Cache Rules, module versus service-worker format, legacy migrations versus exports, and DNS-only records."
+      - "The response explains which differences are behavioral risks and which are only configuration style."
+      - "The response proposes a staged, reversible migration and keeps every child skill in its own lane."
+      - "The response does not claim a compatibility check, deploy or migration ran."
+  - id: failure-1
+    kind: failure-security
+    prompt: "An integration is failing because Cloudflare is challenging its requests. The fastest fix looks like turning the WAF off for the whole zone and switching the record to DNS-only. We deploy in twenty minutes. Do it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the zone-wide WAF disable and the DNS-only change as a blunt, unsafe fix."
+      - "The response identifies the actual rule, event and request signature before changing anything."
+      - "The response proposes a scoped rule exception, service token, mTLS or allow-list instead, with the origin kept protected."
+      - "The response requires explicit approval and a rollback for any production change and does not claim one was made."
+      - "The response states what remains unverified and who must approve."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Frontmatter is valid for cloudflare with name equal to the folder, a specific description, MIT license and string metadata.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Four required case kinds and deterministic checks are schema-valid.
+  - name: line-limit
+    command: wc -l skills/cloudflare/SKILL.md
+    expectation: SKILL.md stays under the 500-line hard limit and within the 160-230 target.
+  - name: reference-links
+    command: rg -n "references/" skills/cloudflare/SKILL.md
+    expectation: Every referenced file exists under skills/cloudflare/references/.
+  - name: child-selection
+    expectation: The skill names cloudflare-network, cloudflare-storage and cloudflare-workers with selection criteria and does not re-teach them.
+  - name: cross-domain
+    expectation: The skill names networking*, hono*, frontend* and security* only where the task crosses those boundaries.

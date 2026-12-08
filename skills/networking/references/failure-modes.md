@@ -61,6 +61,6 @@ A firewall, route, DNS or proxy change that removes access is an outage. Before 
 | Proxy placement, routing, TLS termination | `reverse-proxy*` |
 | Host stack, sockets, local firewall | `linux-networking` |
 | Identity, policy, secrets, threat model | `security`, `security-secrets`, `security-threat-modeling` |
-| Cloud network or security group | `cloud`, `cloud-security`; `aws-networking` (planned) |
+| Cloud network or security group | `cloud`, `cloud-security`; `aws-networking` |
 | Cluster or pod path | `kubernetes-networking` |
 | Production incident and rollback | `reliability-incident-response`, `reliability-rollback` |

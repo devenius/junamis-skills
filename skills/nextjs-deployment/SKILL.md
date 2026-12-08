@@ -33,7 +33,7 @@ Outcome: a documented feature-to-target matrix, a build and output mode, separat
 - **Hardening a container image or reducing CVEs.** Use `docker-security` and `docker-images`; this skill covers Next.js packaging requirements.
 - **Operating Kubernetes, a reverse proxy or an observability stack.** Use `kubernetes-workloads` and `kubernetes-operations`, `reverse-proxy-routing`, or the ready `observability-logging`/`observability-metrics`.
 - **Executing a rollback during an incident.** Use `reliability-rollback`; this skill defines the Next.js-specific constraints and verification.
-- **Vercel project settings, domains and billing.** Use `vercel`, `vercel-deployment` or `vercel-operations` (planned).
+- **Vercel project settings, domains and billing.** Use `vercel`, `vercel-deployment` or `vercel-operations`.
 - **Cache semantics or rendering strategy.** Use `nextjs-caching` and `nextjs-rendering`; this skill owns the infrastructure that must support them.
 - **The target cannot support a required feature.** Stop and report the gap. Do not silently remove Server Actions, ISR or image optimisation to make a static host fit.
 
@@ -196,11 +196,11 @@ Complete when:
 - `reverse-proxy` and `reverse-proxy-routing` — streaming, timeouts and forwarded headers.
 - `observability-logging` and `observability-metrics` — runtime evidence.
 - `reliability-rollback` — rollback execution; this skill defines the Next.js constraints.
-- `vercel`, `vercel-deployment`, `vercel-operations` (planned) — when Vercel is the chosen target.
+- `vercel`, `vercel-deployment`, `vercel-operations` — when Vercel is the chosen target.
 
 ## External recommendations
 
-`vercel-optimize` — optional and conditional. Load it only when Vercel is the selected platform and the team wants platform-specific cost or performance optimisation. It is not a deployment requirement, is never bundled, and its availability and licence must be checked before use. First-party fallback: this skill plus `vercel-deployment` (planned).
+`vercel-optimize` — optional and conditional. Load it only when Vercel is the selected platform and the team wants platform-specific cost or performance optimisation. It is not a deployment requirement, is never bundled, and its availability and licence must be checked before use. First-party fallback: this skill plus `vercel-deployment`.
 
 ## Sources
 

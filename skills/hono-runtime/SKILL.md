@@ -32,7 +32,7 @@ Outcome: a named runtime and adapter, an inventory of available APIs and binding
 
 - The problem is route matching, middleware order, context variables, validators or the `hc` client: use `hono-routing`.
 - The problem is auth, CORS, CSRF, secure headers, rate limits or the error envelope: use `hono-security-testing`.
-- The task is Cloudflare account, WAF, DNS, Workers deployment or platform operations: use `cloudflare` (planned), `cloudflare-workers` (planned) or `devops-deployment`.
+- The task is Cloudflare account, WAF, DNS, Workers deployment or platform operations: use `cloudflare`, `cloudflare-workers` or `devops-deployment`.
 - The task is Node process behavior, signals or module loading independent of Hono: use `nodejs` or `nodejs-runtime`.
 - The task is secret storage and rotation policy: use `security-secrets`.
 - The task is durable job design: use `message-queues` (planned) or `backend-resilience`.
@@ -177,7 +177,7 @@ Complete when the runtime and adapter are named, available APIs and bindings are
 - `hono` — family entry and discovery.
 - `hono-routing` — request pipeline and context typing consumed by adapters.
 - `hono-security-testing` — secrets, auth and error behavior in the runtime.
-- `cloudflare` (planned), `cloudflare-workers` (planned) — Cloudflare platform services and operations.
+- `cloudflare`, `cloudflare-workers` — Cloudflare platform services and operations.
 - `nodejs`, `nodejs-runtime` — Node adapter, process and compatibility behavior.
 - `backend-configuration` — configuration schema and secret boundaries.
 - `backend-resilience` — timeouts, degradation and background work.

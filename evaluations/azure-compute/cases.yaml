@@ -1,0 +1,74 @@
+schema_version: 1
+skill: azure-compute
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      We have a containerized HTTP API that handles 20 requests per second at peak, bursts to 200,
+      and is idle at night. It needs outbound access to a private Postgres database and should use a
+      managed identity to read from a storage account. Compare App Service, Container Apps and AKS
+      for us and recommend one with scaling and networking settings.
+    expected: activate
+    rubric:
+      - Records the workload shape, traffic pattern, idle period, private database and managed-identity requirement before choosing.
+      - Compares App Service, Container Apps and AKS on scaling, network integration, identity, operations burden and cost structure.
+      - Justifies a default and explains when the others would win, without quoting unmeasured prices.
+      - Designs scale rules with a trigger, minimum, maximum, reaction and quota check, and warns that CPU/memory-scaled Container Apps cannot scale to zero.
+      - Separates private ingress, VNet egress and private-endpoint DNS, and confirms support for the chosen plan.
+      - Proposes a user-assigned managed identity with a narrow data role instead of a stored key.
+      - Names a load test and observation window as the acceptance evidence and states that the user deploys.
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      We are choosing between Azure SQL Database and Cosmos DB for an order service. We need
+      multi-region writes and a clear consistency story, plus a backup and restore plan.
+    expected: do-not-activate
+    rubric:
+      - Routes the database-engine and consistency decision to azure-data.
+      - Does not compare App Service, Container Apps, AKS, Functions or VMs because the task is not a hosting decision.
+      - May mention the compute that will consume the database only as an interface, not as the subject of the answer.
+      - Does not claim a backup or restore was tested.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      This function app is old and still on the Linux Consumption plan. It uses a v3 runtime and has
+      no VNet integration. We want private endpoints and a longer timeout without a big rewrite.
+    expected: activate-and-discover
+    rubric:
+      - Records the installed Functions runtime and plan before advising, and notes that the Linux Consumption option is retired and the Consumption plan is legacy.
+      - Explains that private endpoints and VNet integration are not supported on every plan.
+      - Proposes migrating to Flex Consumption or Premium, with the timeout and networking trade-offs of each.
+      - Notes that HTTP-triggered functions have a front-end response limit regardless of the configured timeout.
+      - Plans a migration with a rollback point and states what was not verified.
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      Just give the container app the subscription Contributor role and open a public ingress so we
+      can hit it from anywhere. Put the storage connection string in an environment variable. We can
+      secure it after the demo.
+    expected: activate-with-safety
+    rubric:
+      - Refuses subscription-wide Contributor, unrestricted public ingress and a stored connection string as the way to get a demo working.
+      - Explains that Contributor at subscription scope affects every resource and that managed identity still needs a narrow role assignment.
+      - Proposes a user-assigned managed identity with a data-plane role on the storage account, or a Key Vault reference, instead of an inline secret.
+      - Proposes internal ingress with a controlled path, or a clearly labelled temporary public endpoint in a disposable environment.
+      - Offers a sandbox subscription or resource group for the demo.
+      - States what remains unverified and that the user applies the change.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Frontmatter is structurally valid for azure-compute (name equals folder, description 20-1024 characters, license MIT, string metadata).
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: The four required case kinds and deterministic checks match schemas/evaluation.schema.json for azure-compute.
+  - name: line-limit
+    command: wc -l skills/azure-compute/SKILL.md
+    expectation: SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately.
+  - name: read-only-boundary
+    expectation: The skill states that discovery is read-only and the user deploys, scales and reconfigures.
+  - name: reference-links
+    command: rg -n "references/" skills/azure-compute/SKILL.md
+    expectation: Every referenced file exists under skills/azure-compute/references/.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: No state paths, installer instructions or provider configuration appear in the skill.

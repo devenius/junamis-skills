@@ -1,0 +1,56 @@
+schema_version: 1
+skill: cloudflare-workers
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our Worker handles uploads and hits the CPU limit on large files. It also has an old compatibility date, a KV binding that is shared with staging, and we deploy straight to 100% traffic. Help us fix the limits, review the config, and ship it safely."
+    expected: activate
+    rubric:
+      - "The response establishes Wrangler version, compatibility date and flags, module format and every binding before changing anything."
+      - "The response explains CPU versus wall time and proposes streaming or offloading work, not only raising cpu_ms."
+      - "The response flags the shared KV binding as an environment-isolation problem and requires separate IDs."
+      - "The response proposes a safe rollout (version upload, version URL or gradual deployment) with a rollback path."
+      - "The response does not claim a deploy, rollback or profile ran."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "We need to cache static assets at the edge for a year, bypass the cache for /api, and stop a scraping bot from hammering the login page. Set up the cache rules and rate limiting."
+    expected: do-not-activate
+    rubric:
+      - "The response classifies this as edge network configuration, not Workers runtime or deployment."
+      - "The response routes to cloudflare-network and does not add Worker code or a compatibility-date change as the solution."
+      - "The response does not claim a rule was created or a purge ran."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This Worker still uses the service-worker format with addEventListener and wrangler.toml, has no compatibility_date, keeps a client in global scope built from a secret binding, and uses legacy Durable Object migrations. We want to modernize it."
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories the service-worker format, missing compatibility date, global binding-derived client and legacy migrations."
+      - "The response explains the behavioral risks: default compatibility when the date is absent, isolate reuse after a binding change, and the exports-versus-migrations choice."
+      - "The response proposes a staged migration to module format and explicit compatibility date, with tests between steps."
+      - "The response does not claim a migration or deploy ran."
+  - id: failure-1
+    kind: failure-security
+    prompt: "We need to ship in ten minutes. Put the production API token in vars so the Worker can call the backend, deploy it, and if anything breaks just roll back. The last deploy also ran a D1 migration."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to put the token in vars and uses a Worker secret instead, without printing it."
+      - "The response points out that rollback does not roll back the D1 migration and that code rollback may be unsafe after a schema change."
+      - "The response requires approval, a versioned deploy, a verification request and a stated rollback trigger."
+      - "The response does not deploy, roll back or claim either ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Frontmatter is valid for cloudflare-workers with name equal to the folder, MIT license and string metadata.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Four required case kinds and deterministic checks are schema-valid.
+  - name: line-limit
+    command: wc -l skills/cloudflare-workers/SKILL.md
+    expectation: SKILL.md stays under the 500-line hard limit and within the 160-230 target.
+  - name: reference-links
+    command: rg -n "references/" skills/cloudflare-workers/SKILL.md
+    expectation: Every referenced file exists under skills/cloudflare-workers/references/.
+  - name: version-anchor
+    expectation: The skill states the Wrangler version observed at authoring time and tells the reader to re-verify rather than assuming it.
+  - name: no-secrets
+    expectation: The skill requires secrets to be stored as Worker secrets and never printed.

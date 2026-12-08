@@ -156,7 +156,7 @@ Complete when the requester can answer from the record: what failed, where, how 
 - `reliability-incident-response`, `reliability-rollback` — production incident process and rollback.
 - `observability` and `observability-logging` — logs, metrics and traces that corroborate a capture.
 - `kubernetes-networking` — when the affected context is a pod or service.
-- `cloud`, `cloud-security`; `aws-networking` (planned) — provider network and security-group context.
+- `cloud`, `cloud-security`; `aws-networking` — provider network and security-group context.
 
 If a named skill is unavailable, use this skill's method, state the gap and do not invent its procedure.
 

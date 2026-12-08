@@ -143,7 +143,7 @@ Complete when the requester can answer: what can reach what, through which gatew
 - `networking-diagnostics` — packet and reachability evidence when a path is suspected.
 - `reverse-proxy`, `reverse-proxy-routing`, `reverse-proxy-security` — proxy placement, routing and TLS termination detail.
 - `linux-networking`, `linux-security`, `linux` — host routes, forwarding, firewall and interface state.
-- `cloud`, `cloud-security`; `aws-networking` and `cloudflare-network` (planned) — provider VPC, security group and edge configuration.
+- `cloud`, `cloud-security`; `aws-networking` and `cloudflare-network` — provider VPC, security group and edge configuration.
 - `kubernetes-networking`, `kubernetes` — cluster, service and ingress topology.
 - `security`, `security-threat-modeling`, `security-secrets` — trust-zone analysis, exposure and credentials.
 - `devops-infrastructure`, `devops-environments` — provisioning and environment parity.

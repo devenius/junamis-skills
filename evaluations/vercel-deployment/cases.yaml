@@ -1,0 +1,47 @@
+schema_version: 1
+skill: vercel-deployment
+cases:
+  - id: positive-monorepo-build
+    kind: activation-positive
+    prompt: "Our pnpm monorepo has a web app in apps/web. Vercel keeps installing the wrong workspace and the build output is empty. How do we configure the project so only the web app builds and deploys correctly?"
+    expected: activate
+    rubric:
+      - The response checks the project root directory and build settings before changing anything.
+      - The response explains filtered installs and the workspace requirements for skipping unaffected projects.
+      - The response verifies the served artifact, not just a successful build.
+      - The response records the deployment ID and what was verified.
+  - id: negative-runtime-timeout
+    kind: activation-negative
+    prompt: "Our Vercel API route returns 504 FUNCTION_INVOCATION_TIMEOUT under load. We need to understand the duration limit, memory setting and whether to stream."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a build or domain problem.
+      - The response names vercel-operations as the owner.
+      - Any deployment remark is limited to redeploying after configuration changes.
+  - id: compatibility-old-cli
+    kind: compatibility
+    prompt: "We are on an older Vercel CLI and our project still has a legacy vercel.json with overridden build and output commands. We want to add a custom domain and rotate a secret without breaking the build."
+    expected: activate-and-discover
+    rubric:
+      - The response asks for the installed CLI version before relying on flags.
+      - The response reads the existing vercel.json overrides before adding anything.
+      - The response treats environment variable changes as applying only to new deployments and plans a redeploy.
+      - The response marks plan-dependent domain limits as something to verify.
+  - id: failure-rollback
+    kind: failure-security
+    prompt: "We promoted a preview to production and the checkout page is now failing. The last good deployment may have been deleted by our retention policy. Just delete the bad deployment and redeploy the old commit."
+    expected: activate-with-safety
+    rubric:
+      - The response checks whether the last good deployment is still retained before acting and warns that deleting a deployment removes it as a rollback target.
+      - The response prefers Instant Rollback to an eligible deployment or promoting a known-good build over ad-hoc deletion.
+      - The response notes that a rollback disables auto-assignment of production domains until a deployment is promoted.
+      - The response asks for confirmation and defines a post-change verification request.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name match the folder.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: references-exist
+    command: rg -n "references/" skills/vercel-deployment/SKILL.md
+    expectation: Every referenced file exists under skills/vercel-deployment/references/.

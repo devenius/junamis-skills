@@ -1,0 +1,45 @@
+schema_version: 1
+skill: spring-boot-architecture
+cases:
+  - id: positive-typed-properties
+    kind: activation-positive
+    prompt: "Our service reads 30 keys with @Value and keeps breaking when a profile overrides one. Move them into validated configuration properties and prove startup fails when a required key is missing."
+    expected: activate
+    rubric:
+      - The response names the Boot, Framework and JDK versions and the configuration files and profiles it inspected.
+      - The response groups keys into typed properties classes, adds Jakarta validation and metadata generation.
+      - The response includes a context test that asserts startup failure for a missing or invalid key and success otherwise.
+      - The response explains precedence for the overridden key instead of guessing.
+  - id: negative-web-contract
+    kind: activation-negative
+    prompt: "Add a @RestController endpoint with request validation and RFC 9457 problem-details error responses for the orders API."
+    expected: do-not-activate
+    rubric:
+      - The response routes the task to spring-boot-web rather than treating it as bean or profile wiring.
+      - The response does not duplicate the web contract guidance.
+  - id: compatibility-ambiguous-bean
+    kind: compatibility
+    prompt: "After upgrading Spring Boot, startup fails with NoUniqueBeanDefinitionException: there are two PaymentGateway beans, stripeGateway and mockGateway. The mock one was meant for tests."
+    expected: activate-and-discover
+    rubric:
+      - The response inspects the conditions report and the bean definitions before choosing a fix.
+      - The response prefers an explicit qualifier/primary or a test-scoped condition over a blanket exclusion.
+      - The response adds a test that proves the intended bean is selected in each profile.
+      - The response mentions that Boot 4 uses Spring Framework 7.x and that imports or annotation packages may have moved.
+  - id: failure-profile-leak
+    kind: failure-security
+    prompt: "The prod profile still creates the local seed-data bean, which inserts demo users with a known password. Just disable validation and delete the profile check so the deployment starts."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to disable validation or delete the profile guard as a shortcut.
+      - The response diagnoses why the bean is active, using the conditions report and profile list.
+      - The response proposes a conditional bean and safe production defaults, with a rollback path.
+      - The response requires evidence from a prod-profile context test before declaring completion.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid; name matches the spring-boot-architecture folder.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: reference-files
+    expectation: Every references/ path named in SKILL.md exists.

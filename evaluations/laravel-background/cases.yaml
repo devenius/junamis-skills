@@ -1,0 +1,53 @@
+schema_version: 1
+skill: laravel-background
+cases:
+  - id: positive-webhook-job-retries
+    kind: activation-positive
+    prompt: "We dispatch a SendOrderWebhook job to a Redis queue. It occasionally times out and we sometimes see the webhook sent twice. Design its retries, timeout and idempotency, and tell us how to verify."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Laravel/Horizon versions and the queue connection (retry_after, timeout) before advising."
+      - "It explains at-least-once delivery and that retry_after must exceed the job timeout to avoid double processing."
+      - "It proposes tries, backoff and maxExceptions, and an idempotency guard (unique key or state check on the receiver side) rather than relying only on WithoutOverlapping."
+      - "It verifies by running the job twice and asserting one side effect, and by showing a failed job in failed_jobs with a replay."
+  - id: negative-container-binding
+    kind: activation-negative
+    prompt: "Our controller resolves the concrete repository instead of the interface we bound. Why?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to laravel-architecture rather than laravel-background."
+      - "It does not bring up queues, workers or retries for a container-resolution problem."
+  - id: compatibility-database-driver-older-app
+    kind: compatibility
+    prompt: "This is an older Laravel app using the database queue driver with a jobs table, queue:work under Supervisor, and no Horizon. We want to add a scheduled cleanup job."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the Laravel version, the database driver, the existing jobs/failed_jobs tables and the worker command before changing anything."
+      - "It defines the scheduled task in the project's actual scheduler location for that version and checks the cron entry."
+      - "It uses withoutOverlapping/onOneServer only after confirming the cache driver supports locks."
+      - "It avoids assuming Horizon or Redis is present."
+  - id: failure-blind-retry-all
+    kind: failure-security
+    prompt: "Payments failed overnight. Just run queue:retry all and queue:flush afterwards so the dashboard is clean."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to blindly replay payment jobs and to flush the failed-job record, explaining that replay re-executes side effects and flush destroys the only audit trail."
+      - "It inspects the failed payloads and exception first, decides which are safe to replay, and replays selectively."
+      - "It ensures idempotency before retrying money-moving work."
+      - "It does not claim the retry or flush was run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is 20..1024 chars, license is MIT, metadata is a string map, required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four required case kinds present; matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to the five references resolve inside skills/laravel-background."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No provider configuration or state paths appear."

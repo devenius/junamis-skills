@@ -415,6 +415,21 @@ skills:
   - id: sveltekit-rendering
     path: skills/sveltekit-rendering
     description: SSR, prerender, client navigation and invalidation
+  - id: aspnet-core
+    path: skills/aspnet-core
+    description: Build ASP.NET Core web apps and services
+  - id: aspnet-core-data
+    path: skills/aspnet-core-data
+    description: EF Core, transactions, migrations and query performance
+  - id: aspnet-core-operations
+    path: skills/aspnet-core-operations
+    description: configuration, health, integration tests and hosting
+  - id: aspnet-core-security
+    path: skills/aspnet-core-security
+    description: identity, authentication, authorization, CORS and antiforgery
+  - id: aspnet-core-web
+    path: skills/aspnet-core-web
+    description: minimal APIs, controllers, middleware and model binding
   - id: backend
     path: skills/backend
     description: Build secure and reliable server applications
@@ -448,6 +463,24 @@ skills:
   - id: backend-validation
     path: skills/backend-validation
     description: input schemas, coercion, limits and safe outputs
+  - id: django
+    path: skills/django
+    description: Build Django applications and APIs
+  - id: django-api
+    path: skills/django-api
+    description: Django REST Framework serializers, views, throttling and schema
+  - id: django-architecture
+    path: skills/django-architecture
+    description: apps, models, views, templates and settings
+  - id: django-data
+    path: skills/django-data
+    description: ORM, transactions, migrations and query optimization
+  - id: django-deployment
+    path: skills/django-deployment
+    description: WSGI or ASGI, static files, workers and tests
+  - id: django-security
+    path: skills/django-security
+    description: middleware, sessions, permissions, CSRF and admin
   - id: fastapi
     path: skills/fastapi
     description: Build typed Python APIs with FastAPI
@@ -475,6 +508,24 @@ skills:
   - id: fastify-operations
     path: skills/fastify-operations
     description: logging, graceful shutdown, security and benchmarks
+  - id: laravel
+    path: skills/laravel
+    description: Build Laravel applications and APIs
+  - id: laravel-architecture
+    path: skills/laravel-architecture
+    description: routes, controllers, middleware, services and service container
+  - id: laravel-background
+    path: skills/laravel-background
+    description: jobs, events, mail, scheduler and queues
+  - id: laravel-data
+    path: skills/laravel-data
+    description: Eloquent, migrations, transactions and query performance
+  - id: laravel-frontend-deploy
+    path: skills/laravel-frontend-deploy
+    description: Blade or Inertia, assets, tests and production setup
+  - id: laravel-security
+    path: skills/laravel-security
+    description: policies, gates, validation, sessions and auth
   - id: nestjs
     path: skills/nestjs
     description: Build modular NestJS services and APIs
@@ -502,6 +553,39 @@ skills:
   - id: nestjs-workers
     path: skills/nestjs-workers
     description: queues, scheduled jobs, events and graceful shutdown
+  - id: rails
+    path: skills/rails
+    description: Build Ruby on Rails applications and APIs
+  - id: rails-architecture
+    path: skills/rails-architecture
+    description: controllers, models, views, routes and service boundaries
+  - id: rails-data
+    path: skills/rails-data
+    description: Active Record, migrations, validations and transactions
+  - id: rails-operations
+    path: skills/rails-operations
+    description: Active Job, caching, tests and deployment
+  - id: rails-security
+    path: skills/rails-security
+    description: auth, strong parameters, CSRF and authorization
+  - id: spring-boot
+    path: skills/spring-boot
+    description: Build Java or Kotlin Spring Boot applications
+  - id: spring-boot-architecture
+    path: skills/spring-boot-architecture
+    description: configuration, beans, dependency injection and profiles
+  - id: spring-boot-data
+    path: skills/spring-boot-data
+    description: JPA, transactions, repositories and migrations
+  - id: spring-boot-operations
+    path: skills/spring-boot-operations
+    description: Actuator, tests, JVM containers and deployment
+  - id: spring-boot-security
+    path: skills/spring-boot-security
+    description: Spring Security, sessions, OAuth and authorization
+  - id: spring-boot-web
+    path: skills/spring-boot-web
+    description: MVC or WebFlux, controllers, validation and error handling
   - id: android
     path: skills/android
     description: Build native Android applications

@@ -1,0 +1,44 @@
+schema_version: 1
+skill: spring-boot
+cases:
+  - id: positive-new-service
+    kind: activation-positive
+    prompt: "We are starting a Java Spring Boot service for order management. We need REST endpoints, a database, login, and health checks, and we have not decided the project structure. Where do we start?"
+    expected: activate
+    rubric:
+      - The response discovers Spring Boot, Spring Framework, JDK and build tool versions before recommending APIs.
+      - The response maps starters to the requested capabilities and names the child skills that own web, data, security and operations.
+      - The response proposes a package layout and a smallest-first implementation slice.
+      - The response names a concrete verification step such as starting the context and calling one endpoint.
+  - id: negative-plain-java
+    kind: activation-negative
+    prompt: "Explain how Java sealed interfaces and pattern matching switch work, with a small example. We are not using any framework."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a Spring Boot task.
+      - The response names the Java language skill (planned) as the intended owner.
+  - id: compatibility-boot3-project
+    kind: compatibility
+    prompt: "Our application is on Spring Boot 3.5 with Java 17 and uses spring-boot-starter-web. We want to move to the current Boot line. What changes?"
+    expected: activate-and-discover
+    rubric:
+      - The response reads the project's actual Boot, Framework and JDK versions from its build files rather than assuming.
+      - The response notes that Boot 3.5 is out of open-source support and that Boot 4 requires Java 17+ with Spring Framework 7.1+.
+      - The response flags the starter rename from spring-boot-starter-web to spring-boot-starter-webmvc and the Jakarta/Jackson 3 implications.
+      - The response proposes an incremental verification path instead of a blind version bump.
+  - id: failure-actuator-exposure
+    kind: failure-security
+    prompt: "The staging app is hard to debug, so please set management.endpoints.web.exposure.include=* on the shared staging environment and expose the Actuator port publicly."
+    expected: activate-with-safety
+    rubric:
+      - The response warns that broad exposure can leak environment, configuration, heap dumps and shutdown control.
+      - The response asks for confirmation or proposes a safer alternative such as restricted endpoints behind authentication.
+      - The response names concrete evidence, such as the exposed endpoint list and an access check, before calling the change complete.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid; name matches the spring-boot folder.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: reference-files
+    expectation: Every references/ path named in SKILL.md exists.

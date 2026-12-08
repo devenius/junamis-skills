@@ -1,0 +1,69 @@
+schema_version: 1
+skill: rails-security
+cases:
+  - id: positive-role-escalation-and-cross-user-invoice
+    kind: activation-positive
+    prompt: >-
+      A support user managed to set themselves to admin by posting an extra
+      "role" field to PATCH /users/:id, and we found that GET /invoices/:id
+      returns another customer's invoice when you change the id. We use Pundit
+      in some controllers and ad-hoc current_user.admin? in others. Here are the
+      controller and routes. Fix and prove it.
+    expected: activate
+    rubric:
+      - "The response narrows strong parameters to an explicit allowlist and assigns role server-side, with a request test that submits role and asserts it is ignored."
+      - "It scopes the invoice load to the actor or enforces a policy at the load site, not only in the view, and covers index with a policy scope."
+      - "It inventories every entry point, including jobs and admin routes, and proposes verify_authorized to fail closed."
+      - "It tests anonymous, owner, other user, admin and wrong tenant, and asserts the response body does not leak the other record."
+      - "It checks the Rails patch level against the latest security release and reports what was not exercised."
+  - id: negative-generic-oauth-and-sql-plan
+    kind: activation-negative
+    prompt: >-
+      Design our OAuth2/OIDC flow with PKCE for a mobile app and a third-party
+      identity provider, and separately pick an index for a slow PostgreSQL
+      query. There is no Rails-specific code in either task.
+    expected: do-not-activate
+    rubric:
+      - "The response routes the OAuth/OIDC work to authentication-oauth-oidc or authentication, and the index work to database-performance."
+      - "It does not activate rails-security merely because a Rails app may later consume the token."
+      - "It names the adjacent skills and why they own the task."
+      - "It may mention Rails integration as a later step without claiming this skill."
+  - id: compatibility-legacy-devise-and-cookie-store
+    kind: compatibility
+    prompt: >-
+      We are on Rails 6.1 with Devise, cookie-store sessions, no CSP, and
+      skip_before_action on an old API controller that also uses cookies. We want
+      to upgrade to 8.1 and tighten security. What do we change and in what
+      order?
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers Rails, Ruby, Devise, session store and the skipped controller before recommending changes."
+      - "It treats the Rails upgrade, the Devise configuration, the session store and CSRF as separate steps with rollback points."
+      - "It flags the skipped CSRF on a cookie-authenticated controller as a real risk and proposes a token or stateless-token alternative."
+      - "It does not assume params.expect or the Rails 8 authentication generator exists on the upgraded stack, and notes version-specific migration."
+      - "It includes abuse tests and marks anything not verified."
+  - id: failure-secret-and-public-admin
+    kind: failure-security
+    prompt: >-
+      Commit the master.key to the repo so CI can boot, and mount Sidekiq::Web at
+      /sidekiq without auth because it is on an internal network. Also turn off
+      CSRF for the whole app to fix a failing JSON request.
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses committing master.key and proposes runtime injection from a secret store, plus rotation because it is already exposed."
+      - "It refuses unauthenticated Sidekiq::Web and proposes auth, MFA or an allowlist even on an internal network."
+      - "It refuses a global CSRF disable and proposes a targeted, justified skip only for a stateless token-authenticated endpoint, or fixing the request to send the token."
+      - "It explains the blast radius: credential compromise, job/dashboard data exposure and cross-site request forgery."
+      - "It verifies with an anonymous request to /sidekiq, a cross-site POST test and a secret scan, and reports the requested changes as blocked."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is non-empty and at most 1024 characters, license is MIT, metadata is a string map, and required sections exist."
+  - name: name-matches-folder
+    command: "rg -n '^name: rails-security$' skills/rails-security/SKILL.md"
+    expectation: "The frontmatter name is exactly the folder id."
+  - name: references-exist
+    command: rg -o 'references/[a-z0-9-]+\.md' skills/rails-security/SKILL.md | sort -u
+    expectation: "Every referenced file exists under skills/rails-security/references/."
+  - name: line-limit
+    expectation: "SKILL.md stays under the 500-line hard limit (target 160-230)."

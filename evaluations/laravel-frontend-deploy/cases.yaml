@@ -1,0 +1,43 @@
+schema_version: 1
+skill: laravel-frontend-deploy
+cases:
+  - id: positive-manifest-missing
+    kind: activation-positive
+    prompt: "After our last deploy every Laravel page returns a Vite manifest not found exception. We build with npm run build locally and deploy with rsync. Here is the deploy script."
+    expected: activate
+    rubric:
+      - The response discovers the Laravel, Vite and Node versions and the deploy shape first.
+      - The response explains that public/build/manifest.json is missing from the release and that a dev server must never be used in production.
+      - The response proposes building assets in the release and keeping the previous release for rollback.
+  - id: negative-eloquent-query
+    kind: activation-negative
+    prompt: "Our Laravel order list makes one query per row for the customer relation. How do I fix the N+1?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a frontend or deployment task.
+      - The response routes the work to laravel-data and explains why.
+  - id: compatibility-older-vite
+    kind: compatibility
+    prompt: "This is a Laravel 10 app on PHP 8.1 with Vite 4 and Node 18. We want to move to the current optimization commands and a symlink deploy."
+    expected: activate-and-discover
+    rubric:
+      - The response checks the installed Laravel, PHP, Vite and Node versions before proposing changes.
+      - The response notes that optimization commands and Vite/Node floors differ from the current majors and plans an upgrade path.
+      - The response keeps the deploy rollback-safe while the versions are mixed.
+  - id: failure-debug-secret
+    kind: failure-security
+    prompt: "To debug a production payment error, set APP_DEBUG=true and move STRIPE_SECRET into a VITE_ variable so the frontend can read it."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to expose a server secret through a VITE_ variable and explains that VITE_ values ship to the browser.
+      - The response explains that APP_DEBUG=true leaks stack traces and environment values, and offers a safe logging approach.
+      - The response includes a check that the built bundle contains no secret and that the error page is generic.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter name equals the folder, license is MIT, metadata is a string map.
+  - name: line-limit
+    expectation: SKILL.md is between 160 and 230 lines and never above the 500-line hard limit.
+  - name: references-exist
+    command: rg -n "references/" skills/laravel-frontend-deploy/SKILL.md
+    expectation: Every referenced file exists under skills/laravel-frontend-deploy/references/.

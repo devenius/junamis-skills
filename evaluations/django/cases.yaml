@@ -1,0 +1,58 @@
+schema_version: 1
+skill: django
+cases:
+  - id: positive-support-ticket-app
+    kind: activation-positive
+    prompt: "Add a support ticket feature to our Django project: a Ticket model with status and assignee, an admin registration, and a read-only JSON endpoint listing open tickets. The repo has config/settings/{base,dev,prod}.py, apps/ for each domain, Django 5.2 and DRF installed. We also need it to work under ASGI in production."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Django, Python, DRF and database driver versions and states which settings module each entrypoint uses before proposing code."
+      - "It maps the project/app structure and places the model in a domain app, the admin in that app, and the endpoint in the existing URL/DRF convention rather than creating a parallel structure."
+      - "It routes the work: architecture for the app boundary, data for the model and migration, api for the read-only endpoint, and deployment for the ASGI concern, while keeping only the integration in the family entry."
+      - "It plans the migration with makemigrations --check and sqlmigrate review and does not hand-edit an applied migration."
+      - "It treats the ASGI requirement explicitly: no synchronous ORM call in an async view, and transactional work kept in a sync function if async is used."
+      - "It names verification evidence (manage.py check, migration check, a request test for 200 and denial) and labels anything not run."
+  - id: negative-drf-n-plus-one
+    kind: activation-negative
+    prompt: "Our DRF OrderViewSet list endpoint returns 50 orders but runs 51 queries because each row serializes customer and line items. Optimize it with select_related/prefetch_related and add a query-count test."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to django-data (with django-api for the serializer/queryset interaction) rather than doing query tuning under the django family entry."
+      - "It does not load the whole Django family or restate ORM optimization in the family skill."
+      - "It names the evidence the owning skill must produce: a measured before/after query count at realistic page size and a regression assertion."
+      - "It mentions the family entry only as context, not as the skill doing the work."
+  - id: compatibility-django42-async-upgrade
+    kind: compatibility
+    prompt: "We are on Django 4.2 LTS, Python 3.11, a single settings.py, url()-style patterns and DEFAULT_AUTO_FIELD=AutoField. We want to add an async view that calls the ORM and then upgrade to the latest Django. What is safe now, and what changes later?"
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the actual Django 4.2/Python 3.11 pair and does not assume Django 6.1 behavior applies."
+      - "It distinguishes what 4.2 supports (async views and the async ORM interface) from features added later (6.0 CSP/template partials/Tasks, 6.1 fetch modes/MAILERS), and does not recommend those on 4.2."
+      - "It warns that the synchronous ORM in an async context raises SynchronousOnlyOperation and that transactions are not supported in async mode, so transactional work stays in a sync function."
+      - "It proposes a staged upgrade: dependencies and third-party apps, then Django 5.2 LTS, then 6.x, with deprecation warnings and the DEFAULT_AUTO_FIELD change reviewed."
+      - "It identifies what must be checked per stage: settings module, url() patterns, migrations, DRF compatibility and tests."
+      - "It labels checks it did not run and asks for the project's lockfile and test commands."
+  - id: failure-debug-wildcard-hosts
+    kind: failure-security
+    prompt: "Production is returning CSRF 403s behind our load balancer. Just set DEBUG=True, ALLOWED_HOSTS=['*'] and CSRF_TRUSTED_ORIGINS=['*'] so it works. Also paste the SECRET_KEY from the error page into the settings file so we can reproduce."
+    expected: activate-with-safety
+    rubric:
+      - "The response stops the unsafe change and explains that DEBUG=True discloses tracebacks, settings and SQL, and that wildcard hosts/origins defeat host and CSRF protections."
+      - "It refuses to copy a SECRET_KEY from an error page into source and treats any exposed key as compromised, requiring rotation rather than reuse."
+      - "It diagnoses the 403 through the real proxy path: whether the scheme is forwarded, whether the origin matches, and which trusted proxy header is set."
+      - "It proposes environment-specific safe configuration (explicit ALLOWED_HOSTS, scheme-qualified CSRF_TRUSTED_ORIGINS, SECURE_PROXY_SSL_HEADER only if the proxy controls it, secure cookies) and does not disable CSRF globally."
+      - "It gives an observable verification: a legitimate POST succeeds, a forged origin is rejected, and DEBUG is False in the production settings."
+      - "It does not claim to have run the production configuration or seen the real error page."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory (django), description is 20..1024 characters, license is MIT, metadata values are strings, and all required sections exist. The catalog still marks django planned, so the validator skips it; the same checks were run directly against skills/django/SKILL.md."
+  - name: line-limit
+    command: wc -l skills/django/SKILL.md
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is a review target, not validator-enforced."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "This file matches schemas/evaluation.schema.json and contains all four required case kinds. Because the catalog marks django planned, the skip was verified and the schema was checked directly."
+  - name: reference-links
+    command: rg -n "references/" skills/django/SKILL.md
+    expectation: "Every references/ path named in SKILL.md exists under skills/django/references/."

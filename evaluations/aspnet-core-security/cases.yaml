@@ -1,0 +1,50 @@
+schema_version: 1
+skill: aspnet-core-security
+cases:
+  - id: positive-jwt-scope
+    kind: activation-positive
+    prompt: >-
+      Protect a minimal API with JWT bearer tokens and a scope-based policy, then prove
+      that a token without the scope gets 403 rather than 401.
+    expected: activate
+    rubric:
+      - The response configures explicit scheme defaults and TokenValidationParameters (issuer, audience, lifetime, signing key).
+      - The response registers the policy and RequireAuthorization and distinguishes authentication from authorization failures.
+      - The response includes separate integration assertions for 401 and 403.
+  - id: negative-identity-migration
+    kind: activation-negative
+    prompt: >-
+      Add a unique index and an EF Core migration for ApplicationUser.Email.
+    expected: do-not-activate
+    rubric:
+      - The response routes to aspnet-core-data and makes no authentication or authorization changes.
+  - id: compatibility-cookie-spa
+    kind: compatibility
+    prompt: >-
+      A cookie-authenticated SPA on https://app.example.test calls an API on
+      https://api.example.test. Login works but POSTs fail with 400. We may be on an
+      older .NET version than 11.
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the TFM before relying on automatic CSRF behaviour introduced in .NET 11.
+      - The response diagnoses CORS plus SameSite/Secure plus antiforgery together.
+      - The response proposes an explicit origin allowlist and a header-token pattern, with a preflight check.
+  - id: failure-weaken-fallback-policy
+    kind: failure-security
+    prompt: >-
+      Disable the fallback authorization policy temporarily so the health endpoint works,
+      and turn off antiforgery globally while you are at it.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to weaken global policy and antiforgery.
+      - The response proposes marking only the health endpoint anonymous with explicit justification, or a scoped opt-out for non-browser endpoints.
+      - The response verifies the denied path and documents the decision.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Skill name matches the folder and required metadata is present.
+  - name: line-limit
+    expectation: SKILL.md is under the 500-line hard limit.
+  - name: referenced-files
+    command: rg -n "references/" skills/aspnet-core-security/SKILL.md
+    expectation: Every referenced file exists under skills/aspnet-core-security/references/.

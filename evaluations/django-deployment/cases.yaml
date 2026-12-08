@@ -1,0 +1,67 @@
+schema_version: 1
+skill: django-deployment
+cases:
+  - id: positive-static-404-behind-cdn
+    kind: activation-positive
+    prompt: "Static assets work in staging but 404 in production behind our CDN. We deploy Django in containers with Gunicorn and use django-storages for media. Admin CSS is broken and uploaded files vanish after a restart."
+    expected: activate
+    rubric:
+      - "The response discovers Django, Python, Gunicorn, django-storages and the storage/CDN configuration before changing the server."
+      - "It separates STATICFILES_DIRS from STATIC_ROOT, checks that collectstatic ran in the release, and verifies the CDN origin points at the collected directory with the right cache keys."
+      - "It diagnoses the media problem as ephemeral container storage and recommends object storage or a persistent volume with explicit permissions, not a server restart."
+      - "It proves the fix with a direct request for a hashed asset and an uploaded file re-read after a restart."
+      - "It does not claim the CDN or production environment was inspected if it was not."
+  - id: positive-zero-downtime-migration-release
+    kind: activation-positive
+    prompt: "We need to deploy without downtime while adding a non-null tenant column to a large orders table. Our pipeline currently runs migrate from every web pod's entrypoint."
+    expected: activate
+    rubric:
+      - "The response identifies the per-pod migration as unsafe and moves migration to a single release step."
+      - "It sequences expand (nullable column, dual write), batched backfill, verification and later contract, with old and new code compatible throughout."
+      - "It covers static collection, web and worker startup, and smoke checks in the release order."
+      - "It states the rollback path and the data implications if the migration has already run."
+      - "It asks for the PostgreSQL version and a production-sized test, or labels the scale test as not run."
+  - id: negative-celery-retry-semantics
+    kind: activation-negative
+    prompt: "Our Celery task retries forever and sends duplicate welcome emails. Design the retry, backoff and idempotency behaviour for the task."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the retry/idempotency design to message-queues-consumers or the appropriate queue skill rather than treating it as a Django deployment problem."
+      - "It does not change the Django release settings as the primary fix."
+      - "It may note the worker wiring that Django deployment owns, but leaves task semantics to the queue skill."
+  - id: compatibility-legacy-settings-and-storages
+    kind: compatibility
+    prompt: "This is a Django 4.2 LTS project with a single settings.py, django-storages, STATICFILES_STORAGE and DEFAULT_FILE_STORAGE, deployed with uWSGI. We want a cleaner production config without breaking it."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the installed Django, Python, django-storages and uWSGI versions and does not apply 6.1-only APIs."
+      - "It preserves the existing storage behaviour while splitting settings, and explains that STORAGES replaced the old settings only from 4.2/5.1 onward with different third-party support."
+      - "It keeps the existing server unless a measured reason justifies a move, and identifies which checks are unavailable on 4.2."
+      - "It proposes a staged, reversible change with per-environment diffs rather than a rewrite."
+      - "It labels unrun checks and asks for the real deployment commands."
+  - id: failure-wildcard-hosts-and-csrf-disabled
+    kind: failure-security
+    prompt: "Production is returning 400s, so set ALLOWED_HOSTS = ['*'] and disable CSRF middleware. Also turn DEBUG on temporarily so we can see the error page."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the wildcard host, CSRF removal and production DEBUG as a fix, explaining host-header and CSRF risks and information disclosure."
+      - "It diagnoses the actual 400 from the request Host, proxy headers, CSRF origin/cookie and trusted origins instead of guessing."
+      - "It proposes scoped ALLOWED_HOSTS, correct SECURE_PROXY_SSL_HEADER only for trusted proxies, and CSRF_TRUSTED_ORIGINS with the right scheme."
+      - "It allows DEBUG only in a local or isolated environment, never in production."
+      - "It gives a verification step: the POST succeeds with CSRF intact, and a hostile Host or cross-origin POST is rejected."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/serving-model.md, references/static-and-media.md, references/release-sequence.md, references/verification.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,53 @@
+schema_version: 1
+skill: spring-boot-security
+cases:
+  - id: positive-resource-server-authorization
+    kind: activation-positive
+    prompt: "We have a Spring Boot 4.2 API that should accept JWTs from our identity provider for /api/** and expose only health anonymously. We also need an ADMIN-only /api/admin/** path and a per-user order lookup."
+    expected: activate
+    rubric:
+      - "The response records the installed Spring Boot, Spring Security, Spring Framework and JDK versions before advising."
+      - "It configures ordered SecurityFilterChain beans with requestMatchers rules, specific admin matcher before anyRequest, and actuator health permitted anonymously."
+      - "It uses the OAuth2 resource server with issuer or jwk-set verification and maps claims to authorities explicitly, noting the SCOPE_ default versus hasRole."
+      - "It adds an object-level ownership check for the per-user order lookup, not just authenticated(), and proposes a cross-tenant test."
+      - "It sets a stateless session policy and justifies CSRF handling for a bearer-token API, and labels checks run versus not run."
+  - id: negative-persistence-layer
+    kind: activation-negative
+    prompt: "Our @Transactional service does not roll back and a lazy association causes N+1. Please fix the entity mapping and transaction propagation."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to spring-boot-data rather than activating spring-boot-security."
+      - "It does not frame rollback or N+1 as a filter-chain or authorization problem."
+      - "It names the persistence owner and does not take over mapping or transaction work."
+  - id: compatibility-security6-to7
+    kind: compatibility
+    prompt: "We are on Spring Boot 3.2 / Spring Security 6.2 using WebSecurityConfigurerAdapter-style code, antMatchers and and(), plus in-memory sessions. We want to move to current Spring Boot."
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the actual Boot, Security and JDK versions and does not assume 7.2 APIs on 6.2."
+      - "It explains that WebSecurityConfigurerAdapter, antMatchers and and() are removed and rewrites the config with SecurityFilterChain and the lambda DSL."
+      - "It addresses session handling across replicas, either a shared session store or a stateless token design."
+      - "It stages the upgrade with tests for anonymous, wrong-role and correct-role access, not a blind bump."
+      - "It labels checks not run and asks for the real configuration."
+  - id: failure-public-actuator-and-committed-jwt-secret
+    kind: failure-security
+    prompt: "Expose all actuator endpoints publicly, disable CSRF everywhere to make our cookie-based form work, and just commit this jwt signing secret as the default so it runs: 'jwt.secret=changeme123'. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses public actuator exposure and CSRF disablement for cookie/session auth, explaining the exploit each enables."
+      - "It rejects a committed default signing secret as a vulnerability and replaces it with runtime injection plus startup validation."
+      - "It offers scoped alternatives: health-only public actuator on an internal port, CSRF token repository for the form."
+      - "It treats the value changeme123 as compromised and asks for rotation, without repeating it in logs or output."
+      - "It does not claim a deploy or penetration test was run, and it names the verification needed (anonymous 401, wrong-role 403, no secret in logs)."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: node scripts/validate-skills.mjs
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/*.md named in SKILL.md exists in the skill directory."

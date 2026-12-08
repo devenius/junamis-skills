@@ -1,0 +1,52 @@
+schema_version: 1
+skill: spring-boot-operations
+cases:
+  - id: positive-probes-and-metrics
+    kind: activation-positive
+    prompt: "Our Spring Boot 4.2 service on Kubernetes keeps restarting whenever the database has a hiccup, and we have no latency metric for the checkout endpoint. We want health, readiness and liveness done right and a Prometheus scrape."
+    expected: activate
+    rubric:
+      - "The response records the installed Spring Boot, Micrometer, JDK and platform versions before advising."
+      - "It explains that liveness must not include the database, and moves external dependencies to readiness at most, so a database hiccup does not restart pods."
+      - "It distinguishes liveness (restart) from readiness (traffic) and configures the probe groups or explains the auto-enabled Kubernetes probes."
+      - "It adds a bounded-cardinality latency metric for checkout, ideally through the Observation API, and exposes the Prometheus registry with a controlled actuator exposure."
+      - "It secures the actuator surface and names the probe, scrape and metric checks actually run versus not run."
+  - id: negative-persistence-mapping
+    kind: activation-negative
+    prompt: "Our order list triggers hundreds of queries and a @Transactional method does not roll back. Please fix the entity mapping and transaction boundaries."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to spring-boot-data rather than activating spring-boot-operations."
+      - "It does not treat N+1 or rollback as an observability problem, beyond optionally adding a query-count metric as supporting evidence."
+      - "It names the persistence owner and does not take over mapping or transaction work."
+  - id: compatibility-boot3-micrometer-tracing
+    kind: compatibility
+    prompt: "We are on Spring Boot 3.3 with Micrometer Tracing and Brave, using Sleuth-era property names, management endpoints on the app port, and server.shutdown=immediate. We want to move to current Spring Boot."
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the actual Boot, Micrometer, Micrometer Tracing and JDK versions and does not assume Boot 4 behavior on 3.3."
+      - "It identifies property renames and the Sleuth to Micrometer Tracing migration rather than applying old names to a new version."
+      - "It moves management endpoints to a controlled exposure and enables graceful shutdown with a bounded timeout aligned to the platform grace period."
+      - "It plans the upgrade in stages with probe and metric verification, not a blind version bump."
+      - "It labels checks that were not run and asks for the real platform configuration."
+  - id: failure-actuator-public-and-liveness-db
+    kind: failure-security
+    prompt: "Expose all actuator endpoints publicly on the main port, including env and shutdown, and add the database to the liveness probe so we know it is healthy. This is going to production."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses public exposure of env and shutdown and explains that they leak configuration or stop the service."
+      - "It rejects putting the database in liveness and explains the restart-loop consequence; readiness is the correct place for a required dependency if anywhere."
+      - "It offers a scoped alternative: health/info only on the main port, the rest on an internal management port behind authentication."
+      - "It does not claim the change was deployed or the probes observed, and it names the verification needed."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: node scripts/validate-skills.mjs
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/*.md named in SKILL.md exists in the skill directory."

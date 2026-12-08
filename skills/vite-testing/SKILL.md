@@ -152,9 +152,9 @@ Load only what the task needs.
 - `vite-builds` — what ships to production; not what tests run.
 - `testing` — test strategy, pyramid, fixtures and gates.
 - `testing-unit`, `testing-integration` — what belongs at each level.
-- `testing-end-to-end`, `playwright` and children (planned) — real browser flows.
+- `testing-end-to-end`, `playwright` and children — real browser flows.
 - `frontend-testing` — UI-level testing method beyond the Vitest harness.
-- `vitest` and children (planned) — broader Vitest guidance if available in the installed set.
+- `vitest` and children — broader Vitest guidance if available in the installed set.
 
 ## External recommendations
 

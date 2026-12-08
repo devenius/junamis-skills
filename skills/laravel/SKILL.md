@@ -170,7 +170,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - Children, all ready: `laravel-architecture`, `laravel-data`, `laravel-security`, `laravel-background`, `laravel-frontend-deploy` — select with the table above.
 - `backend`, `backend-architecture`, `backend-http-api`, `backend-validation`, `backend-data-access`, `backend-background-work` — server-side context Laravel implements.
 - `database`, `database-migrations`, `database-transactions`; `authentication`, `authentication-authorization`; `security`, `security-secrets`; `testing`; `vite`, `frontend`; `devops`, `devops-deployment`; `observability-logging`.
-- `php` and `message-queues-consumers` (planned) — record the gap rather than inventing the guidance.
+- `php` and `message-queues-consumers` — record the gap rather than inventing the guidance.
 
 ## External recommendations
 

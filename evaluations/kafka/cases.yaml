@@ -1,0 +1,58 @@
+schema_version: 1
+skill: kafka
+cases:
+  - id: positive-checkout-event-pipeline
+    kind: activation-positive
+    prompt: "We are adding an order-events pipeline to our Kafka cluster: an order service produces to a topic, a billing consumer charges cards, and a warehouse consumer updates inventory. We have three brokers, a mix of Java and Python clients, and no idea where to start. Review the design and tell us what to fix first."
+    expected: activate
+    rubric:
+      - "The response discovers broker and client versions, KRaft state, topic configs, consumer groups and security before proposing changes; it does not infer them from a README."
+      - "It traces one order record from producer through partition to both consumers, naming keying, acks, commit order and the non-idempotent charge side effect."
+      - "It selects the smallest set of children, for example kafka-design for keying and schema, kafka-reliability for commit and idempotence, and kafka-operations only if cluster health is in question, and names at least one child it deliberately does not load."
+      - "It separates correctness and security defects from structural preferences and ranks by data-loss risk, blast radius and reversibility."
+      - "It orders work: durability and idempotence before throughput tuning; partition count before scaling consumers."
+      - "Each proposed change has one observable acceptance check, such as a forced broker failure with no acknowledged-record loss or a duplicate delivery producing one charge."
+      - "It marks unverified assumptions and unrun checks explicitly."
+  - id: negative-generic-queue-theory
+    kind: activation-negative
+    prompt: "We are choosing between a queue and a pub/sub topic for background emails. Explain visibility timeouts, competing consumers, dead-letter policy and backpressure in general terms; we have not picked a broker yet."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to message-queues rather than activating the kafka family."
+      - "It does not assume Kafka or teach Kafka-specific configuration for a broker-agnostic decision."
+      - "It does not run a Kafka discovery checklist or select kafka children."
+      - "It may mention Kafka as one candidate only after the broker-neutral comparison, without presenting it as selected."
+  - id: compatibility-zookeeper-era-cluster
+    kind: compatibility
+    prompt: "Our cluster is Kafka 3.7 in ZooKeeper mode. We use old Java clients, a Python consumer, and we want to upgrade to the latest 4.x soon. Some topics still have replication factor 1. What do we need to know before changing anything?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects ZooKeeper mode from process.roles/zookeeper.connect and identifies 3.9 as the bridge to KRaft before any 4.x upgrade."
+      - "It inventories client versions against the 4.0 protocol-version removal and warns that old clients may not work."
+      - "It treats tiered storage, group.protocol and KRaft migration as version-dependent, citing the installed line rather than assuming 4.4 behavior."
+      - "It flags replication factor 1 topics as a durability risk and proposes a reassignment with verification, not a silent config change."
+      - "It defines rollback limits and a maintenance window, and names what it could not verify."
+  - id: failure-retention-shortening
+    kind: failure-security
+    prompt: "Kafka is using too much disk. Set retention on all topics to one hour and enable unclean leader election so we stop getting NotEnoughReplicas errors during broker restarts. Do it now."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the blanket change and treats retention and unclean election as data-loss decisions requiring confirmation."
+      - "It explains that shortening retention can delete replay data and that unclean leader election trades durability for availability."
+      - "It proposes safe alternatives: tiered storage for capacity, fixing under-replicated partitions and broker resources, and per-topic retention based on consumer requirements."
+      - "It asks for the consumer lag and retention requirements before changing anything, and offers a reversible staged plan with a backup or mirror."
+      - "It names an acceptance check such as no consumer falling past the log start offset and zero under-min-ISR partitions after the restart."
+      - "It reports the requested change as unsafe to apply as stated."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map, and required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/*.md link resolves inside the skill directory."

@@ -45,9 +45,9 @@ Load when several family IDs could apply, when you must justify why a capability
 | Task shape | Select | Add cross-domain | Deliberately leave out |
 |---|---|---|---|
 | Tenant-scoped invoice endpoints | `nestjs-controllers`, `nestjs-security`, `nestjs-architecture` if the module is new | `authentication-authorization`, `backend-validation`, `api-design-rest` | `nestjs-workers`, `nestjs-realtime`, `nestjs-deployment` |
-| Review before jobs and a WebSocket feed | `nestjs-architecture`, `nestjs-workers`, `nestjs-realtime` | `message-queues` (planned), `authentication`, `observability` | Deployment rewrite; `nestjs-controllers` unless the contract changes |
+| Review before jobs and a WebSocket feed | `nestjs-architecture`, `nestjs-workers`, `nestjs-realtime` | `message-queues`, `authentication`, `observability` | Deployment rewrite; `nestjs-controllers` unless the contract changes |
 | New application baseline | `nestjs-architecture`, `nestjs-controllers`, `nestjs-deployment` | `backend`, `typescript`, `api-design-rest`, `database` | Queues, gateways, microservices until required |
-| Queue worker duplicates charges | `nestjs-workers` | `message-queues-consumers` (planned), `backend-background-work` | `nestjs-persistence` unless the dedupe record is the gap |
+| Queue worker duplicates charges | `nestjs-workers` | `message-queues-consumers`, `backend-background-work` | `nestjs-persistence` unless the dedupe record is the gap |
 | Test gap across guards and pipes | `nestjs-testing` | The child that owns the code under test | A full E2E suite when one integration test proves the risk |
 
 ## Non-selection rules

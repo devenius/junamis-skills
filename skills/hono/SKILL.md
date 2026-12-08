@@ -34,7 +34,7 @@ Outcome: a recorded stack inventory, one primary child selected with reasons, a 
 - The problem is narrowly about auth, CORS, CSRF, secure headers, rate limits, error envelopes or request tests: use `hono-security-testing`.
 - The task is Cloudflare account, WAF, DNS, Workers deployment or platform operations: use `cloudflare`, `cloudflare-workers` or `devops-deployment`.
 - The task is generic HTTP semantics, resource naming, pagination or error schema: use `backend-http-api` or `api-design`.
-- The task is choosing a database, identity provider, queue or hosting platform: use `database`, `authentication`, `message-queues` (planned) or `devops`.
+- The task is choosing a database, identity provider, queue or hosting platform: use `database`, `authentication`, `message-queues` or `devops`.
 - The service is failing in production right now: stabilise and roll back with `reliability-incident-response`.
 
 ## Project discovery
@@ -83,7 +83,7 @@ If `package.json` and the lockfile disagree, treat the lockfile as the installed
 | What APIs and bindings exist here, and what breaks when code moves? | `hono-runtime` | Adapter choice, `c.env`, Cloudflare/Deno/Bun/Node services, limits, streaming, `waitUntil`, cold starts, portability |
 | Who may call this, what may they send, and what happens on failure? | `hono-security-testing` | Bearer/basic/JWT/cookie auth, authorization and tenancy, CORS/CSRF, secure headers, body limits, rate limits, error envelope, `app.request` denial tests |
 
-Cross-domain composition, only as required: `backend`/`backend-http-api` for HTTP semantics; `typescript`/`typescript-contracts` for typed context and client contracts; `nodejs`/`nodejs-runtime` for the Node adapter and compatibility; `api-design`/`api-design-rest` for resources, errors and versioning; `authentication`/`authentication-authorization` for identity and policy; `database`/`database-transactions` for persistence; `message-queues` (planned) for background work; `testing`/`testing-integration` for strategy; `observability`/`observability-logging` for telemetry; `cloudflare`/`cloudflare-workers` only for a Cloudflare target. Do not load all of them for one route.
+Cross-domain composition, only as required: `backend`/`backend-http-api` for HTTP semantics; `typescript`/`typescript-contracts` for typed context and client contracts; `nodejs`/`nodejs-runtime` for the Node adapter and compatibility; `api-design`/`api-design-rest` for resources, errors and versioning; `authentication`/`authentication-authorization` for identity and policy; `database`/`database-transactions` for persistence; `message-queues` for background work; `testing`/`testing-integration` for strategy; `observability`/`observability-logging` for telemetry; `cloudflare`/`cloudflare-workers` only for a Cloudflare target. Do not load all of them for one route.
 
 ### Baseline review
 
@@ -153,7 +153,7 @@ Children, advisory and independently selectable:
 - `hono-runtime` — adapters, bindings, platform limits, streaming and portability.
 - `hono-security-testing` — auth, authorization, CORS, CSRF, headers, error handling and request tests.
 
-Cross-domain, only as required: `backend`, `backend-http-api`, `backend-validation`; `typescript`, `typescript-contracts`; `nodejs`, `nodejs-runtime`; `api-design`, `api-design-rest`; `authentication`, `authentication-authorization`; `database`, `database-transactions`; `message-queues` (planned); `testing`, `testing-integration`; `observability`, `observability-logging`; `cloudflare`, `cloudflare-workers`, `vercel`; `devops-deployment`; `reliability-incident-response`.
+Cross-domain, only as required: `backend`, `backend-http-api`, `backend-validation`; `typescript`, `typescript-contracts`; `nodejs`, `nodejs-runtime`; `api-design`, `api-design-rest`; `authentication`, `authentication-authorization`; `database`, `database-transactions`; `message-queues`; `testing`, `testing-integration`; `observability`, `observability-logging`; `cloudflare`, `cloudflare-workers`, `vercel`; `devops-deployment`; `reliability-incident-response`.
 
 ## External recommendations
 

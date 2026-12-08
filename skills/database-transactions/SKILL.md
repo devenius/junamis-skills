@@ -38,7 +38,7 @@ Do not activate for a slow query without contention, schema design, or backup an
 | The rollout of a constraint or backfill needs sequencing | `database-migrations` |
 | Backup, restore, replication or failover semantics | `database-reliability` |
 | Roles, grants or row-level security | `database-security` |
-| Cross-service delivery, sagas and exactly-once design | `message-queues` (planned) and `backend-resilience` |
+| Cross-service delivery, sagas and exactly-once design | `message-queues` and `backend-resilience` |
 | HTTP timeouts, circuit breakers or request-level retries | `backend-resilience` |
 | ORM session scope and unit-of-work mechanics | `backend-data-access` and the detected ORM skill |
 | Engine-specific lock internals | `postgresql-concurrency`; `mysql-performance`, `sqlite-concurrency`, `mongodb-operations` |
@@ -207,7 +207,7 @@ Load only what the task needs; genuinely planned cross-domain IDs are marked `(p
 | `postgresql-concurrency` | The target is PostgreSQL | PostgreSQL isolation and locking |
 | `backend-resilience` | Retry budget spans HTTP, jobs and the database | End-to-end policy |
 | `backend-data-access` | ORM session scope or unit of work is the question | Persistence seam |
-| `message-queues` (planned) | Outbox delivery, sagas or exactly-once across services | Distributed design |
+| `message-queues` | Outbox delivery, sagas or exactly-once across services | Distributed design |
 | `sql` | `ON CONFLICT`, `SKIP LOCKED` or dialect syntax is the question | Statement-level SQL |
 
 ## External recommendations

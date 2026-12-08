@@ -940,6 +940,30 @@ skills:
   - id: drizzle-schema
     path: skills/drizzle-schema
     description: typed columns, relations, constraints and dialect differences
+  - id: kafka
+    path: skills/kafka
+    description: Build Kafka event-streaming systems
+  - id: kafka-design
+    path: skills/kafka-design
+    description: topics, partitions, keys, schemas and consumer groups
+  - id: kafka-operations
+    path: skills/kafka-operations
+    description: lag, retention, replication and security
+  - id: kafka-reliability
+    path: skills/kafka-reliability
+    description: offsets, delivery, transactions and replay
+  - id: message-queues
+    path: skills/message-queues
+    description: Build reliable asynchronous messaging
+  - id: message-queues-consumers
+    path: skills/message-queues-consumers
+    description: retries, dead letters, concurrency and backpressure
+  - id: message-queues-design
+    path: skills/message-queues-design
+    description: delivery semantics, ordering, idempotency and outbox
+  - id: message-queues-operations
+    path: skills/message-queues-operations
+    description: queue depth, lag, tracing, replay and recovery
   - id: mongodb
     path: skills/mongodb
     description: Design and operate MongoDB document databases
@@ -1009,6 +1033,18 @@ skills:
   - id: prisma-schema
     path: skills/prisma-schema
     description: models, relations, constraints, mappings and generation
+  - id: rabbitmq
+    path: skills/rabbitmq
+    description: Build RabbitMQ messaging systems
+  - id: rabbitmq-design
+    path: skills/rabbitmq-design
+    description: exchanges, queues, routing keys and acknowledgments
+  - id: rabbitmq-operations
+    path: skills/rabbitmq-operations
+    description: clustering, monitoring, access and recovery
+  - id: rabbitmq-reliability
+    path: skills/rabbitmq-reliability
+    description: publisher confirms, dead letters, retries and prefetch
   - id: redis
     path: skills/redis
     description: Use Redis for caching, data structures and coordination
@@ -1141,6 +1177,24 @@ skills:
   - id: security-web-security
     path: skills/security-web-security
     description: XSS, CSRF, SSRF, injection and secure headers
+  - id: ai-applications
+    path: skills/ai-applications
+    description: Build model-powered application features
+  - id: ai-applications-evaluation
+    path: skills/ai-applications-evaluation
+    description: datasets, task metrics, regression and adversarial inputs
+  - id: ai-applications-llm-integration
+    path: skills/ai-applications-llm-integration
+    description: structured outputs, streaming, retries and provider abstractions
+  - id: ai-applications-mcp
+    path: skills/ai-applications-mcp
+    description: protocol, tool schemas, auth, errors and least privilege
+  - id: ai-applications-retrieval
+    path: skills/ai-applications-retrieval
+    description: embeddings, chunking, indexing, reranking and provenance
+  - id: ai-applications-safety
+    path: skills/ai-applications-safety
+    description: prompt injection, tool boundaries, privacy and human approvals
   - id: api-design
     path: skills/api-design
     description: Design interoperable APIs and contracts
@@ -1189,6 +1243,36 @@ skills:
   - id: email-security
     path: skills/email-security
     description: phishing and abuse resistance, links and attachments, header injection, tenant isolation, secrets, PII and consent
+  - id: payments
+    path: skills/payments
+    description: Build trustworthy payment integrations
+  - id: payments-billing
+    path: skills/payments-billing
+    description: subscriptions, invoices, refunds and failed payments
+  - id: payments-checkout
+    path: skills/payments-checkout
+    description: intent creation, pricing integrity and state machines
+  - id: payments-providers
+    path: skills/payments-providers
+    description: Stripe, Paystack, Flutterwave or detected gateway
+  - id: payments-security
+    path: skills/payments-security
+    description: avoid card handling, protect secrets and test mode separation
+  - id: payments-webhooks
+    path: skills/payments-webhooks
+    description: signatures, idempotency, reconciliation and out-of-order events
+  - id: realtime
+    path: skills/realtime
+    description: Build real-time and event-driven user features
+  - id: realtime-sse
+    path: skills/realtime-sse
+    description: event IDs, reconnection, proxy buffering and cleanup
+  - id: realtime-synchronization
+    path: skills/realtime-synchronization
+    description: ordering, duplicate handling, presence and backpressure
+  - id: realtime-websockets
+    path: skills/realtime-websockets
+    description: connection lifecycle, auth, rooms and reconnect
   - id: cypress
     path: skills/cypress
     description: Build Cypress browser tests

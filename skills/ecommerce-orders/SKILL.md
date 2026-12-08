@@ -35,7 +35,7 @@ The task belongs here when the question is **what state the order is in and how 
 | Cart totals, discounts and stock reservation | `ecommerce-cart`; the order freezes its result |
 | Product, variant and price data | `ecommerce-catalog` |
 | Warehouse allocation, shipment and returns receipt | `ecommerce-fulfillment` |
-| Provider SDK, payment method rendering and 3DS | `payments` (planned) |
+| Provider SDK, payment method rendering and 3DS | `payments` |
 | Back-office permissions, approvals and bulk order actions | `ecommerce-admin` |
 | Tax calculation and filing | Detected tax service |
 | Ledger accounting and revenue recognition | The finance system; this skill emits reconciled facts |
@@ -176,7 +176,7 @@ Load only what the task needs. `payments` is planned; use the first-party fallba
 | `ecommerce-cart` | Cart total and reservation feed the order | Cart pricing and stock hold |
 | `ecommerce-fulfillment` | Capture timing, shipment and returns interact | Allocation and receipt |
 | `ecommerce-admin` | Manual refunds, overrides and approvals | Back-office controls |
-| `payments` (planned) | Provider SDK, methods or 3DS dominate | Provider integration |
+| `payments` | Provider SDK, methods or 3DS dominate | Provider integration |
 | `api-design-webhooks` | Webhook contract, signature and retry design | Webhook surface |
 | `backend-business-logic` | Idempotency, outbox and transaction boundary | Use-case correctness |
 | `database-transactions` | Conditional transitions and serialization retry | Isolation and locking |

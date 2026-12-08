@@ -35,7 +35,7 @@ Outcome: a named runtime and adapter, an inventory of available APIs and binding
 - The task is Cloudflare account, WAF, DNS, Workers deployment or platform operations: use `cloudflare`, `cloudflare-workers` or `devops-deployment`.
 - The task is Node process behavior, signals or module loading independent of Hono: use `nodejs` or `nodejs-runtime`.
 - The task is secret storage and rotation policy: use `security-secrets`.
-- The task is durable job design: use `message-queues` (planned) or `backend-resilience`.
+- The task is durable job design: use `message-queues` or `backend-resilience`.
 - The task is a release pipeline or rollback: use `devops-deployment` or `reliability-rollback`.
 
 ## Project discovery
@@ -181,7 +181,7 @@ Complete when the runtime and adapter are named, available APIs and bindings are
 - `nodejs`, `nodejs-runtime` — Node adapter, process and compatibility behavior.
 - `backend-configuration` — configuration schema and secret boundaries.
 - `backend-resilience` — timeouts, degradation and background work.
-- `message-queues` (planned) — durable work when `waitUntil` is insufficient.
+- `message-queues` — durable work when `waitUntil` is insufficient.
 - `devops-deployment` — release pipeline and environment promotion.
 - `observability`, `observability-logging` — platform logs, metrics and traces.
 - `security-secrets` — secret storage and rotation.

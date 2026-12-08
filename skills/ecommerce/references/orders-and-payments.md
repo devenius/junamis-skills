@@ -2,7 +2,7 @@
 
 ## When to load this reference
 
-Load when designing the order state machine, order snapshots, payment authorization and capture, refunds, reconciliation, or the boundary between commerce and the payment provider. Provider integration mechanics belong to `payments` (planned); the invariants here are the contract it must satisfy.
+Load when designing the order state machine, order snapshots, payment authorization and capture, refunds, reconciliation, or the boundary between commerce and the payment provider. Provider integration mechanics belong to `payments`; the invariants here are the contract it must satisfy.
 
 ## Order record
 

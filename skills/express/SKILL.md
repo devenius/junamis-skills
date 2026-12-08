@@ -33,7 +33,7 @@ Outcome: a recorded stack inventory, a primary child selected with reasons, a sc
 - The task is narrowly about authn/authz middleware, CORS, body limits, proxy trust or error leakage: use `express-security`.
 - The task is narrowly about shutdown, logging, health, clusters or load: use `express-production`.
 - The task is generic HTTP semantics, resource naming, pagination or error envelopes: use `backend-http-api` or `api-design`.
-- The task is choosing a database, identity provider, broker or hosting platform: use `database`, `authentication`, `message-queues` (planned) or `devops`.
+- The task is choosing a database, identity provider, broker or hosting platform: use `database`, `authentication`, `message-queues` or `devops`.
 - Users are failing in production right now: stabilise and roll back with `reliability-incident-response` first.
 
 ## Project discovery
@@ -82,7 +82,7 @@ If `package.json` and the lockfile disagree, treat the lockfile as the installed
 | Who may call this, what may they send, and what do they learn when it fails? | `express-security` | Authn/authz, CORS, body/upload limits, proxy trust, cookies, CSRF, headers, rate limits, error envelope |
 | What happens under load, during deploy, or when a dependency fails? | `express-production` | Shutdown, health, logging, config, clusters, containers, timeouts, scaling, rollback |
 
-Cross-domain composition, only as required: `backend`/`backend-http-api` for HTTP semantics; `nodejs`/`nodejs-runtime` for process and event-loop behavior; `typescript`/`typescript-contracts` for typed handlers; `api-design`/`api-design-rest` for resources and errors; `authentication`/`authentication-authorization` for identity and policy; `database`/`database-transactions` for persistence; `message-queues` (planned) for background work; `testing`/`testing-integration` for strategy; `observability`/`observability-logging` for telemetry. Do not load all of them for one route.
+Cross-domain composition, only as required: `backend`/`backend-http-api` for HTTP semantics; `nodejs`/`nodejs-runtime` for process and event-loop behavior; `typescript`/`typescript-contracts` for typed handlers; `api-design`/`api-design-rest` for resources and errors; `authentication`/`authentication-authorization` for identity and policy; `database`/`database-transactions` for persistence; `message-queues` for background work; `testing`/`testing-integration` for strategy; `observability`/`observability-logging` for telemetry. Do not load all of them for one route.
 
 ### New-app baseline
 
@@ -143,7 +143,7 @@ Children, advisory and independently selectable:
 - `express-security` — authn/authz enforcement, CORS, body limits, proxy trust, cookies, headers, error responses.
 - `express-production` — shutdown, logging, health, configuration, scaling, containers and tests.
 
-Cross-domain, only as required: `backend`, `backend-http-api`; `nodejs`, `nodejs-runtime`, `nodejs-performance`; `javascript`, `typescript`, `typescript-contracts`; `api-design`, `api-design-rest`; `authentication`, `authentication-authorization`; `database`, `database-transactions`; `message-queues` (planned); `testing`, `testing-integration`; `observability`, `observability-logging`; `devops-deployment`, `reverse-proxy`.
+Cross-domain, only as required: `backend`, `backend-http-api`; `nodejs`, `nodejs-runtime`, `nodejs-performance`; `javascript`, `typescript`, `typescript-contracts`; `api-design`, `api-design-rest`; `authentication`, `authentication-authorization`; `database`, `database-transactions`; `message-queues`; `testing`, `testing-integration`; `observability`, `observability-logging`; `devops-deployment`, `reverse-proxy`.
 
 ## External recommendations
 

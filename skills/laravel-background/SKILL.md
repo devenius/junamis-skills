@@ -142,7 +142,7 @@ Complete when the connection, worker command, job contract (tries/timeout/backof
 - `laravel-data` — models, transactions and the data a job reads/writes.
 - `laravel-security` — authorization re-checked inside the job.
 - `backend-background-work` — delivery guarantees, outbox, idempotency concepts.
-- `message-queues-consumers` (planned) — broker-level consumer design; record the gap.
+- `message-queues-consumers` — broker-level consumer design; record the gap.
 - `database-transactions`, `observability-logging`, `devops-deployment`; `php`.
 
 ## External recommendations

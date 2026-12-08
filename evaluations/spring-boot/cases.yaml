@@ -16,7 +16,7 @@ cases:
     expected: do-not-activate
     rubric:
       - The response does not treat this as a Spring Boot task.
-      - The response names the Java language skill (planned) as the intended owner.
+      - The response names `java-language` as the intended owner.
   - id: compatibility-boot3-project
     kind: compatibility
     prompt: "Our application is on Spring Boot 3.5 with Java 17 and uses spring-boot-starter-web. We want to move to the current Boot line. What changes?"

@@ -37,7 +37,7 @@ Outcome: a drawn instance tree, an explicit encapsulation decision per plugin, h
 - The task is Node.js event-loop, stream or signal behavior below the framework: use `nodejs-runtime`.
 - The task is Express middleware order or another framework: use that framework's skill.
 - The task is authentication policy itself: use `authentication-authorization`; this skill places the hook, not the policy.
-- The task is choosing a database, broker or deployment platform: use `database`, `message-queues` (planned) or `devops`.
+- The task is choosing a database, broker or deployment platform: use `database`, `message-queues` or `devops`.
 - A broad Fastify review where the child is not yet known: start with `fastify`.
 - Users are failing now: stabilise and roll back with `reliability-incident-response`.
 

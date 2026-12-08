@@ -5590,8 +5590,8 @@ skills:
     kind: framework
     category: data-persistence
     family: kafka
-    status: planned
-    path: plans/skills/kafka
+    status: ready
+    path: skills/kafka
     scope: Build Kafka event-streaming systems
     related:
       - message-queues
@@ -5605,8 +5605,8 @@ skills:
     kind: capability
     category: data-persistence
     family: kafka
-    status: planned
-    path: plans/skills/kafka-design
+    status: ready
+    path: skills/kafka-design
     scope: topics, partitions, keys, schemas and consumer groups
     related:
       - kafka
@@ -5618,8 +5618,8 @@ skills:
     kind: capability
     category: data-persistence
     family: kafka
-    status: planned
-    path: plans/skills/kafka-operations
+    status: ready
+    path: skills/kafka-operations
     scope: lag, retention, replication and security
     related:
       - kafka
@@ -5631,8 +5631,8 @@ skills:
     kind: capability
     category: data-persistence
     family: kafka
-    status: planned
-    path: plans/skills/kafka-reliability
+    status: ready
+    path: skills/kafka-reliability
     scope: offsets, delivery, transactions and replay
     related:
       - kafka
@@ -5644,8 +5644,8 @@ skills:
     kind: domain
     category: data-persistence
     family: message-queues
-    status: planned
-    path: plans/skills/message-queues
+    status: ready
+    path: skills/message-queues
     scope: Build reliable asynchronous messaging
     related:
       - backend
@@ -5659,8 +5659,8 @@ skills:
     kind: capability
     category: data-persistence
     family: message-queues
-    status: planned
-    path: plans/skills/message-queues-consumers
+    status: ready
+    path: skills/message-queues-consumers
     scope: retries, dead letters, concurrency and backpressure
     related:
       - backend
@@ -5672,8 +5672,8 @@ skills:
     kind: capability
     category: data-persistence
     family: message-queues
-    status: planned
-    path: plans/skills/message-queues-design
+    status: ready
+    path: skills/message-queues-design
     scope: delivery semantics, ordering, idempotency and outbox
     related:
       - backend
@@ -5685,8 +5685,8 @@ skills:
     kind: capability
     category: data-persistence
     family: message-queues
-    status: planned
-    path: plans/skills/message-queues-operations
+    status: ready
+    path: skills/message-queues-operations
     scope: queue depth, lag, tracing, replay and recovery
     related:
       - backend
@@ -6093,8 +6093,8 @@ skills:
     kind: framework
     category: data-persistence
     family: rabbitmq
-    status: planned
-    path: plans/skills/rabbitmq
+    status: ready
+    path: skills/rabbitmq
     scope: Build RabbitMQ messaging systems
     related:
       - message-queues
@@ -6108,8 +6108,8 @@ skills:
     kind: capability
     category: data-persistence
     family: rabbitmq
-    status: planned
-    path: plans/skills/rabbitmq-design
+    status: ready
+    path: skills/rabbitmq-design
     scope: exchanges, queues, routing keys and acknowledgments
     related:
       - message-queues
@@ -6121,8 +6121,8 @@ skills:
     kind: capability
     category: data-persistence
     family: rabbitmq
-    status: planned
-    path: plans/skills/rabbitmq-operations
+    status: ready
+    path: skills/rabbitmq-operations
     scope: clustering, monitoring, access and recovery
     related:
       - message-queues
@@ -6134,8 +6134,8 @@ skills:
     kind: capability
     category: data-persistence
     family: rabbitmq
-    status: planned
-    path: plans/skills/rabbitmq-reliability
+    status: ready
+    path: skills/rabbitmq-reliability
     scope: publisher confirms, dead letters, retries and prefetch
     related:
       - message-queues
@@ -6850,8 +6850,8 @@ skills:
     kind: domain
     category: product-integrations
     family: ai-applications
-    status: planned
-    path: plans/skills/ai-applications
+    status: ready
+    path: skills/ai-applications
     scope: Build model-powered application features
     related:
       - api-design
@@ -6869,8 +6869,8 @@ skills:
     kind: capability
     category: product-integrations
     family: ai-applications
-    status: planned
-    path: plans/skills/ai-applications-evaluation
+    status: ready
+    path: skills/ai-applications-evaluation
     scope: datasets, task metrics, regression and adversarial inputs
     related:
       - ai-applications
@@ -6884,8 +6884,8 @@ skills:
     kind: capability
     category: product-integrations
     family: ai-applications
-    status: planned
-    path: plans/skills/ai-applications-llm-integration
+    status: ready
+    path: skills/ai-applications-llm-integration
     scope: structured outputs, streaming, retries and provider abstractions
     related:
       - ai-applications
@@ -6899,8 +6899,8 @@ skills:
     kind: capability
     category: product-integrations
     family: ai-applications
-    status: planned
-    path: plans/skills/ai-applications-mcp
+    status: ready
+    path: skills/ai-applications-mcp
     scope: protocol, tool schemas, auth, errors and least privilege
     related:
       - ai-applications
@@ -6915,8 +6915,8 @@ skills:
     kind: capability
     category: product-integrations
     family: ai-applications
-    status: planned
-    path: plans/skills/ai-applications-retrieval
+    status: ready
+    path: skills/ai-applications-retrieval
     scope: embeddings, chunking, indexing, reranking and provenance
     related:
       - ai-applications
@@ -6930,8 +6930,8 @@ skills:
     kind: capability
     category: product-integrations
     family: ai-applications
-    status: planned
-    path: plans/skills/ai-applications-safety
+    status: ready
+    path: skills/ai-applications-safety
     scope: prompt injection, tool boundaries, privacy and human approvals
     related:
       - ai-applications
@@ -7271,8 +7271,8 @@ skills:
     kind: integration
     category: product-integrations
     family: payments
-    status: planned
-    path: plans/skills/payments
+    status: ready
+    path: skills/payments
     scope: Build trustworthy payment integrations
     related:
       - backend
@@ -7290,8 +7290,8 @@ skills:
     kind: capability
     category: product-integrations
     family: payments
-    status: planned
-    path: plans/skills/payments-billing
+    status: ready
+    path: skills/payments-billing
     scope: subscriptions, invoices, refunds and failed payments
     related:
       - api-design-webhooks
@@ -7305,8 +7305,8 @@ skills:
     kind: capability
     category: product-integrations
     family: payments
-    status: planned
-    path: plans/skills/payments-checkout
+    status: ready
+    path: skills/payments-checkout
     scope: intent creation, pricing integrity and state machines
     related:
       - api-design-webhooks
@@ -7320,8 +7320,8 @@ skills:
     kind: capability
     category: product-integrations
     family: payments
-    status: planned
-    path: plans/skills/payments-providers
+    status: ready
+    path: skills/payments-providers
     scope: Stripe, Paystack, Flutterwave or detected gateway
     related:
       - api-design-webhooks
@@ -7335,8 +7335,8 @@ skills:
     kind: capability
     category: product-integrations
     family: payments
-    status: planned
-    path: plans/skills/payments-security
+    status: ready
+    path: skills/payments-security
     scope: avoid card handling, protect secrets and test mode separation
     related:
       - api-design-webhooks
@@ -7350,8 +7350,8 @@ skills:
     kind: capability
     category: product-integrations
     family: payments
-    status: planned
-    path: plans/skills/payments-webhooks
+    status: ready
+    path: skills/payments-webhooks
     scope: signatures, idempotency, reconciliation and out-of-order events
     related:
       - api-design-webhooks
@@ -7365,8 +7365,8 @@ skills:
     kind: domain
     category: product-integrations
     family: realtime
-    status: planned
-    path: plans/skills/realtime
+    status: ready
+    path: skills/realtime
     scope: Build real-time and event-driven user features
     related:
       - backend
@@ -7381,8 +7381,8 @@ skills:
     kind: capability
     category: product-integrations
     family: realtime
-    status: planned
-    path: plans/skills/realtime-sse
+    status: ready
+    path: skills/realtime-sse
     scope: event IDs, reconnection, proxy buffering and cleanup
     related:
       - api-design
@@ -7395,8 +7395,8 @@ skills:
     kind: capability
     category: product-integrations
     family: realtime
-    status: planned
-    path: plans/skills/realtime-synchronization
+    status: ready
+    path: skills/realtime-synchronization
     scope: ordering, duplicate handling, presence and backpressure
     related:
       - api-design
@@ -7409,8 +7409,8 @@ skills:
     kind: capability
     category: product-integrations
     family: realtime
-    status: planned
-    path: plans/skills/realtime-websockets
+    status: ready
+    path: skills/realtime-websockets
     scope: connection lifecycle, auth, rooms and reconnect
     related:
       - api-design

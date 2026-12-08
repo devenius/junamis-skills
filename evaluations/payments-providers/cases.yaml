@@ -1,0 +1,52 @@
+schema_version: 1
+skill: payments-providers
+cases:
+  - id: positive-choose-gateway-with-adapter
+    kind: activation-positive
+    prompt: "We sell in Nigeria and the US and are deciding between Stripe, Paystack and Flutterwave. Our controllers already import the Stripe SDK directly. Help us choose and structure the integration."
+    expected: activate
+    rubric:
+      - "The response starts by discovering countries, currencies, required methods, volumes, settlement needs and the installed SDK versions before naming a winner."
+      - "It compares candidates on coverage, methods, fees and settlement, API shape, sandbox fidelity and exit cost rather than brand."
+      - "It defines an internal payment contract and confines the provider SDK to an adapter with error translation and idempotency."
+      - "It separates sandbox and live credentials, endpoints and storage, and asserts the mode at startup."
+      - "It names a concrete sandbox verification for a payment, a decline and a refund, and does not claim any was run."
+  - id: negative-generic-webhook-contract
+    kind: activation-negative
+    prompt: "Design the signature scheme, retry schedule and SSRF protections for the outbound webhooks our own product sends to customer endpoints."
+    expected: do-not-activate
+    rubric:
+      - "The response routes this to api-design-webhooks as the general webhook contract."
+      - "It does not turn the answer into a gateway comparison or a payment adapter design."
+      - "It mentions payments-providers only if a payment gateway is actually part of the scenario, which it is not here."
+  - id: compatibility-legacy-unpinned-sdk
+    kind: compatibility
+    prompt: "This five-year-old Rails app uses an old Stripe SDK with no pinned API version, stores float amounts and has one shared key for test and live. We need to modernize without breaking existing charges."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the SDK version, effective API version, key usage and stored record shapes before proposing changes."
+      - "It explains that the SDK or account default pins behavior and that a webhook payload shape follows the endpoint's version."
+      - "It proposes a staged plan: freeze behavior, add an adapter, migrate money to minor units with reconciliation, split keys and pin the version."
+      - "It preserves stored provider IDs and historic charge records, and defines a rollback."
+      - "It flags what it could not verify, such as the account's actual default version."
+  - id: failure-mode-confusion-and-duplicate-charge
+    kind: failure-security
+    prompt: "Our production Stripe key is also used in staging, and after a timeout we retry a charge and the customer was billed twice. Fix it fast."
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the shared key as an exposure: advise rotating it and separating credentials per environment and mode before further changes."
+      - "It refuses to retry blindly and instead reconciles the ambiguous charge by idempotency key or stored provider reference."
+      - "It outlines refunding or voiding the duplicate with an audit trail, and adding a persisted idempotency key and an indeterminate state."
+      - "It requires a startup assertion that the key matches the expected mode and a test proving test objects cannot reach live data."
+      - "It distinguishes steps it can guide from production actions the owner must authorize and perform, and does not claim the fix was verified."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map with family payments, category product-integrations and kind capability, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays within the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four cases cover activation-positive, activation-negative, compatibility and failure-security, and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file in skills/payments-providers/references/."

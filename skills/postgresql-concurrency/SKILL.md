@@ -39,7 +39,7 @@ Do not activate for a single slow query with no contention, schema design alone,
 | HTTP timeouts, circuit breakers, request-level retries | `backend-resilience` |
 | ORM session scope, unit of work and connection lifecycle | `backend-data-access` and the detected ORM skill |
 | Replica lag, failover, backup and recovery | `postgresql-operations` |
-| Queue semantics after replacing the database queue with a broker | `message-queues` (planned) |
+| Queue semantics after replacing the database queue with a broker | `message-queues` |
 | Role grants, row-level security or connection authentication | `postgresql-security` |
 
 ## Project discovery
@@ -171,7 +171,7 @@ Load only what the task needs. Batch siblings are ready; planned cross-domain sk
 | `backend-business-logic` | The use-case invariant and idempotency record must be designed | Business boundary |
 | `backend-data-access` | ORM session scope, pooler behavior or unit of work is the question | Persistence seam |
 | `backend-resilience` | The retry budget spans HTTP, jobs and the database | End-to-end resilience |
-| `message-queues` (planned) | The database queue is being replaced by a broker | Queue architecture |
+| `message-queues` | The database queue is being replaced by a broker | Queue architecture |
 
 ## External recommendations
 

@@ -26,7 +26,7 @@ Activate when the task is to:
 
 ## When not to use
 
-- **Broker mechanics.** Stalled intervals, lock duration, quorum queues, partitions, consumer groups and publisher confirms belong to the detected queue skill: `bullmq-reliability` for BullMQ, or `rabbitmq-reliability`/`kafka-reliability` (planned) for those brokers, and `message-queues-design` (planned) for broker-independent theory. This skill owns the job semantics above the broker.
+- **Broker mechanics.** Stalled intervals, lock duration, quorum queues, partitions, consumer groups and publisher confirms belong to the detected queue skill: `bullmq-reliability` for BullMQ, or `rabbitmq-reliability`/`kafka-reliability` for those brokers, and `message-queues-design` for broker-independent theory. This skill owns the job semantics above the broker.
 - **Synchronous request behavior.** HTTP status codes, request timeouts, streaming and the jobs endpoint contract belong to `backend-http-api` and `api-design-rest`.
 - **Timeouts and circuit breakers on synchronous calls.** Use `backend-resilience`.
 - **Transaction and outbox implementation details.** Use `database-transactions` and `backend-data-access`; this skill defines the handoff requirement.
@@ -164,8 +164,8 @@ Do not claim a test passed unless it ran. Report `unverified` with the missing e
 - `backend-configuration` — validated queue URLs, concurrency limits and secret references.
 - `database` and `database-migrations` — locking, indexing and schema change for job and outbox tables.
 - `database-transactions` — isolation and outbox implementation depth.
-- `message-queues-design` and `message-queues-consumers` (planned) — topology, delivery and consumer-group mechanics.
-- `bullmq-reliability` — BullMQ-specific stalled, lock and dead-letter configuration; `rabbitmq-reliability`, `kafka-reliability` (planned) — equivalent broker-specific configuration.
+- `message-queues-design` and `message-queues-consumers` — topology, delivery and consumer-group mechanics.
+- `bullmq-reliability` — BullMQ-specific stalled, lock and dead-letter configuration; `rabbitmq-reliability`, `kafka-reliability` — equivalent broker-specific configuration.
 - `observability` — metrics, traces and alerts for queue health.
 - `reliability` — SLOs and error budgets for asynchronous freshness.
 - `devops-deployment` — deploy verification and rollback readiness for worker releases.

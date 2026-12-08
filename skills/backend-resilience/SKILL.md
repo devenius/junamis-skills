@@ -29,7 +29,7 @@ Activate when the task is to:
 - **Job semantics, schedules, dead letters and job idempotency.** Use `backend-background-work`; this skill covers synchronous calls and the shutdown path shared by both.
 - **HTTP contract design.** Status codes, problem details and API idempotency semantics belong to `api-design-rest`; this skill applies them on the server.
 - **Request input validation and output shaping.** Use `backend-validation`.
-- **Queue topology and delivery guarantees.** Use `message-queues-design` (planned) and the queue-specific skill.
+- **Queue topology and delivery guarantees.** Use `message-queues-design` and the queue-specific skill.
 - **Capacity planning, latency percentiles and cost.** Use `backend-performance` and `performance`; this skill chooses a limit, not a fleet size.
 - **Metrics, traces, logs and alert routing.** Use `observability`; this skill names the signals resilience needs.
 - **An active incident.** Use `reliability-incident-response` for triage, communication and mitigation command.

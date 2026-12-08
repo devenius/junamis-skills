@@ -33,7 +33,7 @@ Load a cross-domain skill only when the underlying decision is outside the Hono 
 - `authentication` / `authentication-authorization` for identity and policy models; `authentication-oauth-oidc`, `authentication-sessions` and `authentication-service-auth` for protocol details.
 - `security-web-security` for generic CORS, CSRF, header and rate-limit reasoning; `security-secrets` for secret storage.
 - `database` / `database-transactions` for persistence; `database-security` for tenant enforcement.
-- `message-queues` (planned) for durable work that `waitUntil` cannot guarantee.
+- `message-queues` for durable work that `waitUntil` cannot guarantee.
 - `testing` / `testing-integration` for test strategy.
 - `observability` / `observability-logging` for telemetry and redaction.
 - `cloudflare` / `cloudflare-workers` only when the target is Cloudflare; `vercel` for Vercel platform operations.

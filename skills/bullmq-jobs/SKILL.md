@@ -149,7 +149,7 @@ Complete when every queue has one definition, payloads are validated and version
 | `backend-background-work` | Job contract, outbox or delivery semantics above the queue | Work semantics |
 | `nodejs-runtime` | Event loop, signals, worker threads or memory are implicated | Runtime behavior |
 | `redis` | Key model, cluster or memory pressure affects job storage | Redis role |
-| `message-queues` (planned) | The broker or queue model is still being chosen | Generic design |
+| `message-queues` | The broker or queue model is still being chosen | Generic design |
 | `testing-integration` | Queue tests need a real Redis fixture and isolation | Test harness |
 | `observability-metrics` | Queue depth, age or failure metrics must be defined | Telemetry |
 

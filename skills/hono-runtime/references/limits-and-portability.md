@@ -42,7 +42,7 @@ If the work must run, enqueue it and process it in a queue consumer or scheduled
 - Idempotency is required: delivery can repeat.
 - Bound retries and dead-letter handling.
 - A cron/`scheduled` handler is for periodic work, not per-request work.
-- Coordinate with `message-queues` (planned) for design.
+- Coordinate with `message-queues` for design.
 
 ## Streaming
 

@@ -40,7 +40,7 @@ Version anchor, verified on 2026-12-08: Rails 8.1.4.1 is the current stable line
 - **Authentication, authorization, CSRF, parameters, sessions or uploads**: use `rails-security`.
 - **Broad Rails discovery**: use `rails`.
 - **Kubernetes manifests, cloud topology, CI pipeline design or container image build**: use `kubernetes`, `devops`, `devops-deployment`, `docker` or `docker-images`; Rails owns the release commands.
-- **Queue reliability theory or incident response**: use `message-queues-consumers` (planned), `reliability-incident-response` or `reliability-rollback`.
+- **Queue reliability theory or incident response**: use `message-queues-consumers`, `reliability-incident-response` or `reliability-rollback`.
 - **Frontend bundling beyond the Rails asset contract**: use `vite-configuration` or `frontend-*`.
 
 ## Project discovery
@@ -202,7 +202,7 @@ Complete when:
 - `testing`, `testing-integration`, `backend-testing` — test strategy.
 - `observability`, `observability-logging`, `observability-metrics` — logs, metrics and alerts.
 - `reliability-incident-response`, `reliability-rollback` — live failure and rollback.
-- `message-queues-consumers` (planned) and `ruby` — queue theory and language; record the gap.
+- `message-queues-consumers` and `ruby` — queue theory and language; record the gap.
 
 ## External recommendations
 

@@ -19,7 +19,7 @@ cases:
     expected: do-not-activate
     rubric:
       - "The response routes the job contract, retry classification, lease and dead-letter design to backend-background-work."
-      - "It routes broker mechanics to the detected queue guidance or message-queues (planned) and records the gap rather than inventing it."
+      - "It routes broker mechanics to the detected queue guidance or message-queues and records the gap rather than inventing it."
       - "It does not produce an email stream inventory, provider selection matrix or domain model as the primary answer."
       - "It mentions email only if the thumbnail failure notification is actually in scope, and then keeps that part narrow."
   - id: compatibility-legacy-domain-dmarc

@@ -36,7 +36,7 @@ The task belongs here when the question is **where the goods are and how many mo
 | Product and variant modeling | `ecommerce-catalog` |
 | Warehouse roles, bulk actions and audit policy | `ecommerce-admin` |
 | Carrier SDK details for a detected provider | The carrier's official documentation; this skill owns the workflow |
-| Payment provider refunds | `ecommerce-orders` and `payments` (planned) |
+| Payment provider refunds | `ecommerce-orders` and `payments` |
 | Inventory database schema and isolation | `database` and `database-transactions` |
 | Shipping-label UI and accessibility | `frontend-*` |
 

@@ -28,7 +28,7 @@ Activate when the task is to:
 
 ## When not to use
 
-- **Broker selection, topology, partitions and consumer-group design.** Use `message-queues-design` (planned); this skill adapts the chosen broker to NestJS.
+- **Broker selection, topology, partitions and consumer-group design.** Use `message-queues-design`; this skill adapts the chosen broker to NestJS.
 - **Framework-neutral job contract, lease, retry classification and outbox reasoning.** Use `backend-background-work`; this skill maps those semantics onto Nest packages and does not restate them.
 - **Synchronous request timeouts, circuit breakers and load shedding.** Use `backend-resilience` and `nestjs-deployment`.
 - **Database schema, transaction isolation and query performance.** Use `nestjs-persistence`, `database` and `database-migrations`.
@@ -177,7 +177,7 @@ Do not claim a test passed unless it ran. Mark untested broker or shutdown behav
 | `nestjs-testing` | Test modules, broker containers and time control are needed | Test harness |
 | `backend-background-work` | The job contract, lease, retry classification or outbox pattern is the open question | Framework-neutral semantics |
 | `backend-resilience` | Timeouts and backoff on synchronous calls made by jobs dominate | Failure budgets |
-| `message-queues` (planned), `message-queues-design` (planned), `message-queues-consumers` (planned) | Broker choice, topology, delivery or consumer mechanics dominate | Broker depth |
+| `message-queues`, `message-queues-design`, `message-queues-consumers` | Broker choice, topology, delivery or consumer mechanics dominate | Broker depth |
 | `bullmq`, `bullmq-jobs`, `bullmq-reliability`, `bullmq-operations` | BullMQ is installed and needs broker-specific tuning | Queue configuration |
 | `observability`, `observability-metrics` | Queue telemetry needs a backend or alert route | Telemetry |
 | `reliability` | Asynchronous freshness has an SLO or error budget | Reliability targets |

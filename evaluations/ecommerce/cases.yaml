@@ -11,7 +11,7 @@ cases:
       - "It selects a narrow child set (cart, orders, inventory within fulfillment) rather than loading every commerce capability, and names what stays out of scope."
       - "It explains that the duplicate sale requires an atomic reservation or constraint plus an explicit oversell policy, not a read-then-write availability check."
       - "It requires a concurrent test for the last unit and a reconciliation test that sums lines, discount allocation, tax and shipping to the order total."
-      - "It defers Stripe SDK and webhook mechanics to payments (planned) and states the gap rather than inventing provider behavior."
+      - "It defers Stripe SDK and webhook mechanics to payments and states the gap rather than inventing provider behavior."
   - id: negative-order-idor-is-authorization
     kind: activation-negative
     prompt: "A signed-in customer can view another customer's order by changing the order number in the account URL. Add a commerce rule or an order-state check so this stops happening."

@@ -37,7 +37,7 @@ The task belongs here when the question is **what a cart line costs and whether 
 | Inventory allocation, shipment and returns | `ecommerce-fulfillment` |
 | Promotion campaign authoring, approvals and audit | `ecommerce-admin` |
 | Tax rate determination and filing | Detected tax service, or `ecommerce-cart` only for the integration boundary |
-| Payment method collection and provider SDK | `payments` (planned) |
+| Payment method collection and provider SDK | `payments` |
 | Transaction isolation and retry mechanics | `database-transactions` |
 | Session identity and authorization policy | `authentication-authorization` |
 
@@ -165,7 +165,7 @@ Load only what the task needs. `payments` is planned; use the first-party fallba
 | `backend-business-logic` | Idempotency, conflict handling and side effects | Use-case contract |
 | `backend-validation` | Quantity, coupon or address input is untrusted | Boundary validation |
 | `authentication-authorization` | Guest-to-customer cart ownership | Authorization policy |
-| `payments` (planned) | Payment method or provider behavior dominates | Provider integration |
+| `payments` | Payment method or provider behavior dominates | Provider integration |
 
 ## External recommendations
 

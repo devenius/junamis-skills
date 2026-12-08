@@ -34,7 +34,7 @@ Activate when:
 | Queue/worker authoring, processors, flows, priorities, job data | `bullmq-jobs` |
 | Retry policy, idempotency, stalled locks, poison-job recovery | `bullmq-reliability` |
 | Redis topology, persistence, eviction, key prefixing, metrics, deployment | `bullmq-operations` |
-| Generic queue theory, consumer groups or broker selection | `message-queues` (planned) and its children (planned) |
+| Generic queue theory, consumer groups or broker selection | `message-queues` and its children |
 | Redis server capacity, replication, failover or eviction diagnosis | `redis` / `redis-operations` |
 | HTTP timeouts, circuit breakers or synchronous retries | `backend-resilience` |
 | Dashboards, alert routing or trace storage | `observability` |
@@ -147,8 +147,8 @@ Family children — select by need, never load all:
 | `bullmq-jobs` | Authoring queues, processors, flows, priorities, deduplication or schedules | Code and job shape |
 | `bullmq-reliability` | Retries, idempotency, stalled locks, poison jobs or recovery dominate | Failure policy |
 | `bullmq-operations` | Redis connections, persistence, prefixing, metrics, shutdown or deployment dominate | Runtime and infrastructure |
-| `message-queues` (planned) | The broker or queue model is not yet chosen | Generic queue concepts |
-| `message-queues-design`, `message-queues-consumers` (planned) | Delivery, consumer and dead-letter theory independent of BullMQ | Broker-independent design |
+| `message-queues` | The broker or queue model is not yet chosen | Generic queue concepts |
+| `message-queues-design`, `message-queues-consumers` | Delivery, consumer and dead-letter theory independent of BullMQ | Broker-independent design |
 | `backend-background-work` | The job contract, outbox or idempotency model above the queue is unresolved | Work semantics |
 | `redis`, `redis-operations` | Topology, persistence, eviction, failover or memory pressure is the cause | Redis server |
 | `nodejs-runtime` | Event loop, process signals, worker threads or memory limits are the issue | Runtime behavior |

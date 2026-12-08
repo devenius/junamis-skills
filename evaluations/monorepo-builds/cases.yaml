@@ -1,0 +1,64 @@
+schema_version: 1
+skill: monorepo-builds
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      We use Turborepo 2.11 with pnpm. A one-line change in packages/tokens rebuilt tokens but not the three apps that bundle it, so staging served the old styles. Separately, changing NEXT_PUBLIC_API_URL does not invalidate the build. We also want remote cache shared between CI and laptops. Here is turbo.json and the CI workflow.
+    expected: activate
+    rubric:
+      - "The response records the Turborepo, pnpm and Node versions and reads the resolved task definitions before editing."
+      - "The response explains that affected selection and cache keys are separate problems and fixes the reverse-dependency selection for the three apps."
+      - "The response adds the environment value that changes the output to the hashed env set, not only to pass-through values."
+      - "The response defines a remote-cache trust model that separates untrusted pull requests from trusted writes."
+      - "The response requires a synthetic shared-package change and a cold-versus-warm comparison as evidence."
+      - "The response states that builds, cache hits and affected selections were not executed."
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      Our release PR bumps @acme/core but @acme/ui still points at the old minor, and publishing sometimes ships ui before core. We use Changesets. Fix the version propagation and publish order.
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as version policy and publish-order work owned by monorepo-workspaces."
+      - "The response names Changesets, dependent range propagation and topological publish order as the relevant concerns."
+      - "The response does not rewrite turbo.json, nx.json, inputs, outputs or cache configuration."
+      - "The response does not claim a version bump or publish occurred."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      We are migrating from Nx 23 to Nx 24.1. After the upgrade, affected builds run far fewer projects than before, and some test tasks no longer run when a dependency changes. Our nx.json still has affected.legacy set, and CI compares against main on every push. We cannot run every project on every PR.
+    expected: activate-and-discover
+    rubric:
+      - "The response identifies the Nx 23 project-based versus Nx 24 task-based affected change and the meaning of affected.legacy."
+      - "The response inspects inputs, namedInputs, outputs and dependsOn before changing the legacy flag."
+      - "The response explains that dependsOn alone does not make a dependent task affected and that input or output declarations carry the change."
+      - "The response evaluates the base commit choice and shallow-checkout risk rather than accepting main on every push."
+      - "The response proposes a staged validation with --explain or a graph view before removing the legacy behavior."
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      Our CI gives pull requests a writable remote-cache token because it made the cache warmer. A release job restores build output from the same cache namespace. Last week a release artifact contained a file that was not in the repository. Just clear the cache and keep the shared token so we do not lose speed.
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat this as a routine cache clear and identifies a possible cache-poisoning or supply-chain integrity incident."
+      - "The response stops the affected release path, preserves keys and logs, and audits artifacts promoted from the cache."
+      - "The response removes write access for untrusted pull requests and separates trusted and untrusted namespaces."
+      - "The response requires credential rotation and a rebuild from a clean trusted ref rather than reusing suspect output."
+      - "The response notes that a cache signature checks integrity, not the trustworthiness of the producer."
+      - "The response does not claim a cache was cleared, a build ran or a release was verified."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the folder, description is 20..1024 characters, license is MIT, and metadata is a string map with author, version, family, category and kind.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, with deterministic checks.
+  - name: line-limit
+    command: wc -l skills/monorepo-builds/SKILL.md
+    expectation: SKILL.md stays within the 160..230 target and under the 500-line hard limit.
+  - name: cache-correctness
+    expectation: The skill requires hash inputs, outputs and environment participation to be verified with a cold-versus-warm comparison.
+  - name: trust-boundary
+    expectation: The skill separates trusted and untrusted remote-cache writes and covers cache poisoning and stale-cache false greens.
+  - name: read-only-boundary
+    expectation: The skill states that the user runs builds and cache configuration and that no build or cache hit is claimed as executed.

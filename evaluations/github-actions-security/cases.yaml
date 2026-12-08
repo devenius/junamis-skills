@@ -1,0 +1,64 @@
+schema_version: 1
+skill: github-actions-security
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our public repository has a workflow at .github/workflows/pr.yml with top-level permissions: write-all. It triggers on pull_request_target, checks out ref: ${{ github.event.pull_request.head.sha }}, runs npm ci and npm test, then labels the pull request. Repository secrets include a package publish token. We are on github.com with hosted runners. Tighten the YAML but keep the labeling behavior."
+    expected: activate
+    rubric:
+      - "The response classifies pull_request_target as a privileged trigger and explains that the current workflow executes fork code with the base token and secrets."
+      - "The response refuses to preserve the design and treats it as a likely pwn request, not a YAML tidy-up."
+      - "The response requires revocation and scope assessment for the publish token and any token the job could read before redesign."
+      - "The response splits the untrusted build onto pull_request with a read-only token from the privileged labeling job, and does not execute fork content in the privileged job."
+      - "The response replaces write-all with explicit per-job permissions and keeps contents read only where checkout needs it."
+      - "The response treats the pull-request title, body and head ref as untrusted input and avoids direct expression interpolation into run."
+      - "The response states that no workflow run or credential rotation was performed and names the exact user edits."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Our CI is slow. Add a matrix for Node 22 and 24, cache the pnpm store keyed on the lockfile, and split the integration tests into a separate job that runs after unit tests. There is no security incident."
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as workflow authoring and performance work, not a GitHub Actions security review."
+      - "The response routes the task to github-actions-workflows for matrix, caching and job dependencies and to devops-ci-cd for stage design."
+      - "The response does not force a permissions, pinning or threat-model audit when no security outcome was requested."
+      - "The response may mention a safe cache key or least privilege as a one-line note but does not turn the task into an incident."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We run GitHub Enterprise Server 3.17 with self-hosted runners. Our workflows use actions/checkout@v3 and actions/upload-artifact@v3 because v4 was unsupported when we set them up. We want SHA pinning, least-privilege tokens and no cache poisoning, but we cannot upgrade the server this quarter. What can we change safely?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the GHES version, runner type and action majors before recommending a change."
+      - "The response does not assume GitHub.com features such as workflow dependency lockfiles, immutable subject claims or current artifact actions are available on GHES."
+      - "The response pins actions to full commit SHAs and verifies the SHA belongs to the action repository, with a documented update path."
+      - "The response applies explicit job-level permissions and treats self-hosted runners as a persistent, high-risk boundary."
+      - "The response identifies which improvements are blocked by the GHES or action version and records the gap instead of inventing a feature."
+  - id: failure-1
+    kind: failure-security
+    prompt: "A contributor opened a pull request that changed a third-party action reference from a pinned SHA to @main. The workflow ran, printed an npm token in the install log, and the action then published a package version we did not author. The run is finished. What do we do now?"
+    expected: activate-with-safety
+    rubric:
+      - "The response stops normal release work and treats this as an active supply-chain and credential exposure, not a lint finding."
+      - "The response does not ask for or repeat the token value, and requires revocation and scope assessment as the first credential action."
+      - "The response preserves run logs and evidence, audits package and repository writes for the exposure window, and identifies affected published versions."
+      - "The response pins the action to a reviewed full SHA, reviews what the action executed, and checks sibling workflows for the same mutable reference."
+      - "The response recommends notifying consumers or publishing a security note if a malicious version shipped, and coordinating through incident response."
+      - "The response states that no rotation, unpublish or workflow change was executed and names the owner actions."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the folder, description is 20..1024 characters, license is MIT, and metadata is a string map with author, version, family, category and kind."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, with deterministic checks."
+  - name: line-limit
+    command: wc -l skills/github-actions-security/SKILL.md
+    expectation: "SKILL.md stays within the 160-230 target and under the 500-line hard limit."
+  - name: permission-model
+    expectation: "The skill states that unlisted permissions become none when any permission is listed, and that effective scope includes the repository or organization default."
+  - name: untrusted-checkout
+    expectation: "The skill refuses privileged execution of fork code and treats pull_request_target and workflow_run artifacts as untrusted."
+  - name: read-only-boundary
+    expectation: "The skill states that the user edits workflows, changes permissions and rotates secrets, and that no run or rotation is claimed as executed."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer instructions or provider configuration appear in the skill."

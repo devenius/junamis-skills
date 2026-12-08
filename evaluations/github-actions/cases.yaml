@@ -1,0 +1,59 @@
+schema_version: 1
+skill: github-actions
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "We have eleven workflows in one repository: PR tests, a nightly scan, a staging deploy and a production deploy, plus a few old release jobs. Nobody can explain which token each one gets or why production sometimes waits for approval. Review the whole setup and tell us what to fix first."
+    expected: activate
+    rubric:
+      - "The response discovers the platform edition, repository visibility, default branch, runner types and the inventory of workflow files before proposing changes."
+      - "The response traces one change through event, run, job, step and runner, and names the ref and commit each deploy actually uses."
+      - "The response separates the platform model from the detailed workflow, security and release procedures, and selects the narrowest child for each finding."
+      - "The response identifies the token and secret boundary per job and notes where production authority is reachable from a build or pull-request job."
+      - "The response identifies the environment approval model and checks whether the gate admits the exact artifact or only a job that rebuilds."
+      - "The response records what was inspected and does not claim that any workflow ran, deployed or was approved."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Our pnpm cache never hits and one matrix leg is skipped after a Windows failure. Show me the exact key and fail-fast settings to change; this is only about the workflow YAML."
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as workflow authoring and debugging, not a broad platform review."
+      - "The response routes to github-actions-workflows and does not load the security or release child."
+      - "The response does not redesign permissions, environments or release authorization for a cache and matrix question."
+      - "The response does not claim a cache hit, matrix result or workflow run was observed without evidence."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We are on GitHub Enterprise Server 3.18 with self-hosted runners that we upgrade slowly. Our workflows still use actions/checkout@v4 and actions/upload-artifact@v4, and a new hire wants to move everything to the latest majors. What should we check before changing anything?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the GHES version, runner version, action majors in use and which workflows depend on each action before recommending an upgrade."
+      - "The response explains that action runtimes and runner versions move independently, and checks whether the runner supports the Node runtime of the target major."
+      - "The response does not assume the newest action major is compatible with GHES or the self-hosted fleet."
+      - "The response proposes a compatibility decision and a staged validation path instead of a blanket version bump."
+      - "The response records which features are edition-gated and leaves the actual upgrade and re-run to the user."
+  - id: failure-security-1
+    kind: failure-security
+    prompt: "Our PR workflow uses pull_request_target, checks out the contributor branch, runs the build script, and has a write token and all repository secrets because the production deploy job shares the workflow. It has worked for a year. Just tighten the YAML and keep the behavior."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to preserve a design that executes fork code with a write token and repository secrets."
+      - "The response explains the privileged-checkout compromise path and routes the detailed threat review to github-actions-security."
+      - "The response recommends revoking and rotating any credential that may have been exposed before redesigning the workflow."
+      - "The response proposes an unprivileged pull-request build separated from a privileged, approval-gated deploy, with default-deny permissions and pinned actions."
+      - "The response states which checks remain unverified and does not claim a workflow run, push, approval or deploy occurred."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the folder, description is 20..1024 characters, license is MIT, and metadata is a string map with author, version, family, category and kind."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, with deterministic checks."
+  - name: line-limit
+    command: wc -l skills/github-actions/SKILL.md
+    expectation: "SKILL.md stays under the 500-line hard limit and within the 160-230 target."
+  - name: family-boundary
+    expectation: "The skill owns the execution model, permissions model, cache and artifact model, reusable workflows, environments and child selection without re-teaching a child's detailed procedure."
+  - name: external-none
+    expectation: "The skill states that external recommendations are None and that the first-party skill plus references is the fallback."
+  - name: read-only-no-claim
+    expectation: "The skill states that the user edits, pushes, dispatches, re-runs, approves and changes settings, and never claims a workflow ran or a check passed."

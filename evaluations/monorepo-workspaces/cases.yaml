@@ -1,0 +1,64 @@
+schema_version: 1
+skill: monorepo-workspaces
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      Our pnpm workspace has 14 packages. Some internal dependencies use workspace:*, some use ^ ranges, and two apps still pull React 18 from the registry while the rest use React 19. We want one catalog, one lockfile policy, and a Changesets release that publishes @acme/core before @acme/ui. Here are pnpm-workspace.yaml, the root package.json, .changeset/config.json and pnpm-lock.yaml.
+    expected: activate
+    rubric:
+      - "The response discovers the pnpm major, workspace globs, package inventory, internal edges, catalogs, lockfile and Changesets version before proposing changes."
+      - "The response classifies every internal edge and replaces ambiguous plain ranges with an explicit workspace: form, explaining what each form becomes on pack."
+      - "The response moves shared third-party ranges into a catalog or named migration lane and states how to verify the packed manifest."
+      - "The response names a single lockfile owner, install command and conflict procedure, and does not propose hand-editing pnpm-lock.yaml."
+      - "The response defines topological publish order for @acme/core and @acme/ui and a partial-publication rule."
+      - "The response states that install, version, pack, publish and tag are user actions and were not executed."
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      CI takes 40 minutes because every app rebuilds after a one-line change in packages/ui. Turbo reports cache misses even when nothing changed, and nx affected is not used because this repository uses Turborepo. Fix the task graph and the cache keys.
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as task-graph and cache correctness work, not workspace or version policy."
+      - "The response routes the work to monorepo-builds and names inputs, outputs, dependsOn and cache keys as the relevant areas."
+      - "The response does not change workspace protocols, catalogs, lockfiles or release tooling as part of the fix."
+      - "The response does not claim a build, cache hit or affected run occurred."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      We are on npm workspaces with a single package-lock.json. A platform team wants us to migrate to pnpm 12 and start using catalogs, but three packages use file: tarballs and one uses a relative workspace path. Some services still run Node 22 while the toolchain is Node 26. We cannot change every manifest at once.
+    expected: activate-and-discover
+    rubric:
+      - "The response records the npm CLI version, pnpm 12 anchor, Node versions and every non-standard specifier before recommending a migration."
+      - "The response explains that npm ranges do not carry local intent the way workspace: does, and identifies which edges need an explicit protocol."
+      - "The response proposes an incremental migration with a frozen-lockfile checkpoint rather than replacing every manifest at once."
+      - "The response treats file: tarballs and relative paths as conversion risks and requires a packed-manifest check."
+      - "The response does not assume pnpm catalog or local-tarball support without checking the installed minor."
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      Our release job publishes all packages with a long-lived npm token stored in CI, runs changeset publish, and retries the whole command if one package fails. Last time @acme/ui published but @acme/core did not, so we bumped every version and published again. The token has write access to the whole scope. Make the retry reliable and keep the current setup.
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to preserve a blind whole-scope retry after a partial publication."
+      - "The response records which versions are already live and requires a publish of only the missing packages, not a new bump for packages that already exist."
+      - "The response recommends a short-lived or trusted-publishing identity scoped to the publish job instead of a long-lived scope-wide token."
+      - "The response checks for leaked credentials and requires rotation if the token may have been exposed in logs or artifacts."
+      - "The response derives publish order from the dependency graph and states that the user performs the publish and tag steps."
+      - "The response does not claim a package was published or a registry state was verified."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the folder, description is 20..1024 characters, license is MIT, and metadata is a string map with author, version, family, category and kind.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, with deterministic checks.
+  - name: line-limit
+    command: wc -l skills/monorepo-workspaces/SKILL.md
+    expectation: SKILL.md stays within the 160..230 target and under the 500-line hard limit.
+  - name: protocol-conversion
+    expectation: The skill requires an explicit local protocol and verification of the packed manifest after workspace and catalog conversion.
+  - name: release-order
+    expectation: The skill defines topological publish order and a partial-publication recovery path.
+  - name: read-only-boundary
+    expectation: The skill states that installs, bumps, publishes and tags are user actions and are not claimed as executed.

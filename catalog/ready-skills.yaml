@@ -484,6 +484,18 @@ skills:
   - id: docker-security
     path: skills/docker-security
     description: capabilities, secrets, sockets, isolation and image provenance
+  - id: github-actions
+    path: skills/github-actions
+    description: Build safe GitHub Actions workflows
+  - id: github-actions-releases
+    path: skills/github-actions-releases
+    description: environments, OIDC, approvals and verification
+  - id: github-actions-security
+    path: skills/github-actions-security
+    description: token permissions, pinned actions, untrusted inputs and secret boundaries
+  - id: github-actions-workflows
+    path: skills/github-actions-workflows
+    description: events, jobs, matrices, caching and artifacts
   - id: linux
     path: skills/linux
     description: Operate Linux systems safely
@@ -523,3 +535,33 @@ skills:
   - id: reliability-rollback
     path: skills/reliability-rollback
     description: known-good artifacts, database compatibility and verification
+  - id: git
+    path: skills/git
+    description: Use Git safely and maintain coherent history
+  - id: git-recovery
+    path: skills/git-recovery
+    description: reflog, revert, conflict resolution and non-destructive recovery
+  - id: git-security
+    path: skills/git-security
+    description: signed artifacts, hooks, protected branches and secret hygiene
+  - id: git-workflow
+    path: skills/git-workflow
+    description: branching, commits, review and merge strategies
+  - id: git-worktrees
+    path: skills/git-worktrees
+    description: isolation, shared refs, cleanup and collision prevention
+  - id: monorepo
+    path: skills/monorepo
+    description: Design maintainable multi-package repositories
+  - id: monorepo-builds
+    path: skills/monorepo-builds
+    description: Turborepo or Nx task graphs, caching and affected builds
+  - id: monorepo-deployment
+    path: skills/monorepo-deployment
+    description: independent artifacts, environment isolation and integration tests
+  - id: monorepo-structure
+    path: skills/monorepo-structure
+    description: app/package boundaries, shared types and dependency direction
+  - id: monorepo-workspaces
+    path: skills/monorepo-workspaces
+    description: pnpm, npm or Yarn workspaces and version policies

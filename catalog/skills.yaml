@@ -8391,8 +8391,8 @@ skills:
     kind: framework
     category: infrastructure-devops
     family: github-actions
-    status: planned
-    path: plans/skills/github-actions
+    status: ready
+    path: skills/github-actions
     scope: Build safe GitHub Actions workflows
     related:
       - devops-ci-cd
@@ -8407,8 +8407,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: github-actions
-    status: planned
-    path: plans/skills/github-actions-releases
+    status: ready
+    path: skills/github-actions-releases
     scope: environments, OIDC, approvals and verification
     related:
       - devops-ci-cd
@@ -8421,8 +8421,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: github-actions
-    status: planned
-    path: plans/skills/github-actions-security
+    status: ready
+    path: skills/github-actions-security
     scope: token permissions, pinned actions, untrusted inputs and secret boundaries
     related:
       - devops-ci-cd
@@ -8435,8 +8435,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: github-actions
-    status: planned
-    path: plans/skills/github-actions-workflows
+    status: ready
+    path: skills/github-actions-workflows
     scope: events, jobs, matrices, caching and artifacts
     related:
       - devops-ci-cd
@@ -9090,8 +9090,8 @@ skills:
     kind: workflow
     category: developer-tooling
     family: git
-    status: planned
-    path: plans/skills/git
+    status: ready
+    path: skills/git
     scope: Use Git safely and maintain coherent history
     related:
       - software-engineering
@@ -9105,8 +9105,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: git
-    status: planned
-    path: plans/skills/git-recovery
+    status: ready
+    path: skills/git-recovery
     scope: reflog, revert, conflict resolution and non-destructive recovery
     related:
       - git
@@ -9117,8 +9117,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: git
-    status: planned
-    path: plans/skills/git-security
+    status: ready
+    path: skills/git-security
     scope: signed artifacts, hooks, protected branches and secret hygiene
     related:
       - git
@@ -9129,8 +9129,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: git
-    status: planned
-    path: plans/skills/git-workflow
+    status: ready
+    path: skills/git-workflow
     scope: branching, commits, review and merge strategies
     related:
       - git
@@ -9141,8 +9141,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: git
-    status: planned
-    path: plans/skills/git-worktrees
+    status: ready
+    path: skills/git-worktrees
     scope: isolation, shared refs, cleanup and collision prevention
     related:
       - git
@@ -9153,8 +9153,8 @@ skills:
     kind: domain
     category: developer-tooling
     family: monorepo
-    status: planned
-    path: plans/skills/monorepo
+    status: ready
+    path: skills/monorepo
     scope: Design maintainable multi-package repositories
     related:
       - package-managers
@@ -9170,8 +9170,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: monorepo
-    status: planned
-    path: plans/skills/monorepo-builds
+    status: ready
+    path: skills/monorepo-builds
     scope: Turborepo or Nx task graphs, caching and affected builds
     related:
       - git
@@ -9184,8 +9184,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: monorepo
-    status: planned
-    path: plans/skills/monorepo-deployment
+    status: ready
+    path: skills/monorepo-deployment
     scope: independent artifacts, environment isolation and integration tests
     related:
       - git
@@ -9198,8 +9198,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: monorepo
-    status: planned
-    path: plans/skills/monorepo-structure
+    status: ready
+    path: skills/monorepo-structure
     scope: app/package boundaries, shared types and dependency direction
     related:
       - git
@@ -9212,8 +9212,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: monorepo
-    status: planned
-    path: plans/skills/monorepo-workspaces
+    status: ready
+    path: skills/monorepo-workspaces
     scope: pnpm, npm or Yarn workspaces and version policies
     related:
       - git

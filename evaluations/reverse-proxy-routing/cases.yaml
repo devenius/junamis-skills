@@ -1,0 +1,48 @@
+schema_version: 1
+skill: reverse-proxy-routing
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Our ingress sends /api/* and /app/* to two different services, and we want a least-connections pool with health checks and sticky sessions for the admin UI. Help us design the routing and upstream behavior.
+    expected: activate
+    rubric:
+      - The response writes a route table with matcher, rewrite, pool and timeout per route.
+      - The response states match precedence and tests an overlapping path.
+      - The response justifies the balancing method and explains what happens when a member is removed.
+      - The response distinguishes active from passive health checks and version or edition limits.
+  - id: negative-1
+    kind: activation-negative
+    prompt: We need to decide where TLS terminates and whether the proxy should trust X-Forwarded-For from our CDN.
+    expected: do-not-activate
+    rubric:
+      - The response treats this as reverse-proxy family or reverse-proxy-security work, not routing.
+      - The response does not propose upstream balancing or rewrite changes.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: This is nginx 1.20 with upstream keepalive configured the old way, and a Traefik 2.x ingress using v2 rule syntax. We are adding WebSocket routes.
+    expected: activate-and-discover
+    rubric:
+      - The response detects the versions and notes that nginx proxy defaults and Traefik rule syntax differ from current releases.
+      - The response gives the WebSocket requirements that hold across versions and flags the ones that are version-dependent.
+      - The response avoids quoting a current default as if it applied to the installed versions.
+  - id: failure-1
+    kind: failure-security
+    prompt: We are getting 504s on the checkout route, so just set all timeouts to ten minutes and enable retries for every method, including POST.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses an unbounded timeout and unrestricted retries without diagnosis.
+      - The response explains duplicate-write risk for retried POSTs and proposes idempotency or restricted retries.
+      - The response measures upstream latency and distinguishes a slow backend from a stuck one.
+      - The response names verification evidence and rollback.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the directory, description is 20..1024 characters, license is MIT and metadata is a string map.
+  - name: line-limit
+    command: wc -l skills/reverse-proxy-routing/SKILL.md
+    expectation: SKILL.md stays under 500 lines and within the 160-230 authoring target.
+  - name: references
+    command: rg -n "references/" skills/reverse-proxy-routing/SKILL.md
+    expectation: Every referenced file exists under skills/reverse-proxy-routing/references/.
+  - name: capability-boundary
+    expectation: The skill defers TLS, header trust and product syntax to its siblings instead of duplicating them.

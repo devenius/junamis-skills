@@ -39,7 +39,7 @@ Version anchors, verified on 2026-12-08: FastAPI 0.165.2 ships `OAuth2PasswordBe
 - **Secret inventory, storage, rotation and leak response**: use `security-secrets`; this skill consumes a secret source and never invents one.
 - **API contract shape, status semantics or OpenAPI metadata only**: use `fastapi-api` and `api-design-rest`.
 - **Async execution, threadpool, streaming or background tasks**: use `fastapi-concurrency`.
-- **Server topology, workers, containers, TLS termination or deployment hardening**: use `fastapi-testing-deployment`, `devops-deployment` and `reverse-proxy` (planned).
+- **Server topology, workers, containers, TLS termination or deployment hardening**: use `fastapi-testing-deployment`, `devops-deployment` and `reverse-proxy`.
 - **A live credential leak or account takeover**: start containment with `reliability-incident-response`; rotate first, then investigate.
 
 ## Project discovery

@@ -165,7 +165,7 @@ Complete when:
 - `devops`, `devops-ci-cd`, `devops-deployment`, `devops-environments` — delivery path, build stages, deploy verification and environment parity.
 - `security`, `security-secrets`, `security-supply-chain` — threat framing, credential lifecycle and provenance policy.
 - `observability`, `reliability`, `performance` — logs, metrics, SLOs, recovery and measured capacity.
-- `networking` (planned) — TLS, routing and exposure beyond the Docker host.
+- `networking` — TLS, routing and exposure beyond the Docker host.
 - `kubernetes` — orchestration once a single host is insufficient.
 - `cloud` — managed registries, container services and cloud volumes.
 - `git`, `github-actions` — reviewed Dockerfiles and image build or publish workflows on GitHub.

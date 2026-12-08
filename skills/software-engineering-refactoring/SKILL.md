@@ -27,8 +27,8 @@ Do not activate when the request changes behavior, even slightly. A "cleanup" th
 
 ## When not to use
 
-- New or changed behavior belongs to `software-engineering-implementation` (planned).
-- Unknown-cause failures belong to `software-engineering-debugging` (planned); fix them separately, before or after the refactor, never inside it.
+- New or changed behavior belongs to `software-engineering-implementation`.
+- Unknown-cause failures belong to `software-engineering-debugging`; fix them separately, before or after the refactor, never inside it.
 - Dependency version changes belong to `software-engineering-dependency-management`.
 - A design decision about boundaries or modules belongs to `software-architecture`; refactoring executes a decision, it does not choose one.
 - A performance rewrite that changes output, timing guarantees, or resource use is an optimization task; measure it with `performance` instead.

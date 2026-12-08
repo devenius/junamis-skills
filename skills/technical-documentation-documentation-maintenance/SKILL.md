@@ -30,8 +30,8 @@ Activate for:
 |---|---|
 | Writing a new guide, README or explanation | `technical-documentation` |
 | Verifying an external fact or version | `technical-documentation-research` |
-| Writing an API reference | `technical-documentation-api-documentation` (planned) |
-| Writing an operational procedure | `technical-documentation-runbooks` (planned) |
+| Writing an API reference | `technical-documentation-api-documentation` |
+| Writing an operational procedure | `technical-documentation-runbooks` |
 | Recording a completed decision | `software-architecture-architecture-decisions` |
 | Changing code so it matches the docs | The normal engineering workflow, with tests |
 

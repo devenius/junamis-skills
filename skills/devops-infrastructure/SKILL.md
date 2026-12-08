@@ -34,7 +34,7 @@ Activate this skill when:
 - **Cost analysis, rightsizing, budgets or commitments.** Use `devops-cost`; this skill implements the approved resource delta after plan review.
 - **Kubernetes workload manifests, probes, HPA or cluster add-ons applied inside a cluster.** Use the `kubernetes` family when the target is the cluster, not the cloud control plane.
 - **A Terraform/OpenTofu-specific plan, state, module or provider question.** Use `terraform-changes`, `terraform-state` or `terraform-modules`; this skill keeps the vendor-neutral review method.
-- **Designing VPC topology, routing, DNS or TLS from scratch.** Use `networking` (planned) or `cloud` first; this skill reviews the infrastructure-as-code implementation.
+- **Designing VPC topology, routing, DNS or TLS from scratch.** Use `networking` or `cloud` first; this skill reviews the infrastructure-as-code implementation.
 - **Provider selection, account hierarchy or managed-service tradeoffs.** Use `cloud`; this skill consumes the chosen structure.
 - **Active outage, rollback execution or incident command.** Use `reliability-incident-response` or `reliability-rollback`; return here for the forward fix.
 - **Writing application code or a live database migration.** Use the owning application or `database-migrations` skill.
@@ -196,7 +196,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `performance-budgets`: latency, throughput and capacity effect of a network or storage change.
 - `database`: engine-level backup, replication and migration semantics for stateful resources.
 - `linux`, `linux-networking`, `linux-security`: host-level diagnosis when a provisioned host or network path is suspect.
-- `cloud`, `kubernetes`: provider breadth, topology design and in-cluster workload ownership; `networking` (planned): deeper network design. Load only when the change crosses that boundary.
+- `cloud`, `kubernetes`: provider breadth, topology design and in-cluster workload ownership; `networking`: deeper network design. Load only when the change crosses that boundary.
 - `terraform`, `terraform-changes`, `terraform-state`, `terraform-modules`: deeper Terraform/OpenTofu procedures when available; this skill remains the vendor-neutral review method.
 - `git` and `github-actions`: review, approval and plan artifacts in the pipeline.
 

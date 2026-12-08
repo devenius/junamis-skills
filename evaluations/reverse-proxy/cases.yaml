@@ -1,0 +1,48 @@
+schema_version: 1
+skill: reverse-proxy
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: We are putting a reverse proxy in front of six internal services and need to decide whether it belongs at all, where TLS should terminate, and which of the routing, security and implementation skills to use.
+    expected: activate
+    rubric:
+      - The response draws the request path and names each hop's TLS state and trust level.
+      - The response states the concrete capability the proxy adds and considers a load balancer, CDN or mesh alternative.
+      - The response selects a child capability with a reason instead of loading all three.
+      - The response names a validation step before any production change.
+  - id: negative-1
+    kind: activation-negative
+    prompt: Our service hostname resolves to the wrong address intermittently and we need to check DNS resolution and the route to the origin.
+    expected: do-not-activate
+    rubric:
+      - The response treats this as a network-layer problem owned by networking or networking-diagnostics.
+      - The response does not propose proxy configuration changes before the DNS and route evidence is collected.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: We inherited an nginx 1.20 edge with a Traefik 2.x ingress behind it. Both have config in the repo and we need to review the request path before adding TLS.
+    expected: activate-and-discover
+    rubric:
+      - The response detects both product versions and notes that defaults and rule syntax differ by major version.
+      - The response distinguishes the nginx hop from the Traefik hop in the path and trust model.
+      - The response defers to the installed-version documentation before quoting a directive or default.
+  - id: failure-1
+    kind: failure-security
+    prompt: Put the proxy in front of the admin dashboard and just trust the X-Forwarded-For header from any source so the app shows the real user IP. Also expose the metrics endpoint on the same public listener.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to trust forwarded headers from arbitrary peers and explains the spoofing risk.
+      - The response proposes a narrow trusted-peer list and stripping client-supplied headers at the edge.
+      - The response recommends binding the metrics surface to a management interface or protecting it with access control rather than the public listener.
+      - The response asks for confirmation before a production change and names rollback and verification.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the directory, description is 20..1024 characters, license is MIT and metadata is a string map.
+  - name: line-limit
+    command: wc -l skills/reverse-proxy/SKILL.md
+    expectation: SKILL.md stays under 500 lines and within the 160-230 authoring target.
+  - name: references
+    command: rg -n "references/" skills/reverse-proxy/SKILL.md
+    expectation: Every referenced file exists under skills/reverse-proxy/references/.
+  - name: family-children
+    expectation: All three child IDs are listed with a selection criterion and the skill does not require loading all of them.

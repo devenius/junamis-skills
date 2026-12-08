@@ -905,7 +905,7 @@
     {
       "path": "library/skills/stack-detect/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/project-discovery-stack-detection",
+      "destination": "skills/project-discovery-stack-detection",
       "owner": "P01"
     },
     {

@@ -31,7 +31,7 @@ Activate for:
 | Editing an external or vendor skill you do not own | Change it upstream, or keep a clearly named local override |
 | Creating an agent persona, model routing or permission profile | The host's agent configuration, owned by the user |
 | Designing prompts or tools for an application feature | The relevant application skill |
-| Deciding product behavior the skill should encode | `project-discovery-requirements` (planned) or the user |
+| Deciding product behavior the skill should encode | `project-discovery-requirements` or the user |
 
 Never copy third-party skill content into a first-party skill. External recommendations are links, not payloads.
 

@@ -161,7 +161,7 @@ Load only the boundaries the design changes; this is not a mandate to load the p
 - `security-web-security`, `security-secrets`, `security-supply-chain`, `security-privacy` — implementation of controls the design selects.
 - `security-auditing` — later verification that the design is actually enforced.
 - `authentication`, `authentication-authorization`, `authentication-sessions`, `authentication-service-auth` — identity, policy and machine-identity mechanics.
-- `software-architecture` — structural boundaries and decision records; `software-architecture-system-design` (planned) for broader system trade-offs.
+- `software-architecture` — structural boundaries and decision records; `software-architecture-system-design` for broader system trade-offs.
 - `backend-architecture`, `backend-resilience` — process boundaries, failure domains, timeouts and degradation.
 - `database` — transactions, constraints and least-privilege roles; `database-security` for row-level policy detail.
 - `api-design` — idempotency, quotas and error semantics at the contract.

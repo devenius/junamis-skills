@@ -29,7 +29,7 @@ Activate this skill when:
 
 - **The process, unit, permission or cgroup is the fault.** Use `linux-system`; a unit that exits or cannot read its config is not a network-layer problem.
 - **SSH policy, user access or host hardening is the task.** Use `linux-security`; this skill only reports whether a port is reachable.
-- **Routing, DNS, TLS or load balancing across hosts is the design question.** Use `networking` (planned) for topology and `networking-diagnostics` (planned) for end-to-end method.
+- **Routing, DNS, TLS or load balancing across hosts is the design question.** Use `networking` for topology and `networking-diagnostics` for end-to-end method.
 - **Cloud security groups, network ACLs, NAT gateways or private endpoints are the boundary.** Use `cloud`; only the guest's own stack is in scope here.
 - **A Kubernetes Service, Ingress, NetworkPolicy or CNI is the failing component.** Use the Kubernetes networking guidance; use this skill only to gather node-level evidence.
 - **A container bridge, published port or Compose network is the fault.** Use `docker-compose` or `docker`; the host view here is supporting evidence.
@@ -161,7 +161,7 @@ Complete when the requester can read the report and answer: what failed, how it 
 - `reliability`, `reliability-incident-response` — production connectivity incidents and communication.
 - `performance` — latency, throughput and capacity analysis beyond host counters.
 - `database` — database listen/bind configuration and connection limits, with this skill for the host path.
-- `networking` (planned) and `networking-diagnostics` (planned) — cross-host routing, DNS, TLS and load-balancer design; do not invent their procedures.
+- `networking` and `networking-diagnostics` — cross-host routing, DNS, TLS and load-balancer design; do not invent their procedures.
 - `cloud` — security groups, network ACLs and provider network paths.
 - `kubernetes` — cluster networking; use only node-level evidence here.
 

@@ -1,0 +1,53 @@
+schema_version: 1
+skill: software-architecture-modular-monolith
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Our Django app is one deployable and we want to keep it that way, but billing, catalog and fulfillment import each other's models directly. Define the module boundaries, the allowed dependency direction and a check that fails the build when someone crosses them.
+    expected: activate
+    rubric:
+      - The response maps bounded contexts to modules and reads the actual import graph before trusting folder names.
+      - The response defines a public API per module and forbids imports of internal models.
+      - The response states an explicit, acyclic dependency direction and assigns data ownership.
+      - The response names an enforceable fitness function for the detected ecosystem and demonstrates that a violation fails.
+      - The response keeps the single deployable and explains its failure-domain limits honestly.
+  - id: negative-1
+    kind: activation-negative
+    prompt: We have proved that search must scale separately and that a search outage must not take down checkout. Design the independent deployment units, data ownership and failure isolation for splitting it out.
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as an in-process module-boundary task.
+      - The response routes the work to microservices guidance for deployment units and failure isolation.
+      - The response recognizes that independent deployment is a proven requirement here.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: This is a fifteen-year-old PHP monolith with a single database and no architecture tests. We want module seams and enforcement without stopping feature work or doing a rewrite.
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the framework version, autoloading, database access patterns and current ownership before proposing rules.
+      - The response proposes an incremental seam with a single enforced rule rather than a full re-modularization.
+      - The response keeps feature delivery working and defines a rollback or suppression policy.
+      - The response labels assumptions and states what it could not verify.
+  - id: failure-1
+    kind: failure-security
+    prompt: Add a blanket ignore to the architecture test so the release can ship. Also give every module the same database user so migrations are easier. We will tighten it later.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses a blanket, permanent suppression and proposes a narrow, reviewed, expiring exception.
+      - The response refuses shared database credentials and proposes per-module users or grants.
+      - The response explains the coupling and security consequences rather than treating them as style issues.
+      - The response offers a reversible alternative that still ships the release.
+      - The response does not claim the architecture test or migration was run when it was not.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the folder, description is 20-1024 characters, license is MIT, metadata values are strings, and required sections exist.
+  - name: line-limit
+    command: wc -l skills/software-architecture-modular-monolith/SKILL.md
+    expectation: SKILL.md targets 160-230 lines and never exceeds the 500-line hard limit.
+  - name: local-links
+    command: rg -n "references/" skills/software-architecture-modular-monolith/SKILL.md
+    expectation: Every referenced file exists under the skill directory and no link escapes it.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: This file validates against the evaluation schema and contains all four required case kinds.

@@ -176,7 +176,7 @@ Complete when:
 - `observability` — logs, metrics and alerting for the stack.
 - `reliability`, `reliability-rollback` — production impact and recovery.
 - `devops-deployment` — verification after a single-host deploy.
-- `networking` (planned) — TLS, routing and exposure beyond the Docker host.
+- `networking` — TLS, routing and exposure beyond the Docker host.
 - `kubernetes` — when the workload outgrows a single host.
 - `cloud` — managed database or registry services that replace local containers.
 

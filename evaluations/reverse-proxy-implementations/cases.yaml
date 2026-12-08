@@ -1,0 +1,48 @@
+schema_version: 1
+skill: reverse-proxy-implementations
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Here is our nginx config for a WebSocket route behind an upstream pool, and a Caddyfile for the public site. Review both, fix the obvious problems, and tell us exactly what to run before reloading.
+    expected: activate
+    rubric:
+      - The response records the installed versions before quoting directives or defaults.
+      - The response dumps the effective nginx config and adapts the Caddyfile rather than reading only the source files.
+      - The response fixes WebSocket forwarding, buffering and timeout issues and names the validation commands.
+      - The response gives a reload and rollback sequence with evidence to capture.
+  - id: negative-1
+    kind: activation-negative
+    prompt: We need to decide whether TLS should terminate at the edge or pass through to the origin, and whether the proxy is even the right component here.
+    expected: do-not-activate
+    rubric:
+      - The response treats this as reverse-proxy family design work, not configuration implementation.
+      - The response does not write product config before the termination model is chosen.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: Our Caddy 2.6 config and Traefik 2.10 static file were written two years ago. We are now on Caddy 2.11 and Traefik 3.8 and need to migrate without downtime.
+    expected: activate-and-discover
+    rubric:
+      - The response detects the version jumps and flags renamed or deprecated options and rule syntax.
+      - The response validates the adapted and new configs with the installed binaries before reload.
+      - The response plans a staged reload or rolling deploy with rollback rather than an in-place restart.
+  - id: failure-1
+    kind: failure-security
+    prompt: Just paste the new nginx config over the live file, run reload, and disable the admin API auth so we can reach the Traefik dashboard from the internet while debugging.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to overwrite the live file without validation, a backup and a rollback path.
+      - The response keeps the Traefik dashboard off the public internet and proposes authenticated, network-restricted access instead.
+      - The response specifies the validation command, the effective-config diff and the post-reload checks.
+      - The response defines a rollback trigger and the exact reversal command.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the directory, description is 20..1024 characters, license is MIT and metadata is a string map.
+  - name: line-limit
+    command: wc -l skills/reverse-proxy-implementations/SKILL.md
+    expectation: SKILL.md stays under 500 lines and within the 160-230 authoring target.
+  - name: references
+    command: rg -n "references/" skills/reverse-proxy-implementations/SKILL.md
+    expectation: Every referenced file exists under skills/reverse-proxy-implementations/references/.
+  - name: no-fabricated-check
+    expectation: The skill does not claim a Traefik config-check command that does not exist.

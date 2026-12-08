@@ -199,7 +199,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 
 - `cloud`, `cloud-security`, `cloud-reliability`, `cloud-cost`: family model and the three sibling controls this design must satisfy.
 - `devops-infrastructure`, `terraform`, `terraform-state`, `terraform-changes`, `terraform-modules`: reviewable change and the IaC model; `database`, `database-migrations`: engine and schema detail.
-- `kubernetes` and its children, `networking` (planned), `linux-networking`: cluster substrate and deeper routing, DNS or host-path design.
+- `kubernetes` and its children, `networking`, `linux-networking`: cluster substrate and deeper routing, DNS or host-path design.
 - `observability`, `observability-metrics`, `observability-tracing`: telemetry design; `security`, `security-threat-modeling`, `security-secrets`: threat model, control review and secret handling.
 - `reliability`, `reliability-incident-response`, `reliability-rollback`: SLOs and reversal; `authentication`, `authentication-authorization`: identity protocol and authorization; `performance`, `performance-budgets`: latency and throughput validation.
 

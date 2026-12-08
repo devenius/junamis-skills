@@ -28,7 +28,7 @@ Do not activate for a feature that happens to need a new library unless the depe
 
 ## When not to use
 
-- Adding a library as part of feature design belongs to `software-engineering-implementation` (planned) and `software-architecture`; select the dependency, then use this skill to add it safely.
+- Adding a library as part of feature design belongs to `software-engineering-implementation` and `software-architecture`; select the dependency, then use this skill to add it safely.
 - Migrating package managers, changing registry topology, or restructuring a monorepo belongs to `package-managers` (planned) and `monorepo`.
 - Runtime version upgrades and environment compatibility belong to `project-discovery-compatibility` and the language tooling skills.
 - Deep supply-chain threat assessment belongs to `security-supply-chain`.

@@ -36,7 +36,7 @@ This family routes. Load one child for execution; do not load all four.
 - **The event is a security compromise.** Use `security` and `reliability-incident-response` together; evidence handling and disclosure rules come from security.
 - **You need a load, fault-injection or chaos experiment executed.** Use `reliability-resilience-testing` (planned) when it is available.
 - **The question is latency, throughput or cost targets.** Use `performance`.
-- **You are writing the operator runbook as a document.** Use `technical-documentation-runbooks` (planned) when it is available.
+- **You are writing the operator runbook as a document.** Use `technical-documentation-runbooks`.
 - **The request is only to accept risk without measuring it.** Record the decision and owner; do not manufacture an SLO to justify it.
 
 ## Project discovery

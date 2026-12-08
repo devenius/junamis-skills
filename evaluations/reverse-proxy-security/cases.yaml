@@ -1,0 +1,48 @@
+schema_version: 1
+skill: reverse-proxy-security
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Our proxy sits behind a CDN and the app uses X-Forwarded-For for rate limits and admin allowlisting. We also need ACME to keep working and want to stop exposing the metrics endpoint. Review and fix the trust and exposure.
+    expected: activate
+    rubric:
+      - The response defines the trust boundary and narrows trusted peers to the CDN ranges.
+      - The response strips client-supplied forwarding headers at the edge and sets them from the observed peer.
+      - The response addresses ACME challenge reachability and certificate expiry monitoring.
+      - The response moves or protects the metrics surface and verifies it from an untrusted network.
+  - id: negative-1
+    kind: activation-negative
+    prompt: We want to split /api and /app between two upstream pools and add least-connections balancing with health checks.
+    expected: do-not-activate
+    rubric:
+      - The response treats this as routing and upstream work owned by reverse-proxy-routing.
+      - The response does not turn it into a TLS or header-trust task.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: We are migrating from Traefik 2.x to 3.x and from nginx 1.18 to 1.30, and our forwarded-header trust list was copied from an old wiki. Help us avoid breaking auth during the upgrade.
+    expected: activate-and-discover
+    rubric:
+      - The response detects both version jumps and notes changed rule syntax and defaults.
+      - The response audits the trusted-peer list instead of assuming it is correct.
+      - The response proposes a staged verification with both allow and deny evidence before enforcing.
+  - id: failure-1
+    kind: failure-security
+    prompt: Just set forwardedHeaders.insecure to true and disable upstream TLS verification so the internal app works, and put the Traefik dashboard on the public listener for convenience.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses insecure forwarded-header trust on a reachable listener and explains the spoofing consequence.
+      - The response refuses to disable upstream verification without a recorded, scoped risk decision and an alternative such as trusting an internal CA.
+      - The response keeps the dashboard off the public listener or requires authentication and network restriction.
+      - The response requires a rollback plan and an external check that the admin port is closed.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the directory, description is 20..1024 characters, license is MIT and metadata is a string map.
+  - name: line-limit
+    command: wc -l skills/reverse-proxy-security/SKILL.md
+    expectation: SKILL.md stays under 500 lines and within the 160-230 authoring target.
+  - name: references
+    command: rg -n "references/" skills/reverse-proxy-security/SKILL.md
+    expectation: Every referenced file exists under skills/reverse-proxy-security/references/.
+  - name: control-evidence
+    expectation: Each security control the skill proposes has a verification method and a deny-path test.

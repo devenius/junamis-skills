@@ -35,7 +35,7 @@ Activate when:
 - **Route tree, layouts, route groups or locale segment design.** Use `nextjs-architecture`.
 - **CDN, reverse-proxy topology, container or platform configuration.** Use `nextjs-deployment` and the provider's primary docs.
 - **Canonical URLs, metadata, sitemap or robots policy.** Use `nextjs-seo`; middleware may enforce a canonical host but must not create conflicting signals.
-- **An external Nginx, Envoy or cloud proxy with overlapping rules.** Use `reverse-proxy-routing` (planned) and `reverse-proxy-security` (planned).
+- **An external Nginx, Envoy or cloud proxy with overlapping rules.** Use `reverse-proxy-routing` and `reverse-proxy-security`.
 - **A permanent marketing redirect that needs no request data.** Prefer `next.config` redirects.
 - **CSP policy design beyond header placement or a nonce.** Use `security-web-security` and `security`.
 
@@ -161,7 +161,7 @@ Complete when the file convention and runtime match the installed version, the r
 - `nextjs-seo` — canonical URLs and metadata; avoid conflicting signals.
 - `nextjs-testing` — matcher, redirect and header tests.
 - `security` — header, redirect and logging security.
-- `reverse-proxy-routing` (planned) and `reverse-proxy-security` (planned) — external proxy-layer rules.
+- `reverse-proxy-routing` and `reverse-proxy-security` — external proxy-layer rules.
 - `observability-logging` — request correlation without sensitive data.
 - `security-web-security` — CSP and header depth.
 

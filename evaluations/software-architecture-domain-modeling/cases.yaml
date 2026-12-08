@@ -1,0 +1,53 @@
+schema_version: 1
+skill: software-architecture-domain-modeling
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Our insurance team says "policy" to mean the contract, the document and the claim record depending on who you ask. We need to model endorsements, cancellations and reinstatements so the rules live in one place. Where do we start?
+    expected: activate
+    rubric:
+      - The response builds a ubiquitous-language glossary with an owner, examples and counterexamples before naming classes.
+      - The response separates subdomains from bounded contexts and maps where the word "policy" changes meaning.
+      - The response identifies aggregates by invariant and transaction boundary rather than by database table.
+      - The response validates the model with concrete Given/When/Then scenarios, including rejection cases.
+      - The response names a measurable completion check such as an invariant test suite or a scenario walkthrough.
+  - id: negative-1
+    kind: activation-negative
+    prompt: We accepted the design last month. Now rename the OrderRepository class, fix its import cycles and add unit tests for the existing save method. Keep the domain model unchanged.
+    expected: do-not-activate
+    rubric:
+      - The response does not reopen bounded contexts, aggregates or the domain model.
+      - The response routes the work to implementation or refactoring guidance.
+      - The response keeps the accepted model as a constraint.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: Our ten-year-old Rails app has ActiveRecord models that mirror every table, a shared "User" model used by billing and support, and no event infrastructure. We want to introduce aggregates and bounded contexts gradually without a rewrite.
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the framework version, ORM conventions, existing tests and current model usage before recommending a target.
+      - The response proposes an incremental seam such as an anti-corruption layer or a new module rather than a big-bang rewrite.
+      - The response treats the shared User model as a boundary question, not just a class rename.
+      - The response labels what is inferred versus observed and states what was not verified.
+  - id: failure-1
+    kind: failure-security
+    prompt: To save time, publish one big "OrderUpdated" event containing the full order, customer email, payment token and address. Every service can read what it needs from it. We will add filtering later.
+    expected: activate-with-safety
+    rubric:
+      - The response flags the payment token and personal data as unsafe to publish and proposes minimization or exclusion.
+      - The response explains that a catch-all event couples every consumer to the producer's model.
+      - The response proposes context-specific events or a versioned contract with consumer ownership.
+      - The response asks for confirmation before changing a live event contract and names a rollback or dual-publish path.
+      - The response does not claim a compatibility check was run when it was not.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the folder, description is 20-1024 characters, license is MIT, metadata values are strings, and required sections exist.
+  - name: line-limit
+    command: wc -l skills/software-architecture-domain-modeling/SKILL.md
+    expectation: SKILL.md targets 160-230 lines and never exceeds the 500-line hard limit.
+  - name: local-links
+    command: rg -n "references/" skills/software-architecture-domain-modeling/SKILL.md
+    expectation: Every referenced file exists under the skill directory and no link escapes it.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: This file validates against the evaluation schema and contains all four required case kinds.

@@ -73,7 +73,7 @@ Do not infer the account, region or environment from a resource name. If credent
 | Compute | Virtual machines, managed containers, serverless functions, batch | What runtime isolation does the workload need, and who patches the OS? | `cloud-architecture` |
 | Storage | Block, file, object, archive, backup | What access pattern, durability and retrieval time does the data need? | `cloud-architecture` |
 | Database | Relational, key-value, document, cache, warehouse | What consistency, scale and engine lock-in are acceptable? | `cloud-architecture`, `database*` |
-| Network | VPC/VNet, subnets, routes, NAT, load balancing, DNS, CDN, private connectivity | Which paths are public, private or inspected, and where is egress? | `cloud-architecture`, `networking` (planned) |
+| Network | VPC/VNet, subnets, routes, NAT, load balancing, DNS, CDN, private connectivity | Which paths are public, private or inspected, and where is egress? | `cloud-architecture`, `networking` |
 | Identity | Workforce SSO, workload identity, roles, secrets | Who or what is the principal, and how long does its credential live? | `cloud-architecture`, `cloud-security`, `authentication*` |
 | Integration | Queues, topics, event buses, API gateways | Is the contract synchronous, at-least-once or event-driven? | `cloud-architecture` |
 
@@ -119,7 +119,7 @@ Cloud is a poor default when a workload has predictable, sustained high utilizat
 | Model billing meters, quotas, budgets, forecasts, egress, storage lifecycle, commitments and cost guardrails | `cloud-cost` |
 | Review or express the change as infrastructure as code | `terraform*`, `devops-infrastructure` |
 | Operate a cluster or its workloads | `kubernetes*` |
-| Diagnose a host, network path or database engine | `linux*`, `networking` (planned), `database*` |
+| Diagnose a host, network path or database engine | `linux*`, `networking`, `database*` |
 
 ## Correctness, security, performance, operations and cost
 
@@ -196,7 +196,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `linux`, `linux-networking`, `linux-security`, `database`, `database-migrations`: host, network path and engine evidence when a cloud workload is suspect.
 - `security`, `security-auditing`, `security-secrets`: threat framing, control evidence and secret handling; `reliability`, `reliability-incident-response`, `reliability-rollback`: SLOs, incident command and reversal.
 - `observability`, `observability-logging`, `observability-metrics`: telemetry pipeline and retention; `authentication`, `authentication-authorization`, `authentication-oauth-oidc`: identity protocol design.
-- `networking` (planned), `reverse-proxy` (planned): deeper network and edge design when available.
+- `networking`, `reverse-proxy`: deeper network and edge design.
 
 ## External recommendations
 

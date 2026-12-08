@@ -37,7 +37,7 @@ This skill inspects and specifies; it does not mutate. It never runs a policy at
 - **Threat modelling a system or ranking attack paths.** Use `security-threat-modeling`; this skill turns the chosen threats into cloud controls.
 - **Terraform/OpenTofu state, plan and apply mechanics.** Use `terraform-changes` and `terraform-state`, with `devops-infrastructure` for the vendor-neutral review; this skill reviews the security intent of the change.
 - **Kubernetes RBAC, service accounts, admission and pod hardening.** Use `kubernetes-security`; cluster network policy is `kubernetes-networking`.
-- **General network design, routing and DNS from scratch.** Use `networking` (planned); this skill consumes the topology and reviews cloud exposure.
+- **General network design, routing and DNS from scratch.** Use `networking`; this skill consumes the topology and reviews cloud exposure.
 - **Provider billing, commitments and cost of controls.** Use `cloud-cost`.
 - **An active intrusion or credential abuse.** Use `reliability-incident-response` with `security`; this skill supplies the boundary facts and revocation targets.
 - **Compliance certification or legal data-residency conclusions.** Use `security-auditing` for evidence and escalate the legal question; do not certify.

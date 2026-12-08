@@ -31,7 +31,7 @@ This skill is correctness-first. It flags security, performance, and operational
 - Performance profiling and optimization belong to `performance-profiling` (planned) and `performance-optimization` (planned).
 - Style, formatting, and lint nits belong to the project's formatter and linter, not to a review comment.
 - Architecture and boundary decisions belong to `software-architecture`.
-- Authoring the fix belongs to `software-engineering-implementation` (planned); a reviewer who starts editing loses independence.
+- Authoring the fix belongs to `software-engineering-implementation`; a reviewer who starts editing loses independence.
 - Dependency advisory triage and lockfile upgrades belong to `software-engineering-dependency-management`.
 
 ## Project discovery

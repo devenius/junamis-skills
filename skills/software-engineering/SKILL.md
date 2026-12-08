@@ -75,13 +75,13 @@ The full approval rules, including why `--yes`, `--force`, and skipped hooks are
 
 | Child | Select when | Do not select when |
 |---|---|---|
-| `software-engineering-implementation` (planned) | A behavior change has clear acceptance criteria and the approach is understood | The task is restructuring only, or the root cause is unknown |
-| `software-engineering-debugging` (planned) | A failure is reproducible but its cause is not identified | The cause is known and the fix is an ordinary change |
+| `software-engineering-implementation` | A behavior change has clear acceptance criteria and the approach is understood | The task is restructuring only, or the root cause is unknown |
+| `software-engineering-debugging` | A failure is reproducible but its cause is not identified | The cause is known and the fix is an ordinary change |
 | `software-engineering-refactoring` | Shape changes but observable behavior must stay identical | Behavior is meant to change |
 | `software-engineering-code-review` | You must assess an existing diff read-only | You are expected to author the fix |
 | `software-engineering-dependency-management` | A dependency version, lockfile, advisory, or reproducibility issue is involved | The task is application code with no dependency change |
-| `software-engineering-error-handling` (planned) | Failure semantics, retries, user-facing errors, or logging design is the subject | Error paths are incidental to a normal feature change |
-| `software-engineering-concurrency` (planned) | Shared state, races, cancellation, backpressure, or parallelism is the subject | The code is single-threaded and has no shared state |
+| `software-engineering-error-handling` | Failure semantics, retries, user-facing errors, or logging design is the subject | Error paths are incidental to a normal feature change |
+| `software-engineering-concurrency` | Shared state, races, cancellation, backpressure, or parallelism is the subject | The code is single-threaded and has no shared state |
 
 Only load a child that exists in the installed set. When it is unavailable, apply this family's workflow and say which specialist guidance was missing.
 

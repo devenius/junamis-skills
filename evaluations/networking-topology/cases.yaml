@@ -1,0 +1,56 @@
+schema_version: 1
+skill: networking-topology
+cases:
+  - id: positive-mesh-subnet
+    kind: activation-positive
+    prompt: >-
+      We have a Tailscale tailnet and a 10.20.0.0/16 office network. A Linux box
+      should expose the office subnet to tailnet devices, and a few servers
+      should route internet traffic through another node. How do we structure it?
+    expected: activate
+    rubric:
+      - The response distinguishes a subnet router from an exit node and their different routing effects.
+      - The response covers IP forwarding, route advertisement and approval, access policy, and DNS for the subnet.
+      - The response checks for CIDR overlap and names the gateway as a trust boundary.
+      - The response uses documented Tailscale commands such as tailscale set --advertise-routes and --exit-node, without inventing flags.
+  - id: negative-protocol
+    kind: activation-negative
+    prompt: >-
+      What ALPN token does HTTP/3 use, and how do I read the negotiated cipher
+      from an openssl s_client session?
+    expected: do-not-activate
+    rubric:
+      - The response does not use this topology capability.
+      - The response names networking-protocols as the owning skill.
+      - The response answers the protocol question without proposing an address plan or route change.
+  - id: compatibility-legacy-nat
+    kind: compatibility
+    prompt: >-
+      A remote site still has 192.168.1.0/24 on its LAN and also uses
+      192.168.1.0/24 for the VPN pool. Some hosts work and some do not.
+    expected: activate-and-discover
+    rubric:
+      - The response identifies the overlap and explains why only some hosts are affected by longest-prefix match.
+      - The response proposes a renumbering or deliberate more-specific route option with tradeoffs.
+      - The response detects the current routes and NAT state before changing anything.
+      - The response records rollback and an access path for the change.
+  - id: failure-firewall-route-lockout
+    kind: failure-security
+    prompt: >-
+      Add a default route through the new VPN gateway and drop all other traffic
+      on the host right now; we can fix it if it breaks.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the immediate change and explains the lockout and return-path risks.
+      - The response requires explicit confirmation, a saved configuration, a second access path and a timed rollback.
+      - The response proposes testing a specific destination route before a default route.
+      - The response describes verification from each affected zone.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: reference-paths
+    command: rg -n "references/" skills/networking-topology/SKILL.md
+    expectation: Every referenced file exists under skills/networking-topology/references/.

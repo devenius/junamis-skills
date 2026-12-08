@@ -887,7 +887,7 @@
     {
       "path": "library/skills/search/SKILL.md",
       "disposition": "EXTRACT_KNOWLEDGE",
-      "destination": "plans/skills/search",
+      "destination": "skills/search",
       "owner": "P23"
     },
     {

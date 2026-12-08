@@ -55,7 +55,7 @@ Do not turn an advisory recommendation into a conformance failure without a crit
 
 ## Version statements used in this skill
 
-- WCAG 2.2 became a W3C Recommendation on 12 December 2024. Its additions include 2.4.11 Focus Not Obscured (Minimum), 2.5.7 Dragging Movements, 2.5.8 Target Size (Minimum), 3.2.6 Consistent Help, 3.3.7 Redundant Entry and 3.3.8 Accessible Authentication (Minimum).
+- WCAG 2.2 first became a W3C Recommendation on 5 October 2023; the current edition is dated 12 December 2024. Its additions include 2.4.11 Focus Not Obscured (Minimum), 2.5.7 Dragging Movements, 2.5.8 Target Size (Minimum), 3.2.6 Consistent Help, 3.3.7 Redundant Entry and 3.3.8 Accessible Authentication (Minimum).
 - WAI-ARIA 1.2 became a W3C Recommendation on 6 June 2023. ARIA in HTML was published as a Recommendation on 11 August 2026.
 - Native `<dialog>` with `showModal()`, the `inert` attribute and `:focus-visible` have version-dependent browser support. Check the project's matrix and provide a fallback rather than assuming current support.
 - Screen-reader and browser combinations change independently of the standards. A pattern that is correct in the accessibility tree can still be announced differently across AT versions; only a test on the actual combination is evidence.
@@ -72,7 +72,7 @@ The installed browser and AT versions and the project's support matrix win over 
 
 ## What this reference does not source
 
-- Visual hierarchy, brand color and interaction concept: `ui-ux-design` (planned).
+- Visual hierarchy, brand color and interaction concept: `ui-ux-design`.
 - Component API and variants: `frontend-components`.
 - Layout, reflow and target-size implementation: `frontend-layout`.
 - Validation flow and submission states: `frontend-forms`.

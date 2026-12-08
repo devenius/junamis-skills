@@ -33,7 +33,7 @@ Activate when:
 | Consistency, duplication, formatting, ordering, dead CSS, output budgets or review gates | `tailwindcss-quality` |
 | Choosing the major, integration or migration strategy at project level | `tailwindcss` |
 | Hand-written cascade, layers, specificity or custom-property architecture | `html-css-css` |
-| Visual language, brand palette or typography decisions | `ui-ux-design` (planned) |
+| Visual language, brand palette or typography decisions | `ui-ux-design` |
 | Theme variables inside a copied shadcn/ui system | `shadcn-ui-customization` |
 | Bundler installation unrelated to Tailwind configuration | The detected build skill |
 
@@ -186,7 +186,7 @@ Complete when the configuration is version-valid, the compiled output proves the
 - `html-css-css` — custom-property, cascade and layer mechanics outside Tailwind.
 - `frontend-components` — framework-neutral component contracts.
 - `shadcn-ui-customization` — theme variables in a copied shadcn/ui system.
-- `ui-ux-design` (planned) — palette, typography and visual-language decisions.
+- `ui-ux-design` — palette, typography and visual-language decisions.
 - `frontend-performance` — measured CSS and rendering cost.
 
 ## External recommendations

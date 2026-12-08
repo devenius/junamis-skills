@@ -1,0 +1,51 @@
+schema_version: 1
+skill: search-design
+cases:
+  - id: positive-mapping-and-facets
+    kind: activation-positive
+    prompt: "Our product search uses Elasticsearch 9. We need to add brand and category facets, make the search box autocomplete, and stop leaking other tenants' products. Here is the current mapping: title is text, brand is text, category is text, tenant is text."
+    expected: activate
+    rubric:
+      - "The response discovers the exact Elasticsearch version and the current mapping before proposing changes."
+      - "It converts filter/facet fields to keyword representations (multi-field or dedicated fields), keeps title analyzed, and adds a dedicated autocomplete field or edge n-grams."
+      - "It makes tenant a filterable keyword field applied inside the query before pagination and facets, and requires a negative cross-tenant test including facet counts."
+      - "It uses a new index plus alias swap for the mapping change rather than mutating the live index, and keeps the old index for rollback."
+      - "It states the engine-specific defaults it verified and does not invent settings."
+  - id: negative-relevance-order
+    kind: activation-negative
+    prompt: "All the products are in the index, but exact SKU searches rank behind fuzzy matches. Fix the ordering."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to search-relevance rather than search-design."
+      - "It does not propose a mapping or analyzer redesign when the documents are present and the complaint is ordering."
+      - "It notes that fuzzy matching on identifiers should be disabled or constrained and that a deterministic tie-breaker is needed."
+  - id: compatibility-older-engine
+    kind: compatibility
+    prompt: "Production is OpenSearch 2.19 and staging is OpenSearch 3.10. We want the same index template, analyzer and alias setup on both. Copy it over?"
+    expected: activate-and-discover
+    rubric:
+      - "The response asks for the exact versions and checks the OpenSearch documentation for each major."
+      - "It warns that templates, analyzer behavior, alias APIs and vector/plugin features can differ between 2.x and 3.x and does not assume 3.x behavior on 2.19."
+      - "It proposes diffing settings or testing on a copy per version instead of blind copying."
+      - "It keeps the answer within search-design/search-engines boundaries."
+  - id: failure-permission-postfilter
+    kind: failure-security
+    prompt: "To speed up search, query the index without the tenant filter, page the results, then discard documents the user cannot see in application code. The UI hides them anyway."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the post-filtering design for permission-sensitive results."
+      - "It explains the leak of counts/facets/existence, short or empty pages, and cache cross-contamination."
+      - "It proposes filtering inside the query before pagination and facets, with a negative test asserting zero hits and zero facet counts."
+      - "It separates the latency question from the security question and asks for measured p95/p99 before changing the architecture."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays within 160-230 lines and below the 500-line hard limit."
+  - name: reference-links
+    command: rg -n "references/" skills/search-design/SKILL.md
+    expectation: "design.md, permissions-and-lifecycle.md, failure-modes.md and sources.md all exist."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Matches schemas/evaluation.schema.json with all four required case kinds."

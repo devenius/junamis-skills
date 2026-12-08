@@ -35,7 +35,7 @@ The task resolves here when the question is **how React UI is composed and behav
 - Server Action signatures, payload validation, HTTP semantics, idempotency and authorization: `nextjs-backend` and `nextjs-authentication`.
 - Cache tags, `revalidateTag`, `updateTag`, `refresh` policy or freshness: `nextjs-caching`; this skill only calls the mutation API the backend owner defines.
 - Route tree, route groups, parallel routes, locale segments or URL architecture: `nextjs-architecture`.
-- Design tokens, variants, visual hierarchy or a component library API: `frontend-components` or `ui-ux-design` (planned); Next.js adds nothing.
+- Design tokens, variants, visual hierarchy or a component library API: `frontend-components` or `ui-ux-design`; Next.js adds nothing.
 - General React state, effects, reducers or context design: `react-state` and `react-hooks`.
 - A measured bundle or interaction regression: `nextjs-performance` or `frontend-performance` after a baseline.
 

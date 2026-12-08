@@ -34,7 +34,7 @@ Outcome: a documented wrapper boundary, a semantic token-to-theme mapping, provi
 - The question is whether to use headless primitives, a styled kit, or copied components; use `component-libraries`.
 - A single component's prop contract, controlled state, or keyboard model is the subject; use `frontend-components` or `react-components`.
 - A WCAG audit, contrast measurement, or screen-reader session is required; use `frontend-accessibility`.
-- Brand values and visual language are undecided; use `ui-ux-design` (planned) and keep the existing tokens.
+- Brand values and visual language are undecided; use `ui-ux-design` and keep the existing tokens.
 - The task is application architecture or route structure; use `frontend-architecture` or the framework skill.
 - The task is a vendor bug with no workaround; that is an upstream issue or a fork decision with its own maintenance plan.
 
@@ -180,7 +180,7 @@ Load only what the task needs; genuinely planned IDs are marked `(planned)`.
 - `typescript` and `typescript-contracts` — public prop types, discriminated unions, and ref typing.
 - `testing-visual` and `testing` — visual regression and test strategy for wrappers.
 - `security-supply-chain` — vendor dependency, fork, and provenance review.
-- `ui-ux-design` (planned) — token values and visual language; use existing tokens until available.
+- `ui-ux-design` — token values and visual language; use existing tokens until available.
 
 ## External recommendations
 

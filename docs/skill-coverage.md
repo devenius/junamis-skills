@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 548 |
-| Planned | 54 |
-| Priority plans (deeply authored) | 6 |
-| Scoped outlines (anchored, to expand) | 48 |
+| Ready | 576 |
+| Planned | 26 |
+| Priority plans (deeply authored) | 0 |
+| Scoped outlines (anchored, to expand) | 26 |
 
 ## By category
 
@@ -20,13 +20,13 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 |---|---:|---:|---:|
 | foundation | 27 | 0 | 27 |
 | languages | 51 | 12 | 63 |
-| web-frontend | 69 | 7 | 76 |
+| web-frontend | 76 | 0 | 76 |
 | full-stack | 33 | 4 | 37 |
 | backend | 81 | 0 | 81 |
 | mobile-desktop | 37 | 8 | 45 |
-| data-persistence | 72 | 17 | 89 |
+| data-persistence | 89 | 0 | 89 |
 | security-identity | 22 | 0 | 22 |
-| product-integrations | 32 | 4 | 36 |
+| product-integrations | 36 | 0 | 36 |
 | testing-quality | 31 | 0 | 31 |
 | infrastructure-devops | 75 | 2 | 77 |
 | developer-tooling | 18 | 0 | 18 |
@@ -171,6 +171,13 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `tailwindcss-components` — `skills/tailwindcss-components`
 - `tailwindcss-configuration` — `skills/tailwindcss-configuration`
 - `tailwindcss-quality` — `skills/tailwindcss-quality`
+- `ui-ux-design` — `skills/ui-ux-design`
+- `ui-ux-design-design-review` — `skills/ui-ux-design-design-review`
+- `ui-ux-design-design-system` — `skills/ui-ux-design-design-system`
+- `ui-ux-design-discovery` — `skills/ui-ux-design-discovery`
+- `ui-ux-design-interaction` — `skills/ui-ux-design-interaction`
+- `ui-ux-design-responsive-design` — `skills/ui-ux-design-responsive-design`
+- `ui-ux-design-visual-design` — `skills/ui-ux-design-visual-design`
 - `vite` — `skills/vite`
 - `vite-builds` — `skills/vite-builds`
 - `vite-configuration` — `skills/vite-configuration`
@@ -346,6 +353,13 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `drizzle-migrations` — `skills/drizzle-migrations`
 - `drizzle-queries` — `skills/drizzle-queries`
 - `drizzle-schema` — `skills/drizzle-schema`
+- `dynamodb` — `skills/dynamodb`
+- `dynamodb-modeling` — `skills/dynamodb-modeling`
+- `dynamodb-operations` — `skills/dynamodb-operations`
+- `firebase` — `skills/firebase`
+- `firebase-auth` — `skills/firebase-auth`
+- `firebase-operations` — `skills/firebase-operations`
+- `firebase-persistence` — `skills/firebase-persistence`
 - `kafka` — `skills/kafka`
 - `kafka-design` — `skills/kafka-design`
 - `kafka-operations` — `skills/kafka-operations`
@@ -362,6 +376,11 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `mysql-operations` — `skills/mysql-operations`
 - `mysql-performance` — `skills/mysql-performance`
 - `mysql-schema` — `skills/mysql-schema`
+- `object-storage` — `skills/object-storage`
+- `object-storage-delivery` — `skills/object-storage-delivery`
+- `object-storage-lifecycle` — `skills/object-storage-lifecycle`
+- `object-storage-providers` — `skills/object-storage-providers`
+- `object-storage-uploads` — `skills/object-storage-uploads`
 - `orm-patterns` — `skills/orm-patterns`
 - `orm-patterns-mapping` — `skills/orm-patterns-mapping`
 - `orm-patterns-migration` — `skills/orm-patterns-migration`
@@ -387,6 +406,11 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `redis-data-model` — `skills/redis-data-model`
 - `redis-operations` — `skills/redis-operations`
 - `redis-security` — `skills/redis-security`
+- `search` — `skills/search`
+- `search-design` — `skills/search-design`
+- `search-engines` — `skills/search-engines`
+- `search-relevance` — `skills/search-relevance`
+- `search-synchronization` — `skills/search-synchronization`
 - `sqlalchemy` — `skills/sqlalchemy`
 - `sqlalchemy-migrations` — `skills/sqlalchemy-migrations`
 - `sqlalchemy-models` — `skills/sqlalchemy-models`
@@ -447,6 +471,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `email-delivery` — `skills/email-delivery`
 - `email-operations` — `skills/email-operations`
 - `email-security` — `skills/email-security`
+- `notifications` — `skills/notifications`
+- `notifications-delivery` — `skills/notifications-delivery`
+- `notifications-design` — `skills/notifications-design`
+- `notifications-operations` — `skills/notifications-operations`
 - `payments` — `skills/payments`
 - `payments-billing` — `skills/payments-billing`
 - `payments-checkout` — `skills/payments-checkout`

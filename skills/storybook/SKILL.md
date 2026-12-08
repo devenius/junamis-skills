@@ -33,7 +33,7 @@ Do not activate merely because a project contains a component library. If the ta
 - **Story syntax, args, decorators, play functions.** Use `storybook-stories`.
 - **Configuration, addons, static build, CI, visual or interaction test wiring, publishing.** Use `storybook-operations`.
 - **Component structure, variants or prop design outside Storybook.** Use `frontend-components`.
-- **Design system, visual language or UX decisions.** Use `ui-ux-design` (planned).
+- **Design system, visual language or UX decisions.** Use `ui-ux-design`.
 - **Choosing a visual-regression method or reviewing baselines.** Use `testing-visual`.
 - **React, Vue or Svelte component behavior and their test runners.** Use `react`, `react-testing`, `vue`, `vue-testing`, `svelte` or `svelte-testing` as appropriate.
 - **Accessibility implementation (semantics, keyboard, focus).** Use `frontend-accessibility`; Storybook only surfaces the check.
@@ -152,7 +152,7 @@ Complete when the version and integration are stated, the task is classified, th
 - `frontend` and `frontend-components` own component structure and browser-facing implementation.
 - `react`, `vue`, `svelte` own framework component patterns; `react-testing`, `vue-testing`, `svelte-testing` own their test runners.
 - `testing` owns test strategy; `testing-visual` owns visual and accessibility evidence.
-- `ui-ux-design` (planned) owns design intent; `frontend-accessibility` owns accessibility implementation.
+- `ui-ux-design` owns design intent; `frontend-accessibility` owns accessibility implementation.
 - `devops-deployment` owns deploying the static build.
 
 ## External recommendations

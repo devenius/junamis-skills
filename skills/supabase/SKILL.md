@@ -158,7 +158,7 @@ Complete when:
 - Children: `supabase-database`, `supabase-auth-storage`, `supabase-operations` — select by the table above; do not load all three.
 - `postgresql`, `postgresql-schema`, `postgresql-security`, `postgresql-operations` — Postgres modeling, indexing, roles, locking and maintenance beneath Supabase.
 - `authentication`, `authentication-authorization`, `authentication-sessions`, `authentication-oauth-oidc` — identity contract, authorization model, session and OAuth/OIDC protocols.
-- `object-storage` (planned) — bucket and object design beyond Supabase's Storage implementation.
+- `object-storage` — bucket and object design beyond Supabase's Storage implementation.
 - `realtime` — realtime architecture, subscriptions and fan-out beyond Supabase Realtime.
 - `frontend`, `frontend-data-fetching`, `frontend-security` — client rendering, data access and browser security.
 - `devops`, `devops-deployment`, `devops-environments` — delivery, environment separation and release verification.

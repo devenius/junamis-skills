@@ -415,6 +415,27 @@ skills:
   - id: tailwindcss-quality
     path: skills/tailwindcss-quality
     description: focus, contrast, class conflicts and CSS output
+  - id: ui-ux-design
+    path: skills/ui-ux-design
+    description: Plan coherent and usable product interfaces
+  - id: ui-ux-design-design-review
+    path: skills/ui-ux-design-design-review
+    description: usability, accessibility, consistency and visual acceptance
+  - id: ui-ux-design-design-system
+    path: skills/ui-ux-design-design-system
+    description: tokens, component variants, documentation and consistency
+  - id: ui-ux-design-discovery
+    path: skills/ui-ux-design-discovery
+    description: personas, tasks, journeys and information architecture
+  - id: ui-ux-design-interaction
+    path: skills/ui-ux-design-interaction
+    description: focus, motion, touch, error prevention and feedback
+  - id: ui-ux-design-responsive-design
+    path: skills/ui-ux-design-responsive-design
+    description: adaptive layouts, density and breakpoint testing
+  - id: ui-ux-design-visual-design
+    path: skills/ui-ux-design-visual-design
+    description: typography, spacing, hierarchy, color and iconography
   - id: vite
     path: skills/vite
     description: Configure Vite frontend and library builds
@@ -940,6 +961,27 @@ skills:
   - id: drizzle-schema
     path: skills/drizzle-schema
     description: typed columns, relations, constraints and dialect differences
+  - id: dynamodb
+    path: skills/dynamodb
+    description: Use DynamoDB for predictable access patterns
+  - id: dynamodb-modeling
+    path: skills/dynamodb-modeling
+    description: partition and sort keys, indexes and access patterns
+  - id: dynamodb-operations
+    path: skills/dynamodb-operations
+    description: capacity, consistency, conditional writes and backups
+  - id: firebase
+    path: skills/firebase
+    description: Build applications using Firebase services
+  - id: firebase-auth
+    path: skills/firebase-auth
+    description: identity, security rules and token validation
+  - id: firebase-operations
+    path: skills/firebase-operations
+    description: functions, emulators, hosting and security testing
+  - id: firebase-persistence
+    path: skills/firebase-persistence
+    description: Firestore data modeling, indexes, offline behavior and cost
   - id: kafka
     path: skills/kafka
     description: Build Kafka event-streaming systems
@@ -988,6 +1030,21 @@ skills:
   - id: mysql-schema
     path: skills/mysql-schema
     description: InnoDB, types, constraints and indexes
+  - id: object-storage
+    path: skills/object-storage
+    description: Build durable object storage and file delivery
+  - id: object-storage-delivery
+    path: skills/object-storage-delivery
+    description: CDN, cache headers, image variants and cost
+  - id: object-storage-lifecycle
+    path: skills/object-storage-lifecycle
+    description: retention, encryption, access policies and deletion
+  - id: object-storage-providers
+    path: skills/object-storage-providers
+    description: S3-compatible storage, R2, GCS or Azure Blob
+  - id: object-storage-uploads
+    path: skills/object-storage-uploads
+    description: signed URLs, multipart, validation and size limits
   - id: orm-patterns
     path: skills/orm-patterns
     description: Use ORMs without hiding database behavior
@@ -1063,6 +1120,21 @@ skills:
   - id: redis-security
     path: skills/redis-security
     description: ACLs, private networking, TLS and secret management
+  - id: search
+    path: skills/search
+    description: Implement application search systems
+  - id: search-design
+    path: skills/search-design
+    description: indexing, tokenization, ranking, filters and pagination
+  - id: search-engines
+    path: skills/search-engines
+    description: PostgreSQL FTS, OpenSearch, Elasticsearch or Meilisearch selection
+  - id: search-relevance
+    path: skills/search-relevance
+    description: synonyms, typo tolerance, evaluation and metrics
+  - id: search-synchronization
+    path: skills/search-synchronization
+    description: incremental indexing, outbox, reindex and consistency
   - id: sqlalchemy
     path: skills/sqlalchemy
     description: Use SQLAlchemy with Python data applications
@@ -1243,6 +1315,18 @@ skills:
   - id: email-security
     path: skills/email-security
     description: phishing and abuse resistance, links and attachments, header injection, tenant isolation, secrets, PII and consent
+  - id: notifications
+    path: skills/notifications
+    description: Build user notification systems
+  - id: notifications-delivery
+    path: skills/notifications-delivery
+    description: push, email, SMS and in-app messages
+  - id: notifications-design
+    path: skills/notifications-design
+    description: channels, preferences, templates and deduplication
+  - id: notifications-operations
+    path: skills/notifications-operations
+    description: rate limits, retries, privacy and status tracking
   - id: payments
     path: skills/payments
     description: Build trustworthy payment integrations

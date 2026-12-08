@@ -32,7 +32,7 @@ Outcome: a documented library posture, a project-owned component boundary, a tok
 
 - Designing one component's props, states, slots, or controlled/uncontrolled behavior belongs to `frontend-components` or `react-components`.
 - A WCAG audit, keyboard walkthrough, or assistive-technology evidence belongs to `frontend-accessibility`; this family verifies that the library does not erase those guarantees.
-- Brand, visual language, and token values before a system exists belong to `ui-ux-design` (planned). Use the project's existing tokens in the meantime.
+- Brand, visual language, and token values before a system exists belong to `ui-ux-design`. Use the project's existing tokens in the meantime.
 - Application module boundaries, routing, and data flow belong to `frontend-architecture`, `nextjs-architecture`, or the detected framework skill.
 - Bundle measurement and render profiling belong to `react-performance`, `nextjs-performance`, or `performance`; this family decides what the result means for the library choice.
 - License interpretation, procurement, or export control is a legal decision, not a component decision.
@@ -192,7 +192,7 @@ Load only what the task needs; genuinely planned IDs are marked `(planned)`.
 - `frontend-architecture` — where the wrapper layer sits and which module may import it.
 - `react-performance` and `performance` — bundle and render measurement.
 - `security-supply-chain` and `software-engineering-dependency-management` — dependency trust, license, and upgrade policy.
-- `ui-ux-design` (planned) — token values, brand, and visual language; use existing tokens until it is available.
+- `ui-ux-design` — token values, brand, and visual language; use existing tokens until it is available.
 
 ## External recommendations
 

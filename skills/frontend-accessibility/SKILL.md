@@ -27,7 +27,7 @@ Activate when:
 ## When not to use
 
 - Native mobile or desktop accessibility: use the platform skill.
-- Visual design, brand contrast choices or interaction concept before markup exists: use `ui-ux-design` (planned), then return here to verify.
+- Visual design, brand contrast choices or interaction concept before markup exists: use `ui-ux-design`, then return here to verify.
 - A specific component's API and variants: use `frontend-components`; this skill owns the accessibility contract and audit.
 - Performance, SEO or security as the primary question: use the matching capability.
 - A legal conformance certification or formal audit by an accredited auditor: provide technical evidence, but do not claim legal certification.
@@ -162,7 +162,7 @@ Load only what the task needs.
 - `frontend-navigation`: route-change focus, skip links and current-page state.
 - `frontend-feedback`: loading, toast and live-region behavior.
 - `html-css`: semantic HTML and CSS fundamentals.
-- `ui-ux-design` (planned): contrast tokens, motion and inclusive interaction design.
+- `ui-ux-design`: contrast tokens, motion and inclusive interaction design.
 - `testing` and `testing-visual`: regression coverage for accessibility.
 - `security`: authentication, overlays and third-party script risk.
 

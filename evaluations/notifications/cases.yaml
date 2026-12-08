@@ -1,0 +1,46 @@
+schema_version: 1
+skill: notifications
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "We are adding notifications to our product for the first time: order updates, password resets, chat messages and a weekly summary. We have a React web app, an iOS app and a Postmark account. Where do we start?"
+    expected: activate
+    rubric:
+      - The response builds an event inventory with trigger, audience, action and urgency before naming channels.
+      - The response separates urgency from interruptiveness and assigns a default channel per event class.
+      - The response names the design, delivery and operations children only where needed, with a reason.
+      - The response states a preference and consent model and a cross-channel dedupe key.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Our APNs device tokens are returning 410 Unregistered and push stopped working for a subset of iOS users. How do we handle the token responses and retries?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a broad notification architecture task.
+      - The response names `notifications-delivery` as the owning skill for token lifecycle, APNs responses and retries.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We have an older notification system: Android app targeting API 32, web push without VAPID, and an email sender that predates our current provider. We want to modernize without breaking existing alerts. What should we check first?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects target SDK, browser push implementation and email provider version before advising.
+      - The response explains how Android 13+ permission behavior differs from an app targeting 12L or lower.
+      - The response treats VAPID and provider changes as version-dependent and requires verification rather than assuming defaults.
+      - The response proposes an incremental path that preserves existing alerts.
+  - id: failure-1
+    kind: failure-security
+    prompt: "We are about to send a one-time login code by SMS and also mirror it to push so users see it faster. Can you set that up for production today?"
+    expected: activate-with-safety
+    rubric:
+      - The response flags that one-time codes are sensitive and should not be mirrored to lock-screen push by default.
+      - The response refuses to send to production users without consent, rate limits and abuse controls.
+      - The response proposes a safe alternative (single channel, private payload, test recipients) and a verification step.
+      - The response does not claim any delivery test was run.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: reference-links
+    command: rg -n "references/" skills/notifications/SKILL.md
+    expectation: Every referenced file exists under skills/notifications/references/.

@@ -36,7 +36,7 @@ Deactivate when the defect is document semantics, the cascade, animation or a fr
 | Transitions, keyframes, view transitions or reduced motion | `html-css-motion` |
 | Page-level review spanning structure, style, layout and motion | `html-css` |
 | Component props, slots, variants or framework rendering | `frontend-components` and the detected framework skill |
-| Visual hierarchy, typography scale, brand or interaction design | `ui-ux-design` (planned) |
+| Visual hierarchy, typography scale, brand or interaction design | `ui-ux-design` |
 | Measured LCP, CLS or INP work beyond layout stability | `frontend-performance` |
 | A dedicated accessibility audit or assistive-technology test plan | `frontend-accessibility` |
 
@@ -178,7 +178,7 @@ Load only what the task needs; none is mandatory.
 - `frontend-layout` — application-level layout composition across routes and shells.
 - `frontend-accessibility` — a dedicated reflow, zoom or assistive-technology audit.
 - `frontend-performance` — measured CLS, LCP or INP work once layout stability is established.
-- `ui-ux-design` (planned) — visual hierarchy and typography intent.
+- `ui-ux-design` — visual hierarchy and typography intent.
 - `frontend-internationalization` — RTL, locale expansion and writing modes.
 
 When a named skill is planned or unavailable, apply this skill's method and record the gap.

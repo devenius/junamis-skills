@@ -32,7 +32,7 @@ Outcome: a requirement matrix with must-haves and weights, a shortlist with date
 - Wrapping or theming an already chosen library belongs to `component-libraries-adaptation`.
 - Designing one component's API, states, or keyboard model belongs to `frontend-components` or `react-components`.
 - A WCAG audit or assistive-technology test belongs to `frontend-accessibility`; this skill evaluates vendor claims and requires evidence.
-- Brand, token values, and visual language belong to `ui-ux-design` (planned).
+- Brand, token values, and visual language belong to `ui-ux-design`.
 - License interpretation, procurement, or legal approval is not decided here; collect the facts and route the decision.
 - A single widget with no system-wide implication does not justify a library selection process.
 - A broad frontend architecture change belongs to `frontend-architecture` or `component-libraries`.
@@ -186,7 +186,7 @@ Load only what the task needs; genuinely planned IDs are marked `(planned)`.
 - `nextjs-rendering` — framework-specific server and client boundaries.
 - `security-supply-chain` and `software-engineering-dependency-management` — license, provenance, advisories, and upgrade policy.
 - `performance` and `react-performance` — bundle and render measurement method.
-- `ui-ux-design` (planned) — design language and token values; use existing tokens until available.
+- `ui-ux-design` — design language and token values; use existing tokens until available.
 
 ## External recommendations
 

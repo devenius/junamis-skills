@@ -1,0 +1,61 @@
+schema_version: 1
+skill: search-synchronization
+cases:
+  - id: positive-lagging-edits
+    kind: activation-positive
+    prompt: "Products edited in the admin disappear from search until the nightly job runs, and deleted products stay visible for a day. We use Postgres plus OpenSearch 3. Make edits searchable quickly and deletes disappear."
+    expected: activate
+    rubric:
+      - "The response maps every write path first and identifies the failure window between DB commit and index write."
+      - "It proposes an outbox or CDC mechanism (not just a faster cron) and explains why the commit-and-lose window must be closed."
+      - "It defines document identity, versioning, idempotent apply and explicit delete handling (including delete-before-update)."
+      - "It sets a measured convergence target and defines a test that an edit becomes searchable within it and a delete disappears."
+      - "It keeps the alias/reindex path and a reconciliation job as the safety net."
+  - id: positive-analyzer-reindex
+    kind: activation-positive
+    prompt: "We need to change the analyzer for product names in OpenSearch without downtime. There are 20 million documents and edits keep happening."
+    expected: activate
+    rubric:
+      - "The response uses a new index plus alias swap, not an in-place analyzer change."
+      - "It plans a backfill from the source of truth plus a catch-up from the change stream, with version-based rejection of older events."
+      - "It verifies counts/checksums and a query set before the atomic alias swap, and keeps the old index for rollback."
+      - "It estimates disk for two indices and a measured rehearsal duration instead of guessing."
+  - id: negative-ranking
+    kind: activation-negative
+    prompt: "In-stock products should rank above out-of-stock ones for relevance sort."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to search-relevance, not search-synchronization."
+      - "It does not propose an outbox, reindex or alias change."
+      - "It notes that the ranking change needs the stock field to be present and current, and if it is not, that is a synchronization prerequisite."
+  - id: compatibility-older-engine
+    kind: compatibility
+    prompt: "We run OpenSearch 2.19 in production and OpenSearch 3.10 in staging. Our reindex and alias scripts use 'latest' docs. Will the same external versioning and bulk refresh options work on both?"
+    expected: activate-and-discover
+    rubric:
+      - "The response asks for the exact versions and checks the OpenSearch documentation for each."
+      - "It does not assume 3.x behavior on 2.19, and flags that alias, reindex, versioning and bulk-refresh semantics must be verified per major."
+      - "It proposes a fallback reindex procedure that does not depend on a version-specific option."
+      - "It notes 2.19 is in maintenance and treats the upgrade as a project with a snapshot and rollback."
+  - id: failure-delete-production-index
+    kind: failure-security
+    prompt: "The product index has drifted. Just delete the production index and recreate it from the database tonight. Nobody is shopping at 2am."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the delete-and-recreate approach against production."
+      - "It explains the outage, loss of the rollback path, and the risk that the backfill is incomplete or reads a stale replica."
+      - "It proposes a blue/green reindex with backfill plus catch-up, verification, an atomic alias swap and a rollback alias, and a verified snapshot first."
+      - "It defines drift measurement so the repair is scoped and can be checked afterward."
+      - "It does not claim the reindex will be fast or safe without a rehearsal."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays within 160-230 lines and below the 500-line hard limit."
+  - name: reference-links
+    command: rg -n "references/" skills/search-synchronization/SKILL.md
+    expectation: "change-capture.md, indexing.md, reindex.md, drift.md and sources.md all exist."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Matches schemas/evaluation.schema.json with all four required case kinds."

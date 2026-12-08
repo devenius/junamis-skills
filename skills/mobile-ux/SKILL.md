@@ -30,7 +30,7 @@ Activate when:
 
 - The list drops frames while scrolling: use `mobile-performance`.
 - A modal route or back behavior is wrong: use `mobile-architecture`.
-- Choosing brand colors, typography or the design system: use `ui-ux-design` (planned); this capability applies it safely on device.
+- Choosing brand colors, typography or the design system: use `ui-ux-design`; this capability applies it safely on device.
 - Pending/syncing/failed semantics behind the UI are wrong: use `mobile-data` for the contract, this skill for its presentation.
 - A purely web responsive page: use `frontend-layout` and `frontend-accessibility`.
 - The screen is correct visually but the app crashes on rotation: that is an architecture/lifecycle bug first.
@@ -136,7 +136,7 @@ Evidence: screenshots or recordings per matrix cell, the accessibility tree/insp
 Load only the pieces the screen needs.
 
 - `mobile` — parent family and platform constraints.
-- `ui-ux-design` (planned) and `ui-ux-design-design-system` (planned) — visual language, tokens and component inventory applied here on device.
+- `ui-ux-design` and `ui-ux-design-design-system` — visual language, tokens and component inventory applied here on device.
 - `mobile-architecture` — when the UX issue is really route or modal structure.
 - `mobile-performance` — when perceived jank or startup latency, not layout, is the complaint.
 - `mobile-data` — offline/pending/error states the UI must represent truthfully.

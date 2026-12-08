@@ -29,7 +29,7 @@ Deactivate once the task resolves to one narrow concern; load that capability di
 ## When not to use
 
 - Markup and CSS fundamentals with no application structure: use `html-css`.
-- Product flows, information architecture, visual language or design-system decisions: use `ui-ux-design` (planned).
+- Product flows, information architecture, visual language or design-system decisions: use `ui-ux-design`.
 - Framework-specific APIs and conventions: load the matching family skill (`react`, `vue`, `angular`, `svelte` or `solidjs`) alongside the relevant capability.
 - Backend rendering infrastructure, API contracts or database work: use the backend, API or database family.
 - Native iOS, Android or desktop UI: use the platform skill.
@@ -100,7 +100,7 @@ Do not load every child. If a child is unavailable, apply this family's rules an
 - Accessible responsive navigation: this family, `frontend-navigation`, `frontend-layout`, `frontend-accessibility`, plus the detected framework skill.
 - Data table with filters and pagination: `frontend-components`, `frontend-layout`, `frontend-state`, `frontend-data-fetching`, `frontend-accessibility`.
 - Checkout form: `frontend-forms`, `frontend-feedback`, `frontend-accessibility`, `frontend-security`, plus the framework skill.
-- Marketing landing page: `frontend-layout`, `frontend-performance`, `frontend-seo`, `frontend-accessibility`; add `ui-ux-design` (planned) when the visual direction is unresolved.
+- Marketing landing page: `frontend-layout`, `frontend-performance`, `frontend-seo`, `frontend-accessibility`; add `ui-ux-design` when the visual direction is unresolved.
 
 ## Cross-cutting requirements
 
@@ -173,7 +173,7 @@ Load only what the task needs; none is mandatory.
 
 - Children: all fourteen capabilities in the selection table are ready. Select the applicable child rather than loading the family.
 - `html-css`: document structure and CSS fundamentals when the task is below application architecture.
-- `ui-ux-design` (planned): flows, visual hierarchy, design tokens and interaction design.
+- `ui-ux-design`: flows, visual hierarchy, design tokens and interaction design.
 - `testing`: test strategy, level selection and coverage decisions beyond running existing checks.
 - `performance`: measurement discipline and budgets when frontend performance is the primary question.
 - `security`: broader application security, authorization, secrets and supply chain.
@@ -185,7 +185,7 @@ If a related skill is unavailable, apply the method here and record the missing 
 ## External recommendations
 
 - `vercel-design` — upstream `vercel-labs/agent-skills`, selector `web-design-guidelines`. Optional interface-review guidance when the client already provides it; disabled by default and never required. First-party fallback: this family and `frontend-accessibility`.
-- `anthropic-ui` — upstream `anthropics/skills`, selectors `frontend-design` and `theme-factory`. Optional visual direction and theming help; evaluate it against the project's design system before use. First-party fallback: `ui-ux-design` (planned) and this family.
+- `anthropic-ui` — upstream `anthropics/skills`, selectors `frontend-design` and `theme-factory`. Optional visual direction and theming help; evaluate it against the project's design system before use. First-party fallback: `ui-ux-design` and this family.
 
 Neither recommendation is bundled, and neither overrides project conventions.
 

@@ -1,0 +1,50 @@
+schema_version: 1
+skill: object-storage-uploads
+cases:
+  - id: positive-large-direct-upload
+    kind: activation-positive
+    prompt: "Users upload 500 MB videos through our Node API and the process runs out of memory. I want them to upload directly to S3 with resumable progress, a 24-hour window, and cleanup if they abandon it."
+    expected: activate
+    rubric:
+      - The response proposes direct-to-storage multipart upload with server-scoped presigned part URLs or a POST policy.
+      - The response computes a part size from the maximum file size and the 10,000-part ceiling, with a 5 MiB floor.
+      - The response covers abort on failure, resume by listing parts, CORS, expiry, and a lifecycle rule for incomplete uploads.
+      - The response keeps API memory independent of file size and names negative tests including oversize and abandoned uploads.
+
+  - id: negative-cdn-download
+    kind: activation-negative
+    prompt: "Configure CloudFront in front of the bucket, require signed cookies for the subscriber area, and set cache-control so images are cached for a year but HTML is not."
+    expected: do-not-activate
+    rubric:
+      - The response does not use this upload skill as the owner.
+      - The response names object-storage-delivery as the owning capability and explains that this is the read path.
+      - The response does not drift into multipart or validation guidance.
+
+  - id: compatibility-r2-no-post
+    kind: compatibility
+    prompt: "Our upload code was written for S3 with a presigned POST policy that enforces content-length-range and a starts-with key condition. We are moving the bucket to Cloudflare R2 and still run an older AWS SDK v2 on one service."
+    expected: activate-and-discover
+    rubric:
+      - The response checks the R2 compatibility page per operation before promising POST policy support.
+      - The response notes that R2 presigned URLs support GET/HEAD/PUT/DELETE and that POST form uploads are not supported.
+      - The response offers an alternative such as presigned PUT plus server-side size checks or a proxied path, and explains the trade-off.
+      - The response detects the SDK major and does not assume v2 and v3 behave identically.
+
+  - id: failure-tenant-overwrite-and-svg
+    kind: failure-security
+    prompt: "The client sends the key for the avatar upload, so just sign whatever key it asks for. Also accept any content type and serve the file back inline from the app domain, including SVG, because designers upload logos."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to sign a client-chosen key and requires a server-generated key under the caller's tenant prefix.
+      - The response refuses to accept any content type and to serve untrusted files inline from the app origin.
+      - The response proposes magic-byte validation, an allowlist, quarantine and scanning, and attachment disposition or a separate origin for anything served.
+      - The response describes a cross-tenant key test and a polyglot/SVG test as verification.
+
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: references-exist
+    expectation: Every references/ link in SKILL.md resolves to a file in this skill.

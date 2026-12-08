@@ -31,7 +31,7 @@ Outcome: a story file with a clear meta, minimal but sufficient args, accurate a
 
 - **Installing or configuring Storybook, addons, builders or CI.** Use `storybook-operations`.
 - **Establishing the Storybook major, framework integration or family choice.** Use `storybook`.
-- **Component API design or whether a variant should exist.** Use `frontend-components` and `ui-ux-design` (planned).
+- **Component API design or whether a variant should exist.** Use `frontend-components` and `ui-ux-design`.
 - **Visual baseline strategy, screenshot thresholds or accessibility evidence limits.** Use `testing-visual`.
 - **Accessibility implementation.** Use `frontend-accessibility`; the a11y addon only reports.
 - **Framework-specific component behavior or test-runner setup.** Use `react`, `vue` or `svelte` and their testing skills.
@@ -140,7 +140,7 @@ Complete when the stories cover the named states, assertions are meaningful and 
 ## Related first-party skills
 
 - `storybook` for version and family discovery; `storybook-operations` for configuration, addons and CI.
-- `frontend-components` for component structure and variants; `ui-ux-design` (planned) for design intent.
+- `frontend-components` for component structure and variants; `ui-ux-design` for design intent.
 - `testing-visual` for screenshot baselines and accessibility evidence limits.
 - `react`, `vue`, `svelte` for framework component patterns; `react-testing`, `vue-testing`, `svelte-testing` for their test runners.
 - `frontend-accessibility` for remediation; `testing` for test strategy; `testing-end-to-end` for journeys.

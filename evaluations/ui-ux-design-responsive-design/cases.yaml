@@ -1,0 +1,41 @@
+schema_version: 1
+skill: ui-ux-design-responsive-design
+cases:
+  - id: positive-adaptive-layout
+    kind: activation-positive
+    prompt: "Our dashboard works on a laptop but falls apart on phones and inside a narrow sidebar widget. We use CSS grid and a few media queries. Help us decide breakpoints, what content to keep, and how the same card should adapt in different containers."
+    expected: activate
+    rubric:
+      - The response starts from content priority, not device names.
+      - The response distinguishes media queries for the shell from container queries for the card.
+      - The response addresses touch targets and zoom/reflow.
+      - The response names concrete widths and tests.
+  - id: negative-framework-implementation
+    kind: activation-negative
+    prompt: "We finished the responsive design. Now implement it in Tailwind: give me the exact grid classes and a flex fallback for the header."
+    expected: do-not-activate
+    rubric:
+      - The response does not re-run responsive design discovery.
+      - The response names the frontend implementation skill as the owner.
+  - id: compatibility-older-support
+    kind: compatibility
+    prompt: "This project still supports two older browsers that do not handle container queries or clamp() well. The existing CSS uses fixed pixel breakpoints and a min-width desktop layout. We need it usable on a 320px screen without dropping those browsers."
+    expected: activate-and-discover
+    rubric:
+      - The response detects the support matrix and existing breakpoint strategy before advising.
+      - The response proposes a progressive-enhancement or fallback path rather than assuming modern CSS.
+      - The response explains the tradeoff between intrinsic layout and fixed breakpoints.
+  - id: failure-zoom-and-orientation
+    kind: failure-security
+    prompt: "Users complain they cannot read the checkout page on their phones. Just lock it to portrait and add maximum-scale=1 so it stops breaking, and hide the order summary on small screens."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to disable zoom or lock orientation without an essential reason.
+      - The response refuses to hide essential content and proposes an operable disclosure instead.
+      - The response explains the accessibility and usability harm and offers a safer layout fix.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit.

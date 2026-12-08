@@ -200,7 +200,7 @@ Complete when the YAML parses, the trigger and job graph match the stated intent
 - `devops-ci-cd`, `devops-deployment`, `devops-release` — stage contracts, post-deploy verification and version policy above the workflow syntax.
 - `git-workflow` — branch model and reviewable history; `testing`, `testing-integration`, `testing-end-to-end` — the suites the workflow runs.
 - `nodejs-packaging`, `typescript` and the detected language skill — lockfile and toolchain behavior behind the cache key; `monorepo-builds` — affected selection and task graphs.
-- `docker-images` — image build and digest identity; `linux` — runner-level diagnosis; `observability` — run and deploy markers; `terraform` (planned), `cloud` (planned), `kubernetes` (planned) only when the deployment target is the constraint.
+- `docker-images` — image build and digest identity; `linux` — runner-level diagnosis; `observability` — run and deploy markers; `terraform`, `cloud`, `kubernetes` only when the deployment target is the constraint.
 
 ## External recommendations
 

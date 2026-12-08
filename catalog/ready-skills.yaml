@@ -448,6 +448,21 @@ skills:
   - id: testing-visual
     path: skills/testing-visual
     description: screenshots, accessibility and responsive regressions
+  - id: cloud
+    path: skills/cloud
+    description: Select and operate cloud infrastructure
+  - id: cloud-architecture
+    path: skills/cloud-architecture
+    description: compute, storage, database, network and identity selection
+  - id: cloud-cost
+    path: skills/cloud-cost
+    description: billing units, quotas, alerts, forecasts and egress
+  - id: cloud-reliability
+    path: skills/cloud-reliability
+    description: zones, backups, scaling and disaster recovery
+  - id: cloud-security
+    path: skills/cloud-security
+    description: IAM, private networks, encryption and secret rotation
   - id: devops
     path: skills/devops
     description: Design safe delivery and infrastructure operations
@@ -496,6 +511,21 @@ skills:
   - id: github-actions-workflows
     path: skills/github-actions-workflows
     description: events, jobs, matrices, caching and artifacts
+  - id: kubernetes
+    path: skills/kubernetes
+    description: Operate Kubernetes workloads
+  - id: kubernetes-networking
+    path: skills/kubernetes-networking
+    description: ingress, policies, DNS and service routing
+  - id: kubernetes-operations
+    path: skills/kubernetes-operations
+    description: rollouts, scaling, Helm, metrics and troubleshooting
+  - id: kubernetes-security
+    path: skills/kubernetes-security
+    description: RBAC, secrets, pod security and image policies
+  - id: kubernetes-workloads
+    path: skills/kubernetes-workloads
+    description: deployments, services, probes and resource requests
   - id: linux
     path: skills/linux
     description: Operate Linux systems safely
@@ -535,6 +565,18 @@ skills:
   - id: reliability-rollback
     path: skills/reliability-rollback
     description: known-good artifacts, database compatibility and verification
+  - id: terraform
+    path: skills/terraform
+    description: Manage declarative infrastructure with Terraform or OpenTofu
+  - id: terraform-changes
+    path: skills/terraform-changes
+    description: plans, approvals, imports, migration and rollback limits
+  - id: terraform-modules
+    path: skills/terraform-modules
+    description: variables, outputs, provider constraints and composition
+  - id: terraform-state
+    path: skills/terraform-state
+    description: remote state, locking, sensitive data and drift
   - id: git
     path: skills/git
     description: Use Git safely and maintain coherent history

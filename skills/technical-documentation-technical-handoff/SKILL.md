@@ -115,7 +115,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 
 - `technical-documentation` — load when the handoff grows into a durable document for a wider audience.
 - `software-engineering` — load for commit and branch hygiene and for the approval rules around destructive actions.
-- `git` (planned) — load when the reader must navigate commits, worktrees or history to resume.
+- `git` — load when the reader must navigate commits, worktrees or history to resume.
 - `reliability-incident-response` — load when the handoff is an incident handover with live impact.
 - `devops-release` — load when the reader needs release notes rather than task continuity.
 

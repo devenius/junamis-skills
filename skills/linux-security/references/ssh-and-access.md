@@ -136,7 +136,7 @@ Use `ssh -vvv` and the server's authentication log. The failure class (network, 
 - Application authentication and authorization belong to the `authentication` family.
 - Firewall and listening-port exposure belong to `linux-networking`.
 - Secret storage and rotation belong to `security-secrets`.
-- Cloud IAM and provider access belong to `cloud` (planned).
+- Cloud IAM and provider access belong to `cloud`.
 - Container runtime access belongs to `docker-security`.
 
 ## Sources

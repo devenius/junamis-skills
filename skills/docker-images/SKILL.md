@@ -30,7 +30,7 @@ Activate this skill when:
 - **Compose service wiring, networks, volumes or health conditions.** Use `docker-compose`.
 - **Runtime limits, logging, rotation, restart policy, backup or recovery.** Use `docker-operations`.
 - **Capabilities, seccomp, LSM, socket exposure, signing or provenance policy.** Use `docker-security`; this skill removes build-time risk but does not set runtime privilege policy.
-- **The target is Kubernetes and the question is pod security or probes.** Use `kubernetes-workloads` (planned) after the image contract is fixed.
+- **The target is Kubernetes and the question is pod security or probes.** Use `kubernetes-workloads` after the image contract is fixed.
 - **Registry deployment, promotion or rollback.** Use `devops-ci-cd` for the pipeline and `devops-deployment` for verification.
 - **Application build logic, dependency selection or framework configuration.** Use the language or framework skill; this skill wires that logic into an image.
 - **The request is to push, overwrite a shared tag, prune images or change registry policy.** The user performs those actions with explicit approval.
@@ -176,8 +176,8 @@ Complete when:
 - `security-secrets` — runtime secret injection and exposure response.
 - `linux` — libc, user and filesystem behaviour when the host matters.
 - `performance` — measured build, size and pull-time trade-offs.
-- `kubernetes-workloads` (planned) — non-root, read-only root and probe expectations for cluster workloads.
-- `github-actions` (planned) — image build and publish workflow when GitHub is the CI platform.
+- `kubernetes-workloads` — non-root, read-only root and probe expectations for cluster workloads.
+- `github-actions` — image build and publish workflow when GitHub is the CI platform.
 
 Load the application language or framework skill for build commands and dependency locking. If a related skill is unavailable, apply this skill's method, state the gap and do not invent its procedure.
 

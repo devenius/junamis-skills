@@ -29,7 +29,7 @@ Activate this skill when:
 ## When not to use
 
 - **Application login, sessions, OAuth, MFA or authorization policy.** Use `authentication` and its children; this skill covers host login only.
-- **Cloud IAM roles, instance identity or provider access policy.** Use `cloud` (planned) or `security-auditing` for evidence.
+- **Cloud IAM roles, instance identity or provider access policy.** Use `cloud` or `security-auditing` for evidence.
 - **A firewall rule or listening-port exposure.** Use `linux-networking`; this skill consumes the result.
 - **Container capabilities, seccomp or runtime isolation.** Use `docker-security`; this skill covers the host boundary.
 - **A full penetration test, exploitation or red-team engagement.** Out of scope; use authorised testing with rules of engagement.
@@ -165,8 +165,8 @@ Complete when the requester can answer: who can become root and how, what proves
 - `reliability`, `reliability-incident-response` — access loss during an incident and emergency recovery.
 - `docker-security` — container privilege and isolation when the workload is containerized.
 - `networking` (planned) — bastion, VPN and segmentation design around host access.
-- `cloud` (planned) — cloud IAM and provider-specific access paths.
-- `kubernetes` (planned) — cluster access policy; not host sshd/sudo procedure.
+- `cloud` — cloud IAM and provider-specific access paths.
+- `kubernetes` — cluster access policy; not host sshd/sudo procedure.
 
 Load only the skill that owns the control. Host SSH hardening normally needs this skill alone, plus `security-secrets` only if key material changes.
 

@@ -32,9 +32,10 @@ Activate this skill when:
 - **Applying the change.** This skill never deletes resources, changes budgets or quotas, purchases commitments or applies infrastructure. The approved delta goes to `devops-infrastructure` or the owning platform skill.
 - **Procurement, contracts, private pricing or vendor selection.** Out of scope; cost is one input to a commercial decision, not the decision.
 - **Financial accounting, statutory reporting, capitalization or tax.** Hand to finance; this skill reconciles engineering cost data to an export or invoice for analysis but does not close the books.
+- **Provider-specific bill meters, quota mechanics, egress paths or commitment products.** Use `cloud-cost`; this skill keeps the cross-provider method, unit economics and reduction ranking. A cost review may consume provider evidence.
 - **Performance tuning or latency diagnosis.** Use `performance`; `performance-profiling` (planned) covers deeper profiling once available. A cost review may consume their utilization evidence.
 - **An active incident or a suspected compromised account.** Use `reliability-incident-response` and `security` first; stabilize before optimizing.
-- **Kubernetes workload mechanics such as requests, limits or HPA implementation.** Use `kubernetes-operations` (planned) or the owning platform skill; this skill supplies the cost and capacity reasoning.
+- **Kubernetes workload mechanics such as requests, limits or HPA implementation.** Use `kubernetes-operations` or the owning platform skill; this skill supplies the cost and capacity reasoning.
 - **Deleting snapshots, backups or "idle" data without ownership and restore evidence.** Refuse; retention and recovery are part of the reliability floor.
 - **Promising a savings percentage before the baseline and assumptions are checked.** Do not invent prices, utilization, discounts or realized savings.
 
@@ -194,10 +195,10 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `security` and `security-auditing`: controls that must not be traded away.
 - `database` and `database-migrations`: storage, backup, replication and retention cost at the engine level.
 - `docker-operations`: container resource limits and log volume when Docker is the target.
-- `kubernetes-operations` (planned): requests, limits, autoscaling and cluster capacity when Kubernetes is the target.
-- `cloud` (planned): provider account structure, pricing model and managed-service tradeoffs.
+- `kubernetes-operations`: requests, limits, autoscaling and cluster capacity when Kubernetes is the target.
+- `cloud`: provider account structure, pricing model and managed-service tradeoffs; `cloud-cost`: provider-specific meters, quotas, egress, storage lifecycle and commitment mechanics.
 - `networking` (planned): traffic paths that drive egress, NAT, cross-zone and CDN cost.
-- `terraform` (planned) and `terraform-changes` (planned): deeper Terraform procedures for the approved diff when available.
+- `terraform` and `terraform-changes`: deeper Terraform procedures for the approved diff when available.
 
 ## External recommendations
 

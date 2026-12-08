@@ -36,7 +36,7 @@ The question belongs here when the principal is a **workload, service, job, part
 - **RBAC, ABAC, object ownership or human role design.** Use `authentication-authorization`; this skill applies the machine principal and credential.
 - **Secret storage infrastructure, encryption keys, vault policy or leak response.** Use `security-secrets`; this skill defines the lifecycle requirement.
 - **Network segmentation, zero-trust architecture or blast-radius design at the infrastructure layer.** Use `security-secure-design`, `security` or the platform skill; this skill enforces identity at the API.
-- **Cloud IAM, Kubernetes or mesh configuration mechanics.** Use `kubernetes` (planned), `devops-deployment` or the detected platform documentation; this skill selects the mechanism and the validation contract.
+- **Cloud IAM, Kubernetes or mesh configuration mechanics.** Use `kubernetes`, `devops-deployment` or the detected platform documentation; this skill selects the mechanism and the validation contract.
 - **Choosing rate-limit thresholds from measured traffic.** Use `backend-resilience` and `backend-performance`; this skill defines per-key quotas and the denial response.
 - **Penetration testing, credential dumping or attacking a live environment.** Out of scope without written authorization and an isolated target.
 
@@ -186,7 +186,7 @@ Complete when every non-human caller has a distinct principal, owner and least-p
 | `api-design` | Resource, scope and error-contract design is still open | This skill implements machine authorization. |
 | `database` | Key tables, hashing indexes, tenant filters or least-privilege roles are involved | This skill owns the credential model. |
 | `devops-deployment` | Credential injection, rollout, rotation orchestration or platform identity setup is needed | This skill defines the requirement and verification. |
-| `devops-ci-cd`, `kubernetes` (planned) | CI federation or workload identity configuration is the task | This skill selects the mechanism and the validation. |
+| `devops-ci-cd`, `kubernetes` | CI federation or workload identity configuration is the task | This skill selects the mechanism and the validation. |
 | `observability` | Per-principal metrics, denied calls or anomaly alerts must be built | This skill names the signals. |
 
 ## External recommendations

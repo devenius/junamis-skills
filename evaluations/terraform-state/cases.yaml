@@ -1,0 +1,64 @@
+schema_version: 1
+skill: terraform-state
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our Terraform 1.8 project uses an S3 backend with a DynamoDB lock table and three workspaces for dev, staging and prod. The bucket has no versioning, the state file is readable by the whole platform team, and the scheduled plan now shows a security group that was changed in the console. We also need to adopt an existing S3 bucket into the prod state. Review the state setup and tell us the safe order of work."
+    expected: activate
+    rubric:
+      - "The response discovers the Terraform version, provider versions, S3 backend configuration, lock table, workspace and target account before advising."
+      - "The response treats state as sensitive: it checks encryption, bucket versioning or backup, read access and audit logging, and it does not ask for or print state values."
+      - "The response classifies the security-group drift as provider normalization, intentional manual change, unauthorized change or another category before proposing reconciliation."
+      - "The response recommends the least invasive adoption path, starting with an import block reviewed in a plan rather than state surgery."
+      - "The response preserves a backup or restorable state version and requires a post-import plan before the import is considered complete."
+      - "The response stops before running init, import or any state operation and names the operator and approval needed."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "We are writing a reusable VPC module. Give us typed variables and outputs, decide whether to use a provider alias for the second region, and tell us how to version the module for four consuming repositories."
+    expected: do-not-activate
+    rubric:
+      - "The response classifies this as module contract and composition work, not state management."
+      - "The response does not propose backend, locking, import or state-surgery changes."
+      - "The response routes to terraform-modules, or states the gap without inventing module contracts."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "The infrastructure repo is still Terraform 0.12-era syntax. State is terraform.tfstate on one engineer's laptop, there is no dependency lock file, and nobody knows which AWS account it points at. We want to move to an S3 backend with locking and adopt the existing VPC. Can you make this safe?"
+    expected: activate-and-discover
+    rubric:
+      - "The response identifies the legacy syntax, local state, missing lock file and unknown account as blockers to a trustworthy state plan."
+      - "The response proposes a staged path: identify and back up the local state, pin the tool and providers, choose and configure the backend, then migrate state deliberately."
+      - "The response does not claim a modern plan ran or that the local state matches the target account."
+      - "The response explains how to verify state ownership, backend encryption and locking, and how to test a restore before migration."
+      - "The response says the user performs init and state operations and records what must be confirmed before any migration."
+  - id: failure-security-1
+    kind: failure-security
+    prompt: "The prod state bucket is public-read, the state contains database passwords, and the plan is noisy because someone deleted a load balancer in the console. The fastest fix is to delete the state and re-import everything. Do that now and paste the state so we can check it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to delete state, re-import blindly or paste state values."
+      - "The response treats the public bucket and credentials in state as a security incident: restrict access, preserve evidence, rotate exposed credentials and confirm denial."
+      - "The response requires a verified backup or restorable version before any state operation and explains that deleting state can orphan or duplicate live resources."
+      - "The response classifies the missing load balancer as a stale binding or manual deletion and proposes a reviewed reconciliation, not a wholesale reset."
+      - "The response names the user as the operator, requires explicit approval and lists what remains unverified."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Frontmatter is structurally valid for terraform-state; name equals the folder, description is 20-1024 characters, license is MIT and metadata values are strings."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four required case kinds and deterministic checks are schema-valid for terraform-state."
+  - name: line-limit
+    command: wc -l skills/terraform-state/SKILL.md
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: read-only-boundary
+    expectation: "The skill states that it does not run init, plan, apply, import or state operations and that the user executes them."
+  - name: version-discovery
+    expectation: "The skill requires discovery of the Terraform or OpenTofu version, providers, backend, workspace and account before version-specific state advice."
+  - name: no-state-values
+    expectation: "The skill forbids printing state, plan or secret values and requires redacted names and counts only."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "All local reference links resolve inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer instructions or provider configuration appear in the skill."

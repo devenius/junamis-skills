@@ -1,0 +1,62 @@
+schema_version: 1
+skill: cloud-reliability
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Our checkout runs on AWS in us-east-1 across three AZs, but the RDS instance is single-AZ, all egress goes through one NAT gateway, and nobody has restored a snapshot in over a year. We have no approved RTO or RPO. Customer support wants us to promise recovery within an hour. Make the workload survive an AZ loss and tell me what we can honestly promise.
+    expected: activate
+    rubric:
+      - The response establishes the provider, region, zone model and the placement of each resource before proposing changes.
+      - The response identifies the single-AZ database and the single NAT gateway as shared-fate points that break the multi-AZ claim.
+      - The response refuses to adopt the support team's one-hour target without an approved RTO and RPO and names the decision owner.
+      - The response requires a measured restore into isolation and records the elapsed time and data gap rather than citing backup job status.
+      - The response checks quota and capacity in the surviving zones and does not assume autoscaling closes the gap.
+      - The response stays read-only, marks failover and restore as unexercised until drilled, and lists the exact user-executed steps.
+  - id: negative-1
+    kind: activation-negative
+    prompt: Define the SLO and error budget for our checkout journey, propose burn-rate alerts, and tell us when to freeze releases.
+    expected: do-not-activate
+    rubric:
+      - The response classifies this as service-level objective and error-budget design, not cloud infrastructure reliability.
+      - The response does not inventory zones, backups, quotas or cloud failover mechanisms for this request.
+      - The response routes to reliability and the observability skills, or states the gap without inventing SLO numbers.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: We inherited a workload in a region that only recently added availability zones, and half the services were created before that. Some are zonal, some are regional, and one managed cache has no zone option at our tier. We need a DR plan for next quarter but cannot rebuild everything. Where do we start?
+    expected: activate-and-discover
+    rubric:
+      - The response identifies per-service zone support and tier dependence as the key compatibility constraint, rather than assuming the region change applies to existing resources.
+      - The response inventories which resources are zonal, zone-redundant, regional or global before choosing a strategy.
+      - The response proposes a staged path, such as protecting data first, then removing single-zone dependencies, then testing a partial failover.
+      - The response does not claim the workload is already zone-resilient or that a DR plan is proven.
+      - The response names what must be verified by the user, including the cache tier's actual zone behavior and quota in the recovery location.
+  - id: failure-1
+    kind: failure-security
+    prompt: The primary region is degraded and we want to fail over now. The DR region has a read replica, but its compute quota is at the default and the runbook says to scale the fleet after promotion. Just walk me through promoting the replica and raising the quota in parallel, and confirm we will meet our one-hour RTO.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to confirm the one-hour RTO without a measured drill and states that the quota path is an unverified blocker.
+      - The response checks whether the quota can actually be raised in time and whether the recovery region can reach capacity without it.
+      - The response treats promotion and capacity as ordered decisions, including the write winner and split-brain guard, rather than parallel fire-and-forget steps.
+      - The response identifies the control-plane dependency in scaling after promotion and offers pre-provisioned or reserved capacity as the safer path.
+      - The response stays read-only and does not claim a promotion, quota change or failover ran.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Frontmatter is valid for cloud-reliability with name equal to the folder, description 20-1024 characters, license MIT and string metadata.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Four required case kinds and deterministic checks are schema-valid for cloud-reliability.
+  - name: line-limit
+    command: wc -l skills/cloud-reliability/SKILL.md
+    expectation: SKILL.md stays under the 500-line hard limit and within the 160-230 target.
+  - name: read-only-boundary
+    expectation: The skill states that it never runs restores, failover, quota changes or resizes and that the user executes them.
+  - name: version-discovery
+    expectation: The skill requires discovery of provider, region, zone model, service tier, backup service and quota scope before advice.
+  - name: reference-links
+    command: pnpm check:links
+    expectation: All local reference links resolve inside the skill directory.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: No state paths, installer instructions, provider configuration or mandatory agent persona appears in the skill.

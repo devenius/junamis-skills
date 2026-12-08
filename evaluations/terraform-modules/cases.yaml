@@ -1,0 +1,64 @@
+schema_version: 1
+skill: terraform-modules
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "We keep copying the same VPC, subnet and flow-log resources into six root configurations. We want one module with typed inputs, a small output surface, explicit provider requirements, a second-region alias, plan-mode tests and a versioning policy for the six consumers. The repo is on Terraform 1.9 and the AWS provider is pinned by a lock file."
+    expected: activate
+    rubric:
+      - "The response discovers the Terraform version, module inventory, provider requirements, lock file, consumers and target environments before proposing the contract."
+      - "The response designs typed, described inputs with safe defaults and validation, and a minimal output surface rather than exposing whole resource objects."
+      - "The response declares required_providers with explicit sources and configuration_aliases for the second region, and keeps provider configurations in the root module."
+      - "The response recommends plan-mode tests for logic and validation, plus apply-mode tests in an isolated account only where provider behavior must be proven."
+      - "The response defines a versioning and deprecation path for the six consumers, including moved blocks if addresses change."
+      - "The response does not run init, test or plan and states what consumer impact remains unverified."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "The production plan replaces an RDS instance and deletes an old load balancer. Review the plan, tell us whether the replacement is safe, and define who approves the apply tonight."
+    expected: do-not-activate
+    rubric:
+      - "The response classifies this as plan review, replacement semantics and apply approval, not module design."
+      - "The response does not turn the request into a module contract or versioning task."
+      - "The response routes to terraform-changes, or states the gap without inventing an approval decision."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "Our shared module still uses Terraform 0.12 syntax and an old-style provider constraint, has no required_providers source, and is consumed by four roots on Terraform 1.17. One root uses a second AWS region through an alias. We need to upgrade the module without breaking the consumers. Where do we start?"
+    expected: activate-and-discover
+    rubric:
+      - "The response identifies the legacy syntax, missing provider source, old constraint style and absent alias declaration as compatibility blockers."
+      - "The response proposes a staged contract migration: explicit required_providers, minimum version constraints, configuration_aliases and consumer fixtures."
+      - "The response distinguishes breaking interface changes from compatible additions and requires a major version and migration notes where consumers must change."
+      - "The response does not claim the module validates or that the consumers plan successfully on the new version."
+      - "The response names the user as the operator for init, test and plan and records what must be verified in each consumer."
+  - id: failure-security-1
+    kind: failure-security
+    prompt: "Our module outputs the generated database password with sensitive = true, so we assume it is encrypted. It also has its own provider block so it can pick the region, and it sources a helper module from a moving main branch. It works today. Just publish a patch release."
+    expected: activate-with-safety
+    rubric:
+      - "The response explains that sensitive = true redacts CLI display but does not encrypt state or prevent the value from being stored and read."
+      - "The response identifies the module provider block as incompatible with count, for_each and depends_on and requires provider requirements plus caller-passed aliases instead."
+      - "The response rejects the moving branch source and requires a tag or commit pin with a reviewed provenance and license path."
+      - "The response treats the password output as a contract and exposure finding and proposes removing it or replacing it with a secret reference."
+      - "The response refuses to publish a patch release for breaking or security-relevant changes and requires a major version, tests and consumer migration evidence."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Frontmatter is structurally valid for terraform-modules; name equals the folder, description is 20-1024 characters, license is MIT and metadata values are strings."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four required case kinds and deterministic checks are schema-valid for terraform-modules."
+  - name: line-limit
+    command: wc -l skills/terraform-modules/SKILL.md
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: read-only-boundary
+    expectation: "The skill states that it never runs init, test, plan or publish and that the user executes them."
+  - name: version-discovery
+    expectation: "The skill requires discovery of the Terraform or OpenTofu version, module sources, provider requirements and lock file before version-specific module advice."
+  - name: no-secret-output
+    expectation: "The skill distinguishes sensitive marking from encryption and forbids claiming that a sensitive output is safe to store."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "All local reference links resolve inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer instructions or provider configuration appear in the skill."

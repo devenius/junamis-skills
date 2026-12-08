@@ -34,7 +34,7 @@ The outcome is a named consumer contract, a compiler version pinned by the proje
 - The package `exports` map, dual-package strategy and dependency resolution belong to `nodejs-packaging`; this skill owns the TypeScript side and the consumer type test.
 - Lockfile, workspace and registry behaviour belongs to `package-managers-javascript` (planned).
 - Bundler dev-server or asset configuration belongs to the detected bundler skill.
-- Build orchestration beyond `tsc -b` belongs to `monorepo-builds` (planned) or the project's build tool.
+- Build orchestration beyond `tsc -b` belongs to `monorepo-builds` or the project's build tool.
 
 ## Project discovery
 
@@ -200,7 +200,7 @@ The TypeScript family and its three children are ready; adjacent framework and t
 - `typescript-contracts` — sibling. Load when declaration types must match runtime-validated payloads.
 - `javascript`, `javascript-language`, `nodejs` — runtime semantics behind `module`/`target` choices.
 - `nodejs-packaging` — `exports`, dual ESM/CJS strategy and dependency resolution; `package-managers-javascript` (planned) — workspaces and lockfiles.
-- `monorepo-builds` (planned) — build orchestration beyond `tsc -b`; `devops-ci-cd` — caching and pipeline ordering; `software-engineering` — staged migration and review discipline.
+- `monorepo-builds` — build orchestration beyond `tsc -b`; `devops-ci-cd` — caching and pipeline ordering; `software-engineering` — staged migration and review discipline.
 - `security-secrets` — when published files or source maps could expose secrets.
 
 Load only what the task needs; this capability does not require the whole family.

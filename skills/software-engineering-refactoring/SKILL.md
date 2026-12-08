@@ -122,7 +122,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `software-engineering` — parent workflow, risk classes, and approval rules. Load it when the refactor needs coordination with other work.
 - `testing` — when the target has no usable tests and a characterization strategy must be chosen.
 - `testing-regression` — when the risk is regression across a broad surface rather than one component.
-- `git` (planned) — before moving files, renaming across history, or preparing a reversible sequence of commits.
+- `git` — before moving files, renaming across history, or preparing a reversible sequence of commits.
 - `software-architecture` — when the refactor is really a boundary or module decision.
 - `database-migrations` — when the "refactor" includes schema shape; use expand-contract.
 - `technical-documentation` — when public API, configuration, or migration notes must be updated.

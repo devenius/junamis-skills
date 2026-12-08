@@ -195,10 +195,10 @@ Load only the skills the pipeline actually crosses.
 - `database-migrations` — ordering and compatibility when a deploy includes schema change; `performance` when build duration is the constraint.
 - `docker`, `docker-images`, `docker-compose`, `docker-security`, `docker-operations` — image build, local reproduction, runtime and exposure concerns.
 - `linux`, `linux-system`, `linux-networking`, `linux-security`, `linux-storage` — runner and host-level diagnosis when the failure is below the pipeline.
-- `git` (planned) — branch protection and commit identity the pipeline trusts.
-- `github-actions` (planned), `github-actions-workflows` (planned) — only when GitHub is the detected platform.
-- `monorepo` (planned) — affected-project selection and shared pipeline structure.
-- `kubernetes` (planned), `terraform` (planned), `cloud` (planned), `networking` (planned) — only when the deployment target is the actual constraint.
+- `git` — branch protection and commit identity the pipeline trusts.
+- `github-actions`, `github-actions-workflows` — only when GitHub is the detected platform.
+- `monorepo` — affected-project selection and shared pipeline structure.
+- `kubernetes`, `terraform`, `cloud` — only when the deployment target is the actual constraint; `networking` (planned) — when the network path itself is the constraint.
 
 If a named skill is planned or unavailable, apply this skill's method and record the gap; do not invent its procedure.
 

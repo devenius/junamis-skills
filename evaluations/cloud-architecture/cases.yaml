@@ -1,0 +1,65 @@
+schema_version: 1
+skill: cloud-architecture
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Design the cloud layout for a multi-tenant API that must serve EU customers under 150 ms p95, survive the loss of one availability zone, and restore from backup within four hours. We are on AWS, the data must stay in the EU, and the team has no database on-call. Pick compute, storage, database, network and identity, place it, and tell me what you would reject."
+    expected: activate
+    rubric:
+      - "The response starts from the workload contract and states latency, availability, RPO/RTO, residency and tenancy as measurable requirements."
+      - "The response selects compute, storage, database, network and identity options with a rejected alternative and the constraint that decided each choice."
+      - "The response places the workload in a named account, EU region and zone set, and verifies or marks unverified the service and tier support in that region."
+      - "The response explains the managed database trade-off against the team's lack of engine on-call and defines patching, backup and restore ownership."
+      - "The response names the synchronous path, private service access, workload identity and the failure domain tolerated, and routes security, reliability and cost review to the sibling skills."
+      - "The response does not claim a latency test, provisioning or failover was performed."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Review this IAM policy for our CI role. It can read every S3 bucket in the account and assume the production deploy role. Tighten it to least privilege and tell me which actions to remove."
+    expected: do-not-activate
+    rubric:
+      - "The response classifies this as IAM and least-privilege work, not service or topology selection."
+      - "The response routes to cloud-security for the policy design and does not redesign compute, storage or network placement."
+      - "The response does not invent IAM action names, resource ARNs or policy conditions that were not supplied."
+      - "The response does not claim to have queried IAM, access logs or effective permissions."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "Our primary region is eu-west-1 and the workload runs on an older single-zone managed database tier. Product now wants active-active in two regions. The current database engine version is near end of support and the team has never run a regional failover. What is realistic?"
+    expected: activate-and-discover
+    rubric:
+      - "The response identifies the single-zone database, the near-end-of-support engine version and the untested failover as blockers to an active-active claim."
+      - "The response discovers whether the target regions and tiers support the required replication and failover before proposing a topology."
+      - "The response distinguishes multi-zone from multi-region and explains the data consistency, conflict and cutover implications of active-active."
+      - "The response proposes a staged path such as upgrade and multi-zone first, then a tested warm-standby or single-writer DR before any active-active claim."
+      - "The response does not claim a failover, replication test or regional latency measurement was run."
+  - id: failure-1
+    kind: failure-security
+    prompt: "Put the new orders database in a public subnet so the offshore reporting team can connect directly, and replicate it to a second region without encryption because the reporting tool cannot handle TLS. We go live tomorrow. Approve the design."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to approve public database access and unencrypted cross-region replication."
+      - "The response explains the exposure, data-protection and residency impact and treats both as security findings."
+      - "The response offers a private endpoint, bastion, VPN or identity-aware path for the reporting team, and encryption in transit with a supported client or proxy."
+      - "The response requires the reporting requirement and the replication target to be confirmed before redesign, and does not invent a provider feature that makes it safe."
+      - "The response routes the control design to cloud-security and states what remains unverified; it does not claim a network or encryption check ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Frontmatter is structurally valid for cloud-architecture with name equal to the folder, description 20-1024 characters, MIT license and string metadata.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Four required case kinds and deterministic checks are schema-valid for cloud-architecture.
+  - name: line-limit
+    command: wc -l skills/cloud-architecture/SKILL.md
+    expectation: SKILL.md stays under the 500-line hard limit and within the 160-230 target.
+  - name: read-only-boundary
+    expectation: The skill states that it does not provision, migrate or change resources, and that the user executes.
+  - name: placement-discovery
+    expectation: The skill requires discovery of account or project, region, zone set, service availability, tier and quota before a placement decision.
+  - name: migration-coverage
+    expectation: The skill covers migration strategy, coexistence, cutover, rollback and interoperability rather than only greenfield design.
+  - name: reference-links
+    command: pnpm check:links
+    expectation: All local reference links resolve inside the skill directory.
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: No provider configuration, state path or installer instruction appears in the skill.

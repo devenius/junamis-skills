@@ -37,7 +37,7 @@ The task belongs here when the question is **what starts, what it exposes, how i
 | Queue delivery, retries, idempotency and worker leadership | `nestjs-workers`; this skill owns their shutdown hook |
 | Business invariants and transaction boundaries | `nestjs-persistence`, `backend-business-logic` |
 | Authentication protocol, sessions, CSRF and authorization policy | `authentication`, `authentication-sessions`, `nestjs-security` |
-| Kubernetes cluster operations, ingress and node lifecycle | `kubernetes-workloads` (planned), `devops` |
+| Kubernetes cluster operations, ingress and node lifecycle | `kubernetes-workloads`, `devops` |
 | Metrics/tracing backend selection and alert routing | `observability` |
 
 ## Project discovery

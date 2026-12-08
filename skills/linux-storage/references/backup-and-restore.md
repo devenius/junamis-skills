@@ -128,7 +128,7 @@ Do not report a restore as successful from a job log. Report the restored target
 ## Boundaries
 
 - Database consistency, point-in-time recovery and replication belong to the database skills.
-- Provider snapshot policy, cross-region replication and volume encryption belong to `cloud` (planned) or `devops-infrastructure`.
+- Provider snapshot policy, cross-region replication and volume encryption belong to `cloud` or `devops-infrastructure`.
 - Secret and key lifecycle belongs to `security-secrets`; this reference only requires that keys survive the primary host.
 - Incident command and communication belong to `reliability-incident-response`.
 

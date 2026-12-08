@@ -30,10 +30,10 @@ Activate this skill when:
 - **The task is service wiring.** Use `docker-compose` for services, networks, volumes, secrets, health conditions, profiles and overrides.
 - **The task is privilege and provenance.** Use `docker-security` for socket exposure, rootless mode, capabilities, seccomp, LSMs, read-only root, runtime secrets and signing policy.
 - **The task is runtime behaviour.** Use `docker-operations` for limits, OOM, logging, rotation, health, restart, stop signals, backup and recovery.
-- **The target is Kubernetes or another orchestrator.** Use `kubernetes` (planned); do not translate Compose habits into cluster manifests.
+- **The target is Kubernetes or another orchestrator.** Use `kubernetes`; do not translate Compose habits into cluster manifests.
 - **The runtime is Podman, a containerd-only setup or another OCI engine.** This family describes Docker Engine and Compose; do not assume command, daemon or Compose compatibility.
 - **The work is host administration.** Use `linux-system`, `linux-networking` or `linux-storage` for the kernel, cgroups, bridge, firewall, disk and service layer beneath Docker.
-- **The work is registry or cloud design.** Use `cloud` (planned) or the registry provider for replication, retention, IAM and multi-region architecture.
+- **The work is registry or cloud design.** Use `cloud` or the registry provider for replication, retention, IAM and multi-region architecture.
 - **The task is application code, a library upgrade or a feature.** Use the owning language or framework skill; this family only packages and runs it.
 - **The task is credential lifecycle.** Use `security-secrets`; this family identifies that a secret must not enter a layer or a Compose file, but does not own rotation.
 - **You are asked to build, run, push, prune, delete volumes, change the daemon or deploy without approval.** Stop at a reviewed plan and name the exact command the user may run.
@@ -166,9 +166,9 @@ Complete when:
 - `security`, `security-secrets`, `security-supply-chain` — threat framing, credential lifecycle and provenance policy.
 - `observability`, `reliability`, `performance` — logs, metrics, SLOs, recovery and measured capacity.
 - `networking` (planned) — TLS, routing and exposure beyond the Docker host.
-- `kubernetes` (planned) — orchestration once a single host is insufficient.
-- `cloud` (planned) — managed registries, container services and cloud volumes.
-- `git` (planned), `github-actions` (planned) — reviewed Dockerfiles and image build or publish workflows on GitHub.
+- `kubernetes` — orchestration once a single host is insufficient.
+- `cloud` — managed registries, container services and cloud volumes.
+- `git`, `github-actions` — reviewed Dockerfiles and image build or publish workflows on GitHub.
 
 Load only the skill that owns the next layer. If a related skill is unavailable, apply this skill's method, state the gap and do not invent its procedure.
 

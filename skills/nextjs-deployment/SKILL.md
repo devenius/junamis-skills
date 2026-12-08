@@ -29,9 +29,9 @@ Outcome: a documented feature-to-target matrix, a build and output mode, separat
 
 ## When not to use
 
-- **Designing a CI/CD pipeline.** Use `devops-ci-cd` or `github-actions-workflows` (planned); this skill supplies the Next.js build and smoke commands.
+- **Designing a CI/CD pipeline.** Use `devops-ci-cd` or `github-actions-workflows`; this skill supplies the Next.js build and smoke commands.
 - **Hardening a container image or reducing CVEs.** Use `docker-security` and `docker-images`; this skill covers Next.js packaging requirements.
-- **Operating Kubernetes, a reverse proxy or an observability stack.** Use `kubernetes-workloads` and `kubernetes-operations` (planned), `reverse-proxy-routing` (planned), or the ready `observability-logging`/`observability-metrics`.
+- **Operating Kubernetes, a reverse proxy or an observability stack.** Use `kubernetes-workloads` and `kubernetes-operations`, `reverse-proxy-routing` (planned), or the ready `observability-logging`/`observability-metrics`.
 - **Executing a rollback during an incident.** Use `reliability-rollback`; this skill defines the Next.js-specific constraints and verification.
 - **Vercel project settings, domains and billing.** Use `vercel`, `vercel-deployment` or `vercel-operations` (planned).
 - **Cache semantics or rendering strategy.** Use `nextjs-caching` and `nextjs-rendering`; this skill owns the infrastructure that must support them.
@@ -192,7 +192,7 @@ Complete when:
 - `devops-environments` — environment parity and secret separation.
 - `devops-release` — versioning and release records.
 - `docker`, `docker-images`, `docker-security`, `docker-operations` — container build, hardening and operation.
-- `kubernetes-workloads` and `kubernetes-operations` (planned) — orchestration and pod lifecycle.
+- `kubernetes-workloads` and `kubernetes-operations` — orchestration and pod lifecycle.
 - `reverse-proxy` and `reverse-proxy-routing` (planned) — streaming, timeouts and forwarded headers.
 - `observability-logging` and `observability-metrics` — runtime evidence.
 - `reliability-rollback` — rollback execution; this skill defines the Next.js constraints.

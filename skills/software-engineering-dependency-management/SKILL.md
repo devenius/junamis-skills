@@ -29,7 +29,7 @@ Do not activate for a feature that happens to need a new library unless the depe
 ## When not to use
 
 - Adding a library as part of feature design belongs to `software-engineering-implementation` (planned) and `software-architecture`; select the dependency, then use this skill to add it safely.
-- Migrating package managers, changing registry topology, or restructuring a monorepo belongs to `package-managers` (planned) and `monorepo` (planned).
+- Migrating package managers, changing registry topology, or restructuring a monorepo belongs to `package-managers` (planned) and `monorepo`.
 - Runtime version upgrades and environment compatibility belong to `project-discovery-compatibility` and the language tooling skills.
 - Deep supply-chain threat assessment belongs to `security-supply-chain`.
 - License policy decisions belong to the project's legal or architecture process; this skill records the license, it does not choose policy.
@@ -123,8 +123,8 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `security-auditing` — when an advisory needs impact and exploitability analysis beyond version matching.
 - `testing` — when the upgrade needs new regression coverage around the changed dependency.
 - `devops-ci-cd` — when CI install, caching, or frozen-lockfile behavior must change.
-- `monorepo` (planned) — when workspace versioning or coordinated releases are involved.
-- `git` (planned) — for inspecting the manifest and lockfile history and preparing a revert.
+- `monorepo` — when workspace versioning or coordinated releases are involved.
+- `git` — for inspecting the manifest and lockfile history and preparing a revert.
 
 ## External recommendations
 

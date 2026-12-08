@@ -70,7 +70,7 @@ Do not run destructive or authenticated checks against production. Use a disposa
 
 - It does not replace the project's API style guide, resource model or versioning policy.
 - It does not define the authorization model; `nextjs-authentication` does.
-- It does not define transaction isolation; `database-transactions` (planned) does.
+- It does not define transaction isolation; `database-transactions` does.
 - It does not cover every provider's webhook algorithm; the provider's documentation wins.
 - It describes Next.js 14 through 16 and must still be checked against the installed minor.
 

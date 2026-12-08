@@ -30,7 +30,7 @@ Activate for:
 - **The task is rollout strategy execution, autoscaling or release state.** Use `kubernetes-operations` for HPA/VPA, rollouts, Helm, capacity incidents and post-deploy troubleshooting. This skill defines the object those operations act on.
 - **The task is the cluster or its nodes.** Use `kubernetes` for context and API discovery, `cloud` or `terraform` for provisioning, and `linux` for node-level pressure. Control-plane and node upgrades are out of scope.
 - **The task is the image or application code.** Use `docker-images` for the container build, or the owning language or framework skill; this skill consumes an image identity and does not author the application.
-- **The task is data backup, restore or schema change.** Use the ready `database` and `database-migrations` skills; `database-reliability` (planned) will cover deeper engine reliability when available. This skill defines storage claims and retention boundaries, not the data procedure.
+- **The task is data backup, restore or schema change.** Use the ready `database` and `database-migrations` skills; `database-reliability` covers backup, PITR, replication and failover. This skill defines storage claims and retention boundaries, not the data procedure.
 - **You are asked to apply, delete PVCs or namespaces, drain nodes or change a production workload without approval.** Stop at a reviewed manifest and name the exact command the user may run.
 
 ## Project discovery
@@ -190,7 +190,7 @@ Complete when:
 - `docker`, `docker-images` — image contract, entrypoint, non-root runtime and digest identity.
 - `devops-deployment`, `devops-release` — release verification once the workload is deployed.
 - `observability`, `reliability`, `reliability-rollback` — signals, availability targets, disruption and rollback.
-- `database`, `database-migrations` — stateful data, backup and restore when a StatefulSet owns storage; `database-reliability` (planned) for deeper engine reliability.
+- `database`, `database-migrations` — stateful data, backup and restore when a StatefulSet owns storage; `database-reliability` for deeper engine reliability.
 - `cloud`, `terraform` — load balancer, storage class and node-pool behavior; `networking` (planned) — DNS or TLS outside the cluster.
 
 Load only the skill that owns the next layer. A manifest-only change normally needs this skill; add `kubernetes-security` when the security context or service account changes.

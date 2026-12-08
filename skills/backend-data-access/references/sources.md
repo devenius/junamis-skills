@@ -9,7 +9,7 @@ Load when a recommendation depends on the installed runtime, engine, driver, ORM
 | Claim in the skill | Source | Caveat |
 |---|---|---|
 | Isolation defaults and anomalies differ by engine | PostgreSQL 19 *Transaction Isolation*; MySQL 8.4 *Transaction Isolation Levels* | Read the installed major; a default can be changed per session/role |
-| Serializable/Repeatable Read transactions may need retry | PostgreSQL 19 *Transaction Isolation* | Retry policy belongs to `database-transactions` (planned) |
+| Serializable/Repeatable Read transactions may need retry | PostgreSQL 19 *Transaction Isolation* | Retry policy belongs to `database-transactions` |
 | A transaction holds one connection until commit | Driver/pool documentation | Pool math must count the transaction duration |
 | PgBouncer has session, transaction and statement pooling | PgBouncer *Features* | Transaction pooling can break session state and some prepared statements |
 | A repository mediates between domain and data mapping | Fowler, *Repository* | A pattern description, not a framework API |
@@ -57,10 +57,10 @@ A replica is eventually consistent. The lag is a property of the replication mec
 
 ## 6. Known limits
 
-- This reference does not choose an isolation level or retry policy; use `database-transactions` (planned).
-- It does not design schema, keys or constraints; use `database` and `database-modeling` (planned).
+- This reference does not choose an isolation level or retry policy; use `database-transactions`.
+- It does not design schema, keys or constraints; use `database` and `database-modeling`.
 - It does not write or rehearse the migration; use `database-migrations`.
-- It does not tune a query or index; use `database-performance` (planned).
+- It does not tune a query or index; use `database-performance`.
 - It does not define the HTTP contract or business invariant; use `api-design-rest`, `backend-http-api` and `backend-business-logic`.
 - It does not size a pool without the real instance count and server limit.
 

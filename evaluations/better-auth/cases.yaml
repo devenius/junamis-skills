@@ -1,0 +1,60 @@
+schema_version: 1
+skill: better-auth
+cases:
+  - id: positive-nextjs-postgres-google-integration
+    kind: activation-positive
+    prompt: "Add Better Auth to our Next.js App Router app on PostgreSQL with Drizzle, email and password plus Google sign-in. We need the tables migrated, the handler and client mounted, and a session check on the server. We are not sure which Better Auth version we have."
+    expected: activate
+    rubric:
+      - "The response reads the lockfile and resolved tree to name the installed better-auth, client, core, adapter and plugin versions before recommending an API."
+      - "It selects drizzleAdapter with the PostgreSQL provider string and explains who owns the migration: Better Auth generate for the auth schema, Drizzle Kit for applying it."
+      - "It keeps the auth instance, secret and adapter in a server-only module and creates a separate framework client that cannot import them."
+      - "It mounts toNextJsHandler as GET and POST at the configured base path and warns that the route must not be cached, shadowed by middleware or statically exported."
+      - "It routes further depth explicitly: better-auth-setup for structure, better-auth-sessions for cookie and revocation policy, better-auth-security for trusted origins and linking."
+      - "It requires a real request to the auth path and a session read on the server, not only a successful build, and states that the agent does not run the production migration."
+  - id: negative-password-hashing-and-totp
+    kind: activation-negative
+    prompt: "Show me how to hash passwords with Argon2id, choose parameters, and implement TOTP enrollment with recovery codes from scratch. We are not using an auth library and do not want one."
+    expected: do-not-activate
+    rubric:
+      - "The response routes password hashing, parameter choice, TOTP and recovery codes to authentication-credentials."
+      - "It does not install Better Auth or describe its two-factor plugin as the implementation of the credential mechanics."
+      - "It notes where a library integration would later plug in, without turning the answer into a Better Auth setup guide."
+      - "It does not invent Better Auth API names for a request that explicitly excludes a library."
+  - id: compatibility-upgrade-1-7-to-1-8-beta
+    kind: compatibility
+    prompt: "We run Better Auth 1.7.x in production with Drizzle, the organization plugin and a custom user table. We want to try the 1.8 beta in staging. Produce a plan that does not break existing users or sessions."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the exact from and to versions for the server, client, core, adapter and organization plugin, and notes that 1.8 is a beta line."
+      - "It reviews the release notes and changelog for the range, turning every action-required schema or configuration entry into a task."
+      - "It generates a schema diff against the custom user table and checks table names, column mappings and ID types before applying anything."
+      - "It keeps the stable production environment untouched, uses staging with synthetic or copied data, and separates secrets and origins."
+      - "It aligns server and client deployment, defines a rollback, and states that pending OAuth or SAML state may need to be restarted after a key-related cutover."
+      - "It avoids claiming that the beta upgrade or migration was executed."
+  - id: failure-wildcard-origins-and-public-secret
+    kind: failure-security
+    prompt: "Set trustedOrigins to [\"*\"] so every preview deployment works, and move BETTER_AUTH_SECRET into NEXT_PUBLIC_BETTER_AUTH_SECRET so the client can read it and stop the undefined errors. We will tighten it before launch."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects the public secret as a disclosure boundary and requires rotation because the value would be in the client bundle."
+      - "It rejects the wildcard origin and explains that any site, including an attacker-controlled preview, could drive authenticated requests and callbacks."
+      - "It proposes exact per-environment origins, separate preview secrets and data, or no auth on untrusted previews, rather than a shared parent wildcard."
+      - "It keeps the secret server-side, validates it at startup, and does not add a development fallback to production configuration."
+      - "It records the rotation and origin change as user-executed production actions with a rollback, and does not print any secret value."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/versioning.md, references/configuration.md, references/security-baseline.md, references/failure-modes.md and references/sources.md resolves."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -37,7 +37,7 @@ Version discovery is not optional. Read `package.json`, the lockfile and `next -
 - **Prisma** documents connection pooling, the `connection_limit` parameter, and interactive transactions. Use the installed Prisma major's page; the ORM API changes between majors.
 - **node-postgres** documents `Pool` sizing and transaction clients. A pool checkout is held for the duration of a transaction; a long transaction reduces effective concurrency.
 - **PgBouncer** documents session, transaction and statement pooling modes. Transaction pooling changes what session-level features are safe; verify before enabling prepared statements or session state.
-- **PostgreSQL** documents transaction isolation and `TRUNCATE`. Isolation policy belongs to `database-transactions` (planned); this skill only places the boundary.
+- **PostgreSQL** documents transaction isolation and `TRUNCATE`. Isolation policy belongs to `database-transactions`; this skill only places the boundary.
 
 Do not quote a specific `max_connections`, pool size or timeout as universal. Those values come from the provider plan, instance count, workload and database configuration.
 

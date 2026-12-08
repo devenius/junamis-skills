@@ -36,7 +36,7 @@ The task belongs here when the question is **what the HTTP contract is**. It doe
 - **Compatibility policy, deprecation and retirement.** Use `api-design-versioning`; this skill supplies the contract and its diffs.
 - **GraphQL, gRPC or webhook contracts.** Use the matching `api-design-*` child.
 - **Authorization policy or identity protocol.** Use `security` and the authentication skills; this skill records where authorization applies.
-- **Business invariants, transactions and domain errors.** Use `backend-business-logic` and `database-transactions` (planned); this skill maps their outcomes to HTTP.
+- **Business invariants, transactions and domain errors.** Use `backend-business-logic` and `database-transactions`; this skill maps their outcomes to HTTP.
 - **A live incident.** Stabilize first with `reliability`; resume contract work after recovery.
 
 ## Project discovery

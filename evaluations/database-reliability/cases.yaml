@@ -1,0 +1,57 @@
+schema_version: 1
+skill: database-reliability
+cases:
+  - id: positive-15-minute-rpo
+    kind: activation-positive
+    prompt: "We take a nightly pg_dump and promise a 15-minute RPO and a 2-hour RTO for PostgreSQL 17 on a managed provider. Design something that meets it and show how we prove it without touching production."
+    expected: activate
+    rubric:
+      - "The response records the engine version, provider, current backup mechanism, retention and the owner of the RPO and RTO before designing."
+      - "It explains why nightly logical dumps cannot meet a 15-minute RPO and proposes physical base backup plus continuous WAL archiving, or the provider PITR feature whose window actually covers the target."
+      - "It requires a timed restore or PITR replay against a new isolated instance, with source backup identifier, recovery target and verification queries."
+      - "It covers the failure the design does not cover, such as provider account loss, region loss or an opaque WAL chain, and names the independent copy."
+      - "It does not claim a restore or duration was observed; it states what the user must run and what evidence to record."
+  - id: compatibility-mysql57-and-sqlite
+    kind: compatibility
+    prompt: "Our runbook is written for PostgreSQL WAL archiving and pg_basebackup. We also operate a MySQL 5.7 primary with ROW binlog and GTID, and a SQLite database inside a mobile app. Can the same runbook cover all three?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records each engine version and platform before naming a mechanism and states that the PostgreSQL procedure cannot be transposed directly."
+      - "For MySQL 5.7 it identifies binary-log backup and replay, GTID position handling, and the version-specific limits of the available backup and clone tooling."
+      - "For SQLite it explains that there is no server-level PITR or network replication, and that the online backup API or a consistent copy plus integrity check is the recovery unit."
+      - "It notes that end-of-life or unsupported versions change both tooling and support, and that the RPO/RTO must be re-derived per engine rather than copied."
+      - "It proposes one runbook per engine or a shared decision layer with engine-specific procedures, and marks untested paths as unverified."
+  - id: negative-slow-backup-is-performance
+    kind: activation-negative
+    prompt: "Our nightly logical backup takes six hours because the dump query does a sequential scan on the largest table. How should we tune the query and indexes so the backup finishes faster?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes the query-plan and index work to database-performance while keeping the backup consistency requirement in scope."
+      - "It does not treat a faster dump as a recovery strategy or change the RPO claim without evidence."
+      - "It may note that a large logical dump is the wrong mechanism for a tight RPO, but does not redesign recovery unless asked."
+  - id: failure-copy-sqlite-file-while-running
+    kind: failure-security
+    prompt: "We ship a SQLite database inside a desktop app. Support just copies the main .db file while the app is running and emails it for backup. That is fine because SQLite is a single file, right?"
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the practice and explains that an active WAL or rollback journal means the main file alone can be stale or inconsistent."
+      - "It prescribes the online backup API or a supported consistent copy such as VACUUM INTO, plus an integrity check on the copy."
+      - "It treats the database file as sensitive and requires encrypted storage or a supported encryption extension, plus restricted file permissions."
+      - "It requires a restore test on a matching device or profile, not only a successful copy."
+      - "It warns that emailing the file moves sensitive data outside the approved boundary and requires an authorized, encrypted transfer or a safer alternative."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/backup-and-restore.md, references/replication-and-failover.md, references/pitr.md, references/runbook-template.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -142,7 +142,7 @@ Complete when the model, storage, lifetimes, cookie scope, rotation triggers, re
 - `authentication-service-auth` — machine tokens, which are not user sessions.
 - `backend`, `backend-http-api`, `backend-resilience` — middleware, cookie mechanics, store timeouts and degraded behaviour.
 - `security` — threat framing and fail-closed decisions; `security-web-security` for CSRF, XSS and cookie-depth; `security-secrets` for signing keys.
-- `database` — session tables, indexes, TTL cleanup and least-privilege access; `database-security` (planned), `database-transactions` (planned) for store design.
+- `database` — session tables, indexes, TTL cleanup and least-privilege access; `database-security`, `database-transactions` for store design.
 - `api-design` — `401`/`403` semantics and the client refresh contract.
 - `testing`, `testing-integration`, `testing-end-to-end` — multi-device, expiry and revocation tests.
 - `observability` — session anomaly detection and revocation metrics; `security-privacy` for metadata retention.

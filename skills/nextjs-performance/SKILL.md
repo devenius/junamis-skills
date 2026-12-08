@@ -30,7 +30,7 @@ Outcome: a reproducible baseline, an attributed bottleneck, the smallest behavio
 
 - **Rendering strategy is the question.** Whether a route should be static, dynamic, PPR or client-rendered belongs to `nextjs-rendering`; this skill measures the chosen mode.
 - **Cache policy is the question.** Freshness, tags, revalidation and `use cache` semantics belong to `nextjs-caching`. Cache hits are often the largest win, so coordinate rather than duplicate.
-- **Query shape or indexes are the question.** Use `nextjs-data-access` for query design and `database-performance` (planned) for database tuning.
+- **Query shape or indexes are the question.** Use `nextjs-data-access` for query design and `database-performance` for database tuning.
 - **The bottleneck is the Node process, memory or CPU capacity.** Use `nodejs-performance` or `performance-capacity` (planned).
 - **The complaint is React render cost inside a client subtree.** Use `react-performance`; return here for route payload and delivery evidence.
 - **The task is to set budgets or thresholds.** Use `performance` and `performance-budgets`; this skill consumes them.

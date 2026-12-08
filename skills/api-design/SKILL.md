@@ -34,7 +34,7 @@ Deactivate once the task resolves to one capability. Load that child directly; d
 - **Server request mechanics.** Status-line behavior, headers, CORS, compression, streaming and idempotency enforcement belong to `backend-http-api`; this family decides what the contract says, not how the handler emits it.
 - **Input validation and output shaping.** Schema strictness, coercion, mass assignment and error leakage belong to `backend-validation`.
 - **Authorization policy and identity protocols.** Use `security` for the threat model and `authentication` / `authentication-authorization` for policy and protocol.
-- **Business rules, transactions and domain errors.** Use `backend-business-logic` and `database-transactions` (planned); the API maps their outcomes, it does not own them.
+- **Business rules, transactions and domain errors.** Use `backend-business-logic` and `database-transactions`; the API maps their outcomes, it does not own them.
 - **A single known style.** Use `api-design-rest`, `api-design-graphql`, `api-design-grpc` or `api-design-webhooks` directly.
 - **Compatibility and retirement only.** Use `api-design-versioning`.
 - **Schema, query plans or storage.** Use `database`; an API response is not a schema.
@@ -86,7 +86,7 @@ All five children are independently selectable; never require all of them.
 Add a cross-domain skill only for a concern the task actually has:
 
 - `backend`, `backend-http-api`, `backend-validation` for server implementation, HTTP mechanics and boundary validation; the family does not implement.
-- `backend-business-logic`, `database`, `database-transactions` (planned) for invariants, transactions and domain-error mapping.
+- `backend-business-logic`, `database`, `database-transactions` for invariants, transactions and domain-error mapping.
 - `security`, `authentication-authorization`, `authentication-oauth-oidc` for trust boundaries and authorization design.
 - `devops`, `devops-deployment` for rollout, gateways, canaries and rollback of a versioned surface.
 - `reliability` for timeouts, retries, overload and failure behavior that the contract exposes.

@@ -29,7 +29,7 @@ This skill translates invariants into PostgreSQL. It does not decide the logical
 
 ## When not to use
 
-- **Logical entities, relationships or normalization**: use `database-modeling` (planned); this skill implements the decision.
+- **Logical entities, relationships or normalization**: use `database-modeling`; this skill implements the decision.
 - **The expand/contract sequence, backfills or deploy ordering**: use `database-migrations`; this skill supplies safe DDL primitives.
 - **Why a specific query is slow or which plan node is wrong**: use `postgresql-queries`; schema owns index design, queries owns plan evidence.
 - **Isolation, deadlocks, lock waits or queue design**: use `postgresql-concurrency`.
@@ -197,7 +197,7 @@ Load on demand; none is mandatory. All five PostgreSQL children are available in
 - `postgresql-concurrency`: lock behaviour, vacuum interaction and concurrent workload effects of storage choices.
 - `postgresql-operations`: bloat, autovacuum, maintenance and the operational cost of the resulting schema.
 - `postgresql-security`: role and RLS design around the objects this skill creates.
-- `database-modeling` (planned): logical invariants and relationships before DDL.
+- `database-modeling`: logical invariants and relationships before DDL.
 - `database-migrations`: expand/contract sequencing, backfills, rehearsal and rollback limits.
 - `database`: engine-neutral persistence rules; `sql` (planned): PostgreSQL syntax and query constructs.
 - `prisma-schema`, `drizzle-schema`, `nestjs-persistence`: mapping and integration; the database constraint remains authoritative.

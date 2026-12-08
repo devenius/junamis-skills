@@ -34,7 +34,7 @@ The task belongs here when the question is **which OAuth/OIDC flow and how its m
 - **Local session cookie, idle/absolute expiry, rotation and logout propagation.** Use `authentication-sessions`.
 - **Mapping claims to roles, permissions or tenant membership.** Use `authentication-authorization`.
 - **Native app secure storage, claimed HTTPS links and biometric gating.** Use `authentication-mobile-auth`.
-- **A managed provider's hosted UI, SDK, organizations or tenant setup.** Use `identity-providers-integration` (planned).
+- **A managed provider's hosted UI, SDK, organizations or tenant setup.** Use `identity-providers-integration`.
 - **Machine-to-machine client credentials, API keys or workload identity.** Use `authentication-service-auth`.
 - **Building a custom authorization server.** Out of scope unless explicitly requested; prefer a maintained provider or library and record the maintenance burden.
 - **CSRF, XSS, open-redirect hardening and cookie flags outside the callback.** Use `security-web-security`.
@@ -146,7 +146,7 @@ Complete when the flow matches the client type; PKCE uses `S256` for public clie
 - `authentication-authorization` — mapping claims to roles, permissions and tenant membership.
 - `authentication-mobile-auth` — native redirects, claimed HTTPS links and secure token storage.
 - `authentication-service-auth` — client credentials, audience and workload identity.
-- `identity-providers-integration` (planned) and `identity-providers` (planned) — provider SDK, tenant and organization specifics.
+- `identity-providers-integration` and `identity-providers` — provider SDK, tenant and organization specifics.
 - `security` — threat framing and control selection.
 - `security-web-security` — CSRF, open redirect, XSS and cookie behavior around the callback.
 - `security-secrets` — client secrets, private keys and token-encryption keys.

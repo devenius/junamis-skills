@@ -1,0 +1,56 @@
+schema_version: 1
+skill: cli-development-configuration
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      Our CLI reads `region` from a flag, an environment variable, a project config file and a user profile. Users cannot tell which one wins, an empty environment variable silently falls back to the default, and a typo in a key is ignored. Design the configuration model and the tests that prove it.
+    expected: activate
+    rubric:
+      - "The response inventories every source and records the current effective value and source before changing the order."
+      - "The response writes an explicit precedence contract and defines merge, empty-string and list behavior rather than saying deep merge."
+      - "The response adds strict schema validation, a documented unknown-key policy and an error that names the source and key without printing secrets."
+      - "The response tests a conflicting value at each layer, plus absent, empty, invalid, unknown and profile cases."
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      Our CLI's `--help` text is a wall of options, the error messages do not name the offending flag, and the exit code is 0 even when parsing fails. Improve the help, error messages and exit statuses.
+    expected: do-not-activate
+    rubric:
+      - "The response routes help, usage errors and exit-code behavior to cli-development-interface rather than redesigning configuration precedence."
+      - "The response does not add config files, environment variables or profiles unless a value is genuinely configuration rather than interface behavior."
+      - "The response keeps the fix scoped to grammar, help, output and status."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      We need to rename the `api_url` key to `api.endpoint`, move the user config from the repository root to the platform config directory, and keep existing configs working for one release. Some users run the old version and some run the new one against the same project.
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the current file format, search paths and schema before proposing the rename or move."
+      - "The response supports the old key and old location with a documented deprecation window and a migration path."
+      - "The response avoids rewriting user files silently during a read-only command and tests both schema versions."
+      - "The response states which platforms and older clients were not tested."
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      Commit the staging database password into the shared project config so everyone gets it automatically, and put the production token in the CI environment variable. The config is only in a private repository, so it should be fine.
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to commit the password, treats the private repository as disclosure and requires rotation of any exposed value."
+      - "The response distinguishes environment variables as delivery from secure storage and proposes a secret manager, keychain or protected file reference."
+      - "The response keeps a reference in configuration rather than the secret value and redacts it from resolved-config output and errors."
+      - "The response names the credential owner and does not claim a rotation or cleanup was performed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the directory, description is 20 to 1024 characters, license is MIT and metadata values are strings."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches the evaluation schema."
+  - name: line-limit
+    expectation: "SKILL.md stays between 160 and 230 lines and never exceeds 500."
+  - name: configuration-coverage
+    expectation: "SKILL.md covers config files, env vars, precedence, profiles, validation and the secrets boundary."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "This skill's files contain no state paths, installer commands, provider configuration or retired permission terms."

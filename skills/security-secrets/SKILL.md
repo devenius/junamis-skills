@@ -137,7 +137,7 @@ Complete when every in-scope credential has an owner and a scoped store; no valu
 - `backend-configuration` — configuration layering and environment separation.
 - `devops-ci-cd`, `devops-deployment`, `devops-environments` — pipeline injection, environment-scoped credentials and rollback.
 - `observability`, `observability-logging` — redaction at the emitter and audit-trail design.
-- `database-security` (planned) — database roles, grants and encryption-at-rest boundaries.
+- `database-security` — database roles, grants and encryption-at-rest boundaries.
 - `reliability-incident-response` — containment when a credential is actively abused.
 
 Load only the consumers and environments in scope; do not turn a single-key fix into a full platform migration.

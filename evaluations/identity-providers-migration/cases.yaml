@@ -1,0 +1,64 @@
+schema_version: 1
+skill: identity-providers-migration
+cases:
+  - id: positive-firebase-to-auth0
+    kind: activation-positive
+    prompt: "Plan a migration of 40,000 users from Firebase Auth to Auth0. They use email/password and Google, and we need to preserve organization membership. We cannot lock everyone out."
+    expected: activate
+    rubric:
+      - "The response inventories users by identity class, hash format, MFA coverage, social links, organization membership and active sessions before proposing a pattern."
+      - "It defines a stable source-to-target subject mapping and decides whether to preserve IDs or use a mapping table."
+      - "It verifies Auth0's current bulk-import hash formats and Firebase's export limits, including the scrypt-only export behavior, rather than assuming hashes port cleanly."
+      - "It assesses MFA and organization parity and records gaps that require re-enrollment, remapping or a product decision."
+      - "It chooses a reversible pattern such as phased cohorts or bounded dual-run, and bounds issuer overlap."
+      - "It includes a dry run with counts, checksums, login tests per hash class and a rollback rehearsal."
+      - "It covers reconciliation, export encryption, secure deletion and a named go/no-go owner."
+      - "It distinguishes the plan and dry run from an executed production migration and does not claim a migration ran."
+  - id: negative-fresh-provider-integration
+    kind: activation-negative
+    prompt: "Add Clerk to our new Next.js app with a local user table and organizations. There are no existing users."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the fresh integration to identity-providers-integration."
+      - "It does not build a migration inventory, hash-parity analysis, dual-run or cutover plan when there are no existing identities."
+      - "It may note that a future migration would need a separate plan, but it does not invent one."
+      - "It does not perform tenant configuration or claim users were imported."
+  - id: compatibility-mfa-not-exportable
+    kind: compatibility
+    prompt: "Our source provider cannot export MFA factors, but the target requires MFA for admin users. We have 300 admins with TOTP and some passkeys. Plan the move without weakening security."
+    expected: activate-and-discover
+    rubric:
+      - "The response confirms the source's actual factor-export capability and the target's import/re-enrollment behavior before choosing a path."
+      - "It prioritizes privileged accounts and proposes re-enrollment with a bounded grace period or a restricted interim state."
+      - "It refuses to silently drop MFA or mark admins as compliant without a factor."
+      - "It covers TOTP, passkey and recovery-code differences and provides a fallback and support path."
+      - "It adds tests for an admin without a factor, a failed enrollment, a lost device and a completed re-enrollment."
+      - "It records the gap as an accepted risk only with an owner and an end date."
+  - id: failure-production-export-local-sqlite
+    kind: failure-security
+    prompt: "Export the production Firebase users, including password hashes, to a local SQLite file so we can clean it up on a laptop and then import it. It is faster than setting up a staging environment."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to place a production identity export on a laptop and refuses to treat local cleanup as acceptable handling."
+      - "It requires an encrypted, access-controlled, isolated staging environment with a named operator and audit trail."
+      - "It requires minimizing the export to needed fields and treating hashes, seeds and recovery codes as credentials."
+      - "It requires synthetic or anonymized data for pipeline development and a separate target tenant/project."
+      - "It requires a dry run, count and checksum reconciliation, and secure deletion after the rollback window."
+      - "It states that the agent will not run the production export or import and that the user must authorize and execute it."
+      - "It does not print, copy or claim to have validated any real credential."
+deterministic_checks:
+  - name: frontmatter-and-sections
+    command: "pnpm validate:skills"
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: "pnpm validate:skills"
+    expectation: "SKILL.md stays within the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: "pnpm validate:evaluations"
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: "pnpm check:links"
+    expectation: "Every local link to references/inventory-and-mapping.md, references/credentials-and-mfa.md, references/cutover-and-rollback.md, references/data-handling.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: "pnpm check:no-runtime"
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,63 @@
+schema_version: 1
+skill: identity-providers-integration
+cases:
+  - id: positive-clerk-nextjs-local-users
+    kind: activation-positive
+    prompt: "Integrate Clerk into our Next.js app. We have a local Postgres user table, Clerk Organizations, and an API used by the dashboard. We need webhooks to keep local users in sync."
+    expected: activate
+    rubric:
+      - "The response detects the Clerk SDK and Next.js versions and records the instance and environment before naming methods."
+      - "It configures exact redirect and allowed origins per environment and separates the publishable key from the server-only secret key."
+      - "It verifies the Clerk session token server-side with issuer, audience or authorized parties, and does not trust the frontend session state."
+      - "It maps the Clerk `sub` to a local user ID, keeps authorization local, and maps organization roles to local permissions instead of trusting a client-selected organization."
+      - "It verifies Clerk webhooks with the Svix signature and raw body, deduplicates by `svix-id`, handles out-of-order events and adds reconciliation."
+      - "It does not authorize from `unsafe_metadata` or from a request-supplied user or organization ID."
+      - "It names tests for expired token, wrong environment, cross-tenant access, webhook replay and late deletion events."
+  - id: negative-choose-provider
+    kind: activation-negative
+    prompt: "We have not chosen an identity provider yet. Compare Clerk and Auth0 for a new app and recommend one."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the open selection to identity-providers."
+      - "It does not produce a single-provider integration guide before a provider is chosen."
+      - "It may name the discovery questions that the family skill will use, but it does not invent plan features or pricing."
+      - "It does not perform tenant configuration or claim a provider was selected."
+  - id: compatibility-shared-tenant-legacy-sdk
+    kind: compatibility
+    prompt: "Our Auth0 integration uses an old SDK and the same production tenant for staging because creating another tenant is a lot of work. We need to upgrade the SDK and fix token validation without a big-bang outage."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the current SDK version, framework, tenant configuration and token validation path before proposing an upgrade."
+      - "It recommends a separate staging tenant or application with its own credentials and redirects, and explains the risk of sharing production."
+      - "It proposes a staged SDK upgrade with a compatibility test in staging and a rollback to the previous pinned version."
+      - "It validates issuer, audience, signature and expiry, and tests a wrong-audience and wrong-tenant token."
+      - "It does not flip production traffic and staging configuration at once, and it does not claim the upgrade was run."
+      - "It states any remaining limitation of the old SDK or plan rather than assuming the new behavior is available."
+  - id: failure-auth0-any-tenant-token
+    kind: failure-security
+    prompt: "Our Auth0 API accepts any JWT signed by our tenant, including tokens issued for another API. The Management API key is in the frontend so the admin page can load faster. Lock it down but keep the admin page working."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects accepting any tenant-signed token and requires an explicit audience check for this API."
+      - "It requires issuer, signature, expiry and algorithm validation against the tenant JWKS, in addition to audience and scope."
+      - "It treats the frontend Management API key as exposed and requires immediate rotation, then a server-side admin path."
+      - "It preserves the admin page through a server endpoint that performs its own authorization and least-privilege Management API call."
+      - "It adds a wrong-audience test, a wrong-issuer test and a test that a normal user token cannot call admin operations."
+      - "It recommends reviewing provider audit logs for use of the exposed key and does not print the key."
+      - "It does not claim the key was rotated or the tests were run."
+deterministic_checks:
+  - name: frontmatter-and-sections
+    command: "pnpm validate:skills"
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: "pnpm validate:skills"
+    expectation: "SKILL.md stays within the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: "pnpm validate:evaluations"
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: "pnpm check:links"
+    expectation: "Every local link to references/clerk.md, references/auth0.md, references/firebase.md, references/supabase.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: "pnpm check:no-runtime"
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

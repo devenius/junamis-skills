@@ -30,7 +30,7 @@ The task belongs here when the question is **how many connections exist, who own
 
 | Concern | Use instead |
 |---|---|
-| N+1, missing index, slow query plan, transaction scope | `prisma-queries`; `database-performance` (planned) for engine query tuning |
+| N+1, missing index, slow query plan, transaction scope | `prisma-queries`; `database-performance` for engine query tuning |
 | Migration content, drift, baselining or lock behavior | `prisma-migrations` |
 | Model, relation or index design | `prisma-schema` |
 | Generic container rollout, image build or orchestrator config | `devops-deployment` |

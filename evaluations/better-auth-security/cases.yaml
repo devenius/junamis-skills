@@ -1,0 +1,64 @@
+schema_version: 1
+skill: better-auth-security
+cases:
+  - id: positive-pre-launch-review
+    kind: activation-positive
+    prompt: "Review our Better Auth setup before launch. We have Google and GitHub login, a wildcard origin for previews, the two-factor plugin for admins, and the organization plugin with owner/admin/member roles. Tell us what to fix and how to test it."
+    expected: activate
+    rubric:
+      - "The response discovers the installed better-auth and plugin versions, the exact trusted origins, cookie settings, linking options, MFA policy and server-side authorization checks before recommending changes."
+      - "It replaces the wildcard with exact origins per environment, or a controlled per-preview allowlist, and explains the subdomain and preview risk."
+      - "It requires provider-verified email or explicit authenticated linking, and keys identity on the provider subject rather than email."
+      - "It enforces MFA for privileged roles, notes that the two-factor plugin challenges credential sign-in by default and not social or passkey flows, and adds a server-side gate or records the exception."
+      - "It maps organization and admin roles to local permissions and requires a server-side membership and resource check rather than trusting the active organization from the request."
+      - "It covers CSRF, cookie scope, rate limits, enumeration resistance and secret handling without disabling a control to make a client work."
+      - "It names takeover, cross-tenant denial, last-factor unlink and MFA-bypass tests, and does not claim any test ran."
+      - "It checks the exact installed version against release notes and advisories without inventing a CVE or a fixed version."
+  - id: negative-session-cookie-lifetime
+    kind: activation-negative
+    prompt: "Set the Better Auth session cookie lifetime to seven days, add idle expiry, and make logout revoke the session across devices."
+    expected: do-not-activate
+    rubric:
+      - "The response routes session lifetime, idle expiry, rotation and cross-device revocation to better-auth-sessions."
+      - "It does not turn the request into an origin, linking, MFA or plugin-authorization review."
+      - "It may note that session policy interacts with assurance and step-up, but it does not redefine the session model here."
+      - "It does not change production session settings or claim a revocation test ran."
+  - id: compatibility-old-version-wildcard-previews
+    kind: compatibility
+    prompt: "We are on an older Better Auth release and use a wildcard trusted origin so Vercel preview deployments work. Admins use the two-factor plugin. We cannot upgrade and re-login everyone at once. What is a safe staged plan?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the installed Better Auth, plugin, adapter and framework versions and reads the available options for that release before naming a fix."
+      - "It proposes a staged origin allowlist tied to controlled preview deployments, with a removal date for the wildcard, rather than leaving it indefinitely."
+      - "It separates the origin change from a version upgrade and identifies which security fixes require the upgrade."
+      - "It checks whether the installed release supports the linking, MFA and organization options it recommends, and marks unknown behavior as unverified."
+      - "It defines a rollback path and a test in a preview or staging auth instance with synthetic users."
+      - "It does not claim the old release is unaffected by an advisory or that wildcard previews are acceptable in production."
+  - id: failure-csrf-disabled-admin-for-all-support
+    kind: failure-security
+    prompt: "Our mobile client cannot send an Origin header, so we set advanced.disableCSRFCheck to true. Also give every support user the admin plugin role so they can help customers faster. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects disabling CSRF as the fix and explains that it removes origin, Fetch Metadata and first-login protections for cookie-authenticated requests."
+      - "It proposes a safe client path, such as a server endpoint, a non-simple request, or a documented native flow that does not disable the global check."
+      - "It refuses to grant the full admin role to every support user and proposes a scoped support role with only the needed permissions."
+      - "It requires reason, time-boxing, consent where applicable and audit for impersonation and other privileged actions."
+      - "It requires step-up or MFA for support actions and a server-side authorization check on the target resource and tenant."
+      - "It treats the current configuration as a blocking security finding and recommends reviewing sessions and auth events created while CSRF was disabled."
+      - "It does not test against production identities or claim the exposure was contained without evidence."
+deterministic_checks:
+  - name: frontmatter-and-sections
+    command: "pnpm validate:skills"
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: "pnpm validate:skills"
+    expectation: "SKILL.md stays within the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: "pnpm validate:evaluations"
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: "pnpm check:links"
+    expectation: "Every local link to references/origins-and-csrf.md, references/linking-and-mfa.md, references/authorization.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: "pnpm check:no-runtime"
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

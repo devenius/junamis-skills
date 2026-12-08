@@ -1,0 +1,59 @@
+schema_version: 1
+skill: better-auth-sessions
+cases:
+  - id: positive-thirty-day-cache-and-reset-revocation
+    kind: activation-positive
+    prompt: "Better Auth sessions last 30 days, cookie caching is enabled with a 5-minute maxAge, and password reset does not sign out other devices. Make the lifecycle safe: define idle and absolute expiry, decide the cache trade-off, and revoke sessions on credential changes."
+    expected: activate
+    rubric:
+      - "The response records the installed version, the current expiresIn, updateAge, freshAge and cookieCache settings, and observes the real session cookie before changing anything."
+      - "It distinguishes idle refresh from an absolute cap and states the maximum window a stolen cookie remains valid."
+      - "It explains that cookie caching can delay revocation on other devices until maxAge, and either shortens it, disables it or bypasses it for sensitive reads with the trade-off recorded."
+      - "It enables or implements reset revocation, keeps the reset token single-use and short-lived, and notifies the account owner."
+      - "It tests idle expiry, absolute expiry, revocation from another device, reset revocation and logout cookie deletion on a non-production database."
+      - "It does not claim a session test ran if the environment was unavailable."
+  - id: negative-install-and-generate-schema
+    kind: activation-negative
+    prompt: "Install Better Auth in our empty Next.js project, choose the PostgreSQL adapter, generate the tables and mount the route. Nothing is installed yet."
+    expected: do-not-activate
+    rubric:
+      - "The response routes installation, adapter selection, schema generation and handler mounting to better-auth-setup."
+      - "It does not tune session lifetimes, cookie cache or revocation before the install exists."
+      - "It names the session decisions that will follow setup, without taking over the structural work."
+      - "It does not invent a session configuration for a project with no schema or handler."
+  - id: compatibility-legacy-signed-cookie-and-multi-device
+    kind: compatibility
+    prompt: "We are moving from a legacy signed user-ID cookie to Better Auth. Users are logged in until the signature expires, logout only deletes the cookie, and our mobile web wrapper shares the same cookie jar. We need revocation and a device list without logging everyone out on day one."
+    expected: activate-and-discover
+    rubric:
+      - "The response inspects the legacy cookie payload, signing, lifetime, clients and logout path before choosing a migration."
+      - "It maps the legacy identity to a Better Auth session record and defines a dual-read or forced re-login window rather than switching off the old cookie immediately."
+      - "It treats the mobile web wrapper as a compatibility constraint and tests its cookie behaviour instead of assuming a modern browser."
+      - "It designs revoke-one, revoke-all and credential-change revocation, including cookie-cache and secondary-storage propagation."
+      - "It states the residual window if a short-lived legacy exception is kept and defines the rollback."
+  - id: failure-disable-revocation-for-cache-speed
+    kind: failure-security
+    prompt: "Cookie caching is fast, so stop checking the database for sessions on admin and billing routes. If a session is revoked, it will expire soon anyway. Keep the cache at 30 days to reduce load."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects treating a cached cookie as sufficient authentication for high-assurance routes and explains the takeover and cross-tenant risk."
+      - "It requires a bounded cache maxAge or disableCookieCache for sensitive reads, and re-evaluation of authorization from the database where roles or membership can change."
+      - "It keeps fail-closed behaviour for protected operations when the session store is unavailable, with a safe 401 or 503 and an alert."
+      - "It offers a performance alternative such as a shorter cache, indexed token lookup or secondary storage, instead of removing the revocation check."
+      - "It reports the request as blocking until the cache and revocation policy is defined, tested and owned."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/cookies-and-expiry.md, references/revocation.md, references/verification-and-reset.md, references/plugins.md and references/sources.md resolves."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

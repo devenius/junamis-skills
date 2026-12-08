@@ -93,7 +93,7 @@ The relay is not part of the transaction. Do not publish inside it or delete the
 
 ## 7. Isolation and locking
 
-Isolation level, lock mode and anomaly analysis belong to `database-transactions` (planned). This skill supplies the placement:
+Isolation level, lock mode and anomaly analysis belong to `database-transactions`. This skill supplies the placement:
 
 - Set isolation only when the invariant requires it; record the level and retry policy.
 - Prefer a conditional update, version check or unique constraint before a pessimistic lock.

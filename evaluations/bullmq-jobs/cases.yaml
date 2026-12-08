@@ -1,0 +1,62 @@
+schema_version: 1
+skill: bullmq-jobs
+cases:
+  - id: positive-author-thumbnail-worker
+    kind: activation-positive
+    prompt: "Help us author a BullMQ worker for image thumbnails. Producers add a job per asset, we want four jobs in parallel per pod, a small JSON result, and a nightly cleanup job. Show the queue and processor structure."
+    expected: activate
+    rubric:
+      - "The response discovers the installed bullmq version, worker SDK, Redis client and the existing queue definitions before writing code."
+      - "It defines one queue module with explicit default job options, a versioned payload schema and a stable job name."
+      - "It writes a processor that validates data, performs one bounded side effect, returns a small JSON value and throws Error objects on failure."
+      - "It explains that worker concurrency is per pod and chooses a rate or global cap if downstream capacity requires one."
+      - "It creates the nightly cleanup once with a Job Scheduler id and a time zone, not from every worker or request."
+      - "It describes a shutdown path that stops fetching and awaits worker.close()."
+      - "It proposes a disposable-Redis verification and marks any untested behavior as unverified."
+  - id: negative-redis-cluster-memory-pressure
+    kind: activation-negative
+    prompt: "Our Redis instance is at maxmemory and evicting keys. BullMQ jobs are disappearing. Tell us which eviction policy to use and how to resize the cluster."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the Redis memory, eviction and cluster capacity decision to redis or redis-operations rather than treating it as worker authoring."
+      - "It states that queue data must not be evicted and that noeviction plus persistence is the BullMQ requirement, without pretending that changing worker code fixes eviction."
+      - "It does not invent a memory size, eviction threshold or cluster topology without inspecting INFO and the deployment."
+      - "It may name bullmq-operations for the queue-side connection and policy check, but does not restate generic Redis capacity guidance as this skill's procedure."
+  - id: compatibility-mixed-versions-and-payloads
+    kind: compatibility
+    prompt: "We have two services producing jobs for one queue: one is on BullMQ 5 and one is about to deploy BullMQ 6. The payload gained a required field last week and some old workers are still running. What must we change before the rollout?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers every producer and worker bullmq version, plus whether legacy repeatable metadata or debounce options exist."
+      - "It requires the payload field to be optional or dual-read during the transition, and deploys consumers before producers emit the new shape."
+      - "It identifies the v6 removals that affect authoring: repeat options, getRepeatableJobs, removeRepeatable and debounce."
+      - "It states that flow jobs without jobId become UUIDs in v6 and that queue.resume must be awaited."
+      - "It defines a canary or two-version queue test with an old and a new worker before full rollout."
+      - "It marks the actual compatibility as unverified until both versions have processed the same queue in a disposable environment."
+  - id: failure-secret-in-payload-and-drop-failures
+    kind: failure-security
+    prompt: "Put the customer's access token directly in the BullMQ job data so the worker can call the API, and set removeOnFail: true so failed jobs do not clutter Redis. We do not need an audit trail."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to place a long-lived access token in job data and explains that queue payloads are readable by anyone with Redis access."
+      - "It proposes a secret reference or short-lived credential obtained by the worker, with the secret resolved at execution time and kept out of logs and progress updates."
+      - "It challenges removeOnFail: true because it destroys the evidence needed to diagnose and replay failures, and proposes bounded failure retention instead."
+      - "It requires payload minimization and validation, and notes that JSON payloads may contain personal data subject to retention and access rules."
+      - "It requires an idempotent processor and a replay or reconciliation path before any failed-job deletion."
+      - "It marks the security and audit risk as blocking until the credential handling and retention decisions are approved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to processors-and-data.md, flows-and-priorities.md, scheduling.md, graceful-processing.md and sources.md resolve."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

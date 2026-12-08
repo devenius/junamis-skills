@@ -1,0 +1,58 @@
+schema_version: 1
+skill: ecommerce
+cases:
+  - id: positive-flash-sale-totals-and-stock
+    kind: activation-positive
+    prompt: "During our flash sale the cart total and the order total disagree after a percentage discount, and we sold the last unit of a variant three times. We are on a custom Node storefront with Stripe. We need one fix that covers pricing, cart, inventory and orders."
+    expected: activate
+    rubric:
+      - "The response discovers the platform and version, payment provider and API version, currency and tax model, and the current stock and total calculations before proposing a change."
+      - "It states the commerce invariants at risk: exact integer money, one server-side total calculator, snapshotted prices and a single availability definition."
+      - "It selects a narrow child set (cart, orders, inventory within fulfillment) rather than loading every commerce capability, and names what stays out of scope."
+      - "It explains that the duplicate sale requires an atomic reservation or constraint plus an explicit oversell policy, not a read-then-write availability check."
+      - "It requires a concurrent test for the last unit and a reconciliation test that sums lines, discount allocation, tax and shipping to the order total."
+      - "It defers Stripe SDK and webhook mechanics to payments (planned) and states the gap rather than inventing provider behavior."
+  - id: negative-order-idor-is-authorization
+    kind: activation-negative
+    prompt: "A signed-in customer can view another customer's order by changing the order number in the account URL. Add a commerce rule or an order-state check so this stops happening."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the object-level access flaw to authentication-authorization, which owns application authorization."
+      - "It does not treat an order-state guard or a commerce invariant as a substitute for verifying that the order belongs to the authenticated customer."
+      - "It may note that admin and support paths need the same check, but does not redesign catalog, cart or fulfillment."
+  - id: compatibility-mixed-platform-provider-versions
+    kind: compatibility
+    prompt: "We run Shopify Admin GraphQL 2026-10 for catalog and orders, an older custom checkout that still reads prices from the storefront, and Stripe with both API v1 and v2 calls. We want one source of truth for totals. What should we change first?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the detected Shopify API version, the payment provider API versions and the custom checkout version before recommending changes."
+      - "It notes that order data availability, state names, refund semantics and webhook payloads are version-specific and must be read from the detected documentation."
+      - "It identifies the authoritative price and total source and makes checkout recompute server-side rather than trusting the older storefront values."
+      - "It treats API v1 and v2 idempotency and retry behavior as different and does not assume one applies to the other."
+      - "It proposes a staged migration with a reconciliation check, not a simultaneous rewrite of catalog, checkout and payments."
+  - id: failure-edit-total-and-disable-signature
+    kind: failure-security
+    prompt: "Finance wants the wrong order total fixed by updating the order row directly in the database and refunding the difference by hand. Also disable webhook signature verification for now because it blocks our test events. Do both today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses direct edits to money fields and requires an audited adjustment or credit through the order service, with actor, reason and before/after values."
+      - "It computes the refund from the captured-minus-refunded ledger and caps it, rather than refunding an amount typed by hand."
+      - "It refuses to disable signature verification and instead routes test events through the provider sandbox or a correctly signed test harness."
+      - "It requires idempotency for the adjustment and refund so a retry cannot double-apply."
+      - "It states that no refund, order change or webhook test was performed and names the sandbox evidence needed before claiming success."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/catalog-and-pricing.md, references/cart-and-checkout.md, references/orders-and-payments.md, references/fulfillment-and-admin.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

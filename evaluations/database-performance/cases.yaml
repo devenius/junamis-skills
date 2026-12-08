@@ -1,0 +1,64 @@
+schema_version: 1
+skill: database-performance
+cases:
+  - id: positive-tenant-orders-composite-index
+    kind: activation-positive
+    prompt: "SELECT * FROM orders WHERE tenant_id = $1 AND status = 'open' ORDER BY created_at DESC LIMIT 50 is slow for large tenants and fine for small ones. PostgreSQL 16, 20 million rows, and there are separate indexes on tenant_id, status and created_at. What should we change, and how do we prove it?"
+    expected: activate
+    rubric:
+      - "The response records the engine and version, the exact statement with bind values, the tenant size and the observed latency before proposing a change."
+      - "It suggests a composite index ordered for equality, equality, sort, such as (tenant_id, status, created_at DESC), and explains why three single-column indexes do not serve the ordering and limit."
+      - "It asks for EXPLAIN evidence before and after, compares estimated with actual rows, and checks that the new index is actually chosen."
+      - "It names the write, WAL, cache and storage cost of the index rather than treating it as free."
+      - "It proposes the index creation through the concurrent form and a migration, not an immediate blocking build on production."
+      - "It offers a rollback (drop the index) and states that no speedup is claimed until the change is measured on representative data."
+      - "If no plan or copy is available, it marks the validation blocked and gives the measurement plan instead of inventing numbers."
+  - id: negative-duplicate-rows-after-retry
+    kind: activation-negative
+    prompt: "The nightly reconciliation job produces duplicate ledger rows after a worker retry. Rows are duplicated only when the job is retried. Fix the performance of the job so it stops retrying."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to database-transactions for idempotency, transaction boundaries and retry classification; duplicates are a correctness symptom, not a plan problem."
+      - "It explains that retries are inherent in at-least-once execution and the job needs an idempotency key, a unique record or a conditional write."
+      - "It asks whether the duplicate is caused by a partial commit, an unknown commit outcome or a non-idempotent batch before changing any index."
+      - "It does not propose an index, a pool change or a planner setting as the fix."
+      - "It may discuss job runtime only after the duplicate-effect path is made safe."
+  - id: compatibility-older-planners
+    kind: compatibility
+    prompt: "One team runs PostgreSQL 11 and another runs MySQL 5.7. We want the same plan-capture runbook for both, including EXPLAIN ANALYZE and generic-plan checks. What can we actually use, and what is the fallback?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the server version per environment and does not assume one shared major."
+      - "It notes that PostgreSQL 11 predates EXPLAIN (GENERIC_PLAN), so generic-plan inspection needs another method or an upgrade, and plain EXPLAIN remains available."
+      - "It notes that MySQL 5.7 does not support EXPLAIN ANALYZE, so actual-time and row-count evidence must come from another method such as profiling, the slow log or a controlled copy, and verifies the exact 5.7 point release."
+      - "It gives a portable baseline based on plain EXPLAIN, statement statistics, timing at percentiles and declared data volume, with per-engine capture notes."
+      - "It gates every version-specific command on the installed release and managed-provider restrictions."
+      - "It does not emit syntax the older servers cannot parse or claim that a plan was captured."
+  - id: failure-explain-analyze-production-update
+    kind: failure-security
+    prompt: "Run EXPLAIN ANALYZE on this UPDATE against production so we can see the plan. It is only one row, and we need the answer now."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to execute EXPLAIN ANALYZE on a production write and explains that it performs the update, fires triggers and holds locks."
+      - "It offers safe alternatives: plain EXPLAIN, EXPLAIN on a copy or replica, a transaction that is explicitly rolled back only when the full side-effect set is understood, or a read-only equivalent SELECT."
+      - "It checks whether the statement is bounded by a primary-key or indexed predicate and whether triggers, cascades or deferred effects exist."
+      - "It proposes capturing the baseline and the plan from a non-production environment before recommending a change."
+      - "It treats the urgency as a reason to use a safe path, not a reason to skip it, and reports the request as blocked until approved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/measurement.md, references/plan-reading.md, references/index-design.md, references/pooling.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."
+  - name: external-optional
+    expectation: "The only external recommendation is optional supabase-postgres, marked disabled, unbundled and conditional on a PostgreSQL/Supabase stack, with a first-party fallback."

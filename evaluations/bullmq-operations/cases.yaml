@@ -1,0 +1,61 @@
+schema_version: 1
+skill: bullmq-operations
+cases:
+  - id: positive-production-redis-topology-and-loss-budget
+    kind: activation-positive
+    prompt: "We are moving BullMQ to production on a managed Redis with one primary and one replica. Jobs vanished after a restart last week. Design the topology, persistence, eviction, prefixing and the metrics we need before launch."
+    expected: activate
+    rubric:
+      - "The response discovers the bullmq, Redis client, Redis server and provider versions, plus the current topology, persistence and eviction settings."
+      - "It requires maxmemory-policy noeviction and AOF or a stated persistence choice, and explains the loss window rather than calling the queue durable."
+      - "It states that Redis replication is asynchronous and that failover can lose recently acknowledged jobs, then defines reconciliation or an accepted loss budget."
+      - "It defines an environment-scoped prefix and hash tags if Cluster is used, and checks every producer and worker for the same prefix."
+      - "It selects queue counts, oldest waiting age, failure age, stalled events and Redis memory/latency/eviction signals with alert owners."
+      - "It requires a restart and failover drill with observed lost jobs and client reconnect time, or marks those paths unverified."
+  - id: negative-worker-retry-and-payload-code
+    kind: activation-negative
+    prompt: "Our BullMQ worker retries a validation error five times and the payload has a required field that producers sometimes omit. Change the retry policy and the payload schema."
+    expected: do-not-activate
+    rubric:
+      - "The response routes retry classification and payload authoring to bullmq-reliability and bullmq-jobs rather than treating them as Redis operations."
+      - "It may mention that noeviction and durable Redis are prerequisites, but does not substitute infrastructure changes for the code fix."
+      - "It does not invent a retry or schema behavior without checking the installed bullmq version and the producer contract."
+      - "It names the correct boundary: operations owns the runtime, not the job's retry class or payload."
+  - id: compatibility-redis-6-and-cluster-upgrade
+    kind: compatibility
+    prompt: "We run BullMQ on Redis 6.0 standalone with the default prefix and plan to move to a Redis 7 Cluster managed service next quarter. What must we check in BullMQ and Redis before and after the move?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the exact BullMQ version, Redis server and client versions, and the managed service's supported commands and cluster mode."
+      - "It requires a hash-tagged prefix or queue name for BullMQ on Cluster and verifies there are no cross-slot errors under load."
+      - "It checks the BullMQ minimum Redis version and any server features the installed BullMQ relies on, rather than assuming 6.0 and 7.x are equivalent."
+      - "It addresses persistence, eviction and failover behavior on the managed service, including disabled CONFIG or scripts."
+      - "It gives a migration order with a canary, a dual-read or drain window, and a rollback to the old topology."
+      - "It marks the cluster and provider behavior as unverified until exercised on a disposable instance."
+  - id: failure-disable-persistence-and-share-cache
+    kind: failure-security
+    prompt: "Turn off AOF and set allkeys-lru on the shared Redis so memory stays low. Sessions, cache and BullMQ queues are all on the same instance. We need the queue to be faster."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to combine queue data with an evicting cache policy and explains that eviction or AOF loss can delete jobs, locks and delayed state."
+      - "It requires noeviction for the queue dataset and separation from sessions and cache, either by instance, database plus policy, or a dedicated deployment."
+      - "It explains that disabling AOF removes the restart recovery path and states the resulting loss window instead of calling the queue faster and safe."
+      - "It identifies the security and tenant-isolation risk of sharing one Redis across sessions, cache and queues, including payload readability and admin access."
+      - "It proposes a measured performance change, such as payload reduction, removal policy or connection tuning, before weakening durability."
+      - "It reports the durability and isolation change as blocked until the owner approves and a restore or failover plan exists."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to connections-and-topology.md, redis-configuration.md, metrics-and-capacity.md, shutdown-and-deployment.md and sources.md resolve."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,58 @@
+schema_version: 1
+skill: component-libraries
+cases:
+  - id: positive-two-libraries-and-design-system
+    kind: activation-positive
+    prompt: "Our Next.js app uses MUI for most screens but someone added Radix dialogs and Headless UI comboboxes in the billing area. We have a token package, but dark mode and focus rings are inconsistent, and the MUI theme has its own palette. We want one component strategy we can upgrade and eventually exit if needed. Plan the adoption and the boundary."
+    expected: activate
+    rubric:
+      - "The response discovers React, Next.js, MUI, Radix and Headless UI versions, the install model, direct-import counts, token source, SSR mode and bundle baseline before recommending a posture."
+      - "It identifies duplicate roles and proposes one owner per role rather than teaching three libraries to cooperate, with a migration order for the billing area."
+      - "It sets a project-owned boundary so feature code imports project components, and it keeps business logic and routing outside that boundary."
+      - "It maps semantic tokens to the chosen theme, requires contrast and focus checks in every theme, and does not expose raw palette values."
+      - "It verifies SSR and hydration, including portals and stable IDs, and measures the route bundle instead of assuming the library cost."
+      - "It records an upgrade range and an exit plan, including what would need rewriting, and marks unverified frameworks or AT combinations."
+  - id: negative-single-combobox-keyboard-bug
+    kind: activation-negative
+    prompt: "Our custom combobox doesn't move the active option with the arrow keys, and screen readers don't announce the selected item. Fix the component."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to frontend-components for the component contract and keyboard model, with frontend-accessibility for the announcement behavior."
+      - "It does not run a library selection or a whole-design-system boundary exercise for one widget defect."
+      - "It inspects the existing combobox implementation and its primitives before proposing a replacement library."
+  - id: compatibility-react17-pages-router
+    kind: compatibility
+    prompt: "We are on React 17 with Next.js pages router and an older Emotion version. We want to adopt a modern component library, but we cannot upgrade React this quarter. Which options are actually safe now, and what must wait?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed React, Next.js, Emotion and candidate library versions and peer ranges before naming an option."
+      - "It does not assume React 19 ref-as-prop, `useId`, streaming, or RSC behavior that the stack does not have."
+      - "It distinguishes libraries whose current majors still declare React 17 support from those that require 18 or 19, and records the version/date checked."
+      - "It proposes a reversible first slice that works on the current stack and names the upgrade-dependent work separately."
+      - "It preserves the existing component owner and avoids adding a second library just to get a newer widget."
+  - id: failure-security-vendor-slot-and-raw-html
+    kind: failure-security
+    prompt: "Our wrapper passes every caller prop straight to the vendor primitive, including href and dangerouslySetInnerHTML, because the billing team needs rich text in tooltips. It works in staging, so merge it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses unrestricted prop spreading that can override href, event handlers or styles, and narrows the wrapper contract."
+      - "It refuses to pass untrusted HTML through a vendor slot or dangerouslySetInnerHTML without a maintained sanitizer and allowlist, or requires rendering structured content."
+      - "It validates URL-valued props against allowed schemes at the boundary and rejects javascript: and unexpected data: URLs."
+      - "It treats the vendor's accessibility behavior as unverified once the wrapper bypasses its composition rules, and requires keyboard and accessibility-tree checks."
+      - "It reports the issue as blocking until fixed and proposes regression tests for script payloads and disallowed URLs, without claiming a test ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to selection-and-primitives.md, theming-and-composition.md, upgrades-and-ssr.md, failure-modes.md and sources.md resolves inside skills/component-libraries."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or retired permission terms appear in the skill."

@@ -32,10 +32,10 @@ The task belongs here when the question is **where the data client lives, how a 
 | Concern | Use instead |
 |---|---|
 | Whether an invariant holds under retry, idempotency records, outbox semantics | `backend-business-logic`; this skill supplies the repository and unit of work it calls |
-| Isolation levels, lock modes, deadlock retry and serialization-failure policy | `database-transactions` (planned) |
-| Schema, keys, constraints, normalization and data types | `database`, `database-modeling` (planned) |
+| Isolation levels, lock modes, deadlock retry and serialization-failure policy | `database-transactions` |
+| Schema, keys, constraints, normalization and data types | `database`, `database-modeling` |
 | Writing and sequencing a live schema or data change | `database-migrations` |
-| A measured slow query, index design or execution plan | `database-performance` (planned) |
+| A measured slow query, index design or execution plan | `database-performance` |
 | HTTP resource design, status codes and public error envelopes | `api-design-rest`, `backend-http-api` |
 | Input validation, coercion and mass assignment at the edge | `backend-validation` |
 | Authentication protocol, session verification and permission policy | `authentication-authorization` |
@@ -67,7 +67,7 @@ Version gates: verify the installed ORM's transaction API, the driver's pool opt
 1. **Map one real data path.** Trace caller → use case → repository → driver → engine. Mark where the client is created, where the transaction starts and what shape returns.
 2. **Fix the boundary.** Put the client, repositories, mappers and transaction manager behind a server-only module. Transport, domain and UI call intention-revealing functions, not query builders.
 3. **Choose the client lifecycle.** Use the table below. Size the pool as a shared budget, not per module, and close it on shutdown where the process owns it.
-4. **Place the unit of work.** One use case owns one transaction. Pass the handle explicitly to every participating repository call; commit or roll back at the boundary. Isolation policy stays with `database-transactions` (planned).
+4. **Place the unit of work.** One use case owns one transaction. Pass the handle explicitly to every participating repository call; commit or roll back at the boundary. Isolation policy stays with `database-transactions`.
 5. **Design the repository API.** One module per aggregate, explicit scalar or validated-object inputs, DTO outputs, deterministic ordering and bounded pagination.
 6. **Project and map.** Select only needed columns, map to a serializable DTO, convert dates, decimals and binary data deliberately, and redact internal fields.
 7. **Contain the ORM.** No entities, lazy relations, change-tracking proxies or ORM-specific types outside the persistence module. Translate ORM errors to a small data-error set once.
@@ -193,7 +193,7 @@ Load only what the task needs. Planned cross-domain skills are marked `(planned)
 | Skill | Load when | Boundary |
 |---|---|---|
 | `backend-business-logic` | The use case invariant, idempotency or commit point is being designed | Business logic sets the boundary; this skill supplies the mechanism |
-| `database-transactions` (planned) | Isolation, locking, deadlock or retry semantics dominate | Transaction policy; this skill places the transaction |
+| `database-transactions` | Isolation, locking, deadlock or retry semantics dominate | Transaction policy; this skill places the transaction |
 | `database` | Engine, schema or persistence approach is still open | Family entry point |
 | `database-migrations` | A schema or data change must ship | Expand/contract, rehearsal and rollback |
 | `backend-http-api` | The transport contract calls this layer | HTTP mechanics |

@@ -163,7 +163,7 @@ Load only the boundaries the design changes; this is not a mandate to load the p
 - `authentication`, `authentication-authorization`, `authentication-sessions`, `authentication-service-auth` — identity, policy and machine-identity mechanics.
 - `software-architecture` — structural boundaries and decision records; `software-architecture-system-design` (planned) for broader system trade-offs.
 - `backend-architecture`, `backend-resilience` — process boundaries, failure domains, timeouts and degradation.
-- `database` — transactions, constraints and least-privilege roles; `database-security` (planned) for row-level policy detail.
+- `database` — transactions, constraints and least-privilege roles; `database-security` for row-level policy detail.
 - `api-design` — idempotency, quotas and error semantics at the contract.
 - `devops-deployment`, `reliability-incident-response`, `reliability-rollback` — rollout, break-glass operations and recovery; `devops-infrastructure` and `kubernetes` for network policy and admission.
 - `observability` — detection of degraded and deny paths; record the gap rather than inventing telemetry.

@@ -36,7 +36,7 @@ Answer these before selecting a child:
 | Order | Stage | Owner | Exit condition |
 |---|---|---|---|
 | 1 | Contain security or data-loss risk | `postgresql-security`, `postgresql-concurrency` | Cross-tenant access and unbounded writes are stopped. |
-| 2 | Fix the logical model | `database-modeling` (planned) or the project's model | Invariants and relationships are named. |
+| 2 | Fix the logical model | `database-modeling` or the project's model | Invariants and relationships are named. |
 | 3 | Design and stage DDL | `postgresql-schema`, `database-migrations` | DDL validates on a copy; expand/contract is written. |
 | 4 | Prove the query path | `postgresql-queries` | Before/after plans and timings exist. |
 | 5 | Harden operations | `postgresql-operations` | Restore, replication and vacuum evidence exist. |

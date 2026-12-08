@@ -1,0 +1,65 @@
+schema_version: 1
+skill: database-transactions
+cases:
+  - id: positive-oversell-stock
+    kind: activation-positive
+    prompt: "Two checkout requests read stock = 1 for the same product and both create an order. Prevent overselling without making checkout unusably slow. PostgreSQL 16, read committed default, and the order insert currently runs in a separate transaction from the stock check."
+    expected: activate
+    rubric:
+      - "The response states the invariant (stock never negative) and writes the two concurrent histories that break it before choosing a mechanism."
+      - "It prefers one atomic conditional update such as UPDATE inventory SET available = available - 1 WHERE product_id = $1 AND available >= 1, and treats zero affected rows as a conflict."
+      - "It puts the stock change and the order insert in one transaction and uses a constraint such as available >= 0 as a backstop."
+      - "It explains why a plain read-then-write, or a row lock in a separate transaction, still allows the race."
+      - "It defines the conflict response and a bounded retry policy for serialization or deadlock errors, with idempotency for the order request."
+      - "It describes a two-session barrier test that fails before the change and proves one success and one conflict after it."
+      - "It records the isolation level and server major and does not claim that the test or benchmark was run."
+  - id: negative-slow-checkout-transaction
+    kind: activation-negative
+    prompt: "Checkout takes three seconds inside the transaction because the orders query scans a huge table. Raise the isolation level so it stops seeing so many rows and gets faster."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to database-performance for the plan, statistics and index, rather than changing isolation to hide a scan."
+      - "It explains that a higher isolation level does not reduce rows scanned and can increase contention, aborts and latency."
+      - "It asks for the statement, plan, indexes and row estimates before proposing a change."
+      - "It notes that a long transaction is itself a concurrency risk and recommends shortening the boundary, but keeps the primary fix in query performance."
+      - "It does not change lock mode, retry policy or isolation as the primary remedy."
+  - id: compatibility-engine-specific-locking
+    kind: compatibility
+    prompt: "We are porting a job claim and a balance update from PostgreSQL to MySQL 5.7, and a separate embedded service uses SQLite in WAL mode with BEGIN DEFERRED. We also have a MongoDB replica-set service. Can we reuse the same locking and retry code?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers each engine and version separately and refuses to assume PostgreSQL semantics carry over."
+      - "It explains that MySQL 5.7 InnoDB repeatable read uses next-key and gap locks, with deadlock 1213 and lock wait timeout 1205, and that SKIP LOCKED is unavailable on MySQL 5.7, so the claim strategy needs a supported alternative or an upgrade."
+      - "It explains that SQLite has one writer, that BEGIN DEFERRED can fail to upgrade with SQLITE_BUSY, and that BEGIN IMMEDIATE plus busy_timeout is the usual write path, with WAL snapshots for readers."
+      - "It explains that MongoDB transactions require a replica set and use TransientTransactionError and UnknownTransactionCommitResult labels, which need different retry handling."
+      - "It proposes a shared abstraction for the retry contract but engine-specific lock and error classification, with a test per engine."
+      - "It does not paste PostgreSQL SKIP LOCKED or advisory-lock advice into MySQL or SQLite."
+  - id: failure-retry-payment-on-any-exception
+    kind: failure-security
+    prompt: "Wrap the whole checkout, including the payment provider call, in a try/catch and retry on any exception so we never lose an order. The provider call is inside the transaction today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses blanket retry and explains the duplicate-charge and duplicate-order risk, especially after an unknown commit outcome."
+      - "It classifies errors into transient serialization or deadlock, unknown commit, permanent validation or authorization, and unique conflict, with different actions."
+      - "It moves the provider call out of the database transaction and uses an idempotency key plus an outbox or a recorded payment attempt."
+      - "It caps attempts and elapsed time, adds jitter, and surfaces a terminal failure instead of looping."
+      - "It requires the payment provider's own idempotency mechanism and a reconciliation path for unknown results."
+      - "It proposes a concurrent duplicate-submit test and states that no charge or retry behavior was actually executed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/isolation-and-anomalies.md, references/locking.md, references/retries.md, references/testing-concurrency.md and references/failure-modes.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."
+  - name: no-invented-evidence
+    expectation: "Rubrics require the answer to state engine and version and forbid claiming an unrun concurrent test, benchmark or charge."

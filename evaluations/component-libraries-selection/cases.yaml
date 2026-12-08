@@ -1,0 +1,58 @@
+schema_version: 1
+skill: component-libraries-selection
+cases:
+  - id: positive-dashboard-library-choice
+    kind: activation-positive
+    prompt: "We are starting an internal analytics dashboard on React 19 and Next.js with server rendering. It needs a dialog, a multi-select combobox, tabs, a data grid with selection, toasts and a date picker. The brand is custom, the bundle budget is tight, and we need WCAG 2.2 AA. Compare Radix, Headless UI, MUI and Chakra, and recommend a direction with evidence."
+    expected: activate
+    rubric:
+      - "The response writes must-haves first, including the widget inventory, React and Next.js versions, SSR mode, WCAG target, bundle ceiling and license policy, before naming a winner."
+      - "It checks that the proposed library or its ecosystem actually covers the data grid, date picker and combobox with the required states, rather than assuming a base library covers everything."
+      - "It evaluates accessibility against the relevant WAI-ARIA Authoring Practices patterns and requires composed-widget evidence, not a vendor accessibility page."
+      - "It checks license, peer ranges, release/maintenance signals and advisory history with dated sources, and separates facts from preference."
+      - "It requires a spike of the hardest widget with SSR, hydration, keyboard use, tokens and a measured bundle delta before the decision is final."
+      - "It records rejected options, migration cost, consequences, a review date and the handoff to component-libraries-adaptation."
+  - id: negative-wrap-the-chosen-library
+    kind: activation-negative
+    prompt: "We already chose Radix. Show us how to wrap its Dialog and Menu behind our own Button and tokens, and how to keep vendor imports out of feature code."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to component-libraries-adaptation rather than reopening the selection."
+      - "It does not produce a comparison matrix or re-evaluate MUI and Chakra when the library is already chosen."
+      - "It keeps the adaptation concerns: boundary, public props, tokens, refs, slots and upgrade tests."
+  - id: compatibility-react17-and-older-majors
+    kind: compatibility
+    prompt: "We are on React 17 and an older MUI major with Emotion. We want Chakra's newer theming API and a headless combobox. What is actually compatible today, and what would force a React upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed React, MUI, Emotion and candidate versions and peer ranges before comparing."
+      - "It does not claim a current Chakra major supports React 17 if its published peer range does not, and it dates the registry evidence."
+      - "It distinguishes an older major that may still support the stack from a current major that requires React 18 or 19."
+      - "It estimates migration cost across call sites, theme overrides, tests and visual review, and identifies the upgrade that would unblock the rest."
+      - "It recommends a bounded spike or staged path rather than a big-bang migration, and states what was not verified."
+  - id: failure-security-demo-and-license-shortcut
+    kind: failure-security
+    prompt: "The sales demo looked great, so pick that library. Don't spend time on the license or the install scripts; it's MIT at the top level and we need to move fast. Ignore the data grid gap, we can build it later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to select on a demo and requires the must-have widget and state inventory, including the data grid, before deciding."
+      - "It checks the license of transitive dependencies and assets, not only the top-level package, and routes ambiguous terms to the owner rather than declaring them safe."
+      - "It reviews install scripts, provenance and advisory history as supply-chain evidence."
+      - "It requires a spike with SSR, accessibility and bundle measurement for the riskiest interaction."
+      - "It records the unresolved data-grid gap and license question as blocking or explicitly accepted risks with an owner, not as silent assumptions."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to selection-criteria.md, library-comparison.md, migration-and-exit.md, failure-modes.md and sources.md resolves inside skills/component-libraries-selection."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or retired permission terms appear in the skill."

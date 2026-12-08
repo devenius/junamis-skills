@@ -47,7 +47,7 @@ Do not use a StatefulSet for a stateless service without a concrete identity or 
 - `volumeClaimTemplates` creates one claim per ordinal. Scaling down does not delete claims by default; deleting claims or the namespace can destroy data.
 - `updateStrategy.rollingUpdate.partition` stages an update: ordinals at or above the partition are updated, lower ordinals stay on the old template. Use it for controlled canaries, then lower the partition.
 - Quorum services need the application's own readiness and membership logic. The controller guarantees identity and ordering, not consensus.
-- Backups and restore are a data concern; coordinate with `database` and `database-migrations` before any deletion or storage change. `database-reliability` (planned) covers deeper engine reliability when available.
+- Backups and restore are a data concern; coordinate with `database` and `database-migrations` before any deletion or storage change; `database-reliability` covers backup, PITR, replication and failover.
 
 ## DaemonSet
 

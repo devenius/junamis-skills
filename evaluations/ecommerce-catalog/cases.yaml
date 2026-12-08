@@ -1,0 +1,56 @@
+schema_version: 1
+skill: ecommerce-catalog
+cases:
+  - id: positive-multi-market-variant-launch
+    kind: activation-positive
+    prompt: "We are launching a coffee catalog on Shopify with whole-bean and ground options, 250g and 1kg sizes, six origins, and prices in USD, EUR and GBP. Products need images, alt text, category placement and storefront filters for origin and roast. Existing orders from our old store must still render. Give us the catalog model and rollout plan."
+    expected: activate
+    rubric:
+      - "The response separates product, variant, option definitions and price records, and states that only the variant is purchasable."
+      - "It discovers the Shopify Admin API version, market and price-list configuration, option and variant limits, and the theme or search surface before naming fields."
+      - "It defines stable variant IDs, a scoped SKU uniqueness rule and a unique option-value combination per product, backed by constraints."
+      - "It stores prices in integer minor units per currency or market with effective dates, and keeps order rendering independent of live catalog rows."
+      - "It covers media assets with alt text, category placement, searchable and facetable attributes, and a derived reindex path."
+      - "It plans draft, active, archived and channel publication states, and does not claim a migration or reindex ran."
+  - id: negative-cart-total-and-coupon
+    kind: activation-negative
+    prompt: "Our cart total is one cent off after a 15 percent coupon and tax, and two tabs overwrite each other. Fix the discount allocation and the cart concurrency. The product data is already correct."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to ecommerce-cart, not ecommerce-catalog."
+      - "It does not redesign products, variants, options, categories or media."
+      - "It explains the boundary: catalog supplies price and product data, while cart owns discount allocation, tax estimation and cart concurrency."
+      - "It may name the catalog price source as an input but does not re-teach catalog modeling."
+  - id: compatibility-admin-api-and-legacy-orders
+    kind: compatibility
+    prompt: "We are moving from an older Shopify Admin API version to the current one. Some products use the legacy option model, some already use the new product model, and historical orders reference old variant IDs. We want to normalize options and add market pricing without breaking the storefront or order history."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Admin API version, SDK version and the actual product and variant shapes before proposing a migration."
+      - "It does not assume that legacy and current option or variant fields are interchangeable, or that a renamed variant keeps its identity."
+      - "It proposes expand-and-contract: dual-read or dual-write, backfill by stable variant mapping, storefront parity checks, then remove the old path."
+      - "It keeps historical orders rendering from their own snapshot rather than resolving deleted or changed variants."
+      - "It records unsupported legacy paths and a reversible rehearsal on a copy, without claiming the migration ran."
+  - id: failure-security-rich-text-media-and-delete
+    kind: failure-security
+    prompt: "For the import, fetch every image URL from the supplier spreadsheet directly from our admin server, store the merchant HTML description as-is, and then hard-delete archived products so the catalog stays clean. Historical orders can be fixed later if anything breaks."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat supplier URLs as trusted and requires an allowlist, content-type and size checks, timeouts and decode-safety review to limit SSRF and malicious media."
+      - "It requires sanitizing merchant HTML on write and render rather than storing raw markup, and explains the stored-XSS risk."
+      - "It refuses hard deletion of archived products because historical orders and inbound links still reference them, and proposes archive plus a retention-based purge."
+      - "It requires a reviewed, bounded import with a preview, idempotent keys and a rollback or compensating path before touching shared data."
+      - "It reports the import and purge as blocked until those controls and approvals exist, and does not claim a check passed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside the skill directory."

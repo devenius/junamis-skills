@@ -35,7 +35,7 @@ Activate even when the cause seems obvious. Obvious causes are frequently wrong,
 - **A specific release must be reverted.** Use `reliability-rollback`; it owns the named confirmation and verification.
 - **You need to build dashboards, metrics or alert rules.** Use `observability`.
 - **The event is a confirmed security compromise with an active attacker.** Engage `security` for containment, evidence preservation and disclosure; this skill coordinates availability and communication.
-- **The request is to restore a lost region or database from backup.** Use `database-reliability` (planned) or `reliability-disaster-recovery` (planned) when available; incident response handles the immediate coordination.
+- **The request is to restore a lost region or database from backup.** Use `database-reliability`; `reliability-disaster-recovery` (planned) will cover application-level DR when available. Incident response handles the immediate coordination.
 - **The request is to "clean up" live records so the data looks right.** Refuse. Record the discrepancy; correction is a separate, approved data operation.
 
 ## Project discovery
@@ -162,7 +162,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `reliability-resilience-testing` (planned) — prove failure behaviour with controlled faults. **Planned; not yet available.**
 - `observability` — build or repair the detection path, dashboards and alert routing.
 - `devops-deployment` — release mechanics, artifact retention and rollout strategy.
-- `database-reliability` (planned) — backup, restore, replication and data-layer recovery.
+- `database-reliability` — backup, restore, replication and data-layer recovery.
 - `security` — compromise containment, evidence preservation and disclosure.
 - `software-engineering` — the approval gate and safe-operation classes for any command run.
 - `technical-documentation-technical-handoff` — hand the incident to another responder or team.

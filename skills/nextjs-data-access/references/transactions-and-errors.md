@@ -17,7 +17,7 @@ A transaction protects an invariant across statements. Use one when two or more 
 | Write locally then call a payment provider | No single database transaction can span both | Use an outbox or a compensating flow |
 | Send an email after commit | Not inside the transaction | External I/O holds locks and can time out |
 
-Isolation level, locking and deadlock policy belong to `database-transactions` (planned). This reference decides **where** the boundary sits and how it is passed.
+Isolation level, locking and deadlock policy belong to `database-transactions`. This reference decides **where** the boundary sits and how it is passed.
 
 ## 2. Open the unit of work in the data layer
 

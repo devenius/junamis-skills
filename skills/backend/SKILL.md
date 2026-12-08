@@ -79,7 +79,7 @@ All ten children are independently selectable and ready. Never require all of th
 | `backend-architecture` | Module boundaries, dependency direction, process model, statelessness or a multi-deployable split shape the task. | The defect is inside one handler or one query. | `backend-http-api`, `backend-data-access` |
 | `backend-http-api` | Server-side HTTP mechanics: methods, status codes, headers, content negotiation, streaming, CORS, cookies, compression, request limits, pagination or error-envelope implementation. | The question is contract design for external consumers. | `api-design-rest` |
 | `backend-validation` | Request input needs schema validation, coercion, strictness, output allow-lists, mass-assignment protection or size/depth limits. | Inputs are already parsed and trusted at a reviewed boundary. | `backend-http-api` |
-| `backend-business-logic` | Use-case orchestration, invariants, transaction boundary, concurrency control, idempotency records or domain-to-transport error mapping dominate. | The question is engine isolation behavior or schema design. | `database`, `database-transactions` (planned) |
+| `backend-business-logic` | Use-case orchestration, invariants, transaction boundary, concurrency control, idempotency records or domain-to-transport error mapping dominate. | The question is engine isolation behavior or schema design. | `database`, `database-transactions` |
 | `backend-data-access` | Repository/unit-of-work boundaries, connection lifecycle, pooling, read/write split, ORM leakage or migration ordering dominate. | The question is index design, query plans or engine features. | `database`, `database-migrations` |
 | `backend-background-work` | Job contracts, outbox, at-least-once delivery, idempotent consumers, retries, overlap locking, scheduling, dead-letter or replay dominate. | Work is synchronous and must finish inside the request. | `backend-resilience` |
 | `backend-resilience` | Timeout budgets, retry classification and budgets, circuit breakers, bulkheads, backpressure, graceful shutdown or ambiguous writes dominate. | The failure is a logic bug with no dependency interaction. | `backend-business-logic` |
@@ -169,7 +169,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - `security`, `software-engineering`, `software-engineering-code-review` — threat modelling, safe change and review severity.
 - `devops`, `devops-deployment`, `reliability`, `reliability-incident-response`, `reliability-rollback` — pipeline, rollout, SLOs and recovery.
 - `nodejs`, `typescript` — runtime and type-level behavior of the sampled stack.
-- `authentication` and `authentication-authorization` for identity and policy; `security-secrets` for secret handling; `testing` and `observability` for test strategy and telemetry; `database-transactions` (planned) for cross-engine transaction theory — record the gap rather than inventing the procedure.
+- `authentication` and `authentication-authorization` for identity and policy; `security-secrets` for secret handling; `testing` and `observability` for test strategy and telemetry; `database-transactions` for cross-engine transaction theory — record the gap rather than inventing the procedure.
 
 ## External recommendations
 

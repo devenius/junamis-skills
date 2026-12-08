@@ -33,7 +33,7 @@ Outcome: a documented budget set and an evidence-backed comparison that another 
 - The question is concurrency, saturation or headroom: use `performance-capacity` (planned).
 - The user wants a full load or stress test: use `testing-load`.
 - The task is browser rendering or bundle optimization only: use `frontend-performance` (planned).
-- The task is query or index tuning only: use `database-performance` (planned).
+- The task is query or index tuning only: use `database-performance`.
 - The request is an invoice dispute or price negotiation without usage data: that belongs to finance or procurement.
 - No one can own the target: facilitate the decision, but do not invent a budget and call it approved.
 
@@ -153,7 +153,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `testing-load` — use for load-test design and execution beyond a simple latency sample.
 - `observability` — use to instrument field Web Vitals, latency and cost signals.
 - `frontend-performance` (planned) — use for browser rendering, bundle and image specifics.
-- `database-performance` (planned) — use for query plans, indexes and pooling when the budget is database-bound.
+- `database-performance` — use for query plans, indexes and pooling when the budget is database-bound.
 
 Load the family plus this skill for a full measurement program; load only this skill for a threshold or gate task. If a related skill is not yet available, say so and use the method here.
 

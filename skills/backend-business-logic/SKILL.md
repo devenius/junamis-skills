@@ -35,8 +35,8 @@ The task belongs here when the question is **what must always be true, where the
 | Resource modelling, status codes, pagination, error envelope design | `api-design-rest`; this skill supplies the domain result |
 | Parsing headers, content negotiation and the transport-facing idempotency header | `backend-http-api`; this skill owns the durable record and duplicate decision |
 | Syntactic validation, coercion, unknown-field rejection, body limits | `backend-validation`; this skill enforces domain invariants |
-| Isolation levels, lock modes, deadlock detection and serialization-failure mechanics | `database-transactions` (planned) |
-| Schema, constraints, keys, migrations and query tuning | `database`, `database-migrations`, `database-performance` (planned) |
+| Isolation levels, lock modes, deadlock detection and serialization-failure mechanics | `database-transactions` |
+| Schema, constraints, keys, migrations and query tuning | `database`, `database-migrations`, `database-performance` |
 | Repository shape, connection pooling, projections and ORM containment | `backend-data-access`; this skill decides the use-case boundary it must support |
 | Authentication protocol, session handling and permission policy | `authentication-authorization`, `security` |
 | Job state machine, retries, dead-lettering and scheduled work | `backend-background-work`; this skill decides what must be persisted before dispatch |
@@ -192,7 +192,7 @@ Load only what the task needs. Planned cross-domain skills are marked `(planned)
 | Skill | Load when | Boundary |
 |---|---|---|
 | `backend-data-access` | The use case needs a repository, unit of work, projection or connection policy | Data access provides the mechanism; this skill sets the commit point |
-| `database-transactions` (planned) | Isolation level, lock mode, deadlock or serialization-retry mechanics dominate | Transaction policy; this skill places the boundary |
+| `database-transactions` | Isolation level, lock mode, deadlock or serialization-retry mechanics dominate | Transaction policy; this skill places the boundary |
 | `database` | Engine, schema or persistence approach is still open | Family entry point |
 | `database-migrations` | The invariant needs a constraint or schema change | Migrations own the change sequence |
 | `backend-http-api` | The transport-facing idempotency header, status or retry signal is being designed | HTTP mechanics; this skill owns duplicate suppression |

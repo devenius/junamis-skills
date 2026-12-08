@@ -32,7 +32,7 @@ This capability owns query behavior. It does not own schema shape (`prisma-schem
 | Missing index, wrong relation or bad column type | `prisma-schema`, then `database` |
 | Pool exhaustion, serverless cold starts, client lifetime | `prisma-operations` |
 | Migration or backfill | `prisma-migrations` |
-| Isolation theory, lock modes, deadlock analysis | `database`; `database-transactions` (planned) for cross-engine retry policy |
+| Isolation theory, lock modes, deadlock analysis | `database`; `database-transactions` for cross-engine retry policy |
 | HTTP pagination contract, status codes, DTO shape | `backend-data-access`, `api-design-rest` |
 | Authorization policy or principal resolution | `security`, `authentication-authorization` |
 
@@ -199,7 +199,7 @@ Recovery: stop the leaking or runaway path, preserve the SQL and query count, re
 | `prisma-operations` | Pool, lifecycle or serverless behavior dominates | Runtime |
 | `database` | SQL semantics, indexes, isolation, plans | Engine-neutral depth |
 | `postgresql` | PostgreSQL plans, indexes, JSON/full-text, locks | Engine depth |
-| `database-transactions` (planned) | Isolation and retry theory dominates | Canonical transaction policy |
+| `database-transactions` | Isolation and retry theory dominates | Canonical transaction policy |
 | `backend-data-access` | Repository, DTO and pagination contract | Framework-neutral boundary |
 | `security`, `authentication-authorization` | Field exposure or tenant policy | Authorization |
 

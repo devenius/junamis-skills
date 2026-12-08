@@ -56,7 +56,7 @@ For each claim, record the source, section or page date, access date, and whethe
 
 - Who may do what: the product owner's business policy.
 - Identity proofing, credentials and session lifetime: `authentication` and its siblings.
-- Schema, indexes and migrations for tenant keys: `database`, `database-modeling` (planned), `database-migrations`.
+- Schema, indexes and migrations for tenant keys: `database`, `database-modeling`, `database-migrations`.
 - Finding severity and independent retest: `security-auditing`.
 - A specific policy-engine language or vendor: a selected dependency with its own review.
 

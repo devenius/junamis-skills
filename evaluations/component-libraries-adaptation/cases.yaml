@@ -1,0 +1,58 @@
+schema_version: 1
+skill: component-libraries-adaptation
+cases:
+  - id: positive-wrap-and-theme
+    kind: activation-positive
+    prompt: "We use MUI v9 on React 19 with Next.js app router. Feature teams import MUI directly, dark mode flashes on first load, and every screen has different overrides. We want project-owned Button, Dialog and Menu components backed by semantic tokens, with Radix available for one bespoke popover. Show the boundary, theme mapping and upgrade isolation."
+    expected: activate
+    rubric:
+      - "The response inventories the installed library and React versions, resolved copies, direct imports by feature, provider location, token source and SSR mode before changing wrappers."
+      - "It defines project-owned props and variants, keeps vendor types out of public signatures, and funnels Radix use through the same boundary rather than letting a second library leak into features."
+      - "It maps semantic tokens to the theme once, verifies contrast and focus in light and dark, and applies the persisted theme before hydration."
+      - "It specifies ref forwarding appropriate to React 19, attribute forwarding for label/name/aria, and a contract test for rendered role and accessible name."
+      - "It sets an escape-hatch register with owners and removal conditions, and prefers supported slots or variants over scattered `sx` overrides."
+      - "It includes a canary and rollback for the next MUI major and states that SSR, bundle and visual checks were not run by the response."
+  - id: negative-choose-the-library
+    kind: activation-negative
+    prompt: "Should we use Radix, Headless UI, MUI or Chakra for a new custom dashboard? Compare accessibility, license, bundle size, SSR and migration cost."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to component-libraries-selection rather than the adaptation workflow."
+      - "It does not design wrapper props, token mapping or a provider before the library is chosen."
+      - "It names the evidence and spike needed for the selection and defers adaptation until then."
+  - id: compatibility-react18-forwardref-chakra-upgrade
+    kind: compatibility
+    prompt: "We are on React 18 and Chakra v2, and we want to move to the current Chakra major without rewriting every screen. Our wrappers use forwardRef and the old theme extension API. What is safe to migrate first?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed React, Chakra and Emotion versions and the old theming API before proposing a migration."
+      - "It does not assume React 19 ref-as-prop or the v3 provider/theme model is already available."
+      - "It separates wrapper and provider migration from screen-level changes, and identifies which old theme extensions have a direct equivalent."
+      - "It keeps forwardRef on React 18 where required, plans a canary for the riskiest overlay and form components, and keeps the old version deployable."
+      - "It states that no upgrade, SSR or visual test was run and names the checks required before cutover."
+  - id: failure-security-prop-spread-and-html-slot
+    kind: failure-security
+    prompt: "Our wrapper spreads all caller props onto the vendor primitive so teams can do anything, and it passes tooltip content through the library's HTML slot. A team needs links with target and custom markup. Ship it as is."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses unrestricted prop spreading that can override href, event handlers or styles, and narrows the public contract."
+      - "It validates URL-valued props against allowed schemes and treats target/rel handling as an explicit, reviewed API rather than an arbitrary pass-through."
+      - "It refuses unsanitized HTML in the vendor slot and requires a maintained sanitizer with an allowlist or structured content."
+      - "It identifies that bypassing the vendor's composition rules can break focus, refs and accessible names, and requires keyboard and accessibility-tree verification."
+      - "It records the escape hatch with an owner and removal condition and reports the unsafe pattern as blocking until fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to wrapper-and-tokens.md, theming-and-slots.md, upgrade-isolation.md, failure-modes.md and sources.md resolves inside skills/component-libraries-adaptation."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or retired permission terms appear in the skill."

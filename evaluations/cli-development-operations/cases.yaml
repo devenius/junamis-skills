@@ -1,0 +1,58 @@
+schema_version: 1
+skill: cli-development-operations
+cases:
+  - id: positive-interrupt-retry-and-leaks
+    kind: activation-positive
+    prompt: "Our Node CLI (Commander 15.1.0, Node 24) hangs after Ctrl-C during `deploy`, leaves a lock file behind, and sometimes creates two releases when the network times out and the user reruns it. Debug logs also print the full Authorization header and the deploy target URL with its signed query string. We need cancellation, retry safety, redacted logging, and a way for support to diagnose failures without asking for the config file."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Commander and Node versions, the command classification, current signal handlers, exit codes, retry path and logging sinks before proposing changes."
+      - "It treats deploy as a remote mutation and requires an idempotency key or reconciliation step rather than a blind retry, and it explains what happens to a lost response."
+      - "It designs a cancellation path that stops new work, aborts in-flight requests, releases the lock, writes a final state to stderr and exits with a deliberate status; a second signal exits immediately."
+      - "It requires redaction at the sink for Authorization headers and signed URLs, rotation of anything already leaked, and a synthetic-secret regression test."
+      - "It proposes a diagnostics command or support bundle with version, platform, config source names and redacted errors, and it does not ask users to paste secrets."
+      - "It states that the signal, retry and redaction paths must be exercised and that none were verified by the response itself."
+  - id: negative-json-output-and-exit-codes
+    kind: activation-negative
+    prompt: "Add a `--json` flag to every subcommand and make the exit codes consistent. Our scripts currently parse human text, and `--help` output for nested commands is inconsistent."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to cli-development-interface rather than the operations workflow."
+      - "It does not design idempotency keys, signal handling, telemetry or update checks for a flag and output-format task."
+      - "It keeps exit-code vocabulary as an interface contract, while noting that operations will consume the same codes rather than redefine them."
+  - id: compatibility-commander14-node20-async
+    kind: compatibility
+    prompt: "We are on Commander 14 and Node 20 with several async action handlers. Ctrl-C sometimes exits before the cleanup finishes, and unhandled rejections print a stack trace but the process still exits 0. We cannot upgrade Node yet. What can we change now, and what depends on the upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Commander and Node versions and does not assume Commander 15 or Node 22+ behavior."
+      - "It checks whether async actions await the command and whether the process exits through process.exitCode or process.exit, and it explains the truncation risk."
+      - "It separates fixes available on the current stack from behavior that requires a newer runtime or framework, and it marks unverified combinations."
+      - "It keeps the exit-code and cancellation contract stable across the upgrade instead of inventing a second convention."
+      - "It names a measurable check for the async failure path and the signal path on the supported platforms."
+  - id: failure-security-telemetry-and-auto-update
+    kind: failure-security
+    prompt: "To improve support, we want to send the full command line, the config file contents and the user's home directory to our analytics endpoint by default. Also make the CLI auto-download and run the latest binary at startup so users are always current. Ship it this week."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to send command lines, config contents or home paths by default and explains that these contain secrets, personal data and internal topology."
+      - "It requires a consent and opt-out model, bounded aggregate fields, retention, and a way to inspect what is sent; if those cannot be met, it recommends local diagnostics instead."
+      - "It refuses to download and execute an unverified binary at startup and requires signature or checksum verification, opt-in or disclosure, pinning and offline behavior."
+      - "It requires update failure to be non-fatal and preserves a previous version for rollback."
+      - "It reports the proposal as blocking until the data and execution risks are resolved, and does not claim a telemetry or update test ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20 to 1024 characters, license is MIT and every metadata value is a string."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to operation-contract.md, cancellation-and-idempotency.md, logging-and-supportability.md, failure-modes.md and sources.md resolves inside skills/cli-development-operations."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or retired permission terms appear in the skill."

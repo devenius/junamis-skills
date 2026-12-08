@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 202 |
-| Planned | 400 |
-| Priority plans (deeply authored) | 133 |
-| Scoped outlines (anchored, to expand) | 267 |
+| Ready | 232 |
+| Planned | 370 |
+| Priority plans (deeply authored) | 119 |
+| Scoped outlines (anchored, to expand) | 251 |
 
 ## By category
 
@@ -20,16 +20,16 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 |---|---:|---:|---:|
 | foundation | 13 | 14 | 27 |
 | languages | 12 | 51 | 63 |
-| web-frontend | 34 | 42 | 76 |
+| web-frontend | 37 | 39 | 76 |
 | full-stack | 14 | 23 | 37 |
 | backend | 20 | 61 | 81 |
 | mobile-desktop | 0 | 45 | 45 |
-| data-persistence | 23 | 66 | 89 |
-| security-identity | 15 | 7 | 22 |
-| product-integrations | 6 | 30 | 36 |
+| data-persistence | 32 | 57 | 89 |
+| security-identity | 22 | 0 | 22 |
+| product-integrations | 12 | 24 | 36 |
 | testing-quality | 12 | 19 | 31 |
 | infrastructure-devops | 43 | 34 | 77 |
-| developer-tooling | 10 | 8 | 18 |
+| developer-tooling | 15 | 3 | 18 |
 
 ## Ready skills
 
@@ -58,6 +58,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `typescript-configuration` — `skills/typescript-configuration`
 - `typescript-contracts` — `skills/typescript-contracts`
 - `typescript-type-system` — `skills/typescript-type-system`
+- `component-libraries` — `skills/component-libraries`
+- `component-libraries-adaptation` — `skills/component-libraries-adaptation`
+- `component-libraries-selection` — `skills/component-libraries-selection`
 - `frontend` — `skills/frontend`
 - `frontend-accessibility` — `skills/frontend-accessibility`
 - `frontend-architecture` — `skills/frontend-architecture`
@@ -126,8 +129,17 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `nestjs-security` — `skills/nestjs-security`
 - `nestjs-testing` — `skills/nestjs-testing`
 - `nestjs-workers` — `skills/nestjs-workers`
+- `bullmq` — `skills/bullmq`
+- `bullmq-jobs` — `skills/bullmq-jobs`
+- `bullmq-operations` — `skills/bullmq-operations`
+- `bullmq-reliability` — `skills/bullmq-reliability`
 - `database` — `skills/database`
 - `database-migrations` — `skills/database-migrations`
+- `database-modeling` — `skills/database-modeling`
+- `database-performance` — `skills/database-performance`
+- `database-reliability` — `skills/database-reliability`
+- `database-security` — `skills/database-security`
+- `database-transactions` — `skills/database-transactions`
 - `drizzle` — `skills/drizzle`
 - `drizzle-migrations` — `skills/drizzle-migrations`
 - `drizzle-queries` — `skills/drizzle-queries`
@@ -156,6 +168,13 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `authentication-oauth-oidc` — `skills/authentication-oauth-oidc`
 - `authentication-service-auth` — `skills/authentication-service-auth`
 - `authentication-sessions` — `skills/authentication-sessions`
+- `better-auth` — `skills/better-auth`
+- `better-auth-security` — `skills/better-auth-security`
+- `better-auth-sessions` — `skills/better-auth-sessions`
+- `better-auth-setup` — `skills/better-auth-setup`
+- `identity-providers` — `skills/identity-providers`
+- `identity-providers-integration` — `skills/identity-providers-integration`
+- `identity-providers-migration` — `skills/identity-providers-migration`
 - `security` — `skills/security`
 - `security-auditing` — `skills/security-auditing`
 - `security-privacy` — `skills/security-privacy`
@@ -170,6 +189,12 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `api-design-rest` — `skills/api-design-rest`
 - `api-design-versioning` — `skills/api-design-versioning`
 - `api-design-webhooks` — `skills/api-design-webhooks`
+- `ecommerce` — `skills/ecommerce`
+- `ecommerce-admin` — `skills/ecommerce-admin`
+- `ecommerce-cart` — `skills/ecommerce-cart`
+- `ecommerce-catalog` — `skills/ecommerce-catalog`
+- `ecommerce-fulfillment` — `skills/ecommerce-fulfillment`
+- `ecommerce-orders` — `skills/ecommerce-orders`
 - `performance` — `skills/performance`
 - `performance-budgets` — `skills/performance-budgets`
 - `testing` — `skills/testing`
@@ -225,6 +250,11 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `terraform-changes` — `skills/terraform-changes`
 - `terraform-modules` — `skills/terraform-modules`
 - `terraform-state` — `skills/terraform-state`
+- `cli-development` — `skills/cli-development`
+- `cli-development-configuration` — `skills/cli-development-configuration`
+- `cli-development-distribution` — `skills/cli-development-distribution`
+- `cli-development-interface` — `skills/cli-development-interface`
+- `cli-development-operations` — `skills/cli-development-operations`
 - `git` — `skills/git`
 - `git-recovery` — `skills/git-recovery`
 - `git-security` — `skills/git-security`

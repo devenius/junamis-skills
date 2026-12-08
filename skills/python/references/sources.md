@@ -6,11 +6,11 @@ All pages were opened on **2026-12-08**. Versions move; re-check before quoting 
 
 | Source | URL | Version / date |
 |---|---|---|
-| Python documentation | https://docs.python.org/3/ | 3.15.2 |
+| Python documentation | https://docs.python.org/3/ | 3.15.3 |
 | Status of Python versions | https://devguide.python.org/versions/ | 3.15/3.14 bugfix; 3.13/3.12/3.11 security; 3.10 EOL 2026-10-01; 3.16 in development |
 | What's new in Python 3.15 | https://docs.python.org/3/whatsnew/3.15.html | 3.15.0 released 2026-10-09 |
 | What's new in Python 3.14 | https://docs.python.org/3/whatsnew/3.14.html | 3.14.0 released 2025-10-07 |
-| Free-threading HOWTO | https://docs.python.org/3/howto/free-threading-python.html | 3.15.2 |
+| Free-threading HOWTO | https://docs.python.org/3/howto/free-threading-python.html | 3.15.3 |
 | PEP 779 — supported status for free-threaded Python | https://peps.python.org/pep-0779/ | Final, phase II from 3.14 |
 | PEP 703 — making the GIL optional | https://peps.python.org/pep-0703/ | Accepted |
 

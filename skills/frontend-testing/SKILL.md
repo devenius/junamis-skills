@@ -38,8 +38,8 @@ This is frontend test design and implementation. Backend contract, load and secu
 - The task is synthetic data lifecycle across environments: use `testing-test-data`.
 - The task is a production regression that needs a failing-first reproduction: use `testing-regression`.
 - The task is WCAG conformance, keyboard design or assistive-technology review: use `frontend-accessibility`; automated rules are only a subset.
-- The task is Playwright project configuration, auth storage or `baseURL`: use `playwright-setup` (planned).
-- The task is deep locator or network-control mechanics: use `playwright-flows` (planned).
+- The task is Playwright project configuration, auth storage or `baseURL`: use `playwright-setup`.
+- The task is deep locator or network-control mechanics: use `playwright-flows`.
 - The task is server-side unit, integration or API tests: use the backend or language testing skill.
 
 ## Project discovery
@@ -189,10 +189,10 @@ Complete when:
 | `react-testing` | React component rendering or hook testing is the detail | React test APIs |
 | `nextjs-testing` | Next.js routing, server components or metadata need test coverage | Next.js adaptation |
 | `devops-ci-cd` | The suite must attach to pipeline stages, shards or gates | CI topology |
-| `playwright` (planned) | The chosen runner is Playwright and the family is available | Runner-specific guidance |
-| `playwright-flows` (planned) | Locator, assertion or network mechanics are the issue | Locator API |
-| `playwright-setup` (planned) | Projects, browsers, auth state or `baseURL` need configuration | Harness configuration |
-| `playwright-operations` (planned) | Traces, sharding and CI flake diagnosis need tool detail | Runner operations |
+| `playwright` | The chosen runner is Playwright and the family is available | Runner-specific guidance |
+| `playwright-flows` | Locator, assertion or network mechanics are the issue | Locator API |
+| `playwright-setup` | Projects, browsers, auth state or `baseURL` need configuration | Harness configuration |
+| `playwright-operations` | Traces, sharding and CI flake diagnosis need tool detail | Runner operations |
 
 ## External recommendations
 

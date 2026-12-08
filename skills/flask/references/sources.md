@@ -29,7 +29,7 @@ Load when a Flask claim depends on a version or date, when recording what was re
 | Werkzeug, *Changes* | 3.1.9, 2026-09-27 | Current release | Opened 2026-12-08 |
 | Werkzeug, *Changes* | 3.1.0, 2024-10-31 | Python 3.8 dropped; 500 kB default form memory limit | Opened 2026-12-08 |
 | Werkzeug, *Changes* | 3.0.0, 2023-09-30 | Deprecated code removed; scrypt password hashing default | Opened 2026-12-08 |
-| Python.org, *Downloads* | 3.15.2, 2026-10-25 | Current Python; 3.10 end of life 2026-10-01 | Opened 2026-12-08 |
+| Python.org, *Downloads* | 3.15.3, 2026-12-08 | Current Python; 3.10 end of life 2026-10-01 | Opened 2026-12-08 |
 | PyPI JSON API | checked 2026-12-08 | Flask 3.1.3 and Werkzeug 3.1.9 `requires_python >=3.9` | Opened 2026-12-08 |
 
 ## Version-dependent behavior

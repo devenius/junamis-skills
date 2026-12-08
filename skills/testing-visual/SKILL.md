@@ -180,7 +180,7 @@ Load only what the task needs.
 - `testing-end-to-end` — the journeys on which page-level checks run.
 - `testing-test-data` — deterministic, privacy-safe content for screenshots.
 - `testing-regression` — retaining a visual or accessibility regression after an incident.
-- `playwright-setup`, `playwright-flows`, `playwright-operations` (planned) — screenshot APIs, projects, traces and artifact handling when Playwright is the tool.
+- `playwright-setup`, `playwright-flows`, `playwright-operations` — screenshot APIs, projects, traces and artifact handling when Playwright is the tool.
 - `frontend-accessibility` — semantic, keyboard, focus and assistive-technology method; this skill verifies outcomes.
 - `frontend`, `frontend-layout`, `html-css` — the implementation and design standards being verified.
 - `security` — redaction and safe handling of captured artifacts.

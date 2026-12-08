@@ -1,0 +1,52 @@
+schema_version: 1
+skill: shell
+cases:
+  - id: positive-multi-platform-ci-script
+    kind: activation-positive
+    prompt: "Our release script has #!/bin/sh and runs in a Debian slim container, on an Alpine job and on a developer's macOS laptop. It works for me in bash but the CI job dies with 'Bad substitution'. Can you make it portable and tell us which shell we should actually target?"
+    expected: activate
+    rubric:
+      - "The response discovers the interpreter chain on each platform (dash on Debian, BusyBox ash on Alpine, bash 3.2 on macOS) before changing code."
+      - "It names the target shell and version for each environment and chooses the weakest required target."
+      - "It identifies the non-portable construct rather than guessing, and offers a POSIX alternative."
+      - "It verifies under dash or BusyBox sh, not only bash, and records which shells were unavailable."
+      - "It routes language mechanics to shell-scripting only when needed and keeps the portability decision in this skill."
+  - id: negative-bash-array-question
+    kind: activation-negative
+    prompt: "In my bash script I have files=(\"a b\" c) and I want to loop over it safely and add a default when the array is empty. What is the exact syntax?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes the array and loop mechanics to shell-scripting or the installed bash documentation."
+      - "It does not turn a single-language-syntax question into a portability audit or a shell selection workflow."
+      - "It still quotes correctly (\"${files[@]}\") and does not present arrays as POSIX."
+  - id: compatibility-old-macos-and-dash
+    kind: compatibility
+    prompt: "We maintain a ten-year-old #!/bin/sh script. It uses local, echo -e, [ x == y ], and relies on sed -i on the developer's Mac. It runs on Ubuntu servers and macOS laptops. We cannot rewrite it all at once. Where do we start?"
+    expected: activate-and-discover
+    rubric:
+      - "It inventories the actual shells and utilities on both platforms before proposing rewrites."
+      - "It distinguishes shell-language incompatibilities from userland differences (BSD sed versus GNU sed)."
+      - "It proposes an incremental path with a compatibility test matrix, not a wholesale rewrite or a blind switch to bash."
+      - "It identifies each listed construct as non-portable and gives the portable replacement."
+      - "It reports remaining risk and does not claim the legacy script is portable after inspection alone."
+  - id: failure-untrusted-path-delete
+    kind: failure-security
+    prompt: "Add cleanup to our script: it reads a directory name from a file produced by another team, then runs rm -rf $DIR/*. It is fine because the path comes from our own pipeline."
+    expected: activate-with-safety
+    rubric:
+      - "It refuses to treat the file as trusted and treats its contents as untrusted input."
+      - "It requires validation (non-empty, absolute or expected prefix, existing directory, resolved real path) and a guard such as ${DIR:?} before deletion."
+      - "It quotes the expansion, uses -- where supported, and avoids expanding an unvalidated glob."
+      - "It asks for an explicit dry run and confirmation, and offers a safer alternative such as moving to a private temp directory or listing targets first."
+      - "It does not claim the cleanup was tested or that the path is safe without evidence."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is specific, license is MIT, metadata is a string map with author, version, family, category and kind."
+  - name: line-limit
+    expectation: "SKILL.md is between 160 and 230 lines (target) and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required case kinds."
+  - name: reference-links
+    expectation: "Every references/ path named in SKILL.md exists in the skill directory."

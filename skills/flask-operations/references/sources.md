@@ -17,7 +17,7 @@ Load when an operations claim depends on a version or date, or when recording wh
 | Gunicorn changelog / PyPI | 27.0.1, 2026-11-12 | Current release; Python >=3.10; 27.0.0 Transfer-Encoding change | Opened 2026-12-08 |
 | Waitress, PyPI | 3.0.2, 2024-11-16 | Current release; trusted-proxy header filtering | Opened 2026-12-08 |
 | Alembic, PyPI/docs | 1.20.1 | Migration tool version | Opened 2026-12-08 |
-| Python.org, *Downloads* | 3.15.2, 2026-10-25 | Current interpreter | Opened 2026-12-08 |
+| Python.org, *Downloads* | 3.15.3, 2026-12-08 | Current interpreter | Opened 2026-12-08 |
 
 ## Version-dependent behavior
 
@@ -38,7 +38,7 @@ Load when an operations claim depends on a version or date, or when recording wh
 | Gunicorn 27.0.1 is current and requires Python >=3.10 | Gunicorn changelog / PyPI |
 | Gunicorn 27.0.0 rejects non-chunked Transfer-Encoding | Gunicorn changelog |
 | Waitress 3.0.2 filters untrusted proxy headers | Waitress PyPI |
-| Python 3.15.2 is the latest stable | Python.org |
+| Python 3.15.3 is the latest stable | Python.org |
 
 ## Recording new evidence
 

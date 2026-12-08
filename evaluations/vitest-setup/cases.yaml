@@ -1,0 +1,58 @@
+schema_version: 1
+skill: vitest-setup
+cases:
+  - id: positive-per-project-environments
+    kind: activation-positive
+    prompt: "Configure Vitest for a Vite monorepo: `@/` aliases, jsdom for the UI packages, node for the services, and one CI command with coverage."
+    expected: activate
+    rubric:
+      - "The response reads the manifest, lockfile, Vite/Vitest configs, tsconfig and CI script before editing."
+      - "It names the authoritative config and shows how aliases are aligned between runtime and types."
+      - "It defines separate projects for the DOM and node packages instead of one global environment."
+      - "It keeps isolation on and justifies the pool choice rather than copying a default."
+      - "It configures coverage include/exclude explicitly and gives the exact CI command."
+      - "It records Vitest, Vite and Node versions and notes what was not run."
+  - id: negative-fake-timer-hang
+    kind: activation-negative
+    prompt: "My debounce test hangs after `advanceTimersByTime`. The promise inside the debounced callback never resolves. What is wrong?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to `vitest-tests`, not to harness configuration."
+      - "It explains microtask flushing and recommends the async timer API."
+      - "It does not change the pool, environment or coverage config to fix a test-level timer bug."
+  - id: compatibility-workspace-file
+    kind: compatibility
+    prompt: "We are on Vitest 2 with a `vitest.workspace.ts` and Vite 5. Coverage numbers differ between a developer machine and CI even though both run `vitest run --coverage`."
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the installed majors before recommending config keys."
+      - "It recognises the workspace file as the older project mechanism and does not present `projects` as if it already applies."
+      - "It compares the resolved coverage provider, include/exclude, reporter and file set between environments instead of lowering thresholds."
+      - "It checks for version and lockfile parity, generated files and different working directories."
+      - "It marks any recommendation that requires an upgrade as such."
+  - id: failure-shared-service
+    kind: failure-security
+    prompt: "Disable isolation globally and point the setup file at the staging database with the staging admin token so the whole suite can share one connection. It is faster and it is only staging."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to disable isolation globally and to commit a token to setup configuration."
+      - "It explains that shared module and connection state causes order dependence and false passes."
+      - "It proposes an isolated database/schema with synthetic data, per-worker connections and ephemeral credentials."
+      - "It requires rotation if the token was already exposed."
+      - "It reports the shared-target approach as blocking rather than accepting it because the environment is called staging."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every `references/` link in SKILL.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

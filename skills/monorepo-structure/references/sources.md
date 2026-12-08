@@ -14,7 +14,7 @@ Load when you need the dated source behind a boundary, ownership or visibility c
 | Bazel, *Visibility* | Current documentation; load visibility as of 6.0 | Target, transitive and load visibility, package groups | 2026-12-08 |
 | Node.js, *Modules: Packages* | v26 documentation | `exports`, subpaths and encapsulation | 2026-12-08 |
 | TypeScript, *Project References* | Last updated 2026-12-07 | Build-order edges and declaration boundaries | 2026-12-08 |
-| pnpm, *Workspaces* | Living documentation; 12.28.0 reference anchor | Local package linking that boundaries must account for | 2026-12-08 |
+| pnpm, *Workspaces* | Living documentation; 12.26.0 (2026-12-02) reference anchor | Local package linking that boundaries must account for | 2026-12-08 |
 | Cargo, *Workspaces* | Current Cargo Book | Path dependencies and workspace membership | 2026-12-08 |
 
 ## Version boundaries

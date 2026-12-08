@@ -189,7 +189,7 @@ None. No external skill, changeset template, release workflow or workspace confi
 
 ## Sources
 
-- pnpm, *Workspaces* — declaring `pnpm-workspace.yaml`, `workspace:` resolution, alias and relative forms, publish conversion, `linkWorkspacePackages`, `injectWorkspacePackages`, shared lockfile and cycle warnings; accessed 2026-12-08: https://pnpm.io/workspaces. Anchor pnpm 12.28.0 (2026-12-07); behavior differs by major.
+- pnpm, *Workspaces* — declaring `pnpm-workspace.yaml`, `workspace:` resolution, alias and relative forms, publish conversion, `linkWorkspacePackages`, `injectWorkspacePackages`, shared lockfile and cycle warnings; accessed 2026-12-08: https://pnpm.io/workspaces. Anchor pnpm 12.26.0 (2026-12-02); behavior differs by major.
 - pnpm, *Catalogs* — `catalog:` and `catalogs`, named catalogs, workspace and local entries, publish replacement, `catalog.mode`; accessed 2026-12-08: https://pnpm.io/catalogs.
 - pnpm, *Settings* — workspace globs, `overrides`, hoisting, peer settings, lockfile settings and versioning settings; accessed 2026-12-08: https://pnpm.io/settings.
 - npm CLI v11.21.3, *Workspaces* — `workspaces` field, auto-symlinking, `-w`, `--workspaces`, `--if-present` and run order; last edited 2026-02-11, accessed 2026-12-08: https://docs.npmjs.com/cli/v11/using-npm/workspaces.

@@ -34,7 +34,7 @@ Tracing explains the path of one transaction. It is not a substitute for metrics
 - **You need structured logs, correlation IDs, redaction or retention.** Use `observability-logging`.
 - **You need SLIs, SLOs, burn-rate alerts or runbooks.** Use `observability-reliability`.
 - **Production is failing now.** Use `reliability-incident-response`; traces are evidence, not command.
-- **The task is profiling CPU, memory or allocations inside one process.** Use `performance` and, when available, `performance-profiling` (planned).
+- **The task is profiling CPU, memory or allocations inside one process.** Use `performance` and, when available, `performance-profiling`.
 - **The task is a framework-specific instrumentation setup.** Use the detected framework skill (`nodejs`, `nestjs`, `nextjs`, `react`) for its bootstrap and configuration.
 - **The request is only to send logs through the collector.** Use `observability-logging`.
 - **The request is to paste customer payloads into spans so debugging is easier.** Refuse; capture identifiers and metadata, not content.

@@ -10,7 +10,7 @@ Checked 2026-12-08. These are orientation, not installed facts.
 
 | Tool | Anchor | Note |
 |---|---|---|
-| pnpm | 12.28.0 (2026-12-07) | Workspace and catalog behavior, settings and publish conversion are major- and minor-dependent |
+| pnpm | 12.26.0 (2026-12-02) | Workspace and catalog behavior, settings and publish conversion are major- and minor-dependent |
 | npm | CLI 11.21.3 | Workspaces documented for the v11 CLI line |
 | Yarn | Classic 1.x documentation | Modern Yarn has a different configuration and protocol story |
 | Changesets | CLI 3.1.0 | CLI and `@changesets/*` packages version independently |

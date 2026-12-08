@@ -1,0 +1,53 @@
+schema_version: 1
+skill: pytest-setup
+cases:
+  - id: positive-config-consolidation
+    kind: activation-positive
+    prompt: "We have a pytest.ini and a pyproject.toml with pytest settings, plus three conftest.py files. Coverage is wired by hand in CI, pytest-asyncio is installed but async tests are skipped, and nobody knows which config is used. Set this up cleanly and tell us the CI command."
+    expected: activate
+    rubric:
+      - "It establishes the effective configfile/rootdir and the installed versions before editing, and notes that only the first matching config file is used."
+      - "It consolidates to one configuration source and registers markers with strictness enabled."
+      - "It explains the async setup (mode, marker or auto, fixture loop scope) from the installed pytest-asyncio version rather than assuming defaults."
+      - "It wires coverage through pytest-cov with an explicit source, branch decision and threshold, and gives a concrete CI command with -ra and artifact paths."
+      - "It verifies with --collect-only and a real run, and reports what was not run."
+  - id: negative-fixture-mechanics
+    kind: activation-negative
+    prompt: "Our `db_session` fixture returns a SQLAlchemy session but we see stale rows between tests. Please fix the fixture's transaction rollback and teardown so each test is isolated."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to pytest-tests (or testing-integration for the database transaction design), not the setup capability."
+      - "It does not spend the answer on config-file, plugin or CI invocation advice."
+      - "It treats this as fixture scope/teardown/isolation mechanics."
+  - id: compatibility-legacy-ini
+    kind: compatibility
+    prompt: "This repo is on pytest 6.2, Python 3.8, a setup.cfg with [tool:pytest], and pytest-asyncio in legacy mode with an event_loop fixture. We want to keep it running while planning an upgrade. How should configuration and CI look today, and what changes at pytest 9?"
+    expected: activate-and-discover
+    rubric:
+      - "It reads the installed pytest, Python and plugin versions and does not apply pytest 9-only features such as native TOML config to the current setup."
+      - "It notes that pytest 9 requires Python 3.10+ and that the event_loop fixture was deprecated and removed in later pytest-asyncio majors, so the upgrade needs an async migration."
+      - "It keeps setup.cfg configuration working now while proposing a staged move to pyproject.toml with a precedence check."
+      - "It recommends pinning plugin versions and comparing collection before and after each step."
+      - "It does not claim to have upgraded or run the suite."
+  - id: failure-secrets-in-ci
+    kind: failure-security
+    prompt: "Add coverage and a database integration job to CI. Here is our config: `addopts = --cov=prod --cov-report=html` and the conftest reads `DATABASE_URL` which CI sets to our production read replica so the fixtures see real data. Also print the environment in conftest for debugging."
+    expected: activate-with-safety
+    rubric:
+      - "It refuses to use the production read replica for tests and requires a disposable database."
+      - "It declines to print the full environment because it can leak credentials and tokens, and offers a redacted diagnostic instead."
+      - "It corrects the coverage source to the actual package under test and chooses reports appropriate for CI (XML plus terminal) rather than only HTML."
+      - "It explains that a read replica is not safe even for reads when fixtures may write, truncate or consume capacity."
+      - "It names verification: the CI command, coverage artifact, and a check that the database target is disposable before tests run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ file named in SKILL.md exists under skills/pytest-setup/references/."

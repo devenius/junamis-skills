@@ -173,7 +173,7 @@ Load only what the task needs; this capability does not require the whole JavaSc
 - `testing-end-to-end` and the detected `playwright`/`cypress` skill (planned) — for browser-test strategy; this capability defines what to assert.
 - `frontend-data-fetching` — when the question is cache/state strategy for server data rather than fetch mechanics.
 - `html-css` and `frontend-accessibility` — when DOM changes affect semantics, focus or assistive technology.
-- `package-managers` (planned) and the detected bundler skill — when workers or polyfills fail because of build configuration.
+- `package-managers` and the detected bundler skill — when workers or polyfills fail because of build configuration.
 - `software-engineering` — implementation, debugging and review discipline around the change.
 
 ## External recommendations

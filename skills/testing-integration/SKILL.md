@@ -30,9 +30,9 @@ Outcome: a named boundary and failure, a provisioned environment with pinned ver
 ## When not to use
 
 - The unit is pure or isolated and no real dependency is needed: use `testing-unit`.
-- The test drives a browser across pages, auth and navigation: use `testing-end-to-end` or `playwright-flows` (planned).
+- The test drives a browser across pages, auth and navigation: use `testing-end-to-end` or `playwright-flows`.
 - The risk is compatibility between separately deployed consumer and provider: use `testing-contract`.
-- The task is runner timeout, teardown hook or module-resolution configuration: use the installed runner's documentation or `vitest-tests`/`jest-tests` (planned).
+- The task is runner timeout, teardown hook or module-resolution configuration: use the installed runner's documentation or `vitest-tests`/`jest-tests`.
 - The task is schema design, query tuning or migration authoring: use `database`, `database-migrations` or `database-performance`.
 - The task is CI job wiring, service definitions, shards and artifacts: use `devops-ci-cd` or the pipeline skill; this skill states what the job must provide.
 - The test would run against production or a shared staging database: stop; isolation is a prerequisite, not a tuning choice.
@@ -166,7 +166,7 @@ Load only what the task needs.
 - `database` / `database-migrations` — schema, transaction and migration semantics.
 - `database-transactions` — isolation levels, rollback limits and connection behaviour.
 - `backend` — HTTP boundary semantics; `security` for trust-boundary and data cases.
-- `vitest-tests` / `jest-tests` (planned) — runner-level async, timeout and teardown behaviour.
+- `vitest-tests` / `jest-tests` — runner-level async, timeout and teardown behaviour.
 - `devops-ci-cd` — service wiring, shards and artifacts; report the gap if unavailable.
 
 Do not duplicate data-layer design or runner configuration here.

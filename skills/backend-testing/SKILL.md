@@ -33,7 +33,7 @@ Outcome: a risk-to-layer map, a small number of honest tests, isolated determini
 - The question is overall test strategy, the pyramid, coverage policy or CI topology across the product: use `testing`.
 - The task is pure unit-test mechanics or test-double design: use `testing-unit`.
 - The task is a browser journey through the UI: use `testing-end-to-end`.
-- The task is load, stress or capacity testing: use `testing-load` or `performance-capacity` (planned). Diagnosing an observed bottleneck is `backend-performance`.
+- The task is load, stress or capacity testing: use `testing-load` or `performance-capacity`. Diagnosing an observed bottleneck is `backend-performance`.
 - The task is installing or configuring Jest, Vitest, pytest or another runner: use the official tool documentation; installation is not this skill's contract.
 - The task is schema design, query tuning or migration mechanics: use `database`, `database-migrations` or `database-performance`.
 - The task is designing authentication, roles or sessions: use `authentication` or `authentication-authorization`; this skill proves the resulting deny cases.

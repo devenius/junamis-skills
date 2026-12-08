@@ -12,7 +12,7 @@ Checked 2026-12-08. These orient the reader; they are not installed facts.
 |---|---|---|
 | Turborepo | 2.11.14 (2026-12-06) | `tasks` config shape; 1.x used `pipeline` |
 | Nx | 24.1.1 stable (2026-12-03) | Task-based affected default; 24.2 was in beta |
-| pnpm | 12.28.0 (2026-12-07) | Workspace and recursive-run behavior behind the graph |
+| pnpm | 12.26.0 (2026-12-02) | Workspace and recursive-run behavior behind the graph |
 | Bazel | No version anchor asserted | Confirm the installed release and whether Bzlmod is enabled |
 | GNU Make | 4.4.1 in the authoring environment | Manual semantics; project version may differ |
 | Node.js | v26.14.0 LTS at authoring time | Runtime behind JavaScript tasks |

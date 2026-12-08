@@ -202,6 +202,15 @@ skills:
   - id: rust-tooling
     path: skills/rust-tooling
     description: Cargo, clippy, tests, FFI boundaries and builds
+  - id: shell
+    path: skills/shell
+    description: Write portable shell automation
+  - id: shell-operations
+    path: skills/shell-operations
+    description: process handling, pipelines, dry runs and safe filesystem operations
+  - id: shell-scripting
+    path: skills/shell-scripting
+    description: quoting, exit codes, traps, input validation and portability
   - id: sql
     path: skills/sql
     description: Write correct portable SQL with dialect-aware behavior
@@ -373,6 +382,15 @@ skills:
   - id: state-management-zustand
     path: skills/state-management-zustand
     description: slices, selectors, persistence, hydration and migrations
+  - id: storybook
+    path: skills/storybook
+    description: Develop and document isolated UI components
+  - id: storybook-operations
+    path: skills/storybook-operations
+    description: visual regression, framework integration and build publishing
+  - id: storybook-stories
+    path: skills/storybook-stories
+    description: component variants, args, interaction and accessibility
   - id: svelte
     path: skills/svelte
     description: Build Svelte applications and reusable components
@@ -1171,12 +1189,60 @@ skills:
   - id: email-security
     path: skills/email-security
     description: phishing and abuse resistance, links and attachments, header injection, tenant isolation, secrets, PII and consent
+  - id: cypress
+    path: skills/cypress
+    description: Build Cypress browser tests
+  - id: cypress-flows
+    path: skills/cypress-flows
+    description: stable selectors, fixtures, intercepts and retry semantics
+  - id: cypress-operations
+    path: skills/cypress-operations
+    description: test isolation, artifacts, CI and flaky tests
+  - id: jest
+    path: skills/jest
+    description: Build reliable Jest tests
+  - id: jest-setup
+    path: skills/jest-setup
+    description: transforms, ESM compatibility, configuration and coverage
+  - id: jest-tests
+    path: skills/jest-tests
+    description: mocks, async behavior, fixtures and integration
   - id: performance
     path: skills/performance
     description: Measure and improve system performance
   - id: performance-budgets
     path: skills/performance-budgets
     description: latency, Web Vitals, resource and cost budgets
+  - id: performance-capacity
+    path: skills/performance-capacity
+    description: workload, concurrency, throughput and saturation
+  - id: performance-optimization
+    path: skills/performance-optimization
+    description: evidence-driven changes, benchmarks and regression gates
+  - id: performance-profiling
+    path: skills/performance-profiling
+    description: CPU, memory, allocation and traces
+  - id: playwright
+    path: skills/playwright
+    description: Build reliable Playwright browser tests
+  - id: playwright-flows
+    path: skills/playwright-flows
+    description: locators, auto-waiting, assertions and network control
+  - id: playwright-operations
+    path: skills/playwright-operations
+    description: traces, screenshots, CI parallelism and flaky test diagnosis
+  - id: playwright-setup
+    path: skills/playwright-setup
+    description: projects, browser contexts, auth state and isolation
+  - id: pytest
+    path: skills/pytest
+    description: Build reliable Python tests
+  - id: pytest-setup
+    path: skills/pytest-setup
+    description: fixtures, parametrization, markers and isolation
+  - id: pytest-tests
+    path: skills/pytest-tests
+    description: mocks, async, database integration and coverage
   - id: testing
     path: skills/testing
     description: Design risk-based software testing
@@ -1207,6 +1273,15 @@ skills:
   - id: testing-visual
     path: skills/testing-visual
     description: screenshots, accessibility and responsive regressions
+  - id: vitest
+    path: skills/vitest
+    description: Build fast JavaScript and TypeScript tests with Vitest
+  - id: vitest-setup
+    path: skills/vitest-setup
+    description: environment, configuration, aliases and coverage
+  - id: vitest-tests
+    path: skills/vitest-tests
+    description: mocks, fixtures, timers and component integration
   - id: aws
     path: skills/aws
     description: Build and operate AWS workloads
@@ -1477,3 +1552,12 @@ skills:
   - id: monorepo-workspaces
     path: skills/monorepo-workspaces
     description: pnpm, npm or Yarn workspaces and version policies
+  - id: package-managers
+    path: skills/package-managers
+    description: Manage reproducible dependency installations
+  - id: package-managers-javascript
+    path: skills/package-managers-javascript
+    description: pnpm, npm, Yarn, locks, overrides and workspaces
+  - id: package-managers-other-ecosystems
+    path: skills/package-managers-other-ecosystems
+    description: pip or uv, Composer, Cargo, Maven and Gradle, lock and provenance handling

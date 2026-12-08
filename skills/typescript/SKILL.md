@@ -151,7 +151,7 @@ Marked `(planned)` skills were planned at authoring time. If a child is present 
 - `testing` / `testing-contract`: test strategy when contract or consumer verification needs more than a one-off fixture.
 - `security` / `security-secure-design`: when a cast, predicate or type assumption protects authorization or tenant isolation.
 - `api-design` / `backend-validation`: when the product contract or server validation policy must be chosen, not just typed.
-- `package-managers-javascript` (planned) / `nodejs-packaging`: when resolution depends on workspaces, exports or published package shape.
+- `package-managers-javascript` / `nodejs-packaging`: when resolution depends on workspaces, exports or published package shape.
 - `monorepo-builds`: when project references and build orchestration are the real problem.
 
 ## External recommendations

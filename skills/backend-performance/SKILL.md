@@ -32,7 +32,7 @@ Outcome: a named bottleneck supported by profiler or trace evidence, one reversi
 
 - No metric, target or measurement method is chosen yet: use `performance` for the family method.
 - The task is to define, record or gate a latency budget: use `performance-budgets`.
-- The task is CPU, allocation or lock analysis inside one process with no service-level question: use `performance-profiling` (planned).
+- The task is CPU, allocation or lock analysis inside one process with no service-level question: use `performance-profiling`.
 - The query plan, missing index or schema is the suspected cause: use `database-performance` or `database`.
 - The task is node sizing, autoscaling policy, cluster capacity or cost: use `devops` or `reliability`; this skill supplies evidence, not the scaling decision.
 - The task is to design or run a load-test harness from scratch: use `testing-load`; this skill consumes its results and may add a targeted reproducer.
@@ -142,7 +142,7 @@ Load only what the task needs.
 - `nodejs`, `typescript` — runtime-specific profiling and typed instrumentation when the stack is Node.js.
 - `security` — authorization and safe boundaries for load tests and profile artifacts.
 - `observability` — metrics, traces and continuous profiling infrastructure.
-- `performance-profiling` (planned), `performance-capacity` (planned), `performance-optimization` (planned) — deeper single-process, capacity and change work.
+- `performance-profiling`, `performance-capacity`, `performance-optimization` — deeper single-process, capacity and change work.
 - `testing-load` — load-test design and execution.
 - `database-performance` — query and index tuning.
 

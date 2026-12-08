@@ -84,7 +84,7 @@ Add a skill only for a concern the task actually has:
 - Framework: `react`, `vue`, `svelte`, `solidjs`, `astro`, `nuxt` or `sveltekit` own framework-specific plugin config; this family owns the Vite layer.
 - Language: `typescript`, `typescript-configuration` and `javascript` for type and module semantics.
 - UI: `frontend`, `frontend-architecture`, `frontend-performance` for application structure and measured problems.
-- Testing: `testing`, `testing-unit`, `testing-integration`, `testing-visual`, `testing-end-to-end`; `vitest (planned)` is the Vitest family and `testing-unit` is the ready fallback.
+- Testing: `testing`, `testing-unit`, `testing-integration`, `testing-visual`, `testing-end-to-end`; `vitest` is the Vitest family and `testing-unit` is the ready fallback.
 - Build systems: `monorepo-builds`, `monorepo-workspaces` for multi-package builds and duplicate copies.
 - Operations: `devops-deployment`, `devops-ci-cd`, `performance` for delivery and measurement.
 
@@ -184,7 +184,7 @@ Complete when the Vite version and framework plugin are recorded, the affected e
 - `react`, `vue`, `svelte`, `solidjs`, `astro`, `nuxt`, `sveltekit` — framework layers whose plugins sit on Vite.
 - `javascript`, `typescript`, `typescript-configuration` — module and type semantics.
 - `frontend`, `frontend-architecture`, `frontend-performance` — application and UI method.
-- `testing`, `testing-unit`, `testing-integration`, `testing-visual`, `testing-end-to-end`; `vitest (planned)` is the Vitest family.
+- `testing`, `testing-unit`, `testing-integration`, `testing-visual`, `testing-end-to-end`; `vitest` is the Vitest family.
 - `monorepo-builds`, `monorepo-workspaces` — workspace resolution and duplicate copies.
 - `performance`, `devops-deployment`, `devops-ci-cd`, `github-actions-workflows` — measurement, delivery and CI.
 

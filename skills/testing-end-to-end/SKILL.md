@@ -31,8 +31,8 @@ Outcome: a ranked journey set with risk rationale, deterministic state per journ
 
 ## When not to use
 
-- The journey is chosen and the task is locator or assertion technique: use `playwright-flows` (planned) or the installed runner's documentation.
-- The task is configuring projects, browsers, `baseURL` or auth storage: use `playwright-setup` (planned).
+- The journey is chosen and the task is locator or assertion technique: use `playwright-flows` or the installed runner's documentation.
+- The task is configuring projects, browsers, `baseURL` or auth storage: use `playwright-setup`.
 - The task is screenshot diffing, responsive matrices or accessibility rule selection: use `testing-visual`.
 - The task is API schema compatibility between services: use `testing-contract`.
 - The task is real database or broker provisioning: use `testing-integration`.
@@ -91,7 +91,7 @@ A journey earns E2E only when the risk is high **and** the failure cannot be det
 | 4 | Dedicated test id | No stable user-facing handle exists | Using it for everything |
 | Never | CSS path, tag chain, DOM position, auto-generated class | — | Cosmetic refactors break the test |
 
-A selector is a contract with the UI. If `getByRole` cannot find a control, the accessibility tree may be wrong; fix the UI before adding a test id. For strict-mode or locator mechanics, use `playwright-flows` (planned).
+A selector is a contract with the UI. If `getByRole` cannot find a control, the accessibility tree may be wrong; fix the UI before adding a test id. For strict-mode or locator mechanics, use `playwright-flows`.
 
 ### State, auth and isolation
 
@@ -182,10 +182,10 @@ Load only what the task needs.
 | `testing-regression` | A production failure needs a failing-first journey | Reproduction and minimization |
 | `frontend-accessibility` | Accessible names, focus and keyboard behavior need review | Accessibility standard |
 | `authentication-authorization` | Roles, tenants and denial paths are being designed | Authorization model |
-| `playwright` (planned) | The chosen tool is Playwright and the family is available | Runner-specific setup and operations |
-| `playwright-flows` (planned) | Locator, assertion or network-control mechanics are the issue | Locator API |
-| `playwright-setup` (planned) | Projects, browsers, auth state or `baseURL` need configuration | Harness configuration |
-| `playwright-operations` (planned) | Traces, sharding and CI flake diagnosis need tool detail | Runner operations |
+| `playwright` | The chosen tool is Playwright and the family is available | Runner-specific setup and operations |
+| `playwright-flows` | Locator, assertion or network-control mechanics are the issue | Locator API |
+| `playwright-setup` | Projects, browsers, auth state or `baseURL` need configuration | Harness configuration |
+| `playwright-operations` | Traces, sharding and CI flake diagnosis need tool detail | Runner operations |
 | `devops-ci-cd` | The suite must attach to a pipeline stage or gate | CI topology |
 
 ## External recommendations

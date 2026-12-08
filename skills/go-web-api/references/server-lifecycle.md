@@ -4,7 +4,7 @@ Load this when configuring `http.Server`, handling signals or implementing grace
 
 ## `http.Server` timeouts
 
-Verified against `net/http` documentation for go1.27.4 (accessed 2026-12-08):
+Verified against `net/http` documentation for go1.27.5 (accessed 2026-12-08):
 
 | Field | Meaning | Zero behaviour |
 |---|---|---|

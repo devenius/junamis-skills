@@ -161,7 +161,7 @@ Load only what the task needs.
 - `security` — adversarial fuzzing and authorized security testing, which is not this capability.
 - `software-engineering` — evidence, risk and reporting discipline when the property is part of a larger change.
 
-Runner-specific seeds, timeouts and configuration belong to the runner's own documentation and `vitest-setup`/`jest-setup` (planned) when available; this skill does not re-teach those APIs.
+Runner-specific seeds, timeouts and configuration belong to the runner's own documentation and `vitest-setup`/`jest-setup` when available; this skill does not re-teach those APIs.
 
 ## External recommendations
 

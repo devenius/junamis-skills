@@ -4,7 +4,7 @@ Load this when wiring `http.Server`, signals, shutdown or probes.
 
 ## Timeouts
 
-Verified against `net/http` for go1.27.4 (2026-12-08):
+Verified against `net/http` for go1.27.5 (2026-12-08):
 
 | Field | Covers | Zero behaviour |
 |---|---|---|

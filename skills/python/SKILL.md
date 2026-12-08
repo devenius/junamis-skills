@@ -54,7 +54,7 @@ Record evidence before recommending anything. Every later claim inherits these f
 | Commands | Exact test, lint, type-check, build and run commands; which run in CI; the current result on an unmodified tree. |
 | Acceptance | The observable guarantee: a failing test, a reproducible install, a clean type check, a race-free async run, a wheel that installs and imports. |
 
-At authoring time (2026-12-08) Python 3.15.2 is the latest stable release and the supported branches are 3.15 and 3.14 (bugfix) plus 3.13, 3.12 and 3.11 (security-only); 3.10 reached end of life on 2026-10-01 and 3.16 is in development. Do not assume any of these is installed. Free-threaded builds have been available since 3.13, were officially supported from 3.14 (PEP 779), and gained the `abi3t` stable ABI in 3.15. Verify the feature in the installed version before relying on it.
+At authoring time (2026-12-08) Python 3.15.3 is the latest stable release and the supported branches are 3.15 and 3.14 (bugfix) plus 3.13, 3.12 and 3.11 (security-only); 3.10 reached end of life on 2026-10-01 and 3.16 is in development. Do not assume any of these is installed. Free-threaded builds have been available since 3.13, were officially supported from 3.14 (PEP 779), and gained the `abi3t` stable ABI in 3.15. Verify the feature in the installed version before relying on it.
 
 ## Workflow
 
@@ -152,7 +152,7 @@ None. The Python documentation, the packaging user guide and each tool's own doc
 
 ## Sources
 
-- Python documentation, version 3.15.2. Accessed 2026-12-08. https://docs.python.org/3/
+- Python documentation, version 3.15.3. Accessed 2026-12-08. https://docs.python.org/3/
 - Status of Python versions: supported branches and end-of-life dates. Accessed 2026-12-08. https://devguide.python.org/versions/
 - Python 3.15 release notes: lazy imports, `frozendict`/sentinel, UTF-8 default, `abi3t`. Accessed 2026-12-08. https://docs.python.org/3/whatsnew/3.15.html
 - Python 3.14 release notes: PEP 649 deferred annotations, PEP 779 free-threaded support, PEP 750 t-strings. Accessed 2026-12-08. https://docs.python.org/3/whatsnew/3.14.html

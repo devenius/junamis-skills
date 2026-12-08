@@ -28,7 +28,7 @@ This skill is correctness-first. It flags security, performance, and operational
 ## When not to use
 
 - Security assessment, threat modeling, or exploit analysis belongs to the `security` family and `security-auditing`; this review flags and hands off.
-- Performance profiling and optimization belong to `performance-profiling` (planned) and `performance-optimization` (planned).
+- Performance profiling and optimization belong to `performance-profiling` and `performance-optimization`.
 - Style, formatting, and lint nits belong to the project's formatter and linter, not to a review comment.
 - Architecture and boundary decisions belong to `software-architecture`.
 - Authoring the fix belongs to `software-engineering-implementation`; a reviewer who starts editing loses independence.
@@ -111,7 +111,7 @@ If the intent is unclear, ask before reviewing. A review against the wrong inten
 
 - **Correctness** is the primary lens. A green suite does not excuse an untested edge case; say what is untested.
 - **Security**: flag missing validation, authorization gaps, injection paths, secret exposure, and unsafe deserialization. Do not run attack traffic, modify data, or attempt exploitation; route deeper analysis to `security-auditing`.
-- **Performance**: flag obvious regressions such as repeated queries in a loop, unbounded growth, or synchronous work on a hot path. Measurement belongs to `performance-profiling` (planned).
+- **Performance**: flag obvious regressions such as repeated queries in a loop, unbounded growth, or synchronous work on a hot path. Measurement belongs to `performance-profiling`.
 - **Accessibility**: when the diff changes user-facing markup or interaction, flag missing labels, focus handling, or keyboard paths; deep review belongs to the accessibility skills.
 - **Maintainability**: flag duplication of an existing abstraction, misleading names, dead branches, and comments that now contradict the code. Do not block on personal style.
 - **Operations**: migrations, flags, rollout order, observability, and rollback are part of correctness for a production change.
@@ -155,7 +155,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 
 - `software-engineering` — parent workflow, risk classes, and reporting conventions.
 - `security-auditing` — when a finding needs impact analysis, exploitability, or remediation evidence.
-- `performance-profiling` (planned) — when a suspected regression needs measurement.
+- `performance-profiling` — when a suspected regression needs measurement.
 - `testing` and `testing-regression` — when the review must judge test strategy or coverage.
 - `git` — for commit ranges, blame context, and safe history inspection.
 - `technical-documentation-technical-handoff` — when the review is one step in a larger handoff.

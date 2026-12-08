@@ -164,7 +164,7 @@ None. This skill relies on official Flask, Werkzeug, Flask-WTF, Flask-Login, Fla
 - Flask-Login, PyPI (0.6.3). https://pypi.org/project/Flask-Login/ and https://flask-login.readthedocs.io/ — accessed 2026-12-08.
 - Flask-SQLAlchemy, PyPI (3.1.1). https://pypi.org/project/Flask-SQLAlchemy/ and https://flask-sqlalchemy.palletsprojects.com/ — accessed 2026-12-08.
 - Flask-Migrate, PyPI (4.1.0) and Alembic, PyPI (1.20.1). https://pypi.org/project/Flask-Migrate/ and https://alembic.sqlalchemy.org/ — accessed 2026-12-08.
-- Python.org, *Downloads* (3.15.2, 2026-10-25). https://www.python.org/downloads/ — accessed 2026-12-08.
+- Python.org, *Downloads* (3.15.3, 2026-12-08). https://www.python.org/downloads/ — accessed 2026-12-08.
 
 The dated register is [sources](references/sources.md).
 

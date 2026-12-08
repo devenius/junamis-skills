@@ -30,9 +30,9 @@ Do not activate for a pure correctness bug, a security review, or a capacity pur
 
 - The task is a correctness bug or a security review: use `software-engineering` or `security`.
 - The work is only to define or measure an agreed threshold: use `performance-budgets`.
-- The task is to find where CPU, memory or time goes inside one process: use `performance-profiling` (planned).
-- The task is to implement and benchmark a specific fix: use `performance-optimization` (planned).
-- The question is how much traffic, concurrency or headroom a system needs: use `performance-capacity` (planned).
+- The task is to find where CPU, memory or time goes inside one process: use `performance-profiling`.
+- The task is to implement and benchmark a specific fix: use `performance-optimization`.
+- The question is how much traffic, concurrency or headroom a system needs: use `performance-capacity`.
 - Users are currently failing: stabilise and roll back first; analyse performance afterwards.
 - The task is browser-only bundle or rendering work: use `frontend-performance`.
 - The task is query plans or indexes: use `database-performance`.
@@ -64,9 +64,9 @@ Record the baseline before changing code. If the user cannot provide a target or
 4. **Localise before optimizing.** Break the total into stages: client and network, server, dependency, database, queue, third party. Use a trace or profiler to decide which child skill applies.
 5. **Select the narrowest child.**
    - Define, record or gate a threshold: `performance-budgets`.
-   - Find hot code, allocations, lock contention or I/O waits: `performance-profiling` (planned).
-   - Have a located cause and an approved change: `performance-optimization` (planned).
-   - Need headroom, concurrency limits, saturation or scaling: `performance-capacity` (planned).
+   - Find hot code, allocations, lock contention or I/O waits: `performance-profiling`.
+   - Have a located cause and an approved change: `performance-optimization`.
+   - Need headroom, concurrency limits, saturation or scaling: `performance-capacity`.
 6. **State a hypothesis and predicted effect.** "Removing this synchronous call should cut p95 by about X ms because it adds Y ms at the 95th percentile." If you cannot predict the direction, you are not ready to change code.
 7. **Change one variable.** Keep a control run. Re-measure with the identical method and environment; compare distributions and error rates, not only means.
 8. **Guard correctness and operations.** Run the functional tests, check error rate and resource use, and define rollback before any production change.
@@ -150,9 +150,9 @@ If a named related skill is planned or unavailable, apply this skill's method an
 Family children — select by need, never load all:
 
 - `performance-budgets` — define, measure and gate latency, Web Vitals, resource and cost thresholds. Use when the target or comparison is the task.
-- `performance-profiling` (planned) — CPU, memory, allocation, lock and trace analysis. Use after localising to a process or stage.
-- `performance-optimization` (planned) — evidence-driven change, benchmark design and regression gates. Use when the cause is known and a change is approved.
-- `performance-capacity` (planned) — workload, concurrency, throughput and saturation. Use for headroom, scaling or limit questions.
+- `performance-profiling` — CPU, memory, allocation, lock and trace analysis. Use after localising to a process or stage.
+- `performance-optimization` — evidence-driven change, benchmark design and regression gates. Use when the cause is known and a change is approved.
+- `performance-capacity` — workload, concurrency, throughput and saturation. Use for headroom, scaling or limit questions.
 
 Cross-domain, only when the task requires them: `frontend-performance` (browser rendering, bundles, images, hydration), `database-performance` (query plans, indexes, pooling), `testing-load` (load-test design and execution), `observability` (metrics, traces, logs and SLO instrumentation).
 

@@ -57,7 +57,7 @@ Record evidence before recommending anything. Every later claim inherits these f
 | Layout | Root package versus `cmd/`, `internal/`; handler, service and repository packages; generated code. |
 | Acceptance | The observable guarantee: a failing test, a handler contract, a shutdown that drains, a bounded body. |
 
-Version facts to verify, not assume (checked 2026-12-08): Go 1.27.4 is the latest stable release and Go 1.26.11 is the other supported line; each major is supported until two newer majors exist. `net/http.ServeMux` gained method and wildcard patterns in Go 1.22. Do not assume the project uses either the newest toolchain or the newest router.
+Version facts to verify, not assume (checked 2026-12-08): Go 1.27.5 is the latest stable release and Go 1.26.11 is the other supported line; each major is supported until two newer majors exist. `net/http.ServeMux` gained method and wildcard patterns in Go 1.22. Do not assume the project uses either the newest toolchain or the newest router.
 
 ## Workflow
 
@@ -160,11 +160,11 @@ None. `catalog/external-skills.yaml` was consulted on 2026-12-08 and contains no
 
 ## Sources
 
-- Go Release History: Go 1.27.4 released 2026-11-10, Go 1.26.11 released 2026-11-10, support policy. Accessed 2026-12-08. https://go.dev/doc/devel/release
+- Go Release History: Go 1.27.5 released 2026-12-04, Go 1.26.11 released 2026-11-10, support policy. Accessed 2026-12-08. https://go.dev/doc/devel/release
 - Go 1.22 Release Notes: enhanced `ServeMux` routing patterns, `Request.PathValue`, `GODEBUG=httpmuxgo121`. Accessed 2026-12-08. https://go.dev/doc/go1.22
 - Go blog, "Routing Enhancements for Go 1.22" (Jonathan Amsterdam, 13 February 2024): method matching, wildcards, precedence and conflicts. https://go.dev/blog/routing-enhancements
-- `net/http` documentation, go1.27.4 (published 2026-11-10): `Server` timeouts, `Shutdown`, `MaxBytesReader`. Accessed 2026-12-08. https://pkg.go.dev/net/http
-- `database/sql` documentation, go1.27.4 (published 2026-11-10): pool settings, `BeginTx`, `ErrNoRows`, `DBStats`. Accessed 2026-12-08. https://pkg.go.dev/database/sql
+- `net/http` documentation, go1.27.5 (published 2026-12-04): `Server` timeouts, `Shutdown`, `MaxBytesReader`. Accessed 2026-12-08. https://pkg.go.dev/net/http
+- `database/sql` documentation, go1.27.5 (published 2026-12-04): pool settings, `BeginTx`, `ErrNoRows`, `DBStats`. Accessed 2026-12-08. https://pkg.go.dev/database/sql
 - Chi v5 latest module version v5.5.0 (2026-10-14) via https://proxy.golang.org/github.com/go-chi/chi/v5/@latest, checked 2026-12-08.
 - Gin latest module version v1.12.0 (2026-02-28) via https://proxy.golang.org/github.com/gin-gonic/gin/@latest, checked 2026-12-08.
 - Echo v4 latest module version v4.16.6 (2026-11-20) via https://proxy.golang.org/github.com/labstack/echo/v4/@latest, checked 2026-12-08.

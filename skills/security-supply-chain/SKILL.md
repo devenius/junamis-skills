@@ -192,7 +192,7 @@ Load only the ecosystems and delivery stages in scope.
 - `devops-ci-cd` — pipeline stages, approvals, caching and token permissions.
 - `devops-infrastructure` — base images, host packages and infrastructure providers.
 - `docker` — image construction and digest pinning; `kubernetes` — admission policy.
-- `package-managers` (planned) — lockfile semantics, workspaces and registry resolution for the detected ecosystem.
+- `package-managers` — lockfile semantics, workspaces and registry resolution for the detected ecosystem.
 - `git` and `github-actions` — commit identity, protected branches, action pinning and workflow permissions.
 - `observability` — runtime detection of unexpected component behavior.
 - `reliability-incident-response` — containment when a dependency is actively malicious.

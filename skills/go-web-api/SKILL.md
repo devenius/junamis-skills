@@ -53,7 +53,7 @@ Activate when:
 | Tests | `httptest` recorder/server, table-driven cases, cancellation test, `go test -race`. |
 | Acceptance | The route contract: status, body, headers, bounded latency and drain behaviour. |
 
-Version facts (checked 2026-12-08): Go 1.27.4 is the latest stable release and Go 1.26.11 is the other supported line. `ServeMux` method and wildcard patterns require Go 1.22+. Latest router modules at that date are Chi v5.5.0, Gin v1.12.0 and Echo v4.16.6; a project may pin older majors. Confirm the project's versions before naming an API.
+Version facts (checked 2026-12-08): Go 1.27.5 is the latest stable release and Go 1.26.11 is the other supported line. `ServeMux` method and wildcard patterns require Go 1.22+. Latest router modules at that date are Chi v5.5.0, Gin v1.12.0 and Echo v4.16.6; a project may pin older majors. Confirm the project's versions before naming an API.
 
 ## Workflow
 
@@ -179,11 +179,11 @@ None. `catalog/external-skills.yaml` was consulted on 2026-12-08 and has no veri
 
 ## Sources
 
-- Go Release History, Go 1.27.4 (2026-11-10) and Go 1.26.11 (2026-11-10). Accessed 2026-12-08. https://go.dev/doc/devel/release
-- `net/http` documentation, go1.27.4 (published 2026-11-10): `Server` timeouts, `Shutdown`, `MaxBytesReader`, `Request.Context`. https://pkg.go.dev/net/http
+- Go Release History, Go 1.27.5 (2026-12-04) and Go 1.26.11 (2026-11-10). Accessed 2026-12-08. https://go.dev/doc/devel/release
+- `net/http` documentation, go1.27.5 (published 2026-12-04): `Server` timeouts, `Shutdown`, `MaxBytesReader`, `Request.Context`. https://pkg.go.dev/net/http
 - Go 1.22 Release Notes: `ServeMux` patterns, `PathValue`, `GODEBUG=httpmuxgo121`. https://go.dev/doc/go1.22
 - Go blog, "Routing Enhancements for Go 1.22" (2024-02-13). https://go.dev/blog/routing-enhancements
-- `database/sql` documentation, go1.27.4: context methods and `ErrNoRows`. https://pkg.go.dev/database/sql
+- `database/sql` documentation, go1.27.5: context methods and `ErrNoRows`. https://pkg.go.dev/database/sql
 - Chi v5.5.0, Gin v1.12.0, Echo v4.16.6 latest module versions via `https://proxy.golang.org/<module>/@latest`, checked 2026-12-08.
 
 ## Reference map

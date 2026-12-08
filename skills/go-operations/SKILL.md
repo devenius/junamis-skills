@@ -54,7 +54,7 @@ This capability is independently usable. `go` is optional context, not a prerequ
 | Observability | Log format and destination, metrics endpoint, trace exporter, health/readiness, profile endpoint and access control. |
 | Acceptance | The observable outcome: binary starts in the target image, version is reported, a profile is captured, shutdown completes within the deadline. |
 
-At authoring time (2026-12-08) Go 1.27.4 is the latest stable release and Go 1.26.11 remains supported. Do not assume the builder has either; record the actual toolchain. The `go` directive is a minimum, and `GOTOOLCHAIN=auto` may download a newer toolchain, which changes the build silently.
+At authoring time (2026-12-08) Go 1.27.5 is the latest stable release and Go 1.26.11 remains supported. Do not assume the builder has either; record the actual toolchain. The `go` directive is a minimum, and `GOTOOLCHAIN=auto` may download a newer toolchain, which changes the build silently.
 
 ## Workflow
 
@@ -191,7 +191,7 @@ None. The `go` command, Go release notes, pprof documentation and the platform's
 
 ## Sources
 
-- `go` command documentation, go1.27.4: build flags (`-trimpath`, `-buildvcs`, `-ldflags`, `-pgo`, `-tags`), `go env`, `go version -m`, `go tool dist`. Accessed 2026-12-08. https://go.dev/cmd/go/
+- `go` command documentation, go1.27.5: build flags (`-trimpath`, `-buildvcs`, `-ldflags`, `-pgo`, `-tags`), `go env`, `go version -m`, `go tool dist`. Accessed 2026-12-08. https://go.dev/cmd/go/
 - Go Modules Reference: `go.mod`, proxies, checksums, vendor, `tool` directive. Accessed 2026-12-08. https://go.dev/ref/mod
 - Profiling Go Programs: CPU and heap profiles, `go tool pprof`, `net/http/pprof` endpoints. Accessed 2026-12-08. https://go.dev/blog/pprof
 - Go 1.27 Release Notes: `goroutineleak` profile, `encoding/json/v2`, toolchain changes. Accessed 2026-12-08. https://go.dev/doc/go1.27
@@ -200,7 +200,7 @@ None. The `go` command, Go release notes, pprof documentation and the platform's
 - Go 1.18 Release Notes: embedded VCS/build information and `go version -m`. Accessed 2026-12-08. https://go.dev/doc/go1.18
 - Go 1.13 Release Notes: `-trimpath`. Accessed 2026-12-08. https://go.dev/doc/go1.13
 - `runtime/pprof`, `net/http/pprof`, `log/slog`, `runtime/metrics` and `runtime/debug` package documentation. Accessed 2026-12-08. https://pkg.go.dev/
-- Go Release History: Go 1.27.4 and Go 1.26.11 released 2026-11-10. Accessed 2026-12-08. https://go.dev/doc/devel/release
+- Go Release History: Go 1.27.5 released 2026-12-04 and Go 1.26.11 released 2026-11-10. Accessed 2026-12-08. https://go.dev/doc/devel/release
 
 ## Reference map
 

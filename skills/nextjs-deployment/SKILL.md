@@ -135,7 +135,7 @@ If a required feature has no owner on the target, the matrix is already failing.
 
 **Security.** Never pass secrets as Docker build args or bake them into `NEXT_PUBLIC_` values: image layers and client bundles are readable. Keep `.env*` files out of the build context. Inject secrets at runtime from a secret manager, restrict access, and rotate the Server Function key with a planned deploy. Use TLS end to end and preserve forwarded-header trust boundaries; do not trust client-supplied forwarding headers.
 
-**Performance.** Deployment decides whether the CDN can cache the static shell, whether compression is negotiated, whether streaming reaches the client and whether images are optimised close to users. Measure these on the target, not only locally. Capacity and cache hit rate belong to `performance`/`performance-capacity` (planned).
+**Performance.** Deployment decides whether the CDN can cache the static shell, whether compression is negotiated, whether streaming reaches the client and whether images are optimised close to users. Measure these on the target, not only locally. Capacity and cache hit rate belong to `performance`/`performance-capacity`.
 
 **Accessibility.** Error pages, maintenance responses and loading states must remain accessible. Do not replace a framework error boundary with a blank 500 page. A static export still needs a useful 404 and correct language metadata.
 

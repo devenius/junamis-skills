@@ -9,27 +9,27 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 492 |
-| Planned | 110 |
-| Priority plans (deeply authored) | 19 |
-| Scoped outlines (anchored, to expand) | 91 |
+| Ready | 520 |
+| Planned | 82 |
+| Priority plans (deeply authored) | 9 |
+| Scoped outlines (anchored, to expand) | 73 |
 
 ## By category
 
 | Category | Ready | Planned | Total |
 |---|---:|---:|---:|
 | foundation | 27 | 0 | 27 |
-| languages | 48 | 15 | 63 |
-| web-frontend | 66 | 10 | 76 |
+| languages | 51 | 12 | 63 |
+| web-frontend | 69 | 7 | 76 |
 | full-stack | 33 | 4 | 37 |
 | backend | 81 | 0 | 81 |
 | mobile-desktop | 37 | 8 | 45 |
 | data-persistence | 60 | 29 | 89 |
 | security-identity | 22 | 0 | 22 |
 | product-integrations | 16 | 20 | 36 |
-| testing-quality | 12 | 19 | 31 |
+| testing-quality | 31 | 0 | 31 |
 | infrastructure-devops | 75 | 2 | 77 |
-| developer-tooling | 15 | 3 | 18 |
+| developer-tooling | 18 | 0 | 18 |
 
 ## Ready skills
 
@@ -100,6 +100,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `rust-async` — `skills/rust-async`
 - `rust-language` — `skills/rust-language`
 - `rust-tooling` — `skills/rust-tooling`
+- `shell` — `skills/shell`
+- `shell-operations` — `skills/shell-operations`
+- `shell-scripting` — `skills/shell-scripting`
 - `sql` — `skills/sql`
 - `sql-queries` — `skills/sql-queries`
 - `sql-safety` — `skills/sql-safety`
@@ -157,6 +160,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `state-management-redux-toolkit` — `skills/state-management-redux-toolkit`
 - `state-management-tanstack-query` — `skills/state-management-tanstack-query`
 - `state-management-zustand` — `skills/state-management-zustand`
+- `storybook` — `skills/storybook`
+- `storybook-operations` — `skills/storybook-operations`
+- `storybook-stories` — `skills/storybook-stories`
 - `svelte` — `skills/svelte`
 - `svelte-components` — `skills/svelte-components`
 - `svelte-reactivity` — `skills/svelte-reactivity`
@@ -423,8 +429,24 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `email-delivery` — `skills/email-delivery`
 - `email-operations` — `skills/email-operations`
 - `email-security` — `skills/email-security`
+- `cypress` — `skills/cypress`
+- `cypress-flows` — `skills/cypress-flows`
+- `cypress-operations` — `skills/cypress-operations`
+- `jest` — `skills/jest`
+- `jest-setup` — `skills/jest-setup`
+- `jest-tests` — `skills/jest-tests`
 - `performance` — `skills/performance`
 - `performance-budgets` — `skills/performance-budgets`
+- `performance-capacity` — `skills/performance-capacity`
+- `performance-optimization` — `skills/performance-optimization`
+- `performance-profiling` — `skills/performance-profiling`
+- `playwright` — `skills/playwright`
+- `playwright-flows` — `skills/playwright-flows`
+- `playwright-operations` — `skills/playwright-operations`
+- `playwright-setup` — `skills/playwright-setup`
+- `pytest` — `skills/pytest`
+- `pytest-setup` — `skills/pytest-setup`
+- `pytest-tests` — `skills/pytest-tests`
 - `testing` — `skills/testing`
 - `testing-contract` — `skills/testing-contract`
 - `testing-end-to-end` — `skills/testing-end-to-end`
@@ -435,6 +457,9 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `testing-test-data` — `skills/testing-test-data`
 - `testing-unit` — `skills/testing-unit`
 - `testing-visual` — `skills/testing-visual`
+- `vitest` — `skills/vitest`
+- `vitest-setup` — `skills/vitest-setup`
+- `vitest-tests` — `skills/vitest-tests`
 - `aws` — `skills/aws`
 - `aws-compute` — `skills/aws-compute`
 - `aws-data` — `skills/aws-data`
@@ -525,3 +550,6 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `monorepo-deployment` — `skills/monorepo-deployment`
 - `monorepo-structure` — `skills/monorepo-structure`
 - `monorepo-workspaces` — `skills/monorepo-workspaces`
+- `package-managers` — `skills/package-managers`
+- `package-managers-javascript` — `skills/package-managers-javascript`
+- `package-managers-other-ecosystems` — `skills/package-managers-other-ecosystems`

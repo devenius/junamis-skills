@@ -185,7 +185,7 @@ The TypeScript family and its three children are ready; adjacent framework and t
 - `javascript`, `javascript-language` — for coercion, object identity and async error mechanics.
 - `testing-contract` — for contract-test strategy; this skill supplies the TypeScript fixtures.
 - `security`, `security-secure-design`, `security-secrets` — for mass assignment, pollution and redaction policy.
-- `nodejs-packaging` (ready) / `package-managers-javascript` (planned) — when the contract ships as a package.
+- `nodejs-packaging` (ready) / `package-managers-javascript` — when the contract ships as a package.
 - Detected framework validation guidance — the framework owns its integration; this skill owns the boundary pattern.
 
 Load only what the task needs; this capability does not require the whole family.

@@ -37,7 +37,7 @@ The installed toolchain may be newer than the module's `go` directive. The compi
 
 ## Verification dates
 
-All pages cited by this skill were opened and checked on 2026-12-08. The specification is language version go1.27 (May 26, 2026); the `errors` package documentation reports go1.27.4, published 2026-11-10.
+All pages cited by this skill were opened and checked on 2026-12-08. The specification is language version go1.27 (May 26, 2026); the `errors` package documentation reports go1.27.5, published 2026-12-04.
 
 ## What not to cite
 
@@ -50,7 +50,7 @@ All pages cited by this skill were opened and checked on 2026-12-08. The specifi
 
 - The Go Programming Language Specification, go1.27 (May 26, 2026). Accessed 2026-12-08. https://go.dev/ref/spec
 - Effective Go. Accessed 2026-12-08. https://go.dev/doc/effective_go
-- `errors` package documentation, go1.27.4. Accessed 2026-12-08. https://pkg.go.dev/errors
+- `errors` package documentation, go1.27.5. Accessed 2026-12-08. https://pkg.go.dev/errors
 - Go 1.13 Release Notes: error wrapping. Accessed 2026-12-08. https://go.dev/doc/go1.13
 - Go 1.18 Release Notes: generics. Accessed 2026-12-08. https://go.dev/doc/go1.18
 - Go 1.19 Release Notes: typed atomics and memory model alignment. Accessed 2026-12-08. https://go.dev/doc/go1.19

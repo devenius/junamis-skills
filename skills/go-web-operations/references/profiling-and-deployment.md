@@ -4,7 +4,7 @@ Load this when pprof must be available safely, or when building, rolling out or 
 
 ## pprof
 
-Verified against `net/http/pprof` for go1.27.4 (opened 2026-12-08):
+Verified against `net/http/pprof` for go1.27.5 (opened 2026-12-08):
 
 - Importing `net/http/pprof` registers handlers under `/debug/pprof/` on `DefaultServeMux`.
 - As of Go 1.22, the paths must be requested with GET.

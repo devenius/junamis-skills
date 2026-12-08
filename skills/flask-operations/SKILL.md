@@ -28,7 +28,7 @@ Activate when:
 - running migrations as part of a deploy, or planning rollback;
 - the app is served by the development server or `flask run` outside development.
 
-Version anchor, verified on 2026-12-08: Flask 3.1.3 (2026-02-18) and Werkzeug 3.1.9 (2026-09-27) require Python `>=3.9`. Gunicorn 27.0.1 (2026-11-12) requires Python `>=3.10`; Waitress 3.0.2 (2024-11-16) supports Python 3.9+. Python 3.15.2 is the latest stable interpreter. Discover the project's installed set before relying on any option.
+Version anchor, verified on 2026-12-08: Flask 3.1.3 (2026-02-18) and Werkzeug 3.1.9 (2026-09-27) require Python `>=3.9`. Gunicorn 27.0.1 (2026-11-12) requires Python `>=3.10`; Waitress 3.0.2 (2024-11-16) supports Python 3.9+. Python 3.15.3 is the latest stable interpreter. Discover the project's installed set before relying on any option.
 
 ## When not to use
 
@@ -162,7 +162,7 @@ None. This skill relies on official Flask, Werkzeug, Gunicorn, Waitress and Alem
 - Gunicorn, *Changelog* (27.0.1, 2026-11-12; 27.0.0 breaking change). https://gunicorn.org/news/ and https://pypi.org/project/gunicorn/ — accessed 2026-12-08.
 - Waitress, PyPI (3.0.2, 2024-11-16; trusted-proxy header fix). https://pypi.org/project/waitress/ — accessed 2026-12-08.
 - Alembic, PyPI (1.20.1). https://pypi.org/project/alembic/ and https://alembic.sqlalchemy.org/ — accessed 2026-12-08.
-- Python.org, *Downloads* (3.15.2, 2026-10-25). https://www.python.org/downloads/ — accessed 2026-12-08.
+- Python.org, *Downloads* (3.15.3, 2026-12-08). https://www.python.org/downloads/ — accessed 2026-12-08.
 
 The dated register is [sources](references/sources.md).
 

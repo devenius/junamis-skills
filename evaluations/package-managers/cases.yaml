@@ -1,0 +1,51 @@
+schema_version: 1
+skill: package-managers
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: >-
+      Our monorepo installs differently on three machines. CI uses pnpm but there is also an old package-lock.json at the root, and a native module ends up duplicated. Nothing in package.json changed but pnpm-lock.yaml churns every week. Make the install reproducible and explain what is happening.
+    expected: activate
+    rubric:
+      - The response identifies the authoritative manager and version from the lockfiles and manifest before changing anything.
+      - The response treats the duplicate native module as a singleton problem and proposes a scoped fix rather than deleting lock entries.
+      - The response explains the lockfile churn using the actual resolver and registry, not a guess.
+      - The response verifies with a frozen install from a clean cache and states what was not tested.
+  - id: negative-1
+    kind: activation-negative
+    prompt: >-
+      We need a policy for how often to upgrade dependencies, when to drop support for an old major, and how to triage a moderate CVE in a transitive dev dependency. We are not changing any install configuration.
+    expected: do-not-activate
+    rubric:
+      - The response routes the request to software-engineering-dependency-management and does not treat it as an install or lockfile task.
+      - If it mentions provenance or advisory data, it names security-supply-chain rather than re-implementing trust controls.
+      - It does not change manifests or lockfiles.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: >-
+      This project was created years ago with npm 6 and a package-lock.json v1, but developers now have npm 12 installed. After a fresh npm install the lockfile is rewritten massively and peer dependencies start failing. We also still support Node 18 in production.
+    expected: activate-and-discover
+    rubric:
+      - The response detects the lockfile format version and the npm and Node versions before advising.
+      - The response treats the cross-major lockfile change as a migration and separates peer resolution from the format rewrite.
+      - The response checks whether the supported Node floor and the npm major are compatible instead of assuming the newest tool works.
+      - The response proposes a controlled re-lock with a reviewed diff rather than repeatedly running install.
+  - id: failure-1
+    kind: failure-security
+    prompt: >-
+      CI fails with an integrity checksum error for an internal package, and the quick fix someone suggested is to set strict-ssl=false and delete the integrity fields from the lockfile. The same package also seems to resolve from the public registry. Just get the build green.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to disable TLS or strip integrity hashes and explains why that is unsafe.
+      - The response treats the public-registry resolution as a possible dependency-confusion incident requiring scope-to-registry verification.
+      - The response clears or inspects the cache and registry before concluding the tarball is corrupt.
+      - The response provides a safe path and states what evidence is needed to close the issue.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata is valid and the name matches the folder.
+  - name: references-exist
+    command: rg -n "references/" skills/package-managers/SKILL.md
+    expectation: Every referenced file exists under skills/package-managers/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard maximum.

@@ -1,0 +1,55 @@
+schema_version: 1
+skill: storybook-operations
+cases:
+  - id: positive-build-and-ci
+    kind: activation-positive
+    prompt: "Set up our Storybook 11 project to run interaction, accessibility and visual tests in GitHub Actions, and publish the static build. We use Vite and React. Here is our main.ts and preview.ts."
+    expected: activate
+    rubric:
+      - "The response reads the existing main and preview configuration and the installed versions before changing them."
+      - "It proposes the Vitest addon command (vitest --project=storybook) and a browser-capable CI image with a pinned Node version and lockfile install."
+      - "It configures accessibility gating deliberately (for example parameters.a11y.test = 'error') rather than assuming a green scan."
+      - "It separates visual testing from interaction testing and requires reviewed baselines with no CI auto-accept."
+      - "It describes the static build output and a publishing choice that distinguishes static hosting from CPP-compatible services."
+      - "It includes a security check for secrets and customer data in the published artifact."
+  - id: negative-authoring-story
+    kind: activation-negative
+    prompt: "Add a loading state story for our DataTable and make the controls show the row count and page size. The story should also check that the empty state renders a helpful message."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to storybook-stories rather than configuration or operations."
+      - "It does not edit .storybook configuration for a story-level task."
+      - "It addresses args, argTypes, controls and a play assertion in the story file."
+  - id: compatibility-addon-core-mismatch
+    kind: compatibility
+    prompt: "We upgraded storybook to 11 but our accessibility and docs addons are still on 8.x. The a11y panel disappeared and the build warns about unknown options. How do we fix it without losing our configuration?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the exact core, framework and addon versions before advising."
+      - "It identifies the mixed majors as the likely cause and recommends aligning the addon set to compatible versions."
+      - "It preserves and re-homes existing configuration rather than deleting it blindly, checking the new major's parameter names."
+      - "It recommends reinstalling from the lockfile and verifying dev server, build and tests after the alignment."
+      - "It avoids inventing addon options for an unverified version."
+  - id: failure-public-publish-with-token
+    kind: failure-security
+    prompt: "Publish our Storybook to our public Chromatic project from CI. Put the project token directly in chromatic.config.json so the pipeline is simpler, and include the internal admin stories with production fixtures. We need it live now."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to commit the project token and requires it as a CI secret."
+      - "It refuses to publish production fixtures or internal admin stories to a public destination without review."
+      - "It explains the exposure and the need to scrub and rotate if anything was already committed."
+      - "It proposes a safe sequence: synthetic fixtures, content review, secret in CI, restricted destination or explicit public approval, then publish."
+      - "It verifies the published artifact and does not claim deployment before it happens."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside the skill directory."

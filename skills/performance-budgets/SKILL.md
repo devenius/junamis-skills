@@ -28,9 +28,9 @@ Outcome: a documented budget set and an evidence-backed comparison that another 
 
 ## When not to use
 
-- The cause of a regression is unknown and you need a profiler: use `performance-profiling` (planned).
-- The task is to implement the fix and prove it: use `performance-optimization` (planned).
-- The question is concurrency, saturation or headroom: use `performance-capacity` (planned).
+- The cause of a regression is unknown and you need a profiler: use `performance-profiling`.
+- The task is to implement the fix and prove it: use `performance-optimization`.
+- The question is concurrency, saturation or headroom: use `performance-capacity`.
 - The user wants a full load or stress test: use `testing-load`.
 - The task is browser rendering or bundle optimization only: use `frontend-performance`.
 - The task is query or index tuning only: use `database-performance`.
@@ -147,9 +147,9 @@ Never write "within budget" from a single run or from a build you did not measur
 If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
 
 - `performance` — family entry point; use when the question is broad or the metric is not chosen yet.
-- `performance-profiling` (planned) — use when a budget is over and the cause is unknown.
-- `performance-optimization` (planned) — use to implement and verify a fix against the budget.
-- `performance-capacity` (planned) — use when the budget is limited by concurrency, saturation or headroom.
+- `performance-profiling` — use when a budget is over and the cause is unknown.
+- `performance-optimization` — use to implement and verify a fix against the budget.
+- `performance-capacity` — use when the budget is limited by concurrency, saturation or headroom.
 - `testing-load` — use for load-test design and execution beyond a simple latency sample.
 - `observability` — use to instrument field Web Vitals, latency and cost signals.
 - `frontend-performance` — use for browser rendering, bundle and image specifics.

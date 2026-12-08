@@ -30,7 +30,7 @@ Activate when:
 
 - `fetch` policy, CORS, DOM, storage, workers or browser scheduling: use `javascript-browser-runtime`.
 - Node streams, backpressure, signals, worker threads or runtime module resolution: use `javascript-server-runtime` or the detected `nodejs-*` capability.
-- Package `exports`, dual-package publishing or lockfile resolution: use `nodejs-packaging` or `package-managers-javascript` (planned).
+- Package `exports`, dual-package publishing or lockfile resolution: use `nodejs-packaging` or `package-managers-javascript`.
 - Type modelling, `unknown` boundaries, generics or compiler configuration: use `typescript`.
 - Bundler aliases, chunking or transform configuration: use the detected bundler skill.
 - Framework rendering, reactivity or component lifecycle: use the detected framework skill.
@@ -174,7 +174,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `software-engineering-concurrency` — general concurrency reasoning; this skill supplies the JavaScript event-loop and promise specifics.
 - `testing` / `testing-unit` — test design; this skill supplies the regression shape.
 - `security` / `security-web-security` — when coercion, prototype pollution or XSS is a security issue rather than a correctness bug.
-- `package-managers-javascript` (planned) — when the module question is dependency resolution rather than language semantics.
+- `package-managers-javascript` — when the module question is dependency resolution rather than language semantics.
 
 ## External recommendations
 

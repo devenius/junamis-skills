@@ -31,7 +31,7 @@ Outcome: a reproducible baseline, an attributed bottleneck, the smallest behavio
 - **Rendering strategy is the question.** Whether a route should be static, dynamic, PPR or client-rendered belongs to `nextjs-rendering`; this skill measures the chosen mode.
 - **Cache policy is the question.** Freshness, tags, revalidation and `use cache` semantics belong to `nextjs-caching`. Cache hits are often the largest win, so coordinate rather than duplicate.
 - **Query shape or indexes are the question.** Use `nextjs-data-access` for query design and `database-performance` for database tuning.
-- **The bottleneck is the Node process, memory or CPU capacity.** Use `nodejs-performance` or `performance-capacity` (planned).
+- **The bottleneck is the Node process, memory or CPU capacity.** Use `nodejs-performance` or `performance-capacity`.
 - **The complaint is React render cost inside a client subtree.** Use `react-performance`; return here for route payload and delivery evidence.
 - **The task is to set budgets or thresholds.** Use `performance` and `performance-budgets`; this skill consumes them.
 - **Accessibility, correctness or security is the real defect.** Fix that first. Never trade semantics, authorization or CSP for a speed number.
@@ -186,11 +186,11 @@ Load only what the task needs; this capability is usable without the rest of the
 - `nextjs-deployment` — CDN, compression, streaming infrastructure and runtime limits.
 - `nextjs-seo` — metadata, social images and crawler behaviour with their own performance constraints.
 - `performance` and `performance-budgets` — metric definitions, thresholds and budget practice.
-- `performance-profiling` (planned) — generic profiling methodology when the cost is outside Next.js boundaries.
+- `performance-profiling` — generic profiling methodology when the cost is outside Next.js boundaries.
 - `react-performance` — component render and commit cost after the route payload is understood.
 - `frontend-performance` — browser-level delivery and rendering outside the framework.
 - `nodejs-performance` — server process cost when self-hosting.
-- `playwright-flows` (planned) — repeatable browser measurement where the project has it.
+- `playwright-flows` — repeatable browser measurement where the project has it.
 
 ## External recommendations
 

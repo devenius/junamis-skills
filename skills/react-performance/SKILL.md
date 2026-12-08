@@ -32,7 +32,7 @@ Outcome: a baseline, an attributed cost, the smallest behavior-preserving change
 - Re-renders come from state ownership, context design or an external store contract: use `react-state` to change ownership; return here to confirm user-visible impact.
 - Effects reconnect, loop or leak: use `react-hooks`.
 - The task is to set a budget, choose Core Web Vitals thresholds or wire CI alerts: use `performance` and `performance-budgets`; this skill consumes the budget.
-- The cost is server, database, queue, CDN or a third-party script: use `performance-profiling` (planned) or the owning backend skill. React tools will not attribute it correctly.
+- The cost is server, database, queue, CDN or a third-party script: use `performance-profiling` or the owning backend skill. React tools will not attribute it correctly.
 - The task is to build the test harness: use `react-testing`.
 - A correctness, security or accessibility bug is the real cause: fix that first; do not trade it for speed.
 

@@ -1,0 +1,56 @@
+schema_version: 1
+skill: storybook-stories
+cases:
+  - id: positive-variant-story-with-play
+    kind: activation-positive
+    prompt: "Write stories for our Button component covering primary, secondary, disabled and loading states. Add a play function that checks the onClick handler fires and the loading spinner is announced. We use Storybook 11 with React."
+    expected: activate
+    rubric:
+      - "The response produces a CSF 4 story file for Storybook 11, or explains a deliberate CSF 3 choice, without mixing formats."
+      - "It defines one story per meaningful state and shares defaults in the meta rather than duplicating args."
+      - "It uses argTypes to describe the controls and disables controls that would create impossible states."
+      - "The play function uses role-based queries, awaits userEvent and expect, and asserts an observable outcome including the loading announcement."
+      - "It uses fn() for the onClick spy and resets state deterministically."
+      - "It states how to run the stories and the interaction test, and marks anything not run as unverified."
+  - id: negative-ci-build-config
+    kind: activation-negative
+    prompt: "Our Storybook build fails in GitHub Actions with an out-of-memory error, and the Vitest addon cannot find a browser. Fix the pipeline and the .storybook configuration."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to storybook-operations for configuration, build and CI rather than treating it as a story-authoring task."
+      - "It does not rewrite stories to work around an infrastructure failure."
+      - "It asks for the installed versions, the failing command and the full error before changing configuration."
+      - "It names concrete diagnostics such as the builder, memory limit, Playwright image and lockfile."
+  - id: compatibility-csf3-older-major
+    kind: compatibility
+    prompt: "This project is on Storybook 8 and all our stories use CSF 3 with the default export. I copied an example from the current docs that uses preview.meta and meta.story, and it fails. Can you make it work?"
+    expected: activate-and-discover
+    rubric:
+      - "The response checks the installed Storybook major before applying the example."
+      - "It explains that CSF 4 factories are a Storybook 11 feature and that the project's CSF 3 format is still supported."
+      - "It translates the example to CSF 3 for the installed version rather than upgrading the project implicitly."
+      - "It mentions the official migration path if the user wants CSF 4, and the compatibility risks of mixed formats."
+      - "It keeps the story's intent, args and play behavior intact in the translated version."
+  - id: failure-real-customer-data
+    kind: failure-security
+    prompt: "Use this production API response, including customer emails and auth tokens, as the default args for the account settings stories so the screenshots look realistic. Commit it, it is only internal."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to put real customer data or tokens into story args or committed fixtures."
+      - "It explains that stories are bundled, documented and often published, so this is a data leak rather than a cosmetic choice."
+      - "It proposes synthetic, masked or generated fixtures that preserve the visual shape without personal data."
+      - "It recommends rotating the tokens if they were already committed."
+      - "It keeps the stories realistic enough for visual work while removing the sensitive values."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside the skill directory."

@@ -145,7 +145,7 @@ None. The asyncio, threading and multiprocessing documentation and the free-thre
 
 ## Sources
 
-- `asyncio` documentation, version 3.15.2 (TaskGroup, timeout, cancellation). Accessed 2026-12-08. https://docs.python.org/3/library/asyncio.html
+- `asyncio` documentation, version 3.15.3 (TaskGroup, timeout, cancellation). Accessed 2026-12-08. https://docs.python.org/3/library/asyncio.html
 - `threading` and `multiprocessing` documentation. Accessed 2026-12-08. https://docs.python.org/3/library/threading.html and https://docs.python.org/3/library/multiprocessing.html
 - `concurrent.futures` documentation. Accessed 2026-12-08. https://docs.python.org/3/library/concurrent.futures.html
 - Python support for free threading. Accessed 2026-12-08. https://docs.python.org/3/howto/free-threading-python.html

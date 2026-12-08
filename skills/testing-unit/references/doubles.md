@@ -2,7 +2,7 @@
 
 ## When to load this reference
 
-Load when choosing what to replace in a unit test, when a test has accumulated mocks that break on every refactor, or when deciding whether a seam should exist at all. It covers the double taxonomy, seam patterns, mock drift and worked examples. Runner-specific mock APIs belong to `vitest-tests` or `jest-tests` (planned).
+Load when choosing what to replace in a unit test, when a test has accumulated mocks that break on every refactor, or when deciding whether a seam should exist at all. It covers the double taxonomy, seam patterns, mock drift and worked examples. Runner-specific mock APIs belong to `vitest-tests` or `jest-tests`.
 
 ## 1. Start from the contract
 

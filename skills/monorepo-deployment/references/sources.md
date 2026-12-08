@@ -10,7 +10,7 @@ Checked 2026-12-08. These are orientation, not installed facts.
 
 | Tool or platform | Anchor | Note |
 |---|---|---|
-| pnpm | 12.28.0 (2026-12-07) | Workspace and publish behavior behind package-based deployables |
+| pnpm | 12.26.0 (2026-12-02) | Workspace and publish behavior behind package-based deployables |
 | Turborepo | 2.11.14 (2026-12-06) | Task outputs that feed deployable artifacts |
 | Nx | 24.1.1 (2026-12-03) | Affected selection used for deployment mapping |
 | Changesets | CLI 3.1.0 | Version and tag behavior for published packages |

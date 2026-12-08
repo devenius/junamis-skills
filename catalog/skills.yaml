@@ -1050,8 +1050,8 @@ skills:
     kind: language
     category: languages
     family: shell
-    status: planned
-    path: plans/skills/shell
+    status: ready
+    path: skills/shell
     scope: Write portable shell automation
     related:
       - linux
@@ -1064,8 +1064,8 @@ skills:
     kind: capability
     category: languages
     family: shell
-    status: planned
-    path: plans/skills/shell-operations
+    status: ready
+    path: skills/shell-operations
     scope: process handling, pipelines, dry runs and safe filesystem operations
     related:
       - linux
@@ -1077,8 +1077,8 @@ skills:
     kind: capability
     category: languages
     family: shell
-    status: planned
-    path: plans/skills/shell-scripting
+    status: ready
+    path: skills/shell-scripting
     scope: quoting, exit codes, traps, input validation and portability
     related:
       - linux
@@ -2076,8 +2076,8 @@ skills:
     kind: framework
     category: web-frontend
     family: storybook
-    status: planned
-    path: plans/skills/storybook
+    status: ready
+    path: skills/storybook
     scope: Develop and document isolated UI components
     related:
       - frontend-components
@@ -2091,8 +2091,8 @@ skills:
     kind: capability
     category: web-frontend
     family: storybook
-    status: planned
-    path: plans/skills/storybook-operations
+    status: ready
+    path: skills/storybook-operations
     scope: visual regression, framework integration and build publishing
     related:
       - frontend-components
@@ -2105,8 +2105,8 @@ skills:
     kind: capability
     category: web-frontend
     family: storybook
-    status: planned
-    path: plans/skills/storybook-stories
+    status: ready
+    path: skills/storybook-stories
     scope: component variants, args, interaction and accessibility
     related:
       - frontend-components
@@ -7423,8 +7423,8 @@ skills:
     kind: framework
     category: testing-quality
     family: cypress
-    status: planned
-    path: plans/skills/cypress
+    status: ready
+    path: skills/cypress
     scope: Build Cypress browser tests
     related:
       - testing-end-to-end
@@ -7437,8 +7437,8 @@ skills:
     kind: capability
     category: testing-quality
     family: cypress
-    status: planned
-    path: plans/skills/cypress-flows
+    status: ready
+    path: skills/cypress-flows
     scope: stable selectors, fixtures, intercepts and retry semantics
     related:
       - cypress
@@ -7450,8 +7450,8 @@ skills:
     kind: capability
     category: testing-quality
     family: cypress
-    status: planned
-    path: plans/skills/cypress-operations
+    status: ready
+    path: skills/cypress-operations
     scope: test isolation, artifacts, CI and flaky tests
     related:
       - cypress
@@ -7463,8 +7463,8 @@ skills:
     kind: framework
     category: testing-quality
     family: jest
-    status: planned
-    path: plans/skills/jest
+    status: ready
+    path: skills/jest
     scope: Build reliable Jest tests
     related:
       - testing-unit
@@ -7477,8 +7477,8 @@ skills:
     kind: capability
     category: testing-quality
     family: jest
-    status: planned
-    path: plans/skills/jest-setup
+    status: ready
+    path: skills/jest-setup
     scope: transforms, ESM compatibility, configuration and coverage
     related:
       - javascript
@@ -7490,8 +7490,8 @@ skills:
     kind: capability
     category: testing-quality
     family: jest
-    status: planned
-    path: plans/skills/jest-tests
+    status: ready
+    path: skills/jest-tests
     scope: mocks, async behavior, fixtures and integration
     related:
       - javascript
@@ -7536,8 +7536,8 @@ skills:
     kind: capability
     category: testing-quality
     family: performance
-    status: planned
-    path: plans/skills/performance-capacity
+    status: ready
+    path: skills/performance-capacity
     scope: workload, concurrency, throughput and saturation
     related:
       - database-performance
@@ -7551,8 +7551,8 @@ skills:
     kind: capability
     category: testing-quality
     family: performance
-    status: planned
-    path: plans/skills/performance-optimization
+    status: ready
+    path: skills/performance-optimization
     scope: evidence-driven changes, benchmarks and regression gates
     related:
       - database-performance
@@ -7566,8 +7566,8 @@ skills:
     kind: capability
     category: testing-quality
     family: performance
-    status: planned
-    path: plans/skills/performance-profiling
+    status: ready
+    path: skills/performance-profiling
     scope: CPU, memory, allocation and traces
     related:
       - database-performance
@@ -7581,8 +7581,8 @@ skills:
     kind: framework
     category: testing-quality
     family: playwright
-    status: planned
-    path: plans/skills/playwright
+    status: ready
+    path: skills/playwright
     scope: Build reliable Playwright browser tests
     related:
       - testing-end-to-end
@@ -7598,8 +7598,8 @@ skills:
     kind: capability
     category: testing-quality
     family: playwright
-    status: planned
-    path: plans/skills/playwright-flows
+    status: ready
+    path: skills/playwright-flows
     scope: locators, auto-waiting, assertions and network control
     related:
       - frontend
@@ -7612,8 +7612,8 @@ skills:
     kind: capability
     category: testing-quality
     family: playwright
-    status: planned
-    path: plans/skills/playwright-operations
+    status: ready
+    path: skills/playwright-operations
     scope: traces, screenshots, CI parallelism and flaky test diagnosis
     related:
       - frontend
@@ -7626,8 +7626,8 @@ skills:
     kind: capability
     category: testing-quality
     family: playwright
-    status: planned
-    path: plans/skills/playwright-setup
+    status: ready
+    path: skills/playwright-setup
     scope: projects, browser contexts, auth state and isolation
     related:
       - frontend
@@ -7640,8 +7640,8 @@ skills:
     kind: framework
     category: testing-quality
     family: pytest
-    status: planned
-    path: plans/skills/pytest
+    status: ready
+    path: skills/pytest
     scope: Build reliable Python tests
     related:
       - testing-unit
@@ -7654,8 +7654,8 @@ skills:
     kind: capability
     category: testing-quality
     family: pytest
-    status: planned
-    path: plans/skills/pytest-setup
+    status: ready
+    path: skills/pytest-setup
     scope: fixtures, parametrization, markers and isolation
     related:
       - pytest
@@ -7667,8 +7667,8 @@ skills:
     kind: capability
     category: testing-quality
     family: pytest
-    status: planned
-    path: plans/skills/pytest-tests
+    status: ready
+    path: skills/pytest-tests
     scope: mocks, async, database integration and coverage
     related:
       - pytest
@@ -7832,8 +7832,8 @@ skills:
     kind: framework
     category: testing-quality
     family: vitest
-    status: planned
-    path: plans/skills/vitest
+    status: ready
+    path: skills/vitest
     scope: Build fast JavaScript and TypeScript tests with Vitest
     related:
       - testing-unit
@@ -7847,8 +7847,8 @@ skills:
     kind: capability
     category: testing-quality
     family: vitest
-    status: planned
-    path: plans/skills/vitest-setup
+    status: ready
+    path: skills/vitest-setup
     scope: environment, configuration, aliases and coverage
     related:
       - testing-unit
@@ -7861,8 +7861,8 @@ skills:
     kind: capability
     category: testing-quality
     family: vitest
-    status: planned
-    path: plans/skills/vitest-tests
+    status: ready
+    path: skills/vitest-tests
     scope: mocks, fixtures, timers and component integration
     related:
       - testing-unit
@@ -9226,8 +9226,8 @@ skills:
     kind: domain
     category: developer-tooling
     family: package-managers
-    status: planned
-    path: plans/skills/package-managers
+    status: ready
+    path: skills/package-managers
     scope: Manage reproducible dependency installations
     related:
       - software-engineering-dependency-management
@@ -9240,8 +9240,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: package-managers
-    status: planned
-    path: plans/skills/package-managers-javascript
+    status: ready
+    path: skills/package-managers-javascript
     scope: pnpm, npm, Yarn, locks, overrides and workspaces
     related:
       - package-managers
@@ -9253,8 +9253,8 @@ skills:
     kind: capability
     category: developer-tooling
     family: package-managers
-    status: planned
-    path: plans/skills/package-managers-other-ecosystems
+    status: ready
+    path: skills/package-managers-other-ecosystems
     scope: pip or uv, Composer, Cargo, Maven and Gradle, lock and provenance handling
     related:
       - package-managers

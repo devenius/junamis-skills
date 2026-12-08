@@ -78,7 +78,7 @@ Accessed 2026-12-07. Tool documentation describes capability, not a project's ba
 - Implementing variants, slots or merge boundaries: `tailwindcss-components`.
 - Installing Tailwind, choosing an integration or migrating v3→v4: `tailwindcss-configuration`.
 - Full WCAG audit method and assistive-technology testing: `frontend-accessibility`.
-- Core Web Vitals, JavaScript bundles, images and server rendering: `frontend-performance` (planned).
+- Core Web Vitals, JavaScript bundles, images and server rendering: `frontend-performance`.
 - shadcn/ui upgrade regression: `shadcn-ui-validation`.
 
 ## Sources

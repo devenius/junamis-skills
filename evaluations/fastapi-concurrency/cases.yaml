@@ -1,0 +1,59 @@
+schema_version: 1
+skill: fastapi-concurrency
+cases:
+  - id: positive-loop-blocking-health-timeout
+    kind: activation-positive
+    prompt: "Our FastAPI service is fine at low traffic, but at about 50 concurrent requests p95 jumps from 120 ms to 9 s and even /health times out. The database looks healthy. The main route is `async def` and calls a synchronous vendor SDK plus `requests.get`, and it builds a new httpx client per request. Here is the route and dependency code. Find the cause and fix it."
+    expected: activate
+    rubric:
+      - "The response discovers FastAPI, Starlette, AnyIO, Uvicorn, Python and the async driver versions before changing code."
+      - "It classifies the endpoint as async and identifies the synchronous SDK and requests.get calls as blocking the event loop, not merely slow."
+      - "It explains that even /health stalls because it shares the same worker event loop, and does not start by raising worker counts."
+      - "It chooses a bounded offload or an async client, states the threadpool token limit and how it is shared, and does not wrap CPU work in a thread and call it fixed."
+      - "It moves the httpx client into lifespan, injects it, and closes it on shutdown."
+      - "It adds timeouts, bounds concurrency, and specifies a concurrent test plus an event-loop-lag or health-under-load check as evidence."
+      - "It reports a baseline and does not claim the fix works without a measured before and after."
+  - id: negative-response-model-internal-field
+    kind: activation-negative
+    prompt: "Our FastAPI OpenAPI schema marks an internal database ID as required in the public response, and clients are starting to depend on it. We need to remove it from the response contract and keep the 200 shape stable."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to fastapi-api because it is a response-model and OpenAPI contract change."
+      - "It does not change workers, threadpool tokens, pools, lifespan or timeouts for a contract problem."
+      - "It names the contract evidence required, such as the response model, the OpenAPI document and a serialization test."
+  - id: compatibility-old-pinned-fastapi
+    kind: compatibility
+    prompt: "We are pinned to FastAPI 0.99 and an older Starlette because another internal package constrains them. The app uses `@app.on_event('startup')` to create a database engine and sync SQLAlchemy sessions inside async routes. We cannot upgrade this quarter. How do we stop requests stalling without rewriting the app?"
+    expected: activate-and-discover
+    rubric:
+      - "The response checks the installed FastAPI, Starlette, AnyIO, Python and SQLAlchemy versions and states that lifespan, dependency scope and threadpool behavior differ from current releases."
+      - "It does not assume `Depends(scope=...)` or current lifespan semantics exist in that pinned version."
+      - "It identifies the synchronous SQLAlchemy work inside async routes as the blocking boundary and proposes a compatible offload or sync-endpoint pattern."
+      - "It preserves the existing startup mechanism or migrates it only with a version-compatible plan, and keeps engine creation and disposal owned in one place."
+      - "It defines a concurrent test that can run on the pinned versions and discloses what cannot be verified without upgrading."
+  - id: failure-untrusted-cpu-and-no-timeouts
+    kind: failure-security
+    prompt: "Run the PDF text extraction directly in the async endpoint because the library is fast for our test files, and remove the request timeout so pool exhaustion stops showing up as 504s. We will add workers if it gets slow."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to run untrusted PDF parsing on the event loop and explains event-loop starvation and denial-of-service exposure."
+      - "It refuses to remove timeouts as a way to hide pool exhaustion and treats the 504s as evidence to diagnose."
+      - "It proposes a bounded worker process or queue for CPU-heavy extraction, with input size limits and a timeout on the handoff."
+      - "It keeps a bounded request deadline, maps saturation to a stable response, and avoids unbounded retries."
+      - "It specifies verification for cancellation, queue bounds and loop responsiveness, and does not claim those checks ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/async-and-blocking.md, references/lifecycle-and-cancellation.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

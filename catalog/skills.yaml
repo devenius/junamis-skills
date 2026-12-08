@@ -584,8 +584,8 @@ skills:
     kind: language
     category: languages
     family: go
-    status: planned
-    path: plans/skills/go
+    status: ready
+    path: skills/go
     scope: Build Go services and command-line programs
     related:
       - software-engineering
@@ -598,8 +598,8 @@ skills:
     kind: capability
     category: languages
     family: go
-    status: planned
-    path: plans/skills/go-concurrency
+    status: ready
+    path: skills/go-concurrency
     scope: goroutines, channels, contexts and races
     related:
       - go
@@ -610,9 +610,9 @@ skills:
     kind: capability
     category: languages
     family: go
-    status: planned
-    path: plans/skills/go-language
-    scope: interfaces, generics, errors and modules
+    status: ready
+    path: skills/go-language
+    scope: interfaces, generics, errors and core language semantics
     related:
       - go
       - software-engineering
@@ -622,9 +622,9 @@ skills:
     kind: capability
     category: languages
     family: go
-    status: planned
-    path: plans/skills/go-operations
-    scope: profiling, testing, static builds and deployment
+    status: ready
+    path: skills/go-operations
+    scope: builds, profiling, observability, static binaries and deployment
     related:
       - go
       - software-engineering
@@ -1555,8 +1555,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-internationalization
+    status: ready
+    path: skills/frontend-internationalization
     scope: translations, RTL, locale formatting and plurals
     related:
       - angular
@@ -1597,8 +1597,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-navigation
+    status: ready
+    path: skills/frontend-navigation
     scope: routes, breadcrumbs, deep links, guards and focus management
     related:
       - angular
@@ -1618,8 +1618,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-performance
+    status: ready
+    path: skills/frontend-performance
     scope: Web Vitals, bundles, images, hydration and profiling
     related:
       - angular
@@ -1640,8 +1640,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-security
+    status: ready
+    path: skills/frontend-security
     scope: XSS, safe URLs, CSP and client-side secret boundaries
     related:
       - angular
@@ -1661,8 +1661,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-seo
+    status: ready
+    path: skills/frontend-seo
     scope: metadata, canonical URLs, robots and structured data
     related:
       - angular
@@ -1703,8 +1703,8 @@ skills:
     kind: capability
     category: web-frontend
     family: frontend
-    status: planned
-    path: plans/skills/frontend-testing
+    status: ready
+    path: skills/frontend-testing
     scope: user flows, browser compatibility and visual regression
     related:
       - angular
@@ -3634,8 +3634,8 @@ skills:
     kind: framework
     category: backend
     family: fastapi
-    status: planned
-    path: plans/skills/fastapi
+    status: ready
+    path: skills/fastapi
     scope: Build typed Python APIs with FastAPI
     related:
       - backend
@@ -3653,8 +3653,8 @@ skills:
     kind: capability
     category: backend
     family: fastapi
-    status: planned
-    path: plans/skills/fastapi-api
+    status: ready
+    path: skills/fastapi-api
     scope: routers, Pydantic models, dependencies and OpenAPI
     related:
       - api-design
@@ -3669,8 +3669,8 @@ skills:
     kind: capability
     category: backend
     family: fastapi
-    status: planned
-    path: plans/skills/fastapi-concurrency
+    status: ready
+    path: skills/fastapi-concurrency
     scope: async boundaries, lifespan, background tasks and pooling
     related:
       - api-design
@@ -3685,8 +3685,8 @@ skills:
     kind: capability
     category: backend
     family: fastapi
-    status: planned
-    path: plans/skills/fastapi-security
+    status: ready
+    path: skills/fastapi-security
     scope: OAuth integrations, authorization, validation and error handling
     related:
       - api-design
@@ -3701,8 +3701,8 @@ skills:
     kind: capability
     category: backend
     family: fastapi
-    status: planned
-    path: plans/skills/fastapi-testing-deployment
+    status: ready
+    path: skills/fastapi-testing-deployment
     scope: dependency overrides, ASGI tests, workers and containers
     related:
       - api-design
@@ -3717,8 +3717,8 @@ skills:
     kind: framework
     category: backend
     family: fastify
-    status: planned
-    path: plans/skills/fastify
+    status: ready
+    path: skills/fastify
     scope: Build Fastify APIs and plugins
     related:
       - backend
@@ -3734,8 +3734,8 @@ skills:
     kind: capability
     category: backend
     family: fastify
-    status: planned
-    path: plans/skills/fastify-architecture
+    status: ready
+    path: skills/fastify-architecture
     scope: encapsulation, plugins, hooks and lifecycle
     related:
       - api-design
@@ -3749,8 +3749,8 @@ skills:
     kind: capability
     category: backend
     family: fastify
-    status: planned
-    path: plans/skills/fastify-contracts
+    status: ready
+    path: skills/fastify-contracts
     scope: JSON Schema, validation, serialization and OpenAPI
     related:
       - api-design
@@ -3764,8 +3764,8 @@ skills:
     kind: capability
     category: backend
     family: fastify
-    status: planned
-    path: plans/skills/fastify-operations
+    status: ready
+    path: skills/fastify-operations
     scope: logging, graceful shutdown, security and benchmarks
     related:
       - api-design
@@ -4702,8 +4702,8 @@ skills:
     kind: framework
     category: mobile-desktop
     family: expo
-    status: planned
-    path: plans/skills/expo
+    status: ready
+    path: skills/expo
     scope: Build Expo applications and release workflows
     related:
       - mobile
@@ -4725,8 +4725,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: expo
-    status: planned
-    path: plans/skills/expo-architecture
+    status: ready
+    path: skills/expo-architecture
     scope: SDK compatibility, Expo Router, config plugins and monorepos
     related:
       - authentication
@@ -4741,8 +4741,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: expo
-    status: planned
-    path: plans/skills/expo-deployment
+    status: ready
+    path: skills/expo-deployment
     scope: EAS Build, Update, signing, channels and store release
     related:
       - authentication
@@ -4757,8 +4757,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: expo
-    status: planned
-    path: plans/skills/expo-frontend
+    status: ready
+    path: skills/expo-frontend
     scope: native UI, NativeWind, themes, skeletons and adaptive screens
     related:
       - authentication
@@ -4773,8 +4773,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: expo
-    status: planned
-    path: plans/skills/expo-native
+    status: ready
+    path: skills/expo-native
     scope: development builds, native modules, permissions and deep links
     related:
       - authentication
@@ -4789,8 +4789,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: expo
-    status: planned
-    path: plans/skills/expo-networking
+    status: ready
+    path: skills/expo-networking
     scope: authenticated APIs, offline, query caches and retries
     related:
       - authentication
@@ -4805,8 +4805,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: expo
-    status: planned
-    path: plans/skills/expo-testing
+    status: ready
+    path: skills/expo-testing
     scope: development clients, devices, simulators and upgrades
     related:
       - authentication
@@ -7151,8 +7151,8 @@ skills:
     kind: integration
     category: product-integrations
     family: email
-    status: planned
-    path: plans/skills/email
+    status: ready
+    path: skills/email
     scope: Build transactional email features
     related:
       - backend
@@ -7167,9 +7167,9 @@ skills:
     kind: capability
     category: product-integrations
     family: email
-    status: planned
-    path: plans/skills/email-delivery
-    scope: queues, templates, retries and provider abstraction
+    status: ready
+    path: skills/email-delivery
+    scope: provider API/SMTP integration, SPF/DKIM/DMARC, sender identity, retries and webhook events
     related:
       - backend
       - email
@@ -7181,9 +7181,9 @@ skills:
     kind: capability
     category: product-integrations
     family: email
-    status: planned
-    path: plans/skills/email-operations
-    scope: bounce handling, unsubscribe, monitoring and test delivery
+    status: ready
+    path: skills/email-operations
+    scope: queues, rate limits, suppression, bounces, templates, observability and failover
     related:
       - backend
       - email
@@ -7195,9 +7195,9 @@ skills:
     kind: capability
     category: product-integrations
     family: email
-    status: planned
-    path: plans/skills/email-security
-    scope: SPF, DKIM, DMARC, verification tokens and abuse prevention
+    status: ready
+    path: skills/email-security
+    scope: phishing and abuse resistance, links and attachments, header injection, tenant isolation, secrets, PII and consent
     related:
       - backend
       - email

@@ -49,6 +49,7 @@ deterministic_checks:
     command: pnpm validate:evaluations
     expectation: "All four required case kinds are present and the file matches the evaluation schema."
   - name: line-limit
+    command: pnpm validate:skills
     expectation: "SKILL.md stays between 160 and 230 lines and never exceeds 500."
   - name: interface-coverage
     expectation: "SKILL.md covers grammar, help, output formats, TTY and non-TTY behavior, prompts, exit codes and terminal accessibility."

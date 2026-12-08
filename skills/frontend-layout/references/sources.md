@@ -68,8 +68,8 @@ The installed browser versions and the project's support matrix win over any sta
 - CSS fundamentals, cascade and the box model in isolation: `html-css`.
 - Component API and variants: `frontend-components`.
 - Page shells and route composition: `frontend-architecture`.
-- Internationalization policy and locale expansion: `frontend-internationalization` (planned).
-- Performance budgets and field metrics: `frontend-performance` (planned).
+- Internationalization policy and locale expansion: `frontend-internationalization`.
+- Performance budgets and field metrics: `frontend-performance`.
 - Screenshot regression infrastructure: `testing-visual`.
 
 ## Maintenance note

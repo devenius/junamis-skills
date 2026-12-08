@@ -27,7 +27,7 @@ Outcome: a recorded baseline, a symptom-matched diagnostic, one explained change
 
 ## When not to use
 
-- **The bug is stream, backpressure, worker, cancellation or event-loop mechanics, or the bottleneck is a database query/connection pool, or the work is frontend rendering/bundle size.** Use `nodejs-runtime`, `database-performance` or `frontend-performance` (planned), plus the detected framework skill; this skill measures the impact.
+- **The bug is stream, backpressure, worker, cancellation or event-loop mechanics, or the bottleneck is a database query/connection pool, or the work is frontend rendering/bundle size.** Use `nodejs-runtime`, `database-performance` or `frontend-performance`, plus the detected framework skill; this skill measures the impact.
 - **You need production metrics, dashboards or traces, general profiling, capacity planning beyond one service, or load-test tooling.** Use `observability-metrics` and `testing-load`; use `performance-profiling` and `performance-capacity` (planned) for deeper profiling/capacity. This skill defines the Node measurements and verification.
 - **The change is a package-shape or startup-import question.** Use `nodejs-packaging` for the module graph, then return here to measure it.
 - **The regression is unexplained and urgent.** Stabilize or roll back first with `reliability-rollback`; profile the stable system afterward.

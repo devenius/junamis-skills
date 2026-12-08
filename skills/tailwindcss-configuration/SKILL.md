@@ -187,7 +187,7 @@ Complete when the configuration is version-valid, the compiled output proves the
 - `frontend-components` — framework-neutral component contracts.
 - `shadcn-ui-customization` — theme variables in a copied shadcn/ui system.
 - `ui-ux-design` (planned) — palette, typography and visual-language decisions.
-- `frontend-performance` (planned) — measured CSS and rendering cost.
+- `frontend-performance` — measured CSS and rendering cost.
 
 ## External recommendations
 

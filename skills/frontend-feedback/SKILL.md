@@ -125,7 +125,7 @@ Load only what the task needs. Planned skills are marked `(planned)`; when one i
 | `frontend-state` | State is duplicated, globalized or must survive navigation | This skill owns async presentation, not ownership decisions |
 | `frontend-forms` | The pending state belongs to a form submission | Validation and field errors stay there |
 | `frontend-accessibility` | A broader audit or assistive-technology test programme is needed | This skill supplies the async status behavior |
-| `frontend-performance` (planned) | CLS, INP or a measured loading budget is in scope | This skill supplies the state-level technique |
+| `frontend-performance` | CLS, INP or a measured loading budget is in scope | This skill supplies the state-level technique |
 | `frontend-components`, `frontend-layout` | Skeleton and empty-state visuals need design-system work | Presentation only; state logic stays here |
 | `react` (ready); `vue`, `angular`, `svelte`, `solidjs` (planned) | Framework suspense, transition or reactivity semantics change the implementation | Adapter details only |
 | `testing` | A test strategy or new test level is missing | This skill names the scenarios |

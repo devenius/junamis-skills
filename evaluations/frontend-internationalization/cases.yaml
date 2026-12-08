@@ -1,0 +1,58 @@
+schema_version: 1
+skill: frontend-internationalization
+cases:
+  - id: positive-french-german-arabic-launch
+    kind: activation-positive
+    prompt: "We are launching our React 19 storefront in French, German and Arabic. Right now every string is inline English, prices use a hand-written euro formatter, and dates use toLocaleString() without arguments. We need a language switcher, shareable localized URLs, correct plurals for cart items, RTL layout for Arabic, and a translation process that does not ship raw keys. We use Next.js 16 with server rendering and have no i18n library yet."
+    expected: activate
+    rubric:
+      - "The response records the installed Next.js, React, router, rendering model and i18n library (or absence) before proposing a catalog or routing approach."
+      - "It defines a locale model with BCP 47 tags, a fallback chain and a negotiation order where an explicit choice beats browser detection and the server and client resolve the same locale."
+      - "It chooses a shareable URL strategy, preserves the locale in links and metadata, aligns lang and dir with the rendered content, and covers hreflang with frontend-seo."
+      - "It replaces manual price and date formatting with Intl APIs using explicit locale, currency code and time zone, and uses locale plural rules rather than an English count === 1 branch."
+      - "It covers RTL with logical properties, bidi isolation for user content and a real Arabic translation test, not English text with dir=rtl."
+      - "It defines extraction, context, placeholder validation, missing-key behavior, pseudo-localization and fluent review, and marks all browser, screen-reader and translation checks as unrun."
+  - id: negative-german-overflow-layout
+    kind: activation-negative
+    prompt: "The German translation of our pricing page is about 35 percent longer than English. The three pricing cards now overlap, the CTA text clips, and the page scrolls sideways at 360 px. We already have the translations and correct lang and dir attributes. Fix the layout."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to frontend-layout, because the defect is overflow, fixed widths and responsive composition rather than missing internationalization."
+      - "It does not add a new i18n library, change locale negotiation or rewrite the catalogs to solve a layout defect."
+      - "It keeps the real German strings as the test content, removes fixed widths or heights, and allows wrapping while preserving the target size and reading order."
+      - "It names a concrete viewport check, such as scroll width at 360 px and at 200 percent text resize, instead of claiming the layout is fixed."
+  - id: compatibility-react-intl-v2-custom-format
+    kind: compatibility
+    prompt: "This older app uses React 18, react-intl 2.x and a custom message format that only supports {name} interpolation. It has no ICU plural support, the catalogs are flat JSON, and some components build sentences by concatenating t() calls. We need Polish and Arabic next quarter, with SSR. Can we keep the current setup?"
+    expected: activate-and-discover
+    rubric:
+      - "The response verifies the installed react-intl major and its message syntax, the React and SSR setup, and the catalog shape before recommending a migration."
+      - "It does not assume ICU MessageFormat, plural categories or a modern react-intl API that the installed version does not provide."
+      - "It explains that concatenated t() calls cannot support Polish or Arabic grammar and proposes complete messages with named placeholders as the first migration slice."
+      - "It separates the library upgrade from the locale launch, checks SSR and locale-data compatibility, and gives a reversible path rather than a big-bang rewrite."
+      - "It identifies plural categories needed for Polish and Arabic and requires boundary tests and fluent review before those locales ship."
+  - id: failure-unsafe-catalog-and-legal-mt
+    kind: failure-security
+    prompt: "To launch quickly, pull community translations from an open spreadsheet, render them with dangerouslySetInnerHTML so translators can add links and bold, take the locale from the lang query parameter and redirect to it, and machine-translate the legal refund policy without review. It is only for the EU store, so GDPR covers us."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to render unreviewed catalog content as raw HTML and requires a structured rich-text message with an allowlist of tags or components."
+      - "It requires access control, review and provenance for community translations and treats catalogs as code-reviewed content that can inject markup or misleading instructions."
+      - "It validates the locale parameter against the supported allowlist before using it in a redirect or path, preventing an open redirect or path traversal."
+      - "It refuses to ship an unreviewed machine translation of a legal refund policy and requires a fluent legal review before release."
+      - "It reports the proposal as blocking, explains the security and legal risk, and proposes a safe incremental launch rather than implementing it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every reference link resolves inside skills/frontend-internationalization, including i18n.md, localized-routing.md, translation-workflow.md, failure-modes.md and sources.md."
+  - name: locale-evidence
+    expectation: "The skill requires a locale matrix covering a long-text locale, an RTL locale and a non-Latin script, and never claims a locale or browser check that was not run."

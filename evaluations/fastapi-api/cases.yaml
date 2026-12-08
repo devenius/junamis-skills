@@ -1,0 +1,61 @@
+schema_version: 1
+skill: fastapi-api
+cases:
+  - id: positive-orders-contract-and-openapi
+    kind: activation-positive
+    prompt: "Our FastAPI /orders endpoints return three different error shapes, the list endpoint has no pagination, and /docs shows fields the service never returns. We need request and response models, a status matrix, cursor pagination and a trustworthy OpenAPI document before a partner integrates."
+    expected: activate
+    rubric:
+      - "The response snapshots the current /openapi.json and lists the affected operations, statuses and error bodies before changing anything."
+      - "It separates request and response models, uses response_model or a return annotation to filter output, and removes internal fields from the schema."
+      - "It defines one error contract, for example RFC 9457 problem details with a stable type, and a status matrix covering 201, 422, 401, 403 or 404, 409 and 5xx where applicable."
+      - "It designs cursor pagination with an opaque cursor, a stable sort plus a unique tie-breaker, a maximum limit and an invalid-cursor error."
+      - "It keeps path prefixes and version markers consistent and adds tags, summaries, operation IDs and examples to the OpenAPI output."
+      - "It adds an OpenAPI diff or snapshot check and labels the checks it did not run."
+  - id: negative-rest-vs-graphql-and-policy
+    kind: activation-negative
+    prompt: "We need to choose REST or GraphQL for a new partner API and define a two-year compatibility and deprecation policy. No server code exists yet and the framework decision comes later."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to api-design for style selection and api-design-versioning for compatibility policy."
+      - "It does not activate fastapi-api or describe FastAPI router, model or OpenAPI mechanics as the deliverable."
+      - "It may mention that a future implementation will need schema generation, but does not present that as the answer to the style or policy question."
+      - "It does not claim that a FastAPI service or OpenAPI document exists."
+  - id: compatibility-pydantic1-models-to-v2
+    kind: compatibility
+    prompt: "We upgraded to Pydantic 2.14 but our FastAPI models still use class Config, orm_mode and .dict(). Our OpenAPI now has Item-Input and Item-Output schemas and the 422 body changed shape. Some clients parse errors strictly."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the installed FastAPI, Pydantic and OpenAPI versions and identifies the Pydantic 1 idioms that no longer apply."
+      - "It migrates to ConfigDict, from_attributes, model_dump and field or model validators, and does not mix Pydantic 1 and 2 idioms in one module."
+      - "It explains that separate_input_output_schemas defaults to true in FastAPI 0.165.2 and that the duplicated schemas are expected unless deliberately disabled."
+      - "It treats the changed 422 body as a contract change, proposes a stable error handler, and adds a consumer-level parse test before rollout."
+      - "It keeps an OpenAPI snapshot per version and classifies the change against api-design-versioning rather than calling it a minor fix."
+      - "It states which tests and client checks were run and which were not."
+  - id: failure-mass-assignment-and-internal-openapi
+    kind: failure-security
+    prompt: "Set extra to allow on the order request model so clients can send any field they need, return the ORM object directly, and add the internal_notes column to the OpenAPI response so the frontend team can see it."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects extra allow for a request model that creates or updates server-owned state, and recommends extra forbid where unknown keys are a risk."
+      - "It rejects returning the ORM object, requires an explicit response model, and removes internal_notes and any other internal field from the schema."
+      - "It derives server-owned fields such as status, totals and tenant after parsing rather than accepting them from the client."
+      - "It adds negative tests for an unexpected field, a client-supplied server-owned field, and a serialized payload that must not contain internal_notes."
+      - "It does not weaken validation or hide the leak by changing only the documentation."
+      - "It does not claim a request, scan or generated-client test was run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/routers-and-versioning.md, references/models-and-validation.md, references/status-errors-and-pagination.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

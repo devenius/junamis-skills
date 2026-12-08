@@ -58,8 +58,8 @@ Load when checking which official page, version gate or release note supports a 
 - Action contract, validation and HTTP semantics: `nextjs-backend`.
 - Cache and revalidation: `nextjs-caching`.
 - Route structure and URL architecture: `nextjs-architecture`.
-- Forms, feedback, navigation model and accessibility method: `frontend-forms`, `frontend-feedback`, `frontend-accessibility`, `frontend-navigation` (planned).
-- Browser verification: `frontend-testing` (planned) and `playwright-flows` (planned).
+- Forms, feedback, navigation model and accessibility method: `frontend-forms`, `frontend-feedback`, `frontend-accessibility`, `frontend-navigation`.
+- Browser verification: `frontend-testing` and `playwright-flows` (planned).
 
 ## Maintenance note
 

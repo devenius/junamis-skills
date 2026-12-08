@@ -30,9 +30,9 @@ Deactivate when the task resolves to one child capability, or when the work belo
 | Situation | Use instead |
 |---|---|
 | Component state, props, composition, hydration or framework rendering | `frontend-components` and the detected framework skill |
-| Routes, breadcrumbs, deep links or focus management across navigation | `frontend-navigation` (planned) |
+| Routes, breadcrumbs, deep links or focus management across navigation | `frontend-navigation` |
 | A dedicated WCAG audit, screen-reader test plan or conformance report | `frontend-accessibility` |
-| Web Vitals, bundle size, image optimization or rendering profiles | `frontend-performance` (planned) |
+| Web Vitals, bundle size, image optimization or rendering profiles | `frontend-performance` |
 | Visual language, typography scale, brand or interaction design | `ui-ux-design` (planned) |
 | Form persistence, authentication, authorization, CSRF or server validation | `backend`, `authentication-authorization`; `security-web-security` |
 | One narrow concern such as a form label, a cascade conflict or a card grid | The matching child skill directly |
@@ -144,8 +144,8 @@ Load only what the task needs; none is mandatory.
 - Children: `html-css-html`, `html-css-css`, `html-css-layouts`, `html-css-motion` (all ready in this repository). Select by the table above.
 - `frontend`: broader UI implementation, framework detection and component conventions. Load when the task needs application-level composition.
 - `frontend-accessibility`: a dedicated audit, assistive-technology test plan or conformance report. Load when accessibility is the deliverable, not a quality gate.
-- `frontend-performance` (planned): measured Web Vitals, bundles or rendering budgets.
-- `frontend-components`: component contracts. `frontend-navigation` (planned): routing behavior.
+- `frontend-performance`: measured Web Vitals, bundles or rendering budgets.
+- `frontend-components`: component contracts. `frontend-navigation`: routing behavior.
 - `software-engineering`: risk, verification and reporting discipline when the change is part of a larger engineering task.
 - `testing-end-to-end`: browser-test strategy and stable selectors when the acceptance path needs automation.
 

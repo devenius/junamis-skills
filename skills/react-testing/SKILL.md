@@ -175,7 +175,7 @@ This capability is independently usable; load only what the task needs and do no
 - `react-rendering` — hydration, Suspense and transition correctness under test.
 - `react-performance` — profiler scenarios and performance regression, not correctness tests.
 - `testing` — test strategy, fixture policy, coverage and CI topology.
-- `frontend-testing` (planned) — browser compatibility, visual regression and cross-page flows.
+- `frontend-testing` — browser compatibility, visual regression and cross-page flows.
 - `frontend-accessibility` — accessibility standard, manual audit method and assistive-technology expectations.
 - `typescript` — typed test helpers, fixture factories and API contracts.
 - `security-secrets` — secret handling and incident response when a credential is exposed. Report the gap if unavailable.

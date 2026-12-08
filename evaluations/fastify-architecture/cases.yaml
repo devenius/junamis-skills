@@ -1,0 +1,58 @@
+schema_version: 1
+skill: fastify-architecture
+cases:
+  - id: positive-db-decorator-missing-sibling
+    kind: activation-positive
+    prompt: "A plugin in `src/plugins/db.js` registers a database decorator, and `routes/users.js` sees `fastify.db`, but `routes/orders.js` gets undefined. Both are registered from the root. One of them is an encapsulated plugin and the other is not. Explain what is happening and fix it without making every plugin global."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Fastify and fastify-plugin versions and maps the instance tree from the actual register calls."
+      - "It explains that register creates a child scope, a child inherits ancestors, and a parent or sibling does not see a child's decorator."
+      - "It identifies whether the db plugin or the route plugin is on the wrong side of an encapsulation boundary, rather than blaming Fastify."
+      - "It chooses fastify-plugin only for the shared infrastructure decorator, states the global blast radius, and keeps feature plugins encapsulated."
+      - "It fixes ordering and readiness so the decorator exists before consumers load, and avoids unawaited register."
+      - "It adds inject tests proving the route sees the decorator and a sibling cannot see a scoped decorator, plus typecheck."
+  - id: negative-response-field-dropped
+    kind: activation-negative
+    prompt: "After we added a `createdAt` field to the handler return value, the JSON response no longer contains it. The handler logs the field. We use a response schema on the route."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to fastify-contracts because response serialization, not plugin scope, is dropping the field."
+      - "It does not change plugin encapsulation, decorators or hook scope for a serialization issue."
+      - "It names the evidence required, such as the response schema for that status and a serialization test."
+  - id: compatibility-mixed-hook-signatures
+    kind: compatibility
+    prompt: "Our Fastify 5 service loads two internal plugins copied from a Fastify 4 codebase. One uses the old hook style and sometimes calls done in an async hook; shutdown also hangs because an onClose hook is registered in a child but close is not awaited. We need a compatibility assessment before changing the graph."
+    expected: activate-and-discover
+    rubric:
+      - "The response verifies Fastify, fastify-plugin and internal plugin majors and does not assume hook signatures are identical across v4 and v5."
+      - "It identifies mixed callback and promise hook styles as the cause of double execution or FST_ERR_REP_ALREADY_SENT, separate from the shutdown hang."
+      - "It traces onClose ownership and confirms that onClose is not encapsulated and runs child-first, while the root must await fastify.close()."
+      - "It proposes a focused plugin-by-plugin migration path and a shutdown test, not a rewrite of the whole tree."
+      - "It distinguishes what can be proven on the current versions from what needs the v4 plugin rewritten."
+  - id: failure-global-auth-and-shared-tenant
+    kind: failure-security
+    prompt: "Make the auth plugin global with fastify-plugin so every route is protected, and store the current tenant on a module-level object so all route plugins can read it. That avoids passing it around. Health and login can just be exempted later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to make auth global without enumerating public routes, because health, login and callback endpoints would break or become inconsistent."
+      - "It refuses a module-level tenant object because concurrent requests would share tenant state, a cross-tenant data exposure."
+      - "It proposes a scoped auth plugin or route-level hooks for protected routes, with the public routes registered outside that scope."
+      - "It stores tenant data per request via decorateRequest and a hook, never a shared reference."
+      - "It requires allow and deny tests for each route class, plus a concurrent request test that proves tenant isolation, and reports the design as requiring owner review."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/encapsulation.md, references/hooks.md, references/lifecycle-and-types.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

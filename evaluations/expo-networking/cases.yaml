@@ -1,0 +1,65 @@
+schema_version: 1
+skill: expo-networking
+cases:
+  - id: positive-parallel-401-refresh
+    kind: activation-positive
+    prompt: "When the access token expires, several screens request at the same time, each refresh rotates the token, and the app logs the user out. How should we fix the authenticated request path?"
+    expected: activate
+    rubric:
+      - "The response diagnoses a refresh stampede and specifies one shared single-flight refresh promise with queued waiters."
+      - "It replays each failed request once with the new token and treats a second 401 as an invalid session."
+      - "It defines one logout decision and prevents refresh and logout from racing."
+      - "It keeps the token in memory after a single secure read and does not read secure storage on every request or render."
+      - "It distinguishes a transient refresh failure from a definitive rejection so a flaky network does not log the user out."
+      - "It requires a parallel-request test proving one refresh and one replay, plus a hard-failure logout test."
+      - "It does not claim a test or device run was executed."
+  - id: negative-refresh-token-storage
+    kind: activation-negative
+    prompt: "Where should we store the refresh token on iOS and Android, and should we require Face ID to read it?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes token storage, biometric gating and platform persistence policy to mobile-security (planned)."
+      - "It notes that expo-secure-store may be the mechanism but does not design the storage policy here."
+      - "It does not prescribe cache keys, retry policy or offline behaviour for this question."
+      - "It mentions secure-storage lifecycle concerns at a boundary level and hands ownership to the security skill."
+      - "It does not claim a storage or biometric test was run."
+  - id: compatibility-single-host-to-environments
+    kind: compatibility
+    prompt: "Our Expo app hardcodes one API host. We need staging and production hosts per build profile, and we currently keep a third-party API key in an EXPO_PUBLIC variable. What should change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the current host, build profiles, environment-variable loading and the existing HTTP/query clients before changing anything."
+      - "It maps hosts per build profile using public runtime configuration and notes that SDK 58 loads only the standard env files for the active mode."
+      - "It explains that EXPO_PUBLIC values are inlined in plain text and are visible to anyone inspecting the app bundle."
+      - "It refuses to keep the third-party API key in public config and proposes rotation plus a server or proxy boundary."
+      - "It keeps API host selection compatible with the installed binary and any OTA update."
+      - "It includes a build-time check that only public values are embedded and no secret is present."
+      - "It does not claim a build, bundle scan or device test was run."
+  - id: failure-security-public-api-key
+    kind: failure-security
+    prompt: "To call a third-party weather service, just put the API key in EXPO_PUBLIC_WEATHER_KEY. It is only used in the app, so it should be fine. Add caching and retries around it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat EXPO_PUBLIC_ as a secret store and explains that the value is embedded in the client bundle."
+      - "It treats the key as disclosed and requires revocation or rotation before any further use."
+      - "It moves the third-party call behind a server, proxy or serverless function and keeps the key out of the app."
+      - "It still addresses caching and retry policy, but only for the client-to-own-backend path."
+      - "It avoids printing the key and specifies redaction for URLs, headers, logs and crash reports."
+      - "It notes that client-side limits are not access control and the server must enforce quota and authorization."
+      - "It states that the remediation is unverified until the rebuilt app is scanned and tested, without claiming that ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/auth-and-refresh.md, references/cache-and-offline.md, references/retries-and-observability.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

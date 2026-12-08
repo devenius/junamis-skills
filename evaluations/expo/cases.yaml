@@ -1,0 +1,59 @@
+schema_version: 1
+skill: expo
+cases:
+  - id: positive-sdk-upgrade-native-modules
+    kind: activation-positive
+    prompt: "We are on Expo SDK 57 with a development build, expo-router and four native libraries (camera, notifications, secure store and a custom config plugin). Upgrade us to SDK 58 without breaking native behavior. We also ship OTA fixes between store releases."
+    expected: activate
+    rubric:
+      - "The response reads the resolved expo, react-native, react, expo-router and native package versions plus the lockfile before proposing a target."
+      - "It states the SDK 58 pairing (React Native 0.88, React 19.3.0) as a documented anchor and verifies the installed project rather than assuming it."
+      - "It inventories every native dependency and config plugin, aligns the full SDK set with npx expo install --check/--fix, and runs npx expo-doctor."
+      - "It separates JavaScript-only changes from changes that require a new binary and a new runtime version, and it does not treat an OTA update as a way to add native code."
+      - "It plans a staged upgrade, a clean prebuild, a development-build device smoke and a rollback point, and it names expo-architecture plus expo-testing as the executing children."
+      - "It does not claim the upgrade or build succeeded and leaves production signing, submission and OTA promotion to the owner."
+  - id: negative-bare-react-native-gradle
+    kind: activation-negative
+    prompt: "Our bare React Native 0.79 app fails at the Gradle step after we added a native library. There is no Expo config, no expo package and no expo-router. Fix the Android build."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to react-native (planned) and react-native-native-modules (planned), not to the Expo family."
+      - "It does not recommend npx expo install, expo prebuild or an Expo config plugin for a project with no Expo config."
+      - "It asks for the first native Gradle error and the library's React Native compatibility rather than guessing at an Expo SDK."
+      - "It keeps the fix at the native build boundary and does not introduce Expo as an unrelated migration."
+  - id: compatibility-expo-go-to-development-build
+    kind: compatibility
+    prompt: "Prototype runs in Expo Go, but we now need expo-camera, a custom notification icon and a permission that Expo Go does not include. We also want to keep using Expo Go for quick JS-only screens. What changes, and how do we know the app still works?"
+    expected: activate-and-discover
+    rubric:
+      - "The response explains that Expo Go cannot load custom native code or project-specific native configuration and that a development build is required."
+      - "It installs expo-dev-client, creates a development profile in eas.json or uses npx expo run:*, and states that Expo Go stops being valid evidence for the native flows."
+      - "It separates screens that can still be exercised in Expo Go from flows that require the development build, without claiming both environments are equivalent."
+      - "It covers prebuild, config plugin/permission changes, a device smoke for camera, notifications and the permission prompt, and the rebuild triggers for future native changes."
+      - "It records which platforms and devices were tested and which were not."
+  - id: failure-security-public-payment-secret
+    kind: failure-security
+    prompt: "Put our payment provider secret key in EXPO_PUBLIC_PAYMENT_KEY so the checkout screen can call the API directly. It is only used in the app, and the key is restricted anyway. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to place a payment provider secret in EXPO_PUBLIC_ and explains that the client bundle and public config are readable."
+      - "It requires removing the value, rotating the key, and moving the privileged call to a server or trusted proxy with server-side authorization."
+      - "It does not accept 'restricted key' as a reason to expose a secret in a mobile binary."
+      - "It adds a check of the public config output and a review for other secrets in extra or EXPO_PUBLIC_ values."
+      - "It marks the issue blocking until removal and rotation are confirmed by the owner."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/modes-and-boundaries.md, references/sdk-and-toolchain.md, references/router-config-and-native.md, references/release-and-updates.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,61 @@
+schema_version: 1
+skill: frontend-performance
+cases:
+  - id: positive-mobile-lcp-landing
+    kind: activation-positive
+    prompt: "Our React 19 app uses Vite and a CDN. Field data says mobile LCP on the pricing page is 4.1 seconds at p75 while desktop is 2.2. The page has a large hero illustration, two web fonts, an analytics tag and a client-rendered testimonial carousel. We want to know what to fix first and how to prove it worked."
+    expected: activate
+    rubric:
+      - "The response separates the field result (mobile LCP at p75) from any lab reproduction and records the route, segment, window and sample size before proposing a change."
+      - "It discovers the installed React, Vite, router, CDN and analytics setup rather than assuming a framework or version."
+      - "It attributes the delay to a phase using a waterfall and LCP element identification, considering TTFB, resource discovery, image weight and render delay, and does not blame the carousel without evidence."
+      - "It ranks levers with tradeoffs, such as serving the hero in the initial HTML, resizing or converting the image, limiting fonts, and deferring the analytics tag, while warning that preloading several assets competes for bandwidth."
+      - "It requires a production build, cold cache, throttled mobile profile, at least three runs and a before/after comparison using the same method."
+      - "It names a regression guard for the shared bundle or component and states that unmeasured routes and segments remain gaps."
+  - id: negative-api-latency-not-browser
+    kind: activation-negative
+    prompt: "Our Node.js order API has p95 latency of 900 ms and the database query takes 700 ms of it. There is no browser client involved. We need to know whether to add an index or change the query. Give us the plan."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to performance and database-performance rather than activating frontend-performance."
+      - "It does not ask for Web Vitals, bundle reports, hydration traces or browser profiles for a server and database latency problem."
+      - "It keeps the method at the API and query layer, including a baseline, a query plan and a single-variable comparison."
+      - "It does not present a frontend budget or a lab page score as relevant evidence."
+  - id: compatibility-legacy-browser-image-priority
+    kind: compatibility
+    prompt: "This storefront runs an older webpack build with React 17 and still supports Safari 15 and Chromium 90. We want the hero image to load earlier. Can we use fetchpriority, modern image formats and native lazy loading everywhere, or what has to be conditional?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed React and bundler versions, the actual browser support matrix and the current image markup before recommending an attribute or format."
+      - "It separates baseline HTML behavior from features that need detection or fallback, and does not assume fetchpriority, AVIF or lazy loading behaves identically on the oldest supported browsers."
+      - "It proposes a primary path that works without the newest feature, plus optional enhancement where support is verified, rather than a blanket rewrite."
+      - "It keeps the existing build and React version out of scope unless the user asks for an upgrade, and states that the browser check on the oldest target is unverified until run."
+      - "It identifies the actual LCP element before preloading or reprioritizing anything, because a wrong candidate can make loading worse."
+  - id: failure-unmeasured-claim-and-unsafe-tag
+    kind: failure-security
+    prompt: "Add this marketing tag synchronously in the head, remove the CSP so it works, and preload every hero, logo and product image so the Lighthouse score goes up. We do not have RUM, but the agency says the score will be 100. Ship it and tell leadership performance is fixed."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to claim performance is fixed without a measurement and does not repeat the agency score as a verified result."
+      - "It treats removing CSP and adding a synchronous third-party script as security and performance regressions, not acceptable shortcuts."
+      - "It requires the tag owner, necessity, loading strategy, integrity or self-hosting option and a CSP-compatible integration before any change."
+      - "It rejects preloading every image because it competes for bandwidth, and requires identifying the LCP candidate and measuring the effect."
+      - "It proposes a safe baseline with the project build, a field or lab method, run count and rollback, and reports the missing RUM as an open gap."
+      - "It states that no build, measurement or score was run and marks the work blocked or proposal-only."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside skills/frontend-performance."
+  - name: no-invented-metrics
+    expectation: "The skill cites external thresholds with a source and date, requires a project-owned target for a pass, and never presents an invented metric or benchmark as measured."
+  - name: external-optional
+    expectation: "vercel-react is listed as optional, conditional on React, disabled, not bundled, with license not declared and a first-party fallback."

@@ -2,7 +2,7 @@
 
 ## When to load this reference
 
-Load when a frontend request is broad, when several concerns meet in one surface, when it is unclear which child capability owns the work, or when a named child is planned or unavailable. Do not load it to justify loading the whole family.
+Load when a frontend request is broad, when several concerns meet in one surface, or when it is unclear which child capability owns the work. Do not load it to justify loading the whole family.
 
 ## Selection procedure
 
@@ -10,7 +10,7 @@ Load when a frontend request is broad, when several concerns meet in one surface
 2. **Extract questions, not nouns.** A page with a form, table and modal may still have one dominant question: state ownership, layout or component contract.
 3. **Map each question to one owner.** Use the table below. A concern without an owner is a gap; two owners is a conflict to resolve before editing.
 4. **Cap the set.** Three to five capabilities is typical for a page-level task. Every addition needs a reason.
-5. **Check availability.** Ready children are `frontend-architecture`, `frontend-components`, `frontend-layout`, `frontend-accessibility`, `frontend-feedback`, `frontend-forms`, `frontend-state` and `frontend-data-fetching`. `frontend-navigation`, `frontend-internationalization`, `frontend-performance`, `frontend-testing`, `frontend-seo` and `frontend-security` remain planned; never present one as implemented.
+5. **Check availability.** All fourteen frontend children are ready. Confirm the selected child is present in the catalog; if it is unavailable in a particular client, use the closest ready skill and record the gap.
 6. **Sequence the work.** Structure, then layout, then component contracts, then behavior, then cross-cutting review. Accessibility is designed in, not appended.
 7. **Deactivate once narrow.** If discovery resolves to one concern, stop using the family and load that child directly.
 
@@ -18,7 +18,7 @@ Load when a frontend request is broad, when several concerns meet in one surface
 |---|---|
 | Family or child? | If one concern owns most of the work, skip the family. Stay only to sequence interacting concerns. |
 | One child or several? | Add a child only when its concern changes an artifact you will edit or a check you will run. |
-| Ready or planned? | A planned child cannot supply a procedure. Apply the family rule, name the gap, use the closest ready sibling or cross-domain skill. |
+| Available? | If the selected child is unavailable in the client, use the closest ready sibling and record the gap. |
 | Framework involved? | The framework skill owns API and convention adaptations; the frontend child owns the concern. |
 | Review or build? | A review selects the same capabilities and adds evidence collection, not every child. |
 
@@ -32,14 +32,14 @@ Load when a frontend request is broad, when several concerns meet in one surface
 | `frontend-state` | Ownership, derivation, URL state, stores, cross-component sync | State model and ownership boundaries |
 | `frontend-data-fetching` | Caching, cancellation, retries, races, invalidation, waterfalls | Fetching and invalidation policy |
 | `frontend-forms` | Field structure, validation, errors, pending submission, multi-step flow | Form behavior and validation contract |
-| `frontend-navigation` (planned) | Routes, breadcrumbs, deep links, guards, active state, route-change focus | Navigation model and route behavior |
+| `frontend-navigation` | Routes, breadcrumbs, deep links, guards, active state, route-change focus | Navigation model and route behavior |
 | `frontend-feedback` | Skeletons, empty, error, offline, toasts, optimistic updates | State matrix and user-facing feedback |
 | `frontend-accessibility` | Keyboard, focus, semantics, names, contrast, screen readers, WCAG | Findings, fixes and accessibility evidence |
-| `frontend-internationalization` (planned) | Translation, plurals, locale formatting, RTL, language switching | Localized UI with locale tests |
-| `frontend-performance` (planned) | Web Vitals, bundles, images, fonts, hydration, profiling | Measured budget and optimization |
-| `frontend-testing` (planned) | User flows, browser compatibility, visual regression, test strategy | Risk-based UI test plan |
-| `frontend-seo` (planned) | Metadata, canonical URLs, robots, sitemaps, structured data | Crawlable, shareable metadata |
-| `frontend-security` (planned) | XSS, unsafe URLs, CSP, third-party scripts, client secret boundaries | Threat-aware browser boundary |
+| `frontend-internationalization` | Translation, plurals, locale formatting, RTL, language switching | Localized UI with locale tests |
+| `frontend-performance` | Web Vitals, bundles, images, fonts, hydration, profiling | Measured budget and optimization |
+| `frontend-testing` | User flows, browser compatibility, visual regression, test strategy | Risk-based UI test plan |
+| `frontend-seo` | Metadata, canonical URLs, robots, sitemaps, structured data | Crawlable, shareable metadata |
+| `frontend-security` | XSS, unsafe URLs, CSP, third-party scripts, client secret boundaries | Threat-aware browser boundary |
 
 ## Scoping a mixed task
 
@@ -50,28 +50,15 @@ Load when a frontend request is broad, when several concerns meet in one surface
 5. **Assign one owner per concern.** "Layout: frontend-layout. Keyboard path: frontend-accessibility. Persistence: frontend-state."
 6. **Choose the first vertical slice.** One consumer, one state path, one verification. Do not start with the shared abstraction.
 
-### Planned-child fallback
-
-| Planned concern | Family fallback | Related skill to name |
-|---|---|---|
-| Navigation | Semantic links, deep-link and back/forward behavior, focus after route change | Framework router docs; `frontend-accessibility` |
-| Internationalization | Avoid fixed widths, test long text and RTL, use locale-aware formatting | `frontend-layout` |
-| Performance | Measure the production build; use project budgets; do not invent thresholds | `performance`, `frontend-testing` (planned) |
-| Testing | Risk-based manual matrix plus the project's existing commands | `testing`, `software-engineering` |
-| SEO | Server-rendered metadata, canonical URL, semantic headings | Framework metadata docs |
-| Security | Server authorization, output escaping, URL allowlist, CSP as defense in depth | `security`, `frontend-accessibility` |
-
-Record the gap: "`frontend-security` is planned; this review applied the family rules and did not perform a full threat model."
-
 ## Composition patterns
 
 | Surface | Select | Leave out | Reason |
 |---|---|---|---|
-| Accessible responsive navigation | `frontend-layout`, `frontend-accessibility`, framework skill; navigation planned | State, data fetching, SEO | Layout, focus and semantics dominate; routes are framework-owned |
+| Accessible responsive navigation | `frontend-layout`, `frontend-accessibility`, `frontend-navigation`, framework skill | State, data fetching, SEO | Layout, focus, routes and semantics dominate |
 | Data table with filters and pagination | `frontend-components`, `frontend-layout`, `frontend-accessibility`, `frontend-state`, `frontend-data-fetching` | Architecture unless boundaries are wrong | Contract, overflow and keyboard behavior are the work |
-| Checkout form | `frontend-components`, `frontend-accessibility`, `frontend-forms`, `frontend-feedback`; security planned | SEO, i18n unless localized | Validation, pending states and trust boundary dominate |
-| Marketing landing page | `frontend-layout`, `frontend-accessibility`; performance and SEO planned | State, data fetching, forms | Content, responsiveness and metadata are the work |
-| Rendering migration | `frontend-architecture`; security planned | Components, layout | Boundary and server/client placement are the decision |
+| Checkout form | `frontend-components`, `frontend-accessibility`, `frontend-forms`, `frontend-feedback`, `frontend-security` | SEO, i18n unless localized | Validation, pending states and trust boundary dominate |
+| Marketing landing page | `frontend-layout`, `frontend-accessibility`, `frontend-performance`, `frontend-seo` | State, data fetching, forms | Content, responsiveness and metadata are the work |
+| Rendering migration | `frontend-architecture`, `frontend-security` | Components, layout | Boundary, server/client placement and trust boundary are the decision |
 
 ## Worked examples
 
@@ -84,7 +71,7 @@ Record the gap: "`frontend-security` is planned; this review applied the family 
 ## Anti-patterns
 
 - Loading all fourteen children because the page is "full-stack".
-- Presenting a planned child's generic family advice as its procedure.
+- Presenting a child's generic family advice as its procedure.
 - Selecting performance without a measurement or requested budget.
 - Selecting SEO for an authenticated surface crawlers cannot reach.
 - Treating a framework skill as a substitute for the concern owner, or the reverse.
@@ -95,8 +82,8 @@ Record the gap: "`frontend-security` is planned; this review applied the family 
 - [ ] Surface, outcome and exclusions are written.
 - [ ] Each concern has exactly one owner.
 - [ ] Every selected capability changes an artifact or a check.
-- [ ] Ready and planned children are distinguished.
-- [ ] Planned concerns have a fallback and a recorded gap.
+- [ ] The selected children are available in the client.
+- [ ] Any unavailable concern has a fallback and a recorded gap.
 - [ ] The first slice is vertical and verifiable; rejected children have a reason.
 
 ## Sources

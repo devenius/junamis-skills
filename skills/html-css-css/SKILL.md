@@ -34,7 +34,7 @@ Activate when:
 | Component props, variants, state and framework styling conventions | `frontend-components` and the framework skill |
 | A broad visual redesign or design-system decision | `ui-ux-design` (planned) |
 | Build configuration, PostCSS plugins or bundler CSS splitting | The detected bundler/build skill |
-| A measured performance regression from CSS size or selectors | `frontend-performance` (planned) |
+| A measured performance regression from CSS size or selectors | `frontend-performance` |
 
 ## Project discovery
 
@@ -209,7 +209,7 @@ Complete when the intended rule wins for the right reason, computed values match
 - `html-css-motion` — transitions and animation that depend on these properties.
 - `frontend-components` — component variants and styling contracts.
 - `ui-ux-design` (planned) — token and visual-language decisions.
-- `frontend-performance` (planned) — measured CSS and rendering cost.
+- `frontend-performance` — measured CSS and rendering cost.
 - `security-web-security` — CSP and injection defense.
 - `software-engineering` — scoped change and verification discipline.
 

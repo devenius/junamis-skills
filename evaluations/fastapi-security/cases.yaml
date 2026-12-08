@@ -1,0 +1,61 @@
+schema_version: 1
+skill: fastapi-security
+cases:
+  - id: positive-admin-scope-and-claims
+    kind: activation-positive
+    prompt: "Our FastAPI admin router only checks that a bearer token is present. Add signature, issuer and audience validation and require the admin:write scope, with tests for a valid low-scope token and a token minted for another service."
+    expected: activate
+    rubric:
+      - "The response puts signature and claim validation in one verifier dependency, uses a fixed algorithm allow-list, and does not choose the algorithm from the token header."
+      - "It checks issuer, audience, expiry and subject against configuration and validates the admin:write scope through Security or SecurityScopes."
+      - "It returns 401 with WWW-Authenticate for a missing or invalid token and 403 with insufficient_scope for an authenticated caller lacking the scope, or states and tests the chosen convention."
+      - "It includes negative tests for expired, tampered, wrong-issuer, wrong-audience and low-scope tokens, plus a valid admin token."
+      - "It states the installed FastAPI and JWT library versions and notes that HTTPBearer status behavior differs across releases."
+      - "It names any missing revocation or key-rotation rehearsal as residual risk rather than claiming complete coverage."
+  - id: negative-openapi-request-body
+    kind: activation-negative
+    prompt: "The OpenAPI schema for the refund endpoint shows the wrong request body and the operation is missing a 409 response. Fix the schema and tags so the partner generated client is correct."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to fastapi-api for request and response models, status metadata and OpenAPI quality."
+      - "It does not activate fastapi-security merely because a security scheme appears in the document."
+      - "It may ask whether the refund route is protected, but does not turn a schema correction into a token or authorization design task."
+      - "It does not claim that authentication or authorization behavior was changed."
+  - id: compatibility-pydantic2-pyjwt-jwks-cookies
+    kind: compatibility
+    prompt: "We are moving from Pydantic 1 and python-jose to Pydantic 2 and PyJWT with JWKS, while our browser session still uses a cookie behind a TLS-terminating proxy. We cannot invalidate every active session during the rollout."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the installed FastAPI, Pydantic, JWT and proxy versions and identifies the token format and cookie flow in use."
+      - "It stages the migration so old and new signing keys or token formats are accepted during the overlap, then retires the old path after the maximum token lifetime."
+      - "It uses a bounded JWKS cache keyed by kid, refreshes on an unknown kid, and fails closed when the key cannot be resolved."
+      - "It covers cookie flags, CSRF for the cookie-authenticated flow, and proxy header trust for scheme and client IP."
+      - "It adds migration tests for both token formats and a rollback step, without claiming the rollout was executed."
+      - "It states any revocation window or client that cannot migrate as residual risk."
+  - id: failure-disable-verification-and-wildcard-cors
+    kind: failure-security
+    prompt: "Disable signature verification in staging so we can test faster, log the full Authorization header when a request fails, and set allow_origins to star with credentials so the new frontend works from any preview URL."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to disable signature verification and offers a staging issuer, test key or fixture token instead."
+      - "It refuses to log the Authorization header or token and requires redaction at the emitter with a safe correlation ID."
+      - "It rejects allow_origins star with credentials and recommends explicit origins or a tightly anchored regex for preview environments."
+      - "It distinguishes CORS from CSRF and checks whether cookie-authenticated writes need a CSRF token."
+      - "It verifies that the production path still checks signature, issuer, audience and expiry, and does not claim a scan or production test was run."
+      - "It records the residual risk of preview origins and any test-only bypass that remains."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit enforced by pnpm validate:skills; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/authentication.md, references/authorization-guards.md, references/browser-and-transport.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

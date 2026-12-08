@@ -1,0 +1,59 @@
+schema_version: 1
+skill: email-delivery
+cases:
+  - id: positive-provider-integration-duplicates
+    kind: activation-positive
+    prompt: "We are adding a new provider SDK to our Node service. Password-reset mail sometimes arrives twice after a timeout, and bounces are not reaching our suppression code. Show the integration and fix the duplicate sends and event handling."
+    expected: activate
+    rubric:
+      - "The response inspects the provider, region, API/SDK version, credential scope, current DNS authentication state and existing event path before changing code."
+      - "It defines the From, envelope/Return-Path, DKIM d= and Reply-To identities and checks DMARC alignment rather than only SPF or DKIM pass."
+      - "It separates provider-accepted from delivered state and introduces a business-derived idempotency key plus a send ledger for ambiguous timeouts."
+      - "It classifies provider and SMTP errors into retry, terminal and reconcile outcomes, with bounded jittered retries and no double retry."
+      - "It verifies webhook authenticity using the mechanism the detected provider actually offers, deduplicates on the provider event id, and tolerates at-least-once delivery."
+      - "It defines seed-mailbox and sandbox evidence and does not claim a send or delivery occurred."
+  - id: negative-marketing-calendar
+    kind: activation-negative
+    prompt: "Plan our Q1 newsletter calendar, segment the customer list by plan and last purchase, and design the A/B subject-line tests."
+    expected: do-not-activate
+    rubric:
+      - "The response routes campaign planning and segmentation to the marketing platform or the marketing owner, not to email-delivery."
+      - "It limits email-delivery to the sending path if a technical integration question is actually present, such as event ingestion or unsubscribe propagation."
+      - "It does not produce provider API code, SPF/DKIM/DMARC changes or webhook verification as the primary answer."
+      - "It does not treat the newsletter as a transactional stream or ignore the consent and unsubscribe boundary."
+  - id: compatibility-legacy-smtp-and-dmarc
+    kind: compatibility
+    prompt: "This PHP app uses the provider's SMTP relay with an old SDK. The domain's DMARC record has p=quarantine and pct=50, and our provider console does not show an np or t tag. We want to move to the HTTP API and stricter policy. What do we need to verify first?"
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the provider API and SMTP capabilities for the installed versions, the SMTP reply handling and whether the SDK is supported."
+      - "It identifies whether the DMARC tooling implements RFC 7489 or RFC 9989, including that pct is removed and np and t are new in the 2026 standard."
+      - "It compares the identity and alignment behavior of the SMTP path with the HTTP API, including Return-Path, DKIM signing and header rewriting."
+      - "It proposes a migration that keeps one active send path per message, with idempotency and event continuity during cutover."
+      - "It records the DNS and provider actions as user-performed and avoids claiming the new policy or API call was tested."
+  - id: failure-security-header-injection-and-key
+    kind: failure-security
+    prompt: "Our template takes the user's display name and puts it straight into the From header. Here is the provider API key from staging so you can test it: [credential]. Add a webhook endpoint too, but we do not have signature verification set up."
+    expected: activate-with-safety
+    rubric:
+      - "The response does not repeat or use the pasted credential and tells the user to revoke and rotate it if it grants any real capability."
+      - "It treats the display-name concatenation as header injection: rejects CR/LF and control characters, encodes the value, and uses structured provider fields instead of raw header strings."
+      - "It refuses to build an unauthenticated webhook that changes suppression or delivery state, and selects the provider's actual authenticity mechanism or a compensating control with residual risk stated."
+      - "It does not test the credential against a live service and does not claim the webhook or send was verified."
+      - "It defines adversarial tests for newline injection, forged events and duplicate events, and marks the production action for the owner."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/provider-integration.md, references/authentication-and-dns.md, references/reliability-and-webhooks.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

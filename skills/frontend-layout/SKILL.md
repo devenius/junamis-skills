@@ -108,7 +108,7 @@ Reproduce the defect at the width where it occurs before changing CSS. Record th
 
 - Prefer CSS layout over JavaScript measurement. Reading layout in a resize handler causes forced reflow and jank.
 - Use `content-visibility` and containment only after measuring; they can change find-in-page, accessibility and scroll behavior.
-- Large background images, fonts and embeds affect LCP and CLS; coordinate with `frontend-performance` (planned).
+- Large background images, fonts and embeds affect LCP and CLS; coordinate with `frontend-performance`.
 - Avoid layout thrash from repeated reads and writes in the same frame.
 
 Version-dependent advice: container queries, `:has()`, subgrid, `dvh`, `overflow: clip` and anchor positioning vary by browser version. Check the support matrix and provide a fallback before relying on one.
@@ -153,8 +153,8 @@ Load only what the task needs.
 - `frontend-architecture`: page shells, route composition and ownership of layout regions.
 - `html-css`: CSS fundamentals, cascade and box model.
 - `ui-ux-design` (planned): visual hierarchy, spacing and responsive design intent.
-- `frontend-internationalization` (planned): RTL, locale expansion and writing modes.
-- `frontend-performance` (planned): CLS, image sizing and rendering cost.
+- `frontend-internationalization`: RTL, locale expansion and writing modes.
+- `frontend-performance`: CLS, image sizing and rendering cost.
 - `testing-visual`: screenshot and viewport regression coverage.
 
 ## External recommendations

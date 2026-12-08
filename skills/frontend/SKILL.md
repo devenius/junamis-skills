@@ -84,23 +84,23 @@ Also read the project's conventions. Existing patterns beat generic advice unles
 | `frontend-state` | State ownership, derivation, URL state, stores or cross-component synchronization is the question. | State model and ownership boundaries. |
 | `frontend-data-fetching` | Caching, cancellation, retries, races, invalidation or request waterfalls are the question. | Fetching and invalidation policy. |
 | `frontend-forms` | Field structure, validation, errors, pending submission or multi-step flows are the question. | Form behavior and validation contract. |
-| `frontend-navigation` (planned) | Routes, breadcrumbs, deep links, guards, active state or route-change focus is the question. | Navigation model and route behavior. |
+| `frontend-navigation` | Routes, breadcrumbs, deep links, guards, active state or route-change focus is the question. | Navigation model and route behavior. |
 | `frontend-feedback` | Skeletons, empty states, errors, offline behavior, toasts or optimistic updates are the question. | State matrix and user-facing feedback. |
 | `frontend-accessibility` | Keyboard, focus, semantics, names, contrast, screen readers or WCAG conformance is the question. | Findings, fixes and accessibility evidence. |
-| `frontend-internationalization` (planned) | Translation, plurals, locale formatting, RTL or language switching is the question. | Localized UI with locale tests. |
-| `frontend-performance` (planned) | Web Vitals, bundles, images, fonts, hydration or runtime profiling is the question. | Measured budget and optimization. |
-| `frontend-testing` (planned) | User flows, browser compatibility, visual regression or component test strategy is the question. | Risk-based UI test plan. |
-| `frontend-seo` (planned) | Metadata, canonical URLs, robots, sitemaps or structured data is the question. | Crawlable, shareable page metadata. |
-| `frontend-security` (planned) | XSS, unsafe URLs, CSP, third-party scripts or client secret boundaries is the question. | Threat-aware browser boundary. |
+| `frontend-internationalization` | Translation, plurals, locale formatting, RTL or language switching is the question. | Localized UI with locale tests. |
+| `frontend-performance` | Web Vitals, bundles, images, fonts, hydration or runtime profiling is the question. | Measured budget and optimization. |
+| `frontend-testing` | User flows, browser compatibility, visual regression or component test strategy is the question. | Risk-based UI test plan. |
+| `frontend-seo` | Metadata, canonical URLs, robots, sitemaps or structured data is the question. | Crawlable, shareable page metadata. |
+| `frontend-security` | XSS, unsafe URLs, CSP, third-party scripts or client secret boundaries is the question. | Threat-aware browser boundary. |
 
-Do not load every child. Never present a planned child as implemented; apply this family's rules and record the gap.
+Do not load every child. If a child is unavailable, apply this family's rules and record the gap.
 
 ### Composition examples
 
-- Accessible responsive navigation: this family, `frontend-navigation` (planned), `frontend-layout`, `frontend-accessibility`, plus the detected framework skill.
+- Accessible responsive navigation: this family, `frontend-navigation`, `frontend-layout`, `frontend-accessibility`, plus the detected framework skill.
 - Data table with filters and pagination: `frontend-components`, `frontend-layout`, `frontend-state`, `frontend-data-fetching`, `frontend-accessibility`.
-- Checkout form: `frontend-forms`, `frontend-feedback`, `frontend-accessibility`, `frontend-security` (planned), plus the framework skill.
-- Marketing landing page: `frontend-layout`, `frontend-performance` (planned), `frontend-seo` (planned), `frontend-accessibility`; add `ui-ux-design` (planned) when the visual direction is unresolved.
+- Checkout form: `frontend-forms`, `frontend-feedback`, `frontend-accessibility`, `frontend-security`, plus the framework skill.
+- Marketing landing page: `frontend-layout`, `frontend-performance`, `frontend-seo`, `frontend-accessibility`; add `ui-ux-design` (planned) when the visual direction is unresolved.
 
 ## Cross-cutting requirements
 
@@ -171,7 +171,7 @@ Useful evidence: the project's own scripts; browser DevTools responsive mode; `d
 
 Load only what the task needs; none is mandatory.
 
-- Children: the fourteen capabilities in the selection table. Ready now are `frontend-architecture`, `frontend-components`, `frontend-layout`, `frontend-accessibility`, `frontend-feedback`, `frontend-forms`, `frontend-state` and `frontend-data-fetching`; `frontend-navigation`, `frontend-internationalization`, `frontend-performance`, `frontend-security`, `frontend-seo` and `frontend-testing` are marked planned above.
+- Children: all fourteen capabilities in the selection table are ready. Select the applicable child rather than loading the family.
 - `html-css`: document structure and CSS fundamentals when the task is below application architecture.
 - `ui-ux-design` (planned): flows, visual hierarchy, design tokens and interaction design.
 - `testing`: test strategy, level selection and coverage decisions beyond running existing checks.

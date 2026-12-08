@@ -9,24 +9,24 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 232 |
-| Planned | 370 |
-| Priority plans (deeply authored) | 119 |
-| Scoped outlines (anchored, to expand) | 251 |
+| Ready | 262 |
+| Planned | 340 |
+| Priority plans (deeply authored) | 106 |
+| Scoped outlines (anchored, to expand) | 234 |
 
 ## By category
 
 | Category | Ready | Planned | Total |
 |---|---:|---:|---:|
 | foundation | 13 | 14 | 27 |
-| languages | 12 | 51 | 63 |
-| web-frontend | 37 | 39 | 76 |
+| languages | 16 | 47 | 63 |
+| web-frontend | 43 | 33 | 76 |
 | full-stack | 14 | 23 | 37 |
-| backend | 20 | 61 | 81 |
-| mobile-desktop | 0 | 45 | 45 |
+| backend | 29 | 52 | 81 |
+| mobile-desktop | 7 | 38 | 45 |
 | data-persistence | 32 | 57 | 89 |
 | security-identity | 22 | 0 | 22 |
-| product-integrations | 12 | 24 | 36 |
+| product-integrations | 16 | 20 | 36 |
 | testing-quality | 12 | 19 | 31 |
 | infrastructure-devops | 43 | 34 | 77 |
 | developer-tooling | 15 | 3 | 18 |
@@ -46,6 +46,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `technical-documentation-research` — `skills/technical-documentation-research`
 - `technical-documentation-skill-authoring` — `skills/technical-documentation-skill-authoring`
 - `technical-documentation-technical-handoff` — `skills/technical-documentation-technical-handoff`
+- `go` — `skills/go`
+- `go-concurrency` — `skills/go-concurrency`
+- `go-language` — `skills/go-language`
+- `go-operations` — `skills/go-operations`
 - `javascript` — `skills/javascript`
 - `javascript-browser-runtime` — `skills/javascript-browser-runtime`
 - `javascript-language` — `skills/javascript-language`
@@ -68,8 +72,14 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `frontend-data-fetching` — `skills/frontend-data-fetching`
 - `frontend-feedback` — `skills/frontend-feedback`
 - `frontend-forms` — `skills/frontend-forms`
+- `frontend-internationalization` — `skills/frontend-internationalization`
 - `frontend-layout` — `skills/frontend-layout`
+- `frontend-navigation` — `skills/frontend-navigation`
+- `frontend-performance` — `skills/frontend-performance`
+- `frontend-security` — `skills/frontend-security`
+- `frontend-seo` — `skills/frontend-seo`
 - `frontend-state` — `skills/frontend-state`
+- `frontend-testing` — `skills/frontend-testing`
 - `html-css` — `skills/html-css`
 - `html-css-css` — `skills/html-css-css`
 - `html-css-html` — `skills/html-css-html`
@@ -120,6 +130,15 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `backend-resilience` — `skills/backend-resilience`
 - `backend-testing` — `skills/backend-testing`
 - `backend-validation` — `skills/backend-validation`
+- `fastapi` — `skills/fastapi`
+- `fastapi-api` — `skills/fastapi-api`
+- `fastapi-concurrency` — `skills/fastapi-concurrency`
+- `fastapi-security` — `skills/fastapi-security`
+- `fastapi-testing-deployment` — `skills/fastapi-testing-deployment`
+- `fastify` — `skills/fastify`
+- `fastify-architecture` — `skills/fastify-architecture`
+- `fastify-contracts` — `skills/fastify-contracts`
+- `fastify-operations` — `skills/fastify-operations`
 - `nestjs` — `skills/nestjs`
 - `nestjs-architecture` — `skills/nestjs-architecture`
 - `nestjs-controllers` — `skills/nestjs-controllers`
@@ -129,6 +148,13 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `nestjs-security` — `skills/nestjs-security`
 - `nestjs-testing` — `skills/nestjs-testing`
 - `nestjs-workers` — `skills/nestjs-workers`
+- `expo` — `skills/expo`
+- `expo-architecture` — `skills/expo-architecture`
+- `expo-deployment` — `skills/expo-deployment`
+- `expo-frontend` — `skills/expo-frontend`
+- `expo-native` — `skills/expo-native`
+- `expo-networking` — `skills/expo-networking`
+- `expo-testing` — `skills/expo-testing`
 - `bullmq` — `skills/bullmq`
 - `bullmq-jobs` — `skills/bullmq-jobs`
 - `bullmq-operations` — `skills/bullmq-operations`
@@ -195,6 +221,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `ecommerce-catalog` — `skills/ecommerce-catalog`
 - `ecommerce-fulfillment` — `skills/ecommerce-fulfillment`
 - `ecommerce-orders` — `skills/ecommerce-orders`
+- `email` — `skills/email`
+- `email-delivery` — `skills/email-delivery`
+- `email-operations` — `skills/email-operations`
+- `email-security` — `skills/email-security`
 - `performance` — `skills/performance`
 - `performance-budgets` — `skills/performance-budgets`
 - `testing` — `skills/testing`

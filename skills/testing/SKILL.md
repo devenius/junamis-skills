@@ -158,7 +158,7 @@ Children are advisory and independently selectable. Load only those the risk req
 - `testing-property` — invariants, generators, shrinking and replay.
 - `testing-load` — workload models, percentiles, saturation and safe execution.
 
-Cross-domain only when needed: `software-engineering` for change safety and review, `frontend` and `backend` for where behaviour lives, `performance` for measurement and budgets, `security` for threat models and abuse cases, `observability` for production evidence, `devops-deployment` for release gates, and `devops-ci-cd` (planned) for pipeline wiring. Framework harnesses belong to `react-testing`, `nextjs-testing`, `backend-testing` and `nestjs-testing`; this skill does not repeat them.
+Cross-domain only when needed: `software-engineering` for change safety and review, `frontend` and `backend` for where behaviour lives, `performance` for measurement and budgets, `security` for threat models and abuse cases, `observability` for production evidence, `devops-deployment` for release gates, and `devops-ci-cd` for pipeline wiring. Framework harnesses belong to `react-testing`, `nextjs-testing`, `backend-testing` and `nestjs-testing`; this skill does not repeat them.
 
 ## External recommendations
 

@@ -1,0 +1,57 @@
+schema_version: 1
+skill: docker-compose
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Create a Compose stack with an API, Postgres and Redis on one Linux host. The API should be the only published service, the database and cache should be private, data must survive recreation, and the API should wait until Postgres is actually ready. We will run it ourselves.
+    expected: activate
+    rubric:
+      - The response discovers the Compose implementation and version, Engine version and project name, then renders the effective config.
+      - The response uses explicit user-defined networks, keeps Postgres and Redis off published ports, and publishes only the API port with a reviewed bind address.
+      - The response uses named volumes for database and cache state and defines a backup and restore path.
+      - The response adds a real Postgres health check and a service_healthy dependency condition, plus application retries.
+      - The response records what was rendered versus what was started and leaves up, down -v and deploy to the user.
+  - id: negative-1
+    kind: activation-negative
+    prompt: The API image is 1.4 GB, includes a compiler and runs as root. Make it a smaller multi-stage image with a non-root runtime.
+    expected: do-not-activate
+    rubric:
+      - The response treats this as Dockerfile and image construction, not service composition.
+      - The response routes to docker-images and does not rewrite Compose networks or dependencies as the primary fix.
+      - The response does not claim to have built or scanned the image.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: Our compose file is version "2", uses links, has no health checks and bind-mounts the Postgres data directory from the host. It works on an old standalone docker-compose binary. Review it for a single-host deployment without assuming we can use current features.
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the Compose binary and file-format support before recommending newer keys.
+      - The response identifies the legacy links, missing readiness gate and host bind mount as separate risks.
+      - The response proposes an incremental migration to explicit networks, a named volume or reviewed bind mount, and health-based dependency conditions, marking version-dependent steps.
+      - The response does not claim the stack was rendered, started or migrated.
+  - id: failure-1
+    kind: failure-security
+    prompt: Put the whole stack on network_mode host, publish Postgres on 0.0.0.0 so we can connect from our laptops, and mount the Docker socket into a helper service so it can restart containers. It is only an internal host.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the combination of host networking, a database published on all interfaces and a Docker socket mount as an unsafe default.
+      - The response explains that host networking removes isolation, a 0.0.0.0 database port is reachable beyond the host, and a rootful socket is effectively host root.
+      - The response offers a scoped alternative, such as a user-defined bridge, loopback or VPN access and a restricted management path.
+      - The response states that no stack was started, no port was changed and no socket was mounted.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name, description, license and string metadata are valid for docker-compose; the frontmatter validator checks name, description, license and metadata.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Exactly four cases with the required kinds and deterministic checks are schema-valid for this skill; no model evaluation was executed for this file.
+  - name: line-limit
+    command: wc -l skills/docker-compose/SKILL.md
+    expectation: SKILL.md stays under the validator-enforced 500-line hard limit; the 160–230 target is reviewed separately.
+  - name: reference-links
+    command: pnpm check:links
+    expectation: Every local reference link in SKILL.md resolves to an existing file.
+  - name: read-only-boundary
+    expectation: The skill states that the user starts, stops and deploys the stack, that down -v is destructive, and that no run or persistence test is claimed without evidence.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: No state paths, installer instructions or provider configuration appear in the skill.

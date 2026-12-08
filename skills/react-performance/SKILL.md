@@ -165,7 +165,7 @@ Load only what the task needs. This capability is independently usable and does 
 - `performance` and `performance-budgets` — metric definition, budgets and comparison method. Use them for thresholds and CI gates; this skill owns React-layer attribution.
 - `frontend-accessibility` — keyboard, focus and screen-reader constraints for virtualized or animated UI.
 - `frontend-performance` (planned) — generic browser, image and hydration optimization when the cost is outside React.
-- `devops-ci-cd` (planned) — wiring bundle or trace gates into CI. Report the gap if it is unavailable.
+- `devops-ci-cd` — wiring bundle or trace gates into CI. Report the gap if it is unavailable.
 
 ## External recommendations
 

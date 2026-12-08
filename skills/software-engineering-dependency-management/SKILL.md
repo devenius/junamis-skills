@@ -122,7 +122,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `security-supply-chain` — when the question is package trust, provenance, or install-time code.
 - `security-auditing` — when an advisory needs impact and exploitability analysis beyond version matching.
 - `testing` — when the upgrade needs new regression coverage around the changed dependency.
-- `devops-ci-cd` (planned) — when CI install, caching, or frozen-lockfile behavior must change.
+- `devops-ci-cd` — when CI install, caching, or frozen-lockfile behavior must change.
 - `monorepo` (planned) — when workspace versioning or coordinated releases are involved.
 - `git` (planned) — for inspecting the manifest and lockfile history and preparing a revert.
 

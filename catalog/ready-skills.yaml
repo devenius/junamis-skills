@@ -451,12 +451,54 @@ skills:
   - id: devops
     path: skills/devops
     description: Design safe delivery and infrastructure operations
+  - id: devops-ci-cd
+    path: skills/devops-ci-cd
+    description: build, test, artifact, approval and deployment stages
+  - id: devops-cost
+    path: skills/devops-cost
+    description: budgets, utilization, egress, storage and capacity
   - id: devops-deployment
     path: skills/devops-deployment
     description: immutable releases, smoke tests, canary and rollback
+  - id: devops-environments
+    path: skills/devops-environments
+    description: reproducibility, configuration and secret separation
+  - id: devops-infrastructure
+    path: skills/devops-infrastructure
+    description: provisioning, networking, access and drift
   - id: devops-release
     path: skills/devops-release
     description: semver, changelogs, compatibility and release verification
+  - id: docker
+    path: skills/docker
+    description: Build and operate secure container workloads
+  - id: docker-compose
+    path: skills/docker-compose
+    description: services, private networks, volumes, dependencies and health
+  - id: docker-images
+    path: skills/docker-images
+    description: Dockerfiles, multi-stage builds, layers, nonroot and reproducibility
+  - id: docker-operations
+    path: skills/docker-operations
+    description: resource limits, logging, graceful shutdown and backup
+  - id: docker-security
+    path: skills/docker-security
+    description: capabilities, secrets, sockets, isolation and image provenance
+  - id: linux
+    path: skills/linux
+    description: Operate Linux systems safely
+  - id: linux-networking
+    path: skills/linux-networking
+    description: sockets, DNS, firewall and troubleshooting
+  - id: linux-security
+    path: skills/linux-security
+    description: SSH, least privilege, patches and filesystem isolation
+  - id: linux-storage
+    path: skills/linux-storage
+    description: volumes, disk usage, backups and recovery
+  - id: linux-system
+    path: skills/linux-system
+    description: permissions, processes, systemd, services and logs
   - id: observability
     path: skills/observability
     description: Instrument and understand production systems

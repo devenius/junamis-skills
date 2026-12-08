@@ -186,7 +186,7 @@ Load only what the task needs.
 | `playwright-flows` (planned) | Locator, assertion or network-control mechanics are the issue | Locator API |
 | `playwright-setup` (planned) | Projects, browsers, auth state or `baseURL` need configuration | Harness configuration |
 | `playwright-operations` (planned) | Traces, sharding and CI flake diagnosis need tool detail | Runner operations |
-| `devops-ci-cd` (planned) | The suite must attach to a pipeline stage or gate | CI topology |
+| `devops-ci-cd` | The suite must attach to a pipeline stage or gate | CI topology |
 
 ## External recommendations
 

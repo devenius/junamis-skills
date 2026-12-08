@@ -135,7 +135,7 @@ Complete when every in-scope credential has an owner and a scoped store; no valu
 - `authentication-sessions` — session signing keys, rotation and invalidation behavior.
 - `authentication-oauth-oidc`, `authentication-service-auth` — client secrets, private keys, API keys, scopes and token lifetimes.
 - `backend-configuration` — configuration layering and environment separation.
-- `devops-ci-cd` (planned), `devops-deployment`, `devops-environments` (planned) — pipeline injection, environment-scoped credentials and rollback.
+- `devops-ci-cd`, `devops-deployment`, `devops-environments` — pipeline injection, environment-scoped credentials and rollback.
 - `observability`, `observability-logging` — redaction at the emitter and audit-trail design.
 - `database-security` (planned) — database roles, grants and encryption-at-rest boundaries.
 - `reliability-incident-response` — containment when a credential is actively abused.

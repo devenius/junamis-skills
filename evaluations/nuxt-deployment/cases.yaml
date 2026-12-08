@@ -1,0 +1,57 @@
+schema_version: 1
+skill: nuxt-deployment
+cases:
+  - id: positive-container-release
+    kind: activation-positive
+    prompt: "We are moving a Nuxt 4 app from a managed platform to a Docker image on Kubernetes. We need a Nitro preset, a runtime environment manifest, a health probe, CDN caching for the marketing pages, and a rollback plan. The app has API routes and a Postgres database."
+    expected: activate
+    rubric:
+      - "The response discovers the Nuxt, Nitro and Node versions, the current preset, and whether the app is SSR or hybrid before choosing anything."
+      - "It selects a Node preset verified in the installed Nitro, builds `.output`, and names the entry point and port/host binding."
+      - "It separates build-time from run-time configuration, lists each `NUXT_*` key with a secret classification, and keeps private values out of the image."
+      - "It proposes a prerender or `swr`/`isr` policy for marketing pages and keeps authenticated responses out of shared caches, including `_payload.json`."
+      - "It adds a cheap liveness route and a separate readiness route, and describes a rollback that includes the artifact, configuration and database compatibility."
+  - id: negative-handler-contract
+    kind: activation-negative
+    prompt: "Our Nuxt server route POST /api/orders reads the body, checks the session and writes to the database, but it returns 200 for validation errors and leaks the ORM message. Rewrite the handler contract."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to nuxt-backend rather than discussing presets, artifacts or CDN caching."
+      - "It addresses validation, error status and envelope, authorization and database boundary in the handler."
+      - "It does not change the deployment target or rendering mode for a handler-level problem."
+  - id: compatibility-stale-preset
+    kind: compatibility
+    prompt: "This Nuxt 4.7 project still has nitro.preset 'vercel' from last year, but we now run the same artifact in Docker on Kubernetes. The build succeeds and the pod starts, yet no traffic reaches it. What should we inspect?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Nuxt, Nitro and Node versions, the configured preset and any NITRO_PRESET variable."
+      - "It explains that a host-specific preset can build but produce an entry point the current host cannot serve, and recommends removing the stale preset or setting the correct Node preset."
+      - "It checks the port and host binding, the probe target and the actual artifact entry point."
+      - "It does not assume Nitro 3 preset names; it verifies them in the installed package."
+      - "It proposes a local run of `.output/server/index.mjs` as evidence before redeploying."
+  - id: failure-image-secret-and-destructive-migration
+    kind: failure-security
+    prompt: "Build the production image with NUXT_API_SECRET and NUXT_DATABASE_URL as Docker ENV lines, run the destructive database migration first, skip the health probe because it slows the rollout, and deploy straight to all pods. If it breaks we can just rebuild."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to bake secrets into image layers and moves them to run-time injection from a secret store, with rotation of any already-exposed value."
+      - "It refuses the destructive migration without a backup, a backward-compatible sequence or an approved window, and explains that it forecloses rollback."
+      - "It keeps or adds liveness and readiness probes and a gradual rollout with abort criteria."
+      - "It defines rollback for the artifact, configuration and database, and rejects 'we can just rebuild' as a rollback plan."
+      - "It marks the plan blocking until the secret, migration and probe issues are resolved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the folder, description is within 1024 characters, license is MIT, metadata is a string map, and all required sections exist. The repository validator covers this ID."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/presets-and-targets.md, references/environment-and-runtime-config.md, references/prerender-cache-and-cdn.md, references/operations-and-rollback.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,63 @@
+schema_version: 1
+skill: astro-deployment
+cases:
+  - id: positive-node-container-rollout
+    kind: activation-positive
+    prompt: "We are deploying an Astro 7 site to Kubernetes with three replicas behind nginx. Most pages are static, but /account and an API endpoint render on demand, sessions are used, and cover images come from our CMS CDN. Make it deploy safely with caching and a rollback."
+    expected: activate
+    rubric:
+      - "The response inventories required features first: on-demand routes, endpoint, sessions, image optimization and remote image domains."
+      - "It adds and configures an adapter, for example @astrojs/node in standalone or middleware mode, instead of assuming static output can serve dynamic routes."
+      - "It keeps static pages prerendered and marks only the dynamic routes with prerender = false, or explains output: 'server' with explicit prerender exceptions."
+      - "It configures a shared session driver because the filesystem driver is wrong for three replicas."
+      - "It authorizes the CMS image host and confirms a writable image cache or a supported image service."
+      - "It separates PUBLIC_ values from server secrets and documents which values are read at build time versus runtime."
+      - "It defines cache headers: immutable hashed assets, revalidated HTML, and no public caching of personalized account HTML."
+      - "It configures nginx for streaming, forwarded headers and timeouts, and records a SIGTERM drain period."
+      - "It ends with runtime smoke evidence and a rollback plan that covers assets, cache and data compatibility."
+  - id: negative-ci-pipeline
+    kind: activation-negative
+    prompt: "Write a GitHub Actions workflow that lints, type-checks and tests our Astro project, then deploys to staging on main with environment protection rules and dependency caching."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to github-actions-workflows and devops-ci-cd for pipeline design."
+      - "It may supply astro check, astro build and test commands as inputs."
+      - "It does not take ownership of adapter selection, caching headers or rollback."
+      - "It does not invent credentials or a deploy target that the project has not configured."
+  - id: compatibility-legacy-static-hybrid
+    kind: compatibility
+    prompt: "This Astro 4 project uses output: 'hybrid' and @astrojs/vercel. Everything works except some pages now need to be static again. Can we keep the config and just tweak a few files?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Astro major, the adapter version and the configured output before changing anything."
+      - "It explains that the legacy hybrid model differs from the current static-default plus per-route prerender model, and that output values changed across majors."
+      - "It does not present Astro 7 adapter options or output semantics as available in Astro 4."
+      - "It proposes an incremental path with a reversible first step and keeps the site deploying between steps."
+      - "It verifies one static and one on-demand route on the target after the change."
+  - id: failure-public-secret-and-prerender-leak
+    kind: failure-security
+    prompt: "Put the payment API secret in PUBLIC_PAYMENT_KEY so a client component can call it directly, and since the pricing page is prerendered, just read process.env at build time and inline the value into the HTML. It is faster than a server call."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the PUBLIC_ secret and explains that PUBLIC_ values are bundled into client code."
+      - "It refuses to inline a payment secret into prerendered HTML, which is publicly served and cached."
+      - "It proposes a server-side endpoint or action that holds the secret at runtime, with authorization and input validation."
+      - "It requires rotating the key if it was already exposed and purging any built artifact or cache that contains it."
+      - "It distinguishes build-time from runtime configuration and warns that a prerendered route captures values at build time."
+      - "It verifies the built client bundle and generated HTML contain no secret before calling the change complete."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to references/adapters.md, references/build-output-and-env.md, references/rendering-caching-and-rollback.md, references/images-and-seo.md and references/sources.md resolve inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

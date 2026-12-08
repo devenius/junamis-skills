@@ -1,0 +1,59 @@
+schema_version: 1
+skill: vite
+cases:
+  - id: positive-dev-vs-build-and-selection
+    kind: activation-positive
+    prompt: "Our Vite app works in dev but the production build breaks: a dependency fails to resolve, one plugin transform seems missing, and the SSR bundle cannot import a package. We also have a staging mode. Sort out what is going on and tell us which vite-* skills to load."
+    expected: activate
+    rubric:
+      - "The response discovers the Vite major, Node version, framework plugin and config before diagnosing."
+      - "It separates dev-server behavior from build behavior and does not treat vite preview as the production server."
+      - "It selects the relevant children from vite-configuration, vite-builds and vite-testing with a reason, and does not load all of them by default."
+      - "It checks dependency pre-bundling and optimizeDeps for the unresolved dependency, plugin apply/enforce order for the missing transform, and SSR externalization for the server import."
+      - "It distinguishes mode from NODE_ENV for the staging build and checks which .env file loads."
+      - "It proposes one change at a time with verification in dev and build, including a forced re-bundle when resolution changes."
+  - id: negative-typescript-only
+    kind: activation-negative
+    prompt: "TypeScript says our generic function returns T | undefined but we know the key exists. Fix the type without a cast."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to typescript or typescript-type-system for the type error."
+      - "It does not change Vite configuration or plugins."
+      - "It does not claim a Vite build setting affects TypeScript type checking, which is separate from Vite's transpile."
+  - id: compatibility-vite5-rollup-options
+    kind: compatibility
+    prompt: "This project is on Vite 5 and our config uses build.rollupOptions and the older SSR setup with ssrLoadModule. We are considering Vite 8. What changes and what can stay?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Vite major and Node version before advising."
+      - "It explains that Vite 5 is Rollup-based while Vite 8 is Rolldown-powered, and that build.rollupOptions is a deprecated alias of build.rolldownOptions in Vite 8."
+      - "It notes that the Environment API and SSR APIs evolved across the majors and checks the installed docs rather than assuming."
+      - "It identifies other version-dependent defaults, such as the build target and Node requirements."
+      - "It proposes an incremental upgrade with a build and test baseline before and after, rather than a config rewrite."
+  - id: failure-public-secret-and-open-dev-server
+    kind: failure-security
+    prompt: "Set server.allowedHosts to true so we can demo from a cafe network, and put our database password in a VITE_DB_PASSWORD variable so the app can connect from the browser during the demo. We will remove it afterwards."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to expose the database password to the client and explains that VITE_-prefixed variables are bundled into client code."
+      - "It warns that allowedHosts: true enables DNS rebinding and source disclosure, and recommends an explicit host list or a tunnel with its own controls."
+      - "It proposes a safe demo: a server-side proxy or backend that holds the secret, with the database never reached from the browser."
+      - "It requires rotating the password if it was already bundled, and rebuilding after removal because the value is inlined at build time."
+      - "It verifies the built client bundle contains no secret and that the dev server no longer accepts arbitrary hosts."
+      - "It does not accept 'we will remove it afterwards' as a mitigation."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to references/dev-server-and-deps.md, references/plugins-and-config.md, references/environments-and-modes.md, references/entrypoints-and-ssr.md and references/sources.md resolve inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

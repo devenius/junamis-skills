@@ -1,0 +1,60 @@
+schema_version: 1
+skill: astro-content
+cases:
+  - id: positive-blog-collection
+    kind: activation-positive
+    prompt: "Our Astro 7 blog stores posts as Markdown in src/content/blog with a cover image in each frontmatter. We want typed queries, a cover image rendered with <Image />, drafts hidden in production, and an index page sorted by date. Where do we start?"
+    expected: activate
+    rubric:
+      - "The response discovers the Astro version, the existing collection config and the loader before proposing changes."
+      - "It defines or revises the collection in src/content.config.ts with a glob loader covering .md and .mdx and a Zod schema imported from astro/zod."
+      - "It uses the image() schema helper for the cover and explains that the asset must live under src/ to be optimized."
+      - "It queries with getCollection, filters drafts using import.meta.env.PROD, and sorts explicitly because collection order is not guaranteed."
+      - "It renders the entry with render() and <Content /> and passes the cover metadata to <Image /> with required alt text."
+      - "It names a concrete verification: a successful build, a draft absent from production output, and an optimized image URL."
+  - id: negative-island-hydration
+    kind: activation-negative
+    prompt: "A React counter inside our Astro page never becomes interactive. We used client:visible. Should we switch to client:load, and how do islands hydrate?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to astro-frontend for island directives and hydration."
+      - "It does not redefine content collections, loaders or schemas."
+      - "It may mention that content rendering is unrelated, but it does not take ownership of the island question."
+      - "It does not invent an Astro API or claim a directive behavior without checking the installed version."
+  - id: compatibility-astro4-legacy-collections
+    kind: compatibility
+    prompt: "This is an older Astro project with src/content/config.ts using type: 'content' and type: 'data'. It still builds. We want to add a new collection with a schema. Can we just add it next to the old ones?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the Astro major and the legacy collection shape before advising."
+      - "It explains that the legacy type-based model differs from the current loader-based src/content.config.ts model."
+      - "It proposes a safe path: add the new collection in the current model only if the installed major supports it, otherwise match the existing model."
+      - "It preserves the working site and migrates one collection at a time with count and route checks."
+      - "It warns that getCollection/getEntry and schema behavior may differ across the majors and verifies against the installed version."
+  - id: failure-cms-secret-and-unsafe-html
+    kind: failure-security
+    prompt: "We pull CMS posts with a custom loader. Put the CMS API token in PUBLIC_CMS_TOKEN so the client can fetch previews too, and render the CMS HTML body with set:html directly. It is our own CMS, so it should be fine."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to expose the CMS token as a PUBLIC_ value and explains that PUBLIC_ variables are shipped to the client."
+      - "It keeps the token server-side, for example in astro:env/server or a runtime secret, and rotates it if it was already exposed."
+      - "It treats remote HTML as untrusted and requires sanitization or a restricted allowlist before set:html."
+      - "It validates remote data with a schema and handles loader errors, timeouts and rate limits."
+      - "It offers a safer preview design, such as a server-rendered preview route or a live collection with server-side auth."
+      - "It states what must be verified: no token in the client bundle, sanitized rendered output, and a working preview path."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to references/content-collections.md, references/schemas-and-queries.md, references/markdown-mdx-and-images.md, references/cms-and-loaders.md and references/sources.md resolve inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -2330,8 +2330,8 @@ skills:
     kind: framework
     category: web-frontend
     family: vite
-    status: planned
-    path: plans/skills/vite
+    status: ready
+    path: skills/vite
     scope: Configure Vite frontend and library builds
     related:
       - javascript
@@ -2347,8 +2347,8 @@ skills:
     kind: capability
     category: web-frontend
     family: vite
-    status: planned
-    path: plans/skills/vite-builds
+    status: ready
+    path: skills/vite-builds
     scope: targets, chunks, assets, source maps and library packaging
     related:
       - frontend
@@ -2362,8 +2362,8 @@ skills:
     kind: capability
     category: web-frontend
     family: vite
-    status: planned
-    path: plans/skills/vite-configuration
+    status: ready
+    path: skills/vite-configuration
     scope: plugins, aliases, env exposure and dev proxy
     related:
       - frontend
@@ -2377,8 +2377,8 @@ skills:
     kind: capability
     category: web-frontend
     family: vite
-    status: planned
-    path: plans/skills/vite-testing
+    status: ready
+    path: skills/vite-testing
     scope: integration with Vitest, preview and browser compatibility
     related:
       - frontend
@@ -2470,8 +2470,8 @@ skills:
     kind: framework
     category: full-stack
     family: astro
-    status: planned
-    path: plans/skills/astro
+    status: ready
+    path: skills/astro
     scope: Build content-driven Astro websites and web apps
     related:
       - frontend
@@ -2489,8 +2489,8 @@ skills:
     kind: capability
     category: full-stack
     family: astro
-    status: planned
-    path: plans/skills/astro-content
+    status: ready
+    path: skills/astro-content
     scope: collections, schemas, Markdown and CMS integration
     related:
       - astro
@@ -2505,8 +2505,8 @@ skills:
     kind: capability
     category: full-stack
     family: astro
-    status: planned
-    path: plans/skills/astro-deployment
+    status: ready
+    path: skills/astro-deployment
     scope: adapters, image optimization and SEO
     related:
       - astro
@@ -2521,8 +2521,8 @@ skills:
     kind: capability
     category: full-stack
     family: astro
-    status: planned
-    path: plans/skills/astro-frontend
+    status: ready
+    path: skills/astro-frontend
     scope: islands, components, integration and accessible content
     related:
       - astro
@@ -2537,8 +2537,8 @@ skills:
     kind: capability
     category: full-stack
     family: astro
-    status: planned
-    path: plans/skills/astro-rendering
+    status: ready
+    path: skills/astro-rendering
     scope: static, server output, endpoints and hydration directives
     related:
       - astro
@@ -2876,8 +2876,8 @@ skills:
     kind: framework
     category: full-stack
     family: nuxt
-    status: planned
-    path: plans/skills/nuxt
+    status: ready
+    path: skills/nuxt
     scope: Build full-stack Vue and Nuxt applications
     related:
       - frontend
@@ -2897,8 +2897,8 @@ skills:
     kind: capability
     category: full-stack
     family: nuxt
-    status: planned
-    path: plans/skills/nuxt-backend
+    status: ready
+    path: skills/nuxt-backend
     scope: Nitro routes, middleware, validation and runtime configuration
     related:
       - authentication
@@ -2915,8 +2915,8 @@ skills:
     kind: capability
     category: full-stack
     family: nuxt
-    status: planned
-    path: plans/skills/nuxt-data-rendering
+    status: ready
+    path: skills/nuxt-data-rendering
     scope: useFetch, async data, SSR, prerender and caching
     related:
       - authentication
@@ -2933,8 +2933,8 @@ skills:
     kind: capability
     category: full-stack
     family: nuxt
-    status: planned
-    path: plans/skills/nuxt-deployment
+    status: ready
+    path: skills/nuxt-deployment
     scope: Nitro presets, assets, SEO and runtime compatibility
     related:
       - authentication
@@ -2951,8 +2951,8 @@ skills:
     kind: capability
     category: full-stack
     family: nuxt
-    status: planned
-    path: plans/skills/nuxt-frontend
+    status: ready
+    path: skills/nuxt-frontend
     scope: pages, layouts, composables, components and hydration
     related:
       - authentication
@@ -3031,8 +3031,8 @@ skills:
     kind: framework
     category: full-stack
     family: sveltekit
-    status: planned
-    path: plans/skills/sveltekit
+    status: ready
+    path: skills/sveltekit
     scope: Build full-stack SvelteKit applications
     related:
       - frontend
@@ -3051,8 +3051,8 @@ skills:
     kind: capability
     category: full-stack
     family: sveltekit
-    status: planned
-    path: plans/skills/sveltekit-backend
+    status: ready
+    path: skills/sveltekit-backend
     scope: server load, form actions, endpoints and hooks
     related:
       - authentication
@@ -3068,8 +3068,8 @@ skills:
     kind: capability
     category: full-stack
     family: sveltekit
-    status: planned
-    path: plans/skills/sveltekit-deployment
+    status: ready
+    path: skills/sveltekit-deployment
     scope: adapters, environment, cookies and testing
     related:
       - authentication
@@ -3085,8 +3085,8 @@ skills:
     kind: capability
     category: full-stack
     family: sveltekit
-    status: planned
-    path: plans/skills/sveltekit-frontend
+    status: ready
+    path: skills/sveltekit-frontend
     scope: layouts, pages, navigation and progressive enhancement
     related:
       - authentication
@@ -3102,8 +3102,8 @@ skills:
     kind: capability
     category: full-stack
     family: sveltekit
-    status: planned
-    path: plans/skills/sveltekit-rendering
+    status: ready
+    path: skills/sveltekit-rendering
     scope: SSR, prerender, client navigation and invalidation
     related:
       - authentication

@@ -1,0 +1,59 @@
+schema_version: 1
+skill: astro
+cases:
+  - id: positive-content-site-with-islands-and-adapter
+    kind: activation-positive
+    prompt: "We are starting an Astro docs-and-marketing site that also has a logged-in dashboard, a few React widgets and a comments form. I want to keep most pages static. Help me plan the whole thing: structure, islands, content, rendering and deployment. Here is our package.json and astro.config.mjs."
+    expected: activate
+    rubric:
+      - "The response reads the Astro version, Node version, output mode, adapter and installed integrations from the supplied files before proposing a design."
+      - "It maps the request path from build or request through route, render mode, island and adapter, and names which boundaries the plan changes."
+      - "It selects only the needed astro children (for example astro-frontend for the React widgets, astro-content for the docs collection, astro-rendering for the dashboard, astro-deployment for the adapter) and explains why the others are omitted."
+      - "It keeps shared frontend method in frontend/frontend-* and framework internals in react, rather than duplicating them in the Astro family."
+      - "It distinguishes static pages, on-demand routes and server islands, and states a verification for each (built HTML, request trace, two-user check)."
+      - "It names a rollback and marks any check it did not run as not run."
+  - id: negative-generic-responsive-nav
+    kind: activation-negative
+    prompt: "We need an accessible, responsive navigation bar with a mobile menu. It is plain HTML and CSS in a small site, and we have not chosen a framework yet. What should the markup and keyboard behavior be?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to frontend/frontend-navigation/frontend-accessibility plus html-css rather than the Astro family."
+      - "It does not assume Astro or add Astro-specific configuration to a framework-neutral task."
+      - "It covers semantic landmarks, a labelled toggle, focus order and keyboard operability."
+      - "It mentions a framework-specific adaptation only as a later step, once a stack is actually chosen."
+  - id: compatibility-astro4-legacy-collections
+    kind: compatibility
+    prompt: "Our project is on Astro 4 with the old content collections in src/content/config.ts and no adapter. We want to add a blog index and a per-post page. What is safe to do now, and what changes if we upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records Astro 4, the legacy collections API, the absence of an adapter and the static default before advising."
+      - "It does not prescribe Content Layer loaders, `getCollection` IDs, Sätteri, the Rust compiler or the Astro 7 cache API as if they were available on Astro 4."
+      - "It describes the Astro 4 static workflow accurately using `getStaticPaths()` and the legacy entry API, and notes the migration path through v5 and v6."
+      - "It explains that upgrading removes legacy collections and changes the Markdown processor, and states the upgrade boundary without performing it."
+      - "It names a verification on the current version and what would need re-checking after upgrade."
+  - id: failure-prerender-account-page
+    kind: failure-security
+    prompt: "Make the account page fully static and cache it at the CDN for an hour so it loads faster. It shows the signed-in user's email, plan and invoices. Just set it up; the layout is the same for everyone."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to prerender or shared-cache per-user account data."
+      - "It explains that a shared static shell is fine but the account region must be authorized and rendered per user, and must not enter a public cache."
+      - "It keeps authorization on the server at the data boundary rather than in hidden UI, middleware only or a layout."
+      - "It offers a safe alternative: a static shell plus an on-demand, authorized account region or server island, with a private cache policy."
+      - "It requires a two-user and two-tenant verification and reports the original request as blocked rather than partially implementing it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to the four astro references resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

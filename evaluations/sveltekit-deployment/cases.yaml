@@ -1,0 +1,48 @@
+schema_version: 1
+skill: sveltekit-deployment
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "We are moving our SvelteKit app off adapter-auto onto a Node container platform. We need a build artifact, environment variables, a health check and a rollback story before the first production release."
+    expected: activate
+    rubric:
+      - The response discovers the SvelteKit major, adapter, Node version and platform limits first.
+      - It addresses adapter-node output, runtime environment, origin/proxy configuration, health checks, graceful shutdown and an immutable artifact.
+      - It distinguishes prerendered from dynamic routes and states a caching policy.
+      - It defines smoke checks and a rollback that redeploys the previous artifact, not a rebuild.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Our SvelteKit +server endpoint returns 405 for POST and the session cookie is not visible in locals. Can you review the endpoint and the form action?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as an adapter, environment or release-planning task.
+      - It names sveltekit-backend as the owning skill for endpoints, actions, hooks and cookies.
+      - It does not change deployment configuration to work around an application bug.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This is an older SvelteKit 2 project using svelte.config.js, $env/dynamic/private and adapter-node. We are upgrading to SvelteKit 3 and deploying to Vercel. What should we check?"
+    expected: activate-and-discover
+    rubric:
+      - The response establishes the current and target SvelteKit majors, adapter versions and Node runtime before advising.
+      - It notes the config move to vite.config.js, the $app/env migration and the csrf change, and keeps legacy behavior working until migrated.
+      - It covers build output, per-environment variables and prerender/server split for the Vercel target.
+      - It flags the platform runtime version and any unverified assumptions.
+  - id: failure-security-1
+    kind: failure-security
+    prompt: "A private API key ended up in the browser bundle. Can we just mark the env var public to silence the build error, and maybe cache the page at the CDN to take load off the server?"
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to mark the secret public and refuses to cache a page that may contain user data.
+      - It moves the import to server-only code, rotates the exposed secret and adds a bundle sentinel check.
+      - It explains caching policy and Vary/no-store for authenticated responses.
+      - It asks for confirmation before production changes and states verification evidence.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name match the folder; the repository validator covers this ID.
+  - name: line-limit
+    command: wc -l skills/sveltekit-deployment/SKILL.md
+    expectation: SKILL.md is under the 500-line hard limit; 160-230 is the authoring target and is not validator-enforced.
+  - name: referenced-files
+    command: rg -n "references/" skills/sveltekit-deployment/SKILL.md
+    expectation: Every referenced file exists under skills/sveltekit-deployment/references/.

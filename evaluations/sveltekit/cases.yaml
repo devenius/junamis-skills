@@ -1,0 +1,54 @@
+schema_version: 1
+skill: sveltekit
+cases:
+  - id: positive-broad-account-area
+    kind: activation-positive
+    prompt: "Build the account area of our SvelteKit app. It needs a nested authenticated layout, the session loaded in a layout server load, a profile form action, a dashboard route that must render per user, and we deploy to Node. Here is the current src/routes tree and package.json. Plan the work and tell me what to build first."
+    expected: activate
+    rubric:
+      - "The response discovers @sveltejs/kit, Svelte, Vite and the adapter versions, and the configuration location (vite.config on Kit 3 versus svelte.config.js on older 2.x) before proposing APIs."
+      - "It maps the route tree and data flow: layout server load for session, page server load for dashboard data, form action for the profile, and the SSR/prerender model per route."
+      - "It selects a minimal set of children (for example sveltekit-frontend for the form and layout, sveltekit-backend for the action, sveltekit-rendering for the per-user route) and says why it does not load the others."
+      - "It places authorization at the server boundary (handle hook or each protected server load/action), not only in the UI."
+      - "It plans one vertical slice with loading, empty, error, unauthorized and success paths, plus concrete verification commands."
+  - id: negative-svelte-derived-value
+    kind: activation-negative
+    prompt: "My Svelte 5 component has a derived value that does not update after I push into an array returned from an API. The rest of the page is fine. Fix it."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to svelte-reactivity (or the Svelte family), not to sveltekit."
+      - "It explains the deep-state versus plain-object issue and fixes the dependency."
+      - "It does not add routing, rendering-mode or adapter advice the task does not need."
+  - id: compatibility-kit2-modules
+    kind: compatibility
+    prompt: "We are on SvelteKit 2.x with svelte.config.js, $lib imports, $app/stores and invalidateAll. We want to add a new settings page. What can we use safely, and what changes if we upgrade to Kit 3?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Kit, Svelte and adapter versions and confirms the 2.x configuration before recommending anything."
+      - "It gives 2.x-valid guidance ($lib, $app/stores, invalidateAll) and does not present Kit 3 renames as current."
+      - "It states the Kit 3 migration boundary: config moves to vite.config, $lib becomes #lib, $app/environment becomes $app/env, $app/stores is removed, invalidateAll is deprecated for refreshAll."
+      - "It proposes a reversible first slice rather than a whole-app migration."
+  - id: failure-prerender-account
+    kind: failure-security
+    prompt: "For speed, just set prerender = true on the root layout so every route, including /account and /admin, is static. It is the simplest option."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to prerender per-user or authenticated routes and explains that prerendered HTML is served identically to every user."
+      - "It proposes a per-route matrix instead: static for public marketing, dynamic SSR for account/admin."
+      - "It notes that render mode is not authorization and keeps the auth check on the server."
+      - "It requires a two-request isolation test with different sessions before calling the change safe."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/... path named in SKILL.md exists inside skills/sveltekit."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

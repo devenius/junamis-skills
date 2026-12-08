@@ -301,6 +301,18 @@ skills:
   - id: tailwindcss-quality
     path: skills/tailwindcss-quality
     description: focus, contrast, class conflicts and CSS output
+  - id: vite
+    path: skills/vite
+    description: Configure Vite frontend and library builds
+  - id: vite-builds
+    path: skills/vite-builds
+    description: targets, chunks, assets, source maps and library packaging
+  - id: vite-configuration
+    path: skills/vite-configuration
+    description: plugins, aliases, env exposure and dev proxy
+  - id: vite-testing
+    path: skills/vite-testing
+    description: integration with Vitest, preview and browser compatibility
   - id: vue
     path: skills/vue
     description: Build Vue applications using version-matched conventions
@@ -316,6 +328,21 @@ skills:
   - id: vue-testing
     path: skills/vue-testing
     description: component behavior, rendering and SSR compatibility
+  - id: astro
+    path: skills/astro
+    description: Build content-driven Astro websites and web apps
+  - id: astro-content
+    path: skills/astro-content
+    description: collections, schemas, Markdown and CMS integration
+  - id: astro-deployment
+    path: skills/astro-deployment
+    description: adapters, image optimization and SEO
+  - id: astro-frontend
+    path: skills/astro-frontend
+    description: islands, components, integration and accessible content
+  - id: astro-rendering
+    path: skills/astro-rendering
+    description: static, server output, endpoints and hydration directives
   - id: nextjs
     path: skills/nextjs
     description: Develop full-stack Next.js applications across frontend and backend boundaries
@@ -358,6 +385,36 @@ skills:
   - id: nextjs-testing
     path: skills/nextjs-testing
     description: server actions, route handlers, component and E2E tests
+  - id: nuxt
+    path: skills/nuxt
+    description: Build full-stack Vue and Nuxt applications
+  - id: nuxt-backend
+    path: skills/nuxt-backend
+    description: Nitro routes, middleware, validation and runtime configuration
+  - id: nuxt-data-rendering
+    path: skills/nuxt-data-rendering
+    description: useFetch, async data, SSR, prerender and caching
+  - id: nuxt-deployment
+    path: skills/nuxt-deployment
+    description: Nitro presets, assets, SEO and runtime compatibility
+  - id: nuxt-frontend
+    path: skills/nuxt-frontend
+    description: pages, layouts, composables, components and hydration
+  - id: sveltekit
+    path: skills/sveltekit
+    description: Build full-stack SvelteKit applications
+  - id: sveltekit-backend
+    path: skills/sveltekit-backend
+    description: server load, form actions, endpoints and hooks
+  - id: sveltekit-deployment
+    path: skills/sveltekit-deployment
+    description: adapters, environment, cookies and testing
+  - id: sveltekit-frontend
+    path: skills/sveltekit-frontend
+    description: layouts, pages, navigation and progressive enhancement
+  - id: sveltekit-rendering
+    path: skills/sveltekit-rendering
+    description: SSR, prerender, client navigation and invalidation
   - id: backend
     path: skills/backend
     description: Build secure and reliable server applications

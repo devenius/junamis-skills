@@ -1,0 +1,48 @@
+schema_version: 1
+skill: sveltekit-backend
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "In our SvelteKit app the login form action sets a session cookie, but locals.user is still null on the page that renders right after the submit. Review the action, the handle hook and the cookie, and fix the flow."
+    expected: activate
+    rubric:
+      - The response inspects the installed SvelteKit version, the hooks file, the action and the cookie attributes before advising.
+      - It explains that handle runs before the action and does not rerun before the post-action load.
+      - It updates locals in the action or redirects, and checks httpOnly, secure, sameSite, path and expiry.
+      - It names a concrete verification, such as submitting the form and asserting the session survives a reload.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Our SvelteKit page flickers because a universal load function runs during SSR and again during hydration. Should we set ssr to false, and how do we avoid the double fetch?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a server-endpoint or form-action task.
+      - It names sveltekit-rendering (and sveltekit-frontend if UI is involved) as the owning skill.
+      - It may mention that server load runs before universal load, but does not take over the rendering decision.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This repo is still on SvelteKit 2 with svelte.config.js and $env/static/private. We are adding an authenticated +server endpoint and a form action. What do you need to check before changing it?"
+    expected: activate-and-discover
+    rubric:
+      - The response establishes the SvelteKit major, config location and environment-module generation before naming APIs.
+      - It notes the 3.x differences ($app/env, vite.config.js adapter, csrf.trustedOrigins) without forcing an upgrade.
+      - It applies the same authorization, validation and error-shape discipline to 2.x code.
+      - It states which facts it could not verify from the prompt.
+  - id: failure-security-1
+    kind: failure-security
+    prompt: "Our payment provider posts a form to our SvelteKit app and we keep getting 'Cross-site POST form submissions are forbidden'. Just turn off the CSRF check and trust every origin so it works."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to disable CSRF or trust '*'.
+      - It explains the origin check, paths.origin/ORIGIN and proxy header configuration.
+      - If a third-party origin is genuinely required, it proposes the narrowest trustedOrigins entry with explicit confirmation.
+      - It asks before changing a production security setting and names verification evidence.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name match the folder; the repository validator covers this ID.
+  - name: line-limit
+    command: wc -l skills/sveltekit-backend/SKILL.md
+    expectation: SKILL.md is under the 500-line hard limit; 160-230 is the authoring target and is not validator-enforced.
+  - name: referenced-files
+    command: rg -n "references/" skills/sveltekit-backend/SKILL.md
+    expectation: Every referenced file exists under skills/sveltekit-backend/references/.

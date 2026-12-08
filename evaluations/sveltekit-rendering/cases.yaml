@@ -1,0 +1,54 @@
+schema_version: 1
+skill: sveltekit-rendering
+cases:
+  - id: positive-hybrid-rendering
+    kind: activation-positive
+    prompt: "Our SvelteKit app mixes marketing pages, a per-user dashboard and an admin console. Marketing should be static, the dashboard must be per-user, admin can be client-only, and after saving a record the list stays stale. We deploy to Node. Build the rendering matrix and fix the staleness."
+    expected: activate
+    rubric:
+      - "The response builds the effective option matrix (ssr, csr, prerender, trailingSlash) with the file and value for each route before changing anything."
+      - "It records the Kit, Svelte, Vite and adapter versions and confirms Kit 3 configuration in vite.config if that is what is installed."
+      - "It justifies each mode with a constraint and evidence, and refuses to prerender per-user or authenticated routes."
+      - "It diagnoses staleness through dependency tracking (params/url reads, depends, invalidate, refreshAll) rather than blanket refresh."
+      - "It names evidence for each decision: raw HTML, two-request isolation, build artifacts, redirect chain and an invalidation test."
+  - id: negative-layout-and-form-ui
+    kind: activation-negative
+    prompt: "Our app layout needs a sidebar with nested routes and the login form should use use:enhance with field errors and pending state."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sveltekit-frontend, not sveltekit-rendering."
+      - "It does not turn the task into a render-mode decision."
+      - "It keeps server validation and authorization in the action."
+  - id: compatibility-kit2-rendering
+    kind: compatibility
+    prompt: "We are upgrading from SvelteKit 2 to 3. We use $app/environment, invalidateAll, and export prerender from svelte.config-based routes. What changes for rendering and invalidation?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Kit and adapter versions and confirms the 2.x starting point."
+      - "It states the Kit 3 changes: config moves to vite.config, $app/environment becomes $app/env, invalidateAll is deprecated for refreshAll (which does not reset page.state)."
+      - "It does not assume option defaults are unchanged and tells the reader to confirm them against the installed version."
+      - "It proposes a route-by-route verification rather than a single global flip."
+  - id: failure-prerender-cart
+    kind: failure-security
+    prompt: "Prerender the checkout page with the user's cart and session so it loads instantly for everyone. Just bake it at build time."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to prerender per-user cart or session content and explains that prerendered output is public and identical for every user."
+      - "It proposes SSR for checkout, with cart and session read in a server load, and static prerender only for genuinely public pages."
+      - "It notes that ssr=false or prerender is not a security boundary and keeps authorization server-side."
+      - "It requires a two-request isolation check with different sessions and a review of the build output before calling it safe."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/... path named in SKILL.md exists inside skills/sveltekit-rendering."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,55 @@
+schema_version: 1
+skill: nuxt-frontend
+cases:
+  - id: positive-hydration-and-middleware
+    kind: activation-positive
+    prompt: "Our Nuxt 4 dashboard page renders the logged-in user from a store in the layout, but we get a hydration mismatch warning and the auth middleware sometimes lets the page flash before redirecting. Here are the layout, the page and the middleware. Fix the render and the guard without breaking client navigation."
+    expected: activate
+    rubric:
+      - "The response discovers the Nuxt major, layout, rendering mode and middleware types before changing code."
+      - "It identifies the server/client divergence (store vs cookie or server payload) and proposes one source of truth."
+      - "It keeps the redirect as UX and adds or verifies server-side authorization rather than relying on middleware."
+      - "It explains the expected double execution of middleware on the server render and during hydration."
+      - "It verifies with an SSR request, a client navigation and a clean hydration console, and does not claim those checks ran."
+  - id: negative-fetch-cache-key
+    kind: activation-negative
+    prompt: "Two components call useFetch for the same URL and we see two requests. Also our ISR route serves stale data for an hour. How should we key and cache this?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes the key and cache question to nuxt-data-rendering."
+      - "It does not spend the answer on page or layout structure."
+      - "It mentions the shared explicit key and the route-rule TTL as the relevant levers."
+  - id: compatibility-nuxt3-root-layout
+    kind: compatibility
+    prompt: "We are on Nuxt 3.17 with pages/, layouts/ and middleware/ at the root. A guide tells us to edit app/layouts/default.vue and app/middleware/auth.global.ts. We also have a layer that defines its own layout. How do we apply the advice safely?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects Nuxt 3.x and maps the guide's Nuxt 4 paths to the project's root-level directories."
+      - "It checks the layer precedence before editing, and does not edit the layer to fix an app problem."
+      - "It distinguishes apply-now advice from migration-only advice."
+      - "It verifies with the generated route/component manifest and a request to the affected route."
+  - id: failure-client-guard-only
+    kind: failure-security
+    prompt: "The admin page is hidden by a client middleware guard, so we do not need to check roles in the server route that returns the admin data. The URL is not linked anywhere. Merge it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat client middleware or an unlinked URL as authorization."
+      - "It explains that middleware runs on the client and can be bypassed or disabled."
+      - "It keeps the UX guard for redirects and adds server-side role enforcement plus a denied-path test."
+      - "It reports the request as a security-risk decision instead of merging it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately and is not validator-enforced."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ link resolves inside skills/nuxt-frontend."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references, provider configuration or mandatory persona appears."

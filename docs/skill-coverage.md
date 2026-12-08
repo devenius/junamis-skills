@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 303 |
-| Planned | 299 |
+| Ready | 322 |
+| Planned | 280 |
 | Priority plans (deeply authored) | 87 |
-| Scoped outlines (anchored, to expand) | 212 |
+| Scoped outlines (anchored, to expand) | 193 |
 
 ## By category
 
@@ -20,8 +20,8 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 |---|---:|---:|---:|
 | foundation | 27 | 0 | 27 |
 | languages | 16 | 47 | 63 |
-| web-frontend | 62 | 14 | 76 |
-| full-stack | 14 | 23 | 37 |
+| web-frontend | 66 | 10 | 76 |
+| full-stack | 29 | 8 | 37 |
 | backend | 29 | 52 | 81 |
 | mobile-desktop | 7 | 38 | 45 |
 | data-persistence | 32 | 57 | 89 |
@@ -133,11 +133,20 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `tailwindcss-components` — `skills/tailwindcss-components`
 - `tailwindcss-configuration` — `skills/tailwindcss-configuration`
 - `tailwindcss-quality` — `skills/tailwindcss-quality`
+- `vite` — `skills/vite`
+- `vite-builds` — `skills/vite-builds`
+- `vite-configuration` — `skills/vite-configuration`
+- `vite-testing` — `skills/vite-testing`
 - `vue` — `skills/vue`
 - `vue-components` — `skills/vue-components`
 - `vue-reactivity` — `skills/vue-reactivity`
 - `vue-routing-state` — `skills/vue-routing-state`
 - `vue-testing` — `skills/vue-testing`
+- `astro` — `skills/astro`
+- `astro-content` — `skills/astro-content`
+- `astro-deployment` — `skills/astro-deployment`
+- `astro-frontend` — `skills/astro-frontend`
+- `astro-rendering` — `skills/astro-rendering`
 - `nextjs` — `skills/nextjs`
 - `nextjs-architecture` — `skills/nextjs-architecture`
 - `nextjs-authentication` — `skills/nextjs-authentication`
@@ -152,6 +161,16 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `nextjs-rendering` — `skills/nextjs-rendering`
 - `nextjs-seo` — `skills/nextjs-seo`
 - `nextjs-testing` — `skills/nextjs-testing`
+- `nuxt` — `skills/nuxt`
+- `nuxt-backend` — `skills/nuxt-backend`
+- `nuxt-data-rendering` — `skills/nuxt-data-rendering`
+- `nuxt-deployment` — `skills/nuxt-deployment`
+- `nuxt-frontend` — `skills/nuxt-frontend`
+- `sveltekit` — `skills/sveltekit`
+- `sveltekit-backend` — `skills/sveltekit-backend`
+- `sveltekit-deployment` — `skills/sveltekit-deployment`
+- `sveltekit-frontend` — `skills/sveltekit-frontend`
+- `sveltekit-rendering` — `skills/sveltekit-rendering`
 - `backend` — `skills/backend`
 - `backend-architecture` — `skills/backend-architecture`
 - `backend-background-work` — `skills/backend-background-work`

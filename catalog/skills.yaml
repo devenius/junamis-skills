@@ -484,8 +484,8 @@ skills:
     kind: language
     category: languages
     family: csharp
-    status: planned
-    path: plans/skills/csharp
+    status: ready
+    path: skills/csharp
     scope: Build maintainable C# and .NET applications
     related:
       - software-engineering
@@ -498,8 +498,8 @@ skills:
     kind: capability
     category: languages
     family: csharp
-    status: planned
-    path: plans/skills/csharp-dotnet
+    status: ready
+    path: skills/csharp-dotnet
     scope: dependency injection, configuration, build and packaging
     related:
       - csharp
@@ -510,8 +510,8 @@ skills:
     kind: capability
     category: languages
     family: csharp
-    status: planned
-    path: plans/skills/csharp-language
+    status: ready
+    path: skills/csharp-language
     scope: nullability, LINQ, generics, records and async
     related:
       - csharp
@@ -522,8 +522,8 @@ skills:
     kind: capability
     category: languages
     family: csharp
-    status: planned
-    path: plans/skills/csharp-performance
+    status: ready
+    path: skills/csharp-performance
     scope: allocations, diagnostics, cancellation and concurrency
     related:
       - csharp
@@ -634,8 +634,8 @@ skills:
     kind: language
     category: languages
     family: java
-    status: planned
-    path: plans/skills/java
+    status: ready
+    path: skills/java
     scope: Build modern JVM applications and services
     related:
       - software-engineering
@@ -648,8 +648,8 @@ skills:
     kind: capability
     category: languages
     family: java
-    status: planned
-    path: plans/skills/java-jvm
+    status: ready
+    path: skills/java-jvm
     scope: memory, garbage collection, profiling and deployment
     related:
       - java
@@ -660,8 +660,8 @@ skills:
     kind: capability
     category: languages
     family: java
-    status: planned
-    path: plans/skills/java-language
+    status: ready
+    path: skills/java-language
     scope: collections, records, exceptions, generics and concurrency
     related:
       - java
@@ -672,8 +672,8 @@ skills:
     kind: capability
     category: languages
     family: java
-    status: planned
-    path: plans/skills/java-tooling
+    status: ready
+    path: skills/java-tooling
     scope: Maven, Gradle, test suites and runtime configuration
     related:
       - java
@@ -738,8 +738,8 @@ skills:
     kind: language
     category: languages
     family: kotlin
-    status: planned
-    path: plans/skills/kotlin
+    status: ready
+    path: skills/kotlin
     scope: Build Kotlin applications for JVM, Android and multiplatform
     related:
       - java
@@ -753,8 +753,8 @@ skills:
     kind: capability
     category: languages
     family: kotlin
-    status: planned
-    path: plans/skills/kotlin-coroutines
+    status: ready
+    path: skills/kotlin-coroutines
     scope: structured concurrency, flows, cancellation and error handling
     related:
       - java
@@ -766,8 +766,8 @@ skills:
     kind: capability
     category: languages
     family: kotlin
-    status: planned
-    path: plans/skills/kotlin-language
+    status: ready
+    path: skills/kotlin-language
     scope: null safety, sealed types, extension functions and DSLs
     related:
       - java
@@ -779,8 +779,8 @@ skills:
     kind: capability
     category: languages
     family: kotlin
-    status: planned
-    path: plans/skills/kotlin-tooling
+    status: ready
+    path: skills/kotlin-tooling
     scope: Gradle, multiplatform source sets and interoperability
     related:
       - java
@@ -850,8 +850,8 @@ skills:
     kind: language
     category: languages
     family: php
-    status: planned
-    path: plans/skills/php
+    status: ready
+    path: skills/php
     scope: Develop secure modern PHP applications
     related:
       - software-engineering
@@ -864,8 +864,8 @@ skills:
     kind: capability
     category: languages
     family: php
-    status: planned
-    path: plans/skills/php-composer
+    status: ready
+    path: skills/php-composer
     scope: autoloading, dependency constraints, lockfiles and upgrades
     related:
       - php
@@ -876,8 +876,8 @@ skills:
     kind: capability
     category: languages
     family: php
-    status: planned
-    path: plans/skills/php-language
+    status: ready
+    path: skills/php-language
     scope: typing, namespaces, exceptions and attributes
     related:
       - php
@@ -888,8 +888,8 @@ skills:
     kind: capability
     category: languages
     family: php
-    status: planned
-    path: plans/skills/php-runtime
+    status: ready
+    path: skills/php-runtime
     scope: PHP-FPM, request lifecycle, opcache and resource management
     related:
       - php
@@ -900,8 +900,8 @@ skills:
     kind: language
     category: languages
     family: python
-    status: planned
-    path: plans/skills/python
+    status: ready
+    path: skills/python
     scope: Build maintainable Python applications and libraries
     related:
       - software-engineering
@@ -914,8 +914,8 @@ skills:
     kind: capability
     category: languages
     family: python
-    status: planned
-    path: plans/skills/python-concurrency
+    status: ready
+    path: skills/python-concurrency
     scope: asyncio, processes, threads and cancellation
     related:
       - python
@@ -926,8 +926,8 @@ skills:
     kind: capability
     category: languages
     family: python
-    status: planned
-    path: plans/skills/python-language
+    status: ready
+    path: skills/python-language
     scope: typing, dataclasses, async, context managers and exceptions
     related:
       - python
@@ -938,8 +938,8 @@ skills:
     kind: capability
     category: languages
     family: python
-    status: planned
-    path: plans/skills/python-packaging
+    status: ready
+    path: skills/python-packaging
     scope: virtual environments, pyproject, dependency locks and distribution
     related:
       - python
@@ -950,8 +950,8 @@ skills:
     kind: language
     category: languages
     family: ruby
-    status: planned
-    path: plans/skills/ruby
+    status: ready
+    path: skills/ruby
     scope: Build maintainable Ruby applications
     related:
       - software-engineering
@@ -964,8 +964,8 @@ skills:
     kind: capability
     category: languages
     family: ruby
-    status: planned
-    path: plans/skills/ruby-language
+    status: ready
+    path: skills/ruby-language
     scope: objects, modules, blocks, exceptions and conventions
     related:
       - ruby
@@ -976,8 +976,8 @@ skills:
     kind: capability
     category: languages
     family: ruby
-    status: planned
-    path: plans/skills/ruby-runtime
+    status: ready
+    path: skills/ruby-runtime
     scope: concurrency, memory, profiling and deployment
     related:
       - ruby
@@ -988,8 +988,8 @@ skills:
     kind: capability
     category: languages
     family: ruby
-    status: planned
-    path: plans/skills/ruby-tooling
+    status: ready
+    path: skills/ruby-tooling
     scope: Bundler, gems, dependency isolation and testing
     related:
       - ruby
@@ -1000,8 +1000,8 @@ skills:
     kind: language
     category: languages
     family: rust
-    status: planned
-    path: plans/skills/rust
+    status: ready
+    path: skills/rust
     scope: Build safe and reliable Rust applications
     related:
       - software-engineering
@@ -1014,8 +1014,8 @@ skills:
     kind: capability
     category: languages
     family: rust
-    status: planned
-    path: plans/skills/rust-async
+    status: ready
+    path: skills/rust-async
     scope: runtimes, futures, cancellation and synchronization
     related:
       - rust
@@ -1026,8 +1026,8 @@ skills:
     kind: capability
     category: languages
     family: rust
-    status: planned
-    path: plans/skills/rust-language
+    status: ready
+    path: skills/rust-language
     scope: ownership, borrowing, traits, lifetimes and error types
     related:
       - rust
@@ -1038,8 +1038,8 @@ skills:
     kind: capability
     category: languages
     family: rust
-    status: planned
-    path: plans/skills/rust-tooling
+    status: ready
+    path: skills/rust-tooling
     scope: Cargo, clippy, tests, FFI boundaries and builds
     related:
       - rust

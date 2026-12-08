@@ -39,7 +39,7 @@ Version anchor, checked 2026-12-08: Laravel 13 (13.45.0) requires PHP 8.3–8.5.
 - **Blade/Inertia layout, Vite config, deployment topology**: `laravel-frontend-deploy`.
 - **Public API contract design** (resources, status codes, versioning policy): `api-design*`; this skill implements the contract in Laravel.
 - **A generic backend decision not specific to Laravel**: `backend` or `backend-architecture`.
-- **A pure PHP typing or Composer issue**: `php` (planned); record the gap.
+- **A pure PHP typing or Composer issue**: `php`; record the gap.
 
 ## Project discovery
 
@@ -153,7 +153,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - `laravel-security` — policies, gates, validation, sessions and auth.
 - `laravel-background` — queued work once the service boundary is defined.
 - `laravel-frontend-deploy` — Blade/Inertia and deployment.
-- `backend`, `backend-architecture`, `backend-http-api`, `backend-validation`; `database`, `database-transactions`; `authentication`, `authentication-authorization`; `testing`; `php` (planned).
+- `backend`, `backend-architecture`, `backend-http-api`, `backend-validation`; `database`, `database-transactions`; `authentication`, `authentication-authorization`; `testing`; `php`.
 
 ## External recommendations
 

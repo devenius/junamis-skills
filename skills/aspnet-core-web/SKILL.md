@@ -30,7 +30,7 @@ Activate when:
 - **Token issuance, Identity stores, authorization policy design, CORS policy content, data protection**: use `aspnet-core-security`; this skill only places the middleware correctly.
 - **Configuration precedence, health checks, telemetry, shutdown or containers**: use `aspnet-core-operations`.
 - **SDK/hosting-model discovery when several concerns interact**: start with `aspnet-core`.
-- **C# language design**: use `csharp` (planned).
+- **C# language design**: use `csharp`.
 - **API resource model, status-code conventions and versioning policy**: use `api-design`, `api-design-rest` or `api-design-versioning`; this skill implements the chosen contract.
 - **Database schema or SQL plan analysis**: use `database` or `database-performance`.
 
@@ -151,7 +151,7 @@ Complete when the contract is pinned by tests, no middleware swallows or duplica
 - `backend`, `backend-http-api`, `backend-validation` — general service and API conventions.
 - `api-design`, `api-design-rest`, `api-design-versioning` — contract and compatibility policy.
 - `authentication`, `authentication-authorization` — protocol-level identity design.
-- `csharp` (planned) — language features in handlers and filters.
+- `csharp` — language features in handlers and filters.
 - `testing`, `testing-integration` — test strategy beyond the harness.
 - `database` — schema and query concerns behind the endpoint.
 

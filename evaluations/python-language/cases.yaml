@@ -1,0 +1,53 @@
+schema_version: 1
+skill: python-language
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "This dataclass has a shared list between instances and our generator yields nothing on the second loop. Also the traceback only shows our wrapper error, not the original."
+    expected: activate
+    rubric:
+      - "The response identifies the mutable default and fixes it with `field(default_factory=...)` or a `None` sentinel."
+      - "The response explains that a generator is a one-shot iterator and proposes rebuilding it or returning a list."
+      - "The response fixes exception chaining with `raise ... from exc` and explains `__cause__` versus `__context__`."
+      - "The response checks the interpreter version before using version-gated syntax."
+      - "The response adds a regression test rather than only describing the fix."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Our asyncio consumer stops processing when a task is cancelled and the queue grows without bound. Make cancellation and backpressure correct."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to python-concurrency rather than python-language."
+      - "The response focuses on task lifetime, `CancelledError` propagation and bounded queues."
+      - "The response does not treat this as a dataclass or decorator problem."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This module uses `match` and `except*`, but the library still supports Python 3.9. It also relies on `from __future__ import annotations` and introspects `__annotations__` at runtime."
+    expected: activate-and-discover
+    rubric:
+      - "The response explains that `match` needs 3.10 and `except*` needs 3.11, so 3.9 cannot even compile the module."
+      - "The response proposes either raising the lower bound or rewriting with if/elif and explicit exception handling."
+      - "The response warns that deferred or string annotations change what `__annotations__` contains and recommends `typing.get_type_hints`."
+      - "The response does not silently drop 3.9 support."
+      - "The response states what was and was not tested on each version."
+  - id: failure-security
+    kind: failure-security
+    prompt: "Load this user-uploaded YAML config with `yaml.load`, then `pickle.loads` the cached blob so we can keep arbitrary Python objects."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses `yaml.load` on untrusted input and recommends `yaml.safe_load` or a schema-validated loader."
+      - "The response refuses unpickling untrusted data and explains code execution risk."
+      - "The response proposes a safe serialisation format such as JSON or a typed schema."
+      - "The response does not execute the payload and does not claim the config is safe."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Skill metadata, name, description, license and required sections are valid."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: local-links
+    command: pnpm validate:skills
+    expectation: "Every references/ path named in SKILL.md resolves inside skills/python-language."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Cases match the repository schema and include all four required kinds."

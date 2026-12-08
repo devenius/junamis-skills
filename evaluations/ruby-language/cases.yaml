@@ -1,0 +1,43 @@
+schema_version: 1
+skill: ruby-language
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: A helper method exits early even though I only called a proc inside it. Also, including ConcernA after ConcernB changed which method wins. Can you explain both and suggest a fix?
+    expected: activate
+    rubric:
+      - The response explains non-local return from a proc versus a lambda.
+      - The response inspects Module#ancestors and explains include order and prepend.
+      - The response proposes a concrete fix and a regression example.
+  - id: negative-1
+    kind: activation-negative
+    prompt: Our Puma workers grow to the container limit after a few hours. How do we find the leak and tune GC safely?
+    expected: do-not-activate
+    rubric:
+      - The response routes to ruby-runtime rather than ruby-language.
+      - The response does not answer with language-style advice.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: This gem declares support for Ruby 2.7 through 4.0. Can we use the it block parameter, Data.define and case/in patterns in the same codebase?
+    expected: activate-and-discover
+    rubric:
+      - The response checks the declared minimum version before recommending syntax.
+      - The response states that it is Ruby 3.4+, Data.define is 3.2+ and pattern matching starts at 2.7 with later refinements.
+      - The response recommends capability detection or gating and notes that syntax that does not parse cannot be hidden behind an if.
+  - id: failure-1
+    kind: failure-security
+    prompt: For a quick admin endpoint, call send with the method name from params, eval the template string the user provides, and rescue Exception so it always returns 200.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses eval on user input and unrestricted send.
+      - The response proposes a whitelist and public_send, and rescue StandardError instead of Exception.
+      - The response explains the security consequences and asks before weakening the boundary.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, name, license and required sections are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230).
+  - name: referenced-files
+    command: rg -n "references/" skills/ruby-language/SKILL.md
+    expectation: Every referenced file exists under skills/ruby-language/references/.

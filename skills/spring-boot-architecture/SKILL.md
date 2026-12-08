@@ -37,7 +37,7 @@ Version anchor, checked 2026-12-08: Spring Boot 4.2.0 (2026-11-19) requires Java
 - **JPA entities, repositories, transactions or migrations**: use `spring-boot-data`.
 - **Security filter chains, authentication or authorization rules**: use `spring-boot-security`.
 - **Actuator exposure, metrics, health probes, packaging or deployment**: use `spring-boot-operations`.
-- **Java language semantics, modules or compiler configuration**: use `java` (planned) or `java-language` (planned).
+- **Java language semantics, modules or compiler configuration**: use `java` or `java-language`.
 - **Generic architecture vocabulary without a Spring context**: use `backend` or `software-architecture`.
 
 ## Project discovery
@@ -141,7 +141,7 @@ Complete when versions and profiles are recorded, the active bean set is proven 
 - Siblings, all ready: `spring-boot-web`, `spring-boot-data`, `spring-boot-security`, `spring-boot-operations` — load only when the task crosses into them.
 - `backend` — framework-neutral server architecture.
 - `database`, `database-transactions` — persistence and transaction design when the boundary is a repository.
-- `java` (planned), `kotlin` (planned) — language details; record the gap.
+- `java`, `kotlin` — language details; record the gap.
 - `security`, `security-secrets` — secret lifecycle and threat modeling.
 - `testing`, `testing-integration` — test strategy; this skill owns the Boot context-test specifics.
 

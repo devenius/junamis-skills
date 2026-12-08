@@ -200,7 +200,7 @@ The four monorepo children are ready and independently selectable. Load only the
 - `devops-ci-cd`, `devops-release`, `devops-deployment` — stage contracts, version records and post-deploy verification.
 - `software-architecture`, `software-engineering`, `testing`, `testing-integration`, `typescript-configuration` — repository boundaries, staged change discipline, consumer test suites and project references.
 - `nodejs-packaging`, `software-engineering-dependency-management`, `security-supply-chain`, `security-secrets`, `docker` — one package's export contract, one dependency change, provenance, credentials and artifact shape.
-- `package-managers` (planned), `rust` (planned), `go`, `java` (planned), `python` (planned), `kubernetes`, `terraform` — language-, manager- or deploy-specific mechanics when the repository uses them.
+- `package-managers` (planned), `rust`, `go`, `java`, `python`, `kubernetes`, `terraform` — language-, manager- or deploy-specific mechanics when the repository uses them.
 
 If a named skill is planned or unavailable, apply this skill's model and record the gap; do not invent its procedure.
 

@@ -16,7 +16,7 @@ The Django family has six entries: the `django` family entry and five capabiliti
 
 | Concern | Primary skill | Django skill that stays involved |
 |---|---|---|
-| Python language, typing, packaging, virtualenv | `python` (planned) | `django` applies the project's conventions; record the gap |
+| Python language, typing, packaging, virtualenv | `python` | `django` applies the project's conventions; record the gap |
 | PostgreSQL engine, indexes, plans, vacuum, pooling | `postgresql*` | `django-data` owns the ORM side |
 | Schema design, transactions, migrations as concepts | `database*`, `database-transactions`, `database-migrations` | `django-data` adapts them to Django |
 | OIDC/OAuth, credentials, sessions, authorization policy | `authentication*`, `authentication-authorization` | `django-security` integrates them |

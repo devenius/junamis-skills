@@ -41,7 +41,7 @@ Version anchor, verified 2026-12-08: Laravel 13.x is the current major (released
 | Isolation-level theory, lock modes, deadlock retry across engines | `database-transactions` |
 | Schema design, normalization, keys and index selection in the abstract | `database`, `database-modeling`, `database-performance` |
 | Shipping a live schema or data change with a rollout plan | `database-migrations` |
-| PHP language, Composer or type-system mechanics | `php` (planned) |
+| PHP language, Composer or type-system mechanics | `php` |
 | A live data incident or restore | `reliability` first, then return here |
 
 ## Project discovery
@@ -168,7 +168,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 | `database-performance` | A measured slow query needs plan analysis | Index and plan depth |
 | `backend-data-access` | Repository/unit-of-work boundaries and connection lifecycle matter | Cross-framework seam |
 | `testing` | The test harness or fixtures are missing | Test strategy |
-| `php` (planned) | Language, Composer or type-system behavior is the question | Record the gap |
+| `php` | Language, Composer or type-system behavior is the question | Record the gap |
 
 ## External recommendations
 

@@ -202,7 +202,7 @@ Complete when:
 - `testing`, `testing-integration`, `backend-testing` — test strategy.
 - `observability`, `observability-logging`, `observability-metrics` — logs, metrics and alerts.
 - `reliability-incident-response`, `reliability-rollback` — live failure and rollback.
-- `message-queues-consumers` (planned) and `ruby` (planned) — queue theory and language; record the gap.
+- `message-queues-consumers` (planned) and `ruby` — queue theory and language; record the gap.
 
 ## External recommendations
 

@@ -197,7 +197,7 @@ Load only what the task needs.
 | `backend-http-api`, `backend-validation` | Headers, conditional requests, strictness, coercion or output allow-listing need deeper treatment | HTTP and validation technique |
 | `authentication-authorization` | Object- or field-level access must shape the payload | Authorization policy |
 | `database`, `database-performance` | Pagination or filtering must map to indexes and query plans | Storage design |
-| `testing`, `testing-integration`, `observability` | The test strategy, fixtures or error telemetry need design | Harness and telemetry; `python` (planned) covers typing and packaging gaps |
+| `testing`, `testing-integration`, `observability` | The test strategy, fixtures or error telemetry need design | Harness and telemetry; `python` covers typing and packaging gaps |
 
 ## External recommendations
 

@@ -37,7 +37,7 @@ Version anchor, verified on 2026-12-08: Laravel 13 is the current major (13.45.0
 - **Queues, jobs, events, mail, scheduler, Horizon or worker operations**: use `laravel-background`.
 - **Blade/Inertia assets, Vite build pipeline or production topology**: use `laravel-frontend-deploy`.
 - **Container bindings, middleware ordering, route grouping or service-layer design as the whole task**: use `laravel-architecture`.
-- **PHP language, typing, Composer packaging or an extension**: use `php` (planned) and record the gap rather than inventing language guidance.
+- **PHP language, typing, Composer packaging or an extension**: use `php` and record the gap rather than inventing language guidance.
 - **Generic HTTP contract design, database engine behaviour or deployment**: use `api-design*`, `database*` or `devops*`.
 - **A live incident**: stabilize and roll back with `reliability-incident-response` first; resume design after recovery.
 
@@ -102,7 +102,7 @@ Add these only when the task genuinely needs them.
 
 | Skill | Load when |
 |---|---|
-| `php` (planned) | Language semantics, typing, Composer or an extension is the actual blocker; record the gap |
+| `php` | Language semantics, typing, Composer or an extension is the actual blocker; record the gap |
 | `frontend` | The concern is markup, accessibility or UI behaviour independent of Laravel |
 | `vite` | The asset pipeline itself (plugins, entrypoints, build output) is the task |
 | `database` | Engine-level schema design, query plans or isolation behaviour are needed |
@@ -170,7 +170,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - Children, all ready: `laravel-architecture`, `laravel-data`, `laravel-security`, `laravel-background`, `laravel-frontend-deploy` — select with the table above.
 - `backend`, `backend-architecture`, `backend-http-api`, `backend-validation`, `backend-data-access`, `backend-background-work` — server-side context Laravel implements.
 - `database`, `database-migrations`, `database-transactions`; `authentication`, `authentication-authorization`; `security`, `security-secrets`; `testing`; `vite`, `frontend`; `devops`, `devops-deployment`; `observability-logging`.
-- `php` (planned) and `message-queues-consumers` (planned) — record the gap rather than inventing the guidance.
+- `php` and `message-queues-consumers` (planned) — record the gap rather than inventing the guidance.
 
 ## External recommendations
 

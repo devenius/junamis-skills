@@ -164,7 +164,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - `security`, `security-secrets`, `security-secure-design`, `security-auditing` — threat model, secret lifecycle, design and review.
 - `backend`, `backend-http-api` — transport and API conventions.
 - `testing`, `testing-integration` — test harness for security slices and Testcontainers.
-- `java` (planned) — language behavior; record the gap.
+- `java` — language behavior; record the gap.
 
 ## External recommendations
 

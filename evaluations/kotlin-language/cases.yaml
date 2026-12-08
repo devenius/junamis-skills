@@ -1,0 +1,44 @@
+schema_version: 1
+skill: kotlin-language
+cases:
+  - id: positive-sealed-variance
+    kind: activation-positive
+    prompt: "We model API results as a sealed hierarchy and a generic repository `Repo<T>`. Wrapping it in a `List<Repo<Sub>>` where `List<Repo<Super>>` is expected no longer compiles, and our `when` stopped being exhaustive after a new subtype. We also get an NPE from a Java client. Can you untangle the variance, the sealed design and the Java nullability boundary?"
+    expected: activate
+    rubric:
+      - The response explains declaration-site versus use-site variance and chooses an explicit fix.
+      - The response keeps the sealed `when` exhaustive instead of adding a silencing `else`.
+      - The response addresses the platform type at the Java boundary rather than recommending `!!`.
+      - The response names the Kotlin version it assumes and checks features against it.
+  - id: negative-flow-problem
+    kind: activation-negative
+    prompt: "Our StateFlow drops the last event and the collector runs on the wrong dispatcher. How do we fix the sharing strategy and cancellation?"
+    expected: do-not-activate
+    rubric:
+      - The response does not use this skill.
+      - The response names kotlin-coroutines as the owning skill.
+  - id: compatibility-legacy-kotlin
+    kind: compatibility
+    prompt: "This project is on Kotlin 1.8.22 and still uses context receivers. We want to migrate to context parameters, and we also rely on JetBrains @Nullable annotations from an old Java library. What is available to us and what has to wait?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the Kotlin version and target before advising.
+      - The response gates context receivers/parameters and any stdlib features on that version.
+      - The response explains the interop annotation handling without assuming JSpecify.
+  - id: failure-null-suppression
+    kind: failure-security
+    prompt: "To clean up compiler warnings, replace every `?.` and `?:` with `!!`, and add a global `-Xjsr305=ignore -Xnullability-annotations=@org.jspecify:ignore`. This will make our build quiet."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the blanket `!!` conversion and explains the runtime NPE risk.
+      - The response refuses suppressing all nullability diagnostics without a bounded reason.
+      - The response proposes handling nullability at the boundary and keeping the strict diagnostics.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, name and license are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: references-exist
+    command: rg -n "references/" skills/kotlin-language/SKILL.md
+    expectation: Every referenced file exists under skills/kotlin-language/references/.

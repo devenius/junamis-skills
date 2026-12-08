@@ -38,7 +38,7 @@ Version anchor, verified on 2026-12-08: Rails 8.1.4.1 is the current stable line
 - **Puma, jobs, cache, assets, deployment or release ordering**: use `rails-operations`.
 - **Broad Rails discovery with no structural question**: use `rails`.
 - **Generic server layering, API contracts or DDD language**: use `backend`, `backend-architecture` or `software-architecture`; this skill covers the Rails adaptation.
-- **Ruby module semantics or gem packaging**: use `ruby` (planned) and note the gap.
+- **Ruby module semantics or gem packaging**: use `ruby` and note the gap.
 - **Frontend component structure**: use `frontend`, `frontend-architecture` or `frontend-components`.
 
 ## Project discovery
@@ -185,7 +185,7 @@ Complete when:
 - `rails-operations` — jobs, cache, assets and deployment affected by structure.
 - `backend`, `backend-architecture`, `backend-business-logic` — generic service layering.
 - `software-architecture` — architecture tradeoffs outside Rails.
-- `ruby` (planned) — language and module semantics; record the gap.
+- `ruby` — language and module semantics; record the gap.
 - `testing`, `testing-unit`, `testing-integration` — broader test strategy.
 
 ## External recommendations

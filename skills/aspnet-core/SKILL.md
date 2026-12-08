@@ -32,7 +32,7 @@ Version anchor, verified 2026-12-08: .NET 11 is an STS release published 2026-11
 
 ## When not to use
 
-- **C# language, nullable analysis, records, pattern matching or source generators only**: use `csharp` (planned); apply this skill's method and record the gap.
+- **C# language, nullable analysis, records, pattern matching or source generators only**: use `csharp`; apply this skill's method and record the gap.
 - **HTTP surface only** (minimal APIs versus controllers, binding, validation, filters, `ProblemDetails`, OpenAPI): use `aspnet-core-web`.
 - **EF Core modelling, migrations, query shape, transactions or concurrency only**: use `aspnet-core-data`.
 - **Authentication schemes, Identity, authorization policies, CORS, antiforgery, data protection or secrets only**: use `aspnet-core-security`.
@@ -155,7 +155,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 
 - Children, all ready: `aspnet-core-web`, `aspnet-core-data`, `aspnet-core-security`, `aspnet-core-operations` — select with the table above.
 - `backend`, `backend-architecture`, `backend-configuration`, `backend-http-api` — server-side context this family implements.
-- `csharp` (planned) — language features used in handlers and middleware; record the gap.
+- `csharp` — language features used in handlers and middleware; record the gap.
 - `database`, `database-transactions`, `database-migrations` — schema, transaction and migration mechanics behind `aspnet-core-data`.
 - `authentication`, `authentication-authorization`, `authentication-oauth-oidc`, `authentication-sessions` — protocol and policy design consumed by `aspnet-core-security`.
 - `testing`, `testing-integration`, `backend-testing` — test strategy beyond the `WebApplicationFactory` harness.

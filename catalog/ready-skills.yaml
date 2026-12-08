@@ -82,6 +82,18 @@ skills:
   - id: technical-documentation-technical-handoff
     path: skills/technical-documentation-technical-handoff
     description: completed work, evidence, limitations and next steps
+  - id: csharp
+    path: skills/csharp
+    description: Build maintainable C# and .NET applications
+  - id: csharp-dotnet
+    path: skills/csharp-dotnet
+    description: dependency injection, configuration, build and packaging
+  - id: csharp-language
+    path: skills/csharp-language
+    description: nullability, LINQ, generics, records and async
+  - id: csharp-performance
+    path: skills/csharp-performance
+    description: allocations, diagnostics, cancellation and concurrency
   - id: go
     path: skills/go
     description: Build Go services and command-line programs
@@ -94,6 +106,18 @@ skills:
   - id: go-operations
     path: skills/go-operations
     description: builds, profiling, observability, static binaries and deployment
+  - id: java
+    path: skills/java
+    description: Build modern JVM applications and services
+  - id: java-jvm
+    path: skills/java-jvm
+    description: memory, garbage collection, profiling and deployment
+  - id: java-language
+    path: skills/java-language
+    description: collections, records, exceptions, generics and concurrency
+  - id: java-tooling
+    path: skills/java-tooling
+    description: Maven, Gradle, test suites and runtime configuration
   - id: javascript
     path: skills/javascript
     description: Implement modern JavaScript in browser and server environments
@@ -106,6 +130,18 @@ skills:
   - id: javascript-server-runtime
     path: skills/javascript-server-runtime
     description: asynchronous I/O, streams, cancellation and module resolution
+  - id: kotlin
+    path: skills/kotlin
+    description: Build Kotlin applications for JVM, Android and multiplatform
+  - id: kotlin-coroutines
+    path: skills/kotlin-coroutines
+    description: structured concurrency, flows, cancellation and error handling
+  - id: kotlin-language
+    path: skills/kotlin-language
+    description: null safety, sealed types, extension functions and DSLs
+  - id: kotlin-tooling
+    path: skills/kotlin-tooling
+    description: Gradle, multiplatform source sets and interoperability
   - id: nodejs
     path: skills/nodejs
     description: Build reliable Node.js applications and services
@@ -118,6 +154,54 @@ skills:
   - id: nodejs-runtime
     path: skills/nodejs-runtime
     description: event loop, workers, streams, process lifecycle and signals
+  - id: php
+    path: skills/php
+    description: Develop secure modern PHP applications
+  - id: php-composer
+    path: skills/php-composer
+    description: autoloading, dependency constraints, lockfiles and upgrades
+  - id: php-language
+    path: skills/php-language
+    description: typing, namespaces, exceptions and attributes
+  - id: php-runtime
+    path: skills/php-runtime
+    description: PHP-FPM, request lifecycle, opcache and resource management
+  - id: python
+    path: skills/python
+    description: Build maintainable Python applications and libraries
+  - id: python-concurrency
+    path: skills/python-concurrency
+    description: asyncio, processes, threads and cancellation
+  - id: python-language
+    path: skills/python-language
+    description: typing, dataclasses, async, context managers and exceptions
+  - id: python-packaging
+    path: skills/python-packaging
+    description: virtual environments, pyproject, dependency locks and distribution
+  - id: ruby
+    path: skills/ruby
+    description: Build maintainable Ruby applications
+  - id: ruby-language
+    path: skills/ruby-language
+    description: objects, modules, blocks, exceptions and conventions
+  - id: ruby-runtime
+    path: skills/ruby-runtime
+    description: concurrency, memory, profiling and deployment
+  - id: ruby-tooling
+    path: skills/ruby-tooling
+    description: Bundler, gems, dependency isolation and testing
+  - id: rust
+    path: skills/rust
+    description: Build safe and reliable Rust applications
+  - id: rust-async
+    path: skills/rust-async
+    description: runtimes, futures, cancellation and synchronization
+  - id: rust-language
+    path: skills/rust-language
+    description: ownership, borrowing, traits, lifetimes and error types
+  - id: rust-tooling
+    path: skills/rust-tooling
+    description: Cargo, clippy, tests, FFI boundaries and builds
   - id: typescript
     path: skills/typescript
     description: Use sound TypeScript types and safe runtime boundaries

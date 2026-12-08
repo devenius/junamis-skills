@@ -39,7 +39,7 @@ Version anchor, verified 2026-12-08: Django 6.1.4 is the latest release and 5.2 
 - **Cluster topology, ingress, service mesh, autoscaling policy or multi-region traffic**: use `kubernetes`, `devops` or `cloud-reliability`.
 - **Database engine tuning, backups and replication**: use `database` or `postgresql`; deployment owns when migrations run, not how the engine is administered.
 - **A live incident**: stabilize and roll back with `reliability-incident-response` first.
-- **Python packaging and interpreter management**: use `python` (planned) and record the gap.
+- **Python packaging and interpreter management**: use `python` and record the gap.
 
 ## Project discovery
 
@@ -156,7 +156,7 @@ Load only what the task needs; family and parent links are advisory.
 - `kubernetes`, `cloud-reliability`, `reliability-rollback`, `reliability-incident-response` — platform orchestration, resilience and rollback when the target requires them.
 - `database`, `postgresql`, `database-migrations` — engine-level migration and backup concerns.
 - `security-secrets` — secret lifecycle and rotation.
-- `python` (planned) — packaging and interpreter conventions; record the gap.
+- `python` — packaging and interpreter conventions; record the gap.
 
 ## External recommendations
 

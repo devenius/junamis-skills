@@ -32,7 +32,7 @@ Version anchor, verified on 2026-12-08: Rails 8.1.4.1 was published 2026-11-04 a
 
 ## When not to use
 
-- **Ruby language, gems, syntax or packaging only**: use `ruby` (planned); apply this skill's method and record the gap.
+- **Ruby language, gems, syntax or packaging only**: use `ruby`; apply this skill's method and record the gap.
 - **Controllers, models, views, routes and service boundaries as an architecture question**: use `rails-architecture`.
 - **Active Record modelling, queries, migrations, locking or transactions**: use `rails-data`.
 - **Jobs, caching, assets, deployment, health checks or containers**: use `rails-operations`.
@@ -111,7 +111,7 @@ Cross-domain selection:
 
 | Concern | Load | Notes |
 |---|---|---|
-| Ruby syntax, gems, Bundler without Rails behaviour | `ruby` (planned) | Record the gap |
+| Ruby syntax, gems, Bundler without Rails behaviour | `ruby` | Record the gap |
 | SQL, indexes, isolation, replication | `database`, `database-performance`, `database-transactions` | Rails supplies the call site |
 | Frontend build, forms, accessibility | `frontend`, `frontend-forms`, `frontend-accessibility`, `vite-configuration` | Match the detected pipeline |
 | Deployment platform, containers, CI | `devops`, `devops-deployment`, `docker` | Rails owns the release contract |
@@ -184,7 +184,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 
 - Children, all ready: `rails-architecture`, `rails-data`, `rails-security`, `rails-operations` — select with the table above.
 - `backend`, `backend-http-api`, `backend-validation`, `backend-data-access`, `backend-configuration` — server-side context Rails implements.
-- `ruby` (planned) — language and gem mechanics; record the gap.
+- `ruby` — language and gem mechanics; record the gap.
 - `database`, `database-migrations`, `database-transactions`, `database-performance` — schema and query depth.
 - `authentication`, `authentication-sessions`, `authentication-authorization` — identity and policy consumed by `rails-security`.
 - `frontend`, `frontend-forms`, `frontend-accessibility`, `vite-configuration` — views and asset builds.

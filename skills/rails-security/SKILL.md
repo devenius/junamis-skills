@@ -201,7 +201,7 @@ Complete when:
 - `rails-architecture`, `rails-data`, `rails-operations` — structure, persistence and release.
 - `authentication`, `authentication-authorization`, `authentication-sessions`, `authentication-credentials`, `authentication-oauth-oidc` — protocol and model.
 - `security`, `security-secrets`, `security-auditing`, `security-secure-design`, `frontend-security` — threat model, secret lifecycle, review and browser concerns.
-- `testing`, `testing-integration`, `backend-testing`; `ruby` (planned) for language semantics, with the gap recorded.
+- `testing`, `testing-integration`, `backend-testing`; `ruby` for language semantics, with the gap recorded.
 
 ## External recommendations
 

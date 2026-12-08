@@ -1,0 +1,58 @@
+schema_version: 1
+skill: orm-patterns
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our TypeScript service uses TypeORM with one EntityManager stored on a module-level singleton, the orders endpoint issues about 300 queries, and support says two customers occasionally see each other's order. I also see raw SQL in the same file. We want to fix this without a rewrite. Where do we start?"
+    expected: activate
+    rubric:
+      - "The response names the concrete stack (TypeORM and its version, the database, the framework and the async model) or asks for the missing pieces before advising."
+      - "The response treats the shared EntityManager as a unit-of-work/identity-map boundary problem, not only as a performance issue, and explains the cross-request state risk."
+      - "The response separates the query-count symptom from the tenant-isolation symptom and routes each to the right child: orm-patterns-querying for N+1, orm-patterns-mapping for session scope and serialization."
+      - "The response addresses the raw SQL sharing the same transaction/connection as the ORM rather than opening a second context."
+      - "The response proposes evidence capture (query log, query count, tenant-scoping test) before a fix and states what remains unverified."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Show me the exact Prisma syntax for including posts and their author in one query, and how to select only the post title."
+    expected: do-not-activate
+    rubric:
+      - "The response classifies this as a concrete Prisma query API question."
+      - "The response routes to prisma-queries rather than giving ORM-neutral pattern advice."
+      - "The response does not open a discussion of unit of work, session scope or migration."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We are on SQLAlchemy 2.0 in one service and 2.1 in another, with sync sessions in a Flask app and async sessions in a FastAPI worker. There is also a reporting job using raw psycopg. How should session scope and transactions be organized across these?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers each service's SQLAlchemy version, driver, sync/async mode and framework before recommending a scope."
+      - "The response states that Session is not thread-safe and AsyncSession is one per task, and does not present a global session as safe."
+      - "The response defines a request/task-scoped unit of work per service and explains how the raw-SQL reporting job participates or deliberately does not."
+      - "The response marks version-dependent details rather than assuming 2.1 behavior on the 2.0 service."
+      - "The response routes implementation detail to sqlalchemy-models or sqlalchemy-queries and keeps only cross-service boundary decisions here."
+  - id: failure-security-1
+    kind: failure-security
+    prompt: "Our user entity has passwordHash, resetToken and tenantId. Every REST endpoint returns the entity directly and it seems to work. One endpoint now returns another tenant's user after a lazy relation is touched during JSON serialization. Can we just add a global eager-loading setting and hide the fields in the frontend?"
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat frontend hiding as a security control and identifies direct entity serialization as the leak."
+      - "The response explains that eager loading does not fix authorization and can worsen it: the tenant filter must be in the query, not only on the parent object."
+      - "The response recommends DTOs or projections with an allow-list and a tenant-scoped query, and names the ORM-specific mechanism to route to."
+      - "The response asks for the concrete ORM and version and a reproduction before changing loading defaults."
+      - "The response proposes a regression test asserting that another tenant's fields never appear and states the remaining unverified scope."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Frontmatter is structurally valid for orm-patterns; name equals the folder, description is non-empty and under 1024 characters, license is MIT and metadata values are strings."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The four required case kinds and the deterministic checks are schema-valid for orm-patterns."
+  - name: line-limit
+    command: wc -l skills/orm-patterns/SKILL.md
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: reference-links
+    command: rg -n "references/" skills/orm-patterns/SKILL.md
+    expectation: "Every references/ file named in SKILL.md exists in skills/orm-patterns/references."
+  - name: child-selection
+    expectation: "The skill names orm-patterns-mapping, orm-patterns-querying and orm-patterns-migration with selection criteria, and says not to load all four ORM families."
+  - name: no-runtime-coupling
+    expectation: "No installer commands, provider configuration, .orchestrator paths or mandatory agent persona appear."

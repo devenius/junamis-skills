@@ -162,7 +162,7 @@ Complete when the versions are pinned and consistent, the server/client boundary
 - `authentication`, `authentication-credentials`, `authentication-sessions`, `authentication-oauth-oidc` — canonical behaviour the configuration must implement.
 - `backend`, `backend-configuration`, `backend-http-api` — startup validation, route handlers and environment layering.
 - `database`, `database-migrations`, `database-modeling`, `database-security`, `database-transactions` — schema review, migration safety, least privilege and transactional writes.
-- `drizzle`, `prisma`, `postgresql`; `mysql`, `sqlite`, `mongodb` (planned) — the detected ORM and engine.
+- `drizzle`, `prisma`, `postgresql`; `mysql`, `sqlite`, `mongodb` — the detected ORM and engine.
 - `nextjs`, `nextjs-backend`, `nextjs-middleware`, `nextjs-authentication`, `react` — handler and client integration.
 - `typescript`, `typescript-configuration` — server/client module boundaries and type inference.
 - `monorepo`, `monorepo-workspaces` — one resolved package copy across workspaces.

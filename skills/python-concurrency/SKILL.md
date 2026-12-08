@@ -34,7 +34,7 @@ Activate when:
 - **Environments, dependencies, build backends:** use `python-packaging`.
 - **Interpreter or toolchain selection:** start with `python`.
 - **Framework-specific async behaviour (Django async views, FastAPI dependencies):** use `django`, `fastapi` or `fastapi-concurrency`.
-- **Database connection pools and transactions:** use `sqlalchemy` (planned) or `database-*`.
+- **Database connection pools and transactions:** use `sqlalchemy` or `database-*`.
 - **Queue or worker infrastructure (Celery, queues, brokers):** use the relevant `backend-*` or `message-queues-design` skill.
 - **General concurrency theory or review process:** use `software-engineering-concurrency`.
 

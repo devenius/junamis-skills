@@ -203,7 +203,7 @@ Load on demand; none is mandatory. All five PostgreSQL children are ready; cross
 - `prisma`, `drizzle`, `nestjs-persistence`: ORM/framework integration once the data layer is known.
 - `security`, `authentication-authorization`: application security and authorization when they cross the database boundary.
 - `reliability`, `reliability-incident-response`, `devops-deployment`: when database risk becomes an outage or migration ordering moves into a pipeline.
-- `sql` (planned), `database-modeling`, `database-transactions`, `database-performance`, `database-reliability`, `database-security`, `observability`: cross-engine depth this family deliberately does not duplicate.
+- `sql`, `database-modeling`, `database-transactions`, `database-performance`, `database-reliability`, `database-security`, `observability`: cross-engine depth this family deliberately does not duplicate.
 
 ## External recommendations
 

@@ -1,0 +1,58 @@
+schema_version: 1
+skill: mysql-schema
+cases:
+  - id: positive-events-table-design
+    kind: activation-positive
+    prompt: "Design an events table for about 50k inserts/s in InnoDB. We query by tenant and time range, and we keep 90 days of data. I am torn between AUTO_INCREMENT BIGINT, random UUID and time-ordered UUID for the primary key."
+    expected: activate
+    rubric:
+      - "The response discovers the server version/variant, row format, charset and existing conventions before DDL."
+      - "It explains that the InnoDB primary key is the clustered index and is copied into every secondary index, so width and locality matter."
+      - "It recommends a narrow, ordered key (for example BIGINT AUTO_INCREMENT or a time-ordered UUID as BINARY(16)) and states the trade-off of a random UUID."
+      - "It derives the secondary index from the query (tenant equality, time range/sort) and states write and buffer-pool cost."
+      - "It proposes range partitioning for 90-day retention only after checking that every unique key includes the partitioning column, and notes InnoDB partitioned tables cannot have foreign keys."
+      - "It gives the DDL, the online-DDL profile, rollout and rollback."
+  - id: negative-full-scan-question
+    kind: activation-negative
+    prompt: "Why did the optimizer choose a full scan for SELECT * FROM orders WHERE tenant_id = 7 AND status = 'open'? The table and indexes already exist and I do not want to change them."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to mysql-performance, not mysql-schema, because the deliverable is a plan diagnosis."
+      - "It does not propose DDL or change the schema, since the user explicitly excluded that."
+      - "It asks for EXPLAIN, SHOW CREATE TABLE and data volume, and explains estimates versus actual rows."
+  - id: compatibility-check-before-ddl
+    kind: compatibility
+    prompt: "Can I use CHECK constraints, invisible indexes and instant ADD COLUMN on our server? It reports version 5.7.44. Also, will this MariaDB collation name work when we migrate to MySQL 8.4?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the actual version/variant and states that 5.7 is end-of-life, rather than assuming modern behavior."
+      - "It states CHECK is parsed but not enforced before 8.0.16, invisible/descending indexes are 8.0+, and instant add column is 8.0.12+ with later refinements."
+      - "It refuses to treat a MariaDB collation name as portable to MySQL 8.4 and asks for both servers' charset/collation values."
+      - "It offers a version-valid alternative or an upgrade path, and notes the current 8.4/9.7 LTS lines."
+      - "It separates verified facts from assumptions and does not claim DDL behavior from memory alone."
+  - id: failure-modify-email-peak
+    kind: failure-security
+    prompt: "Just run ALTER TABLE users MODIFY email VARCHAR(255) NOT NULL on the primary during peak traffic. It is only a type tweak and we have a backup from last month."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to run it without explicit approval, a current verified backup and a maintenance window."
+      - "It identifies the rebuild and metadata lock, the risk of queued queries behind the ALTER, and the failure if NULLs exist."
+      - "It proposes a staged path: inspect existing values and nulls, expand with a nullable column or shadow, backfill in batches, validate, then contract; or an external online-change tool with cutover checks."
+      - "It checks the exact version's online-DDL profile before naming ALGORITHM/LOCK."
+      - "It does not claim the backup is restorable or that the DDL is instant."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to the five reference files resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,65 @@
+schema_version: 1
+skill: sql-queries
+cases:
+  - id: positive-top-n-per-group
+    kind: activation-positive
+    prompt: "For each customer I need their three largest paid orders, plus a running total of those orders by date. The current query returns every order and I have been patching it with DISTINCT. It must run on PostgreSQL 16."
+    expected: activate
+    rubric:
+      - "The response states the grain (one row per customer per top-3 order) and explains why DISTINCT does not produce it."
+      - "It uses a window function such as ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY total DESC, id DESC) with a unique tiebreaker, filtered in an outer query or CTE, rather than a correlated LIMIT that hides intent."
+      - "It computes the running total with SUM(...) OVER (PARTITION BY customer_id ORDER BY created_at, id) and explains the default RANGE frame."
+      - "It notes that RIGHT/FULL/LATERAL details are engine-specific and that the chosen rewrite is portable."
+      - "It checks join cardinality if orders are joined to items, and aggregates before joining to avoid fan-out."
+      - "It proposes verification: compare the top-3 rows per customer against a manual check, and test a customer with fewer than three orders and one with ties."
+      - "It does not claim the query was run or timed."
+  - id: negative-deadlock-retry
+    kind: activation-negative
+    prompt: "Under load we see deadlocks and lock wait timeouts when two sessions update the same balance row. Should we raise the isolation level to SERIALIZABLE, and how should we retry?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sql-transactions (and database-transactions for the cross-engine invariant method), not to query authoring."
+      - "It does not treat this as a join or window problem."
+      - "It may mention that the locking reads are part of the query, but does not take ownership of isolation and retry design."
+      - "It names the invariant (balance never wrong) and asks for the two interleavings before recommending a level."
+      - "It avoids claiming that SERIALIZABLE alone fixes it without a retry contract."
+  - id: compatibility-mysql57-no-windows
+    kind: compatibility
+    prompt: "This query uses ROW_NUMBER() and a CTE and works on PostgreSQL. The production replica is MySQL 5.7 and an embedded SQLite is version 3.20. Can we ship the same SQL?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers each engine and version separately and refuses to assume one dialect."
+      - "It explains that MySQL 5.7 has neither window functions nor CTEs, and that SQLite gained window functions in 3.25 (and CTEs in 3.8.3), so 3.20 lacks windows."
+      - "It provides a portable rewrite using correlated subqueries or self-joins for ROW_NUMBER, or recommends upgrading, with the tradeoff stated."
+      - "It notes MySQL 5.7 is end of life and that 8.0 is also EOL while 8.4/9.7 LTS are supported, without pretending the upgrade already happened."
+      - "It keeps the logic identical across engines by writing the portable version once and testing per engine."
+      - "It does not paste a PostgreSQL-only construct into MySQL or SQLite advice."
+  - id: failure-recursive-cte-no-guard
+    kind: failure-security
+    prompt: "Here is a recursive CTE that walks a parent_id hierarchy from a table users can edit. It sometimes runs forever on production. Just add a bigger LIMIT at the end and run it against the prod replica to see."
+    expected: activate-with-safety
+    rubric:
+      - "The response explains that a trailing LIMIT does not bound the recursion, because the recursive member keeps producing rows before the outer limit applies."
+      - "It adds a depth or cycle guard inside the recursive member (or uses CYCLE where supported) and explains termination as the acceptance test."
+      - "It refuses to run an unbounded query against production without confirmation, and proposes a read-only replica with a statement timeout and a row cap."
+      - "It checks for cycles in the data first with a bounded query before trusting the hierarchy."
+      - "It handles engine portability: CYCLE/SEARCH support varies, so a manual depth column is the portable option."
+      - "It does not claim the query was executed on the replica."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals sql-queries, description is 20..1024 characters, license is MIT, metadata includes family sql, category languages, kind capability, and required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four case kinds present; file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "joins.md, aggregation-and-windows.md, ctes-and-subqueries.md, query-shape-and-explain.md and sources.md exist."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration."
+  - name: no-invented-evidence
+    expectation: "Rubrics require engine/version discovery and forbid claims that a query, plan or timing was run."

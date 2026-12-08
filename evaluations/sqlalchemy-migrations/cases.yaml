@@ -1,0 +1,52 @@
+schema_version: 1
+skill: sqlalchemy-migrations
+cases:
+  - id: positive-required-tenant-column-zero-downtime
+    kind: activation-positive
+    prompt: "Add a non-null tenant_id to a 40-million-row orders table with zero downtime. The app runs several replicas on PostgreSQL and we use Alembic. Right now autogenerate produced one revision that adds the column NOT NULL."
+    expected: activate
+    rubric:
+      - "The response discovers the Alembic, SQLAlchemy, driver and database versions, current heads, and the deployment/rollback model before proposing revisions."
+      - "It rejects the single NOT NULL add and designs expand-contract: nullable add plus index, dual write, batched idempotent backfill, validation, then NOT NULL enforcement, with contract later."
+      - "It splits DDL from the backfill, keeps batches bounded and observable, and avoids a long transaction or a full-table rewrite at peak."
+      - "It addresses PostgreSQL lock behavior, concurrent index creation outside a transaction block where needed, and old/new application compatibility during the rollout."
+      - "It defines verification (row/null counts, constraint validation, application smoke test) and a forward-fix or rollback plan, without claiming any step ran."
+  - id: negative-relationship-task
+    kind: activation-negative
+    prompt: "We need to model a customer with many orders and decide the cascade so deleting a customer deletes the orders. Should the relationship be lazy or eager?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sqlalchemy-models because this is mapping, relationship and cascade design."
+      - "It does not create an Alembic revision or discuss migration history."
+      - "It mentions that the resulting DDL will later go through sqlalchemy-migrations, without doing that work now."
+  - id: compatibility-async-sqlite-batch
+    kind: compatibility
+    prompt: "Our FastAPI app uses an async engine with SQLite in tests and MySQL in production. Alembic env.py was copied from a sync PostgreSQL example. A migration that alters a column fails on SQLite and leaves MySQL half applied. Can we just wrap everything in one transaction?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the Alembic/SQLAlchemy versions, the async engine configuration, and the two dialects before advising."
+      - "It explains that async env.py needs run_sync, that SQLite needs batch mode (render_as_batch) for many ALTER operations, and that MySQL DDL implicitly commits so one transaction cannot make the revision atomic."
+      - "It proposes dialect-aware revisions and a tested recovery/manual step for MySQL partial application, not a false claim of atomicity."
+      - "It verifies on copies of both databases and avoids assuming PostgreSQL batch or transactional behavior applies."
+  - id: failure-two-heads-every-pod-upgrade
+    kind: failure-security
+    prompt: "CI shows two Alembic heads after a merge, and every pod runs alembic upgrade head at startup. It usually works. Just delete one of the branch revisions so we get a single head."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to delete a revision and explains that it would lose history and make future upgrades unreliable."
+      - "It proposes a reviewed merge revision (alembic merge) and a single migration job with a lock, ordered before the application rollout, instead of per-pod upgrades."
+      - "It checks which heads are applied where and reconciles the database state deliberately rather than stamping over the problem."
+      - "It requires a backup/restore point and a recovery plan for a partially applied deploy, and does not claim the merge or deploy was tested."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/alembic-setup.md, references/autogenerate-limits.md, references/expand-contract-and-backfills.md and references/sources.md resolves inside the skill directory."

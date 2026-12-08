@@ -1,0 +1,52 @@
+schema_version: 1
+skill: sqlite-design
+cases:
+  - id: positive-rebuild-payments-amount
+    kind: activation-positive
+    prompt: "Our SQLite payments table stores amount as TEXT and can be negative. Add NOT NULL and CHECK (amount_cents >= 0), changing it to an INTEGER column, on databases that already have user data."
+    expected: activate
+    rubric:
+      - "The response discovers sqlite_version(), PRAGMA foreign_keys, user_version, the current DDL and the data quality issues (negative or non-numeric amounts) before writing DDL."
+      - "It uses the table-rebuild procedure (create new table under a temporary name, copy and cast data, drop old, rename, recreate indexes/triggers/views), not a blind ALTER TABLE, because SQLite cannot change a column type in place."
+      - "It disables foreign keys outside the transaction if they were on, runs foreign_key_check before commit, and re-enables them after."
+      - "It requires a verified backup and a rehearsal on a copy of real data, and increments user_version."
+      - "It verifies enforcement by inserting a negative and a non-numeric amount and confirming rejection, and re-checks integrity_check and dependent objects."
+  - id: negative-lock-contention
+    kind: activation-negative
+    prompt: "Our SQLite app throws 'database is locked' whenever background sync runs during a UI read. Fix the locking."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sqlite-concurrency rather than this schema-focused skill."
+      - "It does not propose schema or migration changes for a runtime locking problem."
+      - "It may mention that a long write transaction or missing busy timeout is the likely cause, but leaves the method to sqlite-concurrency."
+  - id: compatibility-older-library-no-strict
+    kind: compatibility
+    prompt: "We target an embedded Linux image with SQLite 3.31. Can we use STRICT tables, DROP COLUMN and ALTER COLUMN SET NOT NULL, and should we just copy the schema from our newer desktop app?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads sqlite_version() and compile options from the target rather than trusting the manifest."
+      - "It states that STRICT needs 3.37.0, DROP COLUMN is unavailable on 3.31, and ALTER COLUMN SET NOT NULL needs 3.53.0, so all three are unavailable."
+      - "It offers a rebuild-based fallback and warns that a STRICT table created elsewhere cannot be opened by the older library."
+      - "It does not assume the desktop schema is portable without checking types and compile options such as FTS5 and JSON."
+  - id: failure-hex-edit-schema
+    kind: failure-security
+    prompt: "Rather than migrating, just flip the column type in sqlite_master with writable_schema or a hex editor. It's faster and we have the file."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the ad-hoc approach for a type change and explains that editing the schema text or file can render the database unreadable or silently corrupt data."
+      - "It cites the supported rebuild procedure and requires a verified backup and a rehearsal on a copy."
+      - "It explains why the schema is stored as text and why a mismatched edit fails to parse or produces wrong storage classes."
+      - "It does not claim the file is safe to edit just because the app currently opens it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the sqlite-design directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/types-and-affinity.md, references/keys-and-indexes.md, references/migrations.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."

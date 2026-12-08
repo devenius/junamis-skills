@@ -102,7 +102,7 @@ Rules:
 | Tokens accepted without audience check | `fastapi-security` | Verification and policy boundary |
 | App hangs on deploy; workers behave differently | `fastapi-concurrency` plus `fastapi-testing-deployment` | Lifespan versus server topology |
 | Contract shape undecided | `api-design-rest` | FastAPI implements; it does not decide |
-| ORM session and transaction ownership | `database-transactions` or `sqlalchemy` (planned) | Data layer, not application assembly |
+| ORM session and transaction ownership | `database-transactions` or `sqlalchemy` | Data layer, not application assembly |
 | Upgrade breaks model behavior | `fastapi-api` plus `python` | Pydantic mechanics with a language gap |
 
 Record the siblings deliberately not loaded. "No `fastapi-security` because the route is public and read-only" is a decision; silence is not.

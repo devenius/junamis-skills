@@ -34,7 +34,7 @@ Deactivate once the task resolves to one concern; load that capability directly 
 - **Project files, TFMs, NuGet, hosting, dependency injection, configuration, trimming, Native AOT or packaging:** use `csharp-dotnet`.
 - **Allocations, GC modes, `Span<T>`, pooling, benchmarking or profiling:** use `csharp-performance`.
 - **HTTP routing, middleware, minimal APIs, controllers, auth or a web framework:** use `aspnet-core` or an `aspnet-core-*` capability.
-- **Schema, query plans, transactions or migrations:** use `database` or a `database-*` capability; use `orm-patterns` (planned) for EF Core-style mapping decisions.
+- **Schema, query plans, transactions or migrations:** use `database` or a `database-*` capability; use `orm-patterns` for EF Core-style mapping decisions.
 - **Container platform, pipeline or rollout:** use `devops` or a `devops-*` capability.
 - **A general refactor, review or delivery decision:** use `software-engineering` or `software-engineering-code-review`.
 - **A live incident:** stabilise and roll back with the reliability skills first.
@@ -74,7 +74,7 @@ Version facts checked 2026-12-08: .NET 11 (Standard Term Support) and .NET 10 (L
 | Build/hosting: TFM mismatch, restore failure, DI lifetime bug, configuration precedence, trim/AOT warnings, packaging | `csharp-dotnet` | Consistent TFM, clean restore, validated service graph, published artifact |
 | Hot path: allocations, GC pauses, large strings, async overhead, no baseline | `csharp-performance` | Measured baseline, allocation profile, benchmark, before/after evidence |
 | Web application: routing, middleware, auth, request pipeline | `aspnet-core` / `aspnet-core-*` | Delegate the framework decision; keep the C# seam thin |
-| Data access: query shape, transaction, migration | `database-*` / `orm-patterns` (planned) | Delegate the data decision; keep the repository boundary clear |
+| Data access: query shape, transaction, migration | `database-*` / `orm-patterns` | Delegate the data decision; keep the repository boundary clear |
 | General engineering: process, review, refactoring | `software-engineering` | Hand off; do not invent a C#-specific cause |
 
 If a child has to be skipped, apply this family's rules and the closest reference, state which specialist guidance is missing, and do not present the fallback as equivalent.
@@ -140,7 +140,7 @@ Children are ready and independently selectable; never require all of them. If a
 - `csharp-dotnet` — project files, target frameworks, NuGet, hosting and DI, configuration, trimming, Native AOT, deployment packaging.
 - `csharp-performance` — allocations and GC modes, `Span<T>`/`ArrayPool`, `StringBuilder`, struct-vs-class, async allocation, BenchmarkDotNet, profiling.
 - `aspnet-core` and `aspnet-core-*` — web framework, routing, middleware, auth. Load only what the task needs.
-- `database`, `database-*`, `orm-patterns` (planned) — schema, queries, transactions and object mapping behind the C# code.
+- `database`, `database-*`, `orm-patterns` — schema, queries, transactions and object mapping behind the C# code.
 - `testing`, `testing-*` — test strategy beyond `dotnet test`.
 - `security`, `security-*` — threat modelling, secret handling and supply chain.
 - `devops`, `devops-*` — pipeline, container and rollout mechanics.

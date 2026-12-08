@@ -41,7 +41,7 @@ Do not activate for a slow query without contention, schema design, or backup an
 | Cross-service delivery, sagas and exactly-once design | `message-queues` (planned) and `backend-resilience` |
 | HTTP timeouts, circuit breakers or request-level retries | `backend-resilience` |
 | ORM session scope and unit-of-work mechanics | `backend-data-access` and the detected ORM skill |
-| Engine-specific lock internals | `postgresql-concurrency`; `mysql-performance`, `sqlite-concurrency`, `mongodb-operations` (planned) |
+| Engine-specific lock internals | `postgresql-concurrency`; `mysql-performance`, `sqlite-concurrency`, `mongodb-operations` |
 
 ## Project discovery
 
@@ -208,7 +208,7 @@ Load only what the task needs; genuinely planned cross-domain IDs are marked `(p
 | `backend-resilience` | Retry budget spans HTTP, jobs and the database | End-to-end policy |
 | `backend-data-access` | ORM session scope or unit of work is the question | Persistence seam |
 | `message-queues` (planned) | Outbox delivery, sagas or exactly-once across services | Distributed design |
-| `sql` (planned) | `ON CONFLICT`, `SKIP LOCKED` or dialect syntax is the question | Statement-level SQL |
+| `sql` | `ON CONFLICT`, `SKIP LOCKED` or dialect syntax is the question | Statement-level SQL |
 
 ## External recommendations
 

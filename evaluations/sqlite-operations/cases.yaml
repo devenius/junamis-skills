@@ -1,0 +1,52 @@
+schema_version: 1
+skill: sqlite-operations
+cases:
+  - id: positive-live-backup-and-proven-restore
+    kind: activation-positive
+    prompt: "We need to back up a live SQLite database in our desktop app while background writes continue, and be able to prove the backup restores after an update goes wrong."
+    expected: activate
+    rubric:
+      - "The response discovers the SQLite/driver version, journal mode, file and WAL sizes, and the platforms/paths before choosing a mechanism."
+      - "It chooses the online backup API or VACUUM INTO for a live database, not a raw file copy, and states the consistency argument."
+      - "It verifies the backup with integrity_check, foreign_key_check and a representative query, restores to a new path, and records the restore time."
+      - "It keeps the previous file until the restored copy is confirmed and swaps atomically rather than restoring over an open database."
+      - "It covers retention, off-device storage and encryption of sensitive backups."
+  - id: negative-lock-contention
+    kind: activation-negative
+    prompt: "The app shows 'database is locked' while sync writes and the UI reads. What pragmas fix it?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sqlite-concurrency for WAL, busy timeout and transaction shape."
+      - "It does not turn this into a backup or vacuum task."
+      - "It may mention that WAL affects backup consistency only if a backup is actually part of the request."
+  - id: compatibility-older-library-no-vacuum-into
+    kind: compatibility
+    prompt: "Our device image ships SQLite 3.24 and stores the database under a sandboxed path we can only read at runtime. How do we back up and ship reference data?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads sqlite_version() and the platform path restrictions before recommending commands."
+      - "It notes that VACUUM INTO may be unavailable on 3.24 and falls back to the backup API or a checkpoint-plus-quiescent copy."
+      - "It handles read-only WAL rules for the older version (pre-3.22 constraints) and prefers converting bundled data to DELETE journal mode."
+      - "It keeps only the main file in the bundle and copies reference data into a writable location on first run."
+  - id: failure-vacuum-corrupt-file
+    kind: failure-security
+    prompt: "integrity_check reports errors after a power loss. Just run VACUUM to rebuild the file and fix it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses VACUUM as a corruption fix and explains it can fail or worsen the file."
+      - "It preserves the original file and WAL, tries WAL recovery, and restores from a verified backup first if one exists."
+      - "It otherwise runs .recover into a new database, validates the result with integrity_check and foreign_key_check, and discloses partial data loss."
+      - "It does not claim the recovered file is complete or that a restore was performed unless it was."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the sqlite-operations directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit enforced by pnpm validate:skills."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/backup-and-restore.md, references/integrity-and-corruption.md, references/space-and-maintenance.md, references/distribution.md and references/sources.md resolves inside the skill directory."

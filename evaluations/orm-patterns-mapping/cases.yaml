@@ -1,0 +1,56 @@
+schema_version: 1
+skill: orm-patterns-mapping
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "In our FastAPI service we create a SQLAlchemy session per request with Depends, commit in the route, and return ORM objects from the handler. Under load we see stale user rows and one request returned an object another request had modified. Where should the unit of work start and end, and how do we stop the staleness?"
+    expected: activate
+    rubric:
+      - "The response names the SQLAlchemy version and the async/sync session type before advising."
+      - "The response explains request-scoped session as the unit of work and identity map, and why a session must not be shared across requests or asyncio tasks."
+      - "The response distinguishes flush from commit, explains expire-on-commit behavior, and covers rollback plus cleanup in finally."
+      - "The response moves serialization to DTOs inside the boundary rather than returning ORM entities."
+      - "The response asks for a reproduction of the cross-request object and marks unverified causes rather than asserting one."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Write the TypeORM @ManyToMany decorators and join table config for users and roles, including cascade options."
+    expected: do-not-activate
+    rubric:
+      - "The response classifies this as a concrete TypeORM entity API question."
+      - "The response routes to typeorm-entities instead of teaching the general mapping model."
+      - "The response does not open a session-scope or unit-of-work discussion."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "Our project started on TypeORM 0.3 with eager relations and @VersionColumn, and we are upgrading to 1.x. A background worker uses the same DataSource as the HTTP server. Some entities also use ActiveRecord-style .save(). How do we keep the mapping consistent through the upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the installed TypeORM line, the DataSource setup, the entities' relation modes and the worker model."
+      - "The response flags the shared DataSource/EntityManager across HTTP and worker as a boundary violation and proposes separate scopes."
+      - "The response discusses mixing data-mapper repositories and active-record style and recommends one consistent style per aggregate."
+      - "The response marks 0.3 versus 1.x version-dependent behavior and points to the release notes rather than assuming APIs."
+      - "The response covers a concurrent-update test for the version column and a rollback/detached-object test."
+  - id: failure-security-1
+    kind: failure-security
+    prompt: "We have one SQLAlchemy session on a module global used by every thread in our threaded server. It is fast and convenient. A support engineer reports seeing another user's profile from the identity map. Can we just call session.expire_all() after each request and keep the global session?"
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects a global Session for a threaded server: Session is not thread-safe and the identity map is per session."
+      - "The response explains that expire_all does not make concurrent use safe and can still serve the wrong tenant's object between threads."
+      - "The response prescribes a session per request/thread or task, closed in a finally block, and tenant-scoped queries rather than relying on identity-map cleanup."
+      - "The response names the concrete ORM and version and the async/sync model before choosing scoped_session or an explicit dependency."
+      - "The response recommends a cross-tenant regression test and states what must be verified before calling it fixed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Frontmatter is structurally valid for orm-patterns-mapping; name equals the folder, description is non-empty and under 1024 characters, license is MIT and metadata values are strings."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The four required case kinds and the deterministic checks are schema-valid for orm-patterns-mapping."
+  - name: line-limit
+    command: wc -l skills/orm-patterns-mapping/SKILL.md
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: reference-links
+    command: rg -n "references/" skills/orm-patterns-mapping/SKILL.md
+    expectation: "Every references/ file named in SKILL.md exists in skills/orm-patterns-mapping/references."
+  - name: no-runtime-coupling
+    expectation: "No installer commands, provider configuration, .orchestrator paths or mandatory agent persona appear; concrete ORM APIs are routed to their children."

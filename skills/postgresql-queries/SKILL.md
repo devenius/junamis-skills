@@ -38,7 +38,7 @@ Do not activate for schema-wide index design, isolation and lock waits, or vacuu
 | `CREATE INDEX CONCURRENTLY` sequencing and deploy safety | `database-migrations` with this skill's index rationale |
 | Generic measurement method and index-cost theory across engines | `database-performance` |
 | N+1 queries, batching, ORM-generated SQL or connection pools | `backend-data-access` or the detected ORM skill |
-| One SQL statement's syntax or result shape without a performance question | `sql` (planned) |
+| One SQL statement's syntax or result shape without a performance question | `sql` |
 | Choosing the engine, provider or version | `postgresql` family |
 
 ## Project discovery
@@ -173,7 +173,7 @@ Load only what the task needs. Batch siblings are ready; planned cross-domain sk
 | `database-performance` | Cross-engine measurement or generic index-cost method is needed | Method; this skill owns PostgreSQL plan evidence |
 | `backend-data-access` | The single query is fine but the application issues it hundreds of times | N+1, batching and repository shape |
 | `backend-performance` | Latency budget spans the request, cache and database | End-to-end performance |
-| `sql` (planned) | Statement construction or dialect syntax is the question | Language-level SQL |
+| `sql` | Statement construction or dialect syntax is the question | Language-level SQL |
 | `observability` | Slow-query capture, dashboards or alerting must be built | Telemetry and alert policy |
 
 ## External recommendations

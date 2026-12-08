@@ -32,7 +32,7 @@ Activate for:
 - **Nullability, records, patterns, generics, LINQ or async semantics:** use `csharp-language`.
 - **Allocation, GC-mode, span or benchmarking work:** use `csharp-performance`; this skill owns only the build and runtime settings those measurements depend on.
 - **Web routing, middleware, authentication or a framework feature:** use `aspnet-core` or `aspnet-core-*`.
-- **Database schema, query or transaction design:** use `database-*` or `orm-patterns` (planned).
+- **Database schema, query or transaction design:** use `database-*` or `orm-patterns`.
 - **Pipeline, container orchestration or rollout:** use `devops-*`.
 - **A breakthrough that needs package vulnerability triage:** pair with `security-supply-chain`.
 - **General refactoring or review discipline:** use `software-engineering` or `software-engineering-code-review`.
@@ -139,7 +139,7 @@ Complete when:
 - `csharp-language` — the compiler semantics behind the project settings, especially nullability and async.
 - `csharp-performance` — allocation/GC measurement once the build and hosting settings are known.
 - `aspnet-core` and `aspnet-core-*` (ready) — the web host, middleware and framework configuration layered on the Generic Host.
-- `database`, `database-*` (ready), `orm-patterns` (planned) — data access behind the DI graph.
+- `database`, `database-*` (ready), `orm-patterns` — data access behind the DI graph.
 - `devops` and `devops-*` (ready) — pipelines, containers and rollouts around the artifact.
 - `security`, `security-supply-chain`, `security-secrets` (ready) — package provenance, credentials and secret handling.
 - `testing`, `testing-*` (ready) — integration and regression strategy for the published artifact.

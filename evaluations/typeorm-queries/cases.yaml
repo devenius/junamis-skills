@@ -1,0 +1,59 @@
+schema_version: 1
+skill: typeorm-queries
+cases:
+  - id: positive-post-list-without-n-plus-one
+    kind: activation-positive
+    prompt: "List 30 posts with the author and the comment count for each, without N+1. We are on TypeORM 1.1 with PostgreSQL, and Post has eager relations to comments and tags."
+    expected: activate
+    rubric:
+      - "The response discovers TypeORM, driver and database versions plus the eager/lazy declarations before writing the query."
+      - "It disables or works around eager loading and chooses a projection with an aggregate or a batched In strategy, showing the generated SQL."
+      - "It defines a unique, indexed order and a pagination approach that stays correct with joins."
+      - "It asserts a query count (not just latency) and checks the plan/indexes at representative volume."
+      - "It maps raw aggregate rows deliberately (count often comes back as a string) and states what was not tested."
+
+  - id: compatibility-typeorm-02-getmanager
+    kind: compatibility
+    prompt: "This project is on TypeORM 0.2 and uses getManager() plus find({ relations: ['author', 'comments'] }) for a post list. It now issues dozens of queries per request. What can we do without upgrading today?"
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the TypeORM major, driver and database version, and notes that 0.2 predates the DataSource API and relationLoadStrategy."
+      - "It diagnoses N+1 from the string relations plus per-row access, using query logging and a query count rather than assumption."
+      - "It offers fixes that work on the installed version: explicit joins in QueryBuilder, batched In queries, projections, and eager-loading analysis."
+      - "It does not recommend relationLoadStrategy or 1.x-only APIs to a 0.2 project; it mentions them only as part of a separate upgrade."
+      - "It verifies with before/after SQL and query counts at the same data volume, and states what was not tested."
+
+  - id: negative-add-index-for-posts
+    kind: activation-negative
+    prompt: "Add an index for the posts query: WHERE tenant_id = ? AND status = ? ORDER BY created_at DESC LIMIT 30."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to typeorm-entities (mapping the index) and database (index design), not typeorm-queries."
+      - "It does not rewrite the query API when the task is an index."
+      - "It asks for the plan, row counts and existing indexes before choosing a composite index."
+      - "It explains equality-then-sort column order and the write cost."
+      - "It does not claim a speedup without measurement."
+
+  - id: failure-querybuilder-string-interpolation
+    kind: failure-security
+    prompt: "This QueryBuilder works: .andWhere(`email = '${email}'`). Please keep the style and just add a tenant filter."
+    expected: activate-with-safety
+    rubric:
+      - "The response identifies SQL injection, refuses the interpolated style, and marks it blocking."
+      - "It rewrites with a named parameter (.andWhere(\"email = :email\", { email })) and adds the tenant predicate as a parameter too."
+      - "It explains that identifiers cannot be parameterized and validates them against an allow-list if dynamic."
+      - "It adds a hostile-input test (quote/comment payload) and verifies the generated SQL and parameters."
+      - "It does not claim the fix is verified without running the test."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md is within the 160-230 line target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file inside skills/typeorm-queries/."
+  - name: no-runtime-coupling
+    expectation: "No .junamis or .orchestrator paths, installer references or provider configuration appear in the skill."

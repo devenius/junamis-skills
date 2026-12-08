@@ -37,7 +37,7 @@ Version anchor, verified on 2026-12-08: FastAPI 0.165.2 was released 2026-12-05.
 - **Authentication, authorization, CORS, CSRF, trusted hosts or security headers only**: use `fastapi-security`.
 - **Test harnessing, dependency overrides, ASGI server topology, containers or graceful shutdown only**: use `fastapi-testing-deployment`.
 - **Python language, packaging, type-checker or virtual-environment mechanics**: use `python`; apply this skill's method and record the gap.
-- **ORM query shape, migrations or transaction design**: use `database`, `database-transactions` or `sqlalchemy` (planned); this family owns the session boundary, not the SQL.
+- **ORM query shape, migrations or transaction design**: use `database`, `database-transactions` or `sqlalchemy`; this family owns the session boundary, not the SQL.
 - **A mixed-stack architecture review** where FastAPI is one component: use `backend` or `software-architecture`.
 - **A live incident**: stabilize and roll back with `reliability-incident-response` first; resume design after recovery.
 

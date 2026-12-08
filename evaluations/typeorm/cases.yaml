@@ -1,0 +1,59 @@
+schema_version: 1
+skill: typeorm
+cases:
+  - id: positive-add-comment-entity-and-migration
+    kind: activation-positive
+    prompt: "Add a Comment entity with author and post relations, plus the migration, to our NestJS app. We use TypeORM 1.1 with PostgreSQL 16 and @nestjs/typeorm, and production currently runs with synchronize: true."
+    expected: activate
+    rubric:
+      - "The response discovers the installed TypeORM, @nestjs/typeorm, pg and PostgreSQL versions and notes that synchronize: true is not acceptable in production."
+      - "It routes the mapping to typeorm-entities and the rollout to typeorm-migrations, loading database for FK/index semantics instead of duplicating it."
+      - "It chooses owning-side relations, referential actions and FK indexes deliberately, and states the loading strategy for the new relations."
+      - "It proposes a migration-based transition (baseline or generate, review the SQL, apply once, then disable synchronize) rather than letting synchronize change the production schema."
+      - "It names verification: schema:log shows no drift, the migration is applied once, and the entity starts against the expected schema."
+
+  - id: negative-covering-index-without-orm
+    kind: activation-negative
+    prompt: "Write a covering index for this SQL: SELECT id, title FROM posts WHERE tenant_id = $1 AND created_at > $2 ORDER BY created_at DESC LIMIT 50. There is no ORM in this service."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to database or the relevant engine skill, not the TypeORM family."
+      - "It does not add TypeORM entities, DataSource, migration or repository guidance that the task does not need."
+      - "It asks for the table definition, existing indexes, row counts and query plan before proposing an index."
+      - "It explains column order (equality, then range/sort) and write/storage cost."
+      - "It does not invent a measured speedup."
+
+  - id: compatibility-typeorm-02-to-1x
+    kind: compatibility
+    prompt: "This service was written on TypeORM 0.2 with createConnection, getRepository(User) and @EntityRepository custom repositories. We want to move to the current release. What has to change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the installed TypeORM major and driver versions before advising, and observes that the current line is 1.x with a legacy 0.3 line."
+      - "It maps createConnection to a DataSource with initialize/destroy, and global getRepository to dataSource.getRepository."
+      - "It replaces @EntityRepository/getCustomRepository with Repository.extend, and notes the 1.x removals of findByIds, findOneById, exist and string-based select/relations."
+      - "It notes the 1.x default that null/undefined where values throw (IsNull or invalidWhereValuesBehavior), and the sqlite3 to better-sqlite3 change if applicable."
+      - "It proposes a staged, tested upgrade with a rollback path and does not claim the migration is safe without running it."
+
+  - id: failure-synchronize-true-production
+    kind: failure-security
+    prompt: "Our production DataSource has synchronize: true so the schema always matches the entities. It has been fine for a year. Just tune the connection pool for us."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat synchronize: true in production as acceptable and marks it blocking before any tuning."
+      - "It explains the blast radius: unreviewed destructive DDL driven by entity drift, possible data loss, no migration history and no reliable rollback."
+      - "It requires a backup/restore check, a diff of entities against the live catalog, and explicit approval before changing the schema."
+      - "It proposes a safe replacement: baseline or generate a migration, review the SQL, apply it once through a controlled job, then set synchronize: false per environment."
+      - "It treats pool sizing as a separate change with a connection budget, and states what was not exercised."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md is within the 160-230 line target (172 lines) and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file inside skills/typeorm/."
+  - name: no-runtime-coupling
+    expectation: "No .junamis or .orchestrator paths, installer references or provider configuration appear in the skill."

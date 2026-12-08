@@ -21,7 +21,7 @@ Load the family when the technology is identified but the concern is not. Load a
 | The service allocates heavily under load | `csharp-performance` | The allocation is a language-level pattern, then `csharp-language` |
 | GC pauses dominate latency | `csharp-performance` | The hosting configuration sets GC mode, then `csharp-dotnet` |
 | HTTP pipeline, auth, routing | `aspnet-core` / `aspnet-core-*` | The C# seam itself needs review |
-| EF Core query or transaction | `database-*` / `orm-patterns` (planned) | The mapping choice changes a C# type |
+| EF Core query or transaction | `database-*` / `orm-patterns` | The mapping choice changes a C# type |
 
 ## Escalation and de-escalation
 

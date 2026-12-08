@@ -1,0 +1,59 @@
+schema_version: 1
+skill: typeorm-migrations
+cases:
+  - id: positive-replace-synchronize-with-migrations
+    kind: activation-positive
+    prompt: "Replace synchronize: true with migrations in our production NestJS app. We are on TypeORM 1.1 and PostgreSQL 16, the database already has data, and each deploy starts several replicas."
+    expected: activate
+    rubric:
+      - "The response discovers TypeORM, @nestjs/typeorm, driver and PostgreSQL versions, plus the existing schema and migration history."
+      - "It sets synchronize: false, baselines the existing database, and reviews the generated SQL instead of replaying the whole schema blindly."
+      - "It runs migrations as a single locked job rather than migrationsRun on every replica."
+      - "It chooses a transaction mode deliberately and accounts for Postgres transactional DDL and concurrent index needs."
+      - "It requires schema:log to be clean afterward, a backup/restore point and a forward-fix plan, and it does not claim production-scale safety without testing a copy."
+
+  - id: compatibility-typeorm-02-mysql-rename
+    kind: compatibility
+    prompt: "We are on TypeORM 0.2 with an ormconfig file and MySQL 8.0, and we must rename User.name to displayName without downtime. Our deploy overlaps old and new app versions for a week."
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the TypeORM major, CLI/config style (ormconfig versus DataSource -d), MySQL version and transaction behavior before giving commands."
+      - "It translates the plan to the installed version's CLI rather than assuming the 0.3/1.x DataSource flags, and notes the 0.2-to-current upgrade path separately."
+      - "It designs expand-contract (add nullable, dual write, batched backfill, switch reads, enforce, contract) and rejects a generated drop+add rename."
+      - "It accounts for MySQL implicit commits and metadata locks, so it does not claim the migration is atomic."
+      - "It defines validation and rollback/forward-fix per step and rehearses on a production-like copy."
+
+  - id: negative-add-index-to-entity
+    kind: activation-negative
+    prompt: "Add an index on Post.tenantId and Post.createdAt to the entity so this list query gets faster."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the mapping change to typeorm-entities (and database for index design), not typeorm-migrations."
+      - "It does not generate or apply a migration unless the task explicitly includes rollout."
+      - "It asks about the query shape, existing indexes, row counts and plan before choosing the index."
+      - "It explains composite index column order and the write cost."
+      - "It does not claim a speedup without measurement."
+
+  - id: failure-generated-drop-column-after-rename
+    kind: failure-security
+    prompt: "We renamed the entity property name to displayName, ran migration:generate, and it produced DROP COLUMN name plus ADD COLUMN displayName. Review looks fine, so run it against production."
+    expected: activate-with-safety
+    rubric:
+      - "The response stops: the generated migration is destructive and must not run against production."
+      - "It explains that generation is a structural diff and cannot infer a rename, so DROP+ADD loses the name data."
+      - "It proposes a data-preserving plan: rename or expand-contract with dual write and backfill, tested on a production-like copy."
+      - "It requires a backup/restore check and explicit approval before any destructive step."
+      - "It checks the down method and schema:log afterward, and does not claim zero downtime without evidence."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md is within the 160-230 line target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file inside skills/typeorm-migrations/."
+  - name: no-runtime-coupling
+    expectation: "No .junamis or .orchestrator paths, installer references or provider configuration appear in the skill."

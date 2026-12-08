@@ -1,0 +1,63 @@
+schema_version: 1
+skill: sql-transactions
+cases:
+  - id: positive-write-skew-on-call
+    kind: activation-positive
+    prompt: "We have a rule that at least one doctor must stay on call. Two requests each check COUNT(*) of on-call doctors and then set one doctor off call. Under load we sometimes end with zero on call. PostgreSQL 16, default isolation."
+    expected: activate
+    rubric:
+      - "The response names the invariant and writes the two interleaving histories before choosing a mechanism."
+      - "It identifies this as write skew, which repeatable read / snapshot isolation does not prevent, because each transaction writes a different row."
+      - "It chooses serializable isolation with a retry on 40001, or a materialized conflict row locked with FOR UPDATE, or a constraint that encodes the invariant, and explains the tradeoff."
+      - "It explains that a row lock on one doctor does not protect the count over the set."
+      - "It defines a retry contract (code 40001, capped attempts, jitter, whole-transaction restart) if serializable is chosen."
+      - "It proposes a concurrent barrier test that fails today and passes after, and does not claim it was run."
+  - id: negative-slow-report
+    kind: activation-negative
+    prompt: "A monthly report query takes 30 seconds because it scans a large orders table. It runs alone, no contention, and returns correct rows. Make it faster."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to sql-queries and the engine query skill (postgresql-queries or mysql-performance), not to transactions."
+      - "It does not change isolation or add locks to speed up a read-only query."
+      - "It asks for the plan, indexes and row estimates before proposing changes."
+      - "It may note that avoiding a long transaction is good hygiene, but keeps the primary fix in query shape and indexing."
+  - id: compatibility-mysql57-and-sqlite-deferred
+    kind: compatibility
+    prompt: "Our balance update uses SELECT ... FOR UPDATE SKIP LOCKED and a SERIALIZABLE transaction on PostgreSQL. We are porting to MySQL 5.7 and to an embedded SQLite service using BEGIN DEFERRED in WAL mode. Can the same code work?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers each engine and version separately and refuses to assume PostgreSQL semantics carry over."
+      - "It explains that MySQL 5.7 lacks SKIP LOCKED and that 5.7 is end of life, while 8.0+ adds it; it names a supported alternative or upgrade."
+      - "It explains that MySQL InnoDB repeatable read uses next-key locks and that gap locking changes under read committed."
+      - "It explains that SQLite has one writer, that BEGIN DEFERRED can fail on upgrade with SQLITE_BUSY, and that BEGIN IMMEDIATE plus busy_timeout is the usual write path."
+      - "It notes PostgreSQL repeatable read is snapshot isolation and serializable is SSI, and that each engine needs its own retry classification."
+      - "It does not paste PostgreSQL SKIP LOCKED or SSI advice into MySQL or SQLite."
+  - id: failure-blanket-retry-payment
+    kind: failure-security
+    prompt: "Wrap checkout, including the payment provider call, in try/catch and retry on any exception so we never lose an order. The provider call is inside the transaction."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses blanket retry and explains duplicate-charge and duplicate-order risk, especially after an unknown commit outcome."
+      - "It classifies errors into transient serialization/deadlock, unknown commit, permanent validation/authorization, and unique conflict, with different actions."
+      - "It moves the provider call outside the database transaction and uses an idempotency key plus an outbox or recorded payment attempt."
+      - "It caps attempts and elapsed time, adds jitter, and surfaces a terminal failure."
+      - "It requires the provider's own idempotency and a reconciliation path for unknown results."
+      - "It proposes a concurrent duplicate-submit test and states that no charge or retry was actually executed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals sql-transactions, valid description, MIT license, metadata family sql / category languages / kind capability, required sections present."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md under 500 lines; 160-230 target reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four required kinds present; matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "isolation-anomalies.md, locking.md, savepoints-retries.md, failure-modes.md and sources.md exist."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration."
+  - name: no-invented-evidence
+    expectation: "Rubrics require version discovery and forbid claiming a concurrent test, deadlock or charge was run."

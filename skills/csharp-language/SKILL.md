@@ -34,7 +34,7 @@ Activate for:
 - **MSBuild, TFM choice, NuGet, hosting, DI, configuration, trimming or packaging:** use `csharp-dotnet`.
 - **Measured allocation, GC or benchmark work:** use `csharp-performance`. This skill may recommend a shape, but a performance claim needs that skill's evidence.
 - **Web framework behaviour:** use `aspnet-core` or `aspnet-core-*`.
-- **Query, schema or transaction design:** use `database-*` or `orm-patterns` (planned).
+- **Query, schema or transaction design:** use `database-*` or `orm-patterns`.
 - **General refactoring or review process:** use `software-engineering` or `software-engineering-code-review`.
 - **Concurrency primitives and thread-safety design:** use `software-engineering-concurrency` for the general model; this skill covers the C#/async expression of it.
 
@@ -133,7 +133,7 @@ Complete when:
 - `csharp-dotnet` — TFM, `LangVersion`, projects, DI and hosting around this code.
 - `csharp-performance` — when a language choice needs a measurement (records versus classes, `ValueTask`, spans, pooling).
 - `aspnet-core` and `aspnet-core-*` (ready) — how these types are consumed by the web framework.
-- `database`, `database-*` (ready), `orm-patterns` (planned) — data access and query translation.
+- `database`, `database-*` (ready), `orm-patterns` — data access and query translation.
 - `testing`, `testing-*` (ready) — test strategy for compiler-unprovable behaviour.
 - `software-engineering`, `software-engineering-code-review`, `software-engineering-concurrency` (ready) — general design, review and concurrency discipline.
 - `security-secure-design`, `security-web-security` (ready) — threat-driven use of these APIs.

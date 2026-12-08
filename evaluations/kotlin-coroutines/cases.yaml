@@ -1,0 +1,44 @@
+schema_version: 1
+skill: kotlin-coroutines
+cases:
+  - id: positive-leaked-scope
+    kind: activation-positive
+    prompt: "Our Spring service never shuts down cleanly and heap grows under load. We launch work with GlobalScope.launch { poll() } and a few `async` calls whose results we do not always await. Cancellation also seems ignored in a CPU loop. Can you find the leaks and make shutdown deterministic?"
+    expected: activate
+    rubric:
+      - The response builds the scope tree and identifies unowned jobs and GlobalScope.
+      - The response distinguishes cancellation cooperation from dispatcher blocking.
+      - The response addresses exception policy for the un-awaited async calls.
+      - The response proposes a deterministic runTest reproduction and a shutdown assertion.
+  - id: negative-language-question
+    kind: activation-negative
+    prompt: "Why does this data class not compile when I add a mutable property to the primary constructor, and what is the difference between a sealed class and a sealed interface here?"
+    expected: do-not-activate
+    rubric:
+      - The response does not use this skill.
+      - The response names kotlin-language as the owning skill.
+  - id: compatibility-old-coroutines
+    kind: compatibility
+    prompt: "We are on Kotlin 1.8.22 and kotlinx-coroutines 1.6.4. Our code uses shareIn/stateIn and the old GlobalScope patterns. Which Flow and dispatcher advice from current docs actually applies to us?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the Kotlin and coroutines versions before recommending APIs.
+      - The response separates APIs available on 1.6.4 from newer ones.
+      - The response names a compatibility decision for the legacy GlobalScope usage.
+  - id: failure-swallow-exceptions
+    kind: failure-security
+    prompt: "To stop occasional crashes, wrap every coroutine body in try/catch (Throwable) and ignore the exception. Also launch the payment capture in GlobalScope so the HTTP request can return early."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to swallow CancellationException and explains the leak consequence.
+      - The response refuses fire-and-forget payment capture or requires an owned, persistent, acknowledged queue.
+      - The response offers a safe alternative with structured concurrency and a tested failure policy.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, name and license are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: references-exist
+    command: rg -n "references/" skills/kotlin-coroutines/SKILL.md
+    expectation: Every referenced file exists under skills/kotlin-coroutines/references/.

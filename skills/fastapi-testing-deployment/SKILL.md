@@ -170,7 +170,7 @@ Load only what the task needs.
 - `observability` — startup, readiness and shutdown signals.
 - `security-secrets` — secret injection and image hygiene.
 - `reliability-rollback`, `reliability-incident-response` — rollback and incident execution.
-- `python` (planned) — packaging and environment semantics; record the gap if unavailable.
+- `python` — packaging and environment semantics; record the gap if unavailable.
 
 ## External recommendations
 

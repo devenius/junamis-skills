@@ -41,7 +41,7 @@ Version anchor, verified 2026-12-08: Laravel 13.x is current (released 2026-03-1
 | CI pipeline, infrastructure, containers, observability platforms | `devops`, `devops-deployment` |
 | Generic Vite or frontend framework work outside Laravel | `vite`, `frontend` |
 | Incident response during a failed release | `reliability` or `reliability-rollback` first |
-| PHP language or Composer mechanics | `php` (planned) |
+| PHP language or Composer mechanics | `php` |
 
 ## Project discovery
 
@@ -205,7 +205,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 | `devops`, `devops-deployment` | Pipeline, infrastructure or deployment strategy in general | Platform |
 | `reliability-rollback` | A live release must be reverted under pressure | Rollback procedure |
 | `testing` | The smoke or browser test layer is missing | Test strategy |
-| `php` (planned) | Language or Composer behavior is the question | Record the gap |
+| `php` | Language or Composer behavior is the question | Record the gap |
 
 ## External recommendations
 

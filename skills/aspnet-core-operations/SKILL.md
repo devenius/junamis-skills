@@ -34,7 +34,7 @@ Activate when:
 - **SDK and hosting-model discovery across concerns**: start with `aspnet-core`.
 - **Cluster, ingress, Terraform or CI mechanics**: use `kubernetes`, `devops-deployment`, `terraform` or `github-actions`.
 - **Telemetry backend and query design**: use `observability-tracing`, `observability-metrics` or `observability-logging`.
-- **C# language details**: use `csharp` (planned).
+- **C# language details**: use `csharp`.
 - **A live incident**: use `reliability-incident-response`; rollback procedure is `reliability-rollback`.
 
 ## Project discovery
@@ -140,7 +140,7 @@ Complete when the configuration is inspectable without secrets, probes distingui
 - `observability-tracing`, `observability-metrics`, `observability-logging` — telemetry design.
 - `devops-deployment`, `docker`, `docker-images`, `kubernetes` — packaging and rollout.
 - `reliability-rollback`, `reliability-incident-response` — rollback and live failure.
-- `csharp` (planned) — language features.
+- `csharp` — language features.
 
 ## External recommendations
 

@@ -39,7 +39,7 @@ Version anchor, verified on 2026-12-08: Rails 8.1.4.1 is the current stable line
 - **Jobs, cache, assets or deploy ordering**: use `rails-operations`.
 - **Index selection from a query plan, isolation levels, replication or vacuum**: use `database`, `database-performance`, `database-transactions` or `database-reliability`.
 - **Broad Rails discovery**: use `rails`.
-- **Ruby language semantics**: use `ruby` (planned) and record the gap.
+- **Ruby language semantics**: use `ruby` and record the gap.
 
 ## Project discovery
 
@@ -203,7 +203,7 @@ Complete when:
 - `rails-operations` — migrations at deploy, jobs after commit, cache invalidation.
 - `database`, `database-migrations`, `database-transactions`, `database-performance` — engine-level depth.
 - `testing`, `testing-integration`, `testing-property` — test strategy.
-- `ruby` (planned) — language semantics; record the gap.
+- `ruby` — language semantics; record the gap.
 
 ## External recommendations
 

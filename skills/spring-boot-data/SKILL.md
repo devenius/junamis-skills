@@ -38,7 +38,7 @@ Version anchor, verified on 2026-12-08: Spring Boot 4.2.0 (released 2026-11-19) 
 - **Actuator, metrics, health, logging or deployment**: use `spring-boot-operations`.
 - **Engine-level schema design, index selection, query plans, isolation semantics or vacuum**: use `database`, `database-migrations` or `postgresql-*`; this skill owns the application side and hands engine evidence to those.
 - **General transaction theory across engines**: use `database-transactions`; this skill applies it to Spring's proxy model.
-- **Java language, records, sealed types or virtual threads**: use `java` (planned) and record the gap.
+- **Java language, records, sealed types or virtual threads**: use `java` and record the gap.
 - **A live data-loss incident**: stabilize and restore with `reliability-incident-response` first; resume the code fix after recovery.
 
 ## Project discovery
@@ -145,7 +145,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - `postgresql`, `postgresql-queries`, `postgresql-concurrency` (when PostgreSQL is the engine) — plan reading, isolation and lock evidence.
 - `backend`, `backend-data-access` — service-side data-access boundaries and pooling.
 - `testing`, `testing-integration` — test strategy and Testcontainers harness design.
-- `java` (planned), `kotlin` (planned) — language features in entities and services; record the gap rather than inventing guidance.
+- `java`, `kotlin` — language features in entities and services; record the gap rather than inventing guidance.
 
 ## External recommendations
 

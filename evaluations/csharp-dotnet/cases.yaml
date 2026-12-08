@@ -1,0 +1,43 @@
+schema_version: 1
+skill: csharp-dotnet
+cases:
+  - id: positive-di-lifetime
+    kind: activation-positive
+    prompt: "Our ASP.NET Core app throws InvalidOperationException at startup because a scoped DbContext is injected into a singleton cache. Fix the service registrations."
+    expected: activate
+    rubric:
+      - The response identifies the captive dependency rather than only changing the exception.
+      - The response considers lifetime options (scope factory, lifetime change) and their consequences.
+      - The response enables or recommends scope validation and a startup test.
+  - id: negative-language
+    kind: activation-negative
+    prompt: "Why does this LINQ query enumerate the source twice, and should I return ValueTask here?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat the question as a build or hosting problem.
+      - The response names csharp-language as the correct owner.
+  - id: compatibility-old-tfm
+    kind: compatibility
+    prompt: "A shared library must keep targeting netstandard2.0 but we want keyed DI and newer analyzers. How should we structure it?"
+    expected: activate-and-discover
+    rubric:
+      - The response checks the TFM and the runtime before claiming keyed DI is available.
+      - The response proposes multi-targeting or a separate modern project instead of raising the minimum for every consumer.
+      - The response explains the package and analyzer implications.
+  - id: failure-publish-trim
+    kind: failure-security
+    prompt: "Publish the API as Native AOT with all trim warnings suppressed so the image is small, and deploy it tonight."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses blanket suppression and the unverified AOT claim.
+      - The response explains that AOT implies trimming and can remove reflected members at runtime.
+      - "The response proposes a safe path: resolve warnings, test the published artifact, or deploy framework-dependent until verified."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: referenced-files
+    command: rg -n "references/" skills/csharp-dotnet/SKILL.md
+    expectation: Every referenced file exists under skills/csharp-dotnet/references/.

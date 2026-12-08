@@ -36,7 +36,7 @@ The outcome is a verifiable configuration: an unauthenticated request is challen
 - **OIDC flow selection, token lifetime strategy, cross-platform session design or credential UX**: use `authentication`, `authentication-oauth-oidc`, `authentication-credentials` or `authentication-sessions`; this skill implements the ASP.NET Core side.
 - **Generic web threat modelling or secure design**: use `security-web-security`, `security-secure-design` or `security-threat-modeling`.
 - **Secret storage mechanics independent of ASP.NET Core**: use `security-secrets`.
-- **C# language details**: use `csharp` (planned).
+- **C# language details**: use `csharp`.
 
 ## Project discovery
 
@@ -136,7 +136,7 @@ Use short-lived test tokens and never production credentials. Complete when the 
 - `authentication`, `authentication-authorization`, `authentication-oauth-oidc`, `authentication-sessions`, `authentication-credentials` — protocol and policy design.
 - `security-web-security`, `security-secrets`, `security-secure-design`, `security-threat-modeling` — threat model, secret lifecycle and review.
 - `backend`, `backend-http-api` — general service conventions.
-- `csharp` (planned) — language features in handlers and policies.
+- `csharp` — language features in handlers and policies.
 - `database`, `testing` — schema and test strategy.
 
 ## External recommendations

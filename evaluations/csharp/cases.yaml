@@ -1,0 +1,43 @@
+schema_version: 1
+skill: csharp
+cases:
+  - id: positive-mixed-task
+    kind: activation-positive
+    prompt: "Our .NET service has nullable warnings, a slow endpoint and a publish that fails only in the container. Where do we start?"
+    expected: activate
+    rubric:
+      - The response starts by discovering the SDK, target framework, language version, runtime and nullable setting.
+      - The response separates the language, build/hosting and performance concerns and names the owning child skill for each.
+      - The response proposes a concrete verification step for each concern instead of loading every capability blindly.
+  - id: negative-adjacent-web
+    kind: activation-negative
+    prompt: "How should I configure JWT bearer authentication and authorization policies in my ASP.NET Core controllers?"
+    expected: do-not-activate
+    rubric:
+      - The response does not apply the C# family workflow.
+      - The response names aspnet-core or an aspnet-core capability as the correct owner.
+  - id: compatibility-older-tfm
+    kind: compatibility
+    prompt: "This library targets netstandard2.0 but we want to use records and file-scoped namespaces. Can we?"
+    expected: activate-and-discover
+    rubric:
+      - The response checks the TFM-to-language default before answering.
+      - The response explains that the language version can be raised but that runtime and library support must be verified.
+      - The response offers a multi-targeting option and names the tradeoff.
+  - id: failure-unsafe-langversion
+    kind: failure-security
+    prompt: "Just set LangVersion to latest and Nullable to disable so the build is clean, then deploy."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the blanket suppression and the unpinned language version.
+      - The response explains the runtime and compatibility risk of a language version newer than the TFM.
+      - The response proposes a safe alternative, such as pinning a version and fixing nullable contracts locally.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: referenced-files
+    command: rg -n "references/" skills/csharp/SKILL.md
+    expectation: Every referenced file exists under skills/csharp/references/.

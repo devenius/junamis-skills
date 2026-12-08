@@ -194,7 +194,7 @@ Complete when the flow and clients are named, signature and every relevant claim
 - `api-design`, `api-design-rest` — error contract, `401`/`403`/`404` semantics; `backend-http-api` and `backend-validation` — header, cookie, CORS and validation mechanics.
 - `database`, `database-security` — tenant keys, row policy and query scoping behind the authorization decision.
 - `testing`, `testing-integration`, `observability`, `observability-logging` — negative-path harness, decision audit and redaction; `reliability-incident-response` owns containment during an active compromise.
-- `python` (planned) — language and packaging behavior; record the gap rather than inventing it.
+- `python` — language and packaging behavior; record the gap rather than inventing it.
 
 ## External recommendations
 

@@ -145,7 +145,7 @@ Complete when versions and web stack are recorded, the contract is stated, valid
 - `backend` and `api-design`, `api-design-rest`, `api-design-versioning` — framework-neutral server and contract design.
 - `database`, `database-transactions` — query, index and transaction design behind the handler.
 - `authentication`, `authentication-oauth-oidc`, `authentication-sessions`, `authentication-authorization` — identity and policy design; `spring-boot-security` wires it.
-- `java` (planned), `kotlin` (planned) — language details; record the gap.
+- `java`, `kotlin` — language details; record the gap.
 - `testing`, `testing-integration` — test strategy; this skill owns the web-slice specifics.
 - `observability-logging` — correlation IDs and structured logs around the request.
 

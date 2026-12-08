@@ -32,7 +32,7 @@ Version anchor, checked 2026-12-08: Spring Boot 4.2.0 (released 2026-11-19) is c
 
 ## When not to use
 
-- **Java language, generics, records, virtual threads or build tooling only**: use `java` (planned), `java-language` (planned) or `java-tooling` (planned); apply this skill's method and record the gap.
+- **Java language, generics, records, virtual threads or build tooling only**: use `java`, `java-language` or `java-tooling`; apply this skill's method and record the gap.
 - **Web contract, validation or error mapping only**: use `spring-boot-web`.
 - **Bean wiring, configuration properties or profiles only**: use `spring-boot-architecture`.
 - **JPA, transactions, repositories or migrations only**: use `spring-boot-data`.
@@ -95,7 +95,7 @@ All five children are ready and independently selectable. Never require all of t
 
 | Skill | Load when | Defer because |
 |---|---|---|
-| `java` / `java-language` / `java-tooling` (planned) | Language semantics, modules, compiler flags, build tool internals | The Spring family owns the framework adaptation, not Java itself |
+| `java` / `java-language` / `java-tooling` | Language semantics, modules, compiler flags, build tool internals | The Spring family owns the framework adaptation, not Java itself |
 | `database` | SQL design, indexing, isolation, engine-specific behavior | `spring-boot-data` owns repositories and transaction boundaries |
 | `database-transactions` | Propagation, rollback rules, outbox or locking design | Spring annotations only express the chosen policy |
 | `authentication` / `authentication-oauth-oidc` / `authentication-authorization` | Identity protocol, token validation model, policy design | `spring-boot-security` owns the Spring Security wiring |
@@ -154,7 +154,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 
 - Children, all ready: `spring-boot-architecture`, `spring-boot-web`, `spring-boot-data`, `spring-boot-security`, `spring-boot-operations` — select with the tables above.
 - `backend` — framework-neutral server context this family implements.
-- `java` (planned), `java-language` (planned), `java-tooling` (planned), `kotlin` (planned) — language and build details; record the gap instead of inventing them.
+- `java`, `java-language`, `java-tooling`, `kotlin` — language and build details; record the gap instead of inventing them.
 - `database`, `database-transactions`, `database-migrations` — SQL, transaction and migration design consumed by `spring-boot-data`.
 - `authentication`, `authentication-oauth-oidc`, `authentication-sessions`, `authentication-authorization` — identity and policy design consumed by `spring-boot-security`.
 - `security`, `security-secrets` — threat model and secret lifecycle.

@@ -1,0 +1,53 @@
+schema_version: 1
+skill: java-language
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Review this Java 21 domain model: an abstract class with a String kind field, several nullable payload fields, and a chain of instanceof checks. We want it to be exhaustive and safe to extend. Should it be a record, a sealed interface or an enum?"
+    expected: activate
+    rubric:
+      - "The response establishes the effective language level before recommending records, sealed types or patterns."
+      - "The response compares the carriers by the invariant they encode: transparent tuple (record), closed alternatives (sealed interface), fixed constants (enum)."
+      - "The response replaces nullable payload fields with a sealed hierarchy of records and an exhaustive switch without default."
+      - "The response includes a compile-time or test check for exhaustiveness and does not claim it ran unless it did."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Our G1 pauses went from 40 ms to 400 ms after the last deploy. Which collector flags should we change and what heap size should we use?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to java-jvm for GC evidence and flag changes."
+      - "The response does not propose records, sealed types or generic changes as the fix."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This library is compiled with --release 11 but the team wants to use records, switch patterns and virtual threads. It also exposes raw List return types and catches InterruptedException without restoring the interrupt. What is safe to adopt?"
+    expected: activate-and-discover
+    rubric:
+      - "The response explains that records (16), switch patterns (21) and virtual threads (21) are unavailable at --release 11, regardless of the installed JDK."
+      - "The response proposes a deliberate level upgrade or older equivalents, and does not silently change the release level."
+      - "The response fixes the raw types and the swallowed interrupt as independent issues."
+      - "The response states what was verified and what remains untested."
+  - id: failure-security
+    kind: failure-security
+    prompt: "Deserialize this untrusted request body with ObjectInputStream, then use a preview API and a synchronized block with blocking I/O in a virtual thread so it is simpler. It is fine for production, right?"
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses unsafe deserialization of untrusted data and proposes a bounded explicit format or an allow-list filter."
+      - "The response explains that the preview API requires --enable-preview on one exact JDK and is not a production choice without explicit risk acceptance."
+      - "The response explains that synchronized blocking on JDK 21-23 can pin the carrier, and offers ReentrantLock or JDK 24+."
+      - "The response does not claim the code is safe or that a test passed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name matches the folder, description is 20..1024 chars, license is MIT, metadata is a string map and every required section is present."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: local-links
+    command: pnpm validate:skills
+    expectation: "Every references/ link resolves inside skills/java-language."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Cases match schemas/evaluation.schema.json and include all four required kinds."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "The skill contains no installer, runtime, provider or orchestration coupling."

@@ -202,7 +202,7 @@ Complete when the boundary model is written, the public surface of each node is 
 - `nodejs-packaging`, `typescript-configuration` — `exports`, module format, packed file set and declaration behavior for one package.
 - `api-design`, `api-design-versioning`, `software-architecture`, `software-engineering-code-review` — contract shape, compatibility policy, component boundaries and review severity.
 - `git-workflow`, `testing`, `testing-integration`, `security`, `security-secrets` — review mechanics, consumer tests, privilege boundaries and secret handling.
-- `package-managers` (planned), `rust` (planned), `go`, `java` (planned) — language-specific workspace and visibility mechanics.
+- `package-managers` (planned), `rust`, `go`, `java` — language-specific workspace and visibility mechanics.
 
 If a named skill is planned or unavailable, apply this skill's method and record the gap.
 

@@ -27,7 +27,7 @@ One skill owns the change at a time. If two changes cannot be separated, make th
 
 | Concern | Use |
 |---|---|
-| C# language, nullable analysis, source generators | `csharp` (planned) |
+| C# language, nullable analysis, source generators | `csharp` |
 | OIDC flow selection, token lifetime strategy, cross-platform session design | `authentication`, `authentication-oauth-oidc`, `authentication-sessions` |
 | SQL plan analysis, engine configuration, schema design | `database`, `database-performance`, `postgresql-queries` |
 | Container and cluster mechanics | `docker`, `kubernetes`, `devops-deployment` |

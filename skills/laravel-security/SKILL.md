@@ -42,7 +42,7 @@ Version anchor, verified 2026-12-08: Laravel 13.x is current (released 2026-03-1
 | Cross-framework authorization design | `authentication-authorization` |
 | Secret storage and rotation | `security-secrets` |
 | Encryption primitives and key management | `security` |
-| PHP language mechanics | `php` (planned) |
+| PHP language mechanics | `php` |
 
 ## Project discovery
 
@@ -170,7 +170,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 | `security` | Threat modeling or cryptographic review is needed | Security family |
 | `security-secrets` | Key storage, rotation or leak response | Secret handling |
 | `testing` | The authorization test harness is missing | Test strategy |
-| `php` (planned) | Language behavior is the question | Record the gap |
+| `php` | Language behavior is the question | Record the gap |
 
 ## External recommendations
 

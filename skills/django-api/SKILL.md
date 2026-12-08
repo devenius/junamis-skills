@@ -164,7 +164,7 @@ Complete when:
 - `backend-http-api`, `backend-validation`, `backend-data-access` — framework-independent server concerns.
 - `database-performance`, `postgresql-queries` — explain plans and indexes when the queryset is the bottleneck.
 - `testing`, `testing-contract` — test strategy and contract testing.
-- `python` (planned) — language and typing conventions; record the gap.
+- `python` — language and typing conventions; record the gap.
 
 ## External recommendations
 

@@ -36,7 +36,7 @@ Version anchor, verified on 2026-12-08: FastAPI 0.165.2 was released 2026-12-05.
 - **Async versus sync, threadpool saturation, streaming, background tasks or pool lifetime only**: use `fastapi-concurrency`.
 - **Authentication, authorization, CORS, CSRF, trusted hosts or security headers only**: use `fastapi-security`.
 - **Test harnessing, dependency overrides, ASGI server topology, containers or graceful shutdown only**: use `fastapi-testing-deployment`.
-- **Python language, packaging, type-checker or virtual-environment mechanics**: use `python` (planned); apply this skill's method and record the gap.
+- **Python language, packaging, type-checker or virtual-environment mechanics**: use `python`; apply this skill's method and record the gap.
 - **ORM query shape, migrations or transaction design**: use `database`, `database-transactions` or `sqlalchemy` (planned); this family owns the session boundary, not the SQL.
 - **A mixed-stack architecture review** where FastAPI is one component: use `backend` or `software-architecture`.
 - **A live incident**: stabilize and roll back with `reliability-incident-response` first; resume design after recovery.
@@ -193,7 +193,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - `database`, `database-transactions`, `database-migrations` — schema, transactions and migration mechanics; `sqlalchemy` is planned, so record the gap rather than inventing ORM guidance.
 - `testing`, `testing-integration`, `backend-testing` — test strategy and harness design; `fastapi-testing-deployment` owns the FastAPI specifics.
 - `observability`, `observability-logging`, `observability-metrics` — correlation IDs, logs and RED metrics around the request path.
-- `python` (planned), `python-language` (planned), `python-packaging` (planned) — language and packaging conventions; `reliability-incident-response` and `reliability-rollback` own live failure and rollback.
+- `python`, `python-language`, `python-packaging` — language and packaging conventions; `reliability-incident-response` and `reliability-rollback` own live failure and rollback.
 
 ## External recommendations
 

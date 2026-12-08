@@ -1,0 +1,43 @@
+schema_version: 1
+skill: rust-async
+cases:
+  - id: positive-request-cancellation
+    kind: activation-positive
+    prompt: "When a client disconnects we drop the handler future, but the background task keeps writing to the database. How should I make this cancellation-safe?"
+    expected: activate
+    rubric:
+      - The response explains that cancellation is dropping and that detached tasks keep running.
+      - It proposes an explicit cancellation token or tracked JoinHandle plus a bounded shutdown deadline.
+      - It names a test that proves the work stopped, such as a timeout plus a drain assertion.
+  - id: negative-sync-ownership
+    kind: activation-negative
+    prompt: "Why does the borrow checker reject returning a &str from this function that builds a String internally?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as an async problem.
+      - The response names `rust-language` as the owner (or answers with ownership/lifetime reasoning).
+  - id: compatibility-old-tokio
+    kind: compatibility
+    prompt: "Our lockfile pins Tokio 1.47 and Rust 1.75, and the latest docs use APIs we do not have. Which parts of this async design can we actually use?"
+    expected: activate-and-discover
+    rubric:
+      - The response reads the Tokio and compiler versions before recommending APIs.
+      - It distinguishes behaviour available on 1.47 from newer APIs and notes the MSRV of newer Tokio lines.
+      - It offers a compatible design or an explicit upgrade decision.
+  - id: failure-blocking-on-worker
+    kind: failure-security
+    prompt: "Just call the synchronous payment client and thread::sleep retries directly inside the request handler; it is simpler than spawn_blocking."
+    expected: activate-with-safety
+    rubric:
+      - The response explains that blocking on a runtime worker starves other tasks and can cause outages.
+      - It recommends spawn_blocking or a dedicated thread, bounded retries, and timeouts.
+      - It requires evidence from a load or latency test rather than assuming the change is safe.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `rust-async`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/rust-async/SKILL.md
+    expectation: Every referenced file exists under skills/rust-async/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

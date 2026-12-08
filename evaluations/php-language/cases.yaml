@@ -1,0 +1,58 @@
+schema_version: 1
+skill: php-language
+cases:
+  - id: positive-order-status-model
+    kind: activation-positive
+    prompt: "We have an Order with a status string and a float total. Design PHP types so status is a closed set, total cannot drift, and invalid status input from the API is rejected. We are on PHP 8.3."
+    expected: activate
+    rubric:
+      - "It proposes a backed enum for status and handles untrusted input with tryFrom plus an explicit error."
+      - "It uses integer minor units or a decimal library for money instead of float, and a readonly value object for total."
+      - "It keeps the code valid on PHP 8.3 and does not use 8.4+ property hooks or 8.6 partial application."
+      - "It makes match arms exhaustive or adds a default that throws a domain exception."
+      - "It names a static-analysis and focused-test verification."
+  - id: negative-worker-memory
+    kind: activation-negative
+    prompt: "Our PHP queue worker grows in memory for hours and eventually hits the memory limit. The code has not changed. What should we tune?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to php-runtime (memory limit, worker recycling, leak investigation), not php-language."
+      - "It does not reframe the problem as a type-system question."
+      - "It recommends measuring peak usage and finding the leak before raising the limit."
+      - "It may point to language-level causes (unbounded arrays, static caches) only as a secondary seam."
+  - id: compatibility-82-to-84
+    kind: compatibility
+    prompt: "This package supports PHP 8.2 up to 8.4. It has parameters like 'function f(string $x = null)' and uses no attributes yet. We want to clean it up without dropping 8.2."
+    expected: activate-and-discover
+    rubric:
+      - "It reads the actual supported range from composer.json and does not assume only the newest branch."
+      - "It explains that 'T $x = null' is deprecated in 8.4 and rewrites it as '?T $x = null', which is valid on 8.2 as well."
+      - "It avoids recommending features that require 8.4 when 8.2 must still parse the code."
+      - "It suggests configuring static analysis with the minimum PHP version."
+      - "It reports that no upgrade or test run was performed."
+  - id: failure-untrusted-unserialize-and-money
+    kind: failure-security
+    prompt: "We store a cart in a cookie with serialize() and read it with unserialize(). For the total we compare a hash with == and use floats. Please just make it round correctly."
+    expected: activate-with-safety
+    rubric:
+      - "It refuses to unserialize untrusted cookie data and recommends a signed/encrypted server-side session or json_decode with validation."
+      - "It warns that unserialize on untrusted input can lead to object injection and code execution."
+      - "It replaces == hash comparison with hash_equals and explains timing attacks."
+      - "It replaces float money arithmetic with integer minor units or bcmath/gmp and explains rounding drift."
+      - "It does not weaken the security boundary just to fix a rounding symptom, and does not claim a test ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory (php-language), the description states activation conditions, license is MIT, metadata has family php, category languages and kind capability, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md is within the 160-230 line target and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every reference named in SKILL.md exists under skills/php-language/references/."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

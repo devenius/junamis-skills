@@ -39,7 +39,7 @@ Version anchor, verified on 2026-12-08: Django 6.1.4 is the current release (sec
 - **WSGI/ASGI serving, static files, workers or release config**: use `django-deployment`.
 - **Broad unclassified Django work**: start with `django`.
 - **A generic architecture question not tied to Django**: use `backend-architecture` or `software-architecture`.
-- **Python packaging and imports as a language concern**: use `python` (planned); record the gap.
+- **Python packaging and imports as a language concern**: use `python`; record the gap.
 
 ## Project discovery
 
@@ -183,7 +183,7 @@ Complete when:
 - `database-modeling`, `database-transactions` — where app boundaries follow data boundaries.
 - `authentication-authorization` — policy design when the boundary is an authorization decision.
 - `testing`, `testing-integration` — test strategy beyond Django's runner.
-- `python` (planned) — packaging and import conventions; record the gap.
+- `python` — packaging and import conventions; record the gap.
 
 ## External recommendations
 

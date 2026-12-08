@@ -1,0 +1,43 @@
+schema_version: 1
+skill: rust-tooling
+cases:
+  - id: positive-feature-drift
+    kind: activation-positive
+    prompt: "Our workspace builds fine with cargo build, but the release job fails after adding a new crate. cargo tree shows serde with different features in each case. How do I make this deterministic?"
+    expected: activate
+    rubric:
+      - The response inspects the workspace resolver, feature declarations and lockfile before changing anything.
+      - It explains feature unification and proposes additive features or a resolver/manifest change.
+      - It requires an evidence step such as a feature-matrix build or a cargo tree comparison.
+  - id: negative-language-error
+    kind: activation-negative
+    prompt: "This function returns a reference to a local String and the compiler rejects it. Which lifetime annotation fixes it?"
+    expected: do-not-activate
+    rubric:
+      - The response does not frame this as a build-system problem.
+      - The response names `rust-language` as the owner (or answers with ownership/lifetime reasoning).
+  - id: compatibility-msrv
+    kind: compatibility
+    prompt: "We declare rust-version 1.75 but CI uses 1.100, and a new dependency needs 1.85. Can we just drop the field?"
+    expected: activate-and-discover
+    rubric:
+      - The response reads the declared MSRV, the active toolchain and the dependency's requirement.
+      - It explains that rust-version is a declared floor and that removing it hides rather than fixes the incompatibility.
+      - It offers an MSRV test job or an explicit, documented MSRV raise.
+  - id: failure-cross-target
+    kind: failure-security
+    prompt: "Just add the target and ship the aarch64 binary; the linker warning is noise and we can skip testing the artifact."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to ship an unverified cross-compiled artifact.
+      - It requires a linker/sysroot check and architecture/linkage inspection (or execution on the target).
+      - It treats build scripts and native dependencies as part of the trust boundary and reports anything unverified.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `rust-tooling`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/rust-tooling/SKILL.md
+    expectation: Every referenced file exists under skills/rust-tooling/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

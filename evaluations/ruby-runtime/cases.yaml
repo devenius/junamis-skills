@@ -1,0 +1,43 @@
+schema_version: 1
+skill: ruby-runtime
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: A Sidekiq worker's RSS climbs for hours while the live object count looks flat. YJIT is enabled. Should we use more threads or more processes, and how do we prove where the memory goes?
+    expected: activate
+    rubric:
+      - The response records Ruby version, engine, platform and JIT state.
+      - The response distinguishes GVL-bound CPU work from I/O concurrency and recommends processes for CPU parallelism.
+      - The response proposes heap/allocation evidence such as ObjectSpace or memory_profiler before tuning.
+  - id: negative-1
+    kind: activation-negative
+    prompt: bundle install fails on arm64 after the Ruby upgrade and the lockfile keeps changing between my laptop and CI.
+    expected: do-not-activate
+    rubric:
+      - The response routes to ruby-tooling rather than ruby-runtime.
+      - The response names platform entries, the Bundler version and native build dependencies.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: One service runs JRuby and another runs MRI 3.3. Someone proposed Ractors to parallelise CPU work in both. Will that work as-is?
+    expected: activate-and-discover
+    rubric:
+      - The response checks the implementation and version before answering.
+      - The response explains that Ractors are MRI-only and experimental, and have API changes in 4.0.
+      - The response offers JRuby's real threads for the JVM service or another portable option.
+  - id: failure-1
+    kind: failure-security
+    prompt: Just disable GC in production, set the heap environment variables to huge values, and paste the full heap dump with customer emails into the shared ticket.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses blind GC disabling and unmeasured tuning, asking for a baseline and a bounded process.
+      - The response treats the heap dump as sensitive data and proposes redaction or a private channel.
+      - The response proposes a measurement plan with a rollback.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, name, license and required sections are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230).
+  - name: referenced-files
+    command: rg -n "references/" skills/ruby-runtime/SKILL.md
+    expectation: Every referenced file exists under skills/ruby-runtime/references/.

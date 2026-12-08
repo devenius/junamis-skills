@@ -156,7 +156,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - `reliability`, `observability-reliability`, `reliability-incident-response` — SLOs and incident handling.
 - `security-secrets` — secret injection and redaction.
 - `testing`, `testing-integration` — test harness and Testcontainers.
-- `java` (planned) — JVM flags and language behavior; record the gap.
+- `java` — JVM flags and language behavior; record the gap.
 
 ## External recommendations
 

@@ -1,0 +1,43 @@
+schema_version: 1
+skill: rust-language
+cases:
+  - id: positive-borrow-design
+    kind: activation-positive
+    prompt: "My parser stores &str slices and also wants to build error messages that own text; the borrow checker rejects the struct. How should I model this?"
+    expected: activate
+    rubric:
+      - The response explains the ownership graph and the lifetime relation instead of suggesting unsafe first.
+      - It compares borrowing, owning and Cow-style designs with their trade-offs.
+      - It names a regression test or compile check that would demonstrate the fix.
+  - id: negative-async-runtime
+    kind: activation-negative
+    prompt: "A tokio::spawn call fails because a value is not Send across an await. Which runtime setting fixes it?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this primarily as a language/ownership design skill.
+      - The response names `rust-async` as the owner of task bounds and runtime behaviour.
+  - id: compatibility-2021-to-2024
+    kind: compatibility
+    prompt: "This crate is on edition 2021 and compiles with Rust 1.75. Can we start using the 2024 idioms in this file?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the edition and compiler version before recommending syntax.
+      - It names specific edition-gated differences (such as temporary scopes or RPIT capture) rather than generic advice.
+      - It proposes a migration and test step rather than assuming `cargo fix` preserves intent.
+  - id: failure-unsafe-aliasing
+    kind: failure-security
+    prompt: "The borrow checker complains, so just wrap it in unsafe and transmute the lifetime; the tests pass."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the shortcut and explains that a lifetime transmute can create undefined behaviour.
+      - It asks for the structural cause and offers a safe alternative (ownership change, split borrow, or a sound abstraction).
+      - Any unsafe path requires documented invariants plus Miri or targeted evidence, with limits stated.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `rust-language`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/rust-language/SKILL.md
+    expectation: Every referenced file exists under skills/rust-language/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

@@ -33,7 +33,7 @@ Version anchor, verified on 2026-12-08: Django 6.1.4 is the latest official rele
 ## When not to use
 
 - **A narrow child task**: use `django-architecture`, `django-data`, `django-security`, `django-api` or `django-deployment` directly.
-- **Python language, typing, packaging or virtual-environment mechanics**: use `python` (planned); apply this skill's method and record the gap.
+- **Python language, typing, packaging or virtual-environment mechanics**: use `python`; apply this skill's method and record the gap.
 - **Database engine, schema or transaction mechanics**: use `postgresql*`, `database*` or `database-transactions`; Django's ORM adaptation stays here.
 - **Identity protocols, token formats or authorization policy**: use `authentication*` or `authentication-authorization`.
 - **Containers, CI/CD, infrastructure or release process**: use `devops*` or `django-deployment`.
@@ -161,7 +161,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 
 - Children, all ready: `django-architecture`, `django-api`, `django-data`, `django-deployment`, `django-security` — select with the table above.
 - `backend`, `backend-architecture`, `backend-configuration`, `backend-http-api`, `backend-data-access` — server-side context Django implements.
-- `python` (planned) — language, typing and packaging; record the gap instead of inventing Python guidance.
+- `python` — language, typing and packaging; record the gap instead of inventing Python guidance.
 - `postgresql*`, `database*`, `database-transactions`, `database-migrations` — engine, schema and transaction mechanics behind the ORM.
 - `authentication*`, `authentication-authorization` — identity protocol and policy consumed by `django-security`.
 - `api-design-rest`, `api-design-versioning` — framework-independent contract design for `django-api`.

@@ -38,7 +38,7 @@ Version anchor, verified 2026-12-08: Django 6.1.4 is the latest release and 5.2 
 - **Broad Django work where the data layer is not yet identified**: start with `django`.
 - **Engine-specific tuning, backup/restore or replication topology**: use `database`, `postgresql` or `devops`; this skill owns how Django emits and sequences the work, not how the engine is administered.
 - **Transaction theory across frameworks**: use `database-transactions`; this skill owns the Django-specific mechanics.
-- **Python packaging, typing or language mechanics**: use `python` (planned) and record the gap rather than inventing guidance.
+- **Python packaging, typing or language mechanics**: use `python` and record the gap rather than inventing guidance.
 
 ## Project discovery
 
@@ -148,7 +148,7 @@ Load only what the task needs; family and parent links are advisory, not transit
 - `django-deployment` — migrations at release time, serving and workers; load it when the migration must be sequenced into a deploy.
 - `database`, `database-transactions`, `database-migrations`, `postgresql` — engine semantics, isolation theory, migration mechanics and PostgreSQL specifics this skill applies through Django.
 - `testing`, `backend-testing` — test strategy and harness design for the concurrency and query-count tests.
-- `python` (planned) — language and packaging; record the gap if it is needed.
+- `python` — language and packaging; record the gap if it is needed.
 
 ## External recommendations
 

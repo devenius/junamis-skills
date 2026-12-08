@@ -34,7 +34,7 @@ The outcome is a reviewed migration and a persistence change whose generated SQL
 - **SDK and hosting discovery across concerns**: start with `aspnet-core`.
 - **Database engine configuration, replication, backup or SQL tuning without EF**: use `database`, `database-performance`, `postgresql-queries` or the provider's operations skill.
 - **Schema design conventions independent of EF**: use `database-modeling`.
-- **C# language mechanics**: use `csharp` (planned).
+- **C# language mechanics**: use `csharp`.
 
 ## Project discovery
 
@@ -130,7 +130,7 @@ Complete when the migration is reviewed and reversible or forward-fixable, the q
 - `aspnet-core-operations` — configuration, health and deployment.
 - `database`, `database-modeling`, `database-migrations`, `database-transactions`, `database-performance` — engine and generic persistence guidance.
 - `postgresql-queries`, `postgresql-concurrency` — PostgreSQL plan and concurrency specifics.
-- `csharp` (planned) — language features in queries and configuration.
+- `csharp` — language features in queries and configuration.
 - `testing`, `testing-integration` — test strategy for disposable databases.
 - `authentication` — identity protocol concerns.
 

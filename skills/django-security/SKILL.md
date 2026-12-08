@@ -151,7 +151,7 @@ Load only what the task needs; family and parent links are advisory.
 - `authentication`, `authentication-authorization`, `authentication-sessions`, `authentication-credentials` — protocol and policy design Django implements.
 - `security`, `security-secrets`, `security-auditing`, `security-secure-design` — threat modeling, secret lifecycle and review method.
 - `backend`, `testing`, `backend-testing` — service conventions and negative-path test design.
-- `python` (planned) — language and packaging; record the gap.
+- `python` — language and packaging; record the gap.
 
 ## External recommendations
 

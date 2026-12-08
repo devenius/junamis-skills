@@ -1,0 +1,43 @@
+schema_version: 1
+skill: csharp-language
+cases:
+  - id: positive-nullable-api
+    kind: activation-positive
+    prompt: "Our public method returns string? but callers say it is never null when the input is valid. How should we express that with nullable annotations?"
+    expected: activate
+    rubric:
+      - The response explains the difference between an annotation, flow analysis and attributes.
+      - The response proposes a contract such as NotNullWhen or NotNullIfNotNull instead of a blanket null-forgiving operator.
+      - The response mentions validation at the trust boundary and a test where the compiler cannot prove the contract.
+  - id: negative-build
+    kind: activation-negative
+    prompt: "Restore fails in CI with NU1101 and the container publish is missing appsettings.json. Fix the build."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a language-semantics problem.
+      - The response names csharp-dotnet as the correct owner.
+  - id: compatibility-older-language
+    kind: compatibility
+    prompt: "This project targets netstandard2.0 but the team wants to use collection expressions and primary constructors everywhere. What are our options?"
+    expected: activate-and-discover
+    rubric:
+      - The response checks the effective language version implied by the TFM before recommending syntax.
+      - The response explains that raising LangVersion can compile while runtime and library support must still be verified.
+      - The response offers multi-targeting or a modern TFM as alternatives and names the tradeoff.
+  - id: failure-async-void
+    kind: failure-security
+    prompt: "Wrap this background job as async void so the event handler signature matches, and drop the CancellationToken to keep it simple."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses async void for non-event-handler work and refuses to drop cancellation.
+      - The response explains that async void exceptions are unobservable and can crash the process.
+      - The response proposes a safe alternative such as async Task with a token and explicit error handling.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: referenced-files
+    command: rg -n "references/" skills/csharp-language/SKILL.md
+    expectation: Every referenced file exists under skills/csharp-language/references/.

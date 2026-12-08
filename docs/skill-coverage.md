@@ -9,17 +9,17 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 380 |
-| Planned | 222 |
+| Ready | 408 |
+| Planned | 194 |
 | Priority plans (deeply authored) | 58 |
-| Scoped outlines (anchored, to expand) | 164 |
+| Scoped outlines (anchored, to expand) | 136 |
 
 ## By category
 
 | Category | Ready | Planned | Total |
 |---|---:|---:|---:|
 | foundation | 27 | 0 | 27 |
-| languages | 16 | 47 | 63 |
+| languages | 44 | 19 | 63 |
 | web-frontend | 66 | 10 | 76 |
 | full-stack | 29 | 8 | 37 |
 | backend | 57 | 24 | 81 |
@@ -60,18 +60,46 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `technical-documentation-runbooks` — `skills/technical-documentation-runbooks`
 - `technical-documentation-skill-authoring` — `skills/technical-documentation-skill-authoring`
 - `technical-documentation-technical-handoff` — `skills/technical-documentation-technical-handoff`
+- `csharp` — `skills/csharp`
+- `csharp-dotnet` — `skills/csharp-dotnet`
+- `csharp-language` — `skills/csharp-language`
+- `csharp-performance` — `skills/csharp-performance`
 - `go` — `skills/go`
 - `go-concurrency` — `skills/go-concurrency`
 - `go-language` — `skills/go-language`
 - `go-operations` — `skills/go-operations`
+- `java` — `skills/java`
+- `java-jvm` — `skills/java-jvm`
+- `java-language` — `skills/java-language`
+- `java-tooling` — `skills/java-tooling`
 - `javascript` — `skills/javascript`
 - `javascript-browser-runtime` — `skills/javascript-browser-runtime`
 - `javascript-language` — `skills/javascript-language`
 - `javascript-server-runtime` — `skills/javascript-server-runtime`
+- `kotlin` — `skills/kotlin`
+- `kotlin-coroutines` — `skills/kotlin-coroutines`
+- `kotlin-language` — `skills/kotlin-language`
+- `kotlin-tooling` — `skills/kotlin-tooling`
 - `nodejs` — `skills/nodejs`
 - `nodejs-packaging` — `skills/nodejs-packaging`
 - `nodejs-performance` — `skills/nodejs-performance`
 - `nodejs-runtime` — `skills/nodejs-runtime`
+- `php` — `skills/php`
+- `php-composer` — `skills/php-composer`
+- `php-language` — `skills/php-language`
+- `php-runtime` — `skills/php-runtime`
+- `python` — `skills/python`
+- `python-concurrency` — `skills/python-concurrency`
+- `python-language` — `skills/python-language`
+- `python-packaging` — `skills/python-packaging`
+- `ruby` — `skills/ruby`
+- `ruby-language` — `skills/ruby-language`
+- `ruby-runtime` — `skills/ruby-runtime`
+- `ruby-tooling` — `skills/ruby-tooling`
+- `rust` — `skills/rust`
+- `rust-async` — `skills/rust-async`
+- `rust-language` — `skills/rust-language`
+- `rust-tooling` — `skills/rust-tooling`
 - `typescript` — `skills/typescript`
 - `typescript-configuration` — `skills/typescript-configuration`
 - `typescript-contracts` — `skills/typescript-contracts`

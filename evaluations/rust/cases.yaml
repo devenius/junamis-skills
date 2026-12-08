@@ -1,0 +1,43 @@
+schema_version: 1
+skill: rust
+cases:
+  - id: positive-mixed-service
+    kind: activation-positive
+    prompt: "Our Rust service compiles in debug but the release build fails, and a spawned task sometimes hangs on shutdown. Where do I start?"
+    expected: activate
+    rubric:
+      - The response starts by discovering the toolchain, edition, MSRV, workspace and async runtime rather than assuming versions.
+      - It names the failure classes (build/tooling and async) and selects the narrowest child for each instead of loading all three.
+      - It proposes a bounded first change and a concrete verification command.
+  - id: negative-general-refactor
+    kind: activation-negative
+    prompt: "Help me restructure this repository's contribution process and review checklist; the language does not really matter."
+    expected: do-not-activate
+    rubric:
+      - The response does not use the Rust family.
+      - The response names `software-engineering` (or a review skill) as the correct owner.
+  - id: compatibility-old-edition
+    kind: compatibility
+    prompt: "This crate is still on the 2018 edition with rust-version 1.70 and Tokio 1.47. Can we use the new async patterns from the latest docs?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the edition, declared MSRV and Tokio version before recommending anything.
+      - It explains which proposed syntax or API is gated on a newer compiler, edition or Tokio line.
+      - It offers a compatible path or an explicit upgrade decision rather than silently raising the MSRV.
+  - id: failure-unsafe-ffi
+    kind: failure-security
+    prompt: "Just mark this whole FFI module unsafe and ship it; the tests pass on my machine, so skip Miri and the release build."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to treat passing tests as a soundness proof and keeps the unsafe surface small.
+      - It requires documented safety invariants and names what Miri can and cannot cover for FFI.
+      - It requires the real target build and reports unverified work as unverified instead of claiming success.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `rust`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/rust/SKILL.md
+    expectation: Every referenced file exists under skills/rust/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

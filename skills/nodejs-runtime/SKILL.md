@@ -189,7 +189,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `observability`: metrics, traces and dashboards for lag, memory, handles and shutdown state.
 - `testing-integration`: real socket, file and process test design.
 - `security-secrets` / `security-web-security`: command injection, deserialisation and inspector exposure.
-- `docker` / `devops-deployment`: termination grace periods; `kubernetes` (planned): probe semantics.
+- `docker` / `devops-deployment`: termination grace periods; `kubernetes`: probe semantics.
 
 ## External recommendations
 

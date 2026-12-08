@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 188 |
-| Planned | 414 |
-| Priority plans (deeply authored) | 138 |
-| Scoped outlines (anchored, to expand) | 276 |
+| Ready | 202 |
+| Planned | 400 |
+| Priority plans (deeply authored) | 133 |
+| Scoped outlines (anchored, to expand) | 267 |
 
 ## By category
 
@@ -28,7 +28,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | security-identity | 15 | 7 | 22 |
 | product-integrations | 6 | 30 | 36 |
 | testing-quality | 12 | 19 | 31 |
-| infrastructure-devops | 29 | 48 | 77 |
+| infrastructure-devops | 43 | 34 | 77 |
 | developer-tooling | 10 | 8 | 18 |
 
 ## Ready skills
@@ -182,6 +182,11 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `testing-test-data` — `skills/testing-test-data`
 - `testing-unit` — `skills/testing-unit`
 - `testing-visual` — `skills/testing-visual`
+- `cloud` — `skills/cloud`
+- `cloud-architecture` — `skills/cloud-architecture`
+- `cloud-cost` — `skills/cloud-cost`
+- `cloud-reliability` — `skills/cloud-reliability`
+- `cloud-security` — `skills/cloud-security`
 - `devops` — `skills/devops`
 - `devops-ci-cd` — `skills/devops-ci-cd`
 - `devops-cost` — `skills/devops-cost`
@@ -198,6 +203,11 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `github-actions-releases` — `skills/github-actions-releases`
 - `github-actions-security` — `skills/github-actions-security`
 - `github-actions-workflows` — `skills/github-actions-workflows`
+- `kubernetes` — `skills/kubernetes`
+- `kubernetes-networking` — `skills/kubernetes-networking`
+- `kubernetes-operations` — `skills/kubernetes-operations`
+- `kubernetes-security` — `skills/kubernetes-security`
+- `kubernetes-workloads` — `skills/kubernetes-workloads`
 - `linux` — `skills/linux`
 - `linux-networking` — `skills/linux-networking`
 - `linux-security` — `skills/linux-security`
@@ -211,6 +221,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `reliability` — `skills/reliability`
 - `reliability-incident-response` — `skills/reliability-incident-response`
 - `reliability-rollback` — `skills/reliability-rollback`
+- `terraform` — `skills/terraform`
+- `terraform-changes` — `skills/terraform-changes`
+- `terraform-modules` — `skills/terraform-modules`
+- `terraform-state` — `skills/terraform-state`
 - `git` — `skills/git`
 - `git-recovery` — `skills/git-recovery`
 - `git-security` — `skills/git-security`

@@ -31,7 +31,7 @@ Activate when:
 - **Users cannot connect over SSH, or sudo/PAM policy is the issue.** Use `linux-security`; use `linux-networking` if the daemon listens but is unreachable.
 - **The host cannot resolve a name, reach a route or pass a firewall.** Use `linux-networking`.
 - **The disk, inode table, mount or volume is full or corrupt.** Use `linux-storage`; return here only for the service behaviour after space is restored.
-- **A pod is crashing or OOMKilled.** Use `kubernetes` (planned); inspect the node here only when the kubelet or host cgroup is the cause.
+- **A pod is crashing or OOMKilled.** Use `kubernetes`; inspect the node here only when the kubelet or host cgroup is the cause.
 - **The task is application log content, levels, sampling or a log pipeline.** Use `observability-logging` and the framework skill; this skill owns collection, retention and rotation on the host.
 - **The task is kernel tuning, boot parameters or a host-wide capacity plan.** Use the `linux` family and `performance`.
 - **The task is building or running a container image.** Use `docker-images` or `docker-operations`.
@@ -166,7 +166,7 @@ Complete when the requester can answer from the record: what failed, why, which 
 - `database` — backup, restore and data-store behaviour behind a failing service.
 - `security`, `security-auditing`, `security-secrets` — privilege review, audit evidence and credential handling.
 - `devops`, `devops-ci-cd`, `devops-deployment`, `devops-environments` — delivery and environment context when a host change is part of a release.
-- `networking` (planned), `networking-diagnostics` (planned), `kubernetes` (planned), `cloud` (planned), `git` (planned), `github-actions` (planned) — cross-host, cluster, cloud and reviewed-configuration context. Do not invent their procedures.
+- `networking` (planned), `networking-diagnostics` (planned), `kubernetes`, `cloud`, `git`, `github-actions` — cross-host, cluster, cloud and reviewed-configuration context. Do not invent their procedures.
 
 ## External recommendations
 

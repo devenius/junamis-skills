@@ -195,7 +195,7 @@ Cross-domain, only when the task needs them:
 - `testing`, `testing-integration`, `testing-load`: test and load strategy beyond the Node-specific reproduction.
 - `security` and `security-supply-chain`, `security-secrets`: dependency provenance, command injection and secret handling.
 - `observability`: metrics, logs and traces after this family defines what Node can expose.
-- `devops-deployment`, `docker`: images, grace periods and rollout; `kubernetes` (planned): probes.
+- `devops-deployment`, `docker`: images, grace periods and rollout; `kubernetes`: probes.
 
 ## External recommendations
 

@@ -149,7 +149,7 @@ Keep, per layer: command, timestamp, host, namespace, output excerpt, and interp
 - Link, address, route, socket, firewall and conntrack are this skill's layers.
 - A unit that will not start, a permission denial or an OOM kill belongs to `linux-system`.
 - A TLS chain, certificate or protocol-policy question belongs to the owning TLS skill, not here.
-- A cloud security group, load balancer or cross-host route belongs to `cloud` (planned) or `networking` (planned); record the host-side evidence and hand off.
+- A cloud security group, load balancer or cross-host route belongs to `cloud`; `networking` (planned) covers deeper topology. Record the host-side evidence and hand off.
 - A pod, Service or Ingress fault belongs to the Kubernetes guidance; node-level evidence stays here.
 
 ## Sources

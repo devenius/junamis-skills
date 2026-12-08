@@ -163,7 +163,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `reliability-incident-response`: owns the incident when users are actively failing.
 - `observability`: dashboards, error rate, traces and deploy markers used for canary and post-deploy evidence.
 - `security`: authorization and threat framing for production access and probe identities.
-- `git` (planned): commit and tag identity when the runtime exposes a SHA.
+- `git`: commit and tag identity when the runtime exposes a SHA.
 - `linux`: process, service, port, DNS and certificate diagnosis when a probe fails below the application.
 - `database-migrations`: schema compatibility when a deploy includes a migration.
 

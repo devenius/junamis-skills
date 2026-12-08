@@ -208,7 +208,7 @@ Do not enable discard, trim or network unlock without understanding the metadata
 
 - Filesystem and LVM/mdadm mechanics are this skill's scope.
 - Database-consistent backup and replication belong to the database skills.
-- Provider volume resize, snapshot retention and encryption keys at the cloud layer belong to `cloud` (planned) or `devops-infrastructure`.
+- Provider volume resize, snapshot retention and encryption keys at the cloud layer belong to `cloud` or `devops-infrastructure`.
 - Container volume semantics belong to `docker-operations`; the host volume is here.
 - Permission or service failures on a healthy filesystem belong to `linux-system`.
 

@@ -8006,8 +8006,8 @@ skills:
     kind: domain
     category: infrastructure-devops
     family: cloud
-    status: planned
-    path: plans/skills/cloud
+    status: ready
+    path: skills/cloud
     scope: Select and operate cloud infrastructure
     related:
       - security
@@ -8023,8 +8023,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: cloud
-    status: planned
-    path: plans/skills/cloud-architecture
+    status: ready
+    path: skills/cloud-architecture
     scope: compute, storage, database, network and identity selection
     related:
       - cloud
@@ -8037,8 +8037,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: cloud
-    status: planned
-    path: plans/skills/cloud-cost
+    status: ready
+    path: skills/cloud-cost
     scope: billing units, quotas, alerts, forecasts and egress
     related:
       - cloud
@@ -8051,8 +8051,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: cloud
-    status: planned
-    path: plans/skills/cloud-reliability
+    status: ready
+    path: skills/cloud-reliability
     scope: zones, backups, scaling and disaster recovery
     related:
       - cloud
@@ -8065,8 +8065,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: cloud
-    status: planned
-    path: plans/skills/cloud-security
+    status: ready
+    path: skills/cloud-security
     scope: IAM, private networks, encryption and secret rotation
     related:
       - cloud
@@ -8449,8 +8449,8 @@ skills:
     kind: framework
     category: infrastructure-devops
     family: kubernetes
-    status: planned
-    path: plans/skills/kubernetes
+    status: ready
+    path: skills/kubernetes
     scope: Operate Kubernetes workloads
     related:
       - docker
@@ -8466,8 +8466,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: kubernetes
-    status: planned
-    path: plans/skills/kubernetes-networking
+    status: ready
+    path: skills/kubernetes-networking
     scope: ingress, policies, DNS and service routing
     related:
       - devops
@@ -8480,8 +8480,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: kubernetes
-    status: planned
-    path: plans/skills/kubernetes-operations
+    status: ready
+    path: skills/kubernetes-operations
     scope: rollouts, scaling, Helm, metrics and troubleshooting
     related:
       - devops
@@ -8494,8 +8494,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: kubernetes
-    status: planned
-    path: plans/skills/kubernetes-security
+    status: ready
+    path: skills/kubernetes-security
     scope: RBAC, secrets, pod security and image policies
     related:
       - devops
@@ -8508,8 +8508,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: kubernetes
-    status: planned
-    path: plans/skills/kubernetes-workloads
+    status: ready
+    path: skills/kubernetes-workloads
     scope: deployments, services, probes and resource requests
     related:
       - devops
@@ -8915,8 +8915,8 @@ skills:
     kind: framework
     category: infrastructure-devops
     family: terraform
-    status: planned
-    path: plans/skills/terraform
+    status: ready
+    path: skills/terraform
     scope: Manage declarative infrastructure with Terraform or OpenTofu
     related:
       - cloud
@@ -8931,8 +8931,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: terraform
-    status: planned
-    path: plans/skills/terraform-changes
+    status: ready
+    path: skills/terraform-changes
     scope: plans, approvals, imports, migration and rollback limits
     related:
       - cloud
@@ -8945,8 +8945,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: terraform
-    status: planned
-    path: plans/skills/terraform-modules
+    status: ready
+    path: skills/terraform-modules
     scope: variables, outputs, provider constraints and composition
     related:
       - cloud
@@ -8959,8 +8959,8 @@ skills:
     kind: capability
     category: infrastructure-devops
     family: terraform
-    status: planned
-    path: plans/skills/terraform-state
+    status: ready
+    path: skills/terraform-state
     scope: remote state, locking, sensitive data and drift
     related:
       - cloud

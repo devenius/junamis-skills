@@ -137,7 +137,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 Load only what the task needs:
 
 - Children: the seven capabilities in the selection table above.
-- `git` (planned): when history, branching, worktrees, or recovery matters. Use it before any history-changing action.
+- `git`: when history, branching, worktrees, or recovery matters. Use it before any history-changing action.
 - `testing`: when the task needs a strategy, new test levels, or coverage decisions beyond running existing checks.
 - `security`: when the change crosses a trust boundary, handles credentials, or adds a dependency.
 - `performance`: when a budget, regression, or hot path is in scope.

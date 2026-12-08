@@ -98,7 +98,7 @@ Adapt the names to the project. The invariant is the direction: route → featur
 - **Build boundaries are review boundaries.** A package that is imported by both server and client needs an explicit environment split, not a conditional `typeof window` check.
 - **Version the contracts package with the app.** A breaking DTO change is a coordinated change, not a silent one.
 
-When the workspace itself needs design—package graph, ownership, publishing—use `monorepo-structure` (planned) and record the gap; this reference covers only the Next.js import consequences.
+When the workspace itself needs design—package graph, ownership, publishing—use `monorepo-structure` and record the gap; this reference covers only the Next.js import consequences.
 
 ## Enforcement
 

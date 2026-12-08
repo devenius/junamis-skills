@@ -200,8 +200,8 @@ Load only the skills the environment change actually crosses.
 - `docker`, `docker-compose`, `docker-security` and `docker-operations` — container configuration, secrets, precedence, isolation and runtime exposure.
 - `linux`, `linux-system`, `linux-networking`, `linux-security` and `linux-storage` — host files, service environment, permissions and isolation when a host is the environment.
 - `backend-configuration` — typed loader behavior inside the application; `performance` for startup and secret-fetch latency.
-- `git` (planned) and `github-actions` (planned) — reviewed history and environment-scoped CI approvals.
-- `kubernetes` (planned), `terraform` (planned), `cloud` (planned), `networking` (planned) and `monorepo` (planned) — orchestration, environment code, account boundaries, network isolation and shared configuration when detected.
+- `git` and `github-actions` — reviewed history and environment-scoped CI approvals.
+- `kubernetes`, `terraform`, `cloud`, `monorepo` — orchestration, environment code, account boundaries and shared configuration when detected; `networking` (planned) — when network isolation is the actual question.
 
 If a named skill is planned or unavailable, apply this skill's method and record the gap; do not invent its procedure.
 

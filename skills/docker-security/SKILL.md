@@ -32,7 +32,7 @@ Activate this skill when:
 - **Host SSH, sudo, users, patching or host-wide LSM policy.** Use `linux-security`; host kernel and cgroup evidence belongs to `linux-system`.
 - **Secret storage design, rotation policy or leak response.** Use `security-secrets`; this skill covers the container injection boundary.
 - **The organisation-wide SBOM, signing and vulnerability programme.** Use `security-supply-chain`; this skill verifies one image at the runtime boundary.
-- **Kubernetes RBAC, Pod Security Admission or admission controllers.** Use `kubernetes-security` (planned).
+- **Kubernetes RBAC, Pod Security Admission or admission controllers.** Use `kubernetes-security`.
 - **An authorised penetration test or exploit development.** Out of scope without written authorisation, an isolated target and rules of engagement.
 - **Changing the production daemon, recreating a container or rotating a live credential.** The user performs it; this skill produces the reviewed change and the evidence.
 
@@ -162,7 +162,7 @@ Complete when the requester can answer from the record: what can this container 
 - `devops`, `devops-ci-cd`, `devops-deployment` — build, promotion and deploy gates around the verified image.
 - `observability` — audit events, runtime detection and alerting.
 - `reliability`, `performance` — containment, recovery and measured cost of controls.
-- `kubernetes` (planned), `kubernetes-security` (planned), `cloud` (planned) — the equivalent boundary when the workload moves.
+- `kubernetes`, `kubernetes-security`, `cloud` — the equivalent boundary when the workload moves.
 
 Load only the skills that own the control. A runtime-hardening change normally needs this skill; add `linux-security` when host policy must change.
 

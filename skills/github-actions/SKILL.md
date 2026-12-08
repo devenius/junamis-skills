@@ -198,7 +198,7 @@ Cross-domain, only when the task crosses them:
 - `git` and `git-workflow` — object identity, branch model, reviewable history and protected-branch expectations.
 - `monorepo` and `monorepo-builds` — affected-project selection and task graphs feeding CI; `docker`, `docker-images`, `docker-security` — container build and runtime.
 - `linux` — runner-level diagnosis; `observability` — run, deploy and failure markers that make automation attributable.
-- `terraform` (planned), `cloud` (planned), `kubernetes` (planned) — only when the deployment target is the actual constraint.
+- `terraform`, `cloud`, `kubernetes` — only when the deployment target is the actual constraint.
 
 ## External recommendations
 

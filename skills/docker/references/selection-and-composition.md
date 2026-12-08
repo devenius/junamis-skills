@@ -22,7 +22,7 @@ Add a second child only when the first has produced evidence that crosses the bo
 | One process, one host, no service graph | `docker run` or a single service | You are about to add orchestration concepts for one container. |
 | Several services, one host, local development or a small deployment | Compose | Multi-node scheduling, rolling updates, autoscaling or HA is required. |
 | Multi-node scheduling, self-healing, rollout control, service discovery across hosts | Orchestrator | Compose is being stretched with external scripts to emulate scheduling. |
-| Managed container platform | Cloud container service | You need provider IAM, networking and registry design from `cloud` (planned). |
+| Managed container platform | Cloud container service | You need provider IAM, networking and registry design from `cloud`. |
 | Batch or scheduled job | The platform's job mechanism or a supervisor | You are using `restart: always` to fake a scheduler. |
 
 Compose is a client-side composition tool for a single Docker host. It does not provide multi-node placement, rolling replacement with health gating, or high availability. Do not present it as a Kubernetes substitute.
@@ -125,8 +125,8 @@ Container behaviour depends on host settings the image cannot see. Discover them
 | Logs, metrics, traces and alerting | `observability` |
 | SLOs, failure isolation, incident and rollback execution | `reliability`, `reliability-rollback` |
 | TLS, routing and cross-host exposure | `networking` (planned) |
-| Cluster workloads, probes and rollout | `kubernetes` (planned) |
-| Registry replication, IAM and managed services | `cloud` (planned) |
+| Cluster workloads, probes and rollout | `kubernetes` |
+| Registry replication, IAM and managed services | `cloud` |
 
 ## Anti-patterns
 

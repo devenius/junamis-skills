@@ -153,7 +153,7 @@ Complete when:
 If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
 
 - Family children: `devops-ci-cd`, `devops-deployment`, `devops-environments`, `devops-infrastructure`, `devops-cost`, `devops-release` — select by the table above.
-- `git` (planned): branch, tag and history safety for the change record.
+- `git`: branch, tag and history safety for the change record.
 - `linux`: process, service, permission and host-level diagnosis when a deployment fails below the application layer.
 - `security`: threat framing for delivery and infrastructure changes.
 - `observability`: metrics, logs, traces, deploy markers and alert routing.

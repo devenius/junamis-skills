@@ -32,7 +32,7 @@ Activate this skill when:
 - **Host capacity, filesystem or inode pressure, LVM and disk replacement.** Use `linux-storage`; host cgroup, process and OOM evidence belongs to `linux-system`.
 - **A log pipeline, long-term retention, metrics or alerting beyond the local driver.** Use `observability` or `observability-logging`.
 - **Database-consistent backup semantics for the engine in the volume.** Use `database`; this skill owns the container and volume mechanics around it.
-- **Kubernetes eviction, probes, pod disruption or node pressure.** Use `kubernetes-operations` (planned).
+- **Kubernetes eviction, probes, pod disruption or node pressure.** Use `kubernetes-operations`.
 - **A release rollout or post-deploy verification.** Use `devops-deployment`; rollback execution belongs to `reliability-rollback`.
 - **Stopping, killing, recreating, pruning, deleting a volume or restoring production data.** The user performs it after approval; this skill produces the evidence and the reviewed sequence.
 
@@ -159,7 +159,7 @@ Complete when the requester can answer from the record: what the normal and peak
 - `database` — engine-specific backup, restore and consistency semantics.
 - `devops`, `devops-deployment` — deployment verification, promotion and rollback sequencing.
 - `performance` — capacity, latency and throughput analysis beyond one container.
-- `kubernetes` (planned), `kubernetes-operations` (planned), `cloud` (planned) — when the workload or volume moves to a managed platform.
+- `kubernetes`, `kubernetes-operations`, `cloud` — when the workload or volume moves to a managed platform.
 
 Load only the skills that own the failing layer. A single-container runtime incident normally needs this skill; add `linux-system` when host pressure is the cause.
 

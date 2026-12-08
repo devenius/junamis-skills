@@ -13,7 +13,7 @@ Use this reference when the request is broad, when several reliability concerns 
 | Define SLOs, failure modes, degradation for a new or existing service | `reliability` (this family) | No active harm and no single narrow capability yet |
 | Instrumentation, dashboards, alert routing | `observability` | Reliability decides what to measure; observability builds it |
 | Pipeline, environment and release strategy design | `devops-deployment` | Reliability states the requirement; deployment implements it |
-| Backup, replication, failover of the database | `database-reliability` | Data-layer recovery is a distinct discipline |
+| Backup, replication, failover of the database | `database`, `database-migrations`; `database-reliability` (planned) | Data-layer recovery is a distinct discipline |
 
 ## 2. Worked compositions
 
@@ -27,7 +27,7 @@ Use this reference when the request is broad, when several reliability concerns 
 `reliability` for the follow-up design, `observability` for detection gaps, and `reliability-resilience-testing` once available to prove the fix. Rollback only if the follow-up changes the release process.
 
 **Scheduled database change with a rollback plan.**
-`database-migrations` for the expand/contract mechanics, `database-reliability` for restore evidence, `reliability-rollback` for the code reversal and confirmation gate. Do not let a code rollback be described as a schema rollback.
+`database-migrations` for the expand/contract mechanics, `database` for restore evidence (with `database-reliability` planned), `reliability-rollback` for the code reversal and confirmation gate. Do not let a code rollback be described as a schema rollback.
 
 **Third-party dependency outage.**
 `reliability-incident-response` for containment, `reliability` for timeout, fallback and degradation design, `performance` if the fallback changes latency materially.

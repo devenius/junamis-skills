@@ -112,7 +112,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 - `technical-documentation` — load when a gap needs a genuinely new document rather than an edit.
 - `technical-documentation-research` — load when a drift item can only be resolved by an external, version-matched source.
 - `software-architecture-architecture-decisions` — load when decisions are missing or need superseding rather than editing.
-- `git` (planned) — load for history recovery, renames, redirects and safe moves.
+- `git` — load for history recovery, renames, redirects and safe moves.
 - `software-engineering` — load for review discipline and approval of destructive or bulk actions.
 
 ## External recommendations

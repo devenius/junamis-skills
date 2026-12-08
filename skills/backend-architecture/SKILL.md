@@ -36,7 +36,7 @@ Deactivate when the task is one handler's status code, one schema field or one r
 - **Domain invariants, use cases or concurrency policy**: use `backend-business-logic`.
 - **Repository, unit-of-work, pooling or read/write splitting**: use `backend-data-access`.
 - **Retries, shutdown, job delivery, configuration, profiling or test strategy**: use `backend-resilience`, `backend-background-work`, `backend-configuration`, `backend-performance` or `backend-testing`.
-- **Workspace tooling for multiple packages**: use `monorepo-structure` (planned); this skill assumes the repository layout exists.
+- **Workspace tooling for multiple packages**: use `monorepo-structure`; this skill assumes the repository layout exists.
 - **Authentication or authorization policy**: use `authentication` and `security`; this skill only preserves the enforcement point while moving code.
 - **A live incident**: stabilize and roll back with `reliability` first.
 
@@ -200,7 +200,7 @@ Load only what the task needs; none is mandatory.
 - `database`, `database-migrations` — data ownership, schema and migration mechanics for a split.
 - `security` — threat modelling when a new process, queue or trust boundary appears.
 - `devops-deployment`, `reliability` — rollout, health, rollback and the operational cost of a new deployable.
-- `monorepo-structure` (planned) — workspace and package tooling.
+- `monorepo-structure` — workspace and package tooling.
 - `authentication` and `authentication-authorization` for the policy model; `observability` for telemetry — record the gap rather than inventing the procedure.
 
 ## External recommendations

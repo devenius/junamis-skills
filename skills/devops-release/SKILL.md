@@ -172,7 +172,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 
 - `devops`: the family entry point when the delivery process, not the version, is the open question.
 - `devops-deployment`: immutable rollout, smoke checks and read-only post-deploy verification after the user ships.
-- `git` (planned): tag, history and release-branch safety; use when the range or tag state is unclear.
+- `git`: tag, history and release-branch safety; use when the range or tag state is unclear.
 - `database-migrations`: expand/contract sequencing, migration rollback and data-loss boundaries.
 - `software-engineering-dependency-management`: dependency and lockfile changes included in the release.
 - `security-supply-chain`: artifact provenance, signing and registry trust when the project requires them.

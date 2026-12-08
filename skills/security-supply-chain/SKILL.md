@@ -191,9 +191,9 @@ Load only the ecosystems and delivery stages in scope.
 - `devops-deployment` — promotion, admission and rollback of a bad artifact.
 - `devops-ci-cd` — pipeline stages, approvals, caching and token permissions.
 - `devops-infrastructure` — base images, host packages and infrastructure providers.
-- `docker` — image construction and digest pinning; `kubernetes` (planned) — admission policy.
+- `docker` — image construction and digest pinning; `kubernetes` — admission policy.
 - `package-managers` (planned) — lockfile semantics, workspaces and registry resolution for the detected ecosystem.
-- `git` (planned) and `github-actions` (planned) — commit identity, protected branches, action pinning and workflow permissions.
+- `git` and `github-actions` — commit identity, protected branches, action pinning and workflow permissions.
 - `observability` — runtime detection of unexpected component behavior.
 - `reliability-incident-response` — containment when a dependency is actively malicious.
 - `testing` and `testing-regression` — behavior checks before and after a forced upgrade.

@@ -182,7 +182,7 @@ Load on demand; none is mandatory. All thirteen `nextjs-*` children are ready. C
 - `database`, `security`, `performance`, `devops`, `devops-deployment`, `software-architecture` — canonical homes for schema, threat modelling, measurement, operations, rollout and architecture decisions.
 - `backend` — HTTP, validation and service design mapped by `nextjs-backend`.
 - `authentication` — canonical session and authorization model adapted by `nextjs-authentication`.
-- `testing`, `playwright-setup` (planned), `database-transactions` (planned), `backend-validation`, `authentication-authorization`, `vercel` (planned), `monorepo-structure` (planned) — name the gap rather than inventing the procedure.
+- `testing`, `playwright-setup` (planned), `database-transactions` (planned), `backend-validation`, `authentication-authorization`, `vercel` (planned), `monorepo-structure` — name the gap rather than inventing the procedure.
 
 ## External recommendations
 

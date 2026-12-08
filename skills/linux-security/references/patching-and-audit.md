@@ -135,7 +135,7 @@ Never claim a host is patched because a job ran. Claim it when the installed ver
 - Network exposure belongs to `linux-networking`.
 - Secret and key rotation belongs to `security-secrets`.
 - Incident response and containment belong to `reliability-incident-response` with `security`.
-- Cloud image and fleet patch policy belong to `cloud` (planned) or `devops-infrastructure`.
+- Cloud image and fleet patch policy belong to `cloud` or `devops-infrastructure`.
 
 ## Sources
 

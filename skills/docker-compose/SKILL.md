@@ -30,7 +30,7 @@ Activate this skill when:
 - **Dockerfile structure, image size, build cache or non-root runtime.** Use `docker-images`.
 - **Privilege, capabilities, seccomp, socket exposure or provenance.** Use `docker-security`.
 - **Log rotation, OOM analysis, host-level resource policy or backup execution.** Use `docker-operations`; some keys live in the Compose file, but the operational procedure belongs there.
-- **Multi-node scheduling, rolling updates, autoscaling or high availability.** Use `kubernetes` (planned) or another orchestrator. Do not emulate it with scripts and restart policies.
+- **Multi-node scheduling, rolling updates, autoscaling or high availability.** Use `kubernetes` or another orchestrator. Do not emulate it with scripts and restart policies.
 - **Host bridge, firewall, DNS or port diagnosis below Compose.** Use `linux-networking`.
 - **Host path permissions, disk capacity or backup of a host directory.** Use `linux-storage`.
 - **Secret storage, rotation and leak response.** Use `security-secrets`; Compose secrets are a delivery mechanism, not a complete secret manager.
@@ -177,8 +177,8 @@ Complete when:
 - `reliability`, `reliability-rollback` — production impact and recovery.
 - `devops-deployment` — verification after a single-host deploy.
 - `networking` (planned) — TLS, routing and exposure beyond the Docker host.
-- `kubernetes` (planned) — when the workload outgrows a single host.
-- `cloud` (planned) — managed database or registry services that replace local containers.
+- `kubernetes` — when the workload outgrows a single host.
+- `cloud` — managed database or registry services that replace local containers.
 
 Load only the skills the stack actually crosses. If a related skill is unavailable, apply this skill's method, state the gap and do not invent its procedure.
 

@@ -32,8 +32,8 @@ Activate when:
 - **The listener, resolver, route or firewall is the failing hop.** Use `linux-networking`.
 - **SSH, sudo, privilege, PAM, LSM policy or a full hardening review is the task.** Use `linux-security`; this skill only sets and checks the baseline.
 - **Capacity, mounts, devices, RAID, encryption or restore is the task.** Use `linux-storage`.
-- **The workload is a pod or container.** Use `kubernetes` (planned) or the owning `docker-*` skill unless the node or host itself is the cause.
-- **The request is application code, a deployment pipeline or cloud account design.** Use the owning application, `devops-*` or `cloud` (planned) skill.
+- **The workload is a pod or container.** Use `kubernetes` or the owning `docker-*` skill unless the node or host itself is the cause.
+- **The request is application code, a deployment pipeline or cloud account design.** Use the owning application, `devops-*` or `cloud` skill.
 - **The task is a full security audit or a compliance certification.** Use `security` or `security-auditing`.
 - **Only an unverified version claim is wanted.** Record it as unverified; do not infer a host's state from a neighbouring host.
 
@@ -169,7 +169,7 @@ Select by the failing layer; do not load the whole family.
 - `reliability` — SLO impact, failure isolation and recovery design when hosts serve production.
 - `performance` — latency, throughput and capacity method; `database` — data-store backup and restore semantics.
 - `networking` (planned), `networking-diagnostics` (planned) — cross-host topology, DNS, TLS and end-to-end diagnosis.
-- `kubernetes` (planned) — cluster and pod behaviour; `cloud` (planned) — cloud VM, image, network and identity context; `git` (planned) and `github-actions` (planned) — reviewed configuration and automated validation.
+- `kubernetes` — cluster and pod behaviour; `cloud` — cloud VM, image, network and identity context; `git` and `github-actions` — reviewed configuration and automated validation.
 
 If a named skill is unavailable, use this skill's method, state the gap and do not invent its procedure.
 

@@ -31,7 +31,7 @@ Activate this skill when:
 - **The file is unwritable because of ownership, ACLs, SELinux labels or a service account.** Use `linux-system`; capacity is not the issue.
 - **A database backup must be transactionally consistent.** Use `database` or the database reliability guidance; this skill owns the storage path and restore mechanics, not database semantics.
 - **The data model, schema or retention policy is the question.** That belongs to application and database ownership.
-- **A cloud volume, snapshot policy or provider-side resize is requested.** Use `cloud` (planned) or `devops-infrastructure` for the provider step; only the guest side is here.
+- **A cloud volume, snapshot policy or provider-side resize is requested.** Use `cloud` or `devops-infrastructure` for the provider step; only the guest side is here.
 - **A Kubernetes PersistentVolume, eviction or `DiskPressure` condition is the task.** Use the Kubernetes operations guidance; this skill handles the underlying node volume.
 - **Container layer or volume cleanup is the task.** Use `docker-operations`; host disk evidence supports it.
 - **A backup product must be selected or licensed.** Out of scope; evaluate the detected tool and require restore evidence.
@@ -155,8 +155,8 @@ Complete when the requester can answer from the record: which device, what chang
 - `reliability`, `reliability-incident-response` — RPO/RTO, recovery exercises and incident handling.
 - `performance` — IOPS, throughput and latency analysis beyond host counters.
 - `docker-operations` — container volume backup and restore.
-- `cloud` (planned) — provider volume types, encryption and snapshot behaviour.
-- `kubernetes` (planned) — persistent volumes, eviction and node disk pressure; use only node-level evidence here.
+- `cloud` — provider volume types, encryption and snapshot behaviour.
+- `kubernetes` — persistent volumes, eviction and node disk pressure; use only node-level evidence here.
 
 Load only the skill that owns the data or the platform step. A local cleanup normally needs this skill, plus `linux-system` only if a service must be restarted.
 

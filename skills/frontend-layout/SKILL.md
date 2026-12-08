@@ -26,12 +26,12 @@ Activate when:
 
 ## When not to use
 
-- Visual hierarchy, typography, color and brand composition: use `ui-ux-design` (planned).
+- Visual hierarchy, typography, color and brand composition: use `ui-ux-design`.
 - A component's API, variants or interaction contract: use `frontend-components`.
 - Page structure, route composition or module boundaries: use `frontend-architecture`.
 - CSS fundamentals such as the box model, selectors or cascade in isolation: use `html-css`.
 - CSS layout mechanics such as track sizing, intrinsic sizing and container-query containment: use `html-css-layouts`; this capability owns application-level composition, page shells and cross-component responsive behavior.
-- Animation choreography or motion design beyond reduced-motion handling: use `ui-ux-design` (planned) and the project's motion guidance.
+- Animation choreography or motion design beyond reduced-motion handling: use `ui-ux-design` and the project's motion guidance.
 - A native app layout: use the platform skill.
 
 ## Project discovery
@@ -152,7 +152,7 @@ Load only what the task needs.
 - `frontend-components`: component anatomy, variants and internal overflow behavior.
 - `frontend-architecture`: page shells, route composition and ownership of layout regions.
 - `html-css`: CSS fundamentals, cascade and box model.
-- `ui-ux-design` (planned): visual hierarchy, spacing and responsive design intent.
+- `ui-ux-design`: visual hierarchy, spacing and responsive design intent.
 - `frontend-internationalization`: RTL, locale expansion and writing modes.
 - `frontend-performance`: CLS, image sizing and rendering cost.
 - `testing-visual`: screenshot and viewport regression coverage.

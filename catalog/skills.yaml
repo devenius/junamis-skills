@@ -2231,8 +2231,8 @@ skills:
     kind: domain
     category: web-frontend
     family: ui-ux-design
-    status: planned
-    path: plans/skills/ui-ux-design
+    status: ready
+    path: skills/ui-ux-design
     scope: Plan coherent and usable product interfaces
     related:
       - frontend
@@ -2251,8 +2251,8 @@ skills:
     kind: capability
     category: web-frontend
     family: ui-ux-design
-    status: planned
-    path: plans/skills/ui-ux-design-design-review
+    status: ready
+    path: skills/ui-ux-design-design-review
     scope: usability, accessibility, consistency and visual acceptance
     related:
       - frontend
@@ -2264,8 +2264,8 @@ skills:
     kind: capability
     category: web-frontend
     family: ui-ux-design
-    status: planned
-    path: plans/skills/ui-ux-design-design-system
+    status: ready
+    path: skills/ui-ux-design-design-system
     scope: tokens, component variants, documentation and consistency
     related:
       - frontend
@@ -2278,8 +2278,8 @@ skills:
     kind: capability
     category: web-frontend
     family: ui-ux-design
-    status: planned
-    path: plans/skills/ui-ux-design-discovery
+    status: ready
+    path: skills/ui-ux-design-discovery
     scope: personas, tasks, journeys and information architecture
     related:
       - frontend
@@ -2291,8 +2291,8 @@ skills:
     kind: capability
     category: web-frontend
     family: ui-ux-design
-    status: planned
-    path: plans/skills/ui-ux-design-interaction
+    status: ready
+    path: skills/ui-ux-design-interaction
     scope: focus, motion, touch, error prevention and feedback
     related:
       - frontend
@@ -2304,8 +2304,8 @@ skills:
     kind: capability
     category: web-frontend
     family: ui-ux-design
-    status: planned
-    path: plans/skills/ui-ux-design-responsive-design
+    status: ready
+    path: skills/ui-ux-design-responsive-design
     scope: adaptive layouts, density and breakpoint testing
     related:
       - frontend
@@ -2317,8 +2317,8 @@ skills:
     kind: capability
     category: web-frontend
     family: ui-ux-design
-    status: planned
-    path: plans/skills/ui-ux-design-visual-design
+    status: ready
+    path: skills/ui-ux-design-visual-design
     scope: typography, spacing, hierarchy, color and iconography
     related:
       - frontend
@@ -5492,8 +5492,8 @@ skills:
     kind: framework
     category: data-persistence
     family: dynamodb
-    status: planned
-    path: plans/skills/dynamodb
+    status: ready
+    path: skills/dynamodb
     scope: Use DynamoDB for predictable access patterns
     related:
       - database
@@ -5506,8 +5506,8 @@ skills:
     kind: capability
     category: data-persistence
     family: dynamodb
-    status: planned
-    path: plans/skills/dynamodb-modeling
+    status: ready
+    path: skills/dynamodb-modeling
     scope: partition and sort keys, indexes and access patterns
     related:
       - aws
@@ -5519,8 +5519,8 @@ skills:
     kind: capability
     category: data-persistence
     family: dynamodb
-    status: planned
-    path: plans/skills/dynamodb-operations
+    status: ready
+    path: skills/dynamodb-operations
     scope: capacity, consistency, conditional writes and backups
     related:
       - aws
@@ -5532,8 +5532,8 @@ skills:
     kind: framework
     category: data-persistence
     family: firebase
-    status: planned
-    path: plans/skills/firebase
+    status: ready
+    path: skills/firebase
     scope: Build applications using Firebase services
     related:
       - authentication
@@ -5548,8 +5548,8 @@ skills:
     kind: capability
     category: data-persistence
     family: firebase
-    status: planned
-    path: plans/skills/firebase-auth
+    status: ready
+    path: skills/firebase-auth
     scope: identity, security rules and token validation
     related:
       - authentication
@@ -5562,8 +5562,8 @@ skills:
     kind: capability
     category: data-persistence
     family: firebase
-    status: planned
-    path: plans/skills/firebase-operations
+    status: ready
+    path: skills/firebase-operations
     scope: functions, emulators, hosting and security testing
     related:
       - authentication
@@ -5576,8 +5576,8 @@ skills:
     kind: capability
     category: data-persistence
     family: firebase
-    status: planned
-    path: plans/skills/firebase-persistence
+    status: ready
+    path: skills/firebase-persistence
     scope: Firestore data modeling, indexes, offline behavior and cost
     related:
       - authentication
@@ -5806,8 +5806,8 @@ skills:
     kind: integration
     category: data-persistence
     family: object-storage
-    status: planned
-    path: plans/skills/object-storage
+    status: ready
+    path: skills/object-storage
     scope: Build durable object storage and file delivery
     related:
       - security
@@ -5824,8 +5824,8 @@ skills:
     kind: capability
     category: data-persistence
     family: object-storage
-    status: planned
-    path: plans/skills/object-storage-delivery
+    status: ready
+    path: skills/object-storage-delivery
     scope: CDN, cache headers, image variants and cost
     related:
       - backend
@@ -5838,8 +5838,8 @@ skills:
     kind: capability
     category: data-persistence
     family: object-storage
-    status: planned
-    path: plans/skills/object-storage-lifecycle
+    status: ready
+    path: skills/object-storage-lifecycle
     scope: retention, encryption, access policies and deletion
     related:
       - backend
@@ -5852,8 +5852,8 @@ skills:
     kind: capability
     category: data-persistence
     family: object-storage
-    status: planned
-    path: plans/skills/object-storage-providers
+    status: ready
+    path: skills/object-storage-providers
     scope: S3-compatible storage, R2, GCS or Azure Blob
     related:
       - backend
@@ -5866,8 +5866,8 @@ skills:
     kind: capability
     category: data-persistence
     family: object-storage
-    status: planned
-    path: plans/skills/object-storage-uploads
+    status: ready
+    path: skills/object-storage-uploads
     scope: signed URLs, multipart, validation and size limits
     related:
       - backend
@@ -6235,8 +6235,8 @@ skills:
     kind: domain
     category: data-persistence
     family: search
-    status: planned
-    path: plans/skills/search
+    status: ready
+    path: skills/search
     scope: Implement application search systems
     related:
       - database
@@ -6252,8 +6252,8 @@ skills:
     kind: capability
     category: data-persistence
     family: search
-    status: planned
-    path: plans/skills/search-design
+    status: ready
+    path: skills/search-design
     scope: indexing, tokenization, ranking, filters and pagination
     related:
       - backend
@@ -6266,8 +6266,8 @@ skills:
     kind: capability
     category: data-persistence
     family: search
-    status: planned
-    path: plans/skills/search-engines
+    status: ready
+    path: skills/search-engines
     scope: PostgreSQL FTS, OpenSearch, Elasticsearch or Meilisearch selection
     related:
       - backend
@@ -6280,8 +6280,8 @@ skills:
     kind: capability
     category: data-persistence
     family: search
-    status: planned
-    path: plans/skills/search-relevance
+    status: ready
+    path: skills/search-relevance
     scope: synonyms, typo tolerance, evaluation and metrics
     related:
       - backend
@@ -6294,8 +6294,8 @@ skills:
     kind: capability
     category: data-persistence
     family: search
-    status: planned
-    path: plans/skills/search-synchronization
+    status: ready
+    path: skills/search-synchronization
     scope: incremental indexing, outbox, reindex and consistency
     related:
       - backend
@@ -7209,8 +7209,8 @@ skills:
     kind: domain
     category: product-integrations
     family: notifications
-    status: planned
-    path: plans/skills/notifications
+    status: ready
+    path: skills/notifications
     scope: Build user notification systems
     related:
       - email
@@ -7226,8 +7226,8 @@ skills:
     kind: capability
     category: product-integrations
     family: notifications
-    status: planned
-    path: plans/skills/notifications-delivery
+    status: ready
+    path: skills/notifications-delivery
     scope: push, email, SMS and in-app messages
     related:
       - email
@@ -7241,8 +7241,8 @@ skills:
     kind: capability
     category: product-integrations
     family: notifications
-    status: planned
-    path: plans/skills/notifications-design
+    status: ready
+    path: skills/notifications-design
     scope: channels, preferences, templates and deduplication
     related:
       - email
@@ -7256,8 +7256,8 @@ skills:
     kind: capability
     category: product-integrations
     family: notifications
-    status: planned
-    path: plans/skills/notifications-operations
+    status: ready
+    path: skills/notifications-operations
     scope: rate limits, retries, privacy and status tracking
     related:
       - email

@@ -61,4 +61,4 @@ Good stories double as docs: a name that describes the state, accurate argTypes,
 
 ## Design-system use
 
-For a design system, stories are the public examples of a component's contract. Treat them as API documentation: every supported variant has a story, deprecated variants are marked, and composition patterns are shown. Visual baselines then protect the documented contract. The `ui-ux-design` (planned) and `frontend-components` skills own the design and API decisions; Storybook records and tests them.
+For a design system, stories are the public examples of a component's contract. Treat them as API documentation: every supported variant has a story, deprecated variants are marked, and composition patterns are shown. Visual baselines then protect the documented contract. The `ui-ux-design` and `frontend-components` skills own the design and API decisions; Storybook records and tests them.

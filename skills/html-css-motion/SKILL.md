@@ -36,7 +36,7 @@ Deactivate when the question is layout, semantics, color or a non-visual interac
 | Cascade, layers, specificity, tokens or themes | `html-css-css` |
 | Page-level review spanning structure, style, layout and motion | `html-css` |
 | Component prop APIs, variants or framework animation libraries | `frontend-components` and the detected framework skill |
-| Brand motion language, choreography or interaction concept | `ui-ux-design` (planned) |
+| Brand motion language, choreography or interaction concept | `ui-ux-design` |
 | Measured INP, long tasks or rendering budgets beyond the animation | `frontend-performance` |
 | A dedicated vestibular or WCAG audit | `frontend-accessibility` |
 
@@ -179,7 +179,7 @@ Load only what the task needs; none is mandatory.
 - `frontend-feedback` — loading, pending and error states that motion may accompany.
 - `frontend-accessibility` — a dedicated vestibular, flash or reduced-motion audit.
 - `frontend-performance` — measured INP, long tasks and rendering budgets.
-- `ui-ux-design` (planned) — brand motion language and choreography.
+- `ui-ux-design` — brand motion language and choreography.
 
 When a named skill is planned or unavailable, apply this skill's method and record the gap.
 

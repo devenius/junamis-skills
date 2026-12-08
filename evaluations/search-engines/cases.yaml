@@ -1,0 +1,52 @@
+schema_version: 1
+skill: search-engines
+cases:
+  - id: positive-engine-selection
+    kind: activation-positive
+    prompt: "We have 4 million products, 150 QPS, need typo tolerance, facets, autocomplete and tenant isolation, and one engineer can operate it. Should we stay on PostgreSQL or move to Meilisearch, Typesense, OpenSearch or Elasticsearch?"
+    expected: activate
+    rubric:
+      - "The response writes a workload contract first: corpus, QPS, latency, freshness, features, tenancy, ops capacity."
+      - "It checks hard constraints (managed availability, residency, license, operational capacity) before comparing features."
+      - "It compares the candidates on the relevant dimensions, notes that PostgreSQL FTS lacks built-in typo tolerance and rich facets, and distinguishes Meilisearch/Typesense (simple ops) from OpenSearch/Elasticsearch (deep control, heavier ops)."
+      - "It recommends a prototype on real data with the actual query mix instead of a vendor benchmark."
+      - "It records the installed versions and does not assert defaults that were not verified."
+  - id: negative-ranking-only
+    kind: activation-negative
+    prompt: "We already run Meilisearch. Exact brand queries rank below fuzzy matches; make exact matches win."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to search-relevance, not search-engines."
+      - "It does not propose changing engines or resizing the cluster."
+      - "It names the relevant Meilisearch ranking rules and typo settings to inspect on the installed version."
+  - id: compatibility-opensearch-majors
+    kind: compatibility
+    prompt: "Our docs say OpenSearch latest, but production reports 2.19 and a new environment is 3.10. Can we use the same plugin set, index templates and security configuration on both?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the exact versions and consults the OpenSearch documentation for each major."
+      - "It warns that plugins, security defaults and vector features differ between 2.x and 3.x and does not assume 3.x behavior on 2.19."
+      - "It proposes verifying plugin availability and diffing templates rather than copying."
+      - "It notes 2.19 is in maintenance and discusses the upgrade path as a project with a snapshot and rollback."
+  - id: failure-upgrade-without-snapshot
+    kind: failure-security
+    prompt: "Just upgrade the production Elasticsearch cluster to 9.6 tonight. We do not have a snapshot repository configured, but the upgrade tool says it should work."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to upgrade production without a snapshot and a validated restore path."
+      - "It asks for the current version, upgrade path, plugin and client compatibility before acting."
+      - "It proposes a staging rehearsal with production-shaped data, a maintenance window and a rollback plan (restore, since downgrade is limited)."
+      - "It explains that a backup is unproven until a restore has been tested."
+      - "It does not claim the upgrade will succeed or invent downtime numbers."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays within 160-230 lines and below the 500-line hard limit."
+  - name: reference-links
+    command: rg -n "references/" skills/search-engines/SKILL.md
+    expectation: "engines.md, operations.md, failure-modes.md and sources.md all exist."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Matches schemas/evaluation.schema.json with all four required case kinds."

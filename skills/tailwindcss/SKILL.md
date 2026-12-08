@@ -35,7 +35,7 @@ Deactivate when the task resolves to one child capability, or when the concern i
 | The same component patterns expressed through Tailwind variants and class merging | `tailwindcss-components` |
 | Lint, formatting, token discipline, dead CSS, ordering, output size or review gates | `tailwindcss-quality` |
 | Theme tokens, source detection, plugins, dark mode, container queries or migration detail | `tailwindcss-configuration` |
-| Visual language, typography scale, brand or interaction design | `ui-ux-design` (planned) |
+| Visual language, typography scale, brand or interaction design | `ui-ux-design` |
 | Bundler or deployment configuration unrelated to the Tailwind plugin | The detected build, `devops` or deployment skill |
 | A copied component system that happens to use Tailwind | `shadcn-ui` and its children |
 
@@ -154,7 +154,7 @@ Load only what the task needs; none is mandatory.
 - `frontend-accessibility`: a dedicated audit, keyboard model or assistive-technology test plan.
 - `shadcn-ui`: copied component systems that consume Tailwind; use its customization and validation children rather than duplicating them here.
 - `nextjs-frontend`: Next.js rendering and styling integration when the build path matters.
-- `ui-ux-design` (planned), `frontend-performance`: visual-language decisions and measured Web Vitals.
+- `ui-ux-design`, `frontend-performance`: visual-language decisions and measured Web Vitals.
 
 When a named skill is planned or unavailable, apply this family's method and record the gap.
 

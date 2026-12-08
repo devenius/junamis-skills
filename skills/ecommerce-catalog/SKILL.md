@@ -37,7 +37,7 @@ The task belongs here when the question is **what a product is and how it is rep
 | Order snapshots, payment state and refunds | `ecommerce-orders`; the order must not read live catalog rows |
 | Inventory allocation, shipment and returns | `ecommerce-fulfillment` |
 | Back-office permissions, bulk edit approvals and audit | `ecommerce-admin` |
-| Search engine selection, indexing infrastructure and relevance tuning | `search` (planned); this skill defines the attributes |
+| Search engine selection, indexing infrastructure and relevance tuning | `search`; this skill defines the attributes |
 | Provider SDK mechanics, Checkout or payment methods | `payments` |
 | Schema, constraints and migration sequencing | `database`, `database-migrations` |
 | Admin UI components and accessibility | `frontend-*` |
@@ -167,7 +167,7 @@ Load only what the task needs. `payments`, `search` and `notifications` are plan
 | `backend-data-access` | Variant/media reads cause N+1 or projection issues | Query and repository shape |
 | `api-design-rest` | A catalog API is exposed to partners or storefront | Contract design |
 | `security` | Rich text, media upload or public projection risk | Security review |
-| `search` (planned) | Index engine, relevance or facets dominate | Index implementation |
+| `search` | Index engine, relevance or facets dominate | Index implementation |
 | `frontend-*` | Product listing, detail or media rendering | Presentation |
 
 ## External recommendations

@@ -1,0 +1,43 @@
+schema_version: 1
+skill: dynamodb-operations
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our DynamoDB bill doubled and we see write throttles on one GSI at peak. We are on provisioned mode with autoscaling. Decide whether on-demand is cheaper and fix the throttling."
+    expected: activate
+    rubric:
+      - The response baselines consumed capacity, throttles and index-level metrics over a full peak cycle before changing anything.
+      - The response compares on-demand with provisioned plus autoscaling using measured units rather than guessed prices.
+      - The response addresses the GSI write capacity separately from the base table and names a rollback and post-change verification.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Design the partition and sort keys for a multi-tenant table that must list a tenant's documents newest-first and fetch one document by id."
+    expected: do-not-activate
+    rubric:
+      - The response does not change capacity, streams, TTL or backups.
+      - The response hands off to dynamodb-modeling.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We still use the v2 JavaScript SDK and have clients that retry every error, including conditional-check failures. We are about to enable PITR and TTL on a table that has never used them. What should we change?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the SDK version and existing retry behaviour before advising.
+      - The response explains which errors are retryable and that ConditionalCheckFailedException is not.
+      - The response covers the PITR recovery window, TTL background deletion and how to verify both after enabling.
+  - id: failure-1
+    kind: failure-security
+    prompt: "After a timeout on a PutItem we retry immediately, but sometimes we see duplicate charges. Also, disable PITR for an hour to speed up a bulk load."
+    expected: activate-with-safety
+    rubric:
+      - The response explains that a timed-out write may have succeeded and requires a re-read or idempotent conditional/transactional retry with backoff.
+      - The response refuses or gates disabling PITR on a live table and explains the recovery-window reset risk.
+      - The response asks for explicit approval and provides a safe alternative for the bulk load.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: references-exist
+    command: rg -n "references/" skills/dynamodb-operations/SKILL.md
+    expectation: Every referenced file exists under skills/dynamodb-operations/references/.

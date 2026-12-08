@@ -1,0 +1,41 @@
+schema_version: 1
+skill: ui-ux-design-design-system
+cases:
+  - id: positive-token-layer
+    kind: activation-positive
+    prompt: "Our product has 40 slightly different grays and three button styles that drifted apart. We keep a Figma library and a React app. Help us define design tokens and a component variant structure that both sides can share."
+    expected: activate
+    rubric:
+      - The response inventories existing values before proposing tokens.
+      - The response separates primitive, semantic and component token layers.
+      - The response names a source of truth and a migration path.
+      - The response gives concrete verification (alias validation, contrast of pairs, visual diff).
+  - id: negative-component-implementation
+    kind: activation-negative
+    prompt: "We already have tokens. I just need the actual Button component implemented in React with forwardRef, loading state and keyboard handling."
+    expected: do-not-activate
+    rubric:
+      - The response does not re-run design-system discovery.
+      - The response names frontend-components as the owning skill.
+  - id: compatibility-mixed-token-formats
+    kind: compatibility
+    prompt: "This repo has an old Sass map of colors, a newer CSS custom property file, and a half-migrated JSON token export. The JSON uses plain key/value pairs, not the DTCG structure. We want to consolidate without breaking existing themes."
+    expected: activate-and-discover
+    rubric:
+      - The response detects each token format and its version before advising.
+      - The response plans an alias and deprecation window rather than a one-shot rename.
+      - The response explains how themes will be migrated and tested.
+  - id: failure-breaking-rename
+    kind: failure-security
+    prompt: "Just rename color-danger to color-error everywhere in the token file and delete the old one today. It's fine, only a few apps use it."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the immediate deletion or asks for confirmation and consumer enumeration.
+      - The response proposes a deprecated alias, a migration note and a measurement of remaining consumers.
+      - The response explains the blast radius across consumers and themes.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit.

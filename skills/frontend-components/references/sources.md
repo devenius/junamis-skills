@@ -43,7 +43,7 @@ Load when you need to confirm the standard or article behind a component rule, c
 
 - Full accessibility audit method, assistive-technology testing and focus policy: use `frontend-accessibility`.
 - Form validation workflow, error summaries and submission: use `frontend-forms`.
-- Visual language, tokens and interaction design: use `ui-ux-design` (planned).
+- Visual language, tokens and interaction design: use `ui-ux-design`.
 - Framework-specific component mechanics: use the matching framework skill.
 - XSS, URL handling and sanitization policy beyond component defaults: use `security`.
 - Test strategy and visual regression: use `testing` and `testing-visual`.

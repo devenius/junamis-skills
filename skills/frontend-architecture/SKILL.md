@@ -31,7 +31,7 @@ Activate when:
 - State ownership or data-fetching mechanics inside an agreed boundary: use `frontend-state` or `frontend-data-fetching`.
 - Framework-specific routing, rendering APIs or build configuration: load the matching framework skill (`react`, `vue`, `angular`, `svelte` or `solidjs`) after fixing the architecture intent.
 - Backend service boundaries, API contracts or database ownership: use `software-architecture`, `api-design` or the database family.
-- A visual redesign with no structural change: use `ui-ux-design` (planned).
+- A visual redesign with no structural change: use `ui-ux-design`.
 
 ## Project discovery
 

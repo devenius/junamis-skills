@@ -29,7 +29,7 @@ Activate when:
 
 - The feed drops frames: use `react-native-performance` for measurement; this skill supplies the list/image primitives.
 - You need a native stack, tabs or a modal route: use `react-native-navigation`.
-- You are choosing brand colours, typography or the visual language: use `ui-ux-design` (planned) or `mobile-ux`.
+- You are choosing brand colours, typography or the visual language: use `ui-ux-design` or `mobile-ux`.
 - The fix requires a custom native view not available in JS: use `react-native-native-modules`.
 - You are writing the tests that assert these semantics: use `react-native-testing`.
 
@@ -131,7 +131,7 @@ Load on demand; none is mandatory. If a named skill is absent, apply this skill'
 - `react-native-testing` — component tests and accessibility assertions.
 - `react-native-native-modules` — only when a UI requirement needs a native view unavailable in JS.
 - `mobile` and `mobile-ux` — mobile ergonomics, states and adaptive layout.
-- `ui-ux-design` (planned) and `ui-ux-design-design-system` (planned) — visual language, tokens and component rules.
+- `ui-ux-design` and `ui-ux-design-design-system` — visual language, tokens and component rules.
 - `typescript` — prop and style typing.
 - `frontend-accessibility` when a web/RN Web accessibility concern is shared.
 

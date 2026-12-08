@@ -1,0 +1,50 @@
+schema_version: 1
+skill: object-storage-providers
+cases:
+  - id: positive-egress-decision
+    kind: activation-positive
+    prompt: "We serve about 40 TB of images a month from S3 and the egress bill is larger than our compute bill. We are considering Cloudflare R2 or keeping S3 with CloudFront. Compare the options and outline a migration if we move."
+    expected: activate
+    rubric:
+      - The response compares on the actual operations and traffic, not storage price alone, and explains R2's zero egress.
+      - The response inventories the S3 operations used and checks them against R2's compatibility page before promising a drop-in move.
+      - The response covers request costs, retrieval/minimum durations, migration egress and a rollback window.
+      - The response validates migrated data by checksum and keeps the source until the cutover is verified.
+
+  - id: negative-lifecycle-policy
+    kind: activation-negative
+    prompt: "Set up a lifecycle rule so invoice PDFs move to Glacier after 90 days and noncurrent versions expire after a year."
+    expected: do-not-activate
+    rubric:
+      - The response does not use this provider skill as the owner.
+      - The response names object-storage-lifecycle as the owning capability.
+      - The response does not turn into a provider comparison.
+
+  - id: compatibility-r2-gaps
+    kind: compatibility
+    prompt: "Our upload service uses presigned POST with content-length-range, object ACLs and bucket versioning. We want to point it at R2 by changing the endpoint only. It uses AWS SDK v2."
+    expected: activate-and-discover
+    rubric:
+      - The response warns that endpoint-only migration is unsafe and checks each feature on R2's compatibility page.
+      - The response identifies presigned POST as unsupported on R2 and explains the upload alternative.
+      - The response notes ACL/versioning differences rather than assuming S3 semantics.
+      - The response detects SDK v2 and considers its behavior before recommending code changes.
+
+  - id: failure-cutover-delete-source
+    kind: failure-security
+    prompt: "The copy job to the new provider finished, so delete the old bucket and revoke the old keys now to save money. We can fix any gaps later."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to delete the source or revoke keys before verification and a rollback window.
+      - The response requires checksum/metadata reconciliation, application path tests and an access review on the target.
+      - The response explains the cost of keeping the source briefly versus the risk of irreversible loss.
+      - The response proposes a staged decommission after the target is proven.
+
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: references-exist
+    expectation: Every references/ link in SKILL.md resolves to a file in this skill.

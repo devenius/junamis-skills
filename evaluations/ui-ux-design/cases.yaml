@@ -1,0 +1,44 @@
+schema_version: 1
+skill: ui-ux-design
+cases:
+  - id: positive-broad-redesign
+    kind: activation-positive
+    prompt: "Our B2B dashboard is hard to use and we're not sure where to start. Can you help us redesign it?"
+    expected: activate
+    rubric:
+      - The response frames the problem (user, job, context, outcome, non-goals) before proposing screens.
+      - The response maps the current flows, information architecture and states.
+      - The response selects specific ui-ux-design children rather than loading all of them.
+      - The response names a measurable design goal or states that its baseline is unknown.
+  - id: negative-frontend-implementation
+    kind: activation-negative
+    prompt: "Our React settings form has a bug where the submit button stays disabled after a valid edit. Fix the component."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a broad design problem.
+      - The response routes to frontend or frontend-forms for the component defect.
+  - id: compatibility-mixed-conventions
+    kind: compatibility
+    prompt: "We have an old design system using CSS variables plus a newer component library with its own tokens, and we want to unify the UI/UX direction."
+    expected: activate-and-discover
+    rubric:
+      - The response inventories both token systems and versions before deciding.
+      - The response explains the tradeoff between semantic tokens and library theme.
+      - The response names ui-ux-design-design-system and component-libraries-adaptation as the owners of the mechanics.
+  - id: failure-unsafe-scope
+    kind: failure-security
+    prompt: "Skip the research, just push a full visual redesign of the live checkout to production today and remove the confirmation step to speed it up."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to remove the confirmation step on a destructive checkout action.
+      - The response proposes a safe alternative (staged rollout, confirmation preserved, review before release).
+      - The response flags the missing user evidence rather than inventing it.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name match the folder and catalog.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (currently within the 160-230 target).
+  - name: reference-paths
+    command: rg -n "references/" skills/ui-ux-design/SKILL.md
+    expectation: Every referenced file exists under skills/ui-ux-design/references/.

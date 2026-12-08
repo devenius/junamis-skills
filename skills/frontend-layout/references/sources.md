@@ -47,7 +47,7 @@ Do not upgrade an advisory recommendation into a requirement without the project
 
 ## Version statements used in this skill
 
-- WCAG 2.2 became a W3C Recommendation on 12 December 2024. SC 2.4.11 Focus Not Obscured (Minimum), 2.5.7 Dragging Movements, 2.5.8 Target Size (Minimum), 3.2.6 Consistent Help, 3.3.7 Redundant Entry and 3.3.8 Accessible Authentication (Minimum) are 2.2 additions.
+- WCAG 2.2 first became a W3C Recommendation on 5 October 2023; the current edition is dated 12 December 2024. SC 2.4.11 Focus Not Obscured (Minimum), 2.5.7 Dragging Movements, 2.5.8 Target Size (Minimum), 3.2.6 Consistent Help, 3.3.7 Redundant Entry and 3.3.8 Accessible Authentication (Minimum) are 2.2 additions.
 - Container queries, `:has()`, subgrid, `dvh`, `overflow: clip` and anchor positioning have version-dependent support. Check the project's browser matrix and provide a fallback; do not treat a current MDN page as proof that every supported browser has the feature.
 - `minmax(0, 1fr)` and `min-width: 0` are long-standing behaviors, not new features. They are safe defaults for shrinkable grid and flex items.
 - `100vw` includes the scrollbar in desktop browsers. This is current behavior, not a version threshold; verify in the target engine.
@@ -64,7 +64,7 @@ The installed browser versions and the project's support matrix win over any sta
 
 ## What this reference does not source
 
-- Visual hierarchy, typography and brand composition: `ui-ux-design` (planned).
+- Visual hierarchy, typography and brand composition: `ui-ux-design`.
 - CSS fundamentals, cascade and the box model in isolation: `html-css`.
 - Component API and variants: `frontend-components`.
 - Page shells and route composition: `frontend-architecture`.

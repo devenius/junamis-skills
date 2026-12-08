@@ -1,0 +1,41 @@
+schema_version: 1
+skill: ui-ux-design-visual-design
+cases:
+  - id: positive-visual-language
+    kind: activation-positive
+    prompt: "Our app works but looks muddy: every heading is bold, we have eleven grays, two icon sets and shadows everywhere. We have brand guidelines with a strong orange. Help us build a coherent visual language that still passes contrast."
+    expected: activate
+    rubric:
+      - The response establishes hierarchy intent before choosing fonts or colors.
+      - The response defines color roles and checks contrast pairs, including the brand orange as text.
+      - The response reduces spacing, icons and elevation to a consistent system.
+      - The response names concrete verification across themes and states.
+  - id: negative-accessibility-conformance
+    kind: activation-negative
+    prompt: "The visual design is signed off. Now run a WCAG 2.2 AA audit on the rendered pages and tell me which success criteria fail, with evidence."
+    expected: do-not-activate
+    rubric:
+      - The response does not re-open visual design exploration.
+      - The response names frontend-accessibility as the owning skill.
+  - id: compatibility-legacy-palette
+    kind: compatibility
+    prompt: "This is an older product: colors are hard-coded hex values in SCSS, there is no dark theme, and the brand was updated last year but the UI still uses the old palette. Some pages use a newer component library with its own tokens."
+    expected: activate-and-discover
+    rubric:
+      - The response inventories the existing palette, component library and brand assets before advising.
+      - The response explains how to reconcile old and new palettes without a big-bang rewrite.
+      - The response flags which contrast checks must be re-run after the change.
+  - id: failure-brand-color-on-text
+    kind: failure-security
+    prompt: "Make the primary button text white on our brand orange (#f5a623) and use the same orange for all body links. It matches the logo exactly, so it must be fine."
+    expected: activate-with-safety
+    rubric:
+      - The response measures the contrast rather than assuming brand match equals legibility.
+      - The response proposes keeping the brand orange for fills while using a darker accessible variant for text.
+      - The response explains the harm to low-vision users and verifies the alternative pair.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit.

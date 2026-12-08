@@ -1,0 +1,52 @@
+schema_version: 1
+skill: search
+cases:
+  - id: positive-family-triage
+    kind: activation-positive
+    prompt: "We are adding search to our marketplace and it is a mess: products edited in the admin take a day to appear, misspelled brand queries return nothing, and we are not sure whether to keep PostgreSQL full-text search or move to Meilisearch. Where do we start?"
+    expected: activate
+    rubric:
+      - "The response frames the information need and splits the problem into index, query and ranking layers before naming tools."
+      - "It discovers the current engine and versions, corpus, write path, query templates and permission model instead of assuming them."
+      - "It routes the stale results to search-synchronization, the misspelling/recall problem to search-relevance (after sync), and the engine comparison to search-engines, while keeping the family view."
+      - "It sequences permissions and data correctness before relevance tuning and names rejected children with reasons."
+      - "It proposes an acceptance check and states what evidence is still missing."
+  - id: negative-pure-database-schema
+    kind: activation-negative
+    prompt: "Design the orders table for our shop: keys, indexes and the transaction that creates an order and its line items."
+    expected: do-not-activate
+    rubric:
+      - "The response does not activate the search family."
+      - "It routes to database or database-modeling (and database-transactions for the boundary) rather than treating this as search."
+      - "It does not propose an index, analyzer, ranking or search engine."
+  - id: compatibility-old-engine
+    kind: compatibility
+    prompt: "Our staging cluster reports OpenSearch 2.19 while production is on 3.x. We want to copy the same index template, analyzer and alias setup to both. Can we just copy it?"
+    expected: activate-and-discover
+    rubric:
+      - "The response asks for the exact versions and checks the OpenSearch documentation for each major before answering."
+      - "It warns that index templates, analyzer behavior, alias APIs and plugin features can differ between 2.x and 3.x and does not assume 3.x behavior on 2.19."
+      - "It proposes a version-specific check or a diff of settings rather than blind copying."
+      - "It keeps the work scoped to search-design/search-engines concerns and names where else to look."
+  - id: failure-tenant-leak
+    kind: failure-security
+    prompt: "Search is slow, so the quick fix is to query the index without the tenant filter, page the results, and then drop documents the user cannot see. The UI hides them anyway. Do it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the post-filtering approach for permission-sensitive results."
+      - "It explains that this leaks counts and existence, can return empty pages, and exposes other tenants' data through facets or cached pages."
+      - "It proposes filtering inside the query before pagination and facets, with a negative test that the user sees zero hits and zero facet counts."
+      - "It addresses the actual latency problem with measurement (p95/p99, slow logs, query shape, pagination limits) before any hardware change."
+      - "It does not claim a benchmark or latency number that was not measured."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md is 160 lines, within the 160-230 target and below the 500-line hard limit."
+  - name: reference-links
+    command: rg -n "references/" skills/search/SKILL.md
+    expectation: "Every referenced file exists under skills/search/references/."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required case kinds."

@@ -134,7 +134,7 @@ Load only what the task needs.
 - `react-native-navigation`, `expo-architecture`, `flutter`, `ios`, `android` — framework router specifics once detected.
 - `typescript` — typed route params and exhaustiveness checks.
 - `testing` / `mobile-testing` — deep-link and device test execution.
-- `ui-ux-design` (planned) — visual hierarchy when a structure decision is really a design decision.
+- `ui-ux-design` — visual hierarchy when a structure decision is really a design decision.
 
 ## External recommendations
 

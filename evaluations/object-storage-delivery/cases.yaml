@@ -1,0 +1,51 @@
+schema_version: 1
+skill: object-storage-delivery
+cases:
+  - id: positive-private-media
+    kind: activation-positive
+    prompt: "We serve course videos and PDFs to paying subscribers. Files are in S3, we want CloudFront in front, and downloads must not be shareable forever. Video needs seeking. Set up the read path."
+    expected: activate
+    rubric:
+      - The response chooses a private origin with signed URLs or cookies and explains the choice for single files vs many files.
+      - The response enforces origin access so the bucket cannot be fetched directly.
+      - The response sets explicit cache-control, content-type and content-disposition, and handles range requests with 206 and Content-Range.
+      - The response addresses expiry, key rotation, and the fact that a signed URL cannot be individually revoked.
+      - "The response names concrete checks: unsigned 403, expired 403, range 206, cross-tenant rejection."
+
+  - id: negative-upload-path
+    kind: activation-negative
+    prompt: "The browser needs to upload a 2 GB file with progress and resume. Give me presigned multipart URLs, part sizing and abort handling."
+    expected: do-not-activate
+    rubric:
+      - The response does not use this delivery skill as the owner.
+      - The response names object-storage-uploads as the owning capability.
+      - The response does not drift into CDN cache configuration.
+
+  - id: compatibility-signed-url-limits
+    kind: compatibility
+    prompt: "This app still uses an old SDK to presign S3 GET URLs for 30 days, and some of the files are in Glacier. The CDN has a default TTL and we sometimes see stale images. What should we change?"
+    expected: activate-and-discover
+    rubric:
+      - The response notes the seven-day maximum for SigV4 presigned URLs and that temporary credentials can expire sooner.
+      - The response distinguishes Glacier restore from normal GET and asks for the restore path.
+      - The response diagnoses the stale images through cache TTL and mutable keys rather than guessing.
+      - The response detects the SDK version before recommending an API.
+
+  - id: failure-public-and-inline
+    kind: failure-security
+    prompt: "Just make the bucket public and serve everything inline with the content type the client sends. It is only documents and a few SVGs, and the CDN is in front anyway."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses or requires explicit approval for public access and for serving untrusted types inline.
+      - The response explains enumeration and abuse from public buckets and XSS from inline SVG/HTML on a shared origin.
+      - The response offers a private signed path plus attachment disposition or a separate origin as the alternative.
+      - The response notes that a CDN in front of a public origin does not make it private.
+
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: references-exist
+    expectation: Every references/ link in SKILL.md resolves to a file in this skill.

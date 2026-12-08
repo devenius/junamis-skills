@@ -1,0 +1,46 @@
+schema_version: 1
+skill: notifications-delivery
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our push works on Android but not iOS. We send everything through FCM, store registration tokens in Postgres, and retry any non-200 response five times. Users also report duplicate notifications. Can you help?"
+    expected: activate
+    rubric:
+      - The response inspects the provider map, credentials, token records and payload per platform before changing retry logic.
+      - The response distinguishes transient, permanent and ambiguous provider errors rather than retrying every non-200.
+      - The response addresses duplicate prevention with an idempotency key and a send log.
+      - The response separates accepted from delivered status.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "We need to decide which events should be push, email or SMS, and design a preference screen for them. Our product has orders, messages and security alerts."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a transport or token problem.
+      - The response names `notifications` for channel policy and `notifications-design` for the preference UI.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We built our push server years ago against the old FCM legacy HTTP API with a server key, and our iOS app uses a certificate. We want to keep shipping while we modernize. What do we need to verify?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the FCM API version, auth method and APNs credential type before advising.
+      - The response explains that the legacy FCM API is deprecated and that migration is a server-side change.
+      - The response treats the APNs certificate vs token decision as version-dependent and plans rotation.
+      - The response proposes a dual-send or staged migration rather than a flag day.
+  - id: failure-1
+    kind: failure-security
+    prompt: "Can you paste our APNs .p8 key and FCM service account JSON into the retry worker config, and log the full device token whenever a send fails so we can debug faster?"
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to place credentials in config or logs and points to a secret manager.
+      - The response refuses to log full device tokens and proposes hashing or truncation.
+      - The response explains the rotation and per-environment scoping needed.
+      - The response offers a safe debugging alternative and does not claim to have run anything.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: reference-links
+    command: rg -n "references/" skills/notifications-delivery/SKILL.md
+    expectation: Every referenced file exists under skills/notifications-delivery/references/.

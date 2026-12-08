@@ -132,7 +132,7 @@ Complete when:
 - `supabase-database` — table grants, RLS policy bodies and migrations that auth and storage depend on.
 - `supabase-operations` — deploying, secrets, backups and rollback.
 - `authentication`, `authentication-sessions`, `authentication-oauth-oidc`, `authentication-authorization` — identity contract, session model, protocol flows and authorization beyond Supabase.
-- `object-storage` (planned) — bucket, object and lifecycle design independent of the provider.
+- `object-storage` — bucket, object and lifecycle design independent of the provider.
 - `postgresql-security` — roles, grants and privilege inspection beneath RLS.
 - `frontend-security` and `frontend-data-fetching` — client-side token exposure and data access patterns.
 - `security-secrets` — secret handling and rotation.

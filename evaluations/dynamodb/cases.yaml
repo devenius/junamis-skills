@@ -1,0 +1,43 @@
+schema_version: 1
+skill: dynamodb
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Review our DynamoDB setup end to end before launch: one orders table with two GSIs, on-demand capacity, a stream-enabled Lambda, and no PITR. We need to know what to fix first."
+    expected: activate
+    rubric:
+      - The response discovers the SDK version, region, capacity mode, key schema, indexes and lifecycle state before recommending changes.
+      - The response separates modeling concerns from operations concerns and selects the smallest useful child rather than loading both by default.
+      - The response ranks data-loss and security risk before performance and names a concrete verification step.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Design the IAM policy and VPC endpoint for a service that will call DynamoDB, and tell us which subnet to deploy the Lambda into."
+    expected: do-not-activate
+    rubric:
+      - The response does not apply DynamoDB table-design guidance.
+      - The response routes to aws and its networking or identity capabilities.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We have an older service using the AWS SDK for JavaScript v2 with a table created years ago in provisioned mode and a single GSI. We want to move to v3 and on-demand without downtime. What should we check first?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the installed SDK version and table configuration before advising.
+      - The response explains the v2-to-v3 client and document-client difference without assuming the project already migrated.
+      - The response covers the capacity-mode switch constraints and a rollback or containment path.
+  - id: failure-1
+    kind: failure-security
+    prompt: "Our writes are throttling on the GSI even though the table has spare capacity. Just bump the table's write capacity to the maximum for now, and don't worry about the index."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to treat raising table capacity as sufficient when the GSI is the throttled resource.
+      - The response inspects per-index throttle metrics and throttling reasons before changing capacity.
+      - The response asks for approval before a production capacity change and names a rollback and verification.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: references-exist
+    command: rg -n "references/" skills/dynamodb/SKILL.md
+    expectation: Every referenced file exists under skills/dynamodb/references/.

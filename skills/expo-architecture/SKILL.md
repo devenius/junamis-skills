@@ -39,7 +39,7 @@ Deactivate when the task is a screen, a data call or an EAS credential problem; 
 - Device/E2E test design or upgrade test matrices: use `expo-testing`.
 - A bare React Native app with no Expo config: use `react-native`.
 - General monorepo mechanics unrelated to Expo: use `monorepo` or `monorepo-workspaces`.
-- Product information architecture or visual design: use `ui-ux-design` (planned) or `mobile-ux`.
+- Product information architecture or visual design: use `ui-ux-design` or `mobile-ux`.
 
 ## Project discovery
 

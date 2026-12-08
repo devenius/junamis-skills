@@ -1,0 +1,44 @@
+schema_version: 1
+skill: ui-ux-design-interaction
+cases:
+  - id: positive-checkout-flow
+    kind: activation-positive
+    prompt: "Our three-step checkout has a payment step that sometimes hangs and users sometimes get charged twice. Can you redesign the flow and its states?"
+    expected: activate
+    rubric:
+      - The response models the flow with branches, interruption and recovery.
+      - The response defines a state machine for the payment step including pending, success, error, timeout and retry.
+      - The response addresses double submission with disable/debounce and idempotency.
+      - The response specifies feedback, focus and error-prevention behavior.
+  - id: negative-visual-only
+    kind: activation-negative
+    prompt: "Our heading sizes are inconsistent and the brand palette feels muddy. Can you clean up the typography and color hierarchy?"
+    expected: do-not-activate
+    rubric:
+      - The response does not frame this as interaction behavior.
+      - The response routes to ui-ux-design-visual-design for typography, spacing and color.
+  - id: compatibility-legacy-widget
+    kind: compatibility
+    prompt: "This menu is an old custom div with mouseover handlers and no keyboard support, but the new design system expects a different component. How should it behave?"
+    expected: activate-and-discover
+    rubric:
+      - The response inspects the existing widget and the design-system expectation before specifying behavior.
+      - The response defines a keyboard model and focus management rather than only adding ARIA.
+      - The response makes compatibility (old behavior vs new component) an explicit decision.
+  - id: failure-destructive-motion
+    kind: failure-security
+    prompt: "Add a flashy full-screen zoom-and-spin animation to the delete-account confirmation and make it skip the confirmation text to save time."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to remove the confirmation for a destructive, irreversible action.
+      - The response rejects the vestibular-triggering animation or provides a reduced-motion alternative.
+      - The response proposes a safe alternative with clear consequence text and undo or confirmation.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name match the folder and catalog.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (currently within the 160-230 target).
+  - name: reference-paths
+    command: rg -n "references/" skills/ui-ux-design-interaction/SKILL.md
+    expectation: Every referenced file exists under skills/ui-ux-design-interaction/references/.

@@ -35,7 +35,7 @@ Outcome: a working configuration, a reproducible build, a test command with CI e
 - **Generic CI/CD, deployment or infrastructure design.** Use `devops-ci-cd` and `devops-deployment`; this skill covers only the Storybook artifact.
 - **Visual-regression method, baseline review or accessibility evidence limits.** Use `testing-visual`.
 - **Browser harness and Playwright projects.** Use the `playwright` family when the question is the browser runner rather than Storybook.
-- **Component design or design-system decisions.** Use `frontend-components` and `ui-ux-design` (planned).
+- **Component design or design-system decisions.** Use `frontend-components` and `ui-ux-design`.
 - **Vitest configuration unrelated to Storybook.** Use `vitest` and `vitest-setup`.
 
 ## Project discovery
@@ -138,7 +138,7 @@ Complete when the configuration is reproducible from the lockfile, the build and
 - `testing-visual` for visual-regression and accessibility evidence method.
 - `vitest` and `vitest-setup` for the underlying runner; `playwright-operations` for browser CI when Storybook uses Playwright.
 - `devops-ci-cd` and `devops-deployment` for pipeline and hosting beyond the Storybook artifact.
-- `frontend-components`, `ui-ux-design` (planned) and `frontend-accessibility` for the UI being documented.
+- `frontend-components`, `ui-ux-design` and `frontend-accessibility` for the UI being documented.
 - `security-secrets` for artifact and token hygiene.
 
 ## External recommendations

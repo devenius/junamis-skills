@@ -33,7 +33,7 @@ Deactivate when the task resolves to one child capability, or when the work belo
 | Routes, breadcrumbs, deep links or focus management across navigation | `frontend-navigation` |
 | A dedicated WCAG audit, screen-reader test plan or conformance report | `frontend-accessibility` |
 | Web Vitals, bundle size, image optimization or rendering profiles | `frontend-performance` |
-| Visual language, typography scale, brand or interaction design | `ui-ux-design` (planned) |
+| Visual language, typography scale, brand or interaction design | `ui-ux-design` |
 | Form persistence, authentication, authorization, CSRF or server validation | `backend`, `authentication-authorization`; `security-web-security` |
 | One narrow concern such as a form label, a cascade conflict or a card grid | The matching child skill directly |
 

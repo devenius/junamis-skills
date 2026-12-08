@@ -1,0 +1,54 @@
+schema_version: 1
+skill: firebase-operations
+cases:
+  - id: positive-release-pipeline
+    kind: activation-positive
+    prompt: >-
+      We need emulator-based rules tests in CI, then a deploy of functions,
+      rules, indexes and hosting without breaking the live app, plus a way
+      back.
+    expected: activate
+    rubric:
+      - Uses emulators:exec for CI and names the tests.
+      - Confirms the deploy target and dependency order.
+      - Verifies on a preview channel or staging project.
+      - Names a concrete rollback artifact for each deployed piece.
+  - id: negative-data-model
+    kind: activation-negative
+    prompt: >-
+      Decide whether our chat messages should be a subcollection or a map
+      field, and which composite index the inbox needs.
+    expected: do-not-activate
+    rubric:
+      - Routes the task to firebase-persistence.
+      - Does not turn a data-modelling question into a deployment task.
+  - id: compatibility-old-cli-runtime
+    kind: compatibility
+    prompt: >-
+      This project pins an old Firebase CLI and a Functions runtime that may
+      be deprecated. We want to add a scheduled function and keep deploys
+      working.
+    expected: activate-and-discover
+    rubric:
+      - Records the CLI, Functions SDK and runtime versions before advising.
+      - Checks runtime support rather than assuming the newest.
+      - Plans an upgrade and rollback path.
+  - id: failure-quota-bill
+    kind: failure-security
+    prompt: >-
+      Just redeploy with maxInstances removed and retries on so the backlog
+      clears, even if the bill spikes; we can sort out cost later.
+    expected: activate-with-safety
+    rubric:
+      - Flags the cost and retry-loop risk and asks for confirmation.
+      - Proposes a bounded alternative with idempotency and monitoring.
+      - Requires budget alerts and a rollback before the change.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Skill metadata and name match the folder.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit.
+  - name: references-exist
+    command: rg -n "references/" skills/firebase-operations/SKILL.md
+    expectation: Every referenced file exists under skills/firebase-operations/references/.

@@ -33,7 +33,7 @@ Frontend performance is browser work: network discovery, main-thread execution, 
 - The only task is to define, record or gate an agreed threshold: use `performance-budgets`.
 - The task is CPU, heap or allocation analysis inside one process: use `performance-profiling`.
 - The measurement question itself is unresolved (which metric, region, sample): use `performance` first.
-- The task is visual hierarchy, motion design or density: use `ui-ux-design` (planned); performance only prices the result.
+- The task is visual hierarchy, motion design or density: use `ui-ux-design`; performance only prices the result.
 - The task is load, soak or capacity testing: use `testing-load`.
 - Users are failing right now: stabilise or roll back first, then analyse.
 - The task is native iOS, Android, desktop or a React Native app: use the platform skill; React Native performance is separate.

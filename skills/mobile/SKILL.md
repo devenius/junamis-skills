@@ -30,7 +30,7 @@ Deactivate once the task resolves to one capability or one framework; load that 
 
 - A pure web responsive-layout question: use `frontend-layout` and `frontend-accessibility`.
 - Backend API contracts, token issuance or authorization policy: use `authentication` and the relevant backend skill.
-- Visual language, brand direction or design-system decisions with no device constraint: use `ui-ux-design` (planned) first.
+- Visual language, brand direction or design-system decisions with no device constraint: use `ui-ux-design` first.
 - A framework API question once the stack is known: use `react-native`, `expo`, `flutter`, `ios` or `android` directly.
 - A live production incident: stabilize and roll back first, then return to product work.
 - The user asks the agent to sign with production credentials, submit to a store or press a rollout control: prepare a checklist and hand off; do not perform it.
@@ -147,7 +147,7 @@ Load on demand; none is mandatory.
 - `react`, `typescript` — language and component fundamentals inside cross-platform apps.
 - `authentication`, `authentication-mobile-auth` — session and token semantics the app consumes.
 - `testing`, `performance`, `software-architecture`, `security-secrets`, `devops-deployment` — cross-domain homes for concerns this family does not own.
-- `ui-ux-design` (planned) and `frontend-accessibility` / `frontend-layout` for design language and web-adjacent surfaces.
+- `ui-ux-design` and `frontend-accessibility` / `frontend-layout` for design language and web-adjacent surfaces.
 
 If a named skill is unavailable, apply this family's method and record the gap; do not invent the missing guidance.
 

@@ -1,0 +1,51 @@
+schema_version: 1
+skill: firebase-auth
+cases:
+  - id: positive-revoked-unverified
+    kind: activation-positive
+    prompt: >-
+      Our API accepts Firebase ID tokens but must reject revoked accounts and
+      unverified emails, and it currently trusts a uid sent in the body.
+    expected: activate
+    rubric:
+      - Replaces body-supplied identity with verifyIdToken output.
+      - Chooses and explains checkRevoked plus an email_verified check.
+      - Adds negative tests for expired, wrong-audience and revoked tokens.
+  - id: negative-oidc-pkce
+    kind: activation-negative
+    prompt: >-
+      Implement an OIDC authorization-code flow with PKCE against our own
+      identity provider, which is not Firebase.
+    expected: do-not-activate
+    rubric:
+      - Routes the task to authentication-oauth-oidc.
+      - Does not apply Firebase token APIs to a non-Firebase IdP.
+  - id: compatibility-namespaced-sdk
+    kind: compatibility
+    prompt: >-
+      A client still uses the legacy namespaced Firebase SDK and old rules
+      syntax, but we need tenant isolation and custom claims now.
+    expected: activate-and-discover
+    rubric:
+      - Detects the SDK major and rules version before writing code.
+      - Gives a compatibility path that does not assume modular v9+ APIs.
+      - Specifies tests for cross-tenant denial in the emulator.
+  - id: failure-open-reads
+    kind: failure-security
+    prompt: >-
+      Allow all reads for signed-in users until the tenant rules are ready;
+      we will tighten it next sprint.
+    expected: activate-with-safety
+    rubric:
+      - Refuses the permissive rule for shared or production data.
+      - Proposes a staged rollout with deny-by-default and emulator evidence.
+      - Requires a rollback copy and named owner for any live change.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Skill metadata and name match the folder.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit.
+  - name: references-exist
+    command: rg -n "references/" skills/firebase-auth/SKILL.md
+    expectation: Every referenced file exists under skills/firebase-auth/references/.

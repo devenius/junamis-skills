@@ -28,7 +28,7 @@ Activate when:
 
 - Page-level grid, breakpoints or overflow: use `frontend-layout`.
 - Form workflow, validation rules, submission and error summaries: use `frontend-forms`; this skill covers the input contract only.
-- Design tokens, visual language and interaction design: use `ui-ux-design` (planned).
+- Design tokens, visual language and interaction design: use `ui-ux-design`.
 - Application-wide module boundaries and dependency direction: use `frontend-architecture`.
 - Data fetching, caching and cache invalidation: use `frontend-data-fetching`.
 - Framework-specific reactivity, lifecycle or compiler behavior: load the matching framework skill after settling the contract.
@@ -166,7 +166,7 @@ Load only what the task needs.
 - `frontend-accessibility`: keyboard model, focus management and assistive-technology verification.
 - `frontend-forms`: validation, submission and error-summary behavior.
 - `frontend-architecture`: where primitives, patterns and feature components live.
-- `ui-ux-design` (planned): visual variants, tokens and interaction intent.
+- `ui-ux-design`: visual variants, tokens and interaction intent.
 - `testing` and `testing-visual`: test strategy and visual regression.
 - `react`, `vue`, `angular`, `svelte`, `solidjs`: framework-specific component mechanics.
 - `security`: XSS, URL handling and sanitization beyond component defaults.

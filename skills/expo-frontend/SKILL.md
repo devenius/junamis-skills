@@ -38,7 +38,7 @@ Deactivate when the route tree, data contract, native module or release pipeline
 - EAS Build, submission or OTA: use `expo-deployment`.
 - A native module, permission, notification or deep-link handler: use `expo-native`.
 - A measured frame-drop, memory or startup problem: use the performance skills; UI work may adjust list rendering only after evidence.
-- Brand direction, typography choice or design-system governance: use `ui-ux-design` (planned) and `mobile-ux`; this skill wires tokens into Expo.
+- Brand direction, typography choice or design-system governance: use `ui-ux-design` and `mobile-ux`; this skill wires tokens into Expo.
 - Web-only semantics, SEO or CSP: use `frontend-*` and `frontend-security`; this skill covers Expo's shared UI.
 
 ## Project discovery
@@ -146,7 +146,7 @@ Complete when:
 - `expo-networking` — data and state semantics the UI renders.
 - `react-native` — layout, gesture, list and accessibility primitives.
 - `react-native-ui` — RN component and styling depth.
-- `ui-ux-design` (planned) and `ui-ux-design-design-system` (planned) — visual language and tokens.
+- `ui-ux-design` and `ui-ux-design-design-system` — visual language and tokens.
 - `mobile-ux` — mobile ergonomics and adaptive behavior.
 - `react-native-performance` / `performance` — measured list, image and animation work.
 - `frontend-accessibility`, `frontend-forms`, `frontend-feedback` — shared web/frontend method that transfers with adaptation.

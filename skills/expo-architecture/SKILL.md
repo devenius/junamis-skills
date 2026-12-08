@@ -37,9 +37,9 @@ Deactivate when the task is a screen, a data call or an EAS credential problem; 
 - Implementing a native module, permission, notification or deep-link handler: use `expo-native`.
 - EAS profiles, signing credentials, store submission or OTA promotion: use `expo-deployment`.
 - Device/E2E test design or upgrade test matrices: use `expo-testing`.
-- A bare React Native app with no Expo config: use `react-native` (planned).
+- A bare React Native app with no Expo config: use `react-native`.
 - General monorepo mechanics unrelated to Expo: use `monorepo` or `monorepo-workspaces`.
-- Product information architecture or visual design: use `ui-ux-design` (planned) or `mobile-ux` (planned).
+- Product information architecture or visual design: use `ui-ux-design` (planned) or `mobile-ux`.
 
 ## Project discovery
 
@@ -141,7 +141,7 @@ Complete when:
 ## Related first-party skills
 
 - `expo` — parent family and mode selection.
-- `react-native` (planned) — runtime/component context; the SDK pins its version.
+- `react-native` — runtime/component context; the SDK pins its version.
 - `expo-native` — development builds, custom modules, permissions and linking implementation.
 - `expo-deployment` — profiles, runtime versions, credentials and submission.
 - `expo-testing` — upgrade and device verification.

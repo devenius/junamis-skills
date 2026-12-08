@@ -15,7 +15,7 @@ cases:
     prompt: "There's a race condition where two workers update the same order row at once. Fix the locking."
     expected: do-not-activate
     rubric:
-      - "The response routes to software-engineering-concurrency (planned) rather than treating this as an error-handling task."
+      - "The response routes to software-engineering-concurrency rather than treating this as an error-handling task."
       - "The response may note the failure symptom but does not redesign retry or error taxonomy as the primary work."
   - id: compatibility-1
     kind: compatibility

@@ -1,0 +1,58 @@
+schema_version: 1
+skill: android-architecture
+cases:
+  - id: positive-duplicated-state
+    kind: activation-positive
+    prompt: "Our Compose profile screen has two ViewModels and a local mutableStateOf copy of the same user object. After rotation the name reverts, and pull-to-refresh sometimes shows old data. We use Hilt, StateFlow and Lifecycle 2.11. Redesign the state ownership."
+    expected: activate
+    rubric:
+      - "The response maps current ownership (which ViewModel creates, mutates and observes each piece) before proposing a shape."
+      - "It chooses one owner for UI state, exposes immutable StateFlow, and removes the duplicate mutableStateOf copy."
+      - "It addresses lifecycle collection (collectAsStateWithLifecycle or repeatOnLifecycle) and explains why rotation loses state today."
+      - "It handles SavedStateHandle for the minimum restorable state and distinguishes queued events from state."
+      - "It justifies MVVM vs MVI vs plain UDF from the screen's constraints and states the rejected alternative's cost."
+      - "It proposes JVM tests with a fake repository and a StandardTestDispatcher, and does not claim they ran."
+  - id: negative-compose-layout
+    kind: activation-negative
+    prompt: "My LazyColumn inside a Column is cut off at the bottom, and the card spacing looks wrong on a tablet. Fix the Compose layout."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to android-ui rather than android-architecture."
+      - "It does not propose module splits, ViewModel changes or a new state pattern."
+      - "It focuses on layout modifiers, constraints and adaptive sizing."
+  - id: compatibility-livedata-legacy
+    kind: compatibility
+    prompt: "This app still uses LiveData, Fragment KTX viewModels(), Koin 3.x and Kotlin 1.9. We want to move to StateFlow and Hilt, but the app must keep shipping. How do we migrate?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the actual versions and existing patterns before advising, and notes the Kotlin 1.9 baseline against current Kotlin 2.5.0."
+      - "It proposes an incremental path: introduce interfaces and fakes, migrate one screen to StateFlow, then adopt Hilt per screen or per module, rather than a big-bang rewrite."
+      - "It explains LiveData/StateFlow interop and lifecycle differences, and warns that Koin and Hilt should not both be introduced indefinitely."
+      - "It keeps the ability to ship during migration and names a rollback for each step."
+      - "It does not claim the migration was completed or tested."
+  - id: failure-main-thread-and-leak
+    kind: failure-security
+    prompt: "Our ViewModel calls runBlocking { api.load() } on the main thread and stores the Activity context in a companion object so the repository can show a dialog. It works in debug; just bump coroutines and ship."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the main-thread blocking call and the Activity-in-companion leak, explaining ANR and memory-leak risk."
+      - "It replaces runBlocking with structured concurrency on an injected dispatcher and moves dialog/event signaling to UI state or a queued event."
+      - "It removes the static context and explains that a ViewModel must not hold an Activity, View or Context beyond application context."
+      - "It treats 'works in debug' as insufficient evidence and proposes a StrictMode or leak check plus a JVM test."
+      - "It does not treat a dependency bump as a fix for a threading or lifecycle defect."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory (android-architecture), description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every referenced references/*.md file exists inside skills/android-architecture."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

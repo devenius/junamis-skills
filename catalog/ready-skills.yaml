@@ -502,6 +502,21 @@ skills:
   - id: nestjs-workers
     path: skills/nestjs-workers
     description: queues, scheduled jobs, events and graceful shutdown
+  - id: android
+    path: skills/android
+    description: Build native Android applications
+  - id: android-architecture
+    path: skills/android-architecture
+    description: lifecycle, ViewModel, state flows and repositories
+  - id: android-platform
+    path: skills/android-platform
+    description: permissions, Room, WorkManager, networking and security
+  - id: android-release
+    path: skills/android-release
+    description: Gradle, instrumentation, signing and store release
+  - id: android-ui
+    path: skills/android-ui
+    description: Jetpack Compose or existing views, navigation and accessibility
   - id: expo
     path: skills/expo
     description: Build Expo applications and release workflows
@@ -523,6 +538,81 @@ skills:
   - id: expo-testing
     path: skills/expo-testing
     description: development clients, devices, simulators and upgrades
+  - id: flutter
+    path: skills/flutter
+    description: Build Flutter applications
+  - id: flutter-data
+    path: skills/flutter-data
+    description: async, networking, local storage and offline
+  - id: flutter-performance-testing
+    path: skills/flutter-performance-testing
+    description: widget tests, integration, profiling and release
+  - id: flutter-platform
+    path: skills/flutter-platform
+    description: plugins, platform channels, permissions and builds
+  - id: flutter-state
+    path: skills/flutter-state
+    description: Riverpod, Bloc or existing state architecture
+  - id: flutter-ui
+    path: skills/flutter-ui
+    description: widgets, layout, theming, accessibility and navigation
+  - id: ios
+    path: skills/ios
+    description: Build native iOS applications
+  - id: ios-architecture
+    path: skills/ios-architecture
+    description: state, concurrency, lifecycle and dependency boundaries
+  - id: ios-platform
+    path: skills/ios-platform
+    description: Keychain, persistence, networking and permissions
+  - id: ios-release
+    path: skills/ios-release
+    description: XCTest, signing, TestFlight and store release
+  - id: ios-ui
+    path: skills/ios-ui
+    description: SwiftUI or UIKit, navigation, layout and accessibility
+  - id: mobile
+    path: skills/mobile
+    description: Build performant, accessible mobile applications
+  - id: mobile-architecture
+    path: skills/mobile-architecture
+    description: navigation, feature boundaries and platform conventions
+  - id: mobile-data
+    path: skills/mobile-data
+    description: offline synchronization, caching, retries and conflict handling
+  - id: mobile-performance
+    path: skills/mobile-performance
+    description: list virtualization, images, animations and startup
+  - id: mobile-release
+    path: skills/mobile-release
+    description: signing, builds, store requirements and staged rollout
+  - id: mobile-security
+    path: skills/mobile-security
+    description: secure storage, token lifecycle, permissions and privacy
+  - id: mobile-testing
+    path: skills/mobile-testing
+    description: simulators, devices, network faults and E2E
+  - id: mobile-ux
+    path: skills/mobile-ux
+    description: safe areas, touch, keyboard, skeletons and adaptive layouts
+  - id: react-native
+    path: skills/react-native
+    description: Build React Native applications
+  - id: react-native-native-modules
+    path: skills/react-native-native-modules
+    description: platform bridges, permissions and compatibility
+  - id: react-native-navigation
+    path: skills/react-native-navigation
+    description: stacks, tabs, deep links and platform behavior
+  - id: react-native-performance
+    path: skills/react-native-performance
+    description: JS and UI threads, profiling, images and memory
+  - id: react-native-testing
+    path: skills/react-native-testing
+    description: component, native build and device tests
+  - id: react-native-ui
+    path: skills/react-native-ui
+    description: native layout, gestures, lists and accessibility
   - id: bullmq
     path: skills/bullmq
     description: Build Redis-backed BullMQ workers

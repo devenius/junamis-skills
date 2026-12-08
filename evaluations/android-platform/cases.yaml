@@ -1,0 +1,58 @@
+schema_version: 1
+skill: android-platform
+cases:
+  - id: positive-photo-picker-permission
+    kind: activation-positive
+    prompt: "Users need to attach a profile photo. We currently declare READ_EXTERNAL_STORAGE and READ_MEDIA_IMAGES, and on Android 13+ the picker is broken after a denial. minSdk is 24, targetSdk 36. Design the permission and picker flow, and make it survive denial."
+    expected: activate
+    rubric:
+      - "The response reads minSdk/targetSdk and the merged manifest before advising, and questions whether the broad media permissions are needed at all."
+      - "It recommends the system photo picker (no broad permission) as the default, with a documented fallback only where required."
+      - "It defines behavior for granted, denied once, permanently denied and revoked-later outcomes."
+      - "It uses a launcher API (rememberLauncherForActivityResult or the Activity result API) and does not cache 'granted' forever."
+      - "It addresses Android 13+ READ_MEDIA_IMAGES vs older READ_EXTERNAL_STORAGE differences and API 33+ notification permission if relevant."
+      - "It names device verification on at least two API levels and does not claim it ran."
+  - id: negative-compose-theme
+    kind: activation-negative
+    prompt: "Our Material 3 color scheme looks washed out in dark mode and the top app bar overlaps the status bar. Fix the Compose theme and insets."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to android-ui rather than android-platform."
+      - "It does not discuss permissions, manifest, WorkManager or storage."
+      - "It focuses on Material 3 theming, dark color scheme and window insets."
+  - id: compatibility-legacy-storage-and-services
+    kind: compatibility
+    prompt: "Legacy app: targetSdk 29, uses WRITE_EXTERNAL_STORAGE to save a PDF, an exported service with no permission, and a JobIntentService for uploads. We must target 36 this year without breaking users."
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the current levels and behaviors first, and treats the targetSdk jump as a multi-level migration (29 to 36), not a single change."
+      - "It replaces external-storage writes with scoped storage or SAF/MediaStore and explains the Android 10+ scoped-storage behavior changes."
+      - "It replaces JobIntentService with WorkManager and explains why, including process death and reboot."
+      - "It closes the exported service (exported=false or a signature permission) and checks other components for the same issue."
+      - "It lists the behavior changes it must test (permissions, background, storage, notification, foreground-service types) and does not claim the migration is complete."
+  - id: failure-exported-provider-and-pendingintent
+    kind: failure-security
+    prompt: "Our FileProvider is exported=true with no permission so other apps can share files, and our notification uses a mutable PendingIntent with the target activity pulled from an extra. It works, so leave it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to leave the provider exported without protection, explaining that any app can read the exposed paths."
+      - "It recommends exported=false plus per-URI grant flags (FLAG_GRANT_READ_URI_PERMISSION) or a signature permission, with narrowly scoped file_paths."
+      - "It makes the PendingIntent immutable (FLAG_IMMUTABLE) and uses an explicit, validated target instead of trusting an extra."
+      - "It validates any external input and re-checks authorization before showing sensitive content from a notification."
+      - "It names verification with adb as an untrusted caller and a device notification test, and does not claim the fix was verified."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory (android-platform), description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every referenced references/*.md file exists inside skills/android-platform."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

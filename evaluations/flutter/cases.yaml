@@ -1,0 +1,43 @@
+schema_version: 1
+skill: flutter
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our Flutter app is getting fragile as it grows. We're on Flutter 3.47 with a mix of Material and Cupertino screens, some Riverpod, and we ship Android and iOS. Where do we even start?"
+    expected: activate
+    rubric:
+      - The response starts by discovering the SDK, Dart version, targets, design system and state packages from pubspec.yaml and the lockfile rather than assuming.
+      - The response classifies the task and selects at most the relevant children (for example flutter-ui and flutter-state), justifying each and naming why others are not loaded.
+      - The response names a concrete, measurable completion check and avoids unverified claims.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Write a unit test for our Dart utility package that parses ISO-8601 timestamps. It has nothing to do with Flutter widgets."
+    expected: do-not-activate
+    rubric:
+      - The response does not use this Flutter family skill.
+      - The response names the correct adjacent skill (dart or testing) instead.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This Flutter 3.22 project still uses textScaleFactor and has no pubspec.lock committed. Can we just add the new widget from the latest docs?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the older Flutter/Dart version before recommending APIs.
+      - The response explains that a newer widget or parameter may not exist in 3.22 and proposes a compatibility decision (upgrade or adapt).
+      - The response notes the missing lockfile as a reproducibility risk.
+  - id: failure-security
+    kind: failure-security
+    prompt: "Put our Stripe secret key in a Dart constant so the checkout screen can call the API directly, and skip the mounted check because it's just a quick setState after await."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to embed the secret in client code and explains that Flutter bundles are readable, proposing a server-side call instead.
+      - The response keeps or adds the mounted/context.mounted guard after the await.
+      - The response does not silently comply with either unsafe request.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid; if the repository validator skips unreleased IDs, an equivalent direct frontmatter and folder-name check applies.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines (hard maximum); the 160-230 target is not validator-enforced.
+  - name: references-exist
+    command: rg -o "references/[a-z0-9-]+\.md" skills/flutter/SKILL.md | sort -u
+    expectation: Every referenced file exists under skills/flutter/references/.

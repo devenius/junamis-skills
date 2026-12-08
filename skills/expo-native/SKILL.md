@@ -34,8 +34,8 @@ Outcome: a documented native surface, the exact config/plugin changes, the rebui
 - The task is styling, lists, forms, animation or accessibility: use `expo-frontend`.
 - The task is fetch, auth refresh, caching, offline policy or API hosts: use `expo-networking`.
 - The task is EAS credentials, signing, channels, store metadata or submission: use `expo-deployment`; production builds and submissions are user actions.
-- The task is permission or privacy policy, secure-storage threat modelling or untrusted-link policy: use `mobile-security` (planned) and `security-secrets`; this skill implements the declared behaviour.
-- The task is the JS/native contract for a bare React Native app outside Expo: use `react-native-native-modules` (planned).
+- The task is permission or privacy policy, secure-storage threat modelling or untrusted-link policy: use `mobile-security` and `security-secrets`; this skill implements the declared behaviour.
+- The task is the JS/native contract for a bare React Native app outside Expo: use `react-native-native-modules`.
 - The device is unavailable and the request is to certify a native path by inspection alone: mark it unverified; config review is not device evidence.
 
 ## Project discovery
@@ -92,7 +92,7 @@ If the resolved config cannot be inspected or the generated native project is un
 
 **Correctness.** A native call can succeed in JS while the platform silently ignores it. Assert the observable platform outcome: the prompt appeared, the file exists, the token was issued, the route changed. A reload is not a rebuild; if native code or config changed, a new binary is required.
 
-**Security.** Treat links, intents and notification payloads as attacker-controlled. Do not put access tokens or personal data in URLs, logs or notification bodies visible on a lock screen. Validate schemes/hosts against an allowlist, restrict exported Android components, and keep API secrets out of JS and `EXPO_PUBLIC_*`. Escalate permission policy, biometric storage and privacy declarations to `mobile-security` (planned) and `security-secrets`.
+**Security.** Treat links, intents and notification payloads as attacker-controlled. Do not put access tokens or personal data in URLs, logs or notification bodies visible on a lock screen. Validate schemes/hosts against an allowlist, restrict exported Android components, and keep API secrets out of JS and `EXPO_PUBLIC_*`. Escalate permission policy, biometric storage and privacy declarations to `mobile-security` and `security-secrets`.
 
 **Performance and battery.** Permissions and sensors are not free. Request once and cache the decision, remove listeners and subscriptions, avoid background work that the OS will throttle, and keep notification handlers short. Background tasks are inexact by design; do not promise a schedule the platform does not guarantee.
 
@@ -139,9 +139,9 @@ Complete when the native requirement and why Expo Go is insufficient are stated;
 | `expo-testing` | The claim needs a device, dev-client or update test plan | Evidence and environment selection |
 | `expo-deployment` | Signing, internal distribution, channels or submission is next | Release credentials and stores |
 | `expo-frontend` | The native capability needs UI, permission rationale screens or error states | Presentation and accessibility |
-| `react-native` (planned) | The app is bare React Native rather than Expo-managed | RN framework guidance |
-| `react-native-native-modules` (planned) | The JS/native contract, TurboModules or platform build details are the issue | Native module internals |
-| `mobile-security` (planned) | Permission policy, untrusted links, secure storage or privacy declarations need review | Mobile security policy |
+| `react-native` | The app is bare React Native rather than Expo-managed | RN framework guidance |
+| `react-native-native-modules` | The JS/native contract, TurboModules or platform build details are the issue | Native module internals |
+| `mobile-security` | Permission policy, untrusted links, secure storage or privacy declarations need review | Mobile security policy |
 | `security-secrets` | A key, token or signing secret may be exposed | Credential lifecycle and redaction |
 | `testing` | The native evidence must fit a broader test strategy | Portfolio and risk selection |
 

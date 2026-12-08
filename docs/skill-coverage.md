@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 322 |
-| Planned | 280 |
-| Priority plans (deeply authored) | 87 |
-| Scoped outlines (anchored, to expand) | 193 |
+| Ready | 352 |
+| Planned | 250 |
+| Priority plans (deeply authored) | 73 |
+| Scoped outlines (anchored, to expand) | 177 |
 
 ## By category
 
@@ -23,7 +23,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | web-frontend | 66 | 10 | 76 |
 | full-stack | 29 | 8 | 37 |
 | backend | 29 | 52 | 81 |
-| mobile-desktop | 7 | 38 | 45 |
+| mobile-desktop | 37 | 8 | 45 |
 | data-persistence | 32 | 57 | 89 |
 | security-identity | 22 | 0 | 22 |
 | product-integrations | 16 | 20 | 36 |
@@ -200,6 +200,11 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `nestjs-security` — `skills/nestjs-security`
 - `nestjs-testing` — `skills/nestjs-testing`
 - `nestjs-workers` — `skills/nestjs-workers`
+- `android` — `skills/android`
+- `android-architecture` — `skills/android-architecture`
+- `android-platform` — `skills/android-platform`
+- `android-release` — `skills/android-release`
+- `android-ui` — `skills/android-ui`
 - `expo` — `skills/expo`
 - `expo-architecture` — `skills/expo-architecture`
 - `expo-deployment` — `skills/expo-deployment`
@@ -207,6 +212,31 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `expo-native` — `skills/expo-native`
 - `expo-networking` — `skills/expo-networking`
 - `expo-testing` — `skills/expo-testing`
+- `flutter` — `skills/flutter`
+- `flutter-data` — `skills/flutter-data`
+- `flutter-performance-testing` — `skills/flutter-performance-testing`
+- `flutter-platform` — `skills/flutter-platform`
+- `flutter-state` — `skills/flutter-state`
+- `flutter-ui` — `skills/flutter-ui`
+- `ios` — `skills/ios`
+- `ios-architecture` — `skills/ios-architecture`
+- `ios-platform` — `skills/ios-platform`
+- `ios-release` — `skills/ios-release`
+- `ios-ui` — `skills/ios-ui`
+- `mobile` — `skills/mobile`
+- `mobile-architecture` — `skills/mobile-architecture`
+- `mobile-data` — `skills/mobile-data`
+- `mobile-performance` — `skills/mobile-performance`
+- `mobile-release` — `skills/mobile-release`
+- `mobile-security` — `skills/mobile-security`
+- `mobile-testing` — `skills/mobile-testing`
+- `mobile-ux` — `skills/mobile-ux`
+- `react-native` — `skills/react-native`
+- `react-native-native-modules` — `skills/react-native-native-modules`
+- `react-native-navigation` — `skills/react-native-navigation`
+- `react-native-performance` — `skills/react-native-performance`
+- `react-native-testing` — `skills/react-native-testing`
+- `react-native-ui` — `skills/react-native-ui`
 - `bullmq` — `skills/bullmq`
 - `bullmq-jobs` — `skills/bullmq-jobs`
 - `bullmq-operations` — `skills/bullmq-operations`

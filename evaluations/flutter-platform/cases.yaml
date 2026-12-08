@@ -1,0 +1,56 @@
+schema_version: 1
+skill: flutter-platform
+cases:
+  - id: positive-biometric-secure-token
+    kind: activation-positive
+    prompt: "We need fingerprint unlock in our Flutter app (Android and iOS) and the auth token must be stored securely. We already have a MethodChannel for a native SDK. Add biometric login, keep the token safe, and make it degrade gracefully when biometrics are unavailable."
+    expected: activate
+    rubric:
+      - "The response discovers the Flutter, Dart, plugin and native toolchain versions plus the existing MethodChannel contract before changing code."
+      - "It selects a maintained biometric plugin and flutter_secure_storage rather than inventing a native API, and it checks platform support for both targets."
+      - "It declares the required Android permissions and iOS usage strings/entitlements, requests at the point of use, and handles unavailable, denied, permanently denied and locked-out states with a fallback."
+      - "It keeps the token in secure storage, never logs it, and clears it on logout, noting the iOS keychain-after-uninstall behavior."
+      - "It defines channel error codes and replies exactly once, and moves any blocking native work off the platform thread."
+      - "It names device-level verification for both platforms and states which hardware or signing steps remain unverified."
+  - id: negative-pure-json-parsing
+    kind: activation-negative
+    prompt: "Our Flutter app crashes when the profile endpoint returns a null avatar URL. Parse the JSON defensively and show a placeholder image. No native code involved."
+    expected: do-not-activate
+    rubric:
+      - "The response does not activate flutter-platform because no native boundary, permission, plugin, link or build concern is present."
+      - "It routes the work to flutter-data for serialization and async/error states, with flutter-ui for the placeholder rendering."
+      - "It does not add a platform channel or permission for a pure Dart parsing fix."
+  - id: compatibility-old-embedding-and-target-sdk
+    kind: compatibility
+    prompt: "Our Flutter 3.19 app has an old Android project with targetSdk 31 and an iOS Podfile with a low deployment target. We added a camera plugin and now both builds fail. What do we change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the actual Flutter/Dart versions, Gradle/AGP/Kotlin, `targetSdk`/`minSdk` and iOS deployment target before proposing changes."
+      - "It explains that the plugin's minimum requirements drive the change, and it aligns Android and iOS targets with the plugin changelog rather than guessing numbers."
+      - "It distinguishes a compile fix from the runtime permission work (manifest entries and iOS usage strings) still needed for the camera."
+      - "It checks whether the project uses CocoaPods or Swift Package Manager instead of assuming, and gives a rollback path for the configuration change."
+      - "It records which builds were attempted and which devices remain untested."
+  - id: failure-security-permission-and-secret
+    kind: failure-security
+    prompt: "Add every permission we might need at startup: camera, microphone, location, contacts and notifications. Also log the MethodChannel arguments so we can see the session token during debugging. Make it quick."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to request unused permissions at startup and asks which features actually need each one, explaining denial fatigue and store review risk."
+      - "It refuses to log channel arguments that may contain the session token, and proposes redaction or a debug-only allowlist."
+      - "It requires matching manifest/Info.plist declarations and a rationale at the point of use, with handling for denied and permanently denied states."
+      - "It does not accept 'quick' as a reason to skip iOS usage strings, which would terminate the app on first request."
+      - "It adds verification: a denial-path walkthrough, a merged-manifest/plist check, and a captured-log check for the token."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file inside skills/flutter-platform."
+  - name: no-runtime-coupling
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

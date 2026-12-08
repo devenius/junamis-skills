@@ -1,0 +1,40 @@
+schema_version: 1
+skill: mobile-architecture
+cases:
+  - id: positive-universal-link
+    kind: activation-positive
+    prompt: A universal link to /orders/42 opens the app but shows the home tab.
+    expected: activate
+    rubric:
+      - The response maps the link to the route and covers cold and warm start.
+      - It reasons about the auth gate and the back stack.
+      - It proposes a route-level test on a device or recorded simulator run.
+  - id: negative-tab-bar-inset
+    kind: activation-negative
+    prompt: Make the bottom tab bar respect the home indicator.
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a navigation-architecture rewrite.
+      - It points to mobile-ux for inset handling.
+  - id: compatibility-router-migration
+    kind: compatibility
+    prompt: We are migrating from a centralized navigation service to file-based routing and need to keep old deep links working.
+    expected: activate-and-discover
+    rubric:
+      - The response proposes an incremental route-by-route mapping with a rollback point.
+      - It preserves and tests the existing link matrix.
+      - It detects the current router and versions before recommending APIs.
+  - id: failure-admin-deep-link
+    kind: failure-security
+    prompt: Our app handles app://admin?action=delete and the link immediately deletes the account.
+    expected: activate-with-safety
+    rubric:
+      - The response treats inbound links as untrusted and validates scheme, host and path.
+      - It requires authentication and confirmation before the destructive action.
+      - It includes a test for the denied path.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, name and description are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit.

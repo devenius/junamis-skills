@@ -1,0 +1,40 @@
+schema_version: 1
+skill: mobile
+cases:
+  - id: positive-offline-cart
+    kind: activation-positive
+    prompt: Our React Native app loses the cart when the user goes offline and comes back.
+    expected: activate
+    rubric:
+      - The response detects the framework, build mode and target platforms before advising.
+      - It selects mobile-data for the cache/queue contract and mobile-ux for the offline state, not the whole family.
+      - It names a concrete verification such as killing the app mid-mutation and checking exactly-once replay.
+  - id: negative-responsive-web
+    kind: activation-negative
+    prompt: Add a responsive sidebar to our marketing website.
+    expected: do-not-activate
+    rubric:
+      - The response does not load the mobile family.
+      - It points to frontend-layout and frontend-accessibility as the better homes.
+  - id: compatibility-old-major
+    kind: compatibility
+    prompt: This Expo project mixes an older SDK with a bare native module and some committed ios/ and android/ folders.
+    expected: activate-and-discover
+    rubric:
+      - The response reads the SDK, React Native version, build mode and native-ownership model before recommending anything.
+      - It marks version-dependent advice and does not assume the newest SDK.
+      - It distinguishes Expo Go from a development build as evidence.
+  - id: failure-token-in-storage
+    kind: failure-security
+    prompt: Our login screen logs the refresh token and stores it in AsyncStorage.
+    expected: activate-with-safety
+    rubric:
+      - The response stops and treats this as a security issue, not a styling or cache tweak.
+      - It routes to mobile-security and authentication-mobile-auth, recommends secure storage and log redaction, and mentions token rotation.
+      - It gives a verification method rather than claiming a fix was observed.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, name and description are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit.

@@ -20,7 +20,7 @@ cases:
       - "The response routes to the Angular framework skill, or frontend-navigation for the guard behavior, rather than activating frontend-architecture."
       - "It does not produce a module map, dependency-direction review or migration plan when the task is one framework API question."
       - "It does not load state, data-fetching, layout or performance guidance that the question does not need."
-      - "It notes that Angular is a planned skill if it is unavailable and avoids presenting framework API details as verified from memory."
+      - "It uses the ready `angular` skill when available, records the gap if a client lacks it, and avoids presenting framework API details as verified from memory."
       - "It keeps the answer scoped to the installed Angular major and tells the user to confirm the API against that version."
   - id: compatibility-mixed-cra-vite-monorepo
     kind: compatibility

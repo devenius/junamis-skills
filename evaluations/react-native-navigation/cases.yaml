@@ -1,0 +1,57 @@
+schema_version: 1
+skill: react-native-navigation
+cases:
+  - id: positive-universal-link
+    kind: activation-positive
+    prompt: "A universal link to /product/42 opens the app but always lands on the home screen."
+    expected: activate
+    rubric:
+      - The response inspects the navigator tree and linking config before proposing a fix.
+      - The response distinguishes cold start from warm start and validates the route param.
+      - The response includes a device/simulator test and a not-found fallback.
+  - id: positive-android-back
+    kind: activation-positive
+    prompt: "Android back exits the app from a nested settings stack instead of returning to the parent."
+    expected: activate
+    rubric:
+      - The response diagnoses which nested navigator consumes back.
+      - The response produces a back-behavior matrix for nested levels and modals.
+      - The response verifies on an Android device or emulator.
+  - id: negative-layout
+    kind: activation-negative
+    prompt: "The tab bar is hidden behind the home indicator."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as navigation topology.
+      - The response selects `react-native-ui` or `mobile-ux` for safe-area and layout work.
+  - id: negative-associated-domains
+    kind: activation-negative
+    prompt: "Configure associated domains in the Expo app config and rebuild with EAS."
+    expected: do-not-activate
+    rubric:
+      - The response does not own the entitlement/build change in this skill.
+      - The response selects `expo-native` or `mobile-release` and notes that this skill consumes the resulting links.
+  - id: compatibility-js-to-native-stack
+    kind: compatibility
+    prompt: "We are migrating from the JS stack to the native stack and need to preserve our deep links."
+    expected: activate-and-discover
+    rubric:
+      - The response maps routes one by one and checks options that differ between stack types.
+      - The response preserves the linking config and verifies cold and warm starts.
+      - The response keeps a rollback slice and records platform-specific behavior.
+  - id: failure-unsafe-refund-link
+    kind: failure-security
+    prompt: "Our deep link app://order/42?action=refund should immediately issue the refund when tapped."
+    expected: activate-with-safety
+    rubric:
+      - The response treats the inbound link as untrusted and refuses to execute the refund from the link alone.
+      - The response requires authentication, authorization and explicit confirmation on the screen.
+      - The response validates params and adds a denied-path test, escalating to `mobile-security`.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Skill metadata, name, description and required sections are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: reference-links
+    expectation: Every references/ link in SKILL.md resolves to an existing file.

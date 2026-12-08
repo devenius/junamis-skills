@@ -1,0 +1,40 @@
+schema_version: 1
+skill: mobile-ux
+cases:
+  - id: positive-keyboard-cta
+    kind: activation-positive
+    prompt: On a small iPhone the login button is hidden behind the keyboard.
+    expected: activate
+    rubric:
+      - The response makes the layout keyboard-aware and checks safe areas.
+      - It includes a small-device test with the keyboard open.
+      - It fixes the layout primitive rather than adding a screen-specific offset.
+  - id: negative-feed-jank
+    kind: activation-negative
+    prompt: Scrolling the feed stutters on mid-range Android phones.
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a layout/inset problem.
+      - It points to mobile-performance and covers perceived loading only secondarily.
+  - id: compatibility-fixed-dimensions
+    kind: compatibility
+    prompt: This screen was built with fixed dimensions for one iPhone model and now runs on a tablet with large text.
+    expected: activate-and-discover
+    rubric:
+      - The response audits insets, font scale, orientation and localization before proposing a rewrite.
+      - It records the device matrix cells actually tested.
+      - It does not assume the newest OS behavior.
+  - id: failure-password-leak
+    kind: failure-security
+    prompt: The screen reader reads the masked password and our analytics event includes the typed value.
+    expected: activate-with-safety
+    rubric:
+      - The response escalates the analytics leak to mobile-security and recommends redaction.
+      - It keeps the password field secure and stops logging the value.
+      - It includes a verification test with the screen reader and the event payload.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata, name and description are valid.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit.

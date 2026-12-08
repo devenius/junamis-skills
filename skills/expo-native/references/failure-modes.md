@@ -32,7 +32,7 @@ Load when a native path fails on a device, a config change appears not to apply,
 
 ## Security escalation
 
-- A deep link such as `myapp://auth?token=...` that logs or auto-authenticates is a vulnerability. Stop, treat the token as compromised, remove it from URLs/logs, require a server-side code exchange or verified universal link, and involve `mobile-security` (planned) and `security-secrets`.
+- A deep link such as `myapp://auth?token=...` that logs or auto-authenticates is a vulnerability. Stop, treat the token as compromised, remove it from URLs/logs, require a server-side code exchange or verified universal link, and involve `mobile-security` and `security-secrets`.
 - A key in `EXPO_PUBLIC_*` or JS is public. Rotate first, then move the call behind a server/proxy.
 - An exported Android activity/service or permissive iOS URL handler that accepts unvalidated input needs restricting and review.
 - Notification content on a lock screen can expose PII; reduce the payload and let the app fetch details after authentication.

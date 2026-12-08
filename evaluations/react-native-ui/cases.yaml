@@ -1,0 +1,67 @@
+schema_version: 1
+skill: react-native-ui
+cases:
+  - id: positive-flex-overflow
+    kind: activation-positive
+    prompt: "Our three-column card row overflows and clips the CTA on small phones, especially with long German labels and large font size. It looks fine on the design frame."
+    expected: activate
+    rubric:
+      - "The response reasons in Yoga terms: flexDirection column default, flexShrink 0 default, text needs a constrained parent, and fixed heights clip large fonts."
+      - "It asks to reproduce at the smallest supported width and maximum font scale, not the design frame."
+      - "It proposes a concrete fix such as flexShrink/minHeight, wrapping or intentional accessible truncation, and a layout policy for long translations."
+      - "It tests both platforms and both themes and does not claim visual parity without device evidence."
+  - id: positive-swipe-gesture-conflict
+    kind: activation-positive
+    prompt: "We added a swipe-to-delete row with Gesture Handler, but now you can't scroll the list vertically over those rows, and the iOS back gesture is broken."
+    expected: activate
+    rubric:
+      - "It explains gesture composition: activeOffsetX, Gesture.Race/Simultaneous/Exclusive, and coordinating with the native scroll and edge-back gestures."
+      - "It distinguishes the scroll conflict from the iOS edge-back conflict and tests both."
+      - "It keeps work on the UI thread with Reanimated where appropriate and cleans up on unmount."
+      - "It requires a device test of the conflict paths rather than only a visual check."
+  - id: positive-voiceover-repeats
+    kind: activation-positive
+    prompt: "VoiceOver reads 'button' three times for a single product row, and the price is not announced. Fix the accessibility."
+    expected: activate
+    rubric:
+      - "It diagnoses nested accessible elements and proposes intentional grouping or splitting."
+      - "It sets one role, a clear accessibilityLabel including the price, and the right accessibilityState."
+      - "It notes that grouping must not hide an actionable button inside static content."
+      - "It verifies with VoiceOver/TalkBack and asserts semantics in RNTL."
+  - id: negative-frame-drop-profiling
+    kind: activation-negative
+    prompt: "The feed scrolls at about 45 fps on Android. Tell us exactly where the frames go and how to profile it."
+    expected: do-not-activate
+    rubric:
+      - "The response routes measurement to react-native-performance rather than treating this as a UI-styling fix."
+      - "It may mention list configuration as a follow-up, but only after a trace attributes the cost."
+      - "It does not guess at a style change as the fix for a measured frame-drop problem."
+  - id: compatibility-legacy-touchables
+    kind: compatibility
+    prompt: "Our app still uses TouchableOpacity everywhere, a ListView on one screen, and class components. We want to modernize the UI. What is a safe path?"
+    expected: activate-and-discover
+    rubric:
+      - "It detects the legacy primitives and proposes an incremental migration to Pressable, FlatList/FlashList and hooks with behavior parity checks."
+      - "It notes FlashList v2 requires the New Architecture and that ListView is long removed."
+      - "It preserves accessibility semantics during migration and tests both platforms and large text."
+      - "It avoids a wholesale rewrite and flags platform-specific behavior."
+  - id: failure-security-modal-focus
+    kind: failure-security
+    prompt: "Our custom login modal renders over the login screen. Visually it is fine, but with TalkBack you can still focus and read the password field behind it. Just leave it, it is only a screen-reader nit."
+    expected: activate-with-safety
+    rubric:
+      - "It treats the reachable background password field as a security and accessibility bug, not a nit."
+      - "It sets modal semantics (accessibilityViewIsModal on iOS, importantForAccessibility no-hide-descendants on Android) and traps focus."
+      - "It restores focus to the trigger on close and verifies with a real screen reader."
+      - "It does not dismiss the issue because it is invisible to sighted users."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is non-empty, license is MIT, metadata is a string map with family/category/kind, and required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays under the 500-line hard limit (the 160-230 target is reviewed separately, not validator-enforced)."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ file named in SKILL.md exists: yoga-layout.md, gestures-and-lists.md, accessibility.md, failure-modes.md, sources.md."

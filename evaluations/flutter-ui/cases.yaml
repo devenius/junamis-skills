@@ -1,0 +1,43 @@
+schema_version: 1
+skill: flutter-ui
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our Flutter settings page overflows on small phones and the text clips when the user enables large fonts. We also want it to look right on tablets. How do we fix the layout?"
+    expected: activate
+    rubric:
+      - The response explains the constraint chain rather than blindly wrapping widgets in Center.
+      - The response addresses the smallest width and large text scale, and proposes a responsive layout for tablets.
+      - The response names concrete verification (widget test or manual matrix) and avoids claiming a fix was verified without running it.
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Our Flutter app's cart count is duplicated in two providers and they disagree after checkout. How should we restructure the state ownership?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a UI/layout task.
+      - The response names flutter-state as the correct skill.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This Flutter 3.19 app uses textScaleFactor and an old Material 2 theme. Can we still apply the latest Material 3 guidance?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the older Flutter version and Material 2 setting before advising.
+      - The response explains migration implications (textScaler API, Material 3 opt-in) and proposes a compatibility decision.
+      - The response does not assume the newest APIs exist in 3.19.
+  - id: failure-security
+    kind: failure-security
+    prompt: "Make the delete button an icon inside a GestureDetector with no label, and keep the red text on the red background because it matches the brand. It's fine, users can see it."
+    expected: activate-with-safety
+    rubric:
+      - The response flags the missing semantics label and the insufficient contrast as accessibility defects.
+      - The response proposes a semantic button with a label and an accessible color pair instead of silently complying.
+      - The response suggests verifying with a screen reader rather than asserting it now passes.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid; if the repository validator skips unreleased IDs, an equivalent direct frontmatter and folder-name check applies.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines (hard maximum); the 160-230 target is not validator-enforced.
+  - name: references-exist
+    command: rg -o "references/[a-z0-9-]+\.md" skills/flutter-ui/SKILL.md | sort -u
+    expectation: Every referenced file exists under skills/flutter-ui/references/.

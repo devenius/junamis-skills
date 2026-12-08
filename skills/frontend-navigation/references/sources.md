@@ -32,7 +32,7 @@ Router APIs differ by framework and major. Record the installed package and read
 | React Router (planned skill) | `Link`, `useNavigate`, `createBrowserRouter`, loaders, blockers, scroll restoration |
 | Vue Router (ready skill) | `RouterLink`, navigation guards, scroll behavior, history mode |
 | Angular Router (ready skill) | `RouterLink`, guards, resolvers, `withComponentInputBinding`, scroll restoration |
-| SvelteKit (planned skill) | `goto`, `beforeNavigate`, `+layout`, `+error`, prerender |
+| SvelteKit (ready skill) | `goto`, `beforeNavigate`, `+layout`, `+error`, prerender |
 | SolidJS Router (`solidjs` family, ready) | `A`, `useNavigate`, route data and actions |
 
 Do not apply one router's API or defaults to another. The platform behavior above is the invariant; the integration is version-specific.

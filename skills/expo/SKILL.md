@@ -30,7 +30,7 @@ Deactivate once the task resolves to one capability; load that child directly. D
 
 ## When not to use
 
-- A bare React Native app with no Expo config: use `react-native` (planned).
+- A bare React Native app with no Expo config: use `react-native`.
 - Pure component, list or style work in an established Expo app: use `expo-frontend`.
 - SDK alignment, Router structure, config plugins or workspace resolution only: use `expo-architecture`.
 - Native module implementation, permissions, notifications or deep-link wiring: use `expo-native`.
@@ -81,15 +81,15 @@ All six children are independently selectable. Never load all of them.
 | `expo-frontend` | React Native/Expo UI, styling, NativeWind, theming, fonts, images, lists, forms, animation or adaptive layout is central. | Routing structure, native config or release setup is the cause. | `expo-architecture`, `expo-deployment` |
 | `expo-networking` | Fetching, auth tokens, offline behavior, query caches, retries, deep links or environment-specific API hosts are central. | The task is rendering cached data that already exists. | `expo-frontend`, `frontend-data-fetching` |
 | `expo-native` | A custom native module, config plugin implementation, permission, notification, background task, filesystem or secure-storage API is central. | The integration point is only a version or config-plugin ordering question. | `expo-architecture` |
-| `expo-deployment` | EAS Build/Submit/Update, profiles, credentials, signing, channels, runtime versions, store metadata or rollout is central. | The build is red because of native code. | `expo-native`, `react-native` (planned) |
+| `expo-deployment` | EAS Build/Submit/Update, profiles, credentials, signing, channels, runtime versions, store metadata or rollout is central. | The build is red because of native code. | `expo-native`, `react-native` |
 | `expo-testing` | Development-client setup, simulator/device matrix, E2E, upgrade testing or release smoke is central. | Existing tests already prove the change and no new level is needed. | Run the project's tests |
 
 ### Cross-domain composition
 
 Add a cross-domain skill only for a concern the task actually has:
 
-- `react-native` (planned) for component/runtime primitives and native architecture that Expo builds on.
-- `mobile` (planned) for cross-platform product, permission, offline and release constraints.
+- `react-native` for component/runtime primitives and native architecture that Expo builds on.
+- `mobile` for cross-platform product, permission, offline and release constraints.
 - `react` for hooks, state and composition inside screens; Expo owns the platform adaptation.
 - `typescript` for typed routes, app config and API models.
 - `testing` for test strategy; `expo-testing` owns Expo device specifics.
@@ -161,8 +161,8 @@ Complete when:
 Load on demand; none is mandatory. If a named skill is absent in the installed set, apply this family's method and record the gap.
 
 - `expo-architecture`, `expo-frontend`, `expo-networking`, `expo-native`, `expo-deployment`, `expo-testing` — selectable children, chosen with the table above.
-- `react-native` (planned) — component/runtime primitives and native architecture; Expo builds on it.
-- `mobile` (planned) — cross-platform product, permission, offline and release constraints.
+- `react-native` — component/runtime primitives and native architecture; Expo builds on it.
+- `mobile` — cross-platform product, permission, offline and release constraints.
 - `react` — hooks, state and component composition inside Expo screens; Expo owns the platform adaptation.
 - `typescript` — typed routes, app config and API contracts.
 - `testing` — test strategy and CI; `expo-testing` owns device/dev-client specifics.

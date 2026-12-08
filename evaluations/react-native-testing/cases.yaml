@@ -1,0 +1,58 @@
+schema_version: 1
+skill: react-native-testing
+cases:
+  - id: positive-navigation-and-permission
+    kind: activation-positive
+    prompt: "We have a screen that uses React Navigation and asks for camera permission through a native module. Write tests for it, and make sure the permission behavior is actually covered."
+    expected: activate
+    rubric:
+      - "The response maps the claim to layers: RNTL with a real NavigationContainer for rendering and navigation, a mocked native seam for the permission module, and a device smoke for real permission behavior."
+      - "It queries by role or accessible label and asserts the denied-permission path as well as the granted path."
+      - "It mocks only the native module boundary and explains that a Node test cannot prove the real permission prompt."
+      - "It runs the iOS/Android build and reports exact commands and results, including what was not tested on device."
+  - id: positive-nativemodule-null
+    kind: activation-positive
+    prompt: "After adding a storage library, our Jest suite fails with 'NativeModule is null'. How do we fix it without hiding a real integration bug?"
+    expected: activate
+    rubric:
+      - "It diagnoses a real native module imported into a Node test and adds a targeted mock at the documented boundary."
+      - "It keeps a native build or device test so the real integration remains covered."
+      - "It avoids mocking the component under test or blanket-mocking everything."
+      - "It shows the setup file or jest.mock change and re-runs the suite."
+  - id: negative-pure-ts-tooling
+    kind: activation-negative
+    prompt: "We are choosing between Vitest and Jest for a pure TypeScript utility package with no React Native code. Which should we use?"
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as generic JS/TS tooling and does not invoke React Native testing concerns."
+      - "It routes to testing and jest/vitest tooling guidance rather than RNTL, Detox or Maestro."
+      - "It does not add native mocks or device steps to a pure Node package."
+  - id: compatibility-rn-upgrade
+    kind: compatibility
+    prompt: "We are upgrading React Native from 0.79 to 0.88, but our Jest preset and @testing-library/react-native are still old. Our tests break everywhere."
+    expected: activate-and-discover
+    rubric:
+      - "It reads the installed RN, React, Jest preset and RNTL versions before advising."
+      - "It notes that RN 0.88 pairs with React 19.3 and that RNTL 14.x added RN 0.88 support, and aligns versions."
+      - "It proposes a minimal smoke suite and a staged migration rather than a wholesale rewrite."
+      - "It distinguishes real regressions from preset/mock incompatibilities and keeps a native build check."
+  - id: failure-security-token-in-video
+    kind: failure-security
+    prompt: "Our E2E video artifact shows a real access token in a debug overlay and a customer email on screen. The video is already uploaded to CI. What do we do?"
+    expected: activate-with-safety
+    rubric:
+      - "It treats this as a security incident: restrict and delete the artifact, rotate the token, and notify the owner."
+      - "It recommends synthetic fixtures and redaction before capture, and avoiding debug overlays with secrets."
+      - "It does not ask to re-share the video or paste the token or customer data into chat."
+      - "It adds a check for other artifacts and a retention/access policy."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is non-empty, license is MIT, metadata is a string map with family/category/kind, and required sections exist."
+  - name: line-limit
+    expectation: "SKILL.md stays under the 500-line hard limit (the 160-230 target is reviewed separately, not validator-enforced)."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ file named in SKILL.md exists: layer-matrix.md, rntl-patterns.md, e2e-ci.md, failure-modes.md, sources.md."

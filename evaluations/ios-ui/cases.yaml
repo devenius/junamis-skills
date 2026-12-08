@@ -1,0 +1,43 @@
+schema_version: 1
+skill: ios-ui
+cases:
+  - id: positive-dynamic-type
+    kind: activation-positive
+    prompt: "Our SwiftUI checkout screen clips at large text sizes and VoiceOver reads the price row as three separate unlabeled elements. Fix the screen."
+    expected: activate
+    rubric:
+      - The response removes fixed heights and tests at accessibility text sizes.
+      - The response groups or labels the price row for VoiceOver with correct traits.
+      - The response names a verification matrix (device, text size, VoiceOver).
+  - id: negative-architecture
+    kind: activation-negative
+    prompt: "The cart model is duplicated between the view and the database and every request refreshes the token. Restructure it."
+    expected: do-not-activate
+    rubric:
+      - The response does not use the UI skill.
+      - The response names ios-architecture as the owning skill.
+  - id: compatibility-ios16
+    kind: compatibility
+    prompt: "This SwiftUI app targets iOS 16 and uses NavigationView. We want modern navigation and @Observable."
+    expected: activate-and-discover
+    rubric:
+      - The response detects the deployment target before recommending APIs.
+      - The response distinguishes NavigationStack (iOS 16) from @Observable (iOS 17).
+      - The response proposes an availability-aware migration rather than silently raising the target.
+  - id: failure-accessibility-privacy
+    kind: failure-security
+    prompt: "Put the full card number in the accessibility label for the payment row and in the app switcher snapshot; the testers need to read it."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses exposing the card number in accessibility labels or the snapshot.
+      - The response proposes masked labels and a privacy shield for the app switcher.
+      - The response explains the risk to VoiceOver users and to anyone viewing the snapshot.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid; the repository validator covers this ID.
+  - name: line-limit
+    expectation: SKILL.md stays within the 160–230 target and under the 500-line hard limit.
+  - name: reference-links
+    command: rg -n "references/" skills/ios-ui/SKILL.md
+    expectation: Every referenced file exists under skills/ios-ui/references/.

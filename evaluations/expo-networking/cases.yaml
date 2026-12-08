@@ -18,7 +18,7 @@ cases:
     prompt: "Where should we store the refresh token on iOS and Android, and should we require Face ID to read it?"
     expected: do-not-activate
     rubric:
-      - "The response routes token storage, biometric gating and platform persistence policy to mobile-security (planned)."
+      - "The response routes token storage, biometric gating and platform persistence policy to mobile-security."
       - "It notes that expo-secure-store may be the mechanism but does not design the storage policy here."
       - "It does not prescribe cache keys, retry policy or offline behaviour for this question."
       - "It mentions secure-storage lifecycle concerns at a boundary level and hands ownership to the security skill."

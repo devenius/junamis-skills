@@ -4567,8 +4567,8 @@ skills:
     kind: framework
     category: mobile-desktop
     family: android
-    status: planned
-    path: plans/skills/android
+    status: ready
+    path: skills/android
     scope: Build native Android applications
     related:
       - mobile
@@ -4584,8 +4584,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: android
-    status: planned
-    path: plans/skills/android-architecture
+    status: ready
+    path: skills/android-architecture
     scope: lifecycle, ViewModel, state flows and repositories
     related:
       - android
@@ -4598,8 +4598,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: android
-    status: planned
-    path: plans/skills/android-platform
+    status: ready
+    path: skills/android-platform
     scope: permissions, Room, WorkManager, networking and security
     related:
       - android
@@ -4612,8 +4612,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: android
-    status: planned
-    path: plans/skills/android-release
+    status: ready
+    path: skills/android-release
     scope: Gradle, instrumentation, signing and store release
     related:
       - android
@@ -4626,8 +4626,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: android
-    status: planned
-    path: plans/skills/android-ui
+    status: ready
+    path: skills/android-ui
     scope: Jetpack Compose or existing views, navigation and accessibility
     related:
       - android
@@ -4821,8 +4821,8 @@ skills:
     kind: framework
     category: mobile-desktop
     family: flutter
-    status: planned
-    path: plans/skills/flutter
+    status: ready
+    path: skills/flutter
     scope: Build Flutter applications
     related:
       - mobile
@@ -4839,8 +4839,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: flutter
-    status: planned
-    path: plans/skills/flutter-data
+    status: ready
+    path: skills/flutter-data
     scope: async, networking, local storage and offline
     related:
       - dart
@@ -4853,8 +4853,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: flutter
-    status: planned
-    path: plans/skills/flutter-performance-testing
+    status: ready
+    path: skills/flutter-performance-testing
     scope: widget tests, integration, profiling and release
     related:
       - dart
@@ -4867,8 +4867,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: flutter
-    status: planned
-    path: plans/skills/flutter-platform
+    status: ready
+    path: skills/flutter-platform
     scope: plugins, platform channels, permissions and builds
     related:
       - dart
@@ -4881,8 +4881,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: flutter
-    status: planned
-    path: plans/skills/flutter-state
+    status: ready
+    path: skills/flutter-state
     scope: Riverpod, Bloc or existing state architecture
     related:
       - dart
@@ -4895,8 +4895,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: flutter
-    status: planned
-    path: plans/skills/flutter-ui
+    status: ready
+    path: skills/flutter-ui
     scope: widgets, layout, theming, accessibility and navigation
     related:
       - dart
@@ -4909,8 +4909,8 @@ skills:
     kind: framework
     category: mobile-desktop
     family: ios
-    status: planned
-    path: plans/skills/ios
+    status: ready
+    path: skills/ios
     scope: Build native iOS applications
     related:
       - mobile
@@ -4926,8 +4926,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: ios
-    status: planned
-    path: plans/skills/ios-architecture
+    status: ready
+    path: skills/ios-architecture
     scope: state, concurrency, lifecycle and dependency boundaries
     related:
       - ios
@@ -4940,8 +4940,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: ios
-    status: planned
-    path: plans/skills/ios-platform
+    status: ready
+    path: skills/ios-platform
     scope: Keychain, persistence, networking and permissions
     related:
       - ios
@@ -4954,8 +4954,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: ios
-    status: planned
-    path: plans/skills/ios-release
+    status: ready
+    path: skills/ios-release
     scope: XCTest, signing, TestFlight and store release
     related:
       - ios
@@ -4968,8 +4968,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: ios
-    status: planned
-    path: plans/skills/ios-ui
+    status: ready
+    path: skills/ios-ui
     scope: SwiftUI or UIKit, navigation, layout and accessibility
     related:
       - ios
@@ -4982,8 +4982,8 @@ skills:
     kind: domain
     category: mobile-desktop
     family: mobile
-    status: planned
-    path: plans/skills/mobile
+    status: ready
+    path: skills/mobile
     scope: Build performant, accessible mobile applications
     related:
       - ui-ux-design
@@ -5004,8 +5004,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: mobile
-    status: planned
-    path: plans/skills/mobile-architecture
+    status: ready
+    path: skills/mobile-architecture
     scope: navigation, feature boundaries and platform conventions
     related:
       - authentication
@@ -5019,8 +5019,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: mobile
-    status: planned
-    path: plans/skills/mobile-data
+    status: ready
+    path: skills/mobile-data
     scope: offline synchronization, caching, retries and conflict handling
     related:
       - authentication
@@ -5034,8 +5034,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: mobile
-    status: planned
-    path: plans/skills/mobile-performance
+    status: ready
+    path: skills/mobile-performance
     scope: list virtualization, images, animations and startup
     related:
       - authentication
@@ -5050,8 +5050,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: mobile
-    status: planned
-    path: plans/skills/mobile-release
+    status: ready
+    path: skills/mobile-release
     scope: signing, builds, store requirements and staged rollout
     related:
       - authentication
@@ -5065,8 +5065,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: mobile
-    status: planned
-    path: plans/skills/mobile-security
+    status: ready
+    path: skills/mobile-security
     scope: secure storage, token lifecycle, permissions and privacy
     related:
       - authentication
@@ -5080,8 +5080,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: mobile
-    status: planned
-    path: plans/skills/mobile-testing
+    status: ready
+    path: skills/mobile-testing
     scope: simulators, devices, network faults and E2E
     related:
       - authentication
@@ -5095,8 +5095,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: mobile
-    status: planned
-    path: plans/skills/mobile-ux
+    status: ready
+    path: skills/mobile-ux
     scope: safe areas, touch, keyboard, skeletons and adaptive layouts
     related:
       - authentication
@@ -5110,8 +5110,8 @@ skills:
     kind: framework
     category: mobile-desktop
     family: react-native
-    status: planned
-    path: plans/skills/react-native
+    status: ready
+    path: skills/react-native
     scope: Build React Native applications
     related:
       - mobile
@@ -5131,8 +5131,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: react-native
-    status: planned
-    path: plans/skills/react-native-native-modules
+    status: ready
+    path: skills/react-native-native-modules
     scope: platform bridges, permissions and compatibility
     related:
       - mobile
@@ -5146,8 +5146,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: react-native
-    status: planned
-    path: plans/skills/react-native-navigation
+    status: ready
+    path: skills/react-native-navigation
     scope: stacks, tabs, deep links and platform behavior
     related:
       - mobile
@@ -5161,8 +5161,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: react-native
-    status: planned
-    path: plans/skills/react-native-performance
+    status: ready
+    path: skills/react-native-performance
     scope: JS and UI threads, profiling, images and memory
     related:
       - mobile
@@ -5176,8 +5176,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: react-native
-    status: planned
-    path: plans/skills/react-native-testing
+    status: ready
+    path: skills/react-native-testing
     scope: component, native build and device tests
     related:
       - mobile
@@ -5191,8 +5191,8 @@ skills:
     kind: capability
     category: mobile-desktop
     family: react-native
-    status: planned
-    path: plans/skills/react-native-ui
+    status: ready
+    path: skills/react-native-ui
     scope: native layout, gestures, lists and accessibility
     related:
       - mobile

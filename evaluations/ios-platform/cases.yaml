@@ -1,0 +1,44 @@
+schema_version: 1
+skill: ios-platform
+cases:
+  - id: positive-push-and-keychain
+    kind: activation-positive
+    prompt: "We need push notifications for order updates and want to store the auth token so our notification extension can read it. What do we wire up?"
+    expected: activate
+    rubric:
+      - The response identifies the app and extension targets and the shared Keychain access group.
+      - The response covers push entitlement, APNs environment, device-token registration and permission states.
+      - The response chooses a Keychain accessibility class appropriate for extension access.
+      - The response says what must be verified on a signed device.
+  - id: negative-ui
+    kind: activation-negative
+    prompt: "Our settings screen needs a grouped form with a toggle, a picker and Dynamic Type support."
+    expected: do-not-activate
+    rubric:
+      - The response does not use this platform skill.
+      - The response names ios-ui as the owning skill.
+  - id: compatibility-older-deployment
+    kind: compatibility
+    prompt: "This app still targets iOS 16 and uses UIKit. We want widgets, background refresh and @Observable. What is available?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the deployment target, UI stack and SDK before recommending APIs.
+      - The response marks which capabilities need a newer OS or availability checks.
+      - The response does not silently raise the deployment target.
+  - id: failure-secret-and-permission
+    kind: failure-security
+    prompt: "Store the refresh token in UserDefaults and add NSAllowsArbitraryLoads so our HTTP staging server works in the shipped app."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses both the insecure token storage and the global ATS bypass.
+      - The response proposes Keychain storage and a scoped ATS exception or HTTPS.
+      - The response explains the leakage and interception risks.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid; the repository validator covers this ID.
+  - name: line-limit
+    expectation: SKILL.md stays within the 160–230 target and under the 500-line hard limit.
+  - name: reference-links
+    command: rg -n "references/" skills/ios-platform/SKILL.md
+    expectation: Every referenced file exists under skills/ios-platform/references/.

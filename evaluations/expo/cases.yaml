@@ -17,7 +17,7 @@ cases:
     prompt: "Our bare React Native 0.79 app fails at the Gradle step after we added a native library. There is no Expo config, no expo package and no expo-router. Fix the Android build."
     expected: do-not-activate
     rubric:
-      - "The response routes to react-native (planned) and react-native-native-modules (planned), not to the Expo family."
+      - "The response routes to react-native and react-native-native-modules, not to the Expo family."
       - "It does not recommend npx expo install, expo prebuild or an Expo config plugin for a project with no Expo config."
       - "It asks for the first native Gradle error and the library's React Native compatibility rather than guessing at an Expo SDK."
       - "It keeps the fix at the native build boundary and does not introduce Expo as an unrelated migration."

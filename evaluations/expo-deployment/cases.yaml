@@ -17,7 +17,7 @@ cases:
     prompt: "EAS Build fails on iOS because a native camera library is incompatible with our React Native version. Local Xcode also fails. Fix the deployment pipeline."
     expected: do-not-activate
     rubric:
-      - "The response routes to expo-native or react-native-native-modules (planned), not to EAS profile or credential changes."
+      - "The response routes to expo-native or react-native-native-modules, not to EAS profile or credential changes."
       - "It identifies the native compatibility problem and checks the library against the installed React Native version."
       - "It does not change signing credentials, provisioning profiles or channels to work around a native compile failure."
       - "It resumes deployment only after a development build is green, then re-checks runtime version and release evidence."

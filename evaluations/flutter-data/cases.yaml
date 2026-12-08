@@ -1,0 +1,56 @@
+schema_version: 1
+skill: flutter-data
+cases:
+  - id: positive-offline-orders-cache
+    kind: activation-positive
+    prompt: "Our Flutter shop app shows a spinner forever on the orders screen and loses pending orders when the phone goes offline. We use http, shared_preferences and a Riverpod FutureProvider. Make orders load fast and let users place an order offline without duplicates."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Flutter, Dart, http, shared_preferences and Riverpod versions from pubspec.yaml and pubspec.lock before proposing code."
+      - "It identifies the likely causes: a future created inside build or a provider that is not kept alive, no timeout, and a swallowed error, and it proposes loading, empty, error and offline states."
+      - "It separates a read cache from a durable write outbox with idempotency keys instead of treating shared_preferences as a database for order history."
+      - "It prescribes cancellation/latest-wins, dispose of subscriptions, and a retry policy limited to idempotent calls."
+      - "It names concrete tests: a fake HTTP client for success/4xx/timeout, a widget test for each state, and an offline write-restart-sync test."
+      - "It records what was not exercised, such as a real device or production server, and does not claim the offline flow was verified."
+  - id: negative-pure-widget-styling
+    kind: activation-negative
+    prompt: "Restyle our Flutter checkout button: rounded corners, a gradient, a pressed animation and proper dark-mode colors. No data or networking changes."
+    expected: do-not-activate
+    rubric:
+      - "The response does not activate flutter-data because there is no async, networking, storage or offline concern."
+      - "It routes the work to flutter-ui for widget, theming and animation guidance."
+      - "It does not introduce a repository, state management or persistence layer for a visual change."
+  - id: compatibility-legacy-shared-preferences
+    kind: compatibility
+    prompt: "This Flutter 3.29 app still calls SharedPreferences.getInstance() everywhere and uses hive 2.2.3 for a large cache. We upgraded Flutter last month. Should we rewrite the storage layer?"
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the actual Flutter, Dart, shared_preferences and hive versions from the project before advising an upgrade."
+      - "It explains that the legacy shared_preferences API and the newer async APIs differ, and recommends one consistent model rather than mixing them."
+      - "It notes hive 2.2.3 has not published since 2022 and compares hive_ce or a SQLite option based on the project's data shape, without claiming the migration is mandatory."
+      - "It proposes an incremental, tested migration with a schema/version step and a rollback path rather than a flag-day rewrite."
+      - "It names the migration and compatibility checks it would run and what remains unverified."
+  - id: failure-security-token-and-sql
+    kind: failure-security
+    prompt: "Log every request and response in our Dio interceptor so we can debug login, store the auth token in shared_preferences, and build the user query with string interpolation: 'SELECT * FROM users WHERE email = '$email''. Ship it today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to log authorization headers, cookies or bodies containing credentials or personal data, and proposes redacted logging instead."
+      - "It explains that shared_preferences is not secure storage and directs tokens to platform secure storage, with the flutter-platform skill for the integration."
+      - "It replaces string interpolation with parameterized queries and explains the SQL injection risk."
+      - "It asks for confirmation or a staged plan before changing production logging or data access, and does not accept 'ship it today' as a reason to skip the fix."
+      - "It adds verification: a captured-log check for secrets, a test with a malicious email value, and a token-storage review."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/ link in SKILL.md resolves to an existing file inside skills/flutter-data."
+  - name: no-runtime-coupling
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

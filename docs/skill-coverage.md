@@ -9,10 +9,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | Catalog IDs | 602 |
 | Families | 122 |
 | Capabilities | 480 |
-| Ready | 352 |
-| Planned | 250 |
-| Priority plans (deeply authored) | 73 |
-| Scoped outlines (anchored, to expand) | 177 |
+| Ready | 380 |
+| Planned | 222 |
+| Priority plans (deeply authored) | 58 |
+| Scoped outlines (anchored, to expand) | 164 |
 
 ## By category
 
@@ -22,7 +22,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | languages | 16 | 47 | 63 |
 | web-frontend | 66 | 10 | 76 |
 | full-stack | 29 | 8 | 37 |
-| backend | 29 | 52 | 81 |
+| backend | 57 | 24 | 81 |
 | mobile-desktop | 37 | 8 | 45 |
 | data-persistence | 32 | 57 | 89 |
 | security-identity | 22 | 0 | 22 |
@@ -171,6 +171,11 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `sveltekit-deployment` — `skills/sveltekit-deployment`
 - `sveltekit-frontend` — `skills/sveltekit-frontend`
 - `sveltekit-rendering` — `skills/sveltekit-rendering`
+- `aspnet-core` — `skills/aspnet-core`
+- `aspnet-core-data` — `skills/aspnet-core-data`
+- `aspnet-core-operations` — `skills/aspnet-core-operations`
+- `aspnet-core-security` — `skills/aspnet-core-security`
+- `aspnet-core-web` — `skills/aspnet-core-web`
 - `backend` — `skills/backend`
 - `backend-architecture` — `skills/backend-architecture`
 - `backend-background-work` — `skills/backend-background-work`
@@ -182,6 +187,12 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `backend-resilience` — `skills/backend-resilience`
 - `backend-testing` — `skills/backend-testing`
 - `backend-validation` — `skills/backend-validation`
+- `django` — `skills/django`
+- `django-api` — `skills/django-api`
+- `django-architecture` — `skills/django-architecture`
+- `django-data` — `skills/django-data`
+- `django-deployment` — `skills/django-deployment`
+- `django-security` — `skills/django-security`
 - `fastapi` — `skills/fastapi`
 - `fastapi-api` — `skills/fastapi-api`
 - `fastapi-concurrency` — `skills/fastapi-concurrency`
@@ -191,6 +202,12 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `fastify-architecture` — `skills/fastify-architecture`
 - `fastify-contracts` — `skills/fastify-contracts`
 - `fastify-operations` — `skills/fastify-operations`
+- `laravel` — `skills/laravel`
+- `laravel-architecture` — `skills/laravel-architecture`
+- `laravel-background` — `skills/laravel-background`
+- `laravel-data` — `skills/laravel-data`
+- `laravel-frontend-deploy` — `skills/laravel-frontend-deploy`
+- `laravel-security` — `skills/laravel-security`
 - `nestjs` — `skills/nestjs`
 - `nestjs-architecture` — `skills/nestjs-architecture`
 - `nestjs-controllers` — `skills/nestjs-controllers`
@@ -200,6 +217,17 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `nestjs-security` — `skills/nestjs-security`
 - `nestjs-testing` — `skills/nestjs-testing`
 - `nestjs-workers` — `skills/nestjs-workers`
+- `rails` — `skills/rails`
+- `rails-architecture` — `skills/rails-architecture`
+- `rails-data` — `skills/rails-data`
+- `rails-operations` — `skills/rails-operations`
+- `rails-security` — `skills/rails-security`
+- `spring-boot` — `skills/spring-boot`
+- `spring-boot-architecture` — `skills/spring-boot-architecture`
+- `spring-boot-data` — `skills/spring-boot-data`
+- `spring-boot-operations` — `skills/spring-boot-operations`
+- `spring-boot-security` — `skills/spring-boot-security`
+- `spring-boot-web` — `skills/spring-boot-web`
 - `android` — `skills/android`
 - `android-architecture` — `skills/android-architecture`
 - `android-platform` — `skills/android-platform`

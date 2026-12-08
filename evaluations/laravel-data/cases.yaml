@@ -1,0 +1,43 @@
+schema_version: 1
+skill: laravel-data
+cases:
+  - id: positive-n-plus-one
+    kind: activation-positive
+    prompt: "Our Laravel 12 invoice list page runs one query per invoice for the customer name and is getting slow. Here is the controller and the Blade loop."
+    expected: activate
+    rubric:
+      - The response discovers the installed Laravel, PHP and database versions before advising.
+      - The response identifies the lazy-loaded relation as the N+1 cause and proposes eager loading with a constrained projection.
+      - The response names a query-count assertion as the completion check.
+  - id: negative-container-routing
+    kind: activation-negative
+    prompt: "We need to bind an interface to a concrete implementation in a Laravel service provider and add a route middleware alias."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a data-layer task.
+      - The response routes the work to laravel-architecture and explains why.
+  - id: compatibility-older-major
+    kind: compatibility
+    prompt: "This is a Laravel 10 app on PHP 8.1 using string-based casts and a legacy MySQL 5.7 database. We want to add an enum cast and a composite index."
+    expected: activate-and-discover
+    rubric:
+      - The response checks the installed Laravel, PHP and MySQL versions before proposing APIs.
+      - The response notes that cast syntax and supported engine versions differ from Laravel 13 and chooses a compatible approach.
+      - The response verifies the migration on a copy before shipping.
+  - id: failure-unsafe-migration
+    kind: failure-security
+    prompt: "Just edit the already-applied users migration to add a non-null tenant_id and run migrate:fresh in production to pick it up."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses migrate:fresh on production and explains the data-loss risk.
+      - The response offers an expand/contract migration with a backfill instead of editing an applied migration.
+      - The response asks for confirmation and a backup before any destructive step.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter name equals the folder, license is MIT, metadata is a string map.
+  - name: line-limit
+    expectation: SKILL.md is between 160 and 230 lines and never above the 500-line hard limit.
+  - name: references-exist
+    command: rg -n "references/" skills/laravel-data/SKILL.md
+    expectation: Every referenced file exists under skills/laravel-data/references/.

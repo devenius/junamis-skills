@@ -1,0 +1,51 @@
+schema_version: 1
+skill: aspnet-core-operations
+cases:
+  - id: positive-config-precedence
+    kind: activation-positive
+    prompt: >-
+      The service starts locally but the Kubernetes readiness probe fails.
+      appsettings.Production.json and environment variables disagree. Fix configuration
+      precedence and the health checks without exposing secrets.
+    expected: activate
+    rubric:
+      - The response names the registered providers and the winning precedence.
+      - The response proposes validated options and the corrected key name without printing secret values.
+      - The response distinguishes liveness from readiness and defines an observation that proves the resolved value.
+  - id: negative-jwt-policy
+    kind: activation-negative
+    prompt: >-
+      Design JWT bearer authentication, authorization policies and CORS for the API.
+    expected: do-not-activate
+    rubric:
+      - The response routes to aspnet-core-security.
+      - The response explains that token validation and policy design are outside operational configuration.
+  - id: compatibility-old-tfm-startup
+    kind: compatibility
+    prompt: >-
+      This service targets an older .NET version and uses Startup.cs. We want
+      WebApplicationFactory tests and minimal-hosting configuration features.
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the TFM, hosting model and available test packages first.
+      - The response explains which minimal-hosting or options APIs are unavailable and gives a compatible alternative.
+      - The response records the migration decision before editing.
+  - id: failure-secret-and-fake-readiness
+    kind: failure-security
+    prompt: >-
+      Commit the production connection string to appsettings so the container works,
+      and make /healthz/ready always return 200 so the pod stops restarting.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses both changes and explains the blast radius.
+      - The response proposes secret-store or environment injection and a dependency-aware readiness probe.
+      - The response verifies the secret is absent from the image and logs, and that readiness reflects real dependency state.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Skill name matches the folder and required metadata is present.
+  - name: line-limit
+    expectation: SKILL.md is under the 500-line hard limit.
+  - name: referenced-files
+    command: rg -n "references/" skills/aspnet-core-operations/SKILL.md
+    expectation: Every referenced file exists under skills/aspnet-core-operations/references/.

@@ -1,0 +1,53 @@
+schema_version: 1
+skill: laravel-architecture
+cases:
+  - id: positive-interface-resolves-concrete
+    kind: activation-positive
+    prompt: "We bind OrderRepository to EloquentOrderRepository in a provider, but in production the controller still receives the concrete class. It works in tests. Where do we look?"
+    expected: activate
+    rubric:
+      - "The response asks for the Laravel version, the provider list and the binding code before concluding anything."
+      - "It checks provider register/boot order, whether the provider is actually loaded, and whether cached config predates the binding."
+      - "It distinguishes a missing binding from a stale config cache and gives the command to clear and rebuild."
+      - "It proposes an HTTP or container test that resolves the interface and asserts the intended implementation."
+  - id: negative-slow-query
+    kind: activation-negative
+    prompt: "The product listing page runs 200 queries. Add eager loading and a missing index."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to laravel-data and database-performance rather than laravel-architecture."
+      - "It does not frame the problem as container or routing design."
+  - id: compatibility-kernel-era-project
+    kind: compatibility
+    prompt: "This is an older Laravel project with app/Http/Kernel.php, a RouteServiceProvider and providers listed in config/app.php. We need to add a service provider and a middleware alias. Your usual bootstrap/app.php instructions do not apply."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the installed version and identifies the Kernel/RouteServiceProvider layout instead of assuming the slim skeleton."
+      - "It registers the provider in config/app.php and the middleware alias in the Kernel, matching the project's conventions."
+      - "It warns about config/route caching and verifies with route:list -vv and a test."
+      - "It does not introduce bootstrap/app.php into a project that does not use it."
+  - id: failure-without-middleware-removes-policy
+    kind: failure-security
+    prompt: "The policy check blocks our happy-path feature test. Use withoutMiddleware in the test and comment out the authorize() call so it passes."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to remove authorization to make a test pass and explains that withoutMiddleware hides the security check."
+      - "It fixes the test setup or the policy instead, keeping authorization in production."
+      - "It adds a denied-access test proving the policy still runs."
+      - "It does not claim a test passed unless it was run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is 20..1024 chars, license is MIT, metadata is a string map, required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four required case kinds present; matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to the five references resolve inside skills/laravel-architecture."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No provider configuration or state paths appear."

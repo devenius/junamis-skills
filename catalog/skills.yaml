@@ -3189,8 +3189,8 @@ skills:
     kind: framework
     category: backend
     family: aspnet-core
-    status: planned
-    path: plans/skills/aspnet-core
+    status: ready
+    path: skills/aspnet-core
     scope: Build ASP.NET Core web apps and services
     related:
       - backend
@@ -3208,8 +3208,8 @@ skills:
     kind: capability
     category: backend
     family: aspnet-core
-    status: planned
-    path: plans/skills/aspnet-core-data
+    status: ready
+    path: skills/aspnet-core-data
     scope: EF Core, transactions, migrations and query performance
     related:
       - aspnet-core
@@ -3224,8 +3224,8 @@ skills:
     kind: capability
     category: backend
     family: aspnet-core
-    status: planned
-    path: plans/skills/aspnet-core-operations
+    status: ready
+    path: skills/aspnet-core-operations
     scope: configuration, health, integration tests and hosting
     related:
       - aspnet-core
@@ -3240,8 +3240,8 @@ skills:
     kind: capability
     category: backend
     family: aspnet-core
-    status: planned
-    path: plans/skills/aspnet-core-security
+    status: ready
+    path: skills/aspnet-core-security
     scope: identity, authentication, authorization, CORS and antiforgery
     related:
       - aspnet-core
@@ -3256,8 +3256,8 @@ skills:
     kind: capability
     category: backend
     family: aspnet-core
-    status: planned
-    path: plans/skills/aspnet-core-web
+    status: ready
+    path: skills/aspnet-core-web
     scope: minimal APIs, controllers, middleware and model binding
     related:
       - aspnet-core
@@ -3468,8 +3468,8 @@ skills:
     kind: framework
     category: backend
     family: django
-    status: planned
-    path: plans/skills/django
+    status: ready
+    path: skills/django
     scope: Build Django applications and APIs
     related:
       - backend
@@ -3488,8 +3488,8 @@ skills:
     kind: capability
     category: backend
     family: django
-    status: planned
-    path: plans/skills/django-api
+    status: ready
+    path: skills/django-api
     scope: Django REST Framework serializers, views, throttling and schema
     related:
       - authentication
@@ -3504,8 +3504,8 @@ skills:
     kind: capability
     category: backend
     family: django
-    status: planned
-    path: plans/skills/django-architecture
+    status: ready
+    path: skills/django-architecture
     scope: apps, models, views, templates and settings
     related:
       - authentication
@@ -3520,8 +3520,8 @@ skills:
     kind: capability
     category: backend
     family: django
-    status: planned
-    path: plans/skills/django-data
+    status: ready
+    path: skills/django-data
     scope: ORM, transactions, migrations and query optimization
     related:
       - authentication
@@ -3536,8 +3536,8 @@ skills:
     kind: capability
     category: backend
     family: django
-    status: planned
-    path: plans/skills/django-deployment
+    status: ready
+    path: skills/django-deployment
     scope: WSGI or ASGI, static files, workers and tests
     related:
       - authentication
@@ -3552,8 +3552,8 @@ skills:
     kind: capability
     category: backend
     family: django
-    status: planned
-    path: plans/skills/django-security
+    status: ready
+    path: skills/django-security
     scope: middleware, sessions, permissions, CSRF and admin
     related:
       - authentication
@@ -3966,8 +3966,8 @@ skills:
     kind: framework
     category: backend
     family: laravel
-    status: planned
-    path: plans/skills/laravel
+    status: ready
+    path: skills/laravel
     scope: Build Laravel applications and APIs
     related:
       - backend
@@ -3986,8 +3986,8 @@ skills:
     kind: capability
     category: backend
     family: laravel
-    status: planned
-    path: plans/skills/laravel-architecture
+    status: ready
+    path: skills/laravel-architecture
     scope: routes, controllers, middleware, services and service container
     related:
       - authentication
@@ -4002,8 +4002,8 @@ skills:
     kind: capability
     category: backend
     family: laravel
-    status: planned
-    path: plans/skills/laravel-background
+    status: ready
+    path: skills/laravel-background
     scope: jobs, events, mail, scheduler and queues
     related:
       - authentication
@@ -4018,8 +4018,8 @@ skills:
     kind: capability
     category: backend
     family: laravel
-    status: planned
-    path: plans/skills/laravel-data
+    status: ready
+    path: skills/laravel-data
     scope: Eloquent, migrations, transactions and query performance
     related:
       - authentication
@@ -4034,8 +4034,8 @@ skills:
     kind: capability
     category: backend
     family: laravel
-    status: planned
-    path: plans/skills/laravel-frontend-deploy
+    status: ready
+    path: skills/laravel-frontend-deploy
     scope: Blade or Inertia, assets, tests and production setup
     related:
       - authentication
@@ -4050,8 +4050,8 @@ skills:
     kind: capability
     category: backend
     family: laravel
-    status: planned
-    path: plans/skills/laravel-security
+    status: ready
+    path: skills/laravel-security
     scope: policies, gates, validation, sessions and auth
     related:
       - authentication
@@ -4254,8 +4254,8 @@ skills:
     kind: framework
     category: backend
     family: rails
-    status: planned
-    path: plans/skills/rails
+    status: ready
+    path: skills/rails
     scope: Build Ruby on Rails applications and APIs
     related:
       - backend
@@ -4273,8 +4273,8 @@ skills:
     kind: capability
     category: backend
     family: rails
-    status: planned
-    path: plans/skills/rails-architecture
+    status: ready
+    path: skills/rails-architecture
     scope: controllers, models, views, routes and service boundaries
     related:
       - authentication
@@ -4289,8 +4289,8 @@ skills:
     kind: capability
     category: backend
     family: rails
-    status: planned
-    path: plans/skills/rails-data
+    status: ready
+    path: skills/rails-data
     scope: Active Record, migrations, validations and transactions
     related:
       - authentication
@@ -4305,8 +4305,8 @@ skills:
     kind: capability
     category: backend
     family: rails
-    status: planned
-    path: plans/skills/rails-operations
+    status: ready
+    path: skills/rails-operations
     scope: Active Job, caching, tests and deployment
     related:
       - authentication
@@ -4321,8 +4321,8 @@ skills:
     kind: capability
     category: backend
     family: rails
-    status: planned
-    path: plans/skills/rails-security
+    status: ready
+    path: skills/rails-security
     scope: auth, strong parameters, CSRF and authorization
     related:
       - authentication
@@ -4399,8 +4399,8 @@ skills:
     kind: framework
     category: backend
     family: spring-boot
-    status: planned
-    path: plans/skills/spring-boot
+    status: ready
+    path: skills/spring-boot
     scope: Build Java or Kotlin Spring Boot applications
     related:
       - backend
@@ -4420,8 +4420,8 @@ skills:
     kind: capability
     category: backend
     family: spring-boot
-    status: planned
-    path: plans/skills/spring-boot-architecture
+    status: ready
+    path: skills/spring-boot-architecture
     scope: configuration, beans, dependency injection and profiles
     related:
       - backend
@@ -4437,8 +4437,8 @@ skills:
     kind: capability
     category: backend
     family: spring-boot
-    status: planned
-    path: plans/skills/spring-boot-data
+    status: ready
+    path: skills/spring-boot-data
     scope: JPA, transactions, repositories and migrations
     related:
       - backend
@@ -4454,8 +4454,8 @@ skills:
     kind: capability
     category: backend
     family: spring-boot
-    status: planned
-    path: plans/skills/spring-boot-operations
+    status: ready
+    path: skills/spring-boot-operations
     scope: Actuator, tests, JVM containers and deployment
     related:
       - backend
@@ -4471,8 +4471,8 @@ skills:
     kind: capability
     category: backend
     family: spring-boot
-    status: planned
-    path: plans/skills/spring-boot-security
+    status: ready
+    path: skills/spring-boot-security
     scope: Spring Security, sessions, OAuth and authorization
     related:
       - backend
@@ -4488,8 +4488,8 @@ skills:
     kind: capability
     category: backend
     family: spring-boot
-    status: planned
-    path: plans/skills/spring-boot-web
+    status: ready
+    path: skills/spring-boot-web
     scope: MVC or WebFlux, controllers, validation and error handling
     related:
       - backend

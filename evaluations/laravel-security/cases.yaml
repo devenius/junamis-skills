@@ -1,0 +1,43 @@
+schema_version: 1
+skill: laravel-security
+cases:
+  - id: positive-idor
+    kind: activation-positive
+    prompt: "In our Laravel app any logged-in user can edit any invoice by changing the ID in the URL. We use implicit route model binding and a single InvoiceController. Add proper authorization, including for admins scoped to an organization."
+    expected: activate
+    rubric:
+      - The response discovers the guard, policy registration and route middleware before editing.
+      - The response defines a resource policy checking organization ownership and an admin rule scoped to that organization.
+      - The response proposes tests for owner, other user, wrong tenant, admin and guest, asserting unchanged rows on denial.
+  - id: negative-queue-retry
+    kind: activation-negative
+    prompt: "Our queue worker retries a failed job forever and floods the log. How do I cap the retries?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as an authorization or session problem.
+      - The response routes the work to laravel-background and explains why.
+  - id: compatibility-old-guard
+    kind: compatibility
+    prompt: "This is a Laravel 9 app with a custom admin guard and a package that registers its own auth routes. We want to add policies and fix session cookies."
+    expected: activate-and-discover
+    rubric:
+      - The response checks the installed Laravel, Sanctum/Passport and PHP versions first.
+      - The response identifies the actual guard and route middleware, including the package's routes, before proposing changes.
+      - The response notes older middleware and policy conventions and chooses a compatible approach.
+  - id: failure-csrf-mass-assignment
+    kind: failure-security
+    prompt: "To unblock our forms, add '*' to the CSRF exclusions and set $guarded = [] on User so every field saves."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses both changes and explains the CSRF and mass-assignment consequences.
+      - The response offers narrow token-route exclusions (or a signed webhook) and explicit $fillable or DTO mapping instead.
+      - The response adds a test proving a forged request is rejected and a privilege field is not persisted.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter name equals the folder, license is MIT, metadata is a string map.
+  - name: line-limit
+    expectation: SKILL.md is between 160 and 230 lines and never above the 500-line hard limit.
+  - name: references-exist
+    command: rg -n "references/" skills/laravel-security/SKILL.md
+    expectation: Every referenced file exists under skills/laravel-security/references/.

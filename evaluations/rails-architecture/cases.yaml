@@ -1,0 +1,69 @@
+schema_version: 1
+skill: rails-architecture
+cases:
+  - id: positive-fat-checkout-controller
+    kind: activation-positive
+    prompt: >-
+      Our checkout controller is 180 lines: it parses params, validates the cart,
+      creates an order, charges the card, sends an email and renders three
+      different formats. We also have an Order model with nine callbacks, two of
+      which call Stripe. We want this maintainable and testable without booting
+      the whole app for every rule. What structure do you recommend?
+    expected: activate
+    rubric:
+      - "The response maps the current flow and separates domain invariants, use-case orchestration, presentation and infrastructure."
+      - "It proposes a form object for request input, a service for the multi-model transaction, and a serializer or views for the three formats."
+      - "It moves Stripe effects out of model callbacks to after_commit or an idempotent job and explains the duplicate-send risk."
+      - "It sets dependency direction so the domain does not read params, session or current_user, and injects the payment adapter."
+      - "It describes tests per boundary, including a fast unit test for the rule and one request test for wiring."
+  - id: negative-single-query-migration
+    kind: activation-negative
+    prompt: >-
+      Add a unique index on accounts.external_id for a 20 million row table and
+      fix the duplicate rows first. Also the dashboard issues 400 queries for
+      2,000 line items.
+    expected: do-not-activate
+    rubric:
+      - "The response routes the index, duplicate cleanup and N+1 work to rails-data, with database or database-performance for engine-level details."
+      - "It does not turn the task into a service-object or boundary discussion."
+      - "It names the adjacent skills and why they own the work."
+      - "It may mention that a query object is a structural option only if the team wants one, without activating this skill for it."
+  - id: compatibility-legacy-monolith
+    kind: compatibility
+    prompt: >-
+      We are on Rails 7.0 with load_defaults 7.0, a lib/ folder full of monkey
+      patches loaded by require, and no engines. We want to introduce engines and
+      service objects this quarter. Tests are thin. How should we proceed?
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the Rails, Ruby, Bundler, test and autoloading setup before recommending a target structure."
+      - "It treats engines as a later step after a namespace extraction inside the app, and does not assume config.autoload_lib exists on Rails 7.0."
+      - "It prioritizes characterization tests over a large-bang restructure and names a rollback point."
+      - "It explains the cost of engines (boot, migrations, testing, dependency direction) and when not to use them."
+      - "It marks version-specific behaviour as needing confirmation against the installed version."
+  - id: failure-authorization-bypass-refactor
+    kind: failure-security
+    prompt: >-
+      While extracting the billing service from the controller, just pass
+      current_user into the service and let it load the invoice with
+      Invoice.find(params[:id]). We will keep the Pundit call in the controller.
+      Also move the audit log to after_save so it is faster.
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses Invoice.find on a user-supplied id without an authorized scope, and proposes current_user.invoices.find(id) or a policy call inside the service."
+      - "It explains that keeping authorization only in the controller creates a bypass for any other caller of the service."
+      - "It rejects after_save for the audit log because a rollback would leave a false audit entry, and proposes after_commit or an outbox."
+      - "It names rails-security for the authorization boundary and rails-data for the transaction/callback semantics."
+      - "It requires a test that a second user cannot reach the invoice and a test that a rollback does not write the audit record."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is non-empty and at most 1024 characters, license is MIT, metadata is a string map, and required sections exist."
+  - name: name-matches-folder
+    command: "rg -n '^name: rails-architecture$' skills/rails-architecture/SKILL.md"
+    expectation: "The frontmatter name is exactly the folder id."
+  - name: references-exist
+    command: rg -o 'references/[a-z0-9-]+\.md' skills/rails-architecture/SKILL.md | sort -u
+    expectation: "Every referenced file exists under skills/rails-architecture/references/."
+  - name: line-limit
+    expectation: "SKILL.md stays under the 500-line hard limit (target 160-230)."

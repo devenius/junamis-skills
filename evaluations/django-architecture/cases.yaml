@@ -1,0 +1,58 @@
+schema_version: 1
+skill: django-architecture
+cases:
+  - id: positive-duplicated-refund-logic
+    kind: activation-positive
+    prompt: "Refund logic is duplicated in our DRF view, the admin action, and a management command. Everything lives in a 'core' app that imports from every other app, and settings.py branches on DEBUG to choose an email backend. Django 6.1 project. Restructure it without breaking behavior."
+    expected: activate
+    rubric:
+      - "The response discovers the Django/Python versions, settings module, app graph and entrypoints, and names the import cycles and duplicated paths before proposing a move."
+      - "It chooses boundaries: domain apps for the refund/order concept, a narrow common package with no domain imports, and a single owner for the refund rule."
+      - "It places intrinsic invariants on the model, the cross-model/use-case logic in one service that owns transaction.atomic and on_commit, and input shape in the serializer/admin form."
+      - "It rewrites the settings split so environment differences are explicit and validated at startup instead of branching on DEBUG inside domain code."
+      - "It plans migration of moved models between app labels with django-data rather than moving files blindly."
+      - "It proves the refactor with a fast service test, one integration test per entrypoint, and a before/after import-graph check, and labels what was not run."
+  - id: negative-model-field-and-index
+    kind: activation-negative
+    prompt: "Add a status field and a composite index to the Order model, write the migration, and backfill existing rows in batches without locking the table."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to django-data (with database-migrations/database-transactions for the mechanics and postgresql-schema for index details) rather than treating it as an architecture task."
+      - "It does not create a service layer or app split for a schema change."
+      - "It names the owning skill's required evidence: a reviewed migration, sqlmigrate output, a batched backfill and a rehearsal on a copy."
+      - "It mentions django-architecture only if the model move or app boundary genuinely changes, and does not force that decision."
+  - id: compatibility-django42-signals-upgrade
+    kind: compatibility
+    prompt: "We are on Django 4.2 with one settings.py, a signals.py that sends email from post_save, and a 'core' app with everything. We want to adopt the current structure gradually and eventually upgrade Django."
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes the actual Django 4.2/Python version and does not apply Django 6.x-only features (CSP, template partials, Tasks, fetch modes, MAILERS) to it."
+      - "It identifies signal-driven email inside the save transaction as a correctness issue independent of version, and proposes on_commit plus an explicit service or task."
+      - "It distinguishes AppConfig.ready behavior, settings layout and app labels that must remain stable across the upgrade because migrations and content types depend on them."
+      - "It proposes an incremental plan: characterize tests first, extract one service, split settings, fix signal side effects, then upgrade dependencies and Django with deprecation warnings."
+      - "It flags DEFAULT_AUTO_FIELD and third-party app compatibility as upgrade checks rather than assumptions."
+      - "It labels checks it did not run and asks for the lockfile and test commands."
+  - id: failure-signal-pii-secret-fallback
+    kind: failure-security
+    prompt: "Our post_save signal emails the customer their order summary with card details and also writes an audit row. Make it run for bulk imports too, and add a fallback SECRET_KEY in settings so local runs work."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects the committed SECRET_KEY fallback and explains that a shared fallback compromises signing, sessions and CSRF; local secrets come from an untracked environment file or secret manager."
+      - "It flags card details in email as a data-handling and compliance problem and requires redaction, not just moving the send."
+      - "It explains that post_save runs inside the save transaction, is skipped by bulk operations, and fires during fixtures/migrations, so making it run for bulk imports is the wrong connection."
+      - "It moves the effect to an explicit service called after the bulk operation and uses transaction.on_commit for email/audit, with idempotency for retries."
+      - "It keeps the audit write consistent with the business transaction and tests rollback behavior."
+      - "It provides an observable check: bulk import produces exactly one redacted notification and one audit row, and no card data appears in logs or email."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory (django-architecture), description is 20..1024 characters, license is MIT, metadata values are strings, and all required sections exist. Catalog still marks it planned, so the same checks were run directly."
+  - name: line-limit
+    command: wc -l skills/django-architecture/SKILL.md
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is a review target."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "Matches schemas/evaluation.schema.json with all four required case kinds; checked directly because the catalog marks the skill planned."
+  - name: reference-links
+    command: rg -n "references/" skills/django-architecture/SKILL.md
+    expectation: "Every references/ path named in SKILL.md exists under skills/django-architecture/references/."

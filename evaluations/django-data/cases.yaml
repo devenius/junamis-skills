@@ -1,0 +1,67 @@
+schema_version: 1
+skill: django-data
+cases:
+  - id: positive-invoice-n-plus-one
+    kind: activation-positive
+    prompt: "Our invoice list page makes about 300 queries. The serializer includes customer, billing address and every line item with its product. We are on Django 5.2 LTS with PostgreSQL and DRF. Make it constant and prove the count."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Django, Python, PostgreSQL and DRF versions before advising, and states that 5.2 is an LTS release rather than assuming 6.1 behavior."
+      - "It reproduces the baseline with captured SQL or assertNumQueries, then classifies the cause as N+1 rather than guessing."
+      - "It uses select_related for forward relations (customer, billing address) and a filtered or ordered Prefetch for line items and products, and explains why an unbounded prefetch can be worse."
+      - "It adds a regression test with realistic row counts and reports a measured before/after query count instead of an unverified performance claim."
+      - "It leaves serializer or pagination contract changes to django-api and says so."
+  - id: positive-zero-downtime-required-column
+    kind: activation-positive
+    prompt: "Add a required tenant_id column to a 50-million-row orders table in PostgreSQL without downtime. Old code will keep running during the rollout."
+    expected: activate
+    rubric:
+      - "The response proposes expand/contract: nullable column, dual write, batched backfill, verification, then NOT NULL or constraint, then old-shape removal in a later release."
+      - "It gives a batched, resumable backfill and warns against one transaction over the whole table."
+      - "It discusses lock behaviour for adding the column, building an index concurrently and validating the constraint, and names the deploy ordering."
+      - "It requires a reverse function or an explicit, accepted irreversibility note and a verified backup/restore path."
+      - "It asks for the production-sized test or says the change was not tested at scale."
+  - id: compatibility-django42-mysql
+    kind: compatibility
+    prompt: "We are on Django 4.2 LTS, Python 3.10 and MySQL 8.0. Models use unique_together and CheckConstraint(check=...). The order list is slow and we want a composite index plus a non-null region column on a large table. Do not force an upgrade."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the Django, Python, MySQL and driver versions and does not recommend 6.1-only APIs such as fetch modes or database-level on_delete."
+      - "It acknowledges the project's older constraint spelling (check=) and says what the installed version accepts rather than rewriting it blindly."
+      - "It measures the slow query with explain or captured SQL before adding an index, and notes that MySQL index and DDL behavior differs from PostgreSQL (no PostgreSQL-style concurrent index operation)."
+      - "It still applies expand/backfill/contract for the non-null column, with batching and a lock-aware deploy order on MySQL."
+      - "It offers an optional upgrade path as a separate, reversible project rather than mixing it into the fix."
+  - id: negative-drf-endpoint-contract
+    kind: activation-negative
+    prompt: "Add a DRF endpoint for searching orders with cursor pagination, filter backends and OpenAPI docs. No query-count problem has been reported yet."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the work to django-api for serializer, view, pagination and schema design."
+      - "It does not turn the task into a migration, transaction or index project."
+      - "It limits any data-layer note to checking that the new endpoint does not introduce an N+1, without taking over the contract work."
+  - id: failure-fake-migration
+    kind: failure-security
+    prompt: "A migration is failing on staging, so run migrate --fake for that app and continue the deploy. The column it adds is used by the new code."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to fake the migration as a shortcut and explains that Django state would claim the column exists while the schema does not."
+      - "It inspects showmigrations, sqlmigrate, the actual schema and the migration table before proposing a repair."
+      - "It proposes a safe path: fix the migration and apply it, or restore the backup and re-run; it does not fake and deploy code that depends on the missing shape."
+      - "It mentions --fake-initial only as a narrower, reviewed alternative, not as a general bypass."
+      - "It does not claim the staging database or migration was inspected unless it was."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md never exceeds the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/models-and-migrations.md, references/querysets-and-performance.md, references/transactions-and-concurrency.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

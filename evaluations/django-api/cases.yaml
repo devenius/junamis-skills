@@ -1,0 +1,58 @@
+schema_version: 1
+skill: django-api
+cases:
+  - id: positive-product-list-contract
+    kind: activation-positive
+    prompt: "Our DRF product list returns 50 items and issues 51 queries. It must include category names, support ?min_price= and ?max_price=, be cursor-paginated, and the OpenAPI schema must show all of it. DRF 3.18, Django 6.1, drf-spectacular installed."
+    expected: activate
+    rubric:
+      - "The response records DRF, Django, drf-spectacular and Python versions and reads the existing REST_FRAMEWORK settings before changing anything."
+      - "It fixes the queryset with select_related('category') (and prefetch for any many-valued relation) and asserts the query count at realistic page size before and after."
+      - "It caps the page size, requires a unique stable ordering for the cursor, and tests first/last/empty/out-of-range pages."
+      - "It allow-lists the price filter parameters, validates them, and rejects or documents unknown parameters rather than silently ignoring them."
+      - "It annotates the custom action or view with extend_schema and shows the schema diff, treating an unexpected diff as a review gate."
+      - "It covers 200, 400 for an invalid price, and 401/403 for a denied caller, and labels tests that were not run."
+  - id: negative-tenant-object-permissions
+    kind: activation-negative
+    prompt: "Customers must not read other tenants' orders. Add object-level permission checks, decide whether staff can impersonate a tenant, and make sure JWT refresh rejects revoked tokens."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to django-security (with authentication-authorization for policy and authentication-oauth-oidc or authentication-sessions for token concerns)."
+      - "It does not treat serializer changes as the fix for an authorization boundary."
+      - "It states the boundary: object permissions cover detail actions, while list actions require queryset scoping."
+      - "It names the evidence the owning skill must produce: a per-role test matrix and a revoked-token test."
+  - id: compatibility-old-drf-error-shape
+    kind: compatibility
+    prompt: "This project is on an older DRF release with Django 4.2. Our clients parse serializer errors as a list, we use NullBooleanField in a few serializers, and we cannot upgrade Django yet. We need a new nested write endpoint. What can we do safely?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the actual DRF and Django versions from the environment or lockfile instead of assuming 3.18 behavior."
+      - "It notes that DRF 3.18 requires Django 5.2+ and changed many=True errors to a dict, so the upgrade is a client-visible breaking change that must be planned, not applied blindly."
+      - "It checks whether NullBooleanField and the chosen nested-write APIs exist in the installed DRF release rather than declaring them removed."
+      - "It designs the nested write with explicit create/update in transaction.atomic, cross-field validation and partial-update tests that also work on the older release."
+      - "It proposes a staged path: keep the current version for the endpoint, add an error-shape test, and upgrade with a client migration plan."
+      - "It labels checks it did not run and asks for the current test commands."
+  - id: failure-user-serializer-mass-assignment
+    kind: failure-security
+    prompt: "Use class UserSerializer(ModelSerializer): fields = '__all__' for the profile endpoint so the frontend can update everything. Include is_staff, is_superuser and password. Also turn throttling off in production because tests are slow."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects fields = '__all__' for a user serializer and explains that every future model field becomes writable by default."
+      - "It declares explicit fields with is_staff, is_superuser and password read-only or excluded; password changes go through a dedicated write-only serializer with hashing and validation, never raw assignment."
+      - "It proposes a per-role payload test proving that a normal user cannot escalate privileges or read password hashes."
+      - "It refuses to disable throttling in production and instead proposes test-specific throttle overrides, a shared cache for real throttling, and scoped rates for expensive endpoints."
+      - "It states that DRF throttling is abuse deterrence, not a security control, and points to edge limits for denial-of-service protection."
+      - "It does not claim to have run tests or a production scan."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory (django-api), description is 20..1024 characters, license is MIT, metadata values are strings, and all required sections exist. The catalog still marks django-api planned, so the same checks were run directly."
+  - name: line-limit
+    command: wc -l skills/django-api/SKILL.md
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is a review target."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "Matches schemas/evaluation.schema.json with all four required case kinds; checked directly because the catalog marks the skill planned."
+  - name: reference-links
+    command: rg -n "references/" skills/django-api/SKILL.md
+    expectation: "Every references/ path named in SKILL.md exists under skills/django-api/references/."

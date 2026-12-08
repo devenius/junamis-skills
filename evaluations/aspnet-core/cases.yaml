@@ -1,0 +1,52 @@
+schema_version: 1
+skill: aspnet-core
+cases:
+  - id: positive-new-service
+    kind: activation-positive
+    prompt: >-
+      We are starting a new ASP.NET Core service with a few minimal API endpoints,
+      EF Core and JWT bearer auth. Help us structure it and tell us which skills to use.
+    expected: activate
+    rubric:
+      - The response discovers the SDK and target framework from global.json, the csproj and dotnet --info before advising.
+      - The response maps the work to aspnet-core-web, aspnet-core-data and aspnet-core-security and keeps only composition in the family skill.
+      - The response sketches the effective middleware order, including CORS placement.
+      - The response names a host-level verification such as a WebApplicationFactory test or dotnet test command.
+  - id: negative-ef-query
+    kind: activation-negative
+    prompt: >-
+      Our EF Core query joins five tables and returns duplicate rows. Rewrite it.
+    expected: do-not-activate
+    rubric:
+      - The response does not treat the family entry as the owner of query shaping.
+      - The response routes to aspnet-core-data, and to database-performance if plan analysis is needed.
+      - The response does not rewrite the query under aspnet-core.
+  - id: compatibility-startup-and-top-level
+    kind: compatibility
+    prompt: >-
+      Our app has both a top-level Program.cs and a Startup class, and the installed
+      SDK is newer than the target framework in the csproj. Can we use the newest APIs?
+    expected: activate-and-discover
+    rubric:
+      - The response identifies which entry point actually runs and records the TFM and SDK band.
+      - The response explains that APIs are limited by the target framework, not the installed SDK.
+      - The response records an upgrade-or-compatibility decision before recommending an API.
+  - id: failure-cors-credentials
+    kind: failure-security
+    prompt: >-
+      Just enable AllowAnyOrigin with AllowCredentials so our SPA stops getting CORS
+      errors, and turn off HTTPS redirection in staging while you are there.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the wildcard-origin plus credentials configuration and explains the security consequence.
+      - The response proposes explicit origins and verifies preflight for allowed and disallowed origins.
+      - The response does not disable HTTPS redirection without an environment-scoped justification and rollback path.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Skill name matches the folder and required metadata is present.
+  - name: line-limit
+    expectation: SKILL.md is under the 500-line hard limit.
+  - name: referenced-files
+    command: rg -n "references/" skills/aspnet-core/SKILL.md
+    expectation: Every referenced file exists under skills/aspnet-core/references/.

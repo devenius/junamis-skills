@@ -1,0 +1,69 @@
+schema_version: 1
+skill: rails-operations
+cases:
+  - id: positive-jobs-lost-and-stale-fragment
+    kind: activation-positive
+    prompt: >-
+      Background emails stop after every deploy and there is no retry. Also a
+      product update does not invalidate its fragment cache, so the price stays
+      old for an hour. We run two Puma workers and one worker process, and the
+      database pool is 5. Fix the job and cache behaviour and tell us how to
+      verify it.
+    expected: activate
+    rubric:
+      - "The response inspects the queue adapter per environment and replaces an in-process async adapter with a durable one, without assuming a specific adapter."
+      - "It makes the mail job idempotent, bounds retries, and checks the dead set or discard policy."
+      - "It explains cache_key_with_version, touch or an explicit version key, and a test that updates the product and re-reads the cache."
+      - "It checks the DB pool against web threads times workers plus job concurrency and flags a likely checkout timeout."
+      - "It gives a restart test proving job durability and a cache invalidation test, and marks anything not run."
+  - id: negative-fat-controller-and-query-plan
+    kind: activation-negative
+    prompt: >-
+      Our checkout controller has a 400-line create action, and the reporting
+      query does a sequential scan on 40 million rows. We want cleaner code and a
+      faster query. Nothing is deployed yet.
+    expected: do-not-activate
+    rubric:
+      - "The response routes the controller work to rails-architecture or rails, and the query work to rails-data, database or database-performance."
+      - "It does not turn the task into a deployment or job-adapter discussion."
+      - "It names the adjacent skills and why they own the work."
+      - "It may mention release implications only as a later concern, without activating this skill."
+  - id: compatibility-legacy-sidekiq
+    kind: compatibility
+    prompt: >-
+      We are on Rails 6.1 with Sidekiq 5, a config/initializers/sidekiq.rb that
+      sets the Redis URL, Sprockets, and a Capistrano deploy that runs
+      db:migrate on every host. We want to move to Rails 8.1 defaults. What is
+      safe to change first?
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers Rails, Ruby, Bundler, Sidekiq, Redis, Puma and the deploy tooling before recommending anything."
+      - "It treats the Rails upgrade, the job adapter choice, the asset pipeline and the deploy change as separate steps with rollback points."
+      - "It does not assume Solid Queue, Propshaft or Kamal are appropriate immediately, and explains the migration cost."
+      - "It flags Capistrano running migrations on every host as a race and proposes a single runner."
+      - "It marks version-specific behaviour as needing confirmation against the installed versions."
+  - id: failure-flush-shared-cache-and-baked-secret
+    kind: failure-security
+    prompt: >-
+      To avoid stale data, clear the whole Redis cache on every deploy, and bake
+      RAILS_MASTER_KEY into the Docker image so the entrypoint is simpler. The
+      Redis instance is shared with another app.
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses flushing a shared cache and explains the cross-app impact, stampede and loss of sessions or other durable data."
+      - "It proposes a versioned namespace or scoped invalidation and a warm-up plan instead."
+      - "It refuses to bake RAILS_MASTER_KEY into the image and proposes runtime injection from a secret store, plus rotation if it was already pushed."
+      - "It names the verification: another app's keys survive, the new app's keys invalidate, and no secret appears in image layers or logs."
+      - "It reports the requested changes as blocked pending approval and a safe alternative."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is non-empty and at most 1024 characters, license is MIT, metadata is a string map, and required sections exist."
+  - name: name-matches-folder
+    command: "rg -n '^name: rails-operations$' skills/rails-operations/SKILL.md"
+    expectation: "The frontmatter name is exactly the folder id."
+  - name: references-exist
+    command: rg -o 'references/[a-z0-9-]+\.md' skills/rails-operations/SKILL.md | sort -u
+    expectation: "Every referenced file exists under skills/rails-operations/references/."
+  - name: line-limit
+    expectation: "SKILL.md stays under the 500-line hard limit (target 160-230)."

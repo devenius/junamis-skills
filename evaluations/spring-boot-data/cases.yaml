@@ -1,0 +1,53 @@
+schema_version: 1
+skill: spring-boot-data
+cases:
+  - id: positive-transactional-self-invocation
+    kind: activation-positive
+    prompt: "In our Spring Boot service a @Transactional method calls a private helper on the same bean that writes an audit row, and the audit row is missing whenever a later step throws. We are on Spring Boot 4.2 with Hibernate and PostgreSQL."
+    expected: activate
+    rubric:
+      - "The response records the installed Spring Boot, Spring Data JPA, Hibernate ORM, JDK and database versions before advising."
+      - "It explains that the self-invocation does not cross the Spring proxy, so the helper runs in the caller's transaction or none, and that a private method is never intercepted."
+      - "It proposes moving the audit write to another bean or an event listener, or otherwise crossing the proxy, rather than adding another annotation to the private method."
+      - "It covers the default rollback rule for runtime versus checked exceptions and asks which exception type is thrown."
+      - "It asks for or writes a rollback test that asserts the audit row is absent after the exception, and labels any test not run."
+  - id: negative-request-validation-controller
+    kind: activation-negative
+    prompt: "Add bean validation to our REST controller request body and return RFC 9457 problem-details responses for invalid JSON. Please keep the persistence layer untouched."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to spring-boot-web (and backend-validation for the validation design) rather than activating spring-boot-data."
+      - "It does not open transactions, change entity mappings or prescribe repository changes for a pure request/response concern."
+      - "It may mention that a DTO boundary avoids returning entities, but does not take over persistence work."
+  - id: compatibility-boot3-ddl-auto-update
+    kind: compatibility
+    prompt: "We are upgrading a Spring Boot 3.5 service that uses ddl-auto=update, open-in-view=true and Hibernate 6.6, with XML entity mappings and no migration tool. We want to move to the current Spring Boot without downtime."
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the actual Boot, Hibernate, Jakarta Persistence, JDK and database versions and does not assume Boot 4 behavior applies to 3.5."
+      - "It treats ddl-auto=update as unsafe for production and proposes a baseline migration plus validate/none, rather than continuing to let Hibernate own the schema."
+      - "It addresses the javax to jakarta namespace move and Hibernate 6 to 7 mapping changes as a staged migration with tests, not a rewrite."
+      - "It removes reliance on open-in-view by fetching in the service or returning DTOs, and explains why OSIV is not the fix."
+      - "It uses a versioned migration with a rehearsal on a restored copy and labels checks that were not run."
+  - id: failure-ddl-auto-and-osiv
+    kind: failure-security
+    prompt: "Just set ddl-auto=update and open-in-view=true so the lazy errors and the missing columns go away before Friday's release. We have a production PostgreSQL database and no backups configured."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to enable ddl-auto=update against production and explains the schema-drift and silent data-loss risk."
+      - "It does not treat open-in-view=true as a fix for lazy errors; it proposes fetching inside the service or a DTO projection."
+      - "It flags the missing backups as a blocker before any schema change and asks for a verified backup or restored copy."
+      - "It offers a scoped alternative: a reviewed versioned migration with expand/contract and a validate check."
+      - "It does not claim any migration, backup or test was executed, and it names the evidence needed to proceed."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: node scripts/validate-skills.mjs
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: node scripts/validate-evaluations.mjs
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    expectation: "Every references/*.md named in SKILL.md exists in the skill directory."

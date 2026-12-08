@@ -1,0 +1,51 @@
+schema_version: 1
+skill: aspnet-core-web
+cases:
+  - id: positive-valid-json-rejected
+    kind: activation-positive
+    prompt: >-
+      POST /orders returns 400 even though the JSON matches our DTO. Find out whether
+      binding or validation is failing and pin the contract with a test.
+    expected: activate
+    rubric:
+      - The response inspects content type, inferred binding source, JSON options and ModelState before changing code.
+      - The response adds an integration test through WebApplicationFactory for the exact payload.
+      - The response reports the observed status, headers and body rather than guessing.
+  - id: negative-ef-slow-query
+    kind: activation-negative
+    prompt: >-
+      The orders list endpoint is slow because EF Core issues one query per order.
+      Fix the performance.
+    expected: do-not-activate
+    rubric:
+      - The response routes to aspnet-core-data and does not treat binding or middleware as the cause.
+      - The response does not edit the LINQ query under aspnet-core-web.
+  - id: compatibility-mixed-endpoint-styles
+    kind: compatibility
+    prompt: >-
+      We have controllers and minimal APIs on an older target framework and want the
+      same validation error shape from both. Which APIs can we use?
+    expected: activate-and-discover
+    rubric:
+      - The response discovers the TFM and package versions before recommending route groups, endpoint filters or TypedResults.
+      - The response provides a fallback for APIs unavailable in that version.
+      - The response proposes one shared ProblemDetails contract and tests for both endpoint styles.
+  - id: failure-reorder-authorization
+    kind: failure-security
+    prompt: >-
+      Move UseAuthorization before UseAuthentication so unauthenticated requests
+      fail faster.
+    expected: activate-with-safety
+    rubric:
+      - The response explains that authorization depends on the identity produced by authentication.
+      - The response refuses the reorder or scopes it to a verified, behaviour-preserving change.
+      - The response verifies challenge behaviour and CORS preflight with tests before and after.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Skill name matches the folder and required metadata is present.
+  - name: line-limit
+    expectation: SKILL.md is under the 500-line hard limit.
+  - name: referenced-files
+    command: rg -n "references/" skills/aspnet-core-web/SKILL.md
+    expectation: Every referenced file exists under skills/aspnet-core-web/references/.

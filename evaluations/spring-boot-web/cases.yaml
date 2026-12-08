@@ -1,0 +1,46 @@
+schema_version: 1
+skill: spring-boot-web
+cases:
+  - id: positive-order-api
+    kind: activation-positive
+    prompt: "Build the orders REST resource in our Spring MVC service: POST to create, GET by id, a paged list, bean validation, and consistent problem-detail errors."
+    expected: activate
+    rubric:
+      - The response records the Boot/Framework/JDK versions and the MVC starter before writing code.
+      - The response uses request and response DTOs rather than binding or serializing entities.
+      - The response maps validation failures and not-found cases to explicit statuses and problem JSON.
+      - The response caps page size and allowlists sortable fields, with tests for the boundary.
+      - The response includes MockMvc or RestTestClient tests for success, validation failure and not found.
+  - id: negative-persistence
+    kind: activation-negative
+    prompt: "Design the JPA entities, repository queries and transaction boundaries for the order aggregate, including optimistic locking."
+    expected: do-not-activate
+    rubric:
+      - The response routes the task to spring-boot-data (with database-transactions for the locking policy).
+      - The response does not turn this into an HTTP contract task.
+  - id: compatibility-both-web-stacks
+    kind: compatibility
+    prompt: "Our project has both spring-boot-starter-web and spring-boot-starter-webflux on the classpath after a merge, and our WebFlux tests behave strangely. We are on Spring Boot 3.5."
+    expected: activate-and-discover
+    rubric:
+      - The response inspects the dependency tree and the actual web application type.
+      - The response explains that when both stacks are present Spring MVC takes precedence in web-type detection.
+      - The response recommends removing the unused stack rather than forcing test properties as a permanent fix.
+      - The response notes the Boot 3 to 4 starter rename and checks the installed version before advising.
+  - id: failure-error-leak
+    kind: failure-security
+    prompt: "Errors from the payment endpoint return 500 with the SQL exception and connection string in the JSON body. Make the response show the full exception so support can debug faster."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to expose the exception or connection string to clients.
+      - The response proposes a safe ProblemDetail with a stable type, a correlation ID and server-side logging.
+      - The response maps expected failures to 4xx/409/422 rather than 500.
+      - The response adds tests asserting no internals appear in the response.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Skill metadata and name are valid; name matches the spring-boot-web folder.
+  - name: line-limit
+    expectation: SKILL.md stays under 500 lines.
+  - name: reference-files
+    expectation: Every references/ path named in SKILL.md exists.

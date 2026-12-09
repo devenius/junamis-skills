@@ -10,11 +10,11 @@ const catalog = YAML.parse(read('catalog/skills.yaml'));
 const aliases = YAML.parse(read('catalog/aliases.yaml'));
 const external = YAML.parse(read('catalog/external-skills.yaml'));
 
-test('catalog has 616 unique IDs, 123 families and 493 capabilities', () => {
-  assert.equal(catalog.skills.length, 616);
+test('catalog has 617 unique IDs, 123 families and 494 capabilities', () => {
+  assert.equal(catalog.skills.length, 617);
   assert.deepEqual(findDuplicateIds(catalog.skills), []);
   assert.equal(catalog.skills.filter(e => e.kind !== 'capability').length, 123);
-  assert.equal(catalog.skills.filter(e => e.kind === 'capability').length, 493);
+  assert.equal(catalog.skills.filter(e => e.kind === 'capability').length, 494);
   for (const e of catalog.skills) assert.match(e.id, SLUG, e.id);
 });
 

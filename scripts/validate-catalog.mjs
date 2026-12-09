@@ -18,9 +18,9 @@ for (const e of catalog.skills) {
   byId.set(e.id, e);
   if (e.kind !== 'capability') familyIds.add(e.id);
 }
-if (catalog.skills.length !== 616) errors.push(`expected 616 entries, found ${catalog.skills.length}`);
+if (catalog.skills.length !== 617) errors.push(`expected 617 entries, found ${catalog.skills.length}`);
 if (familyIds.size !== 123) errors.push(`expected 123 families, found ${familyIds.size}`);
-if (catalog.skills.filter(e => e.kind === 'capability').length !== 493) errors.push(`expected 493 capabilities, found ${catalog.skills.filter(e => e.kind === 'capability').length}`);
+if (catalog.skills.filter(e => e.kind === 'capability').length !== 494) errors.push(`expected 494 capabilities, found ${catalog.skills.filter(e => e.kind === 'capability').length}`);
 
 for (const e of catalog.skills) {
   for (const err of schemaErrors(schemas.skills, { schema_version: 1, skills: [e] })) errors.push(`${e.id}: ${err}`);

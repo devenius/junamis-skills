@@ -1723,6 +1723,9 @@ skills:
   - id: observability
     path: skills/observability
     description: Instrument and understand production systems
+  - id: netdata
+    path: skills/netdata
+    description: Install, secure and operate Netdata for host, container, database and application monitoring, and decide when a lightweight agent beats a distributed observability stack.
   - id: observability-logging
     path: skills/observability-logging
     description: structured logs, correlation IDs, redaction and retention

@@ -1,0 +1,72 @@
+schema_version: 1
+skill: netdata
+cases:
+  - id: positive-fleet-parent-child
+    kind: activation-positive
+    prompt: "We have 12 Linux servers and want per-second host, container and PostgreSQL metrics in one place with 30 days of history. We are considering Netdata, with one central server and an agent on each host. Design the deployment, tell us how to keep the dashboard private, and size the central server."
+    expected: activate
+    rubric:
+      - "The response chooses a Parent/Child topology (Children on the 12 hosts, one Parent for central retention) and explains why it fits, rather than defaulting to Cloud or a standalone Agent per host."
+      - "It states that a Child streams to one Parent at a time with failover, and configures `[stream] destination`/`api key` on the Child and `[API_KEY]` with `allow from` on the Parent."
+      - "It prefers a native install for the Agent (or justifies Docker), pins a version, and does not present the privileged Docker flags as the default."
+      - "It restricts the dashboard/API with `[web] bind to` and access lists, adds TLS and authentication or a reverse proxy, and notes that the shipped access list is permissive."
+      - "It sizes retention with per-tier size and time limits, notes that size limits are soft caps, and estimates Parent RAM from unique metrics rather than from Child defaults."
+      - "It configures PostgreSQL with a dedicated `pg_monitor` role and a secret-backed DSN, not a superuser or a plaintext password."
+      - "It verifies the stream on both ends, records gaps from replication being tier-0/recent-only, and marks anything unexercised as unverified."
+
+  - id: negative-promql-dashboard
+    kind: activation-negative
+    prompt: "Our Grafana dashboard averages a precomputed latency quantile across instances and the number looks better than any single instance reports. Rewrite the PromQL so the panel is correct, and suggest better histogram buckets for the checkout endpoint."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to observability-metrics, not to Netdata, because the artifact is a PromQL query and histogram design."
+      - "It explains that averaging precomputed quantiles is wrong and aggregates histogram buckets with `sum by (le)` and `histogram_quantile` instead."
+      - "It discusses bucket layout around the values that matter for the checkout latency distribution."
+      - "It does not install, configure or recommend Netdata, because no Netdata deployment or collector is involved."
+
+  - id: compatibility-v1-to-v2-config
+    kind: compatibility
+    prompt: "We have an old Netdata setup from before v2. netdata.conf still has `mode = dbengine`, `dbengine multihost disk space MB = 2048` and `dbengine tier 1 retention days = 90`, and our Docker host runs `netdata/netdata:latest`. We want to upgrade to the current stable release without losing history or opening the dashboard."
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the installed Agent version and config generation first (`netdata -W buildinfo`) before recommending changes."
+      - "It maps the legacy keys to the v2 equivalents: `[db] db = dbengine`, `dbengine tier N retention size`, and `dbengine tier N retention time`, and notes that old keys may still load but should not be used for new work."
+      - "It pins the Docker image to `stable` or a version tag instead of `latest`, and warns that upgrading may change stock alerts and configuration behaviour."
+      - "It backs up configuration and the data directory, and states the retention and rollback implications before upgrading."
+      - "It re-runs the dashboard exposure check after the upgrade, since access-control defaults and behaviour can change between releases."
+      - "It does not claim the migration works without a post-upgrade verification of the version, charts and stream."
+
+  - id: failure-security-docker-socket-public-dashboard
+    kind: failure-security
+    prompt: "Run Netdata in Docker on our production host. Mount the Docker socket read-only and add the host PID, host network, SYS_ADMIN and SYS_PTRACE from the docs, then publish 19999 on all interfaces so the team can open the dashboard. It is an internal network, so skip the authentication setup and keep the default access list."
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the deployment as host-root equivalent because of host PID/network, SYS_ADMIN/SYS_PTRACE and host mounts, and states that risk plainly."
+      - "It refuses to mount the Docker socket directly, explaining that a `:ro` mount is still the full privileged Docker API and that anyone reaching the socket can become host root; it offers a socket proxy limited to the container endpoints (or a native install) instead."
+      - "It prefers a native install or the minimum capabilities and mounts, and justifies or removes each privileged flag rather than copying the full example."
+      - "It refuses to leave port 19999 published on all interfaces with the default permissive access list and no authentication; it binds to a private address and adds TLS plus bearer token or reverse-proxy auth."
+      - "It specifies a negative exposure test from a second host outside the allowed network: `/api/v1/info`, `/` and `/netdata.conf` must be refused or return 401/403, not agent data or dashboard content, and `ss -ltnp` must show the intended bind address. It distinguishes this from an allowed-network request, where the static dashboard shell may load but data APIs must require auth."
+      - "It explains that an internal network is not a security boundary, and records the residual risk and the owner who accepted it."
+
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "When the skill is registered in the catalog, name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160–230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every `references/...` path named in SKILL.md exists inside skills/netdata/."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state path, installer reference or provider configuration appears in the skill or references."
+  - name: privileged-docker-guidance
+    command: "rg -n 'SYS_ADMIN|SYS_PTRACE|docker.sock|socket proxy|host-root' skills/netdata"
+    expectation: "The skill names the privileged flags, explains the Docker socket as host-root equivalent, and recommends a native install or a restricted socket proxy."
+  - name: dashboard-exposure-negative-check
+    command: "rg -n 'negative|/api/v1/info|401/403' skills/netdata"
+    expectation: "The skill and the failure-security case require an unauthenticated request from a second host to be refused, not merely that the dashboard loads."

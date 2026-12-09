@@ -76,6 +76,23 @@ Rules:
 
 The architecture should make the common path boring: bounded memory, retry with backoff, a drop policy, and a way to see whether telemetry is being lost. Do not put an unbounded queue in the request path.
 
+### Deployment shape: lightweight agent or distributed stack
+
+The shape is a coarser decision than the collection pattern: how much of the pipeline lives on one host versus in a scaled, multi-service backend. The table is judgment guidance, not a product limit.
+
+| Signal | Lightweight per-host agent | Distributed stack |
+|---|---|---|
+| Node count | One host to roughly a few dozen | Dozens to thousands, many teams |
+| Primary need | Host, container and database health; per-second diagnosis | Application SLOs, long retention, logs and traces at scale |
+| Signals | Metrics first; logs and traces optional | Metrics, logs, traces and profiles, scaled separately |
+| Retention | Days to months on tiered local disk | Months to years, usually object storage |
+| Query fluency | Dashboard-first | Query languages expected (for example PromQL, LogQL or TraceQL) |
+| Operations budget | One agent plus maybe a parent tier | Several stateful components, HA, storage and upgrades |
+| Multi-team isolation | Weak | Tenants, RBAC and separate retention |
+| Data residency | Data stays on your infrastructure by default | Depends on self-hosted versus managed backend |
+
+The family workflow holds the decision procedure. Whatever the answer, record the decision, the rejected alternative and the trigger that would force a revisit; a shape chosen for today's fleet becomes a cost or a bottleneck when the fleet, the signal mix or the team count changes.
+
 ### Pipeline stages and ownership
 
 | Stage | Question | Failure to plan for |

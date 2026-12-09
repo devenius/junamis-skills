@@ -14,7 +14,7 @@ The GitHub release `v1.2.0` (release id 471228520) is the historical package rec
 
 - The repository is now a standalone, first-party skills library. There is no installer, runtime, agent layer, permission compiler, communication center, scheduler, state engine, resolver or provider configuration.
 - Ready skills live under `skills/<id>/`. Planned skills live under `plans/skills/<id>/PLAN.md` and are not discoverable as ready skills.
-- The static catalog describes all 616 IDs, their status and relationships. External recommendations are optional, disabled by default and never bundled.
+- The static catalog describes all 617 IDs, their status and relationships. External recommendations are optional, disabled by default and never bundled.
 - The old `library/`, `src/`, `bin/`, `test/`, runtime `docs/`, `opencode.json`, `junamis-skills.yml`, `CLAUDE.md`, `skills-lock.json` and `.npmrc.example` are removed from this branch.
 
 ## Retrieving the old runtime

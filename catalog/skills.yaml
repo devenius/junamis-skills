@@ -8883,6 +8883,25 @@ skills:
       - observability-metrics
       - observability-tracing
       - observability-reliability
+      - netdata
+    external_recommendations: []
+  - id: netdata
+    kind: capability
+    category: infrastructure-devops
+    family: observability
+    status: ready
+    path: skills/netdata
+    scope: Install, secure and operate Netdata for host, container, database and application monitoring, and decide when a lightweight agent beats a distributed observability stack.
+    related:
+      - observability
+      - observability-metrics
+      - observability-reliability
+      - docker-operations
+      - linux
+      - postgresql
+      - redis
+      - performance-capacity
+    capabilities: []
     external_recommendations: []
   - id: observability-logging
     kind: capability

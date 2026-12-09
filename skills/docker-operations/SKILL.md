@@ -165,7 +165,7 @@ Load only the skills that own the failing layer. A single-container runtime inci
 
 ## External recommendations
 
-None. No third-party log collector, backup tool, monitoring agent or container image is recommended or bundled. The first-party fallback is this skill, its references and the official Docker and Linux documentation cited below. Any third-party tool is an optional dependency to review for data handling, retention, licence and supply-chain risk under `security-supply-chain`; it does not replace the measured baseline or the restore drill.
+None bundled. No third-party log collector, backup tool, monitoring agent or container image is recommended or installed. For container resource metrics, cAdvisor (Apache-2.0) exposes per-container CPU, memory, network and filesystem usage for the runtime this skill operates: <https://github.com/google/cadvisor> (v0.61.1, accessed 2026-12-09). This skill owns the measured cgroup baseline, limit choice and failure classification; cAdvisor owns the metrics exposition and its product UI/operations. The first-party fallback is this skill, its references and the official Docker and Linux documentation cited below. Any third-party tool is an optional dependency to review for data handling, retention, licence and supply-chain risk under `security-supply-chain`; it does not replace the measured baseline or the restore drill.
 
 ## Sources
 

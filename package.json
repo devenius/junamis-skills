@@ -26,7 +26,9 @@
     "generate": "node scripts/generate-catalog.mjs && node scripts/generate-ready-manifest.mjs && node scripts/generate-coverage.mjs",
     "test": "node --test scripts/__tests__/*.test.mjs",
     "check": "pnpm validate && pnpm test && pnpm check:generated && pnpm check:links && pnpm check:legacy && pnpm check:secrets && pnpm check:no-runtime && pnpm check:historical",
-    "check:secrets": "node scripts/check-secrets.mjs"
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "eval:l1": "node scripts/evaluation/l1-run.mjs",
+    "eval:l2": "node scripts/evaluation/l2-experiment.mjs"
   },
   "devDependencies": {
     "ajv": "8.17.1",

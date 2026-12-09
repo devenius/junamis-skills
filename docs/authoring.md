@@ -67,3 +67,7 @@ Validate with `pnpm validate:quality`. Review cadence targets are 90 days for se
 
 - 3-5 references is a guideline for capability skills. A family entry may ship two focused method references (with its sources in `## Sources`), a capability may ship two when both are substantive (for example a method reference plus a checklist), and a deep engine skill may exceed five when each file has a distinct load condition.
 - A separate `references/sources.md` is preferred for new skills and long source tables. A `## Sources` section in `SKILL.md` remains valid for short lists; 58 existing skills use it.
+
+## Evaluation evidence
+
+An evaluation case may carry an optional `evidence` block (`status`, `layer`, `recorded_at`, `environment`, `artifact`, `summary`). Authored rubrics are `proposed` by default. `observed` and `verified` require a real date, environment and artifact, and L2 model evidence can never be `verified`. See `docs/evaluation.md` for the L0/L1/L2 layers, the opt-in runners (`pnpm eval:l1`, `pnpm eval:l2`) and their safety rules. Neither runner is part of `pnpm check`.

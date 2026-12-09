@@ -1,0 +1,8 @@
+skill: code-quality
+fixture: scripts/fixtures/evaluations/l1/example-project
+commands:
+  - node --version
+  - test -f README.md
+timeout_seconds: 60
+network: none
+expected_exit: 0

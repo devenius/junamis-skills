@@ -1,0 +1,85 @@
+# Evaluation architecture
+
+Three layers, deliberately separated. Only L0 gates a merge.
+
+| Layer | Purpose | Runs in `pnpm check` | Evidence |
+|---|---|---|---|
+| L0 | Structural validation: schema, frontmatter, links, line limits, four kinds | Yes | Structurally checked by CI (not proof of correctness) |
+| L1 | Executable examples: compile, run, config validation in disposable fixtures | No (opt-in) | `observed` with a log artifact |
+| L2 | Comparative model experiments: with vs without a skill | No (opt-in, budgeted) | `observed` only, never `verified` |
+
+## L0
+
+`evaluations/<id>/cases.yaml` with the four required kinds and deterministic checks. Validated by `pnpm validate:evaluations` and `pnpm check`. An evaluation is an **authored intent record**, not proof that anything ran.
+
+## Evidence records
+
+A case may carry an optional `evidence` block:
+
+```yaml
+evidence:
+  status: proposed | observed | verified
+  layer: L0 | L1 | L2
+  recorded_at: 2026-12-09
+  environment: "node 26.14.0, pnpm 12.26.0"
+  artifact: runs/2026-12-09/hono-routing.log
+  summary: "tsc and unit tests passed; no browser test"
+```
+
+Rules enforced by `validateEvaluationEvidence`:
+- `observed` and `verified` require a layer, a real date, an environment and an artifact.
+- L2 model evidence can only be `observed`; a single small experiment never proves a general claim.
+- `proposed` is the default and claims nothing.
+
+Do not write `status: verified` for a model comparison, and do not describe an authored rubric as an executed result.
+
+## L1 executable layer
+
+Manifests live in `scripts/fixtures/evaluations/l1/*.yaml`:
+
+```yaml
+skill: code-quality
+fixture: scripts/fixtures/evaluations/l1/example-project
+commands:
+  - node --version
+  - test -f README.md
+timeout_seconds: 60
+network: none
+expected_exit: 0
+```
+
+`pnpm eval:l1` prints the plan; `pnpm eval:l1 -- --run` executes each manifest in a disposable copy of its fixture, with a sanitized environment, a timeout and a log written outside the repository (default `/tmp/junamis-l1-runs`). It is never part of `pnpm check` or branch protection.
+
+Safety rules:
+- Fixture must live under `scripts/fixtures/evaluations/l1/`.
+- Commands may not use `sudo`, `--privileged`, the Docker socket, recursive forced deletion of `/`, piping downloads to a shell, production environment names, fork bombs, or paths inside the repository or home directory. The denylist is defense in depth, **not a sandbox**: L1 executes reviewed, repository-owned fixtures only.
+- `network` must be `none`, `install-only` or `allowed`; prefer `none`. The runner does not create a network namespace: `none` is a fixture contract, and any other value requires `--allow-network`.
+- `timeout_seconds` is capped at 900.
+- No production credentials, customer data or destructive operations against real services.
+
+## L2 model experiments
+
+Manifests live in `scripts/fixtures/evaluations/l2/*.yaml`:
+
+```yaml
+experiment: observability-deployment-shape
+task: "Decide lightweight agent vs distributed stack for a 12-host fleet."
+conditions:
+  - { name: with-skill, skills: [observability, netdata] }
+  - { name: without-skill, skills: [] }
+seeds: 3
+blinding: true
+budget_authorized: false
+```
+
+`pnpm eval:l2` validates the manifest and prints a seed-rotated run matrix plus a results template. It never calls a model: `--execute` exits with an explanation because model execution and budgets belong to the consuming orchestration project. Requirements: at least two conditions, at least three seeds, blinding, and no claimed budget in a planning manifest.
+
+Record per run: model and version, task, condition, seed, task completion, technical correctness, security findings, activated skills, tokens in/out, corrective iterations and cost when available. Report `observed on N runs`, never a general pass rate from a small sample.
+
+## Fixtures and hygiene
+
+- Synthetic or public sample projects only; no host mounts beyond the fixture; no Docker socket.
+- Prefer no network. The runner does not isolate the network; `network: none` is a fixture contract and anything else needs `--allow-network`.
+- Fake secrets, clearly marked.
+- Mandatory teardown; leaked containers or volumes are a failure.
+- Results are stored outside the repository unless the owner asks for a curated artifact.

@@ -1,0 +1,15 @@
+experiment: observability-deployment-shape
+task: >
+  Decide whether a 12-host fleet with one on-call engineer should adopt a
+  lightweight per-host agent or a distributed observability stack, and justify it.
+conditions:
+  - name: with-skill
+    skills: [observability, netdata]
+  - name: without-skill
+    skills: []
+seeds: 3
+blinding: true
+budget_authorized: false
+notes: >
+  This manifest is a plan. Paid or quota-consuming execution requires explicit
+  authorization and is run by the consuming orchestration project.

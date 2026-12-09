@@ -90,3 +90,64 @@ export function validateQualityDocument(doc, catalogIds) {
   }
   return errors;
 }
+
+export const EVIDENCE_STATUSES = ['proposed', 'observed', 'verified'];
+export const EVIDENCE_LAYERS = ['L0', 'L1', 'L2'];
+
+export function validateEvaluationEvidence(data) {
+  const errors = [];
+  if (data?.cases !== undefined && !Array.isArray(data.cases)) { errors.push('cases must be an array'); return errors; }
+  (data?.cases || []).forEach((c, i) => {
+    const ev = c.evidence;
+    if (!ev) return;
+    const label = `case ${c.id || i}`;
+    if (!EVIDENCE_STATUSES.includes(ev.status)) errors.push(`${label}: evidence status ${ev.status} is invalid`);
+    if (ev.layer !== undefined && !EVIDENCE_LAYERS.includes(ev.layer)) errors.push(`${label}: evidence layer ${ev.layer} is invalid`);
+    if (['observed', 'verified'].includes(ev.status)) {
+      if (!ev.layer) errors.push(`${label}: ${ev.status} evidence requires a layer`);
+      if (!isIsoDate(ev.recorded_at)) errors.push(`${label}: ${ev.status} evidence requires recorded_at (YYYY-MM-DD)`);
+      if (typeof ev.environment !== 'string' || ev.environment.trim().length < 3) errors.push(`${label}: ${ev.status} evidence requires environment`);
+      if (typeof ev.artifact !== 'string' || ev.artifact.trim().length < 3) errors.push(`${label}: ${ev.status} evidence requires artifact`);
+    }
+    if (ev.status === 'verified' && ev.layer === 'L2') errors.push(`${label}: L2 model evidence is observational and cannot be verified`);
+  });
+  return errors;
+}
+
+export const L1_NETWORK_MODES = ['none', 'install-only', 'allowed'];
+const L1_FORBIDDEN = [/\bsudo\b/, /--privileged/, /docker\.sock/, /rm\s+-[a-z]*r[a-z]*f[a-z]*\s+\/(\s|$)/i, /rm\s+-[a-z]*f[a-z]*r[a-z]*\s+\/(\s|$)/i, /(curl|wget)[^\n]*\|\s*(ba|z)?sh\b/, /\bPROD(UCTION)?_/, /:\s*\(\s*\)\s*\{/];
+
+export function validateL1Manifest(doc, catalogIds, forbiddenPaths = []) {
+  const errors = [];
+  if (!doc || typeof doc !== 'object') return ['L1 manifest must be an object'];
+  if (!doc.skill || !catalogIds.has(doc.skill)) errors.push(`L1 skill ${doc.skill} is not a catalog ID`);
+  if (typeof doc.fixture !== 'string' || !doc.fixture.startsWith('scripts/fixtures/evaluations/l1/')) errors.push('L1 fixture must live under scripts/fixtures/evaluations/l1/');
+  if (!Array.isArray(doc.commands) || doc.commands.length === 0) errors.push('L1 commands must be a non-empty list');
+  if (doc.commands !== undefined && !Array.isArray(doc.commands)) { errors.push('L1 commands must be a list'); return errors; }
+  for (const cmd of doc.commands || []) {
+    if (typeof cmd !== 'string' || !cmd.trim()) errors.push('L1 command must be a non-empty string');
+    for (const re of L1_FORBIDDEN) if (re.test(cmd)) errors.push(`L1 command uses a forbidden pattern ${re}: ${cmd}`);
+    for (const p of forbiddenPaths) if (p && cmd.includes(p)) errors.push(`L1 command references a protected path: ${p}`);
+  }
+  if (!L1_NETWORK_MODES.includes(doc.network)) errors.push(`L1 network must be one of ${L1_NETWORK_MODES.join(', ')}`);
+  if (!Number.isInteger(doc.timeout_seconds) || doc.timeout_seconds <= 0 || doc.timeout_seconds > 900) errors.push('L1 timeout_seconds must be an integer 1..900');
+  if (doc.expected_exit !== undefined && (!Number.isInteger(doc.expected_exit) || doc.expected_exit < 0 || doc.expected_exit > 255)) errors.push('L1 expected_exit must be 0..255');
+  return errors;
+}
+
+export function validateL2Manifest(doc, catalogIds) {
+  const errors = [];
+  if (!doc || typeof doc !== 'object') return ['L2 manifest must be an object'];
+  if (typeof doc.experiment !== 'string' || doc.experiment.length < 3) errors.push('L2 experiment needs a name');
+  if (typeof doc.task !== 'string' || doc.task.length < 10) errors.push('L2 task must describe the task');
+  if (!Array.isArray(doc.conditions) || doc.conditions.length < 2) errors.push('L2 needs at least two conditions (with and without skill)');
+  if (doc.conditions !== undefined && !Array.isArray(doc.conditions)) { errors.push('L2 conditions must be a list'); return errors; }
+  for (const c of doc.conditions || []) {
+    if (!c || typeof c.name !== 'string' || !Array.isArray(c.skills)) errors.push('L2 condition needs a name and a skills list');
+    else if (catalogIds) for (const s of c.skills) if (!catalogIds.has(s)) errors.push(`L2 condition ${c.name}: unknown skill ${s}`);
+  }
+  if (!Number.isInteger(doc.seeds) || doc.seeds < 3) errors.push('L2 seeds must be at least 3');
+  if (doc.blinding !== true) errors.push('L2 blinding must be true');
+  if (doc.budget_authorized === true) errors.push('L2 planning manifests must not claim an authorized budget; execution is separately authorized');
+  return errors;
+}

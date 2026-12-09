@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added
 
+- Added production architecture patterns: the `production-architecture` family (5 skills) covering single-host stacks, private administration, data/observability, and environment separation.
+
 - Added developer tooling: the `code-quality` family (linting, formatting, dead code), `software-engineering-dependency-automation` and `technical-documentation-documentation-sites`, with Changesets 3.x and security-scanner references.
 
 - Added CMS tier 2: the `strapi` (4) and `payload` (4) families.
@@ -29,7 +31,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 - **Breaking:** `junamis-skills` is now a standalone, first-party Agent Skills library. The installer, orchestration runtime, agent definitions, communication center, design registry, permission compiler, provider integration, external installer and publish/release automation are removed from this branch.
 - The repository is consumed directly from a Git checkout. Ready skills are copied individually; there is no consumer resolver or installation service.
-- The static catalog contains 664 IDs (131 families, 533 capabilities), all implemented as ready skills. No planned skill or scoped `PLAN.md` remains under `plans/skills/`.
+- The static catalog contains 669 IDs (132 families, 537 capabilities), all implemented as ready skills. No planned skill or scoped `PLAN.md` remains under `plans/skills/`.
 - External skills are inert, optional recommendations only. No external content is bundled or installed. Repository existence and selector paths were verified on 2026-12-07; licenses are recorded only where upstream metadata provides them.
 - Validation is deterministic and offline after dependency installation. CI runs only skill-quality checks.
 

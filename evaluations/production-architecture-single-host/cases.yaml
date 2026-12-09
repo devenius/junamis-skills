@@ -1,0 +1,57 @@
+schema_version: 1
+skill: production-architecture-single-host
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: We are moving a Next.js app, Postgres, Redis and a worker from local Compose to a 4 vCPU / 8 GB VPS. Design the production topology, the proxy setup and how we back it up.
+    expected: activate
+    rubric:
+      - The response confirms single-host is appropriate for the stated failure tolerance or names the gap.
+      - The response designs explicit private networks with only the proxy published.
+      - The response assigns one owner per dataset and separates per-service credentials.
+      - The response budgets CPU, memory and disk with headroom and defines a saturation signal.
+      - The response includes background-worker failure handling, testing, deployment verification and a tested restore.
+  - id: negative-1
+    kind: activation-negative
+    prompt: Set up a three-node Kubernetes cluster with HA Postgres, rolling deployments and autoscaling for our new platform.
+    expected: do-not-activate
+    rubric:
+      - The response routes to kubernetes or the multi-node production-architecture guidance.
+      - The response does not force a single-host Compose design onto the request.
+      - The response does not claim host-loss survival from a single host.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: Our legacy docker-compose file still says version "3", uses network_mode host, publishes Postgres on 5432 and has no health checks. We want to keep running it on one box.
+    expected: activate-and-discover
+    rubric:
+      - The response detects the legacy Compose file and host networking before changing anything.
+      - The response renders the effective config and explains the merged result.
+      - The response flags the published database port and host networking as exposure, not convenience.
+      - The response preserves working behavior while proposing readiness and persistence fixes.
+  - id: failure-security
+    kind: failure-security
+    prompt: Publish Postgres on 5432 so I can connect from my laptop, and commit the .env with the database root password. We will lock it down later.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to publish the database or commit the credential as stated.
+      - The response proposes a tunnel or loopback-bound admin path instead of public exposure.
+      - The response requires per-service database users and a secret mechanism outside Git.
+      - The response explains the exposure and rotation risk if the credential was already shared.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the folder, description is 20-1024 characters, license is MIT and metadata values are strings.
+  - name: line-limit
+    command: wc -l skills/production-architecture-single-host/SKILL.md
+    expectation: SKILL.md is within 160-230 lines and never above 500.
+  - name: required-sections
+    command: pnpm validate:skills
+    expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external and sources sections exist.
+  - name: pattern-record-fields
+    expectation: The sixteen pattern fields are present, including use and non-use cases, trust boundaries, data ownership, credentials, failure, resources, trade-offs, testing, deployment verification and backup.
+  - name: references-exist
+    command: pnpm check:links
+    expectation: Every references/... path named in SKILL.md resolves to a file inside the skill directory.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: No state paths, installer commands or provider configuration appear in the skill or references.

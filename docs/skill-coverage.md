@@ -6,10 +6,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 
 | Metric | Count |
 |---|---:|
-| Catalog IDs | 664 |
-| Families | 131 |
-| Capabilities | 533 |
-| Ready | 664 |
+| Catalog IDs | 669 |
+| Families | 132 |
+| Capabilities | 537 |
+| Ready | 669 |
 | Planned | 0 |
 | Priority plans (deeply authored) | 0 |
 | Scoped outlines (anchored, to expand) | 0 |
@@ -28,7 +28,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | security-identity | 25 | 0 | 25 |
 | product-integrations | 51 | 0 | 51 |
 | testing-quality | 31 | 0 | 31 |
-| infrastructure-devops | 85 | 0 | 85 |
+| infrastructure-devops | 90 | 0 | 90 |
 | developer-tooling | 22 | 0 | 22 |
 
 ## Ready skills
@@ -653,6 +653,11 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `oracle-cloud-compute` — `skills/oracle-cloud-compute`
 - `oracle-cloud-data` — `skills/oracle-cloud-data`
 - `oracle-cloud-operations` — `skills/oracle-cloud-operations`
+- `production-architecture` — `skills/production-architecture`
+- `production-architecture-data-observability` — `skills/production-architecture-data-observability`
+- `production-architecture-environments` — `skills/production-architecture-environments`
+- `production-architecture-private-access` — `skills/production-architecture-private-access`
+- `production-architecture-single-host` — `skills/production-architecture-single-host`
 - `reliability` — `skills/reliability`
 - `reliability-disaster-recovery` — `skills/reliability-disaster-recovery`
 - `reliability-incident-response` — `skills/reliability-incident-response`

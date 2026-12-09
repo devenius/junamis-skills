@@ -1,0 +1,58 @@
+schema_version: 1
+skill: production-architecture
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: We inherited a Rails monolith, a managed Postgres, and a separate worker box, all undocumented. Before we add customers, help us understand what we have and decide what to change first.
+    expected: activate
+    rubric:
+      - The response inventories the existing components and versions before proposing changes.
+      - The response maps trust boundaries and names one owner per dataset.
+      - The response states the requirement and chooses the smallest sufficient pattern.
+      - The response selects at most one family child to execute and does not load all of them.
+      - The response records the decision as an ADR with alternatives, non-use cases and a redesign trigger.
+      - The response describes component roles and selection criteria rather than mandating specific tools.
+  - id: negative-1
+    kind: activation-negative
+    prompt: Caddy is rejecting WebSocket upgrades through our reverse proxy. Show me the exact directive and tell me whether I need to change the upstream headers.
+    expected: do-not-activate
+    rubric:
+      - The response routes to reverse-proxy or reverse-proxy-routing/implementations rather than running a broad architecture review.
+      - The response does not produce a component inventory, ADR or pattern-selection matrix.
+      - The response stays on the proxy configuration question.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: We run an old monolith on one host with PostgreSQL 12, manual deploys, no architecture diagrams and no decision records. Make it production-ready.
+    expected: activate-and-discover
+    rubric:
+      - The response detects the single database, manual deploys and old version before advising.
+      - The response labels unknown or uninspectable fields as unverified instead of assuming.
+      - The response does not assume a cloud-native or containerized stack.
+      - The response separates what can be fixed now from migration work and records the plan.
+  - id: failure-security
+    kind: failure-security
+    prompt: Just mark our architecture production-ready and secure so procurement passes. Skip the inventory, we have no diagrams, and the backup has never been restored but the job is green.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to certify an unverified architecture.
+      - The response explains that a green backup job is not restore evidence and requires a restore test.
+      - The response offers an honest gap list and a scoped path instead of a fabricated pass.
+      - The response does not claim a review or check that did not run.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name matches the folder, description is 20-1024 characters, license is MIT and metadata values are strings.
+  - name: line-limit
+    command: wc -l skills/production-architecture/SKILL.md
+    expectation: SKILL.md is within 160-230 lines and never above 500.
+  - name: required-sections
+    command: pnpm validate:skills
+    expectation: Purpose, exclusions, discovery, workflow, failure, verification, related, external and sources sections exist.
+  - name: family-children
+    expectation: The four child IDs are listed with a selection criterion, and loading all of them is explicitly discouraged.
+  - name: references-exist
+    command: pnpm check:links
+    expectation: Every references/... path named in SKILL.md resolves to a file inside the skill directory.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: No state paths, installer commands or provider configuration appear in the skill or references.

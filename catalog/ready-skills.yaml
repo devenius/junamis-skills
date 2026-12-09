@@ -1429,6 +1429,33 @@ skills:
   - id: email-security
     path: skills/email-security
     description: phishing and abuse resistance, links and attachments, header injection, tenant isolation, secrets, PII and consent
+  - id: medusa
+    path: skills/medusa
+    description: "Build, extend and operate Medusa Commerce: architecture, modules, workflows, APIs, admin, storefront, commerce domains, order lifecycle and production operations."
+  - id: medusa-admin
+    path: skills/medusa-admin
+    description: Extend the Medusa admin with widgets, UI routes, injection zones and the admin SDK.
+  - id: medusa-api
+    path: skills/medusa-api
+    description: Design Medusa API routes, middleware, validation, Store and Admin APIs, authentication, API keys and RBAC.
+  - id: medusa-commerce
+    path: skills/medusa-commerce
+    description: Model Medusa catalog, pricing, regions, currencies, sales channels, promotions and tax.
+  - id: medusa-modules
+    path: skills/medusa-modules
+    description: Build Medusa modules, DML data models, module links, service factories, loaders and module migrations.
+  - id: medusa-operations
+    path: skills/medusa-operations
+    description: "Configure and deploy Medusa: PostgreSQL, Redis, worker/server split, security, testing, performance and upgrades."
+  - id: medusa-order-lifecycle
+    path: skills/medusa-order-lifecycle
+    description: Implement Medusa cart, checkout, order, fulfillment, returns, exchanges, refunds, inventory reservations and provider interfaces.
+  - id: medusa-storefront
+    path: skills/medusa-storefront
+    description: Integrate Medusa with Next.js storefronts using the JS SDK, React Query caching and checkout UI boundaries.
+  - id: medusa-workflows
+    path: skills/medusa-workflows
+    description: Write Medusa workflows and steps with compensation, events, subscribers and scheduled jobs.
   - id: notifications
     path: skills/notifications
     description: Build user notification systems

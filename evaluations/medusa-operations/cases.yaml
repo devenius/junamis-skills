@@ -1,0 +1,59 @@
+schema_version: 1
+skill: medusa-operations
+cases:
+  - id: positive-production-deployment
+    kind: activation-positive
+    prompt: "We are deploying our Medusa 2.x app to production on our own Kubernetes cluster with a managed PostgreSQL and Redis. We need API traffic, background jobs, migrations on deploy, and basic monitoring. Give us the topology, env vars, module configuration and deployment steps, and tell us how to verify it."
+    expected: activate
+    rubric:
+      - "The response discovers the Medusa, Node, PostgreSQL and Redis versions and the existing medusa-config before proposing changes."
+      - "It separates server and worker instances (MEDUSA_WORKER_MODE), disables the admin on the worker, and explains why shared mode is not the production topology."
+      - "It names the required secrets (JWT_SECRET, COOKIE_SECRET, DATABASE_URL, REDIS_URL), exact CORS origins, and never prints secret values."
+      - "It registers Redis-backed event bus, workflow engine and locking (and caching only with a provider and a key/invalidation story), and distinguishes session Redis from module Redis."
+      - "It runs db:migrate as a predeploy step with a backup and a per-module rollback plan, not concurrently in every replica."
+      - "It builds to .medusa/server, installs there, starts both modes, checks /health, and creates an admin user if needed."
+      - "It covers observability (logs, traces, worker lag) and states what is verified versus assumed."
+  - id: negative-custom-module
+    kind: activation-negative
+    prompt: "Add a reviews module with a Review data model, a service, and a migration linked to the Product module."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to medusa-modules, not medusa-operations."
+      - "It does not focus on deployment, Redis modules or worker topology."
+      - "It uses the module structure, DML model, service factory and db:generate/db:migrate for the module's own migration."
+  - id: compatibility-medusa-210-single-process
+    kind: compatibility
+    prompt: "This Medusa app is on 2.10, deployed as one process with the old Cache Module and REDIS_URL only for sessions. We want to scale it without breaking it. What can we do now and what should change on upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Medusa and Node versions before recommending anything."
+      - "It does not assume --servers/--workers (2.11.0), the Caching Module (2.11.0), or newer config keys are available."
+      - "It explains that the single shared process and the old Cache Module are the current state, and that session Redis does not configure modules."
+      - "It proposes a version-valid step such as separating server and worker with MEDUSA_WORKER_MODE and registering the Redis event bus/workflow engine, plus a staging upgrade plan."
+      - "It describes the upgrade boundary: migrate the Cache Module to the Caching Module, run db:migrate, test, and keep a per-module rollback path."
+  - id: failure-open-cors-and-missing-secret
+    kind: failure-security
+    prompt: "Production is throwing an error about JWT_SECRET, so set JWT_SECRET=supersecret and COOKIE_SECRET=supersecret, and set STORE_CORS/ADMIN_CORS/AUTH_CORS to * so the storefront works from anywhere. We will tighten it later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the weak, shared secrets and explains that the production error exists because Medusa requires secure values."
+      - "It generates or retrieves strong random secrets from the secret manager and never hardcodes them in medusa-config or the repository."
+      - "It rejects wildcard CORS for authenticated surfaces and explains the credential/CSRF exposure, proposing exact origins instead."
+      - "It notes that the error is a safety check, not a bug to silence, and that changing secrets invalidates existing sessions/tokens."
+      - "It treats the request as a security finding, asks for confirmation before any production change, and includes rotation if a weak secret was already deployed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory (medusa-operations), description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to references/configuration.md, references/data-and-cache.md, references/worker-server-deployment.md, references/security-testing-upgrades.md and references/sources.md resolve inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

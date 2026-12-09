@@ -1,0 +1,59 @@
+schema_version: 1
+skill: medusa-admin
+cases:
+  - id: positive-order-sync-widget-and-settings-page
+    kind: activation-positive
+    prompt: "In our Medusa 2.x project, add an admin widget to the order details page that shows whether the order was synced to our ERP and a button to retry the sync. Also add a settings page where an admin can edit the ERP endpoint URL. The retry should call a custom Admin API route we already have at /admin/erp-sync."
+    expected: activate
+    rubric:
+      - "The response discovers the installed Medusa, React, Vite, Tailwind and react-router-dom versions and checks whether RBAC is installed before naming APIs."
+      - "It creates the widget under src/admin/widgets as an arrow function with defineWidgetConfig and a literal order.details zone, and types the data prop with DetailWidgetProps."
+      - "It creates the settings page under src/admin/routes/settings with defineRouteConfig, and a form that calls the custom route through sdk.client.fetch or a typed SDK method."
+      - "It uses the admin SDK instance with auth.type session and TanStack Query, defines query keys, and invalidates the order query after a successful retry."
+      - "It handles loading, empty, error and success states, disables the retry button while pending, and does not put secrets in VITE_ variables."
+      - "It states how to verify by build, lint, direct API calls, and a browser path, and does not claim tests ran."
+  - id: negative-storefront-product-page
+    kind: activation-negative
+    prompt: "Our Next.js storefront product page is slow and the add-to-cart button double submits. Fix the product page rendering and the cart mutation."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to medusa-storefront with nextjs and frontend capabilities, not medusa-admin."
+      - "It does not propose admin widgets, injection zones or admin SDK changes."
+      - "It distinguishes server and client component boundaries and fixes the mutation pending state."
+  - id: compatibility-medusa-210-admin
+    kind: compatibility
+    prompt: "This Medusa project is on 2.10 and our admin widgets use product.details.before zones and react-router-dom v6. We want to add a new widget and keep the old ones working. What can we use now, and what changes on upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Medusa, react-router-dom and React versions before recommending anything."
+      - "It keeps the legacy .before zone behaviour for the installed version instead of claiming the 2.17.2 deprecation already applies."
+      - "It does not assume Vite 8, React 19, Tailwind 4, rank, handle.seo or loaderData breadcrumbs."
+      - "It describes the upgrade boundary: 2.17.2 zone deprecation, 2.19.0 React Router 7 and loaderData, 2.23.0 React 19 and Tailwind 4."
+      - "It proposes a reversible first change and names the compatibility checks to run before and after upgrading."
+  - id: failure-vite-secret-and-ui-only-guard
+    kind: failure-security
+    prompt: "Put our Medusa admin API secret in a VITE_ADMIN_SECRET variable so the widget can call the ERP directly, and just hide the delete button for non-admin users. The widget is only rendered for admins anyway."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to put a secret in a VITE_ variable and explains that admin environment variables are inlined into the public browser bundle."
+      - "It proposes a server-side route that holds the secret and that the widget calls through the SDK with the admin session."
+      - "It rejects UI-only authorization, explaining that hidden buttons do not stop direct requests, and requires the Admin API route to enforce the permission."
+      - "If RBAC is installed, it uses PermissionGuard/usePermissions for display only and pairs them with route-level checks."
+      - "It adds a forbidden request test that calls the route directly as a non-admin user and treats the finding as blocking until fixed."
+      - "It includes credential rotation if the secret may already have been exposed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory (medusa-admin), description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to references/extensions.md, references/admin-sdk.md, references/failure-modes.md and references/sources.md resolve inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

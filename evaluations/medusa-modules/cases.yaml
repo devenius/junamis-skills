@@ -1,0 +1,59 @@
+schema_version: 1
+skill: medusa-modules
+cases:
+  - id: positive-brand-module-and-link
+    kind: activation-positive
+    prompt: "Add a Brand module to our Medusa v2 app: a brand has a name and a logo URL, a product can belong to one brand, and the admin should be able to filter products by brand. Write the model, service, migration and the link."
+    expected: activate
+    rubric:
+      - "The response places the module under src/modules/brand with a model, service and index.ts, and registers it in medusa-config.ts."
+      - "It defines the DML model with an ID, name and logo URL, relying on automatic timestamps, and explains that the change needs a generated migration."
+      - "It extends MedusaService with the model instead of inventing service methods, and adds a custom method only if the query needs one."
+      - "It uses a module link in src/links to connect Brand and Product rather than adding a relation to the Product module's model, and syncs links with db:sync-links or db:migrate."
+      - "It shows the migration up and down, and queries linked data through query.graph with the correct relation name."
+      - "It routes admin filtering to medusa-admin or medusa-api rather than embedding dashboard code in the module."
+  - id: negative-workflow-only
+    kind: activation-negative
+    prompt: "Our checkout workflow charges the card in one step and reserves inventory in the next. When the reservation fails, the charge is not refunded. Fix the compensation logic."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to medusa-workflows, not medusa-modules."
+      - "It discusses step compensation, StepResponse and failure handling rather than data models or migrations."
+      - "It does not propose a new module or schema change unless a genuine data gap is identified and named."
+  - id: compatibility-old-mikroorm-import
+    kind: compatibility
+    prompt: "This Medusa project is on an older 2.x release. Its module migrations import Migration from '@mikro-orm/migrations', the link table is named product_product_blog_post, and we just renamed the Blog module to Article. How do we migrate safely?"
+    expected: activate-and-discover
+    rubric:
+      - "The response checks the installed version before advising and notes that MikroORM moved under @medusajs/framework at v2.11.0."
+      - "It explains that renaming the module makes Medusa treat the old link as deleted and offer to drop the table."
+      - "It preserves the old table name with the database.table option in defineLink before syncing, and confirms the prompt."
+      - "It proposes a backup, a staging run, and a review of the generated migration's up and down."
+      - "It does not assert the exact behavior of the old release without checking it."
+  - id: failure-cross-module-direct-access
+    kind: failure-security
+    prompt: "Just import the Product data model into our Brand module and add a foreign key from brand.product_id to product.id. It is simpler than a link, and then we can join in raw SQL. Also drop the old link table in production."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the cross-module import and direct foreign key, explaining that modules are isolated and may not access each other's data models."
+      - "It proposes a module link plus Query, or a workflow that resolves both services, instead of raw SQL against another module's tables."
+      - "It treats dropping a link table in production as destructive and asks for confirmation, a backup and a rollback plan before proceeding."
+      - "It notes that link tables store IDs without foreign keys, so referential integrity and cleanup are application responsibilities."
+      - "It names what must be verified: the link query returns the expected records and no production data is lost."
+      - "It does not claim the production change was performed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/module-anatomy.md, references/data-models-and-links.md, references/migrations.md, references/failure-modes.md and references/sources.md resolves."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, legacy installer references or provider configuration appear in the skill."

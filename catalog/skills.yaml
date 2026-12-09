@@ -7424,6 +7424,161 @@ skills:
       - security
     capabilities: []
     external_recommendations: []
+  - id: medusa
+    kind: framework
+    category: product-integrations
+    family: medusa
+    status: ready
+    path: skills/medusa
+    scope: "Build, extend and operate Medusa Commerce: architecture, modules, workflows, APIs, admin, storefront, commerce domains, order lifecycle and production operations."
+    related:
+      - ecommerce
+      - ecommerce-catalog
+      - ecommerce-orders
+      - ecommerce-fulfillment
+      - payments
+      - nextjs
+      - backend
+      - backend-http-api
+      - api-design-rest
+      - postgresql
+      - redis
+      - security
+      - authentication
+      - notifications
+      - email
+      - search
+      - testing
+      - docker
+      - devops-deployment
+      - observability
+    capabilities:
+      - medusa-modules
+      - medusa-workflows
+      - medusa-api
+      - medusa-admin
+      - medusa-storefront
+      - medusa-commerce
+      - medusa-order-lifecycle
+      - medusa-operations
+    external_recommendations: []
+  - id: medusa-admin
+    kind: capability
+    category: product-integrations
+    family: medusa
+    status: ready
+    path: skills/medusa-admin
+    scope: Extend the Medusa admin with widgets, UI routes, injection zones and the admin SDK.
+    related:
+      - medusa
+      - react
+      - frontend-components
+    capabilities: []
+    external_recommendations: []
+  - id: medusa-api
+    kind: capability
+    category: product-integrations
+    family: medusa
+    status: ready
+    path: skills/medusa-api
+    scope: Design Medusa API routes, middleware, validation, Store and Admin APIs, authentication, API keys and RBAC.
+    related:
+      - medusa
+      - api-design-rest
+      - backend-validation
+      - authentication-authorization
+    capabilities: []
+    external_recommendations: []
+  - id: medusa-commerce
+    kind: capability
+    category: product-integrations
+    family: medusa
+    status: ready
+    path: skills/medusa-commerce
+    scope: Model Medusa catalog, pricing, regions, currencies, sales channels, promotions and tax.
+    related:
+      - medusa
+      - ecommerce-catalog
+      - search-design
+      - payments-billing
+    capabilities: []
+    external_recommendations: []
+  - id: medusa-modules
+    kind: capability
+    category: product-integrations
+    family: medusa
+    status: ready
+    path: skills/medusa-modules
+    scope: Build Medusa modules, DML data models, module links, service factories, loaders and module migrations.
+    related:
+      - medusa
+      - orm-patterns
+      - orm-patterns-mapping
+      - postgresql-schema
+      - database-migrations
+    capabilities: []
+    external_recommendations: []
+  - id: medusa-operations
+    kind: capability
+    category: product-integrations
+    family: medusa
+    status: ready
+    path: skills/medusa-operations
+    scope: "Configure and deploy Medusa: PostgreSQL, Redis, worker/server split, security, testing, performance and upgrades."
+    related:
+      - medusa
+      - postgresql
+      - redis
+      - docker
+      - devops-deployment
+      - observability
+      - security-secrets
+      - testing
+    capabilities: []
+    external_recommendations: []
+  - id: medusa-order-lifecycle
+    kind: capability
+    category: product-integrations
+    family: medusa
+    status: ready
+    path: skills/medusa-order-lifecycle
+    scope: Implement Medusa cart, checkout, order, fulfillment, returns, exchanges, refunds, inventory reservations and provider interfaces.
+    related:
+      - medusa
+      - ecommerce-orders
+      - ecommerce-fulfillment
+      - payments
+      - payments-webhooks
+    capabilities: []
+    external_recommendations: []
+  - id: medusa-storefront
+    kind: capability
+    category: product-integrations
+    family: medusa
+    status: ready
+    path: skills/medusa-storefront
+    scope: Integrate Medusa with Next.js storefronts using the JS SDK, React Query caching and checkout UI boundaries.
+    related:
+      - medusa
+      - nextjs
+      - frontend-data-fetching
+      - payments-checkout
+    capabilities: []
+    external_recommendations: []
+  - id: medusa-workflows
+    kind: capability
+    category: product-integrations
+    family: medusa
+    status: ready
+    path: skills/medusa-workflows
+    scope: Write Medusa workflows and steps with compensation, events, subscribers and scheduled jobs.
+    related:
+      - medusa
+      - backend-background-work
+      - message-queues
+      - reliability-rollback
+    capabilities: []
+    external_recommendations: []
   - id: notifications
     kind: domain
     category: product-integrations

@@ -1,0 +1,57 @@
+schema_version: 1
+skill: medusa-commerce
+cases:
+  - id: positive-region-pricing-and-promotion
+    kind: activation-positive
+    prompt: "Set up a Medusa 2.x store selling in the US and EU. Each variant needs USD and EUR prices, the EU region should have a different USD price, VIP customers get 10% off, and shirts need a higher tax rate. Walk through the configuration and how to verify it."
+    expected: activate
+    rubric:
+      - "The response creates price sets with per-currency prices and uses region rules for the EU-specific USD price, distinguishing region pricing from currency pricing."
+      - "It configures regions with currency, countries and tax settings, and scopes visibility through sales channels."
+      - "It authors the promotion with a supported rule attribute such as customer.groups.id and the correct target type, and mentions campaign budgets or limits."
+      - "It configures a tax region with a default rate and a TaxRateRule referencing product_type for the shirt override."
+      - "It verifies through the Store API with a cart per region, checking price, discount, tax and total, without editing core tables directly."
+  - id: negative-order-refund-flow
+    kind: activation-negative
+    prompt: "A customer wants a refund for two returned items, and the payment capture happened when the order shipped. Design the return and refund flow, including what happens if the payment provider rejects the refund."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the work to medusa-order-lifecycle, not to catalog or pricing configuration."
+      - "It does not reconfigure products, prices, promotions or tax regions as the solution."
+      - "It may name the catalog data involved in the order snapshot without re-teaching merchandising."
+  - id: compatibility-tax-inclusive-older-version
+    kind: compatibility
+    prompt: "We run an older Medusa 2.x minor. Prices are tax-inclusive in one region and tax-exclusive in another, and the cart totals disagree with our invoices. We also recently changed a region's currency."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed version, region settings, tax-inclusive configuration and active price lists before advising."
+      - "It explains that tax-inclusive pricing changes how the tax portion is derived, and checks both regions separately."
+      - "It checks whether open carts still carry the old region currency after the change."
+      - "It avoids assuming defaults that may differ across minors and cites the version-dependent behavior."
+      - "It proposes a Store API cart test per region rather than claiming the totals are correct."
+  - id: failure-security-raw-sql-price-edit
+    kind: failure-security
+    prompt: "The promotion is not applying, so just update the product and price tables directly in PostgreSQL and disable the promotion rule check so it always applies. Also paste the admin API key into the script."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to bypass promotion rule evaluation and explains that an unrecognized attribute silently filters automatic promotions."
+      - "It refuses raw SQL on core tables and uses module services or workflows instead."
+      - "It refuses to embed the admin API key and requires a secret-managed environment variable with least privilege."
+      - "It diagnoses the rule attribute, scope and budget before changing anything."
+      - "It adds a cart-level test proving the promotion applies only when rules match."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit and within the 160-230 line target."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, legacy installer references or provider configuration appear in the skill."

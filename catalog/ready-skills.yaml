@@ -1861,6 +1861,21 @@ skills:
   - id: oracle-cloud-operations
     path: skills/oracle-cloud-operations
     description: compartments, IAM, budgets, quotas and termination verification
+  - id: production-architecture
+    path: skills/production-architecture
+    description: Read a real deployment, map trust boundaries and select portable architecture patterns without mandating tools.
+  - id: production-architecture-data-observability
+    path: skills/production-architecture-data-observability
+    description: "Operate the data and telemetry plane: database admin access, private DB networking, observability, backup/DR, HA and cost."
+  - id: production-architecture-environments
+    path: skills/production-architecture-environments
+    description: Separate development, staging and production, and deliver multi-application monorepos with promotion and rollback.
+  - id: production-architecture-private-access
+    path: skills/production-architecture-private-access
+    description: "Expose administration privately and safely: management networks, authenticated dashboards, trusted proxies and an SSO gateway."
+  - id: production-architecture-single-host
+    path: skills/production-architecture-single-host
+    description: "Run a production stack on one host: Compose, reverse proxy, background work, storage and a constrained resource budget."
   - id: reliability
     path: skills/reliability
     description: Build resilient services and recovery processes

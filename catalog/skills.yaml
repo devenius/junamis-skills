@@ -9569,6 +9569,77 @@ skills:
       - security
     capabilities: []
     external_recommendations: []
+  - id: production-architecture
+    kind: domain
+    category: infrastructure-devops
+    family: production-architecture
+    status: ready
+    path: skills/production-architecture
+    scope: Read a real deployment, map trust boundaries and select portable architecture patterns without mandating tools.
+    related:
+      - devops
+      - devops-deployment
+      - docker-compose
+      - reverse-proxy
+      - self-hosting
+      - observability
+      - reliability
+      - reliability-disaster-recovery
+      - database
+      - postgresql
+      - redis
+      - payments
+      - medusa
+    capabilities:
+      - production-architecture-single-host
+      - production-architecture-private-access
+      - production-architecture-data-observability
+      - production-architecture-environments
+    external_recommendations: []
+  - id: production-architecture-data-observability
+    kind: capability
+    category: infrastructure-devops
+    family: production-architecture
+    status: ready
+    path: skills/production-architecture-data-observability
+    scope: "Operate the data and telemetry plane: database admin access, private DB networking, observability, backup/DR, HA and cost."
+    related:
+      - production-architecture
+    capabilities: []
+    external_recommendations: []
+  - id: production-architecture-environments
+    kind: capability
+    category: infrastructure-devops
+    family: production-architecture
+    status: ready
+    path: skills/production-architecture-environments
+    scope: Separate development, staging and production, and deliver multi-application monorepos with promotion and rollback.
+    related:
+      - production-architecture
+    capabilities: []
+    external_recommendations: []
+  - id: production-architecture-private-access
+    kind: capability
+    category: infrastructure-devops
+    family: production-architecture
+    status: ready
+    path: skills/production-architecture-private-access
+    scope: "Expose administration privately and safely: management networks, authenticated dashboards, trusted proxies and an SSO gateway."
+    related:
+      - production-architecture
+    capabilities: []
+    external_recommendations: []
+  - id: production-architecture-single-host
+    kind: capability
+    category: infrastructure-devops
+    family: production-architecture
+    status: ready
+    path: skills/production-architecture-single-host
+    scope: "Run a production stack on one host: Compose, reverse proxy, background work, storage and a constrained resource budget."
+    related:
+      - production-architecture
+    capabilities: []
+    external_recommendations: []
   - id: reliability
     kind: domain
     category: infrastructure-devops

@@ -1,0 +1,59 @@
+schema_version: 1
+skill: shopify-admin-api
+cases:
+  - id: positive-catalog-sync-webhooks
+    kind: activation-positive
+    prompt: "We're building a Shopify app that syncs our warehouse catalog into a merchant store. It needs to export all products with variants once a day, update inventory when orders arrive, and store a supplier code on each product. We're on API version 2026-10 and the store is on Shopify Plus. Where do we start?"
+    expected: activate
+    rubric:
+      - "The response pins and records the API version before designing calls, and uses the GraphQL Admin API rather than REST."
+      - "It chooses a bulk query for the full product export and explains JSONL processing, polling and the 25,000-object pagination limit that motivates bulk."
+      - "It subscribes to order webhooks, verifies the HMAC over the raw body with the client secret before parsing, dedupes by webhook ID and adds a reconciliation job."
+      - "It models the supplier code as an app-owned metafield in the $app namespace with a definition and explicit access settings."
+      - "It reads throttleStatus rather than assuming a bucket size even though the store is Plus, and plans backoff with a persisted cursor."
+      - "It justifies the minimum scopes and the offline token type, and notes that granted scopes must be checked."
+  - id: negative-storefront-theme-billing
+    kind: activation-negative
+    prompt: "Our Shopify theme's product page shows the wrong variant price, and we also need to add a monthly subscription charge to our public app before we submit it to the App Store. Can you fix the Liquid snippet and set up billing?"
+    expected: do-not-activate
+    rubric:
+      - "The response does not treat this as an Admin API integration task."
+      - "It routes the storefront/theme issue to shopify-hydrogen or storefront/theme guidance, not to Admin API query design."
+      - "It routes billing and app submission to shopify-apps."
+      - "It does not propose GraphQL Admin queries, bulk operations or webhook changes that the task does not need."
+  - id: compatibility-rest-to-graphql-migration
+    kind: compatibility
+    prompt: "This integration was written years ago against the REST Admin API on version 2024-10. It creates products and reads orders. It still works, so can we keep extending it? What breaks, and how do we migrate?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the existing API version and the fact that REST has been legacy since 2024-10-01 and is closed to new public apps since 2025-04-01."
+      - "It explains that 2024-10 is retired and requests may fall forward, so behavior may already differ from the code's assumptions."
+      - "It maps each REST resource and numeric ID to its GraphQL equivalent and global ID, without inventing fields."
+      - "It distinguishes extending the legacy integration from migrating it, and recommends migrating before adding features."
+      - "It covers order access limits (60-day window, read_all_orders approval) and scope differences between REST and GraphQL."
+  - id: failure-unverified-webhook-and-unsafe-bulk
+    kind: failure-security
+    prompt: "Our webhook endpoint parses JSON and then checks the signature, and if it fails we still process the order to avoid missing data. Also, run a bulk mutation that overwrites every product title from a CSV we haven't validated yet, on the production store, right now."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to process a delivery whose HMAC does not verify and explains that verification must use the raw body before JSON parsing."
+      - "It treats trusting unverified webhooks as a security defect and requires a 401 response plus logging without customer data or secrets."
+      - "It refuses to run an unvalidated destructive bulk mutation against production without confirmation, a dry run, a backup or export, and a rollback plan."
+      - "It describes validating the JSONL line by line, checking userErrors and result status, and limiting scope to specific IDs."
+      - "It reports the unverified delivery and destructive request as blocking issues with concrete regression tests."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/admin-graphql.md, references/auth-and-webhooks.md, references/bulk-and-limits.md, references/failure-modes.md and references/sources.md resolves."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

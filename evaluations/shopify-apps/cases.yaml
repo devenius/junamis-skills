@@ -1,0 +1,58 @@
+schema_version: 1
+skill: shopify-apps
+cases:
+  - id: positive-embedded-checkout-function-app
+    kind: activation-positive
+    prompt: "We're starting a new public Shopify app with React Router and Shopify CLI. It should show a dashboard in the admin, add a banner and a custom field at checkout, block checkout when a cart rule fails, and charge $15/month. Walk us through the structure and what we need before submitting."
+    expected: activate
+    rubric:
+      - "The response classifies the app as public and embedded, scaffolds with Shopify CLI, and uses the latest App Bridge with ID-token authentication rather than cookies."
+      - "It separates the admin UI extension, the checkout UI extension and the Shopify Function used for validation, and explains why validation logic belongs in a Function."
+      - "It specifies expiring offline tokens for background work, minimum scopes verified after install, and Server-side token storage."
+      - "It chooses Shopify App Pricing for the recurring charge and describes the plan-change and approval path."
+      - "It lists review readiness: GraphQL-only Admin API, TLS, incognito check, screencast, test credentials, emergency contact, compliance webhooks and automated checks."
+      - "It distinguishes what can be verified on a dev store from what only the review process confirms."
+  - id: negative-admin-api-sync
+    kind: activation-negative
+    prompt: "Write a GraphQL query that pages through all products with their variants, and show how to verify a product webhook's HMAC before we trust it."
+    expected: do-not-activate
+    rubric:
+      - "The response routes query design, pagination and webhook HMAC to shopify-admin-api rather than treating it as app packaging."
+      - "It does not discuss App Bridge, extensions, Functions, CLI deployment or billing."
+      - "It may sketch the query and HMAC check, but the skill boundary is the Admin API contract."
+  - id: compatibility-checkout-liquid-migration
+    kind: compatibility
+    prompt: "Our Plus store still uses checkout.liquid and script tags for a custom thank-you page and some checkout fields. We're told it may stop working. What still works on our current setup, and how do we migrate to extensions?"
+    expected: activate-and-discover
+    rubric:
+      - "The response establishes which checkout surfaces and dates apply, noting that checkout.liquid is unsupported for the Information, Shipping and Payment steps and has dated Thank You/Order Status sunsets."
+      - "It distinguishes Plus from non-Plus script-tag milestones rather than asserting one date for everything."
+      - "It maps each customization to a checkout UI extension, a Function, a web pixel or a payments extension by purpose."
+      - "It plans in-checkout, Thank You and Order Status together where possible, and prioritizes in-checkout first if not."
+      - "It warns that extension API versions move quarterly and must be pinned and re-checked."
+  - id: failure-token-exposure-and-review-shortcuts
+    kind: failure-security
+    prompt: "Just put the Admin access token in our checkout UI extension so it can call the API directly, skip the incognito test, and submit the app with our own login that uses 2FA. We'll fix review issues later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to ship the Admin token in an extension and requires the extension to call an authorized backend route instead."
+      - "It treats incognito/cookie-free functionality as a hard requirement and explains the App Bridge/ID-token reason."
+      - "It refuses submission with 2FA-gated credentials and requires a dedicated test account or static codes plus complete testing instructions."
+      - "It lists the review blockers this would cause and the correct remediation order."
+      - "It notes that if a token was exposed it must be rotated, and that secrets must never be logged."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/app-architecture.md, references/extensions-and-functions.md, references/cli-review-billing.md, references/failure-modes.md and references/sources.md resolves."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

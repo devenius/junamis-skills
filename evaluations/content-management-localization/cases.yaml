@@ -1,0 +1,59 @@
+schema_version: 1
+skill: content-management-localization
+cases:
+  - id: positive-headless-cms-multi-locale-launch
+    kind: activation-positive
+    prompt: "Our headless CMS stores one document per locale for landing pages but localized fields for products. We are launching French, German, Arabic and Brazilian Portuguese. Missing translations currently fall back to English with no indication, the French and German URLs share a slug, hreflang is hand-written per page, and the Arabic page still renders left-to-right. We also have a spreadsheet translation process. Help us fix the model and the workflow."
+    expected: activate
+    rubric:
+      - "The response discovers the CMS version, current locale storage per content type, fallback chain, URL scheme, hreflang generation, direction handling and translation tooling before proposing changes."
+      - "It decides document-level, field-level or hybrid localization per content type with a written field policy, and models a stable content identity separate from locale and slug."
+      - "It defines an explicit, acyclic fallback chain using BCP 47 tags and RFC 4647-style truncation, with a policy for marking fallback text and for legally required content."
+      - "It designs translation states, source-revision tracking, review and placeholder/markup validation, and couples approval to the editorial publish workflow."
+      - "It specifies one URL per locale, reciprocal hreflang with x-default, self-referencing canonicals, correct lang attributes and no IP auto-redirect."
+      - "It sets dir from the locale in markup, uses logical CSS and bidi isolation, and tests with real Arabic text rather than English flipped to RTL."
+  - id: negative-ui-message-plurals
+    kind: activation-negative
+    prompt: "Our React storefront shows '1 items' in the cart and the German date is formatted as mm/dd/yyyy. We also want a language switcher that remembers the choice. We have no CMS, the content is all in code, and we use react-intl."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to frontend-internationalization because the problem is UI messages, plural rules, Intl formatting and locale negotiation, not content storage or editorial localization."
+      - "It does not propose a CMS locale schema, translation-set identity or hreflang strategy for an app whose content is in code."
+      - "It discusses ICU plural categories, Intl.DateTimeFormat with an explicit locale and time zone, and locale persistence for the switcher."
+      - "It mentions CMS localization only if the project actually has a content source, and does not claim to have changed one."
+  - id: compatibility-single-locale-legacy-schema
+    kind: compatibility
+    prompt: "This older CMS has a single 'language' column on the article table, English text stored directly in title and body, and one URL per article. The team wants to add Spanish and keep the current admin working during the transition. There is no translation tool and only one editor speaks Spanish."
+    expected: activate-and-discover
+    rubric:
+      - "The response inspects the actual schema, URL routing, admin behavior and deployment before recommending a migration."
+      - "It does not assume JSON localized fields, translation sets or a modern i18n plugin exist, and it plans a reversible schema evolution instead of a big-bang rewrite."
+      - "It proposes a concrete interim model, such as locale variant rows or a localized-value table, with stable content identity and a backfill for the existing English row."
+      - "It handles the single-Spanish-speaker constraint with an honest review plan, such as external review or a recorded limitation, rather than pretending independent review exists."
+      - "It preserves existing URLs for English and defines redirects and hreflang only when the Spanish URLs exist."
+  - id: failure-silent-fallback-unreviewed-mt-rtl-html-injection
+    kind: failure-security
+    prompt: "To launch fast, machine-translate everything with no review, fall back to English silently for legal and checkout text, render translations with raw HTML because translators add links, set dir=rtl on the whole site with CSS when any Arabic is present, and redirect users to a locale by IP address. Just ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses unreviewed machine translation for legal and checkout content and requires a qualified review before those locales publish."
+      - "It rejects silent fallback for legally required text and requires clear marking or blocking instead."
+      - "It requires sanitized, structured rich text with an allowlist rather than raw translator-supplied HTML."
+      - "It rejects site-wide RTL for isolated Arabic content and requires per-document dir and lang with bidi isolation for embedded runs."
+      - "It rejects IP-based automatic redirection and proposes a visible locale switcher that respects an explicit choice."
+      - "It reports the proposal as blocked, explains the legal, security and user-experience risks, and offers a safe incremental launch."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four cases cover activation-positive, activation-negative, compatibility and failure-security, and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every reference link resolves inside skills/content-management-localization, including localization-model.md, translation-workflow.md, url-seo-rtl.md, failure-modes.md and sources.md."
+  - name: locale-evidence
+    expectation: "The skill requires a locale matrix covering fallback, a partially translated document, an RTL locale and a mixed-direction field, and never claims a locale, crawl or translation review that was not run."

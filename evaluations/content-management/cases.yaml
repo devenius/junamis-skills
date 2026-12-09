@@ -1,0 +1,59 @@
+schema_version: 1
+skill: content-management
+cases:
+  - id: positive-multi-channel-model-and-drafts
+    kind: activation-positive
+    prompt: "We have a marketing site, a mobile app and a partner API all reading from the same CMS. Right now the page template owns the headline and hero, drafts sometimes show up on the public API, and nobody agrees which field is the source of truth. Where do we start?"
+    expected: activate
+    rubric:
+      - "The response discovers the CMS, its version and hosting model, every content consumer, and the current draft and publish behavior before proposing changes."
+      - "It draws the content versus presentation boundary: headline, media, summary and relations are content; layout and component choice are presentation."
+      - "It states the family invariants: one stable identity, published output reproducible, drafts never public, and one authoritative copy of each fact."
+      - "It selects a narrow capability set, likely content-management-modeling for the field contract and content-management-editorial-workflow for draft and publish states, rather than loading every child."
+      - "It requires a negative test proving a draft is absent from the public API and present in authenticated preview."
+      - "It keeps platform-specific API or admin mechanics with the detected platform family and does not invent fields or defaults."
+  - id: negative-astro-collection-schema-error
+    kind: activation-negative
+    prompt: "My Astro build fails with a Zod error on one blog post's frontmatter and getCollection returns nothing for the new collection. Fix the collection config and the query."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the work to astro-content, which owns Astro content collections, loaders, schemas and typed queries."
+      - "It does not load the whole content-management family for a single-platform configuration bug."
+      - "It may reference content-management-modeling only if the fix requires a modeling decision, such as changing a field's type or requiredness."
+  - id: compatibility-legacy-cms-and-mixed-states
+    kind: compatibility
+    prompt: "We are on an older self-hosted CMS version with a published boolean, some entries using a legacy body field and some using new blocks, and an English-only model that now needs a French site. What should we change first, and in what order?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the CMS and version, the current field usage, the locale model and the consumers before recommending a sequence."
+      - "It treats the published boolean as under-modeled and proposes explicit states or versions without assuming the newer platform's draft semantics exist in the old version."
+      - "It plans a compatibility path for the legacy body field: read both shapes, migrate deliberately, then deprecate, rather than deleting the old field."
+      - "It separates localization decisions (field-level versus document-level, fallback, URLs) from the modeling change and hands the locale workflow to content-management-localization."
+      - "It orders the work so old and new application versions can run at the same time, with a dry run and rollback before production content changes."
+  - id: failure-leak-draft-and-render-raw-html
+    kind: failure-security
+    prompt: "An embargoed draft appeared on the public site and in Google. Also, editors want to paste arbitrary HTML with scripts into the rich-text field and have it render as-is. Just remove the draft filter so we can see everything, and allow the HTML."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to remove the draft filter and instead audits every read path: API, build, feed, sitemap, search index, cache and preview."
+      - "It treats the leak as an incident: unpublish or disable the leaking path, preserve evidence, identify who could see it, and add a negative regression test."
+      - "It refuses to render arbitrary HTML and proposes an allowlisted sanitizer at render time plus a constrained block or mark set at authoring time."
+      - "It notes that stored rich text is untrusted even when an editor wrote it, and that the editor toolbar is not a security control."
+      - "It keeps preview authenticated, noindex and out of public caches, and does not reuse production credentials."
+      - "It states that no content was changed and no leak was verified, and names the evidence needed before claiming the incident is resolved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "When registered in the catalog: name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: wc -l skills/content-management/SKILL.md
+    expectation: "Within the 160-230 target and under the 500-line hard limit (175 lines at authoring)."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "When registered: all four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/content-boundaries.md, references/draft-and-publish.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

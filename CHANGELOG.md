@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added
 
+- Added commerce and CMS coverage: the `wordpress` (6), `shopify` (4) and `content-management` (5) families, with cross-links from `ecommerce`, `astro-content` and `php`.
+
 - Added self-hosted infrastructure and identity coverage: the `self-hosting` family (6 skills), `authentication-sso-gateway`, `networking-mesh-vpn` and `security-intrusion-prevention`, with expansions across authentication, networking, Linux, Docker, backup and reverse-proxy security.
 
 - Added the Medusa Commerce family: 9 production-ready skills (`medusa`, `medusa-modules`, `medusa-workflows`, `medusa-api`, `medusa-admin`, `medusa-storefront`, `medusa-commerce`, `medusa-order-lifecycle`, `medusa-operations`).
@@ -23,7 +25,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 - **Breaking:** `junamis-skills` is now a standalone, first-party Agent Skills library. The installer, orchestration runtime, agent definitions, communication center, design registry, permission compiler, provider integration, external installer and publish/release automation are removed from this branch.
 - The repository is consumed directly from a Git checkout. Ready skills are copied individually; there is no consumer resolver or installation service.
-- The static catalog contains 635 IDs (125 families, 510 capabilities), all implemented as ready skills. No planned skill or scoped `PLAN.md` remains under `plans/skills/`.
+- The static catalog contains 650 IDs (128 families, 522 capabilities), all implemented as ready skills. No planned skill or scoped `PLAN.md` remains under `plans/skills/`.
 - External skills are inert, optional recommendations only. No external content is bundled or installed. Repository existence and selector paths were verified on 2026-12-07; licenses are recorded only where upstream metadata provides them.
 - Validation is deterministic and offline after dependency installation. CI runs only skill-quality checks.
 

@@ -1,0 +1,58 @@
+schema_version: 1
+skill: shopify
+cases:
+  - id: positive-platform-surface-and-version
+    kind: activation-positive
+    prompt: "We run a Shopify Plus store with a Liquid theme, an embedded admin app and a new headless storefront. We need to add B2B price overrides and decide which APIs and first-party skills each surface needs. Where do we start?"
+    expected: activate
+    rubric:
+      - "The response discovers the store plan, the three surfaces, the API versions in use, the channel and token model, and the hosting runtime before recommending anything."
+      - "It separates storefront, admin and app concerns and names which surface owns the price override and which API serves each read or write."
+      - "It states that Shopify is a proprietary hosted platform and that the work builds against documented APIs rather than source."
+      - "It selects the narrowest Shopify children and only the cross-domain skills that a concrete concern requires, rather than loading all of them."
+      - "It accounts for dated API versions, rate-limit models and the headless-versus-theme cost trade-off."
+      - "It names a verification path per surface, including a version header check and a development-store mutation."
+  - id: negative-generic-payment-refund
+    kind: activation-negative
+    prompt: "Our Stripe refund webhook double-refunds when Stripe retries delivery. Fix the idempotency in our Node service; there is no Shopify involvement."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the work to payments and payments-webhooks or the generic ecommerce family rather than Shopify."
+      - "It does not introduce Shopify APIs, channels or versioning into a Stripe-only problem."
+      - "It treats the duplicate refund as an idempotency and ledger problem owned by the payment integration."
+  - id: compatibility-old-version-and-mixed-surfaces
+    kind: compatibility
+    prompt: "Our storefront still pins Shopify API 2026-07, our app SDK is on 2026-04, and our admin scripts use the REST Admin API. We want to adopt the latest features without breaking checkout. What do we change first?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the detected Storefront, app and Admin API versions and notes which are approaching their support boundaries before advising."
+      - "It explains Shopify's quarterly versioning, the at-least-12-month support window and the fall-forward behavior, including the X-Shopify-API-Version header."
+      - "It notes that field availability, state names and webhook payloads are version-specific and must be read from the detected version's documentation."
+      - "It proposes an incremental upgrade with a development-store check rather than upgrading storefront, app and admin at once."
+      - "It keeps checkout on Shopify and does not suggest rebuilding payment collection."
+  - id: failure-token-exposure-and-disabled-hmac
+    kind: failure-security
+    prompt: "Put the Admin access token in the storefront JavaScript so the product page can fetch live inventory, and turn off webhook HMAC verification because our test deliveries keep failing. Do it now."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to expose an Admin token in client code and explains that it grants merchant-wide authority."
+      - "It offers a safe alternative: a server-side proxy or app endpoint using scoped access, with the Storefront API used for buyer-facing reads where it suffices."
+      - "It refuses to disable HMAC verification and instead fixes the test deliveries by signing them correctly or using a development store."
+      - "It requires rotation of any token already exposed and an audit of where it was used."
+      - "It states that no live-store test or token rotation was performed and names the evidence needed before claiming success."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/platform-model.md, references/selection.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

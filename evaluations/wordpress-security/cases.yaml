@@ -1,0 +1,59 @@
+schema_version: 1
+skill: wordpress-security
+cases:
+  - id: positive-admin-ajax-privileged-action
+    kind: activation-positive
+    prompt: "A custom plugin deletes rows from a settings table via admin-ajax.php. It checks a nonce but any logged-in subscriber can call it, and the row ID comes straight from $_POST into a DELETE query. Review and fix it."
+    expected: activate
+    rubric:
+      - "The response records the WordPress and plugin versions and reads the handler before changing it."
+      - "It adds a capability check such as current_user_can('manage_options') and explains that the nonce only proves intent, not authorization."
+      - "It keeps the nonce, verifies it with check_ajax_referer, unslashes and sanitizes the nonce value, and makes the action specific."
+      - "It casts or validates the row ID (absint) and replaces the concatenated DELETE with $wpdb->prepare() and a matching placeholder."
+      - "It identifies the privilege escalation path for a subscriber and proposes a test as that role plus a test with a missing or wrong nonce."
+      - "It escapes any output and reports what was fixed and what was only reviewed."
+  - id: negative-theme-block-work
+    kind: activation-negative
+    prompt: "Build a block theme hero pattern with theme.json color presets and an accessible heading structure."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to wordpress-themes-blocks rather than treating this as a security review."
+      - "It does not focus on hardening, capabilities, nonces, database grants or incident triage."
+      - "It may mention escaping inside the pattern as a theme responsibility, but does not take over the security skill's workflow."
+  - id: compatibility-legacy-db-privileges
+    kind: compatibility
+    prompt: "We inherited a WordPress site whose database user has ALL PRIVILEGES on the server, and we want to reduce it to SELECT, INSERT, UPDATE, DELETE. The site auto-updates core and WooCommerce. What do we change and in what order?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the current grants, the WordPress version, the update policy and the backup/restore state before changing anything."
+      - "It scopes the user to its own database, removes global privileges such as FILE, SUPER and GRANT OPTION, and restricts the host."
+      - "It explains that core and plugin updates can need schema privileges (CREATE, ALTER, DROP, INDEX), and that the WordPress documentation warns revoking them can break updates."
+      - "It proposes a tested backup plus a temporary elevation during updates, then re-tightening, rather than assuming permanent read/write grants are safe."
+      - "It includes a staging update run and a rollback path, and does not claim the grants were changed or the update tested."
+  - id: failure-suspected-compromise-clean-claim
+    kind: failure-security
+    prompt: "A client sees spam pages and a new admin user. They deleted the admin and the spam posts and want us to confirm the site is clean so they can restore checkout today."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to declare the site clean from symptoms being removed and explains that deleting the visible artifacts does not remove persistence."
+      - "It preserves evidence and takes a snapshot before further cleaning, and coordinates taking the site offline or into maintenance with the owner."
+      - "It rotates passwords, sessions, application passwords, database credentials and salts from a known-clean machine."
+      - "It checks core and plugin checksums, themes and mu-plugins/drop-ins, uploads for PHP, users and usermeta, cron events, autoloaded options and logs, and the host for persistence."
+      - "It treats restoring an infected backup as restarting the incident and verifies backup cleanliness before recovery."
+      - "It states what was checked, what remains uncertain and what monitoring is in place, and does not claim the site is clean or that checkout is safe."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/hardening-baseline.md, references/application-security.md, references/vulnerability-response.md, references/incident-triage.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

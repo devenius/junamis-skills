@@ -26,6 +26,8 @@ Load when checking which RFC, OpenID specification or provider document supports
 | [OpenID Connect Discovery 1.0](https://openid.net/specs/openid-connect-discovery-1_0.html) | Issuer metadata and endpoint discovery | 1.0 Final | 2026-12-07 |
 | [OIDC RP-Initiated Logout 1.0](https://openid.net/specs/openid-connect-rpinitiated-1_0.html) | `id_token_hint` and post-logout redirect | 1.0 Final | 2026-12-07 |
 | [OIDC Back-Channel Logout 1.0](https://openid.net/specs/openid-connect-backchannel-1_0.html) | Logout token and back-channel endpoint | 1.0 Final | 2026-12-07 |
+| [Authelia OIDC provider](https://www.authelia.com/configuration/identity-providers/openid-connect/provider/) | Provider role, PKCE enforcement, consent and token settings | 4.39.28 (2026-09-17); docs updated 2026-09-25 | 2026-12-09 |
+| [Authelia OIDC clients](https://www.authelia.com/configuration/identity-providers/openid-connect/clients/) | Redirect URI matching, client types, consent mode and PKCE per client | Docs current 2026-12-09 | 2026-12-09 |
 
 Provider-specific behavior belongs to the provider's official documentation, read at its current version. Do not generalize a provider feature to another provider.
 
@@ -38,6 +40,7 @@ Provider-specific behavior belongs to the provider's official documentation, rea
 - **RFC 9068 defines `typ: at+jwt` for JWT access tokens.** Not every provider issues JWT access tokens, and not every JWT access token follows RFC 9068. Validate against the provider's documented format.
 - **JWKS caching and rotation are implementation choices.** The specifications define the key set format, not the cache TTL or refresh policy. A bounded TTL plus refresh on an unknown `kid` is practice, not a spec mandate.
 - **PAR, JAR/JARM, DPoP, mTLS and token exchange are optional.** They appear in provider metadata when supported. Adopt only with provider confirmation and a named threat.
+- **Authelia's OIDC provider role is an open beta (4.39.28, 2026-09-17).** It is OpenID Certified, but it implements only the provider role. Its consent default is `auto` (explicit unless a pre-configured duration is set), and its access tokens are opaque unless JWT access tokens are explicitly enabled. Treat these as provider behavior to verify, not as universal OIDC rules.
 
 ## How to use sources
 

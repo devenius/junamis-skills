@@ -35,7 +35,7 @@ Activate when:
 - **Retention, versioning policy, lifecycle rules.** Use `object-storage-lifecycle`.
 - **CDN, cache headers and signed downloads.** Use `object-storage-delivery`.
 - **Cloudflare R2 specifics.** Use `cloudflare-storage`.
-- **Container, compose or host hardening.** Use `docker`, `docker-compose`, `self-hosting` (planned) and `linux-security`.
+- **Container, compose or host hardening.** Use `docker`, `docker-compose`, `self-hosting` and `linux-security`.
 - **Secrets and key management.** Use `security-secrets`.
 - **A live data-loss incident.** Stabilize, preserve the cluster, then return here for recovery.
 
@@ -151,7 +151,7 @@ Complete when the decision, topology, durability statement, compatibility eviden
 | `object-storage-lifecycle` | Retention or versioning policy is required | Lifetime |
 | `object-storage-delivery` | Signed downloads or CDN in front of the cluster | Read path |
 | `docker`, `docker-compose` | Deploying as containers | Packaging |
-| `self-hosting` (planned) | Host hardening, updates and observability | Platform |
+| `self-hosting` | Host hardening, updates and observability | Platform |
 | `linux-security`, `security-secrets` | Keys, TLS and host access | Security |
 
 ## External recommendations

@@ -74,6 +74,18 @@ With several proxies, the header is a list. Two safe algorithms:
 
 Document which algorithm each component uses. Mixed semantics (edge appends, app reads leftmost) is the classic bypass.
 
+## Access logs and ban engines
+
+CrowdSec, Fail2ban and similar engines are another consumer of the client address, and they usually read the proxy's access log rather than the request itself. The log must record the same address the trust policy resolved.
+
+- If nginx logs `$remote_addr` while `realip` is not configured, or trusts a range that includes clients, the engine bans the CDN or the proxy. That either blocks many innocent users or blocks nothing.
+- Log the resolved client and, separately, the direct peer (`$realip_remote_addr`) so a bad trust configuration is visible. Do not log an unbounded client-supplied `X-Forwarded-For`.
+- CrowdSec (1.8.3, 2026-12-07) parses logs through a collection that must match the log format. A custom `log_format` without a matching parser shows up as unparsed lines in `cscli metrics`; test a line with `cscli explain`.
+- Fail2ban (1.1.1, 2026-08-15) filters are regexes over the log line. Test the filter against a real sample with `fail2ban-regex <logfile> <filter>` and confirm it captures the client address, not the proxy.
+- Allowlist management and monitoring ranges in the engine before enabling bans, and keep the proxy/CDN ranges out of bans unless that outage is intended.
+
+Verification: from an untrusted address send a forged header, then confirm the log shows the real peer and that a resulting decision names the attacker address, not the proxy. See `security-intrusion-prevention` for ban policy and `linux-security` for chain placement.
+
 ## Host header
 
 - Define the allowed hostnames at the edge and reject everything else with a default server block.

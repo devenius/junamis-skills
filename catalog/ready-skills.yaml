@@ -1318,6 +1318,9 @@ skills:
   - id: authentication-sessions
     path: skills/authentication-sessions
     description: cookies, rotation, revocation, expiry and fixation
+  - id: authentication-sso-gateway
+    path: skills/authentication-sso-gateway
+    description: "Put Authelia in front of services: forward-auth, trusted headers, access policy, OIDC provider role, sessions and MFA."
   - id: better-auth
     path: skills/better-auth
     description: Integrate Better Auth with version-matched APIs
@@ -1345,6 +1348,9 @@ skills:
   - id: security-auditing
     path: skills/security-auditing
     description: evidence, impact, severity, remediation and retest
+  - id: security-intrusion-prevention
+    path: skills/security-intrusion-prevention
+    description: Deploy CrowdSec and Fail2ban with log-driven banning, bouncers, allowlists and lockout-safe configuration.
   - id: security-privacy
     path: skills/security-privacy
     description: data minimization, retention, deletion and logging
@@ -1741,6 +1747,9 @@ skills:
   - id: networking-diagnostics
     path: skills/networking-diagnostics
     description: reachability, packet evidence, DNS failures and safe firewall changes
+  - id: networking-mesh-vpn
+    path: skills/networking-mesh-vpn
+    description: "Design private access with Tailscale, Headscale and WireGuard: identity overlays, ACLs, subnet routers, exit nodes and key lifecycle."
   - id: networking-protocols
     path: skills/networking-protocols
     description: DNS, HTTP, TLS, TCP and WebSockets
@@ -1804,6 +1813,24 @@ skills:
   - id: reverse-proxy-security
     path: skills/reverse-proxy-security
     description: TLS, trusted proxy headers, access controls and rate limits
+  - id: self-hosting
+    path: skills/self-hosting
+    description: "Operate third-party services on your own hardware: exposure, admin authentication, persistent data, backups and update policy."
+  - id: self-hosting-container-management
+    path: skills/self-hosting-container-management
+    description: "Administer containers with Portainer safely: editions and RBAC, Docker socket risk, agents, stacks and bootstrap hardening."
+  - id: self-hosting-deployment-platforms
+    path: skills/self-hosting-deployment-platforms
+    description: Run Coolify or Dokploy as self-hosted PaaS panels with verified proxy, backup, update and hardening practices.
+  - id: self-hosting-file-access
+    path: skills/self-hosting-file-access
+    description: Expose authorized storage through Filestash with per-user isolation, least-privilege connectors and digest pinning.
+  - id: self-hosting-observability
+    path: skills/self-hosting-observability
+    description: Monitor a self-hosted estate with Uptime Kuma, including volume durability, proxy requirements and status pages.
+  - id: self-hosting-update-automation
+    path: skills/self-hosting-update-automation
+    description: Choose notify-first versus automatic container updates with Diun and Watchtower, including pinning and rollback.
   - id: terraform
     path: skills/terraform
     description: Manage declarative infrastructure with Terraform or OpenTofu

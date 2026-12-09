@@ -42,30 +42,28 @@ A connected VPN icon proves the tunnel, not reachability. Test a specific name a
 
 ## 4. Mesh overlay (Tailscale-style)
 
-Model:
+A mesh overlay turns enrolled devices into a private network. From a topology view, the objects that matter are:
 
 - **Tailnet:** the private network of enrolled devices.
 - **Node:** a device with an overlay address.
-- **MagicDNS:** names for nodes; search domain applies.
-- **Subnet router:** a node that advertises a physical CIDR so other nodes can reach devices that cannot run the client. Requires IP forwarding on the gateway, route advertisement and approval, and a firewall that allows forwarded traffic.
-- **Exit node:** a node that carries a device's internet traffic. Requires advertisement, approval and policy permission (`autogroup:internet` in grants/ACLs).
-- **Access policy (ACLs/grants):** the authorization layer for who may reach what.
+- **Subnet router:** a node that advertises a physical CIDR so other nodes can reach devices that cannot run the client. It needs IP forwarding on the gateway, an approved advertisement and a firewall that permits forwarded traffic. It is a trust boundary: a compromise there reaches the advertised subnet.
+- **Exit node:** a node that carries a device's internet traffic. It changes egress for everything and needs policy review, not just approval.
+- **Access policy (ACLs/grants):** the authorization layer for who may reach what. Reachability is not authorization.
 
-Key facts:
+For client setup, Headscale control-plane configuration, WireGuard keys, ACL/grant syntax, DERP relays and the full command set, load `networking-mesh-vpn`. Keep this skill for where the overlay sits in the address plan, how its routes are approved, and how it maps onto trust zones.
+
+Topology checks:
 
 - Overlay addresses are only reachable with the client.
 - Advertising a route is not the same as approving it, and approval is not the same as permission to use it.
-- The subnet router is a trust boundary: a compromise there reaches the advertised subnet.
-- HA subnet routers and overlapping prefixes are supported, but overlapping routes need deliberate prefix lengths.
+- Overlapping prefixes are supported only with deliberate prefix lengths.
 - DNS for the tailnet can be split so internal names go to an internal resolver.
 
-Read-only inspection:
+Read-only inventory:
 
 ```bash
 tailscale status
 tailscale ip -4
-tailscale ip -6
-tailscale netcheck
 ip route show table all | grep -i tailscale
 ```
 

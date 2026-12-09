@@ -29,6 +29,9 @@ Load when you need the authoritative source for an SSH, sudo, PAM, capability, s
 | Audit rule syntax | `auditctl(8)` and audit documentation | Auditing everything without cost analysis |
 | Patch status | Package manager security listing and vendor advisory | A package version alone |
 | Support status | Distribution lifecycle page | Assuming a release is supported |
+| Ban chain placement | `iptables -S` / `nft list ruleset` on the host plus Docker's firewall documentation | Assuming an `INPUT` ban covers published container ports |
+| Ban-engine configuration | The installed `jail.conf`/action file or bouncer YAML, and CrowdSec/Fail2ban docs for that release | A copied jail snippet |
+| Firewall backend | `iptables -V` (shows `nf_tables` when nft-backed) and the Docker daemon's firewall setting | Mixing `iptables-legacy` and `iptables-nft` output |
 
 ## Version boundaries to record
 
@@ -72,6 +75,10 @@ Pages below were opened on 2026-12-08 during authoring. The register records wha
 | Ubuntu AppArmor docs | Profile modes and denials | Distribution-specific |
 | audit documentation and `auditctl(8)` | Audit rules and records | Verify audit version |
 | Debian security, Ubuntu security | Advisories and support status | Living pages |
+| CrowdSec firewall bouncer docs | `iptables_chains`, `DOCKER-USER`, nftables modes, allowlists | CrowdSec engine 1.8.3 (2026-12-07); bouncer is a separate package |
+| Fail2ban repository and jail/action files | `ignoreip`, `chain`, `banaction`, unban commands | Fail2ban 1.1.1 (2026-08-15) |
+| Docker, "Docker with iptables" | `DOCKER-USER` ordering and DNAT for published ports | Fetched 2026-12-09 |
+| nftables wiki, `nft(8)`, `iptables-extensions(8)` | Hooks, priorities, sets, element timeouts | Living docs; verify kernel |
 
 The kernel documentation tree reported 7.4.0-rc6 at retrieval while the reference anchor is stable 7.3.8. The OpenSSH anchor is 10.6p2 (2026-11-05). Distribution backports can differ; verify the installed build.
 
@@ -101,3 +108,8 @@ Opened 2026-12-08.
 - `auditctl(8)`: https://man7.org/linux/man-pages/man8/auditctl.8.html
 - Debian security: https://www.debian.org/security/
 - Ubuntu security: https://ubuntu.com/security
+- CrowdSec firewall bouncer (engine 1.8.3, 2026-12-07): https://docs.crowdsec.net/u/bouncers/firewall/
+- CrowdSec allowlists: https://docs.crowdsec.net/docs/local_api/centralized_allowlists/
+- Fail2ban 1.1.1 (2026-08-15): https://github.com/fail2ban/fail2ban
+- Docker, "Docker with iptables" (fetched 2026-12-09): https://docs.docker.com/engine/network/firewall-iptables/
+- nftables wiki: https://wiki.nftables.org/

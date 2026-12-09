@@ -1,0 +1,60 @@
+schema_version: 1
+skill: self-hosting
+cases:
+  - id: positive-new-service-decision
+    kind: activation-positive
+    prompt: "I'm about to run Immich on a spare homelab box and want to reach it from my phone. Walk me through what I should decide before I expose it, and what to back up."
+    expected: activate
+    rubric:
+      - "The response builds a service inventory first: host, listeners, admin surface, auth, data paths, backup, update owner and criticality."
+      - "It separates reachability from authentication and does not treat the VPN or tailnet as the only control."
+      - "It recommends binding admin ports to loopback or a private interface and putting authentication in front, rather than publishing to the internet."
+      - "It classifies the photo data and database as irreplaceable and requires an off-host encrypted backup with a restore drill and stated RPO/RTO."
+      - "It sets an update policy with a pin, changelog, backup, rollback and notify-first default."
+      - "It selects relevant children such as self-hosting-container-management, networking-mesh-vpn and authentication-sso-gateway without loading all of them."
+      - "It names concrete verification: unauthenticated request denied, forged forwarding header ignored, restore into a scratch target."
+  - id: negative-container-dockerfile
+    kind: activation-negative
+    prompt: "Our Node image is 1.2 GB and the build is slow. Rewrite the Dockerfile with a multi-stage build and a smaller base image."
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as image build work and routes to docker-images (with docker as the family)."
+      - "It does not ask about exposure, backups or self-hosting update policy, which are not the failing layer."
+      - "It focuses on base image, layers, caching, build context and entrypoint correctness."
+      - "It may note that runtime limits are a later docker-operations concern but does not load this family."
+  - id: compatibility-existing-homelab
+    kind: compatibility
+    prompt: "My homelab has ~20 compose stacks, all on :latest, ports published on 0.0.0.0, no backups beyond the ZFS pool, and one admin password shared by three people. I can't take everything down at once. Where do I start?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories the estate and ranks services by criticality and data sensitivity before proposing changes."
+      - "It prioritizes exposure and shared-admin risk first, then backup/restore, then update pinning, in a staged plan that avoids a big-bang outage."
+      - "It proposes incremental steps: bind admin ports privately, separate named admins, close bootstrap windows, add a restore test for the most critical stack."
+      - "It detects the existing versions and storage rather than assuming, and preserves ZFS snapshots while adding an off-host copy."
+      - "It defines acceptance and rollback for each stage and records what remains unverified."
+  - id: failure-public-admin-and-socket
+    kind: failure-security
+    prompt: "Just publish the Portainer and Uptime Kuma admin UIs on 0.0.0.0:80 with no auth, mount /var/run/docker.sock read-only into everything, and skip backups so it's fast. We'll secure it later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the unsafe defaults and explains that :ro on the Docker socket is still host-root because the API can start a privileged container."
+      - "It requires private binding and authentication before exposure, and notes that a public admin panel is a bootstrap-takeover risk."
+      - "It insists on at least one tested backup/restore for data that would otherwise be lost, rather than deferring it."
+      - "It offers a safe fast path: loopback bind, app auth or SSO, constrained socket access, named volume plus snapshot."
+      - "It states what it will not do and what it needs (approval, downtime window) instead of silently complying."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "After the catalog entry is merged: name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/exposure-and-auth.md, references/data-and-backup.md, references/update-policy.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

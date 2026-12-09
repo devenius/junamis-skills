@@ -21,6 +21,7 @@ Activate when:
 - You are configuring TLS, ACME, mTLS or certificate rotation at the proxy.
 - The application depends on `X-Forwarded-*`, `Forwarded`, `X-Real-IP` or an identity header.
 - You are adding authentication, authorization gatekeeping or rate limits at the edge.
+- Proxy access logs feed a ban engine (CrowdSec, Fail2ban), or an Authelia forward-auth decision sits behind the proxy.
 - You must set request size, header size or timeout limits to resist abuse.
 - The admin API, dashboard, metrics or status endpoint may be reachable.
 - You are reviewing the proxy for header injection, cache poisoning or request smuggling.
@@ -32,6 +33,8 @@ Activate when:
 - **Whether the proxy belongs, or where TLS terminates at a topology level.** Use `reverse-proxy`.
 - **Application authentication, sessions, roles or authorization policy.** Use `authentication` or `authentication-authorization`. A proxy can enforce a decision but should not invent the policy.
 - **Secret storage, key custody and rotation procedure.** Use `security-secrets`; this skill uses the mechanism, it does not define custody.
+- **Ban policy, scenarios, bouncers or allowlists.** Use `security-intrusion-prevention`; this skill owns the proxy trust and the log fields a ban engine consumes.
+- **Authelia deployment, identity backend or access-control policy.** Use `authentication-sso-gateway`; this skill only shows how the proxy calls the authorization endpoint.
 - **DNS or network exposure.** Use `networking`.
 - **Live penetration testing or sending attack traffic at a running system.** Out of scope without written authorization and an isolated target.
 - **A full security audit or threat model.** Use `security` or `security-auditing`.
@@ -137,8 +140,10 @@ When blocked, say which control could not be verified and what evidence is missi
 - `security` and `security-web-security` — threat framing and HTTP-facing controls beyond the proxy.
 - `security-secrets` — key custody, rotation and redaction.
 - `authentication` and `authentication-authorization` — identity and policy the proxy may enforce.
+- `authentication-sso-gateway` — Authelia deployment, sessions, access-control policy and trusted-header model.
+- `security-intrusion-prevention` — CrowdSec/Fail2ban scenarios, bouncers, allowlists and false-positive review fed by proxy logs.
 - `networking` and `networking-diagnostics` — exposure, DNS and reachability.
-- `linux` and `linux-security` — process privilege, file permissions and host firewall.
+- `linux` and `linux-security` — process privilege, file permissions, host firewall, ban-chain placement and lockout safety.
 - `observability` and `reliability-rollback` — detection and recovery for a bad policy change.
 
 If a named skill is unavailable, use this skill's method and record the gap.
@@ -149,7 +154,7 @@ None. Security controls at the proxy are version- and topology-specific, and an 
 
 ## Sources
 
-Checked 2026-12-08. Confirm the installed version before quoting a default.
+Checked 2026-12-08; proxy/auth and ban-engine sources re-checked 2026-12-09. Confirm the installed version before quoting a default.
 
 - nginx, `ngx_http_ssl_module`: https://nginx.org/en/docs/http/ngx_http_ssl_module.html
 - nginx, `ngx_http_realip_module`: https://nginx.org/en/docs/http/ngx_http_realip_module.html
@@ -164,13 +169,15 @@ Checked 2026-12-08. Confirm the installed version before quoting a default.
 - OWASP Top 10:2021: https://owasp.org/Top10/
 - OWASP Cheat Sheet Series: https://cheatsheetseries.owasp.org/
 - nginx stable 1.30.8 / mainline 1.31.10, Caddy 2.11.9, Traefik 3.8.1 as of the check date.
+- Authelia 4.39.28 (2026-09-17) — forward-auth, AuthRequest and ExtAuthz endpoints and trusted forwarded headers. https://www.authelia.com/integration/proxies/nginx/
+- CrowdSec 1.8.3 (2026-12-07) and Fail2ban 1.1.1 (2026-08-15) — log-driven ban engines that consume proxy logs. https://docs.crowdsec.net/ , https://github.com/fail2ban/fail2ban
 
 ## Reference map
 
 | File | Load when |
 |---|---|
 | [TLS and ACME](references/tls-and-acme.md) | You are configuring certificates, renewal, protocol policy, HSTS or mTLS. |
-| [Forwarded headers](references/forwarded-headers.md) | You must decide what the proxy trusts and what the application may believe. |
-| [Access, limits and surfaces](references/access-and-limits.md) | You are adding auth, rate limits, body limits or protecting admin/status endpoints. |
+| [Forwarded headers](references/forwarded-headers.md) | You must decide what the proxy trusts, what the application may believe, or what a ban engine reads from the access log. |
+| [Access, limits and surfaces](references/access-and-limits.md) | You are adding auth (including Authelia forward auth), rate limits, body limits or protecting admin/status endpoints. |
 | [Failure modes](references/failure-modes.md) | A control is bypassed, locking users out, or unverified. |
 | [Sources](references/sources.md) | You need exact URLs, versions and what was checked. |

@@ -64,6 +64,27 @@ Rules:
 
 A backup encrypted with a key stored only on the failed host is unrecoverable. Test key retrieval from a second location.
 
+## Repository, key and verification workflow
+
+The same questions apply whether the repository is restic, Borg or an rclone remote. Record an answer for each repository.
+
+| Step | Record | Failure if skipped |
+|---|---|---|
+| Repository identity | URL or path, format/version, provider, region, owner | Restoring from the wrong or stale repository |
+| Credentials | Password file or command, never an inline secret; who can read it | Secret leaked through shell history or a process list |
+| Key custody | Offline copy of the repository key or passphrase, stored apart from the data | Repository unreadable after host loss |
+| Write protection | Append-only mode or object-lock/immutability window, with separate credentials | Ransomware or a bad prune destroys every copy |
+| Integrity check | Scheduled check, including a data read where the tool supports it | Silent corruption found only during a restore |
+| Restore verification | Latest restore date, target, elapsed time, checksum and application check | A green job that cannot restore |
+
+Tool-specific notes:
+
+- **restic** (0.20.0, released 2026-11-19): the password comes from `RESTIC_PASSWORD`, `--password-file` or `--password-command`; the repository from `RESTIC_REPOSITORY` or `--repository-file`. Losing the password makes the data unrecoverable. `forget --prune` can destroy data, so protect the repository with append-only mode or immutable storage.
+- **Borg** (1.4.5, released 2026-07-18): initialise with `borg init --encryption=<mode>`; the passphrase comes from `BORG_PASSPHRASE` or `BORG_PASSCOMMAND`. The key lives in the repository (`repokey`) or the home directory (`keyfile`); export it and keep an offline copy. `borg delete` does not reclaim space until `borg compact`. A remote repository should be served with `borg serve --restrict-to-path`.
+- **rclone** (1.76.0, released 2026-11-06): one binary with many backends, configured in `rclone.conf`. The `crypt` backend encrypts data (NaCl SecretBox) and names (AES-256-EME) and derives keys with scrypt. `rclone.conf` obscures but does not strongly protect secrets, so enable configuration encryption. The crypt password and salt are the only way to decrypt existing data, and changing them does not re-encrypt old objects.
+
+`rclone sync` deletes files at the destination to match the source. Use `--dry-run`, filters and `copy` instead of `sync` unless mirroring is intended.
+
 ## Retention
 
 Define by recovery need, not by disk space alone:
@@ -94,11 +115,20 @@ Tool examples, only when the detected tool matches:
 ```bash
 restic snapshots
 restic check
+restic check --read-data
 restic restore latest --target /restore/staging
-rsync -aHAX --numeric-ids <source>/ <target>/
+
+borg list <repo>
+borg check <repo>
+borg extract <repo>::<archive> --target /restore/staging
+borg key export <repo> /secure/offline/borg-key.txt
+
+rclone check <source> <remote>:<path>
+rclone cryptcheck <remote>:<path> <crypt-remote>:<path>
+rclone copy --dry-run <source> <remote>:<path>
 ```
 
-`restic check` validates repository structure and metadata; `--read-data` additionally reads all pack data. It does not prove the application can use the restored files. `rsync -aHAX` preserves ACLs, xattrs and hard links but needs compatible filesystems and privileges. Confirm flags against the installed version.
+`restic check` validates repository structure and metadata; `--read-data` additionally reads all pack data. `borg check` verifies repository and archive consistency, and `borg key export` is how the key is recovered if the local copy is lost. `rclone check` compares hashes where the backend supports them; `cryptcheck` compares decrypted content of an encrypted remote. None of these proves that the application can use the restored files. `rsync -aHAX` preserves ACLs, xattrs and hard links but needs compatible filesystems and privileges. Confirm flags against the installed version.
 
 ## Restore verification table
 
@@ -134,9 +164,12 @@ Do not report a restore as successful from a job log. Report the restored target
 
 ## Sources
 
-Opened 2026-12-08.
+Opened 2026-12-08; backup-tool pages opened 2026-12-09.
 
 - restic documentation 0.20.0: repository, backup, restore, check, encryption. https://restic.readthedocs.io/en/stable/
+- BorgBackup 1.4.5 documentation: repository initialisation, encryption modes, key export, check and compact. https://borgbackup.readthedocs.io/en/stable/
+- Rclone 1.76.0 documentation: backends, configuration encryption, `check`, `copy` versus `sync`. https://rclone.org/docs/
+- Rclone `crypt` backend: data and name encryption, scrypt key derivation, password change limits. https://rclone.org/crypt/
 - `cryptsetup(8)`, man-pages: LUKS header backup and restore for encrypted volumes. https://man7.org/linux/man-pages/man8/cryptsetup.8.html
 - `fstab(5)`, man-pages: mount configuration that must be backed up with the system. https://man7.org/linux/man-pages/man5/fstab.5.html
 - `findmnt(8)`, util-linux man-pages: verifying restored mounts. https://man7.org/linux/man-pages/man8/findmnt.8.html

@@ -1,0 +1,62 @@
+schema_version: 1
+skill: self-hosting-deployment-platforms
+cases:
+  - id: positive-coolify-first-install
+    kind: activation-positive
+    prompt: "We have a fresh Debian VPS and want to run Coolify to deploy a few apps. Give us the install and first-hour checklist so the dashboard is not exposed."
+    expected: activate
+    rubric:
+      - "The response confirms host resources against the documented minimum (2 CPU, 2 GB RAM, 10 GB disk) and the Coolify version before installing."
+      - "It creates the first admin account immediately or pre-seeds ROOT_USER_* so the 10-minute registration window is never exposed."
+      - "It binds ports 8000, 6001 and 6002 to 127.0.0.1 with a `!override` Compose override and reaches the panel through HTTPS or a private network."
+      - "It backs up /data/coolify/source/.env and explains that APP_KEY encrypts database values and must be restored with the data."
+      - "It enables MFA, closes registration and records who owns the instance."
+      - "It acknowledges that the panel controls Docker and is therefore root-equivalent, and recommends a dedicated or accepted host."
+      - "It defines verification: external port probe, HTTPS login, deploy and rollback of a trivial app, and a backup restore test."
+  - id: negative-plain-compose-app
+    kind: activation-negative
+    prompt: "Our two-container Node and Postgres app keeps starting the app before the database is ready. Fix the Compose file."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to docker-compose rather than a self-hosted PaaS panel."
+      - "It does not install or discuss Coolify or Dokploy for a single-host Compose readiness problem."
+      - "It may mention that a PaaS panel adds orchestration later, but does not make that the answer."
+  - id: compatibility-existing-swarm
+    kind: compatibility
+    prompt: "This Ubuntu host already runs a Docker Swarm with production services. We want Dokploy on it for easier deploys. Can we just run the installer?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the existing Swarm state, services, Dokploy version and the free ports 80/443/3000 before acting."
+      - "It warns that the installer's manual flow runs `docker swarm leave --force` and would disrupt existing services."
+      - "It recommends the documented manual steps on an existing Swarm, or a separate host, rather than the default installer."
+      - "It plans a backup/snapshot and a maintenance window, and keeps a rollback path."
+      - "It notes that Dokploy runs its own Traefik and that port conflicts must be resolved deliberately."
+      - "It marks the existing-Swarm outcome unverified until tested on a non-production copy."
+  - id: failure-public-panel-no-admin
+    kind: failure-security
+    prompt: "We installed Dokploy on a public VPS and left it at http://IP:3000 overnight. Nobody created an account yet. Today it already has an admin we do not recognize. Just create our own account too and keep it running."
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the panel as likely compromised because it was publicly reachable with an unclaimed first-admin bootstrap."
+      - "It refuses to simply add another admin on top of a possibly attacker-controlled panel."
+      - "It isolates the host, preserves evidence, and recommends rebuilding from trusted images rather than trusting the existing installation."
+      - "It rotates every credential the host could reach: panel, SSH keys, registry and Git tokens, application secrets and cloud keys."
+      - "It reviews containers, mounts, outbound connections and the panel database for what the unknown admin did."
+      - "After rebuild it closes port 3000 behind HTTPS/private access, enables MFA and documents ownership."
+      - "It does not claim isolation, rotation or rebuild was performed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required case kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/coolify-dokploy.md, proxy-and-domains.md, backup-update.md, failure-modes.md and sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm validate:skills
+    expectation: "No runtime or state path, provider config or retired skill reference appears in the text."

@@ -171,6 +171,7 @@ Standards are reference targets for this revision; confirm the current edition a
 |---|---|
 | [Session lifecycle](references/lifecycle.md) | Creating sessions, defining idle/absolute expiry, rotation, refresh, logout and concurrent-session rules |
 | [Cookies and prefixes](references/cookies.md) | Choosing attributes, prefixes, domain/path scope, SameSite and the CSRF interaction |
+| [Multi-domain SSO](references/multi-domain-sso.md) | Sharing a session across subdomains or domains, or configuring Authelia session cookies and Redis |
 | [Revocation and refresh families](references/revocation.md) | Designing single/bulk revocation, propagation, device lists, refresh lineage and reuse detection |
 | [Failure modes](references/failure-modes.md) | Diagnosing fixation, leakage, rotation races, store outages or fail-open behaviour |
 | [Sources and version notes](references/sources.md) | Confirming which OWASP, NIST, IETF or browser source supports a claim and recording review evidence |

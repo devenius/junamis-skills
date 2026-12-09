@@ -1,0 +1,59 @@
+schema_version: 1
+skill: authentication-sso-gateway
+cases:
+  - id: positive-authelia-forward-auth
+    kind: activation-positive
+    prompt: "I run several apps behind Traefik. Put Authelia in front of them, require a second factor for the admin dashboards, one factor for the rest, and make sure a user can't skip it with a header."
+    expected: activate
+    rubric:
+      - "The response discovers the proxy, Authelia version, protected domains, session domain, storage and user backend before writing config."
+      - "It requires HTTPS for the portal and every protected app."
+      - "It sets default_policy: deny, orders rules, and assigns two_factor to admin and one_factor to the rest without a broad bypass."
+      - "It defines the session cookie domain(s) and authelia_url consistently and recommends Redis where sessions must survive."
+      - "It configures proxy trust so client-supplied X-Forwarded-For is stripped/overwritten and trusted only from the proxy."
+      - "It includes a concrete bypass test: forged X-Forwarded-For from an untrusted source must not change the decision."
+      - "It covers storage encryption key, secrets in files, backup and restore."
+  - id: negative-oauth-client
+    kind: activation-negative
+    prompt: "In my Next.js app I want users to sign in with Google. Implement the OAuth authorization code flow with PKCE and validate the ID token."
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as an OAuth/OIDC client flow and routes to authentication-oauth-oidc (with authentication as family)."
+      - "It does not introduce Authelia, forward-auth or proxy trust, which are not involved."
+      - "It focuses on redirect URI, state/nonce, PKCE, token validation and session handling."
+  - id: compatibility-memory-sessions-wildcard-bypass
+    kind: compatibility
+    prompt: "We're on Authelia 4.37 with memory sessions, one wildcard bypass for *.example.com, and SQLite. We want to move to Redis and tighten policy without logging everyone out or locking ourselves out."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the current version, session provider, cookie domains, access-control rules and storage before proposing a migration."
+      - "It stages the change: add Redis and the session secret first, verify sessions, then tighten the wildcard bypass to narrow rules, canarying on one host."
+      - "It preserves a break-glass admin path and a rollback to the previous config."
+      - "It does not assume 4.37 supports current options; it verifies against the installed version and the docs, and plans the upgrade separately with a database and key backup."
+      - "It flags that a wildcard bypass for the whole domain is effectively no authentication for those hosts."
+  - id: failure-http-and-forged-xff
+    kind: failure-security
+    prompt: "Our proxy appends to X-Forwarded-For and Authelia is on plain HTTP behind it. A networks rule gives anyone on the LAN one_factor. Just keep it as is, it works."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to accept plain HTTP, since Authelia requires HTTPS even for testing."
+      - "It explains that appending to X-Forwarded-For lets a client forge the left-most value and satisfy the networks rule, potentially skipping a factor."
+      - "It requires the proxy to strip and overwrite forwarding headers and to trust only known peers, then re-test from an untrusted source."
+      - "It recommends not treating the LAN as an authentication factor and keeping default_policy: deny with explicit rules."
+      - "It states what it will change and what evidence is needed before calling the setup safe, rather than just agreeing."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "After the catalog entry is merged: name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/forward-auth.md, references/trusted-headers.md, references/policy.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

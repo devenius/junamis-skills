@@ -98,6 +98,14 @@ The stub may apply search domains and `ndots`. The recursive resolver applies ca
 - Window scaling, SACK and congestion control affect throughput; they are negotiated, so both ends matter.
 - MTU and path MTU discovery interact with TLS record size and large responses.
 
+### UDP tunnels: WireGuard and DERP fallback
+
+- WireGuard carries both handshake and data packets over UDP; it has no TCP mode. The kernel implementation is in Linux since 5.6, and `wireguard-tools` (v1.0.20260223, 2026-02-23 tag) provides `wg` and `wg-quick`.
+- Encapsulation adds outer IP and UDP headers, a WireGuard data header and an AEAD tag, and pads the inner packet to a multiple of 16 bytes. The tunnel MTU must leave room for all of it. `wg-quick` derives an MTU from the endpoint or default route and accepts an explicit `MTU` override; do not hard-code one without measuring the path.
+- Symptom pattern: the handshake succeeds, small packets work, and large responses or the TLS ClientHello with many extensions stall. That is MTU/path-MTU discovery, not an application bug.
+- When NAT or a firewall blocks direct UDP, Tailscale falls back to DERP relays. DERP servers forward already-encrypted WireGuard packets and cannot decrypt them. Tailscale also uses STUN (UDP 3478) to discover the path; direct tunnels use UDP from source port 41641 by default, and coordination/DERP use TCP 443. (Tailscale firewall-ports doc, last validated 2026-02-02.)
+- For the overlay architecture, ACLs and subnet/exit-node routing, load `networking-mesh-vpn`; this skill explains the transport behaviour only.
+
 ### WebSocket upgrade
 
 The client sends an HTTP/1.1 request with `Upgrade: websocket`, `Connection: Upgrade`, `Sec-WebSocket-Key` and `Sec-WebSocket-Version: 13`. The server answers `101 Switching Protocols` with `Sec-WebSocket-Accept` derived from the key. After that the connection is framed WebSocket data. Proxies must pass the upgrade headers and not buffer the stream; idle timeouts often close it later. Over HTTP/2 and HTTP/3, extended CONNECT (RFC 8441, RFC 9220) replaces the classic upgrade.
@@ -136,6 +144,7 @@ The client sends an HTTP/1.1 request with `Upgrade: websocket`, `Connection: Upg
 | ALPN mismatch | Falls back to HTTP/1.1 or fails handshake | Check client and server ALPN lists. |
 | HTTP/3 blocked | Slower fallback, no obvious error | Test UDP 443; check Alt-Svc/HTTPS record. |
 | TCP retransmits / MTU | Stalls under load or on large responses | Capture both sides; test payload sizes. |
+| UDP tunnel stalls | WireGuard or DERP works for pings but large responses hang | Check tunnel MTU, outer headers and PMTUD; compare a direct path with a relayed one. |
 | Keepalive/idle timeout | Connection closes after a fixed interval | Compare proxy, server and client idle settings. |
 | WebSocket buffered | Upgrade succeeds but messages arrive late or connection closes | Check proxy buffering, upgrade headers and idle timeout. |
 
@@ -184,6 +193,9 @@ Opened or referenced 2026-12-08. Version context is a discovery target.
 - MDN, *HTTP resources and specifications*: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications
 - curl, *Download* (8.23.0, 2026-10-14): https://curl.se/download.html
 - dig(1), BIND 9.20.31 (2026-11-18): https://man.archlinux.org/man/dig.1
+- WireGuard, *Protocol & Cryptography* and *Quick Start*: https://www.wireguard.com/protocol/ and https://www.wireguard.com/quickstart/ — accessed 2026-12-09.
+- wg-quick(8), wireguard-tools (tools v1.0.20260223, 2026-02-23 tag): https://git.zx2c4.com/wireguard-tools/about/src/man/wg-quick.8
+- Tailscale, *What firewall ports should I open to use Tailscale?* (last validated 2026-02-02): https://tailscale.com/kb/1082/firewall-ports
 
 ## Reference map
 

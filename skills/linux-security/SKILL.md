@@ -24,6 +24,7 @@ Activate this skill when:
 - A service runs as root or with unnecessary capabilities and needs a least-privilege account.
 - Patch level, unsupported releases, SUID files, world-writable paths or security-module state must be reviewed.
 - SELinux or AppArmor denials block a service and someone proposes disabling enforcement.
+- A ban engine (CrowdSec, Fail2ban) or firewall rule may lock out administration, or a ban is not blocking the traffic it should.
 - Access was lost after a change, or the emergency path has never been tested.
 
 ## When not to use
@@ -31,6 +32,7 @@ Activate this skill when:
 - **Application login, sessions, OAuth, MFA or authorization policy.** Use `authentication` and its children; this skill covers host login only.
 - **Cloud IAM roles, instance identity or provider access policy.** Use `cloud` or `security-auditing` for evidence.
 - **A firewall rule or listening-port exposure.** Use `linux-networking`; this skill consumes the result.
+- **Intrusion-detection policy, scenarios, bouncers or allowlists.** Use `security-intrusion-prevention`; this skill covers the host enforcement path and lockout safety.
 - **Container capabilities, seccomp or runtime isolation.** Use `docker-security`; this skill covers the host boundary.
 - **A full penetration test, exploitation or red-team engagement.** Out of scope; use authorised testing with rules of engagement.
 - **Secret storage, rotation or leak response.** Use `security-secrets`; this skill avoids exposing values but does not own the lifecycle.
@@ -54,6 +56,7 @@ Record before proposing a control. Never print private keys, passwords or tokens
 | Patch posture | Package sources, pending security updates, kernel and firmware state, reboot-required flag, EOL status. |
 | Security modules | SELinux mode and policy, AppArmor profiles, recent denials, audit rules. |
 | Filesystem | Mount options, world-writable paths, home and temporary isolation, read-only paths. |
+| Ban enforcement | `iptables -V` backend, nftables hooks, Docker `DOCKER-USER` or forward-hook rules, ban-engine jails/bouncers, active decisions, allowlists, boot ordering. |
 | Access invariant | Current session, a second session, console/serial, automation account, break-glass procedure and who approves. |
 | Acceptance | The allowed and denied actions that must be proven, and the owner who accepts residual risk. |
 
@@ -130,6 +133,7 @@ If the effective configuration cannot be read, say so and do not infer it from a
 | SUID or world-writable drift | Unexpected privilege path appears | Inventory, attribute to a package or owner, remediate, and monitor for recurrence. |
 | Credential exposure | Private key or password in a home directory, history, unit or log | Revoke and rotate first, remove the value, report location and type only. |
 | Emergency path rot | Break-glass account or console was never tested | Test on a schedule and record the result; fix before the next change. |
+| Ban-engine lockout | Your own address is banned, or a ban shows but traffic still passes | Recover through console or a second path, unban, allowlist the management range, and place the rule in the chain the traffic uses. |
 | Compliance theatre | Controls documented but not effective | Test the allowed and denied path; record evidence, not intent. |
 
 When blocked, state what could not be inspected, the risk that remains, and the access or approval needed. Never report a remote change as applied without the command output.
@@ -156,6 +160,7 @@ Complete when the requester can answer: who can become root and how, what proves
 - `linux-networking` — firewall and listening-service exposure that affects access.
 - `linux-storage` — encrypted volumes, key material at rest and backup of access configuration.
 - `security`, `security-auditing` — threat framing, control review and evidence standards.
+- `security-intrusion-prevention` — CrowdSec/Fail2ban policy, bouncers, allowlists and false-positive review; this skill owns the host chain and lockout path.
 - `security-secrets` — key storage, rotation and exposure response.
 - `security-supply-chain` — package provenance and dependency trust for patch sources.
 - `authentication`, `authentication-authorization` — application identity and authorization, not host login.
@@ -168,7 +173,7 @@ Complete when the requester can answer: who can become root and how, what proves
 - `cloud` — cloud IAM and provider-specific access paths.
 - `kubernetes` — cluster access policy; not host sshd/sudo procedure.
 
-Load only the skill that owns the control. Host SSH hardening normally needs this skill alone, plus `security-secrets` only if key material changes.
+Load only the skill that owns the control. Host SSH hardening normally needs this skill alone, plus `security-secrets` only if key material changes; add `security-intrusion-prevention` when a ban engine is in scope.
 
 ## External recommendations
 
@@ -176,7 +181,7 @@ None. Host defaults, PAM stacks, security-module policy and package tooling diff
 
 ## Sources
 
-Opened 2026-12-08.
+Opened 2026-12-08; intrusion-banning sources opened 2026-12-09.
 
 - OpenSSH release notes, 10.6p2 dated 2026-11-05 — current release and security notes. https://www.openssh.com/releasenotes.html
 - `sshd_config(5)`, OpenBSD manual pages — directives, defaults, `Match`, authentication and forwarding. https://man.openbsd.org/sshd_config
@@ -191,6 +196,10 @@ Opened 2026-12-08.
 - Linux audit documentation and `auditctl(8)` — audit rules, status and performance notes. https://github.com/linux-audit/audit-documentation
 - Debian security information — advisories and support status. https://www.debian.org/security/
 - Ubuntu security — advisories, ESM and support status. https://ubuntu.com/security
+- CrowdSec 1.8.3, released 2026-12-07, and the firewall bouncer documentation (`iptables_chains`, `DOCKER-USER`) — https://docs.crowdsec.net/u/bouncers/firewall/
+- Fail2ban 1.1.1, released 2026-08-15 — jail/action configuration and ban reversal. https://github.com/fail2ban/fail2ban
+- Docker, "Docker with iptables" — `DOCKER-USER` ordering and DNAT for published ports. https://docs.docker.com/engine/network/firewall-iptables/
+- nftables wiki and `nft(8)` / `iptables-extensions(8)` — hooks, priorities, sets and element timeouts. https://wiki.nftables.org/
 
 Defaults and available directives differ across distributions, OpenSSH builds and PAM stacks. Confirm the installed versions before making a version-dependent claim.
 
@@ -201,5 +210,6 @@ Defaults and available directives differ across distributions, OpenSSH builds an
 | [SSH and access](references/ssh-and-access.md) | You are changing sshd, keys, certificates, forwarding, known-hosts or login restrictions. |
 | [Privilege and isolation](references/privilege-and-isolation.md) | sudo, service accounts, capabilities, PAM, SELinux/AppArmor or filesystem isolation is the question. |
 | [Patching and audit](references/patching-and-audit.md) | You are reviewing patch posture, reboot planning, audit rules, SUID drift or host hardening evidence. |
+| [Intrusion banning](references/intrusion-banning.md) | A ban engine enforces through iptables/nftables, Docker published ports are involved, or a ban could lock out administration. |
 | [Failure modes](references/failure-modes.md) | There is a lockout, escalation path, module denial, patch outage or exposed credential. |
 | [Sources](references/sources.md) | You need the dated source register, version boundaries or the evidence standard for an access claim. |

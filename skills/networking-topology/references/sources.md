@@ -59,7 +59,7 @@ Check the IANA special-purpose registry for the full current list.
 
 ## 6. Sources not reviewed here
 
-No cloud account, VPN gateway, mesh tailnet or load balancer was configured or inspected for this skill. Provider-specific defaults remain unverified until checked in the deployment.
+No cloud account, VPN gateway, mesh tailnet or load balancer was configured or inspected for this skill. Provider-specific defaults remain unverified until checked in the deployment. Tailscale client operation, Headscale control-plane setup and WireGuard configuration are owned by `networking-mesh-vpn`; this skill keeps only the topology-facing mesh facts.
 
 ## Sources
 

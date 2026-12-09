@@ -110,6 +110,7 @@ Reference version anchors verified 2026-12-08 (Engine 29.10.1, Compose 5.8.1, ke
 - Non-blocking log delivery protects the application from back pressure, but when the buffer is full new messages are dropped. Choose blocking or dropping deliberately.
 - A restart policy is not a supervisor. It starts a container after exit or daemon restart; it does not understand dependencies, readiness or a crash loop's cause.
 - Do not combine a Docker restart policy with a host process manager that also starts the container; the two will conflict.
+- Automatic image updates are a change, not routine maintenance: prefer notify-first, pin by digest, back up stateful volumes and keep the previous digest for rollback (see [Update automation](references/update-automation.md)).
 - A prune is a data operation. List what will be removed, verify backups and retain the rollback artefacts before any cleanup.
 
 ## Failure modes and recovery
@@ -158,6 +159,7 @@ Complete when the requester can answer from the record: what the normal and peak
 - `reliability`, `reliability-incident-response`, `reliability-rollback` — production impact, incident command and reverting a failed change.
 - `database` — engine-specific backup, restore and consistency semantics.
 - `devops`, `devops-deployment` — deployment verification, promotion and rollback sequencing.
+- `self-hosting-update-automation` — estate-wide notify-versus-apply policy for Diun and Watchtower; this skill owns the container runtime and rollback.
 - `performance` — capacity, latency and throughput analysis beyond one container.
 - `kubernetes`, `kubernetes-operations`, `cloud` — when the workload or volume moves to a managed platform.
 
@@ -178,6 +180,7 @@ None bundled. No third-party log collector, backup tool, monitoring agent or con
 - Docker, *docker system events* — event types including `oom`, `die`, `kill` and `health_status`, and the 256-event retention. <https://docs.docker.com/reference/cli/docker/system/events/> — accessed 2026-12-08.
 - Docker, *docker container run* — limits, `--init`, `--stop-signal`, `--stop-timeout`, log options and restart policy. <https://docs.docker.com/reference/cli/docker/container/run/> — accessed 2026-12-08.
 - Linux kernel, *Control Group v2* — `memory.current`, `memory.max`, `memory.events`, `memory.peak`, `pids.*`, `cpu.max`, `cpu.stat`, `cpu.weight`. <https://docs.kernel.org/admin-guide/cgroup-v2.html> — accessed 2026-12-08.
+- Watchtower v1.7.1 release (2023-11-11) and Diun 4.34.0 release (2026-11-19) — update automation staleness and notify-only behaviour. <https://github.com/containrrr/watchtower/releases> · <https://github.com/crazy-max/diun/releases> — accessed 2026-12-09.
 
 The pages above are living documentation. Flags, defaults, log-driver behaviour and cgroup interfaces change; confirm them against the installed Engine, kernel and distribution before making a version-specific claim. The anchors in this revision were checked 2026-12-08 but were not verified on the target host.
 
@@ -188,5 +191,6 @@ The pages above are living documentation. Flags, defaults, log-driver behaviour 
 | [Resource control](references/resource-control.md) | You are setting memory, CPU, pids or ulimits, diagnosing OOM or throttling, or building a capacity baseline. |
 | [Lifecycle and logs](references/lifecycle-and-logs.md) | Health checks, restart policy, signals, stop grace, log drivers, rotation or delivery behaviour is the question. |
 | [Backup and recovery](references/backup-and-recovery.md) | You need volume backup, a restore drill, rollback, prune safety or recovery after host reboot. |
+| [Update automation](references/update-automation.md) | Watchtower, Diun or another image-update mechanism is proposed, or an automatic update needs a rollback plan. |
 | [Failure modes](references/failure-modes.md) | A container is killed, stuck, flapping, losing logs or out of disk, and you must classify it before changing anything. |
 | [Sources](references/sources.md) | You need the dated register, the version gate or the boundary between measured and assumed behaviour. |

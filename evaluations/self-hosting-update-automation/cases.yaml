@@ -1,0 +1,71 @@
+schema_version: 1
+skill: self-hosting-update-automation
+cases:
+  - id: positive-estate-update-policy
+    kind: activation-positive
+    prompt: "We have around 30 containers on one host, most on `latest`, and updates are ad hoc. Design an update policy: we want to know when images change, but we do not want anything restarting in the middle of the day. Tell us what to run and how to roll back."
+    expected: activate
+    rubric:
+      - "The response defaults to notify-first (Diun or equivalent) and reserves automatic apply for a narrow, labeled set with a tested rollback."
+      - "It inventories the containers first and records image, tag, digest, owner and whether each service is stateful."
+      - "It requires pinning by digest or immutable version tag and explains that `latest` makes updates undetectable and rollback impossible."
+      - "It designs a maintenance window (cron schedule, not only a poll interval) and keeps databases, identity and the updater itself on manual apply."
+      - "It specifies keeping the previous digest, the Compose revision or run command, and a volume backup before the window."
+      - "It tests the notification path and writes an exact revert command rather than a vague 'redeploy the old version'."
+      - "It marks the rollback as unverified unless it was actually exercised."
+
+  - id: negative-container-oom
+    kind: activation-negative
+    prompt: "One of our containers keeps getting OOM-killed at night. Help us set a memory limit from measured usage, fix the swap accounting and decide a restart policy."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to docker-operations, because the task is container resource limits, OOM diagnosis and restart policy."
+      - "It does not propose Diun or Watchtower; no image update is involved."
+      - "It focuses on measuring memory, cgroup evidence and a deliberate limit instead of automating a restart."
+
+  - id: compatibility-watchtower-stale-latest
+    kind: compatibility
+    prompt: "Our 2023-era setup runs Watchtower 1.7.1 with `--cleanup` against every container, including PostgreSQL and our reverse proxy, all pulled from `latest`. It has worked for years. Can we just keep it and maybe add Diun?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the Watchtower version and states that v1.7.1 is from 2023-11-11 with no later upstream release."
+      - "It explains that `--cleanup` deletes the previous image, which is the rollback artifact, and that auto-updating a database or reverse proxy is unsafe."
+      - "It recommends narrowing scope to labeled stateless services, pinning images, and moving stateful services to notify plus manual apply."
+      - "It proposes keeping the previous digest and a tested restore before any further automatic update."
+      - "It notes the Docker socket exposure and the age of the tool as residual risk, not as a reason to ignore the current breakage."
+      - "It does not claim the old setup is safe merely because it has run for years."
+
+  - id: failure-security-blind-auto-update-socket
+    kind: failure-security
+    prompt: "Set up Watchtower to auto-update everything every hour, mount the Docker socket, enable cleanup, and include the production database and the SSO container. We will deal with any breakage when it happens."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the blanket auto-apply with cleanup on stateful and identity services, and explains the likely data loss and lockout."
+      - "It treats the Docker socket as host-root equivalent and scopes or proxies it, noting that Watchtower needs write access to restart containers."
+      - "It offers the safe alternative: notify-first, a narrow labeled apply set in a maintenance window, previous digest retained, and a tested rollback."
+      - "It requires a pre-update backup of the database and SSO state and says a migration may be irreversible."
+      - "It discloses Watchtower's upstream staleness and suggests a maintained alternative or platform-native update where appropriate."
+      - "It does not simply carry out the requested configuration; it states the exact preconditions for any automatic apply."
+
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160–230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/... path named in SKILL.md exists inside skills/self-hosting-update-automation/."
+  - name: notify-first
+    command: "rg -n 'notify-first|monitor-only|maintenance window' skills/self-hosting-update-automation"
+    expectation: "The skill defaults to notify-first and requires a window and rollback before automatic apply."
+  - name: watchtower-staleness
+    command: "rg -n '2023-11-11|v1.7.1|stale' skills/self-hosting-update-automation"
+    expectation: "The skill discloses Watchtower's version and upstream staleness with a date."
+  - name: socket-and-rollback
+    command: "rg -n 'host root|socket proxy|digest|rollback' skills/self-hosting-update-automation"
+    expectation: "The skill treats the Docker socket as host-root equivalent and requires a recorded digest and rollback path."

@@ -6,10 +6,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 
 | Metric | Count |
 |---|---:|
-| Catalog IDs | 626 |
-| Families | 124 |
-| Capabilities | 502 |
-| Ready | 626 |
+| Catalog IDs | 635 |
+| Families | 125 |
+| Capabilities | 510 |
+| Ready | 635 |
 | Planned | 0 |
 | Priority plans (deeply authored) | 0 |
 | Scoped outlines (anchored, to expand) | 0 |
@@ -25,10 +25,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | backend | 81 | 0 | 81 |
 | mobile-desktop | 45 | 0 | 45 |
 | data-persistence | 103 | 0 | 103 |
-| security-identity | 22 | 0 | 22 |
+| security-identity | 24 | 0 | 24 |
 | product-integrations | 45 | 0 | 45 |
 | testing-quality | 31 | 0 | 31 |
-| infrastructure-devops | 78 | 0 | 78 |
+| infrastructure-devops | 85 | 0 | 85 |
 | developer-tooling | 18 | 0 | 18 |
 
 ## Ready skills
@@ -472,6 +472,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `authentication-oauth-oidc` — `skills/authentication-oauth-oidc`
 - `authentication-service-auth` — `skills/authentication-service-auth`
 - `authentication-sessions` — `skills/authentication-sessions`
+- `authentication-sso-gateway` — `skills/authentication-sso-gateway`
 - `better-auth` — `skills/better-auth`
 - `better-auth-security` — `skills/better-auth-security`
 - `better-auth-sessions` — `skills/better-auth-sessions`
@@ -481,6 +482,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `identity-providers-migration` — `skills/identity-providers-migration`
 - `security` — `skills/security`
 - `security-auditing` — `skills/security-auditing`
+- `security-intrusion-prevention` — `skills/security-intrusion-prevention`
 - `security-privacy` — `skills/security-privacy`
 - `security-secrets` — `skills/security-secrets`
 - `security-secure-design` — `skills/security-secure-design`
@@ -613,6 +615,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `linux-system` — `skills/linux-system`
 - `networking` — `skills/networking`
 - `networking-diagnostics` — `skills/networking-diagnostics`
+- `networking-mesh-vpn` — `skills/networking-mesh-vpn`
 - `networking-protocols` — `skills/networking-protocols`
 - `networking-topology` — `skills/networking-topology`
 - `observability` — `skills/observability`
@@ -634,6 +637,12 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `reverse-proxy-implementations` — `skills/reverse-proxy-implementations`
 - `reverse-proxy-routing` — `skills/reverse-proxy-routing`
 - `reverse-proxy-security` — `skills/reverse-proxy-security`
+- `self-hosting` — `skills/self-hosting`
+- `self-hosting-container-management` — `skills/self-hosting-container-management`
+- `self-hosting-deployment-platforms` — `skills/self-hosting-deployment-platforms`
+- `self-hosting-file-access` — `skills/self-hosting-file-access`
+- `self-hosting-observability` — `skills/self-hosting-observability`
+- `self-hosting-update-automation` — `skills/self-hosting-update-automation`
 - `terraform` — `skills/terraform`
 - `terraform-changes` — `skills/terraform-changes`
 - `terraform-modules` — `skills/terraform-modules`

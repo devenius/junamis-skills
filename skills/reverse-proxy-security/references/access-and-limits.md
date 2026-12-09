@@ -20,6 +20,40 @@ Rules:
 - Forward auth must define what happens when the auth service is down. Failing open is a security decision that must be explicit.
 - Never place credentials in URLs or logs.
 
+### Authelia forward-auth example
+
+Authelia 4.39.28 (2026-09-17) exposes different authorization endpoints per proxy: `/api/authz/auth-request` for nginx `auth_request`, `/api/authz/forward-auth` for Traefik `ForwardAuth`, and `/api/authz/ext-authz` for Envoy-style external authorization. The nginx shape:
+
+```nginx
+# Internal subrequest endpoint; never exposed to clients.
+location = /internal/authelia/authz {
+    internal;
+    proxy_pass http://authelia:9091/api/authz/auth-request;
+    proxy_set_header X-Original-Method $request_method;
+    proxy_set_header X-Original-URL    $scheme://$host$request_uri;
+    proxy_set_header X-Forwarded-For   $remote_addr;   # only after realip trust is correct
+    proxy_set_header Content-Length   "";
+    proxy_pass_request_body off;
+}
+
+location / {
+    auth_request /internal/authelia/authz;
+    auth_request_set $user   $upstream_http_remote_user;
+    auth_request_set $groups $upstream_http_remote_groups;
+    proxy_set_header Remote-User   $user;
+    proxy_set_header Remote-Groups $groups;
+    proxy_pass http://app;
+}
+```
+
+Rules for this pattern:
+
+- `X-Forwarded-For $remote_addr` is correct only when `$remote_addr` already reflects the real client through a narrow `set_real_ip_from`. Otherwise it forwards the proxy's own address.
+- `Remote-User` and `Remote-Groups` are identity headers. Overwrite any client-supplied value (the `proxy_set_header` above does), and make the origin unreachable except through this proxy.
+- Authelia must be served over HTTPS in production, and protected apps use HTTPS too because the flow depends on cookies.
+- `auth_request` fails closed when Authelia is unavailable. Decide and document whether a temporary bypass exists; do not add one silently.
+- To redirect unauthenticated users to the portal, capture the upstream `Location` with `auth_request_set $redirection_url $upstream_http_location;` and map it with `error_page 401 =302 $redirection_url;`.
+
 ## Rate limiting
 
 nginx `limit_req` implements a leaky bucket:

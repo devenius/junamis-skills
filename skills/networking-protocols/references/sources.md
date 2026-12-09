@@ -40,6 +40,8 @@ Load this when you need the normative document for a protocol claim or must reco
 | nginx | 1.30.8 stable, 1.31.10 mainline (2026-11-23) | Proxy context. |
 | Caddy | 2.11.9 (2026-11-05) | Proxy context. |
 | Traefik | 3.8.1 (2026-12-07) | Proxy context. |
+| WireGuard | tools v1.0.20260223 (2026-02-23 tag); kernel module in Linux since 5.6 | UDP transport, encapsulation and MTU. |
+| Tailscale firewall ports | Doc last validated 2026-02-02 | DERP (TCP 443), STUN (UDP 3478), direct UDP (41641 default). |
 
 An anchor is a discovery target. `dig -v`, `curl -V`, `ss -V` and the server's version command report what is installed.
 

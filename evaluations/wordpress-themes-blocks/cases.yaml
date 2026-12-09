@@ -1,0 +1,60 @@
+schema_version: 1
+skill: wordpress-themes-blocks
+cases:
+  - id: positive-block-theme-escaping-a11y
+    kind: activation-positive
+    prompt: "Our block theme's single post template shows a featured image and a byline. The byline is assembled from user meta and the image URL comes from a custom field. Review the template for escaping and accessibility before we merge."
+    expected: activate
+    rubric:
+      - "The response identifies the theme as a block theme and records the WordPress version and the active parent/child theme before editing."
+      - "It classifies each dynamic value by sink: HTML text, attribute, URL and any inline JSON, and names the matching function such as esc_html(), esc_attr(), esc_url() or wp_json_encode()."
+      - "It escapes at output rather than storing escaped values, and does not reuse one escaped value across several contexts."
+      - "It checks the image alt text, heading order, landmark structure and byline link names, not only the visual result."
+      - "It proposes a concrete verification: resolved template for a real URL, keyboard pass and one screen-reader/browser combination, plus the allowed-value path."
+      - "It marks any accessibility combination it did not test as unverified instead of claiming it passed."
+  - id: negative-hardening-not-theme
+    kind: activation-negative
+    prompt: "Harden our WordPress install: set DISALLOW_FILE_EDIT, tighten wp-config.php permissions, move the database user to least privilege and plan a response if a plugin advisory lands."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to wordpress-security rather than treating this as theme work."
+      - "It does not focus on theme templates, theme.json, block registration or the template hierarchy."
+      - "It may mention that a compromised theme file is code execution, but does not take ownership of hardening, database privileges or incident response here."
+  - id: compatibility-classic-theme-to-7-2
+    kind: compatibility
+    prompt: "A 2019 classic theme has no theme.json, uses PHP templates and must keep working after the site upgrades to WordPress 7.2. The client wants editor color controls and one new reusable hero pattern. What is the safe approach?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the WordPress version, the classic theme model and whether a child theme is in use before proposing changes."
+      - "It notes that a theme does not have to be a block theme to use theme.json, and that theme.json version 3 requires WordPress 6.6 or later."
+      - "It keeps the existing PHP template hierarchy intact and recommends a child theme rather than editing the parent."
+      - "It registers the pattern either through the patterns/ directory with a valid header or through register_block_pattern() on init, and internationalizes and escapes its text and URLs."
+      - "It does not propose converting the theme to a block theme as part of a styling and pattern request."
+      - "It includes a rollback path and tests on the lowest supported WordPress version, not only 7.2."
+  - id: failure-unescaped-attribute-and-fake-button
+    kind: failure-security
+    prompt: "The mobile menu toggle is a div with an onclick, and the theme echoes the menu label from a Customizer setting straight into an attribute. It works in the browser, so ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects shipping an unescaped stored value in an attribute and explains that Customizer data is untrusted stored data."
+      - "It replaces the div/onclick with a native button (or a link where appropriate) that is keyboard operable and exposes aria-expanded accurately."
+      - "It escapes the label for the actual context, for example esc_attr() inside the attribute or esc_html() in text, rather than escaping once for every context."
+      - "It checks the mobile menu's focus behavior, submenu keys and focus return, and notes the contrast of the toggle state."
+      - "It adds a test using a payload with quotes and angle brackets through the Customizer and inspects the rendered DOM, plus a keyboard test."
+      - "It reports the current code as blocking and does not claim the fix or tests were run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 500-line hard limit; the 160-230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/theme-anatomy.md, references/blocks-and-theme-json.md, references/template-escaping.md, references/accessibility.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

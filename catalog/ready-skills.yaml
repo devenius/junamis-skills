@@ -499,6 +499,9 @@ skills:
   - id: vue-testing
     path: skills/vue-testing
     description: component behavior, rendering and SSR compatibility
+  - id: wordpress-themes-blocks
+    path: skills/wordpress-themes-blocks
+    description: Build classic and block themes with theme.json, Gutenberg blocks, patterns, the template hierarchy and accessible templates.
   - id: astro
     path: skills/astro
     description: Build content-driven Astro websites and web apps
@@ -514,6 +517,15 @@ skills:
   - id: astro-rendering
     path: skills/astro-rendering
     description: static, server output, endpoints and hydration directives
+  - id: content-management
+    path: skills/content-management
+    description: "Engineer structured content systems: model boundaries, draft and publish, separation of content from presentation, and selection among CMS capabilities."
+  - id: content-management-migration
+    path: skills/content-management-migration
+    description: "Migrate content systems: export/import, schema mapping, media migration, redirects, cutover and rollback."
+  - id: content-management-modeling
+    path: skills/content-management-modeling
+    description: Model content with documents, collections, components and blocks, references vs embeds, taxonomy, schema evolution and stable IDs.
   - id: nextjs
     path: skills/nextjs
     description: Develop full-stack Next.js applications across frontend and backend boundaries
@@ -610,6 +622,18 @@ skills:
   - id: tanstack-start-server
     path: skills/tanstack-start-server
     description: server functions, validation, authorization and serialization
+  - id: wordpress
+    path: skills/wordpress
+    description: "Build, secure and operate self-hosted WordPress sites and WooCommerce stores: platform model, plugins, themes and blocks, security, operations and commerce."
+  - id: wordpress-operations
+    path: skills/wordpress-operations
+    description: Operate WordPress with WP-CLI, updates, staging, backups and restore, object cache, cron, multisite and performance basics.
+  - id: wordpress-plugins
+    path: skills/wordpress-plugins
+    description: Develop WordPress plugins with hooks, settings, custom post types, capabilities, REST endpoints and safe activation and upgrades.
+  - id: wordpress-woocommerce
+    path: skills/wordpress-woocommerce
+    description: Work with WooCommerce HPOS, hooks, Store API, block vs classic checkout, product types, order statuses and payment gateways.
   - id: aspnet-core
     path: skills/aspnet-core
     description: Build ASP.NET Core web apps and services
@@ -1369,6 +1393,9 @@ skills:
   - id: security-web-security
     path: skills/security-web-security
     description: XSS, CSRF, SSRF, injection and secure headers
+  - id: wordpress-security
+    path: skills/wordpress-security
+    description: Harden WordPress with capability checks, nonces, escaping, file permissions, vulnerability response and incident triage.
   - id: ai-applications
     path: skills/ai-applications
     description: Build model-powered application features
@@ -1405,6 +1432,12 @@ skills:
   - id: api-design-webhooks
     path: skills/api-design-webhooks
     description: signature verification, replay protection and retries
+  - id: content-management-editorial-workflow
+    path: skills/content-management-editorial-workflow
+    description: "Design editorial workflows: drafts, review, roles, preview, scheduling, content releases and audit."
+  - id: content-management-localization
+    path: skills/content-management-localization
+    description: Localize content with locale fallback, field-level vs document-level translation, workflow, URL/SEO implications and RTL.
   - id: ecommerce
     path: skills/ecommerce
     description: Build commerce systems with consistent business rules
@@ -1504,6 +1537,18 @@ skills:
   - id: realtime-websockets
     path: skills/realtime-websockets
     description: connection lifecycle, auth, rooms and reconnect
+  - id: shopify
+    path: skills/shopify
+    description: "Build on Shopify as a hosted commerce platform: storefront/admin/app surfaces, API versioning, limits, headless vs Liquid and child selection."
+  - id: shopify-admin-api
+    path: skills/shopify-admin-api
+    description: Use the Shopify Admin API with scoped auth, bulk operations, webhooks and HMAC verification, cost-based rate limits and metafields.
+  - id: shopify-apps
+    path: skills/shopify-apps
+    description: Develop embedded Shopify apps, extensions, Functions, checkout extensibility, CLI workflows, review and billing.
+  - id: shopify-hydrogen
+    path: skills/shopify-hydrogen
+    description: Build Shopify Hydrogen storefronts with the Storefront API, cart and product primitives, Markets, customer accounts and caching.
   - id: cypress
     path: skills/cypress
     description: Build Cypress browser tests

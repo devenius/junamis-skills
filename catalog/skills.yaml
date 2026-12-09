@@ -2466,6 +2466,20 @@ skills:
       - vue
     capabilities: []
     external_recommendations: []
+  - id: wordpress-themes-blocks
+    kind: capability
+    category: web-frontend
+    family: wordpress
+    status: ready
+    path: skills/wordpress-themes-blocks
+    scope: Build classic and block themes with theme.json, Gutenberg blocks, patterns, the template hierarchy and accessible templates.
+    related:
+      - wordpress
+      - frontend-components
+      - frontend-accessibility
+      - html-css
+    capabilities: []
+    external_recommendations: []
   - id: astro
     kind: framework
     category: full-stack
@@ -2547,6 +2561,50 @@ skills:
       - performance
       - testing
       - typescript
+    capabilities: []
+    external_recommendations: []
+  - id: content-management
+    kind: domain
+    category: full-stack
+    family: content-management
+    status: ready
+    path: skills/content-management
+    scope: "Engineer structured content systems: model boundaries, draft and publish, separation of content from presentation, and selection among CMS capabilities."
+    related:
+      - frontend
+      - authentication-authorization
+      - database-modeling
+      - astro-content
+      - technical-documentation
+    capabilities:
+      - content-management-modeling
+      - content-management-editorial-workflow
+      - content-management-localization
+      - content-management-migration
+    external_recommendations: []
+  - id: content-management-migration
+    kind: capability
+    category: full-stack
+    family: content-management
+    status: ready
+    path: skills/content-management-migration
+    scope: "Migrate content systems: export/import, schema mapping, media migration, redirects, cutover and rollback."
+    related:
+      - content-management
+      - database-migrations
+      - technical-documentation
+    capabilities: []
+    external_recommendations: []
+  - id: content-management-modeling
+    kind: capability
+    category: full-stack
+    family: content-management
+    status: ready
+    path: skills/content-management-modeling
+    scope: Model content with documents, collections, components and blocks, references vs embeds, taxonomy, schema evolution and stable IDs.
+    related:
+      - content-management
+      - database-modeling
     capabilities: []
     external_recommendations: []
   - id: nextjs
@@ -3183,6 +3241,71 @@ skills:
       - tanstack-start
       - testing
       - typescript
+    capabilities: []
+    external_recommendations: []
+  - id: wordpress
+    kind: domain
+    category: full-stack
+    family: wordpress
+    status: ready
+    path: skills/wordpress
+    scope: "Build, secure and operate self-hosted WordPress sites and WooCommerce stores: platform model, plugins, themes and blocks, security, operations and commerce."
+    related:
+      - php
+      - php-runtime
+      - content-management
+      - ecommerce
+      - mysql
+      - frontend
+      - frontend-accessibility
+      - security-web-security
+      - devops-deployment
+    capabilities:
+      - wordpress-plugins
+      - wordpress-themes-blocks
+      - wordpress-security
+      - wordpress-operations
+      - wordpress-woocommerce
+    external_recommendations: []
+  - id: wordpress-operations
+    kind: capability
+    category: full-stack
+    family: wordpress
+    status: ready
+    path: skills/wordpress-operations
+    scope: Operate WordPress with WP-CLI, updates, staging, backups and restore, object cache, cron, multisite and performance basics.
+    related:
+      - wordpress
+      - mysql-operations
+      - devops-deployment
+      - reliability-disaster-recovery
+    capabilities: []
+    external_recommendations: []
+  - id: wordpress-plugins
+    kind: capability
+    category: full-stack
+    family: wordpress
+    status: ready
+    path: skills/wordpress-plugins
+    scope: Develop WordPress plugins with hooks, settings, custom post types, capabilities, REST endpoints and safe activation and upgrades.
+    related:
+      - wordpress
+      - php-language
+      - security-web-security
+    capabilities: []
+    external_recommendations: []
+  - id: wordpress-woocommerce
+    kind: capability
+    category: full-stack
+    family: wordpress
+    status: ready
+    path: skills/wordpress-woocommerce
+    scope: Work with WooCommerce HPOS, hooks, Store API, block vs classic checkout, product types, order statuses and payment gateways.
+    related:
+      - wordpress
+      - ecommerce
+      - ecommerce-orders
+      - payments
     capabilities: []
     external_recommendations: []
   - id: aspnet-core
@@ -7098,6 +7221,20 @@ skills:
       - testing
     capabilities: []
     external_recommendations: []
+  - id: wordpress-security
+    kind: capability
+    category: security-identity
+    family: wordpress
+    status: ready
+    path: skills/wordpress-security
+    scope: Harden WordPress with capability checks, nonces, escaping, file permissions, vulnerability response and incident triage.
+    related:
+      - wordpress
+      - security-web-security
+      - security-secrets
+      - security-auditing
+    capabilities: []
+    external_recommendations: []
   - id: ai-applications
     kind: domain
     category: product-integrations
@@ -7279,6 +7416,30 @@ skills:
       - backend
       - security
       - testing
+    capabilities: []
+    external_recommendations: []
+  - id: content-management-editorial-workflow
+    kind: capability
+    category: product-integrations
+    family: content-management
+    status: ready
+    path: skills/content-management-editorial-workflow
+    scope: "Design editorial workflows: drafts, review, roles, preview, scheduling, content releases and audit."
+    related:
+      - content-management
+      - authentication-authorization
+    capabilities: []
+    external_recommendations: []
+  - id: content-management-localization
+    kind: capability
+    category: product-integrations
+    family: content-management
+    status: ready
+    path: skills/content-management-localization
+    scope: Localize content with locale fallback, field-level vs document-level translation, workflow, URL/SEO implications and RTL.
+    related:
+      - content-management
+      - frontend-internationalization
     capabilities: []
     external_recommendations: []
   - id: ecommerce
@@ -7824,6 +7985,66 @@ skills:
       - backend
       - realtime
       - security
+    capabilities: []
+    external_recommendations: []
+  - id: shopify
+    kind: domain
+    category: product-integrations
+    family: shopify
+    status: ready
+    path: skills/shopify
+    scope: "Build on Shopify as a hosted commerce platform: storefront/admin/app surfaces, API versioning, limits, headless vs Liquid and child selection."
+    related:
+      - ecommerce
+      - payments
+      - frontend
+      - react
+      - react-router
+      - api-design-rest
+      - authentication-authorization
+    capabilities:
+      - shopify-hydrogen
+      - shopify-admin-api
+      - shopify-apps
+    external_recommendations: []
+  - id: shopify-admin-api
+    kind: capability
+    category: product-integrations
+    family: shopify
+    status: ready
+    path: skills/shopify-admin-api
+    scope: Use the Shopify Admin API with scoped auth, bulk operations, webhooks and HMAC verification, cost-based rate limits and metafields.
+    related:
+      - shopify
+      - api-design-rest
+      - api-design-webhooks
+    capabilities: []
+    external_recommendations: []
+  - id: shopify-apps
+    kind: capability
+    category: product-integrations
+    family: shopify
+    status: ready
+    path: skills/shopify-apps
+    scope: Develop embedded Shopify apps, extensions, Functions, checkout extensibility, CLI workflows, review and billing.
+    related:
+      - shopify
+      - authentication-oauth-oidc
+      - payments
+    capabilities: []
+    external_recommendations: []
+  - id: shopify-hydrogen
+    kind: capability
+    category: product-integrations
+    family: shopify
+    status: ready
+    path: skills/shopify-hydrogen
+    scope: Build Shopify Hydrogen storefronts with the Storefront API, cart and product primitives, Markets, customer accounts and caching.
+    related:
+      - shopify
+      - react-router
+      - react
+      - frontend-data-fetching
     capabilities: []
     external_recommendations: []
   - id: cypress

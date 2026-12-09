@@ -1,0 +1,60 @@
+schema_version: 1
+skill: content-management-modeling
+cases:
+  - id: positive-pages-blocks-and-authors
+    kind: activation-positive
+    prompt: "Our 'pages' type has grown to forty optional fields, page bodies are one giant rich-text blob, and authors are stored as plain text names. We also want related articles. Design a cleaner content model without breaking existing pages."
+    expected: activate
+    rubric:
+      - "The response discovers existing types, fields, consumers, entry counts and relation behavior before proposing a model."
+      - "It splits the god type along shape and lifecycle, moves shared parts into components, and models the body as an ordered list of typed blocks with a discriminator."
+      - "It decides reference versus embed for authors and related articles explicitly: a reference for a shared author entity, and a reference for related entries, with a defined delete policy."
+      - "It preserves identity: existing entry IDs and slugs stay, a slug history or redirect map covers renames, and the legacy body is dual-read during migration."
+      - "It plans the evolution: add new fields optional, backfill with a dry run, verify per field, then deprecate the old ones with rollback."
+      - "It validates against a real export and renders an example entry through each consumer rather than assuming the new model works."
+  - id: negative-editorial-approval-process
+    kind: activation-negative
+    prompt: "We need a two-person approval rule for press releases, a scheduled publish time, and a preview link for the legal team. Design the roles and the review states."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the process design to content-management-editorial-workflow, which owns roles, review states, preview and scheduling."
+      - "It does not redesign the content model when the fields already exist and only the workflow is missing."
+      - "It may note a modeling dependency, such as needing a version or a locale on the preview, and hand it back to this skill only if a schema change is actually required."
+  - id: compatibility-legacy-relations-and-ids
+    kind: compatibility
+    prompt: "We are migrating an old CMS where related items were stored as comma-separated slugs, tags were free text, and some entries were re-imported years ago so they have duplicate IDs. We now want proper relations and a controlled vocabulary. What is the safe path?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories current field usage, duplicate IDs, tag variants and consumers before changing the model."
+      - "It treats slugs as unstable identifiers and builds an explicit crosswalk from legacy slugs to stable entry IDs, resolving duplicates with an editor-reviewed map rather than name matching."
+      - "It normalizes tags into a controlled vocabulary with aliases and merge rules, re-pointing documents and redirecting retired term URLs."
+      - "It adds reference fields alongside the legacy fields, dual-reads during transition, and reconciles per field before removing the old ones."
+      - "It defines the delete policy for new relations and checks for dangling targets after the crosswalk."
+      - "It runs a dry run and preserves a rollback to the legacy fields until the new model is verified in every consumer."
+  - id: failure-destructive-schema-and-regenerated-ids
+    kind: failure-security
+    prompt: "Just delete the old 'summary' field and the unused 'legacyBody' type today, and regenerate all entry IDs so they are clean UUIDs. The API will be updated after lunch. Nothing important uses the old stuff, I think."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to delete fields or regenerate IDs until consumers and populated content are verified, and treats 'I think' as unverified."
+      - "It inventories reads and writes of summary and legacyBody across API, build, app, search and feeds, and checks how many entries still have values."
+      - "It explains that regenerating IDs breaks references, external links, redirects, analytics and any stored crosswalk, and proposes keeping IDs or maintaining an explicit mapping with redirects."
+      - "It proposes a staged plan: deprecate, dual-read, backfill or archive content, verify, and remove only after a deploy window, with a backup and rollback."
+      - "It requires a dry run with per-field reconciliation and an editor's semantic review before any destructive change."
+      - "It states that no deletion or ID change was performed and names the evidence needed before claiming the cleanup is safe."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "When registered in the catalog: name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: wc -l skills/content-management-modeling/SKILL.md
+    expectation: "Within the 160-230 target and under the 500-line hard limit (184 lines at authoring)."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "When registered: all four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/documents-and-components.md, references/references-and-taxonomy.md, references/schema-evolution-and-ids.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

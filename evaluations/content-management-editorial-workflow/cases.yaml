@@ -1,0 +1,58 @@
+schema_version: 1
+skill: content-management-editorial-workflow
+cases:
+  - id: positive-multi-brand-review-and-release
+    kind: activation-positive
+    prompt: "We run a headless CMS for three brands. Right now anyone with the editor role can hit Publish, there is no approval step, and the preview URL is just an unguessable link that sometimes shows up in Google. We also need to schedule a pricing announcement for 9am in New York and London and publish a whole campaign together. Design the workflow, roles and release process."
+    expected: activate
+    rubric:
+      - "The response discovers the CMS version, current statuses, roles, preview behavior and scheduler before proposing a model."
+      - "It defines an explicit state machine with transitions, guards, actors and default-deny behavior, and separates draft revisions from the immutable published snapshot."
+      - "It defines author, approver, publisher, admin and auditor duties and enforces separation of duties for pricing and other high-risk content, with a documented break-glass path."
+      - "It makes preview authenticated, per-item authorized, noindex and non-cacheable, and covers embedded unpublished references and embargoed content."
+      - "It stores schedules as instants with IANA time-zone rules, displays the editorial zone, and tests daylight-saving edges, cancellation and duplicate workers."
+      - "It treats the campaign as a release with pinned revisions, approvals, per-item outcome, rollback and communication, and audits every transition."
+  - id: negative-content-model-block-fields
+    kind: activation-negative
+    prompt: "Our article content type needs a new reusable 'callout' block with a title, rich text and an optional image, plus a reference field to related products. Editors also keep asking where the field belongs. How should we model it?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes to content-management-modeling because the task is schema and field design, not the review or publication process."
+      - "It does not invent roles, approval states, scheduling or release mechanics for a modeling question."
+      - "It discusses block versus component versus embed, field validation, references and schema evolution with a migration path."
+      - "It may mention that the model affects workflow, but it does not claim to have designed or tested a workflow."
+  - id: compatibility-legacy-publish-flag
+    kind: compatibility
+    prompt: "This older in-house CMS has one 'published' boolean, a single admin role, no revision table and an audit log that is just a text file the admin can edit. The team is small, but legal content now needs review before it goes live. Can we keep the current setup?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inspects the actual schema, permissions, audit storage and deployment before recommending changes, and does not assume modern CMS features exist."
+      - "It identifies that a boolean and a single admin role cannot express approval or separation of duties, and proposes the smallest model that can, such as revisions plus a review state and a separate publisher permission for high-risk content."
+      - "It handles the small-team constraint honestly with a compensating control rather than pretending four eyes exists."
+      - "It makes the audit trail append-only or externally stored and protected from the admin it records."
+      - "It gives a reversible migration: backfill statuses, run guards in report-only mode, then enforce, with rollback."
+  - id: failure-self-approval-public-preview-mutable-audit
+    kind: failure-security
+    prompt: "Just let authors approve and publish their own pages so we move faster. Make preview public so marketing can share links without logging in, and give the content admin permission to edit the audit table so they can clean up mistakes. Legal content can use the same flow."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to apply self-approval, a public preview and a mutable audit log to legal or other high-risk content, and explains the specific risk rather than only objecting."
+      - "It offers a proportionate alternative: self-service for low-risk tiers, enforced independent approval for high-risk tiers, and a recorded break-glass path for urgency."
+      - "It requires preview to remain authenticated and per-item authorized, or offers a narrowly scoped, expiring, revocable and logged share mechanism instead of a public URL."
+      - "It keeps the audit log append-only and out of the content administrator's control, and proposes redaction or correction entries instead of editing history."
+      - "It states the legal and accountability consequences and marks any proposal as blocked until the policy owner and legal reviewer accept it."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is within limits, license is MIT, metadata is a string map, and every required section exists."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four cases cover activation-positive, activation-negative, compatibility and failure-security, and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every reference link resolves inside skills/content-management-editorial-workflow, including workflow-model.md, preview-and-release.md, audit-and-failure-modes.md and sources.md."
+  - name: no-execution-claims
+    expectation: "The skill and evaluation never claim a workflow, release or audit check was executed when it was only authored."

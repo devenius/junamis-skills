@@ -6,10 +6,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 
 | Metric | Count |
 |---|---:|
-| Catalog IDs | 635 |
-| Families | 125 |
-| Capabilities | 510 |
-| Ready | 635 |
+| Catalog IDs | 650 |
+| Families | 128 |
+| Capabilities | 522 |
+| Ready | 650 |
 | Planned | 0 |
 | Priority plans (deeply authored) | 0 |
 | Scoped outlines (anchored, to expand) | 0 |
@@ -20,13 +20,13 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 |---|---:|---:|---:|
 | foundation | 27 | 0 | 27 |
 | languages | 63 | 0 | 63 |
-| web-frontend | 76 | 0 | 76 |
-| full-stack | 37 | 0 | 37 |
+| web-frontend | 77 | 0 | 77 |
+| full-stack | 44 | 0 | 44 |
 | backend | 81 | 0 | 81 |
 | mobile-desktop | 45 | 0 | 45 |
 | data-persistence | 103 | 0 | 103 |
-| security-identity | 24 | 0 | 24 |
-| product-integrations | 45 | 0 | 45 |
+| security-identity | 25 | 0 | 25 |
+| product-integrations | 51 | 0 | 51 |
 | testing-quality | 31 | 0 | 31 |
 | infrastructure-devops | 85 | 0 | 85 |
 | developer-tooling | 18 | 0 | 18 |
@@ -199,11 +199,15 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `vue-reactivity` — `skills/vue-reactivity`
 - `vue-routing-state` — `skills/vue-routing-state`
 - `vue-testing` — `skills/vue-testing`
+- `wordpress-themes-blocks` — `skills/wordpress-themes-blocks`
 - `astro` — `skills/astro`
 - `astro-content` — `skills/astro-content`
 - `astro-deployment` — `skills/astro-deployment`
 - `astro-frontend` — `skills/astro-frontend`
 - `astro-rendering` — `skills/astro-rendering`
+- `content-management` — `skills/content-management`
+- `content-management-migration` — `skills/content-management-migration`
+- `content-management-modeling` — `skills/content-management-modeling`
 - `nextjs` — `skills/nextjs`
 - `nextjs-architecture` — `skills/nextjs-architecture`
 - `nextjs-authentication` — `skills/nextjs-authentication`
@@ -236,6 +240,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `tanstack-start-rendering` — `skills/tanstack-start-rendering`
 - `tanstack-start-routing` — `skills/tanstack-start-routing`
 - `tanstack-start-server` — `skills/tanstack-start-server`
+- `wordpress` — `skills/wordpress`
+- `wordpress-operations` — `skills/wordpress-operations`
+- `wordpress-plugins` — `skills/wordpress-plugins`
+- `wordpress-woocommerce` — `skills/wordpress-woocommerce`
 - `aspnet-core` — `skills/aspnet-core`
 - `aspnet-core-data` — `skills/aspnet-core-data`
 - `aspnet-core-operations` — `skills/aspnet-core-operations`
@@ -489,6 +497,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `security-supply-chain` — `skills/security-supply-chain`
 - `security-threat-modeling` — `skills/security-threat-modeling`
 - `security-web-security` — `skills/security-web-security`
+- `wordpress-security` — `skills/wordpress-security`
 - `ai-applications` — `skills/ai-applications`
 - `ai-applications-evaluation` — `skills/ai-applications-evaluation`
 - `ai-applications-llm-integration` — `skills/ai-applications-llm-integration`
@@ -501,6 +510,8 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `api-design-rest` — `skills/api-design-rest`
 - `api-design-versioning` — `skills/api-design-versioning`
 - `api-design-webhooks` — `skills/api-design-webhooks`
+- `content-management-editorial-workflow` — `skills/content-management-editorial-workflow`
+- `content-management-localization` — `skills/content-management-localization`
 - `ecommerce` — `skills/ecommerce`
 - `ecommerce-admin` — `skills/ecommerce-admin`
 - `ecommerce-cart` — `skills/ecommerce-cart`
@@ -534,6 +545,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `realtime-sse` — `skills/realtime-sse`
 - `realtime-synchronization` — `skills/realtime-synchronization`
 - `realtime-websockets` — `skills/realtime-websockets`
+- `shopify` — `skills/shopify`
+- `shopify-admin-api` — `skills/shopify-admin-api`
+- `shopify-apps` — `skills/shopify-apps`
+- `shopify-hydrogen` — `skills/shopify-hydrogen`
 - `cypress` — `skills/cypress`
 - `cypress-flows` — `skills/cypress-flows`
 - `cypress-operations` — `skills/cypress-operations`

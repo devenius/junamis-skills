@@ -33,6 +33,7 @@ Deactivate once the task resolves to one concern; load that capability directly.
 - **Types, enums, readonly, closures, generators, attributes, match or version-gated syntax:** use `php-language`.
 - **`composer.json`/`composer.lock`, PSR-4 autoloading, constraints, platform requirements, scripts, patches or upgrades:** use `php-composer`.
 - **PHP-FPM pools and processes, opcache/JIT, memory, sessions, uploads, error logging or reloads:** use `php-runtime`.
+- **WordPress platform work (hooks, plugins, themes, capabilities, WP-CLI):** use `wordpress` or `wordpress-plugins`; WordPress is a major consumer of the PHP runtime this family diagnoses.
 - **Laravel application work:** use the matching `laravel*` skill (`laravel-architecture`, `laravel-data`, `laravel-security`, `laravel-background`, `laravel-frontend-deploy`).
 - **Symfony application work:** use the matching `symfony*` skill (`symfony-architecture`, `symfony-data-security`, `symfony-operations`).
 - **Web server, FastCGI plumbing, TLS or routing in front of PHP:** use `reverse-proxy*` (`reverse-proxy-implementations`, `reverse-proxy-routing`, `reverse-proxy-security`).
@@ -137,6 +138,7 @@ Children are ready and independently selectable; never require all of them.
 - `php-composer` — `composer.json`/lock, PSR-4 autoloading, platform requirements, scripts, constraints, patches and reproducible installs.
 - `php-runtime` — PHP-FPM pools and processes, opcache/JIT, memory, sessions, uploads, error logging and graceful reload.
 - `laravel*`, `symfony*` — framework ownership of architecture, data access, security and operations; this family keeps only the PHP seam.
+- `wordpress`, `wordpress-plugins` — WordPress is a major PHP runtime consumer; load them for WordPress hooks, plugin architecture, capabilities and operations, and keep language, Composer and runtime diagnosis here.
 - `reverse-proxy*`, `devops*` — the server and delivery layer around PHP, not PHP itself.
 - `database*`, `security*`, `testing*`, `software-engineering*` — the cross-domain owners for data, security, tests and general change discipline.
 

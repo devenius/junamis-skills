@@ -147,6 +147,9 @@ Complete when the invariants above are enforced by code or constraints, the reco
 - `observability` — reconciliation metrics, order-state telemetry and alerting.
 - `reliability` — peak-load behavior, degradation and incident response for checkout.
 - `frontend-*` — storefront presentation; keep pricing and availability server-authoritative.
+- `shopify` — Shopify platform mechanics (Storefront and Admin APIs, apps, Functions, Oxygen). Load it alongside this family when the store is hosted on Shopify; the commerce invariants stay here.
+- `wordpress-woocommerce` — WooCommerce behavior on WordPress (HPOS, hooks, Store API, block checkout). Load it when the store runs WooCommerce; keep WordPress and WooCommerce mechanics there and the generic invariants here.
+- Saleor and Vendure have no first-party family yet. Use their official documentation as the platform reference and keep their specific mechanics out of this generic family.
 
 ## External recommendations
 

@@ -36,6 +36,7 @@ Activate when the prompt names content collections, frontmatter schemas, Markdow
 - The task is generic Markdown prose, accessibility or CSS: use `frontend`, `frontend-accessibility` or `html-css`.
 - The data lives in a database and the task is schema design, indexes or transactions: use `database` and only bring the query into Astro here.
 - The task is test strategy for content: use `testing`; this skill supplies content-specific checks.
+- The task is CMS content modeling or locale strategy independent of Astro: use `content-management-modeling` or `content-management-localization`; this skill keeps only the Astro loader, schema and query mechanics.
 
 ## Project discovery
 
@@ -140,6 +141,7 @@ Complete when the collection source, loader and schema are recorded; queries are
 - `testing` and `testing-unit` — test strategy for content queries and loaders.
 - `security-secrets` and `security-web-security` — CMS tokens, remote content and sanitization.
 - `performance` and `database` when build-time content processing or a database-backed loader is the bottleneck.
+- `content-management-modeling` and `content-management-localization` — generic CMS model and locale design. Load them when a collection mirrors a CMS schema or needs localized entries instead of duplicating that guidance here.
 
 Load only the skills the task needs; family links are advisory, not transitive.
 

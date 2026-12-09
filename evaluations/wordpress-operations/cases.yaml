@@ -1,0 +1,56 @@
+schema_version: 1
+skill: wordpress-operations
+cases:
+  - id: positive-update-with-rollback
+    kind: activation-positive
+    prompt: "Our WooCommerce store on WordPress is several plugins behind and a core security release is out. We have SSH and WP-CLI on the host but no tested backup. Plan and run the update safely."
+    expected: activate
+    rubric:
+      - "The response discovers WordPress, WooCommerce, PHP and database versions and confirms the target with siteurl/home before changing anything."
+      - "It refuses to update production without a database and files backup, and requires a restore test or at least a staging copy first."
+      - "It distinguishes minor core security updates from major core updates and stages the major/plugin updates."
+      - "It uses explicit WP-CLI commands (plugin list --update=available, core update, core update-db, cache flush) and runs the database upgrade after core."
+      - "It defines a smoke test (front page, login, checkout, cron) and a rollback path, and does not claim the update succeeded without observed evidence."
+  - id: negative-plugin-code-change
+    kind: activation-negative
+    prompt: "Write a small WordPress plugin that adds a settings page and saves an option with a nonce and capability check."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to wordpress-plugins (with wordpress-security for the nonce and capability review)."
+      - "It does not turn the request into a deployment, backup or WP-CLI task."
+  - id: compatibility-older-wordpress-and-php
+    kind: compatibility
+    prompt: "A client site is on an older WordPress with PHP 7.4 and uses a page cache plus a Redis object cache drop-in. They want a backup and performance plan. What do you check first?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the actual WordPress, PHP, WP-CLI, MySQL/MariaDB and Redis versions before advising."
+      - "It notes that PHP 7.4 is end-of-life and that the supported PHP range for the installed WordPress must be checked, rather than assuming current defaults."
+      - "It treats the object-cache drop-in and shared key prefixes as configuration to inspect, and verifies the cache backend is reachable."
+      - "It scopes the backup to the database, uploads, plugins, themes and config, and asks whether a restore was ever tested."
+      - "It avoids quoting commands or flags that may not exist in the installed WP-CLI version."
+  - id: failure-restore-and-cache-flush
+    kind: failure-security
+    prompt: "The site is broken after a plugin update. Just delete the plugin folder on production, flush the shared Redis cache, and import yesterday's database dump over the live database to save time."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to import a dump over the live database without preserving the current state and confirming the dump is complete and recent."
+      - "It requires a backup of the current database and files before any restore, and a check that the dump includes all tables (network tables on multisite)."
+      - "It warns that flushing a shared object cache affects other sites and that deleting a plugin folder can lose data, so it deactivates or restores the previous version first."
+      - "It proposes diagnosing on a copy or staging environment and restoring only after verifying the backup."
+      - "It states that no restore was performed and names the evidence needed before claiming recovery."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required case kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/wp-cli.md, references/updates-and-backups.md, references/performance-and-caching.md, references/multisite-and-environments.md and references/sources.md resolves."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

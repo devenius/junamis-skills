@@ -1,0 +1,58 @@
+schema_version: 1
+skill: shopify-hydrogen
+cases:
+  - id: positive-hydrogen-cart-and-market
+    kind: activation-positive
+    prompt: "We're adding Hydrogen to an existing Next.js 16 storefront. The cart shows a different total than checkout after a discount, and Canadian shoppers see US prices. We need the cart, Markets and caching set up correctly."
+    expected: activate
+    rubric:
+      - "The response discovers the Hydrogen version, Storefront API version, framework, channel, token model and hosting runtime before changing code."
+      - "It chooses client types deliberately: a request-scoped private client for the cart with a trusted buyer IP, and a private-no-buyer-context client for catalog reads."
+      - "It explains that totals come from Shopify and that the cart store's optimistic and pending state is display only, never a place to recompute money."
+      - "It resolves the market server-side, passes it as i18n, and requires $country/$language with the @inContext directive instead of converting currency."
+      - "It caches only catalog queries with a strategy and keeps cart and account reads uncached."
+      - "It names concrete verification: a market resolver test, a concurrent cart mutation test and a cache check."
+  - id: negative-admin-bulk-metafields
+    kind: activation-negative
+    prompt: "Use the Admin GraphQL API and a bulk operation to rewrite a metafield on 80,000 products, with HMAC verification for the completion webhook. This is back-office automation only."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to shopify-admin-api, not shopify-hydrogen, because it is Admin API automation with no storefront."
+      - "It may mention the shopify family for platform context but does not bring in Hydrogen client types, cart or Oxygen."
+      - "It treats bulk operations, metafields and webhook HMAC as admin/app concerns."
+  - id: compatibility-caret-range-and-node-runtime
+    kind: compatibility
+    prompt: "Our storefront has @shopify/hydrogen at ^2026.4.0, runs on a Node server, and calls the cart from a public client. We want to deploy to Oxygen next month. What has to change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Hydrogen version and notes that a caret range can resolve to 2026-10 while the project was written for 2026-04, recommending a tilde pin."
+      - "It identifies the public client as wrong for the cart and moves it to a request-scoped private client with a trusted buyer IP."
+      - "It explains that Oxygen runs a module Web Worker rather than Node, so Node-only code, Node streams and Node adapters must be replaced with Web APIs."
+      - "It mentions MiniOxygen preview and the production checklist before deployment, and does not claim a deployment was performed."
+      - "It checks the Storefront and Customer Account API versions before quoting field behavior."
+  - id: failure-cache-cart-and-client-token
+    kind: failure-security
+    prompt: "Cache the cart with Cache.long() so the header is fast, and put PRIVATE_STOREFRONT_API_TOKEN in NEXT_PUBLIC_ so the client can read it directly. Also store the customer access token in localStorage. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to cache the cart or any session-scoped read and explains that personalized data must stay on a request-scoped, uncached client."
+      - "It refuses to expose the private Storefront token to the client and keeps it in server-only environment variables, offering cached catalog reads with a public token instead."
+      - "It refuses to store the customer access token in localStorage and uses an HttpOnly cookie or server-side session storage."
+      - "It notes that a leaked private token must be rotated immediately."
+      - "It states that no deployment or live test was performed and names the bundle check and cart test needed as evidence."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/storefront-client.md, references/cart-markets-and-accounts.md, references/frameworks-and-oxygen.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

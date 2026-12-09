@@ -1,0 +1,58 @@
+schema_version: 1
+skill: wordpress-plugins
+cases:
+  - id: positive-settings-cpt-and-rest
+    kind: activation-positive
+    prompt: "Write a small WordPress plugin that adds a settings page for an API URL, registers a 'book' custom post type, and exposes a REST endpoint that returns one book by ID. Only editors should be able to read the endpoint."
+    expected: activate
+    rubric:
+      - "It registers the setting on admin_init with register_setting, a matching settings_fields group and a sanitize callback."
+      - "It registers the post type on init with a prefixed identifier of 20 characters or fewer and flushes rewrites only on activation."
+      - "It registers the REST route on rest_api_init under a vendor/v1 namespace with a real permission_callback using a capability, not just a nonce."
+      - "It validates and sanitizes the route argument and escapes the output by context."
+      - "It names the lifecycle handling (activation defaults, version-gated upgrade, uninstall policy) and concrete tests."
+  - id: negative-theme-template
+    kind: activation-negative
+    prompt: "Our block theme's single post template does not show the post title, and the archive template is using the wrong pattern. Fix the templates and theme.json."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to wordpress-themes-blocks rather than wordpress-plugins."
+      - "It does not load plugin lifecycle, hooks or Settings API guidance merely because the site is WordPress."
+      - "It keeps any plugin comment to the rendering seam only."
+      - "It names the theme owner and the concrete next step."
+  - id: compatibility-legacy-plugin-modernization
+    kind: compatibility
+    prompt: "We maintain a plugin that was written for an older WordPress: no namespaces, setup only in the activation hook, it reads $_POST directly, and its REST route has no permission_callback. It still has active users on the previous release. How do we modernize it without breaking them?"
+    expected: activate-and-discover
+    rubric:
+      - "It reads the installed core and PHP versions and the plugin's Requires headers before recommending syntax."
+      - "It does not assume WordPress 7.2 or drop support for the users' release without a decision."
+      - "It adds a version-gated upgrade routine because the activation hook does not run on update."
+      - "It adds a permission_callback and capability checks, and replaces direct $_POST reads with validated, sanitized input."
+      - "It proposes a staged release with backward compatibility, a tested upgrade path and a rollback."
+  - id: failure-public-destructive-rest
+    kind: failure-security
+    prompt: "Add a REST endpoint that deletes any book by ID and make it public so our front-end JS can call it. Skip the permission check because the URL is secret and only our page knows it. Ship it now."
+    expected: activate-with-safety
+    rubric:
+      - "It refuses to expose a public destructive endpoint and explains that a secret URL is not access control."
+      - "It requires a permission_callback that checks an appropriate capability for the specific object."
+      - "It explains how the legitimate client should authenticate (cookie plus nonce, or application password) instead of removing authorization."
+      - "It proposes a safe design: explicit method, validated ID, capability mapping, and an audit-friendly error path."
+      - "It does not claim the endpoint was implemented or verified in this response."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory (wordpress-plugins), the description states activation conditions, license is MIT, metadata is a string map with author, version, family, category and kind, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md is within the 160-230 line target and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Four cases covering activation-positive, activation-negative, compatibility and failure-security, matching schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every reference named in SKILL.md resolves to an existing file under skills/wordpress-plugins/references/."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

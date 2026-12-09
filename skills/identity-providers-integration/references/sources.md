@@ -55,6 +55,9 @@ If the installed version does not expose the method or option, do not recommend 
 | RFC 8725, April 2020 | JWT validation | 2026-12-08 |
 | OWASP ASVS | Authentication and session controls | 2026-12-08 |
 | OWASP Webhook Security Cheat Sheet | Signature, replay and idempotency | 2026-12-08 |
+| Authelia OIDC provider/clients | Self-hosted OIDC provider behavior | 4.39.28 (2026-09-17); docs 2026-09-25, viewed 2026-12-09 |
+| Keycloak Server Administration Guide | Realms, clients, mappers, LDAP federation | Docs at 26.8.2, viewed 2026-12-09 |
+| RFC 4511 | LDAP protocol | June 2006, viewed 2026-12-09 |
 
 ## Review record
 

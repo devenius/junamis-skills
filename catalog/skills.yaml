@@ -6775,6 +6775,7 @@ skills:
       - authentication-authorization
       - authentication-service-auth
       - authentication-mobile-auth
+      - authentication-sso-gateway
     external_recommendations:
       - supabase-platform
   - id: authentication-authorization
@@ -6865,6 +6866,22 @@ skills:
       - database
       - security
       - testing
+    capabilities: []
+    external_recommendations: []
+  - id: authentication-sso-gateway
+    kind: capability
+    category: security-identity
+    family: authentication
+    status: ready
+    path: skills/authentication-sso-gateway
+    scope: "Put Authelia in front of services: forward-auth, trusted headers, access policy, OIDC provider role, sessions and MFA."
+    related:
+      - authentication
+      - authentication-sessions
+      - authentication-oauth-oidc
+      - identity-providers-integration
+      - reverse-proxy-security
+      - self-hosting
     capabilities: []
     external_recommendations: []
   - id: better-auth
@@ -6966,6 +6983,7 @@ skills:
       - security-auditing
       - security-privacy
       - security-secure-design
+      - security-intrusion-prevention
     external_recommendations: []
   - id: security-auditing
     kind: capability
@@ -6979,6 +6997,21 @@ skills:
       - security
       - software-architecture
       - testing
+    capabilities: []
+    external_recommendations: []
+  - id: security-intrusion-prevention
+    kind: capability
+    category: security-identity
+    family: security
+    status: ready
+    path: skills/security-intrusion-prevention
+    scope: Deploy CrowdSec and Fail2ban with log-driven banning, bouncers, allowlists and lockout-safe configuration.
+    related:
+      - security
+      - security-auditing
+      - linux-security
+      - reverse-proxy-security
+      - observability-logging
     capabilities: []
     external_recommendations: []
   - id: security-privacy
@@ -8980,6 +9013,7 @@ skills:
       - networking-protocols
       - networking-topology
       - networking-diagnostics
+      - networking-mesh-vpn
     external_recommendations: []
   - id: networking-diagnostics
     kind: capability
@@ -8993,6 +9027,22 @@ skills:
       - linux
       - networking
       - security
+    capabilities: []
+    external_recommendations: []
+  - id: networking-mesh-vpn
+    kind: capability
+    category: infrastructure-devops
+    family: networking
+    status: ready
+    path: skills/networking-mesh-vpn
+    scope: "Design private access with Tailscale, Headscale and WireGuard: identity overlays, ACLs, subnet routers, exit nodes and key lifecycle."
+    related:
+      - networking
+      - networking-topology
+      - networking-protocols
+      - networking-diagnostics
+      - self-hosting
+      - authentication-sso-gateway
     capabilities: []
     external_recommendations: []
   - id: networking-protocols
@@ -9302,6 +9352,99 @@ skills:
       - networking
       - reverse-proxy
       - security
+    capabilities: []
+    external_recommendations: []
+  - id: self-hosting
+    kind: domain
+    category: infrastructure-devops
+    family: self-hosting
+    status: ready
+    path: skills/self-hosting
+    scope: "Operate third-party services on your own hardware: exposure, admin authentication, persistent data, backups and update policy."
+    related:
+      - docker
+      - docker-compose
+      - docker-operations
+      - linux
+      - linux-security
+      - reverse-proxy
+      - reverse-proxy-security
+      - authentication-sso-gateway
+      - networking-mesh-vpn
+      - devops-deployment
+    capabilities:
+      - self-hosting-container-management
+      - self-hosting-deployment-platforms
+      - self-hosting-observability
+      - self-hosting-update-automation
+      - self-hosting-file-access
+    external_recommendations: []
+  - id: self-hosting-container-management
+    kind: capability
+    category: infrastructure-devops
+    family: self-hosting
+    status: ready
+    path: skills/self-hosting-container-management
+    scope: "Administer containers with Portainer safely: editions and RBAC, Docker socket risk, agents, stacks and bootstrap hardening."
+    related:
+      - self-hosting
+      - docker-operations
+      - docker-security
+      - reverse-proxy-security
+      - authentication-sso-gateway
+    capabilities: []
+    external_recommendations: []
+  - id: self-hosting-deployment-platforms
+    kind: capability
+    category: infrastructure-devops
+    family: self-hosting
+    status: ready
+    path: skills/self-hosting-deployment-platforms
+    scope: Run Coolify or Dokploy as self-hosted PaaS panels with verified proxy, backup, update and hardening practices.
+    related:
+      - self-hosting
+      - docker-compose
+      - devops-deployment
+      - reverse-proxy
+    capabilities: []
+    external_recommendations: []
+  - id: self-hosting-file-access
+    kind: capability
+    category: infrastructure-devops
+    family: self-hosting
+    status: ready
+    path: skills/self-hosting-file-access
+    scope: Expose authorized storage through Filestash with per-user isolation, least-privilege connectors and digest pinning.
+    related:
+      - self-hosting
+      - object-storage
+      - security-secrets
+    capabilities: []
+    external_recommendations: []
+  - id: self-hosting-observability
+    kind: capability
+    category: infrastructure-devops
+    family: self-hosting
+    status: ready
+    path: skills/self-hosting-observability
+    scope: Monitor a self-hosted estate with Uptime Kuma, including volume durability, proxy requirements and status pages.
+    related:
+      - self-hosting
+      - observability
+      - reliability
+    capabilities: []
+    external_recommendations: []
+  - id: self-hosting-update-automation
+    kind: capability
+    category: infrastructure-devops
+    family: self-hosting
+    status: ready
+    path: skills/self-hosting-update-automation
+    scope: Choose notify-first versus automatic container updates with Diun and Watchtower, including pinning and rollback.
+    related:
+      - self-hosting
+      - docker-operations
+      - devops-ci-cd
     capabilities: []
     external_recommendations: []
   - id: terraform

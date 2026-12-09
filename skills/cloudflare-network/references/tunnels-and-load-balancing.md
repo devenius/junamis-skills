@@ -28,6 +28,23 @@ Check connector health, the ingress rules, and whether the DNS record actually p
 - Rotate tunnel credentials like any secret and do not print them.
 - Do not expose a private network through the tunnel without an access policy.
 
+### Tunnel alongside a mesh overlay (Tailscale)
+
+A Cloudflare Tunnel and a mesh overlay solve different problems, and mixing them is a topology decision:
+
+- **Tunnel** gives an outbound-only path from the origin to Cloudflare's edge. It is the right tool when the application must be published through Cloudflare (public hostname, WAF, Access) without an inbound port.
+- **Mesh overlay** (Tailscale/Headscale/WireGuard) gives private device-to-device reachability. It is the right tool for admin access and private services, not for publishing to the internet.
+
+Patterns and cautions:
+
+- A `cloudflared` connector can reach an origin over a tailnet address if the connector host is itself a member of that tailnet. The connector host then bridges two trust domains: harden it, keep it patched, and give it only the routes it needs. The origin still needs no inbound port.
+- Do not run the Cloudflare One Client (WARP/Mesh) and `tailscaled` on the same host. Cloudflare documents that other VPN or mesh software competes for control of the system routing table, and running them simultaneously causes unpredictable behavior or total failure of traffic. Use separate hosts, or disable one client.
+- MagicDNS names resolve only through the tailnet client and search domain. If the tunnel ingress target uses such a name, the connector host must have working tailnet DNS; a stable tailnet IP or an entry in the host's resolver is less fragile.
+- A tailnet is reachability, not authentication. If a hostname is published through the Tunnel, Cloudflare Access or the application still decides who may use it.
+- Trace in this order: connector health (`cloudflared tunnel info`), ingress rule, origin reachability from the connector host over the tailnet, then Cloudflare edge/DNS. Each layer has different evidence.
+
+Cloudflare Mesh is now the default connector for private-network access, while Cloudflare Tunnel remains the public-application path; choose the connector for the job rather than treating them as interchangeable.
+
 ## Load Balancing
 
 Load Balancing is an add-on product. Verify the account has it before planning around it.

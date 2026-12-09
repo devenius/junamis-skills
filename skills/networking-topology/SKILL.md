@@ -31,7 +31,7 @@ Activate when:
 - **Something is broken now and you need packet evidence.** Use `networking-diagnostics`.
 - **The subject is a proxy's routing rules or TLS configuration.** Use `reverse-proxy-routing` or `reverse-proxy-security`.
 - **The subject is a host's interfaces, routes, sockets or local firewall.** Use `linux-networking`.
-- **The subject is a cloud VPC, security group or provider mesh in detail.** Use `cloud` or `cloud-security`; `aws-networking` and `cloudflare-network` are planned.
+- **The subject is a cloud VPC, security group or provider mesh in detail.** Use `cloud` or `cloud-security`; use `networking-mesh-vpn` for Tailscale/Headscale/WireGuard setup, ACLs and control-plane detail, and `cloudflare-network` for Cloudflare edge networking.
 - **The subject is pod/service/ingress networking.** Use `kubernetes-networking`.
 - **The task is identity, policy or secrets rather than reachability.** Use `security`, `security-secrets` or `security-threat-modeling`.
 - **You only need a broad path overview.** Use the `networking` family entry point.
@@ -140,6 +140,7 @@ Complete when the requester can answer: what can reach what, through which gatew
 
 - `networking` — family entry for the overall path and child selection.
 - `networking-protocols` — addressing formats, DNS records and handshake behavior at each hop.
+- `networking-mesh-vpn` — Tailscale, Headscale and WireGuard client setup, ACL/grants, subnet-router and exit-node configuration, DERP behaviour.
 - `networking-diagnostics` — packet and reachability evidence when a path is suspected.
 - `reverse-proxy`, `reverse-proxy-routing`, `reverse-proxy-security` — proxy placement, routing and TLS termination detail.
 - `linux-networking`, `linux-security`, `linux` — host routes, forwarding, firewall and interface state.

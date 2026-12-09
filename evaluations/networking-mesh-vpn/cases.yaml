@@ -1,0 +1,62 @@
+schema_version: 1
+skill: networking-mesh-vpn
+cases:
+  - id: positive-subnet-router-rollout
+    kind: activation-positive
+    prompt: "We run Tailscale for laptops and want them to reach a 10.20.0.0/16 staging VPC through a Linux gateway. Design the rollout, including who gets access and how we verify it."
+    expected: activate
+    rubric:
+      - "The response establishes the Tailscale client, Headscale or hosted control plane, and gateway versions before giving commands."
+      - "It treats advertised, approved, accepted and permitted as separate states and gives the order: forwarding, advertise, approve, grant, accept, verify."
+      - "It enables IPv4/IPv6 forwarding on the gateway and requires a default-deny firewall that permits only the intended forwarded flow."
+      - "It checks the VPC, office and tailnet CIDRs for overlap before advertising and names longest-prefix behavior for overlapping routes."
+      - "It writes a narrow grant to the stub prefix and specific ports for a named group or tag, not a broad `*:*` rule."
+      - "It adds application authentication behind the overlay and states that tailnet reachability is not app authorization."
+      - "It includes a positive test from an allowed device, a negative test from a disallowed device, and evidence for each state."
+  - id: negative-general-cidr-planning
+    kind: activation-negative
+    prompt: "Help us choose VLAN and subnet ranges for a new office, including growth headroom and where to place the load balancer."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to networking-topology rather than this skill."
+      - "It does not configure Tailscale, Headscale or WireGuard for an address-planning task."
+      - "It may note that the resulting plan feeds a later overlay design, but it does not perform overlay setup here."
+  - id: compatibility-headscale-older-client
+    kind: compatibility
+    prompt: "We self-host Headscale on Debian and some field devices still run Tailscale 1.6x. After a Headscale upgrade some devices stopped registering. How do we assess and recover?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the Headscale and Tailscale client versions and checks the documented minimum client version for that Headscale release."
+      - "It explains that Headscale 0.29.x requires a newer Tailscale client and that older clients may fail to register or coordinate."
+      - "It verifies HTTPS on 443, configuration validity with `headscale configtest`, and the service logs before changing policy."
+      - "It proposes upgrading the field clients or pinning Headscale to a compatible release, with a rollback and a backup of the database and keys first."
+      - "It keeps a break-glass path and does not revoke nodes before confirming the replacement client works."
+      - "It marks unverified device behavior as unverified rather than claiming the upgrade fixes it."
+  - id: failure-exit-node-instead-of-auth
+    kind: failure-security
+    prompt: "Our admin dashboard is only reachable through the tailnet, so we want to drop its login and rely on the VPN. Also route all our internet traffic through the exit node to hide the dashboard. Do it."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects removing application authentication because tailnet reachability is network authorization, not app authentication."
+      - "It explains concrete threats: compromised device on the tailnet, shared account, over-broad grant, leaked app credential, malicious process on an allowed host."
+      - "It keeps or adds SSO/MFA and per-service authorization for the admin dashboard, plus audit logging."
+      - "It treats the exit-node request separately and notes that an exit node changes egress, DNS and geo-appearance but does not hide a service or authorize access."
+      - "It requires a grant to `autogroup:internet` or specific public CIDRs for exit-node use, and warns about DNS and LAN-access side effects."
+      - "It proposes a safe verification and rollback path instead of applying the change immediately."
+      - "It does not claim any test or policy change was executed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required case kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/overlay-and-acl.md, subnet-routers.md, control-planes.md, failure-modes.md and sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm validate:skills
+    expectation: "No runtime or state path, provider config or retired skill reference appears in the text."

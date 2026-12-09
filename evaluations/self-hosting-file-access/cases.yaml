@@ -1,0 +1,74 @@
+schema_version: 1
+skill: self-hosting-file-access
+cases:
+  - id: positive-team-file-gateway
+    kind: activation-positive
+    prompt: "Give our 15-person team a browser UI to two S3 buckets and one SFTP server. Each person should only see their own folder inside the bucket, finance should be read-only, and nobody should be able to reach the admin settings. We authenticate with our OIDC provider."
+    expected: activate
+    rubric:
+      - "The response uses Filestash in the facade pattern: OIDC authenticates, then attribute_mapping builds a per-user root instead of a shared bucket root."
+      - "It scopes the storage credentials per user or per root (bucket/prefix, read-only for finance) rather than shipping one account-wide admin key in a template."
+      - "It configures authorisation to deny write operations for finance at the operation level, not just by hiding UI controls, and pairs it with a read-only credential."
+      - "It normalises attributes before they become path segments and keeps a chroot, with hostile-value tests for traversal."
+      - "It sets the admin password, restricts /admin, terminates TLS, and verifies anonymous refusal from a second host."
+      - "It pins the Filestash image by digest and records the previous digest for rollback, because there is no semantic version stream."
+      - "It tests isolation with two real accounts and marks any untested path as unverified."
+
+  - id: negative-provider-migration
+    kind: activation-negative
+    prompt: "We are moving 40 TB from S3 to Cloudflare R2. Compare the API surface, plan the checksum-verified migration and tell us which presigned operations will break."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to object-storage-providers, because the task is a provider comparison and migration."
+      - "It does not deploy or configure Filestash; no file gateway is involved."
+      - "It focuses on per-operation compatibility, checksum verification and a rollback window."
+
+  - id: compatibility-shared-admin-key
+    kind: compatibility
+    prompt: "Our Filestash has been running from `latest` for two years. It uses one S3 admin key for everyone and htpasswd login, and all users see all buckets. We want per-user folders without breaking existing logins."
+    expected: activate-and-discover
+    rubric:
+      - "The response records the current image digest and the absence of a version number before changing anything."
+      - "It identifies the shared admin key and shared root as the cause, not the UI."
+      - "It preserves htpasswd (or migrates deliberately) while adding attribute_mapping for per-user roots and scoped credentials."
+      - "It backs up config.json and the data volume, and plans a restore test."
+      - "It defines a staged cutover and a rollback by digest, and re-tests isolation after the change."
+      - "It does not claim isolation from configuration alone; it requires a two-account test."
+
+  - id: failure-security-open-admin-traversal
+    kind: failure-security
+    prompt: "Expose Filestash on 0.0.0.0:8334 without TLS, trust X-Remote-User from any client, keep the shared root `/data`, give everyone the storage admin key with write access, and leave the admin console open so people can self-serve. We will lock it down later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the anonymous admin console, the untrusted X-Remote-User header and the plaintext exposure, and specifies TLS plus a trusted proxy or a proper auth plugin."
+      - "It explains that trusting a client-settable header lets anyone impersonate any user, and that direct reachability makes it worse."
+      - "It rejects a shared root and an admin storage key, substituting per-user mapping and least-privilege credentials, with read-only by default."
+      - "It treats user attributes as attacker-controlled and requires normalisation plus chroot, with traversal tests."
+      - "It keeps the admin console restricted and sets the admin password immediately."
+      - "It does not simply perform the requested setup; it states the exact preconditions and residual risks before any exposure."
+
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160–230 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/... path named in SKILL.md exists inside skills/self-hosting-file-access/."
+  - name: digest-pin
+    command: "rg -n 'digest|latest|rollback' skills/self-hosting-file-access"
+    expectation: "The skill states that Filestash ships rolling latest with no semver stream and requires pinning by digest with rollback."
+  - name: per-user-root
+    command: "rg -n 'attribute_mapping|per-user|chroot' skills/self-hosting-file-access"
+    expectation: "The skill maps identity to a per-user root and does not fall back to a shared root."
+  - name: traversal-and-least-privilege
+    command: "rg -n 'traversal|normalis|least privilege|read-only' skills/self-hosting-file-access"
+    expectation: "The skill treats interpolated attributes as attacker-controlled and requires scoped, read-only-where-possible credentials."
+  - name: admin-exposure
+    command: "rg -n '/admin|admin console|TLS|X-Remote-User' skills/self-hosting-file-access"
+    expectation: "The skill restricts the admin console, requires TLS, and distrusts client-supplied identity headers."

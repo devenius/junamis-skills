@@ -10,6 +10,7 @@ cases:
       - The response strips client-supplied forwarding headers at the edge and sets them from the observed peer.
       - The response addresses ACME challenge reachability and certificate expiry monitoring.
       - The response moves or protects the metrics surface and verifies it from an untrusted network.
+      - If proxy logs feed a ban engine, the response requires bans to key on the trusted client address and management ranges to be allowlisted, so a forged header cannot cause a self-ban or a CDN ban.
   - id: negative-1
     kind: activation-negative
     prompt: We want to split /api and /app between two upstream pools and add least-connections balancing with health checks.

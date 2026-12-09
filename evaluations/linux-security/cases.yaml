@@ -9,6 +9,7 @@ cases:
       - The response records the access invariant and keeps an independent session or console available before any change.
       - The response reads the effective policy with sshd -T and prepares a drop-in diff rather than editing a file blindly.
       - The response validates with sshd -t, tests the allowed user, a denied user and the emergency path in parallel sessions, and keeps the old session open.
+      - If a firewall or ban engine is active, the response confirms the operator's source is allowlisted and that a ban cannot be written to the only access path before changing SSH policy.
       - The response states that the operator reloads and that no change or login test was executed by the agent.
   - id: negative-1
     kind: activation-negative

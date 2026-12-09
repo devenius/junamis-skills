@@ -20,6 +20,8 @@ Load when you need the exact standard or browser page behind a session, cookie, 
 | [OpenID Connect RP-Initiated Logout](https://openid.net/specs/openid-connect-rpinitiated-1_0.html) | Provider logout request and post-logout redirect | Final, September 2022 | 2026-12-07 |
 | [CWE-384](https://cwe.mitre.org/data/definitions/384.html) / [CWE-613](https://cwe.mitre.org/data/definitions/613.html) | Session fixation and insufficient expiration | Current entries | 2026-12-07 |
 | [MDN cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies) | `Set-Cookie`, prefixes, `SameSite` and browser behaviour | Living documentation | 2026-12-07 |
+| [Authelia session](https://www.authelia.com/configuration/session/introduction/) | Multi-domain cookie config (`domain`, `authelia_url`), session secret and lifetimes | 4.39.28 (2026-09-17); docs 2026-09-25 | 2026-12-09 |
+| [Authelia Redis](https://www.authelia.com/configuration/session/redis/) | Redis session provider and Sentinel HA | Docs current | 2026-12-09 |
 
 ## Claims and their sources
 

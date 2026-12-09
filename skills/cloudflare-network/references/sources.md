@@ -46,6 +46,7 @@ Record the zone ID, plan and add-ons, the hostname and path, the date, and the t
 | Cache Rules | https://developers.cloudflare.com/cache/how-to/cache-rules/ | 2026-12-08 |
 | WAF | https://developers.cloudflare.com/waf/ | 2026-12-08 |
 | Rate limiting rules | https://developers.cloudflare.com/waf/rate-limiting-rules/ | 2026-12-08 |
-| Cloudflare Tunnel | https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/ | 2026-12-08 |
+| Cloudflare Tunnel | https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/ | 2026-12-09 (page modified 2026-11-18) |
+| Mesh alongside other VPN/mesh | https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-mesh/tips/ | 2026-12-09 |
 | Load Balancing | https://developers.cloudflare.com/load-balancing/ | 2026-12-08 |
 | Wrangler | https://developers.cloudflare.com/workers/wrangler/ | 2026-12-08 |

@@ -166,7 +166,7 @@ None. Storage behaviour depends on the installed kernel, filesystem, LVM, mdadm,
 
 ## Sources
 
-Opened 2026-12-08.
+Opened 2026-12-08; backup-tool pages opened 2026-12-09.
 
 - `lvm(8)`, LVM man-pages — PV/VG/LV model, thin volumes, allocation and reporting. https://man7.org/linux/man-pages/man8/lvm.8.html
 - `mdadm(8)`, man-pages — array modes, `--detail`, `--examine`, assembly and monitoring. https://man7.org/linux/man-pages/man8/mdadm.8.html
@@ -183,6 +183,8 @@ Opened 2026-12-08.
 - PSI, Linux kernel documentation (tree reported 7.4.0-rc6) — I/O pressure stall information. https://docs.kernel.org/accounting/psi.html
 - ext4 high-level design, Linux kernel documentation — ext4 layout and features. https://docs.kernel.org/filesystems/ext4/overview.html
 - restic documentation 0.20.0 — repository, backup, restore, check and encryption model. https://restic.readthedocs.io/en/stable/
+- BorgBackup 1.4.5 documentation — repository, encryption modes, key export, check and compact. https://borgbackup.readthedocs.io/en/stable/
+- Rclone 1.76.0 documentation and `crypt` backend — backends, configuration encryption, check, copy versus sync. https://rclone.org/docs/ · https://rclone.org/crypt/
 
 Filesystem features, online-growth support and tool flags differ by version. Confirm the installed tools' manual pages before making a capability claim.
 

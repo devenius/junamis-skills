@@ -96,6 +96,7 @@ Cloudflare network behavior is plan- and configuration-dependent. Record the act
 ### Tunnels and load balancing
 
 - Cloudflare Tunnel uses `cloudflared` to make outbound-only connections; the origin needs no inbound port. Each tunnel has a UUID and can run several connectors. Confirm the connector is healthy and the DNS record points at the tunnel.
+- A connector can reach an origin over a mesh-overlay address only if its host is on that overlay, and the Cloudflare One Client must not share a host with another VPN/mesh client. See `networking-mesh-vpn` for the overlay and [Tunnels and load balancing](references/tunnels-and-load-balancing.md) for the decision.
 - Authenticated Origin Pulls does not apply to tunnel-routed hostnames; the connector credentials authenticate the origin.
 - Load Balancing is an add-on. Verify pools, endpoint health, monitors and steering before attributing an outage to it. A failing monitor can drain a healthy pool.
 
@@ -148,6 +149,7 @@ Complete when:
 - `cloudflare-workers`: when the edge behavior is produced by Worker code or routes.
 - `cloudflare-storage`: when the origin is R2 or the cache interacts with storage.
 - `networking`, `networking-topology`, `networking-diagnostics`, `networking-protocols`: provider-neutral DNS, TLS, routing and packet-path reasoning.
+- `networking-mesh-vpn`: Tailscale/Headscale/WireGuard overlay when a Tunnel connector or origin sits on a tailnet.
 - `security`, `security-web-security`, `security-threat-modeling`: application threat model and control design around the edge.
 - `frontend-performance`: when cache and compression choices are driven by a frontend performance budget.
 - `terraform-changes`, `devops-infrastructure`: reviewing the same configuration as infrastructure as code.
@@ -163,7 +165,8 @@ None apply to this capability. Cloudflare's own agent guidance belongs to the fa
 - Cloudflare, Cache Rules: https://developers.cloudflare.com/cache/how-to/cache-rules/ — opened 2026-12-08.
 - Cloudflare, Web Application Firewall: https://developers.cloudflare.com/waf/ — opened 2026-12-08.
 - Cloudflare, Rate limiting rules: https://developers.cloudflare.com/waf/rate-limiting-rules/ — opened 2026-12-08.
-- Cloudflare, Cloudflare Tunnel: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/ — opened 2026-12-08.
+- Cloudflare, Cloudflare Tunnel: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/ — page modified 2026-11-18; opened 2026-12-09.
+- Cloudflare, Mesh tips, *Running Mesh alongside other VPN or mesh software*: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-mesh/tips/ — opened 2026-12-09.
 - Cloudflare, Load Balancing: https://developers.cloudflare.com/load-balancing/ — opened 2026-12-08.
 
 Defaults differ by plan and change over time. No Cloudflare configuration was changed for this revision.

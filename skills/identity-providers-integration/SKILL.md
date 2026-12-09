@@ -1,6 +1,6 @@
 ---
 name: identity-providers-integration
-description: "Integrate one detected managed identity provider—Clerk, Auth0, Firebase Authentication or Supabase Auth—with the client and server SDKs: tenant configuration, exact redirects, key separation, token or session verification, local user mapping, organizations, webhooks, logout and revocation. Use when wiring a provider into an app, fixing token validation, or correcting a service-role or webhook boundary."
+description: "Integrate one detected identity provider (Clerk, Auth0, Firebase Authentication, Supabase Auth, or a self-hosted IdP such as Authelia or Keycloak) with the client and server SDKs: tenant configuration, exact redirects, key separation, token or session verification, local user mapping, organizations, webhooks, logout and revocation. Use when wiring a provider into an app, fixing token validation, or correcting a service-role or webhook boundary."
 license: MIT
 metadata:
   author: junamis
@@ -10,7 +10,7 @@ metadata:
   kind: capability
 ---
 
-# Managed identity provider integration
+# Identity provider integration
 
 ## Purpose and activation
 
@@ -144,6 +144,7 @@ Complete when the provider and versions are recorded, environments are separate,
 - `identity-providers` — parent; load when provider choice or the broader trust boundary is still open.
 - `identity-providers-migration` — only when existing identities or sessions move.
 - `authentication`, `authentication-oauth-oidc` — canonical identity and protocol validation.
+- `authentication-sso-gateway` — Authelia as a forward-auth/SSO gateway in front of self-hosted apps.
 - `authentication-sessions` — local session lifecycle, refresh and revocation.
 - `authentication-authorization` — roles, ownership and tenant checks.
 - `authentication-credentials` — password/MFA policy when the provider stores credentials.
@@ -157,7 +158,7 @@ Complete when the provider and versions are recorded, environments are separate,
 - `observability`, `observability-logging` — auth and webhook monitoring.
 - `security-privacy` — provider data, residency and deletion.
 
-Load only the detected provider's reference. Do not present four parallel integrations as one task.
+Load only the detected provider's reference. Do not present four parallel integrations as one task. When the provider is self-hosted, start with [Self-hosted IdP](references/self-hosted-idp.md) and then the protocol-specific reference that applies.
 
 ## External recommendations
 
@@ -185,4 +186,5 @@ None. Provider SDKs, plans and security guidance change frequently. Use the prov
 | [Auth0](references/auth0.md) | Detected Auth0: applications versus APIs, audience, actions, organizations, management API and logout |
 | [Firebase](references/firebase.md) | Detected Firebase Auth: ID tokens, custom claims, session cookies, tenants and revocation |
 | [Supabase](references/supabase.md) | Detected Supabase Auth: key model, SSR clients, RLS, hooks and admin boundaries |
+| [Self-hosted IdP](references/self-hosted-idp.md) | Authelia, Keycloak or an LDAP directory is the provider; compare with managed options and plan HA, backups and key custody |
 | [Sources](references/sources.md) | Confirming a provider claim and recording versions and review evidence |

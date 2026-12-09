@@ -171,7 +171,7 @@ Version-dependent note: backup retention, snapshot behaviour, DNS TTL handling, 
 
 | File | Load when |
 |---|---|
-| [RPO, RTO and restore](references/rto-rpo-and-restore.md) | You are setting objectives by tier, choosing backup versus replication, or planning and judging a restore drill. |
+| [RPO, RTO and restore](references/rto-rpo-and-restore.md) | You are setting objectives by tier, choosing backup versus replication, planning and judging a restore drill, or checking any backup repository for restore evidence, 3-2-1, immutability and RPO/RTO. |
 | [Failover and regions](references/failover-and-regions.md) | You are designing failover triggers, authority, quorum, topology choice, capacity or failback. |
 | [Runbooks and game days](references/runbooks-and-game-days.md) | You are writing the recovery runbook or planning, running and reviewing an exercise. |
 | [Failure modes](references/failure-modes.md) | A recovery claim looks doubtful, a drill failed, or a failover left data inconsistent. |

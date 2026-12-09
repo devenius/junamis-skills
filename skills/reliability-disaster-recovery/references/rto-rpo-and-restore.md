@@ -44,6 +44,37 @@ A restore drill must produce usable data and a measured time.
 
 A restore that takes six hours when the RTO is one is a finding, not a failure of the drill. The drill succeeded; the plan did not.
 
+## Tool-neutral backup checks
+
+These checks apply to every backup tool and repository, not only the one used in the drill. A tool can report success while any of them is false.
+
+| Check | What to prove | Evidence to record |
+|---|---|---|
+| Restore verification | The artifact restores into isolation and the application reads it | Date, target, elapsed time, checksum and smoke test |
+| 3-2-1 or better | Three copies, two media or systems, one off-host | Copy inventory with location, owner and age |
+| Immutability / append-only | A compromised host cannot delete or encrypt the backups | Object lock or append-only credentials, retention window |
+| Key custody | The key or passphrase survives the disaster being planned for | Offline escrow location and a decrypt test |
+| RPO check | The restore point matches the stated RPO at failure time | Artifact timestamp versus target |
+| RTO check | Decision-to-usable-service time is within target | Phase timings: detect, decide, restore, verify, shift |
+
+Notes:
+
+- A green backup job is not a restore. Verify with the tool's own check plus an application-level read.
+- Immutability belongs to the destination and the credentials, not to the backup tool. A repository writable by the same account that runs production is not ransomware-resistant.
+- The retention or object-lock window must outlast the time to detect a compromise, not just the next backup.
+- 3-2-1 is a minimum heuristic. For tier 0, add an offline or air-gapped copy and geographic separation.
+- Measure the restore point; do not infer it from the schedule. Measure RTO from first customer impact, including detection and decision.
+
+Tool examples, only when the detected tool matches (confirm flags against the installed version):
+
+| Tool | Integrity check | Restore to isolation |
+|---|---|---|
+| restic 0.20.0 (2026-11-19) | `restic check --read-data` | `restic restore <snapshot> --target <staging>` |
+| Borg 1.4.5 (2026-07-18) | `borg check <repo>` | `borg extract <repo>::<archive> --target <staging>` |
+| rclone 1.76.0 (2026-11-06) | `rclone check` or `rclone cryptcheck` | `rclone copy <remote>:<path> <staging>` |
+
+The versions are the newest releases seen on 2026-12-09; the installed tool may differ.
+
 ## Choosing restore versus rebuild
 
 - Restore the system of record: the exact data cannot be recreated.

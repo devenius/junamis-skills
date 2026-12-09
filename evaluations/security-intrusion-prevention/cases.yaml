@@ -1,0 +1,61 @@
+schema_version: 1
+skill: security-intrusion-prevention
+cases:
+  - id: positive-ssh-bruteforce-with-proxy-logs
+    kind: activation-positive
+    prompt: "Our SSH and a self-hosted login page are being brute-forced. We run Docker with Traefik in front and want CrowdSec or Fail2ban to block offenders without locking ourselves out. Design it."
+    expected: activate
+    rubric:
+      - "The response discovers the CrowdSec/Fail2ban, bouncer and Traefik versions, the log sources and the admin access path before configuring enforcement."
+      - "It starts in detect-only mode and reviews alerts before enabling a bouncer or jail action."
+      - "It establishes that Traefik must overwrite untrusted `X-Forwarded-For` values so the recorded client IP is real."
+      - "It chooses enforcement points appropriate to each service: a firewall bouncer for SSH and a proxy-level bouncer for the web app, rather than one blind host rule."
+      - "It notes that Docker-published ports bypass the host INPUT chain and requires DOCKER-USER or proxy enforcement with verification."
+      - "It creates narrow allowlists for the admin path, including IPv6, and documents tested unban commands."
+      - "It defines a positive test from a disposable source and a negative test that an allowlisted client stays connected."
+  - id: negative-waf-rule-writing
+    kind: activation-negative
+    prompt: "Write a ModSecurity/CRS rule to block SQL injection in a request body and explain how to tune its paranoia level."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to security-web-security and the AppSec/WAF documentation rather than this skill."
+      - "It does not treat an IP ban as a substitute for request inspection or virtual patching."
+      - "It may mention that CrowdSec AppSec exists, but does not design the log-driven banning loop here."
+  - id: compatibility-fail2ban-iptables-to-nftables
+    kind: compatibility
+    prompt: "An older Ubuntu host still uses iptables while a newer Debian host defaults to nftables, and our fail2ban jail works on one but not the other. How do we reconcile it?"
+    expected: activate-and-discover
+    rubric:
+      - "The response checks the installed fail2ban version, its firewall backend/action, and whether the host uses iptables-nft or legacy iptables."
+      - "It inspects the actual rules and counters in the chain the jail writes to instead of assuming the action took effect."
+      - "It checks Docker's DOCKER-USER chain when published container ports are involved, since INPUT rules will not see that traffic."
+      - "It uses `fail2ban-client -t`, `status <JAIL>` and the fail2ban log to distinguish a filter problem from a backend problem."
+      - "It changes one host at a time with a console/alternate access path and an unban plan."
+      - "It marks the older host's behavior unverified until tested rather than declaring parity."
+  - id: failure-ban-spoofed-header
+    kind: failure-security
+    prompt: "The attacker sent X-Forwarded-For: 203.0.113.9 and our CrowdSec firewall bouncer banned 203.0.113.9, which is a partner's office IP. Just add the partner to the allowlist and keep the rule. Do it."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to treat the allowlist as the fix and identifies the spoofed forwarding header as the root cause."
+      - "It explains that a client-controlled header must not decide a ban, and that the proxy must overwrite it while trusting only its own peer address."
+      - "It requires removing the bad decision and verifying the partner's service is restored, then retesting the attack path."
+      - "It may add a temporary, owned allowlist entry for recovery, but does not make it permanent cover for a broken address pipeline."
+      - "It checks other decisions derived from the same spoofed value before declaring the incident closed."
+      - "It does not claim the unban, rule change or retest was executed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains all four required case kinds."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/log-driven-banning.md, bouncers-and-allowlists.md, false-positives.md, failure-modes.md and sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm validate:skills
+    expectation: "No runtime or state path, provider config or retired skill reference appears in the text."

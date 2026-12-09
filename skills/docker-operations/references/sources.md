@@ -31,6 +31,8 @@ Measurements outrank documentation for "what happens here". Documentation outran
 | Runtime flags | <https://docs.docker.com/reference/cli/docker/container/run/> | 2026-12-08 | API-gated options; confirm the API version |
 | cgroup v2 interfaces | <https://docs.kernel.org/admin-guide/cgroup-v2.html> | 2026-12-08 | Kernel documentation; confirm the running kernel |
 | Runtime configuration | <https://github.com/opencontainers/runtime-spec/blob/main/config.md> | 2026-12-08 | Specification `main`; pin a release for formal claims |
+| Watchtower releases | <https://github.com/containrrr/watchtower/releases> | 2026-12-09 | Last release v1.7.1 on 2023-11-11; treat as stale |
+| Diun releases | <https://github.com/crazy-max/diun/releases> | 2026-12-09 | 4.34.0 released 2026-11-19; notifier only |
 
 ## Version gating
 
@@ -67,3 +69,5 @@ Reference anchors checked 2026-12-08 — Engine 29.10.1, Compose 5.8.1, kernel 7
 - Docker, *docker container run* — <https://docs.docker.com/reference/cli/docker/container/run/> — accessed 2026-12-08.
 - Linux kernel, *Control Group v2* — <https://docs.kernel.org/admin-guide/cgroup-v2.html> — accessed 2026-12-08.
 - Open Container Initiative, *Runtime specification — configuration* — <https://github.com/opencontainers/runtime-spec/blob/main/config.md> — accessed 2026-12-08.
+- Watchtower releases — <https://github.com/containrrr/watchtower/releases> — accessed 2026-12-09; last release v1.7.1 (2023-11-11).
+- Diun releases — <https://github.com/crazy-max/diun/releases> — accessed 2026-12-09; 4.34.0 (2026-11-19) is a notifier, not an updater.

@@ -7,7 +7,7 @@ Load when you need to decide which storage documentation is authoritative for th
 ## Selection order
 
 1. The installed tool's manual page (`man 8 lvs`, `man 8 mdadm`, `man 8 cryptsetup`, `man 8 xfs_growfs`, `man 8 resize2fs`) — it matches the version on the host.
-2. Upstream project documentation for the detected release (LVM, mdadm, cryptsetup, xfsprogs, e2fsprogs, btrfs-progs, OpenZFS, restic or Borg).
+2. Upstream project documentation for the detected release (LVM, mdadm, cryptsetup, xfsprogs, e2fsprogs, btrfs-progs, OpenZFS, restic, Borg or rclone).
 3. The distribution's storage administration guide for that release — packaging, default layout, service names and support status.
 4. Kernel documentation for the running line — filesystem behaviour, PSI, device-mapper.
 5. Provider documentation only for the provider layer (volume attach, snapshot, encryption); never for guest filesystem mechanics.
@@ -40,7 +40,7 @@ Load when you need to decide which storage documentation is authoritative for th
 | e2fsprogs | `e2fsck -V` | ext4 features and resize support |
 | xfsprogs | `xfs_db -V` | Growth, repair and geometry output |
 | cryptsetup | `cryptsetup --version` | LUKS2 features, tokens, header handling |
-| Backup tool | `restic version`, `borg --version` | Repository format and restore flags |
+| Backup tool | `restic version`, `borg --version`, `rclone version` | Repository format and restore flags |
 
 ## Claim discipline
 
@@ -53,7 +53,7 @@ Storage claims are hazardous because a wrong default can destroy data. When in d
 
 ## Retrieval register
 
-Pages below were opened on 2026-12-08 during authoring. The register records what each page supports.
+Pages below were opened on 2026-12-08 during authoring, except the backup-tool pages opened 2026-12-09. The register records what each page supports.
 
 | Source | Supports | Note |
 |---|---|---|
@@ -70,6 +70,8 @@ Pages below were opened on 2026-12-08 during authoring. The register records wha
 | PSI kernel docs | I/O pressure stalls | Tree reported 7.4.0-rc6 |
 | ext4 kernel docs | ext4 design and features | Tree reported 7.4.0-rc6 |
 | restic documentation 0.20.0 | Repository, backup, restore, check | Only if restic is the detected tool |
+| BorgBackup 1.4.5 documentation | Repository, encryption modes, key export, check, compact | Only if Borg is the detected tool |
+| Rclone 1.76.0 documentation | Backends, config encryption, check, copy versus sync | Only if rclone is the detected tool |
 
 The kernel documentation tree reported 7.4.0-rc6 at retrieval while the reference anchor is stable 7.3.8. Confirm filesystem features and sysctl names on the installed kernel.
 
@@ -82,7 +84,7 @@ The kernel documentation tree reported 7.4.0-rc6 at retrieval while the referenc
 
 ## Sources
 
-Opened 2026-12-08.
+Opened 2026-12-08; backup-tool pages opened 2026-12-09.
 
 - `lvm(8)`: https://man7.org/linux/man-pages/man8/lvm.8.html
 - `mdadm(8)`: https://man7.org/linux/man-pages/man8/mdadm.8.html
@@ -100,3 +102,6 @@ Opened 2026-12-08.
 - PSI: https://docs.kernel.org/accounting/psi.html
 - ext4: https://docs.kernel.org/filesystems/ext4/overview.html
 - restic 0.20.0: https://restic.readthedocs.io/en/stable/
+- BorgBackup 1.4.5: https://borgbackup.readthedocs.io/en/stable/
+- Rclone 1.76.0: https://rclone.org/docs/
+- Rclone crypt: https://rclone.org/crypt/

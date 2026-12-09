@@ -184,6 +184,7 @@ Confirm the current RFC and OpenID specification status before citing an edition
 | File | Load when |
 |---|---|
 | [Flows](references/flows.md) | Choosing a flow by client type, building the authorization request, PKCE and advanced options |
+| [Authelia OIDC](references/authelia-oidc.md) | Authelia is the provider: client registration, redirect and consent pitfalls, token expectations |
 | [Validation](references/validation.md) | Implementing state/nonce, redirect matching, token/JWKS/issuer/audience checks and account linking |
 | [Tokens and logout](references/tokens-and-logout.md) | Choosing token storage, refresh rotation, revocation, RP-initiated and back-channel logout |
 | [Failure modes](references/failure-modes.md) | Diagnosing mix-up, open redirect, algorithm confusion, leakage and linking abuse |

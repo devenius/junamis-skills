@@ -6,13 +6,16 @@ Load this when you need an exact URL, a version caveat, or the record of what wa
 
 ## Version anchors
 
-Checked 2026-12-08. Discovery targets only.
+Checked 2026-12-08; Authelia, CrowdSec and Fail2ban anchors checked 2026-12-09. Discovery targets only.
 
 | Product | Latest known at check | Security-relevant note |
 |---|---|---|
 | nginx | Stable 1.30.8, mainline 1.31.10 (2026-11-23) | Defaults such as `ssl_protocols` and `proxy_http_version` are version-dependent; security releases are frequent. |
 | Caddy | 2.11.9 (2026-11-05) | Automatic HTTPS is on by default for hostnames; admin API defaults to loopback. |
 | Traefik Proxy | 3.8.1 (2026-12-07) | `forwardedHeaders.insecure` is documented as test-only; v3 rule syntax is default. |
+| Authelia | 4.39.28 (2026-09-17) | HTTPS is mandatory; `X-Forwarded-*` must come only from trusted proxies. |
+| CrowdSec | 1.8.3 (2026-12-07) | Proxy log parsers and firewall bouncer consume the trusted client address. |
+| Fail2ban | 1.1.1 (2026-08-15) | Filter regexes run over the proxy log line. |
 
 ## Source map
 
@@ -31,6 +34,11 @@ Checked 2026-12-08. Discovery targets only.
 | OWASP ASVS 5.0.0 | Verification requirements | 2025 | https://asvs.owasp.org/ |
 | OWASP Top 10:2021 | Risk framing | 2021 | https://owasp.org/Top10/ |
 | OWASP Cheat Sheet Series | TLS, headers, HTTP security | Living | https://cheatsheetseries.owasp.org/ |
+| Authelia nginx integration | AuthRequest endpoint, required headers, trusted proxies | Living docs | https://www.authelia.com/integration/proxies/nginx/ |
+| Authelia proxy authorization | ForwardAuth / AuthRequest / ExtAuthz endpoint mapping | Living docs | https://www.authelia.com/reference/guides/proxy-authorization/ |
+| Authelia forwarded headers | Trusted proxies and `X-Forwarded-For` spoofing | Living docs | https://www.authelia.com/integration/proxies/forwarded-headers/ |
+| CrowdSec acquisition and nginx collection | Log source and parser match | Living docs | https://docs.crowdsec.net/u/getting_started/post_installation/acquisition/ |
+| Fail2ban repository | Filter/jail/action configuration | 1.1.1 | https://github.com/fail2ban/fail2ban |
 
 ## Edition-dependent claims
 
@@ -52,6 +60,8 @@ Re-check before repeating:
 | 2026-12-08 | Traefik entry points and middlewares | Opened; recorded forwardedHeaders options and middleware families. |
 | 2026-12-08 | RFC 7239 | Opened full text; security and privacy sections reviewed. |
 | 2026-12-08 | Version sources | nginx 1.30.8 / 1.31.10, Caddy 2.11.9, Traefik 3.8.1. |
+| 2026-12-09 | Authelia nginx/forward-auth docs | Opened; recorded AuthRequest endpoint, header requirements and trusted-proxy warning. |
+| 2026-12-09 | CrowdSec acquisition/nginx parser and Fail2ban docs | Opened; recorded log-format matching and filter behaviour. |
 
 This records what was checked, not that every page was read in full.
 

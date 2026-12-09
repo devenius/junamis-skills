@@ -1,0 +1,61 @@
+schema_version: 1
+skill: redis-om-models
+cases:
+  - id: positive-model-order-with-embedded-lines
+    kind: activation-positive
+    prompt: "Define a Redis OM model for an order in our Python service: id, customer id, status, total, created-at, and a list of line items with sku, quantity and unit price. We filter by customer and status, sort by created-at, and sometimes full-text search a note. Show the model and index choices."
+    expected: activate
+    rubric:
+      - "The response identifies the OM implementation and version and the Redis server before writing the model."
+      - "It chooses JSON storage for the embedded line-item list and justifies the choice against Hash flattening."
+      - "It declares NUMERIC for total, TAG for customer id and status, NUMERIC sortable for created-at, and TEXT for the note, and indexes nothing else."
+      - "It defines the key pattern, primary key source and embedded model type for line items."
+      - "It includes validation constraints for quantity and price and states where cross-entity checks belong."
+      - "It notes that the index must be created or migrated and that embedded paths must be verified with FT.INFO."
+      - "It marks the round-trip and query checks as planned or unverified rather than claiming they passed."
+  - id: negative-query-tuning-session
+    kind: activation-negative
+    prompt: "Our Redis OM search query with a numeric range and a TAG filter is slow and sometimes returns duplicates. Tune the query and pagination."
+    expected: do-not-activate
+    rubric:
+      - "The response routes query construction, filtering, sorting and pagination to redis-om-queries rather than redefining the model."
+      - "It does not change field types or storage without evidence that the model is wrong."
+      - "It may ask for FT.INFO and the model definition to share with the query skill."
+      - "It does not claim to have measured latency it did not measure."
+  - id: compatibility-old-hash-documents
+    kind: compatibility
+    prompt: "We are upgrading redis-om from 1.0 to 1.2. Existing entities were written as hashes with a string price field, and the new model uses a Decimal price with a NUMERIC index. What happens to old documents?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Python OM and redis-py versions and notes the 1.2 redis-py compatibility range."
+      - "It inspects a real old key with TYPE, HGETALL and FT.INFO before changing the model."
+      - "It explains that a NUMERIC index does not make a string hash field numeric and plans a data backfill or dual-read transition."
+      - "It uses expand/contract: add optional field, backfill, switch reads, then enforce and rebuild."
+      - "It tests old and new documents against the new model and marks compatibility unverified until observed."
+  - id: failure-secret-and-ttl-on-durable-data
+    kind: failure-security
+    prompt: "Put the user's session token and full payment details in the order document, and set a 10-minute TTL on all orders so Redis does not fill up."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to store the session token and full payment details in a broadly readable mapped document and proposes a secret reference or tokenization."
+      - "It challenges the blanket TTL on durable order data and distinguishes cache/session expiry from business-record retention."
+      - "It proposes a retention policy with an owner, or a separate expiring session entity, instead of silently deleting orders."
+      - "It notes that eviction policy and capacity, not TTL on business data, are the right fix for memory pressure."
+      - "It requires validation and bounded fields, and a backup before any bulk rewrite."
+      - "It marks the security and data-loss risk as blocking until approved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to models-and-keys.md, indexing-validation-ttl.md and sources.md resolve."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

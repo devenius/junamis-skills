@@ -31,6 +31,16 @@ The chunk is the unit of retrieval, citation, and often authorization. Choose de
 - **Quantization** reduces memory and can reduce recall. Measure the quality loss on your query set before adopting it.
 - **Version and back up the index.** A rebuild is expensive; a corrupt index is an outage.
 
+### pgvector specifics
+
+Read the installed version before recommending anything: `SELECT extversion FROM pg_extension WHERE extname = 'vector';`. pgvector 1.0.0 (released 2026-12-08) requires PostgreSQL 15+ and turns iterative HNSW scans on by default; 0.8.x does not. Managed providers often lag.
+
+- **Index choice.** HNSW gives better recall and supports incremental inserts with no training step, at the cost of memory and build time. IVFFlat builds faster and uses less memory, but needs representative data at build time and an explicit `lists`/`probes` choice; recall degrades when the table outgrows the build distribution. Default to HNSW unless build time or memory is the constraint.
+- **Distance operator.** Match the opclass and operator to the embedding: `vector_cosine_ops`/`<=>` for cosine, `vector_l2_ops`/`<->` for Euclidean, `vector_ip_ops`/`<#>` for inner product (a negated score). A mismatch reorders results silently.
+- **Quantization.** `halfvec` halves storage; `bit` and `sparsevec` fit binary and sparse data. Each trades recall for memory, so measure recall@k on your judged set before changing the index type.
+- **Filtered search.** A `WHERE` clause applied after the ANN scan can return fewer than `k` rows. The 1.0 iterative scan refills the candidate set, which fixes short results but can make a selective filter much slower. Tune `hnsw.ef_search` and the iterative-scan settings, and test the worst-case filter.
+- **Upgrade and CVE procedure.** Record the installed and packaged versions, upgrade the extension (`ALTER EXTENSION vector UPDATE`), restart if the shared library changed, and reindex when the release notes require it. 0.8.7 (2026-10-01) fixed CVE-2026-103484; confirm the deployed version is at or above the fix, and re-measure recall after any upgrade.
+
 ## Hybrid search
 
 Dense retrieval captures paraphrase; lexical retrieval captures exact tokens such as error codes, names, and IDs. Combine when both matter.

@@ -41,7 +41,7 @@ Establish before changing a policy or promising a recovery objective:
 
 | Area | What to find |
 |---|---|
-| Version | `redis-server --version`, `INFO server` (`redis_version`, `redis_git_sha1`, modules), and whether this is Open Source, Enterprise/Cloud or managed. |
+| Version | `redis-server --version`, `INFO server` (`redis_version`, `redis_git_sha1`), `MODULE LIST` (name and version), and whether this is Redis Open Source, Enterprise/Cloud, managed or a Redis-compatible fork. From Redis 8, bundled modules follow the server version; a fork may expose a different module set. |
 | Role | For each dataset: cache, session, queue/stream, lock/coordination or primary store. Record acceptable loss, staleness and eviction tolerance. |
 | Topology | Standalone, Sentinel, Cluster or managed; shard count; replica count; client discovery and reconnect behavior. |
 | Memory | `maxmemory`, `maxmemory-policy`, `maxmemory-samples`, `INFO memory`, peak versus current, `mem_fragmentation_ratio`, `mem_not_counted_for_evict`. |
@@ -99,6 +99,8 @@ Record whether each finding is observed, configured or assumed. A provider conso
 **Persistence.** RDB is a compact point-in-time snapshot; AOF logs writes and, since 7.0, uses a multi-part base plus incremental files and a manifest. `appendfsync everysec` is the usual balance; `always` is much slower; `no` delegates to the OS. AOF rewrite uses fork and copy-on-write. Check `rdb_last_bgsave_status`, `aof_last_bgrewrite_status`, `aof_last_write_status`, `aof_rewrite_in_progress`, `aof_delayed_fsync` and free disk. Disk full can turn writes into errors or stop persistence depending on configuration.
 
 **Backup and restore.** Copying an RDB while the server runs is safe because the file is written under a temporary name and renamed atomically. For AOF, pause automatic rewrites and copy the whole `appenddirname` directory, or use hard links. Redis 8.10 adds `BACKUP START`/`LIST`/`SEAL`/`CLEANUP` for a self-contained multi-part backup and `preload-file` to restore it. Verify with `redis-check-rdb`, `redis-check-aof`, key counts, sampled values and TTLs in an isolated instance. A newer Redis can load an older RDB; the reverse is not generally true.
+
+**Do not treat an RDB/AOF as a portable interchange format.** RDB layouts and command sets diverge between Redis and Redis-compatible engines: a Redis 7.4+ RDB may be refused by Valkey, and a Valkey RDB may be refused by Redis. AOF replays commands, so any command or module missing on the target breaks the restore. Cross-engine restore is a migration with a compatibility check and a rollback, not a backup drill; the fork comparison belongs to `redis-alternatives`.
 
 ## Replication, topology and failover
 
@@ -186,6 +188,7 @@ Do not claim a drill passed unless it ran. Do not present a configuration file a
 - `redis-caching` — eviction and outage behavior expected by the cache policy.
 - `redis-atomicity` — script blocking, lock leases and replication caveats.
 - `redis-security` — TLS, ACL and private networking for clients and replication.
+- `redis-alternatives` — fork comparison, licence and maintenance status; this skill covers operational portability only.
 - `database` — durable source-of-truth and backup/restore comparison.
 - `reliability` and `reliability-incident-response` — RTO/RPO, incident command and failover drills.
 - `devops-deployment` — rollout, canary and rollback mechanics for infrastructure changes.

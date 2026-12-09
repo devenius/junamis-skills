@@ -182,6 +182,7 @@ Complete when the decision or migration has evidence per operation, a checksum-v
 | `object-storage-uploads` | Upload behavior must be adapted per provider | Write path |
 | `object-storage-lifecycle` | Retention features differ | Lifetime |
 | `object-storage-delivery` | Signed download or CDN behavior differs | Read path |
+| `self-hosted-object-storage` | You are choosing or running an on-premises S3-compatible store | Self-hosting decision, topology and upgrades |
 | `cloudflare-storage` | R2 is the target | Provider implementation |
 | `aws`, `gcp`, `azure` | The provider is one service in a cloud account | Cloud platform |
 | `cloud`, `cloud-cost`, `cloud-security` | Cost or security spans the account | Cloud governance |

@@ -13,6 +13,7 @@ Load when an operations claim depends on a Redis version, a command page, a topo
 | `allkeys-lrm` / `volatile-lrm` eviction | 8.6 | Use LRU/LFU or another policy. |
 | `BACKUP START`/`LIST`/`SEAL`/`CLEANUP`, `preload-file` | 8.10 | File-level RDB/AOF copy and restore. |
 | `BLESS SET`/`BLESS CLEAR`, set-member expiry | 8.12 | No per-key eviction protection or per-member TTL. |
+| Bundled modules follow the server version | Redis 8 | Module versions are not independent; record `MODULE LIST` with `INFO server`. |
 
 Redis 8.12.1 was the latest stable release on 2026-12-04. This is a reference point, not a claim about the installed server.
 
@@ -74,5 +75,7 @@ A configuration file, a green dashboard or a successful `BGSAVE` is not proof of
 | Redis, *Scale with Redis Cluster* | https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/ | Slots, bus port, node timeout, coverage, failover, resharding | 2026-12-07 |
 | Redis, *INFO*, *MEMORY STATS*, *SLOWLOG*, *LATENCY DOCTOR*, *WAIT*, *WAITAOF*, *BACKUP* command pages | https://redis.io/docs/latest/commands/ | Exact fields, syntax and `since` values | 2026-12-07 |
 | Redis releases, 8.12.1 | https://github.com/redis/redis/releases/tag/8.12.1 | Latest stable, release date 2026-12-04, feature history | 2026-12-07 |
+| Redis, *Module lifecycle* | https://redis.io/docs/latest/operate/oss_and_stack/stack-with-enterprise/modules-lifecycle/ | Redis 8 bundled modules, server/module version lock-step, module availability | 2026-12-09 |
+| RDB interoperability (secondary) | https://cloud.layerbase.com/blog/redis-vs-valkey ; https://www.ajayk.sh/blog/redis-vs-valkey-2026 | Redis/Valkey RDB divergence; re-test before migrating | 2026-12-09 |
 
 Version note: documentation is a living target and may describe a newer release than the installed server. The command's `since` value and a live probe take precedence. Managed-service documentation is authoritative for that provider's failover, backup and supported configuration.

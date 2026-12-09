@@ -103,6 +103,21 @@ Sentinel needs at least three independent Sentinel processes; quorum detects fai
 - TTL is not a consistency mechanism. It bounds staleness only if every writer and reader agrees on the bound.
 - A cache miss, an expired key, an evicted key and a never-written key are different states. The application must know which it can tolerate.
 
+### Choosing the Redis API layer
+
+Pick the layer from the shape of the work, not from the library that happens to be installed.
+
+| Work | Layer | Load |
+|---|---|---|
+| CRUD and indexed queries over entity-shaped documents with a stable schema | Object mapper over the Query Engine | `redis-om` |
+| Index definition, search or aggregation, vector/hybrid queries, index rebuild | Query Engine commands | `redis-search` |
+| Browsing keys, workbench queries, profiling, slow log or memory analysis | GUI/CLI client | `redis-insight` |
+| Simple key/value, cache, stream, queue, pub/sub or rate limit | Plain client | `redis-caching`, `redis-data-model` |
+| Atomic multi-key invariant, conditional write or lock | Lua script or Function | `redis-atomicity` |
+| Operation the mapper cannot express, dialect-sensitive query, index tuning or ops task | Raw commands | `redis-search`, `redis-operations` |
+
+The mapper is not a client: it depends on one and generates index definitions and query syntax for the Query Engine. It leaks exactly where index lifecycle, migrations and performance tuning live, so drop to raw commands there. Functions are persistent, replicated server-side code; `EVAL` scripts are ephemeral and must be reloaded after a restart, flush or failover. Both execute atomically and block the server while they run.
+
 ## Correctness, security, performance and operability
 
 **Correctness.** One authoritative copy per fact. A cache must always be reconstructible from the origin. A session, queue or lock must define what a lost key means. Cross-key invariants need same-slot design or an atomicity technique, not hope.
@@ -165,6 +180,9 @@ All Redis children are ready; load only what the task needs. Cross-domain skills
 | `redis-atomicity` | A multi-command invariant, Lua/Function, pipeline or lock is required | Atomicity, not role selection |
 | `redis-operations` | Capacity, eviction, persistence, replication, failover, upgrade or monitoring dominates | Server operation |
 | `redis-security` | Exposure, ACL, TLS, secrets or tenant isolation dominates | Access control |
+| `redis-om` | Objects must be mapped to Hash/JSON and queried through declared indexes | Its own family; mapping and query API, not a client |
+| `redis-search` | The Redis Query Engine index, query dialect, aggregation or vector search is the task | Search engine, not storage or cache policy |
+| `redis-insight` | Keys, queries, slow log or memory must be inspected with the GUI/CLI client | Client application, not a server |
 | `database` | The system of record, schema or transaction boundary is unresolved | Source of truth |
 | `backend` / `backend-resilience` | Request lifecycle, timeouts, retries, idempotency or degradation must be designed | Application failure policy |
 | `security` | Secrets, exposure or a suspected incident cross a trust boundary | Security control decision |

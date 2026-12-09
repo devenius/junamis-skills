@@ -74,6 +74,12 @@ Use only the platform that discovery found; these pages change and their retenti
 - CIS, *PostgreSQL Benchmark*: https://www.cisecurity.org/benchmark/postgresql (referenced 2026-12-07; confirm the benchmark version for the deployed major).
 - RFC 8446, *The Transport Layer Security (TLS) Protocol Version 1.3*: https://www.rfc-editor.org/rfc/rfc8446 (referenced 2026-12-07).
 
+## Administration clients
+
+pgAdmin is the PostgreSQL-native administration client; the `dbgate` skill owns multi-engine database administration. A client is an interface over the server, not a persistence capability: it does not change vacuum, backup, replication, failover or recovery behavior, and that guidance stays in this skill and its references. When a client is in use, verify what it actually sends (TLS, role, autocommit, transaction scope, statement timeout) rather than trusting the UI, and treat destructive buttons as the same operations covered under [Failure modes](failure-modes.md).
+
+- pgAdmin documentation: https://www.pgadmin.org/docs/ (referenced 2026-12-09).
+
 ## Recording evidence
 
 For each operational claim, record: the instance and role, `server_version`, the command, the timestamp and the observed output. If a source was read but not fetched during this revision, say "referenced" rather than "verified". Never turn a documentation default into a measured value for this instance.

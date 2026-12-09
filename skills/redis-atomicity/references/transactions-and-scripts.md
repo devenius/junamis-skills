@@ -110,8 +110,9 @@ redis-cli FCALL reserve 2 stock:42 reservation:42 2 token 30000
 
 - Functions are stored with the dataset, included in RDB/AOF and replicated, so they survive restart and failover. There is no `NOSCRIPT` fallback.
 - A library is replaced as a whole; individual functions are not independently updated. `FUNCTION LIST`, `DUMP`, `RESTORE`, `STATS` and `KILL` manage libraries and execution.
-- In Cluster, load a library on every master: `redis-cli --cluster-only-masters --cluster call <host:port> FUNCTION LOAD ...`. Preload ephemeral instances with `redis-cli --functions-rdb`.
-- Register read-only functions with `no-writes` if they must run through `FCALL_RO` on a replica.
+- In Cluster, load a library on every master: `redis-cli --cluster-only-masters --cluster call <host:port> FUNCTION LOAD ...`. Replicas receive the library by replication; verify with `FUNCTION LIST` on each node. Preload ephemeral instances with `redis-cli --functions-rdb`.
+- `FCALL` may write and must run on a master. `FCALL_RO` is read-only, requires the function to be registered with `no-writes`, and may run on a replica. Do not use `FCALL_RO` for a function that writes just because the call is on the read path.
+- Functions and scripts are for invariants, not for entity mapping or query building. If the work is mapping objects, declaring indexes or composing queries, use `redis-om`; if it is a multi-key invariant the mapper cannot express, keep it here.
 
 ## Pipelines
 

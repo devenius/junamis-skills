@@ -1003,6 +1003,9 @@ skills:
   - id: database
     path: skills/database
     description: Design and operate data persistence systems
+  - id: clickhouse
+    path: skills/clickhouse
+    description: Design and operate ClickHouse MergeTree schemas, ingestion, materialized views and replication.
   - id: database-migrations
     path: skills/database-migrations
     description: expand-contract, backfills, rollback and verification
@@ -1021,6 +1024,9 @@ skills:
   - id: database-transactions
     path: skills/database-transactions
     description: isolation, deadlocks, consistency and retries
+  - id: dbgate
+    path: skills/dbgate
+    description: Administer multiple database engines with DbGate across desktop, web and Docker, with least-privilege roles, TLS and safe production workflows.
   - id: drizzle
     path: skills/drizzle
     description: Use Drizzle ORM and migrations
@@ -1117,6 +1123,9 @@ skills:
   - id: object-storage-uploads
     path: skills/object-storage-uploads
     description: signed URLs, multipart, validation and size limits
+  - id: self-hosted-object-storage
+    path: skills/self-hosted-object-storage
+    description: Choose and operate self-hosted S3-compatible storage such as SeaweedFS, Garage or archived MinIO with durability and backup plans.
   - id: orm-patterns
     path: skills/orm-patterns
     description: Use ORMs without hiding database behavior
@@ -1132,6 +1141,9 @@ skills:
   - id: postgresql
     path: skills/postgresql
     description: Build and operate PostgreSQL databases
+  - id: pgbouncer
+    path: skills/pgbouncer
+    description: Operate PgBouncer pooling modes, authentication, TLS, sizing and failure handling for PostgreSQL.
   - id: postgresql-concurrency
     path: skills/postgresql-concurrency
     description: MVCC, locks, transactions and isolation
@@ -1147,6 +1159,9 @@ skills:
   - id: postgresql-security
     path: skills/postgresql-security
     description: roles, RLS, TLS and connection limits
+  - id: timescaledb
+    path: skills/timescaledb
+    description: Model time-series data with TimescaleDB hypertables, continuous aggregates, compression and retention.
   - id: prisma
     path: skills/prisma
     description: Use Prisma ORM with reliable database practices
@@ -1177,6 +1192,9 @@ skills:
   - id: redis
     path: skills/redis
     description: Use Redis for caching, data structures and coordination
+  - id: redis-alternatives
+    path: skills/redis-alternatives
+    description: Select or migrate among Redis-compatible engines such as Valkey, Dragonfly, KeyDB and Garnet, accounting for licenses and module gaps.
   - id: redis-atomicity
     path: skills/redis-atomicity
     description: transactions, Lua, functions, pipelines and lock caveats
@@ -1186,15 +1204,36 @@ skills:
   - id: redis-data-model
     path: skills/redis-data-model
     description: keys, hashes, sets, sorted sets, streams and TTL
+  - id: redis-insight
+    path: skills/redis-insight
+    description: Deploy and secure Redis Insight for exploration and diagnostics without exposing credentials or administering the server through it.
   - id: redis-operations
     path: skills/redis-operations
     description: memory, eviction, persistence, replication and monitoring
   - id: redis-security
     path: skills/redis-security
     description: ACLs, private networking, TLS and secret management
+  - id: redis-om
+    path: skills/redis-om
+    description: Map objects to Redis Hash/JSON, declare indexes and query the Redis Query Engine across the Node, Python, .NET and Spring implementations.
+  - id: redis-om-clients
+    path: skills/redis-om-clients
+    description: Operate Redis OM connection lifecycles, pooling, retries and tests, and decide between OM, plain clients, Functions/Lua and raw commands.
+  - id: redis-om-migrations
+    path: skills/redis-om-migrations
+    description: Create, rebuild and migrate Redis OM indexes and data safely, including expand/contract and rollback limits.
+  - id: redis-om-models
+    path: skills/redis-om-models
+    description: Define Redis OM entities, keys, embedded models, field/index options, validation and TTL.
+  - id: redis-om-queries
+    path: skills/redis-om-queries
+    description: Write and tune Redis OM repository and fluent queries, filters, sorting, pagination, aggregation and vector search.
   - id: search
     path: skills/search
     description: Implement application search systems
+  - id: redis-search
+    path: skills/redis-search
+    description: Model and query the Redis Query Engine with FT.CREATE, FT.SEARCH, FT.AGGREGATE, vector search and index diagnostics.
   - id: search-design
     path: skills/search-design
     description: indexing, tokenization, ranking, filters and pagination
@@ -1222,6 +1261,9 @@ skills:
   - id: sqlite
     path: skills/sqlite
     description: Use embedded SQLite safely
+  - id: libsql
+    path: skills/libsql
+    description: Use the libSQL SQLite fork in embedded, server and replica modes, including auth, vector search and Turso naming boundaries.
   - id: sqlite-concurrency
     path: skills/sqlite-concurrency
     description: WAL, busy timeouts, single-writer behavior and durability

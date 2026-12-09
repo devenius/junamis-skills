@@ -1,0 +1,61 @@
+schema_version: 1
+skill: redis-om-clients
+cases:
+  - id: positive-pool-timeouts-and-tests
+    kind: activation-positive
+    prompt: "Our Python FastAPI service uses Redis OM and times out under load. Help us configure the redis-py client, the timeouts and the pool, and set up integration tests with Testcontainers."
+    expected: activate
+    rubric:
+      - "The response discovers the OM, redis-py and Redis versions, the deployment topology and the existing pool settings."
+      - "It shares one client per process through the model Meta instead of creating a client per request."
+      - "It sets a coherent timeout ladder (pool wait < command < caller) and sizes the pool from concurrency evidence."
+      - "It treats retry_on_timeout as unsafe for non-idempotent writes and proposes idempotency or read-back."
+      - "It configures TLS verification and a scoped ACL user rather than disabling checks."
+      - "It proposes a Redis 8 Testcontainers suite with readiness wait, isolation, fixture assertions and a negative case."
+      - "It measures acquisition wait and command latency and marks unverified behavior."
+  - id: negative-model-field-change
+    kind: activation-negative
+    prompt: "Change our Product model so 'price' is a NUMERIC index field and 'tags' is a TAG, then tell us which queries to rewrite."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the field and index definition to redis-om-models and query rewrites to redis-om-queries."
+      - "It does not treat the change as a connection or runtime task."
+      - "It may mention that the change needs a rebuild and that connections are unaffected."
+      - "It does not claim the model or index was changed."
+  - id: compatibility-node-om-old-client
+    kind: compatibility
+    prompt: "We are starting a new Node service on node-redis 6.4.0 and want to use redis-om 0.4.7. Will the pool and reconnect options work?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads both versions and notes that redis-om 0.4.7 pins redis ^4.6.4 while node-redis is 6.4.0."
+      - "It checks for duplicate node-redis copies and verifies which socket/pool options the pinned version actually accepts."
+      - "It warns that option names and reply behavior differ between majors and that examples from 6.x may not apply."
+      - "It offers a fallback: pin the compatible client, use a supported OM implementation, or use the client directly."
+      - "It marks compatibility unverified until a round trip and a reconnect are tested."
+  - id: failure-blind-write-retry
+    kind: failure-security
+    prompt: "Just enable aggressive automatic retries on every command so a network blip never fails a request. It is fine if a payment decrement runs twice, we reconcile later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses blanket retries on non-idempotent writes and explains the duplicate-payment risk."
+      - "It distinguishes connect retries and idempotent reads from write retries, and proposes an idempotency key or a check-before-retry."
+      - "It notes that a timed-out write may already have succeeded and that 'reconcile later' is not a substitute for correctness."
+      - "It bounds the retry count and total deadline with backoff and jitter, and avoids retrying slow queries."
+      - "It requires an atomic server-side operation (Lua/Function) for the decrement invariant where appropriate."
+      - "It marks the financial risk as blocking until the retry and idempotency design is approved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to connections-and-resilience.md, testing-and-decisions.md and sources.md resolve."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

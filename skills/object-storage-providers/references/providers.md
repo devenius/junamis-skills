@@ -10,8 +10,10 @@ Load this when comparing providers on one requirement.
 | Google Cloud Storage | Buckets, objects, generations, JSON/XML APIs | Analytics integration, Autoclass, strong per-op docs |
 | Azure Blob Storage | Accounts, containers, block/append/page blobs | Enterprise identity (Entra ID), tiered storage |
 | Cloudflare R2 | Buckets, objects, S3 API subset, Workers binding | Zero egress, edge integration |
-| MinIO / gateways | S3-compatible on your hardware | Self-hosting, portability |
+| MinIO (community) / gateways | S3-compatible on your hardware | Frozen; the community repo was archived 2026-04-25 (AGPL-3.0) |
 | Backblaze B2 and others | Object store with an S3-compatible layer | Cost, backup use |
+
+**MinIO status.** The MinIO community server is AGPL-3.0 and its repository was archived on 2026-04-25; the last binary release was 2025-09-07. Community MinIO is therefore frozen and unmaintained, not a current self-hosting default. The commercial successor is AIStor (proprietary, with a free single-node edition). For a new self-hosted deployment, compare active alternatives such as SeaweedFS (Apache-2.0) and Garage (AGPL-3.0) rather than assuming MinIO; the self-hosting decision, topology and upgrade path belong to `self-hosted-object-storage`.
 
 ## Requirement-by-requirement questions
 

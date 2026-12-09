@@ -1,6 +1,6 @@
 schema_version: 1
 status: proposed
-note: Proposed cross-skill evaluation scenarios. These are not pass records; most referenced skills are planned, and readiness must be checked in the catalog per ID.
+note: Proposed cross-skill evaluation scenarios. These are not pass records; all referenced skills are ready in the catalog, and readiness must be re-checked per ID if the catalog changes.
 scenarios:
   - id: frontend-react-navigation
     skills: [frontend-navigation, frontend-accessibility, frontend-layout, react-components]

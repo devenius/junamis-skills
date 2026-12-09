@@ -90,6 +90,28 @@ Redis 7.4 added hash-field expiration: `HEXPIRE`, `HPEXPIRE`, `HEXPIREAT`, `HPEX
 
 Prefer key-level TTL unless per-field lifetime is the actual requirement. Confirm with `COMMAND INFO HEXPIRE` or `COMMAND INFO SEXPIRE` on the deployed server.
 
+## Per-type expiry
+
+Key-level TTL applies to every type, but each type has extra lifetime controls and caveats:
+
+| Type | Key TTL | Extra lifetime control or caveat |
+|---|---|---|
+| String, list, set, sorted set, stream | Yes | In-place writes keep the TTL; `SET` and `*STORE` clear it unless `KEEPTTL`. `XTRIM`/`MAXLEN` is retention, not expiry. |
+| Hash | Yes | Field TTL on 7.4+ (`HEXPIRE` family); the key TTL still covers the whole hash. |
+| Set | Yes | Member TTL on 8.12+ (`SEXPIRE` family); the key TTL covers the whole set. |
+| JSON | Yes | No per-path TTL; the whole document expires together. |
+| Time series | Yes | `RETENTION` deletes old samples independently; the key persists until its TTL. |
+| Vector set | Yes | Key-level TTL; confirm whether the deployed version offers per-element expiry. |
+| Probabilistic (HLL, Bloom, CMS, Top-K, t-digest) | Yes | Key-level only; sketches have no per-element expiry. |
+| Bitmap / bitfield | Yes | Key-level only; bit offsets do not expire. |
+
+Rules that hold across types:
+
+- A TTL is attached to the key, not to a field, member, sample or vector, unless the type has an explicit field/member TTL.
+- Overwriting the key clears the TTL unless the command keeps it; mutating the value in place keeps it.
+- Replicas do not expire independently; the primary's `DEL` propagates, and reads hide expired keys.
+- Retention (stream trimming, time-series retention) is not a substitute for TTL, and TTL is not a substitute for retention.
+
 ## Inspection commands
 
 ```bash

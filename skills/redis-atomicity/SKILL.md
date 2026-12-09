@@ -77,6 +77,8 @@ Record the exact version and client library inspected. A mechanism that exists i
 | Critical section across processes | `SET ... NX PX` lease plus a fencing token at the protected resource | Redis gives a time-bounded best-effort lock, not guaranteed mutual exclusion under pauses or failover. |
 | Cross-store invariant | Database transaction, outbox or saga | Redis atomicity cannot include another store. |
 
+**Object-mapper boundary.** Do not hand-write scripts to reimplement entity mapping, index declaration or query building that `redis-om` provides, and do not use an object mapper for a multi-key atomic invariant it cannot express: keep the invariant in a Function or script and the mapping in `redis-om`.
+
 ## Transactions and scripts
 
 **`MULTI`/`EXEC`.** Commands are queued and executed without another client interleaving. Redis does not roll back: a queue-time error aborts `EXEC`, but a runtime error such as `WRONGTYPE` is returned in the result array while the remaining commands still run. Do not use a transaction as validation or as an all-or-nothing unit.
@@ -92,6 +94,13 @@ Record the exact version and client library inspected. A mechanism that exists i
 **Blocking and kills.** A long script or function blocks the event loop and every client. Keep loops bounded and avoid `KEYS`, large `SMEMBERS` results and unbounded scans. `SCRIPT KILL` can stop only a script that has not written; a writing script that is stuck may require `SHUTDOWN NOSAVE`, which is destructive and needs explicit approval. `FUNCTION KILL` has the same read-only limitation. Check the installed version's busy-script threshold; `busy-reply-threshold` replaced the older `lua-time-limit` name.
 
 **Script cache.** The Eval script cache is volatile: it is lost on restart, failover and `SCRIPT FLUSH`, and `EVALSHA` then returns `NOSCRIPT`. Clients should fall back to `EVAL`, not fail the request. In a pipeline, `NOSCRIPT` cannot be handled inline; load the script first or use `EVAL` for that batch. Functions avoid this problem because they are part of the dataset.
+
+### Functions versus `EVAL`
+
+- A Function library is part of the dataset: it survives restart and failover, propagates to replicas, and needs no `NOSCRIPT` fallback. An `EVAL` script lives only in the volatile script cache.
+- Load libraries on every Cluster master, not only the node the client reaches first. `FCALL` is routed by key, so an unloaded node returns `ERR FUNCTION NOT FOUND`; verify with `FUNCTION LIST` on each master and on replicas.
+- `FCALL` may write. `FCALL_RO` is read-only, requires the function to be registered with `no-writes`, and may run on a replica.
+- Persistence and replication cover the effects, not the intent: a write made by a Function or script replicates like any other write and can still be lost in an asynchronous failover.
 
 ## Leases, expiry and delivery
 
@@ -159,6 +168,7 @@ Do not claim a test passed unless it ran.
 - `redis-caching` — cache rebuild leases and invalidation races.
 - `redis-operations` — persistence, replication, script latency and failover loss.
 - `redis-security` — restricting scripting and admin commands through ACLs.
+- `redis-om` — entity mapping, index declaration and query building; keep atomic invariants out of the mapper.
 - `database` — the source-of-truth transaction and outbox patterns behind cross-store invariants.
 - `database-transactions` — isolation and transaction theory; do not restate it here.
 - `backend` — request-level idempotency, retries and concurrency policy.

@@ -9,7 +9,9 @@ Load when a key or type recommendation depends on command availability, encoding
 | Fact | Value checked | Source |
 |---|---|---|
 | Latest stable release | Redis Open Source 8.12.1, published 2026-12-04 | https://github.com/redis/redis/releases |
-| Core data types | Strings, hashes, sets, sorted sets, lists, streams, bitmaps/bitfields, HyperLogLog, geospatial, JSON, time series, vector sets | https://redis.io/docs/latest/develop/data-types/ |
+| Core data types | Strings, hashes, sets, sorted sets, lists, streams, bitmaps/bitfields, HyperLogLog, geospatial, JSON, time series, vector sets, probabilistic structures | https://redis.io/docs/latest/develop/data-types/ |
+| JSON versus hash | JSON supports nested paths and whole-key TTL; a hash supports field-level access and field TTL on 7.4+; module availability varies by distribution | https://redis.io/docs/latest/develop/data-types/ |
+| Per-type expiry | Key TTL applies to every type; field TTL is 7.4+, member TTL is 8.12+, and time-series retention is separate from TTL | https://redis.io/docs/latest/commands/expire/ , https://redis.io/docs/latest/commands/hexpire/ |
 | Hash-field expiration | `HEXPIRE` family since 7.4.0; `FIELDS numfields field ...` syntax | https://redis.io/docs/latest/commands/hexpire/ |
 | Set-member expiration | `SEXPIRE` family introduced in 8.12 | https://github.com/redis/redis/releases |
 | `EXPIRE` conditions | `NX`, `XX`, `GT`, `LT` since 7.0.0 | https://redis.io/docs/latest/commands/expire/ |
@@ -35,7 +37,7 @@ The check date is when the page was read, not when the feature shipped. A client
 | 7.0 | `EXPIRE` conditions; multi-part AOF; Functions | Earlier servers reject the syntax |
 | 7.2+ | Listpack-based encodings for more small collections | Do not assume the same thresholds or encoding names |
 | 7.4 | Hash-field expiration | Check server minor and client method |
-| 8.x | JSON, time series, probabilistic types and query capabilities may be bundled in Redis Open Source distributions | Managed providers can expose a different module set |
+| 8.x | JSON, time series, vector sets, probabilistic types and query capabilities may be bundled in Redis Open Source distributions | Managed providers can expose a different module set |
 | 8.12 | Set-member expiration | Check server and client support |
 
 Encoding thresholds are configuration, not protocol constants. Always read `CONFIG GET ...` and `OBJECT ENCODING` on the deployed server.
@@ -97,3 +99,5 @@ A docs citation supports command semantics. It does not prove the project's valu
 - Redis documentation, "Redis cluster specification" — https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/ — accessed 2026-12-07.
 - Redis documentation, "Redis replication" — https://redis.io/docs/latest/operate/oss_and_stack/management/replication/ — accessed 2026-12-07.
 - Redis documentation, node-redis client guide (command method availability) — https://redis.io/docs/latest/develop/clients/nodejs/ — accessed 2026-12-07.
+- Redis documentation, "Redis data types" (JSON, time series, vector sets and probabilistic structures) — https://redis.io/docs/latest/develop/data-types/ — accessed 2026-12-09.
+- Redis 8.0 release (GA 2025-05) and module lifecycle (bundled types in Redis 8; module versions follow the server version) — https://github.com/redis/redis/releases/tag/8.0.0 , https://redis.io/docs/latest/operate/oss_and_stack/stack-with-enterprise/modules-lifecycle/ — accessed 2026-12-09.

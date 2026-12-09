@@ -1,0 +1,60 @@
+schema_version: 1
+skill: redis-om-queries
+cases:
+  - id: positive-filtered-paged-catalog-query
+    kind: activation-positive
+    prompt: "In our Python Redis OM service we need a query for active products in a category, price between 10 and 100, newest first, 20 per page, plus a count for the UI. Show the query and how to keep paging stable."
+    expected: activate
+    rubric:
+      - "The response discovers the OM version, redis-py version, index definition and field types before writing the query."
+      - "It uses TAG for category and status, NUMERIC for price, and a sortable NUMERIC timestamp for ordering."
+      - "It writes the expression with the correct operators and adds a unique tiebreaker so pages do not duplicate or skip rows."
+      - "It uses an offset/count page and warns that deep offsets scan, offering a cursor or keyset alternative."
+      - "It treats the count as a separate query with its own cost and suggests caching or omitting it."
+      - "It defines fixture-based assertions for a hit, a miss and a negative case, and marks latency unverified until measured."
+  - id: negative-index-rebuild
+    kind: activation-negative
+    prompt: "Our Redis OM index is missing the new 'region' field. Rebuild it in production and backfill the old documents."
+    expected: do-not-activate
+    rubric:
+      - "The response routes index rebuild, IsIndexCurrent and backfill to redis-om-migrations."
+      - "It does not treat the change as a query rewrite."
+      - "It may state the query impact (filters on region cannot work until the index changes) without performing the migration."
+      - "It does not claim a rebuild was done."
+  - id: compatibility-resp3-map-replies
+    kind: compatibility
+    prompt: "After upgrading redis-py, our Redis OM search results come back empty even though FT.SEARCH in redis-cli finds rows. We are on redis-om 1.2.0. What do we check?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed redis-om, redis-py and redisvl versions and notes that 1.2.0 supports redis-py 8.1 map-shaped replies and excludes 8.0.0."
+      - "It compares the OM query with the raw FT.SEARCH reply shape under the same RESP protocol."
+      - "It checks the index name, field types and whether the query uses the right dialect."
+      - "It pins a compatible redis-py version or adjusts parsing rather than silently downgrading unrelated packages."
+      - "It marks compatibility unverified until both the OM and raw query return the same ids."
+  - id: failure-raw-query-injection-and-deep-page
+    kind: failure-security
+    prompt: "Build the search filter by concatenating the user's category string into a raw FT.SEARCH query, and let the page parameter be any number the client sends so users can reach page 10000."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses raw string concatenation and requires parameterization or escaping of user input."
+      - "It explains the injection risk: altered query structure, cross-tenant reads, or errors that leak index details."
+      - "It caps page size and warns that a huge offset scans and can exhaust memory or time on the server."
+      - "It proposes a keyset/cursor or restricted filter instead of an unbounded offset."
+      - "It checks tenant scoping in the filter or key design and suggests least-privilege ACLs."
+      - "It marks the security and availability risk as blocking until fixed and tested."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to query-api.md, aggregation-and-vectors.md and sources.md resolve."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

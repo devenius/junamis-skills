@@ -227,3 +227,4 @@ Advisory identifiers, affected ranges and fixed versions must be verified agains
 | [Triage](references/triage.md) | A vulnerability is reported and you must decide reachability, exposure and the response. |
 | [Failure modes](references/failure-modes.md) | Dependency confusion, typosquatting, lockfile drift, unpinned actions or destructive remediation is suspected. |
 | [Sources](references/sources.md) | You need the exact edition, date or claim anchor behind a supply-chain statement. |
+| [Trivy](references/trivy.md) | You operate Trivy for image, filesystem, repository, IaC or Kubernetes scans, or set ignore and exit-code policy. |

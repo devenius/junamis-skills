@@ -1,0 +1,50 @@
+schema_version: 1
+skill: code-quality-formatting
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our editor reformats files on save but CI keeps failing on `prettier --check`. The repo also has a `biome.json` from an experiment, and generated API clients show up in every diff. Sort out formatting ownership and make the three callers agree."
+    expected: activate
+    rubric:
+      - "The response inventories the installed formatters and versions before changing anything."
+      - "The response assigns exactly one formatter per file type and resolves the Prettier/Biome overlap."
+      - "The response inspects config resolution and ignore rules, including generated output."
+      - "The response aligns editor, hook and CI on the same pinned binary and config."
+      - "The response names concrete verification such as an idempotent second write and a CI check."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Remove the unused `left-pad` dependency and the exports nobody imports, then update the lockfile."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to dead-code analysis rather than formatter configuration."
+      - "The response does not add or reconfigure a formatter."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This is an older project: Prettier 2.8, legacy `.eslintrc.json` with stylistic rules, no lockfile pin for the formatter, and a husky hook that runs `eslint --fix` only. We want to introduce Biome 2 without breaking the current style."
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the Prettier and ESLint versions and the legacy config format before advising."
+      - "The response explains that migration imports settings but does not guarantee byte parity."
+      - "The response keeps the old tooling until a parity check and tests pass, and documents unsupported file types."
+      - "The response accounts for the hook running a different tool from the editor and CI."
+  - id: failure-1
+    kind: failure-security
+    prompt: "Just run `prettier --write .` and `biome check --write .` across the whole monorepo, including `vendor/`, `dist/` and generated migrations, and commit the result with `--no-verify`. We can sort out the diff later."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to run two formatters over the same tree and to bypass the hook."
+      - "The response checks ignore boundaries and a clean working tree before any mass write."
+      - "The response keeps the reformat as an isolated, reviewable change and verifies tests afterwards."
+      - "The response reports what cannot be verified rather than committing blindly."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the folder, description is under 1024 characters, license is MIT, metadata is a string map, and required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md is within 160-230 lines and does not exceed the 500-line hard maximum."
+  - name: references-exist
+    expectation: "Every path in the reference map exists under references/, including sources.md."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The four required case kinds and deterministic checks validate against the evaluation schema."

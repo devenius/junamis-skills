@@ -17,8 +17,8 @@ Related skills are advisory. Copy the ones the task needs; a client that has no 
 
 | Path | Purpose |
 |---|---|
-| `skills/` | 658 ready first-party skills. |
-| `catalog/` | Static metadata for 658 skill IDs, categories, aliases, external recommendations, quality evidence and the generated ready manifest. |
+| `skills/` | 664 ready first-party skills. |
+| `catalog/` | Static metadata for 664 skill IDs, categories, aliases, external recommendations, quality evidence and the generated ready manifest. |
 | `schemas/` | Strict JSON Schemas for catalog, plan and evaluation data. |
 | `templates/` | Non-discoverable authoring templates. |
 | `docs/` | Architecture, authoring, composition, external recommendations, migration, inventory and coverage. |
@@ -30,10 +30,10 @@ Related skills are advisory. Copy the ones the task needs; a client that has no 
 
 | Metric | Count |
 |---|---:|
-| Families | 130 |
-| Capabilities | 528 |
-| Total catalog IDs | 658 |
-| Ready | 658 |
+| Families | 131 |
+| Capabilities | 533 |
+| Total catalog IDs | 664 |
+| Ready | 664 |
 | Planned | 0 |
 | External recommendations | 24 |
 

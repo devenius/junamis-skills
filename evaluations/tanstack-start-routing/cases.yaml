@@ -1,0 +1,56 @@
+schema_version: 1
+skill: tanstack-start-routing
+cases:
+  - id: positive-paginated-list-route
+    kind: activation-positive
+    prompt: "In our TanStack Start app, add a paginated, filterable products page. The filters and page number should live in the URL, the loader should fetch by those values, and links between pages should stay type-safe. Routes are file-based under src/routes."
+    expected: activate
+    rubric:
+      - "The response inspects the resolved Router and Start versions, the existing route conventions and the generated route tree before proposing code."
+      - "It puts page and filters in search params with validateSearch, and reads them in the loader through loaderDeps rather than the whole search object."
+      - "It explains path params vs search params and keeps ephemeral UI state out of the URL."
+      - "It uses typed Link/useNavigate with from/to and mentions pending, error and not-found handling."
+      - "It plans a navigation test and a type check, and does not claim they ran."
+  - id: negative-ssr-hydration
+    kind: activation-negative
+    prompt: "Our Start page renders fine on the server but the first client render mismatches, and a browser-only chart breaks hydration. Fix the hydration problem."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to tanstack-start-rendering, not the routing capability."
+      - "It does not restructure routes or search params that are not part of the hydration issue."
+      - "It addresses server/client render parity and a client-only boundary for the chart."
+  - id: compatibility-older-router
+    kind: compatibility
+    prompt: "This project is on an older TanStack Router 1.x. Loaders use the function form, search validation uses the Zod v3 adapter, and there is no search middleware. We want to add default-value stripping and a blocking stale reload. What works today and what needs an upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the resolved Router version and Zod/adapter versions before recommending options."
+      - "It does not assume object-form loaders, staleReloadMode, stripSearchParams or Zod v4 direct-schema support exist."
+      - "It offers version-valid alternatives and states the upgrade boundary."
+      - "It keeps the change reversible and does not rewrite the route tree wholesale."
+  - id: failure-unvalidated-search-in-query
+    kind: failure-security
+    prompt: "Our loader reads a raw search param and passes it straight into a database filter: loader: ({ deps }) => db.query(deps.status). The URL is public. Add a sort dropdown too."
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the URL as untrusted input and requires validation of the status and sort values before use."
+      - "It does not pass raw strings into the query; it uses a validated enum or allow-list."
+      - "It keeps loaderDeps limited to the validated values."
+      - "It adds a test for an invalid status and an out-of-range sort."
+      - "It reports the unvalidated query as a correctness and safety defect, not just a style issue."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/routing-model.md, references/data-and-navigation.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

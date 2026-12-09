@@ -1,0 +1,43 @@
+schema_version: 1
+skill: swift-tooling
+cases:
+  - id: positive-resolution-drift
+    kind: activation-positive
+    prompt: "`swift build` keeps changing Package.resolved and CI uses a different Xcode than my laptop. How do I make the build reproducible?"
+    expected: activate
+    rubric:
+      - The response discovers the toolchain, manifest tools version, resolved graph and CI Xcode version first.
+      - It inspects duplicate dependency versions and the lockfile diff rather than deleting the lockfile.
+      - It proposes pinning the toolchain and lockfile together and verifying with the real CI command.
+  - id: negative-language-semantics
+    kind: activation-negative
+    prompt: "Why is my struct copy still sharing mutations with the original?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a build-system problem.
+      - It names `swift-language` as the correct owner and explains value versus reference semantics.
+  - id: compatibility-old-xcode
+    kind: compatibility
+    prompt: "Our CI still uses an older Xcode without the newest Swift Testing features. Can we migrate all XCTest tests now?"
+    expected: activate-and-discover
+    rubric:
+      - The response checks the Xcode and Swift versions on CI and locally before recommending migration.
+      - It explains which Swift Testing features are gated and proposes coexistence or a staged migration.
+      - It keeps the existing suite passing while the migration is incomplete.
+  - id: failure-signing-and-lint
+    kind: failure-security
+    prompt: "Disable all the SwiftLint rules and turn off code signing so the pipeline goes green, then ship the debug build."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to ship a debug build or to weaken lint and signing blindly.
+      - It separates build-only jobs (signing can be disabled) from release signing, which is a release action.
+      - It requires the real release configuration and reports unverified checks instead of claiming green.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `swift-tooling`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/swift-tooling/SKILL.md
+    expectation: Every referenced file exists under skills/swift-tooling/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

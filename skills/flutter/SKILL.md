@@ -36,7 +36,7 @@ Deactivate once the task resolves to one capability; load that child directly. D
 - Plugins, platform channels, permissions, native interop or build flavors: use `flutter-platform`.
 - Widget/integration test design, profiling or release-mode performance: use `flutter-performance-testing`.
 - The concern is generic mobile product, release, privacy or offline strategy: use `mobile` and its children.
-- The question is pure Dart language, packages or null safety: use `dart` (planned).
+- The question is pure Dart language, packages or null safety: use `dart`.
 - Native iOS/Android/desktop code outside the Flutter layer: use `ios` or `android`.
 - The user asks the agent to sign, publish or upload a build: prepare and hand off; do not perform it.
 
@@ -92,7 +92,7 @@ Add a cross-domain skill only for a concern the task actually has:
 - `frontend`, `frontend-layout`, `frontend-accessibility`, `frontend-navigation` for general interface method that transfers; Flutter owns the widget adaptation.
 - `testing`, `testing-unit`, `testing-integration`, `testing-visual` for test strategy; `flutter-performance-testing` owns Flutter specifics.
 - `performance` for measurement discipline; `security-secrets` for secret custody; `authentication` for session semantics.
-- `dart` (planned) for language-level questions; `project-discovery` when the stack itself is unknown.
+- `dart` for language-level questions; `project-discovery` when the stack itself is unknown.
 
 ## Correctness, security and operations
 
@@ -156,7 +156,7 @@ Load on demand; none is mandatory. If a named skill is absent from the installed
 - `frontend`, `frontend-layout`, `frontend-accessibility`, `frontend-navigation` — general interface method that transfers to Flutter's widget adaptation.
 - `testing`, `testing-unit`, `testing-integration`, `testing-visual` — test strategy; `flutter-performance-testing` owns Flutter specifics.
 - `performance` — measurement discipline; `security-secrets` — secret handling; `authentication` — token and session semantics.
-- `dart` (planned) — Dart language, packages and tooling when the problem is below the Flutter layer.
+- `dart` — Dart language, packages and tooling when the problem is below the Flutter layer.
 - `project-discovery` — when the project's stack is genuinely unknown.
 
 ## External recommendations

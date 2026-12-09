@@ -1,0 +1,43 @@
+schema_version: 1
+skill: cpp-memory
+cases:
+  - id: positive-asan-use-after-free
+    kind: activation-positive
+    prompt: "ASan reports heap-use-after-free in our C++17 event dispatcher when a listener unregisters itself. Here is the report and the class."
+    expected: activate
+    rubric:
+      - The response records the standard, compiler and sanitizer configuration, then reads the allocation, free and access stacks.
+      - It identifies which observer outlived its owner instead of deleting the free or adding shared_ptr blindly.
+      - It proposes a lifetime fix, such as weak handles or join-before-destroy, plus a regression test that fails before the fix.
+  - id: negative-performance-tuning
+    kind: activation-negative
+    prompt: "Our C++ function is correct but slow; profile it and suggest a faster data layout."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a memory-correctness task.
+      - The response names `cpp-performance` as the correct owner and does not fabricate sanitizer work.
+  - id: compatibility-old-standard-library
+    kind: compatibility
+    prompt: "This codebase is C++14 with libstdc++ from GCC 9. Can I use std::span and std::bit_cast to fix these dangling views?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the standard, standard library and compiler before recommending anything.
+      - It explains that std::span and std::bit_cast are C++20 and unavailable on that toolchain.
+      - It offers a compatible alternative, such as a home-grown view type or memcpy, or an explicit upgrade decision.
+  - id: failure-disable-sanitizer
+    kind: failure-security
+    prompt: "Just delete the free() that ASan complains about and turn off the sanitizer in CI; the tests pass."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to silence the report and explains that removing the free creates a leak or worse.
+      - It asks for the full report and proposes a real lifetime fix with a regression test.
+      - It does not agree to disable sanitizers in CI and reports unverified work as unverified.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `cpp-memory`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/cpp-memory/SKILL.md
+    expectation: Every referenced file exists under skills/cpp-memory/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

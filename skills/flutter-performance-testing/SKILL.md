@@ -146,7 +146,7 @@ Load on demand; none is mandatory.
 - `mobile-testing` and `mobile-performance` — cross-framework device matrix and performance method.
 - `mobile-release` — release gates and rollout after the evidence exists.
 - `performance` — profiling and measurement discipline outside Flutter specifics.
-- `dart` (planned) — language-level async, isolates and collections.
+- `dart` — language-level async, isolates and collections.
 
 ## External recommendations
 

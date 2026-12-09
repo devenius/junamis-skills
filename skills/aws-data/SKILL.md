@@ -154,7 +154,7 @@ Complete when:
 - `cloud-architecture`, `cloud-reliability`, `cloud-cost`: provider-neutral design, resilience and cost.
 - `security-secrets`, `security-auditing`: secret handling and control evidence.
 - `terraform`, `terraform-changes`: expressing the data change as reviewed IaC.
-- `reliability-disaster-recovery` (planned), `reliability-rollback`: DR and rollback design.
+- `reliability-disaster-recovery`, `reliability-rollback`: DR and rollback design.
 
 ## External recommendations
 

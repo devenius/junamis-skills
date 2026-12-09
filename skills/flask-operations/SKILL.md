@@ -143,7 +143,7 @@ Complete when versions are recorded, the real server command is known, worker an
 - `devops-deployment`, `devops-ci-cd`, `devops-environments`, `devops-infrastructure` — generic deployment practice.
 - `observability`, `observability-logging`, `observability-metrics` — logs, metrics and tracing.
 - `database-migrations`, `database-transactions`, `sqlalchemy-migrations` — migration safety; this skill owns deploy timing.
-- `reliability-rollback`, `reliability-incident-response`, `reliability-disaster-recovery` (planned) — rollback and failure handling.
+- `reliability-rollback`, `reliability-incident-response`, `reliability-disaster-recovery` — rollback and failure handling.
 - `security-secrets`, `security-web-security` — secret handling and web hardening.
 - `testing-load`, `testing-integration` when verification needs load or integration tests.
 

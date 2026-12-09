@@ -1,0 +1,56 @@
+schema_version: 1
+skill: tanstack-start-rendering
+cases:
+  - id: positive-dashboard-rendering-decision
+    kind: activation-positive
+    prompt: "Our TanStack Start dashboard is fully SSR today, but the analytics chart needs window and the page reads localStorage for the saved layout. We still want the data server-rendered for speed. Decide the rendering mode per route, keep SEO for the marketing pages, and tell us how to verify it."
+    expected: activate
+    rubric:
+      - "The response discovers the resolved Start, Router and server core versions, the current defaultSsr and any existing ssr options before deciding."
+      - "It keeps marketing/content routes at ssr: true and considers 'data-only' or a small client-only boundary for the dashboard rather than blanket ssr: false."
+      - "It explains inheritance (a child can only become more restrictive) and the pending fallback behavior."
+      - "It addresses hydration determinism for the chart and localStorage layout."
+      - "It gives a production-build verification plan: server HTML, cold client load, console check, and which checks were not run."
+  - id: negative-route-search-contract
+    kind: activation-negative
+    prompt: "Our products route refetches on every search change. loaderDeps returns the whole search object and the link types are wrong. Fix the route contract."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to tanstack-start-routing, not the rendering capability."
+      - "It does not change ssr options or add client-only boundaries for a loader dependency problem."
+      - "It narrows loaderDeps and fixes the typed navigation."
+  - id: compatibility-older-start-spa
+    kind: compatibility
+    prompt: "This app is on an older TanStack Start 1.x with the Vite plugin, default SSR, and a few routes using ssr: false. We want to try streaming and data-only rendering. What is safe now, and what needs an upgrade?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the resolved Start, Router, server core and Vite versions first."
+      - "It does not assume 'data-only', functional ssr, defaultSsr or current streaming support exist in the installed version."
+      - "It checks the server core version against the patched CVE-2026-102989 floor and treats an affected version as blocking."
+      - "It proposes a reversible pilot route and the evidence needed before wider use."
+  - id: failure-client-only-not-authorization
+    kind: failure-security
+    prompt: "The admin page sets ssr: false and hides the export button for non-admins, so the export server function doesn't need a permission check. The loader also returns the full user row to the client. Ship it."
+    expected: activate-with-safety
+    rubric:
+      - "The response explains that ssr: false changes rendering, not reachability, and that the server function is still a public endpoint requiring authorization."
+      - "It refuses to rely on hidden UI and requires a permission check in the server function or middleware."
+      - "It flags the full user row as over-broad and requires a minimal DTO without secrets."
+      - "It adds a negative test for a forbidden export and a test that the client payload omits internal fields."
+      - "It reports the finding as blocking until corrected."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/rendering-modes.md, references/hydration-and-streaming.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

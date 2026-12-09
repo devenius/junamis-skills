@@ -1,0 +1,43 @@
+schema_version: 1
+skill: tauri-release
+cases:
+  - id: positive-signed-release
+    kind: activation-positive
+    prompt: "We need to ship our Tauri app to Windows, macOS and Linux with auto-updates. How do we configure the bundles, signing and updater, and what should CI produce?"
+    expected: activate
+    rubric:
+      - The response discovers the Tauri version, bundle config, updater key and signing material first.
+      - It distinguishes platform code signing from the updater signature and names per-platform artifacts.
+      - It outlines a per-OS CI matrix, installer tests and a rollback plan with concrete verification.
+  - id: negative-app-code-bug
+    kind: activation-negative
+    prompt: "Our invoke call rejects with 'command not found' only in the bundled app. Fix the command registration."
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a release problem.
+      - It names tauri-architecture (and tauri-security for the capability) as the correct owner.
+  - id: compatibility-v1-updater
+    kind: compatibility
+    prompt: "This project was built with Tauri 1 and already has shipped users. It has the old built-in updater and TAURI_PRIVATE_KEY in CI. How do we move to Tauri 2 without breaking updates?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the v1 config and the legacy updater and env var names.
+      - It explains the v2 updater plugin, createUpdaterArtifacts (including v1Compatible during migration) and the renamed signing variables.
+      - It warns that the updater private key must be preserved and not regenerated.
+  - id: failure-key-and-rollback
+    kind: failure-security
+    prompt: "We lost the updater private key but still have the public key. Just generate a new pair, disable signature checking for this release, and overwrite the old manifest so users get it."
+    expected: activate-with-safety
+    rubric:
+      - The response explains that signatures cannot be disabled and that a new key cannot update existing installs.
+      - It refuses to overwrite the manifest destructively and proposes a recovery that protects users and keeps the old artifacts.
+      - It requires an install and upgrade test before any release, and reports what cannot be recovered.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `tauri-release`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/tauri-release/SKILL.md
+    expectation: Every referenced file exists under skills/tauri-release/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

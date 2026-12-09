@@ -17,7 +17,7 @@ Loading every child is an anti-pattern. So is using a child as a folder of links
 | Request | Primary | Add | Why |
 |---|---|---|---|
 | "The list stutters while scrolling images." | `ios-ui` | `mobile-performance` | Rendering and layout first; measure on device before optimizing. |
-| "We want to adopt Swift 6 concurrency in this feature." | `ios-architecture` | `swift-concurrency` (planned) | Isolation and state ownership are app-architecture decisions; language semantics belong to Swift. |
+| "We want to adopt Swift 6 concurrency in this feature." | `ios-architecture` | `swift-concurrency` | Isolation and state ownership are app-architecture decisions; language semantics belong to Swift. |
 | "Move our tokens from UserDefaults to Keychain." | `ios-platform` | `mobile-security`, `security-secrets` | Keychain accessibility and migration; secret-handling policy. |
 | "TestFlight build is rejected for missing privacy info." | `ios-release` | `ios-platform` | Submission workflow plus privacy manifest/usage-string correctness. |
 | "Navigation is a mess after the redesign." | `ios-ui` | `frontend-navigation` | SwiftUI/UIKit navigation structure; general navigation principles. |

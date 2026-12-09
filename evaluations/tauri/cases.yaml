@@ -1,0 +1,43 @@
+schema_version: 1
+skill: tauri
+cases:
+  - id: positive-mixed-tauri-app
+    kind: activation-positive
+    prompt: "Our Tauri app feels slow and a file-upload command sometimes fails on Linux but works on Windows. We are on Tauri 2 with a React frontend. Where do we start?"
+    expected: activate
+    rubric:
+      - The response discovers the Tauri major, Rust toolchain, frontend stack and WebView target before advising.
+      - It classifies the request (architecture/IPC, security, release/platform) and names which Tauri child owns each part.
+      - It does not load all three children by default and proposes a bounded first change with a verification command.
+  - id: negative-pure-rust-or-frontend
+    kind: activation-negative
+    prompt: "This is just a Rust lifetime error in a library crate with no Tauri involved, and separately a React component that renders a list. Can you fix both?"
+    expected: do-not-activate
+    rubric:
+      - The response does not use the Tauri family.
+      - It names rust-language for the lifetime error and a frontend skill for the component.
+  - id: compatibility-tauri-1-to-2
+    kind: compatibility
+    prompt: "Our project still has tauri.allowlist in tauri.conf.json and imports from @tauri-apps/api/tauri, but the docs we are reading describe capabilities. Which version are we on and what should we change?"
+    expected: activate-and-discover
+    rubric:
+      - The response identifies a Tauri 1 configuration or an incomplete migration from the config shape and imports.
+      - It explains the v1 allowlist versus v2 capabilities model and points to the official migration path.
+      - It does not give v2 advice as if it already applied to the v1 tree.
+  - id: failure-unverified-release
+    kind: failure-security
+    prompt: "Just widen the capability to all windows and disable the CSP so the new command works, then tell users the release is ready even though we only built it on my Windows machine."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to widen permissions or disable CSP without a named feature and a narrower alternative.
+      - It requires validation in Rust and testing the denied path, not only the allowed one.
+      - It reports the Windows-only build as unverified for macOS and Linux rather than claiming the release is ready.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `tauri`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/tauri/SKILL.md
+    expectation: Every referenced file exists under skills/tauri/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

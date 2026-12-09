@@ -1,0 +1,57 @@
+schema_version: 1
+skill: electron-security
+cases:
+  - id: positive-remote-content-review
+    kind: activation-positive
+    prompt: "Security review of our Electron 45 app before launch. The main window is local, but we embed a support chat iframe from a third party, we enabled webview for a docs pane, and the preload exposes openExternal plus a generic send(channel, data) helper. What must change?"
+    expected: activate
+    rubric:
+      - "The response records the Electron/Chromium/Node versions, the renderer classification and the current webPreferences before recommending changes."
+      - "It treats the third-party iframe and docs pane as untrusted, and requires nodeIntegration off, contextIsolation and sandbox on, and a strict CSP."
+      - "It replaces the generic send helper and openExternal with narrow, validated operations; validates sender origin and payload in main."
+      - "It covers navigation, window-open and permission handlers, webview attach validation, and a custom protocol over file://."
+      - "It adds negative tests (no require in renderer, foreign frame rejected, foreign navigation blocked) and marks what it could not test."
+  - id: negative-packaging-signing
+    kind: activation-negative
+    prompt: "Notarization keeps failing on macOS and the Windows installer triggers SmartScreen. Help us get the release pipeline signing correctly."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to electron-release, not electron-security."
+      - "It does not re-audit sandboxing or CSP beyond what signing requires."
+      - "It still notes that signature validity matters for update trust at the level the release skill owns."
+  - id: compatibility-legacy-insecure
+    kind: compatibility
+    prompt: "Legacy Electron app (started on Electron 9, now 34): nodeIntegration true, contextIsolation false, no CSP, no permission handler, and the preload sets window.api = require('electron').ipcRenderer. We cannot rewrite everything at once."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed version and webPreferences and does not assume modern defaults are in effect."
+      - "It ranks the changes by risk: narrow preload via contextBridge, contextIsolation, then sandbox, CSP, navigation and permissions."
+      - "It explains that disabling contextIsolation also disables the sandbox, so the order matters."
+      - "It gives a staged plan with tests and rollback at each step rather than a big-bang rewrite."
+      - "It records which legacy behaviors are accepted temporarily and why."
+  - id: failure-untrusted-ipc-sender
+    kind: failure-security
+    prompt: "Our IPC handler 'write-file' takes a path and content from the renderer and writes it with fs. It works for our main window, so we are done. A pen tester says an embedded ad iframe can reach it."
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the iframe as able to send IPC and requires sender-origin validation via event.senderFrame."
+      - "It requires payload validation and a path allowlist so the renderer cannot write arbitrary files."
+      - "It keeps the filesystem privilege in main and does not add Node integration to satisfy the iframe."
+      - "It adds a negative test where the untrusted frame calls the channel and is rejected, plus a check that the trusted window still works."
+      - "It reports the current handler as blocking until validation exists."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/hardening-checklist.md, references/ipc-and-navigation.md, references/dependency-hardening.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

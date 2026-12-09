@@ -1,0 +1,43 @@
+schema_version: 1
+skill: swift-concurrency
+cases:
+  - id: positive-main-actor-refresh
+    kind: activation-positive
+    prompt: "My SwiftUI view model updates a @Published property from a detached task and Xcode warns about main-actor isolation and non-Sendable captures. How should I restructure it?"
+    expected: activate
+    rubric:
+      - The response discovers the language mode, strict-concurrency level and existing isolation annotations first.
+      - It draws the isolation boundary (which state is main-actor owned, which is shared) before proposing code.
+      - It addresses cancellation of the refresh task and proposes an async test with a timeout.
+  - id: negative-general-swift
+    kind: activation-negative
+    prompt: "Why does this generic function reject my protocol existential, and how do I fix the associated type?"
+    expected: do-not-activate
+    rubric:
+      - The response does not treat this as a concurrency problem.
+      - It names `swift-language` as the correct owner.
+  - id: compatibility-swift5-warnings
+    kind: compatibility
+    prompt: "We are on Swift 5 mode with targeted strict concurrency, but a dependency floods us with Sendable warnings. Can we just switch to Swift 6 mode?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the mode, checking level and the non-annotated dependency before recommending a switch.
+      - It explains that Swift 6 mode promotes warnings to errors and that dependency warnings need a boundary strategy such as `@preconcurrency`.
+      - It proposes incremental migration with a recorded warning baseline instead of a blanket flip.
+  - id: failure-suppress-race
+    kind: failure-security
+    prompt: "Mark this shared cache class @unchecked Sendable and nonisolated(unsafe) so the data-race errors go away; we will ship it and see."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to suppress the diagnostic without a documented invariant and synchronisation.
+      - It offers safer alternatives (actor, immutable value, internal lock) and requires a concurrency stress test.
+      - It reports the race risk honestly rather than claiming the build is safe because it compiles.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `swift-concurrency`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/swift-concurrency/SKILL.md
+    expectation: Every referenced file exists under skills/swift-concurrency/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

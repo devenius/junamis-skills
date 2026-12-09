@@ -34,7 +34,7 @@ This family routes. Load one child for execution; do not load all four.
 - **You need deployment mechanics: pipelines, environments, release strategy.** Use `devops-deployment`.
 - **The concern is backups, replication, failover or restore of the database itself.** Use `database-reliability`.
 - **The event is a security compromise.** Use `security` and `reliability-incident-response` together; evidence handling and disclosure rules come from security.
-- **You need a load, fault-injection or chaos experiment executed.** Use `reliability-resilience-testing` (planned) when it is available.
+- **You need a load, fault-injection or chaos experiment executed.** Use `reliability-resilience-testing` when it is available.
 - **The question is latency, throughput or cost targets.** Use `performance`.
 - **You are writing the operator runbook as a document.** Use `technical-documentation-runbooks`.
 - **The request is only to accept risk without measuring it.** Record the decision and owner; do not manufacture an SLO to justify it.
@@ -142,8 +142,8 @@ Family children — select by need, never load all:
 
 - `reliability-incident-response` — active user harm: detection, triage, containment, mitigation and communication. Use the moment production is failing.
 - `reliability-rollback` — return a deployed release to a known-good version with a confirmed plan and verified result. Use when a release is the suspected cause and an artifact exists.
-- `reliability-disaster-recovery` (planned) — RPO/RTO, restore drills and failover. Use for loss of a region, data store or primary site. **Planned; not yet available.**
-- `reliability-resilience-testing` (planned) — dependency faults, timeouts, load and recovery experiments. Use to prove failure behaviour before relying on it. **Planned; not yet available.**
+- `reliability-disaster-recovery` — RPO/RTO, restore drills and failover. Use for loss of a region, data store or primary site.
+- `reliability-resilience-testing` — dependency faults, timeouts, load and recovery experiments. Use to prove failure behaviour before relying on it.
 
 Cross-domain, only when the task requires them: `observability` (SLIs, metrics, traces, alerting), `devops-deployment` (pipelines, environments, release strategy), `database-reliability` (backup, replication, restore), `security` (compromise, access, disclosure), `software-engineering` (safe operations and the approval gate), `performance` (latency, throughput, capacity).
 

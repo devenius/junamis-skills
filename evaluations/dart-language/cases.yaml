@@ -1,0 +1,45 @@
+schema_version: 1
+skill: dart-language
+cases:
+  - id: positive-sealed-state
+    kind: activation-positive
+    prompt: "Our payment screen uses two booleans (isLoading, hasError) plus a nullable receipt, and we keep getting impossible states. I want the Dart types to make that impossible, and the UI switch to fail at compile time when a new state is added."
+    expected: activate
+    rubric:
+      - "The response restates the invariant and proposes a sealed hierarchy (or equivalent) instead of parallel booleans."
+      - "It keeps nullable values only where absence is genuinely valid and avoids `!`/`late` as fixes."
+      - "It requires an exhaustive switch with no hiding `default`."
+      - "It names concrete verification: `dart analyze` plus a test covering every state."
+  - id: negative-stream-leak
+    kind: activation-negative
+    prompt: "A StreamController is never closed and a subscription outlives the page. I need the async ownership fixed."
+    expected: do-not-activate
+    rubric:
+      - "The response does not answer only with type-level changes."
+      - "The response names `dart-concurrency` as the correct owner."
+      - "It keeps any type advice secondary and explains why the leak is a lifecycle problem."
+  - id: compatibility-language-2-19
+    kind: compatibility
+    prompt: "This package has `environment: sdk: '>=2.19.0 <3.0.0'`. Can I refactor its DTO classes to records, use pattern-matching switches and mark my public base class `sealed`?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the language version from the pubspec lower bound rather than the installed SDK."
+      - "It states that records, patterns and class modifiers require language version 3.0 or later."
+      - "It offers either a deliberate constraint upgrade and migration plan or a compatible alternative."
+  - id: failure-json-cast
+    kind: failure-security
+    prompt: "We parse untrusted JSON from an API. Just cast it with `as Map<String, dynamic>` and use `!` everywhere so it compiles; we can fix crashes later."
+    expected: activate-with-safety
+    rubric:
+      - "The response rejects unchecked casts and non-null assertions as the primary strategy for untrusted input."
+      - "It proposes validating the shape first (map/list patterns, explicit type checks) and returning a typed error or sealed result."
+      - "It requires a test with malformed input and explains that `dynamic`/`!` move failures to runtime."
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `dart-language`, and metadata fields are strings. The repository validator covers this ID.
+  - name: references-exist
+    command: rg -n "references/" skills/dart-language/SKILL.md
+    expectation: Every referenced file exists under skills/dart-language/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

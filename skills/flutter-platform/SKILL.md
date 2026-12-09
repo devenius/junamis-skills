@@ -36,7 +36,7 @@ Deactivate when the task is purely Dart data flow, widget rendering or test stra
 - Test harness, golden tests, profiling or release measurement: use `flutter-performance-testing`.
 - Cross-framework mobile policy such as permission UX principles, store privacy rules or release process: use `mobile`, `mobile-security` or `mobile-release`.
 - Native iOS or Android app architecture outside a Flutter host: use `ios`, `ios-platform`, `android` or `android-platform`.
-- Pure Dart language or isolate questions: use `dart` (planned).
+- Pure Dart language or isolate questions: use `dart`.
 
 ## Project discovery
 
@@ -153,7 +153,7 @@ Load on demand; none is mandatory.
 - `mobile` and `mobile-security` — cross-framework permission, privacy and platform policy.
 - `mobile-release` and `mobile-testing` — release process and device matrix.
 - `ios-platform` and `android-platform` — native-side architecture when the Flutter host is not the whole story.
-- `dart` (planned) — FFI, isolates and language-level interop.
+- `dart` — FFI, isolates and language-level interop.
 - `security-secrets` — secret storage, rotation and leakage response.
 
 ## External recommendations

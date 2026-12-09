@@ -35,7 +35,7 @@ Deactivate once the task is purely visual, purely state-architecture, or purely 
 - Platform channels, plugin registration, permissions, notifications, deep links, secure-storage wiring or native builds: use `flutter-platform`.
 - Test harness design, golden tests, integration-test setup, profiling or release-mode measurement: use `flutter-performance-testing`.
 - Cross-platform product concerns such as offline UX policy, data classification or mobile architecture: use `mobile-data`, `mobile-architecture` or `mobile`.
-- Dart language semantics, isolates as a language topic, or package tooling generally: use `dart` (planned).
+- Dart language semantics, isolates as a language topic, or package tooling generally: use `dart`.
 - Designing the remote API contract, pagination scheme or auth model: use `api-design-rest`, `api-design-versioning` or `authentication`.
 
 ## Project discovery
@@ -145,7 +145,7 @@ Load on demand; none is mandatory.
 - `flutter-performance-testing` — measuring jank, memory, startup and test strategy.
 - `mobile-data` and `mobile-architecture` — cross-framework offline policy and layering.
 - `mobile` — product-level mobile constraints.
-- `dart` (planned) — language-level async, isolates and collections.
+- `dart` — language-level async, isolates and collections.
 - `testing` — general test strategy and CI.
 - `security-secrets` — secret handling and leakage response.
 - `authentication` and `authentication-authorization` — token and session semantics the client consumes.

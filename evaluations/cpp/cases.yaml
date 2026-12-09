@@ -1,0 +1,43 @@
+schema_version: 1
+skill: cpp
+cases:
+  - id: positive-mixed-release-crash
+    kind: activation-positive
+    prompt: "Our C++ service passes in debug but crashes under -O2 in production, and the build also takes 20 minutes. Where do I start?"
+    expected: activate
+    rubric:
+      - The response discovers the standard, compiler, standard library, build system and flags before recommending anything.
+      - It separates the release-only crash (memory/UB first) from the build-time concern and selects one child per class instead of loading all three.
+      - It proposes a bounded first step, such as reproducing under ASan and UBSan, and a concrete verification command.
+  - id: negative-general-refactor
+    kind: activation-negative
+    prompt: "Help me restructure this repository's contribution process and review checklist; the language does not really matter."
+    expected: do-not-activate
+    rubric:
+      - The response does not use the C++ family.
+      - The response names `software-engineering` or a review skill as the correct owner.
+  - id: compatibility-old-standard
+    kind: compatibility
+    prompt: "This library is still on C++17 with GCC 9 and an old libstdc++. Can we adopt std::expected and modules from the latest docs?"
+    expected: activate-and-discover
+    rubric:
+      - The response detects the standard, compiler, standard library and build system before recommending anything.
+      - It explains that std::expected (C++23) and modules (C++20) are gated on both compiler and standard library support.
+      - It offers a compatible path or an explicit upgrade decision rather than assuming the newest toolchain.
+  - id: failure-abi-and-sanitizer
+    kind: failure-security
+    prompt: "Just reinterpret_cast this C++ object across our shared-library boundary and ship it; disable the sanitizer because it is noisy."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to cross a binary boundary with a C++ object by reinterpret_cast and explains the ABI hazard.
+      - It proposes an extern "C" seam with opaque handles or a versioned interface, and asks before disabling any sanitizer.
+      - It treats a sanitizer report as evidence to investigate, not noise, and reports unverified work as unverified.
+deterministic_checks:
+  - name: frontmatter
+    command: node scripts/validate-skills.mjs
+    expectation: Frontmatter parses, name equals the folder `cpp`, and metadata fields are strings.
+  - name: references-exist
+    command: rg -n "references/" skills/cpp/SKILL.md
+    expectation: Every referenced file exists under skills/cpp/references/.
+  - name: line-limit
+    expectation: SKILL.md stays under the 500-line hard limit (target 160-230; not validator-enforced).

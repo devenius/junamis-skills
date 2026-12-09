@@ -8,8 +8,8 @@ Use this reference when the request is broad, when several reliability concerns 
 |---|---|---|
 | Production is failing now; users are affected | `reliability-incident-response` | Rollback may be a mitigation inside the incident, but response owns triage and communication |
 | A bad release must be reverted; an artifact exists | `reliability-rollback` | Response may request it; rollback owns the confirmation gate and verification |
-| Region, data store or primary site is lost; RPO/RTO and restore drills | `reliability-disaster-recovery` (planned) | Incident response handles the first hour; DR owns long-term recovery design |
-| Prove failure behaviour with faults, timeouts or load | `reliability-resilience-testing` (planned) | Design without evidence is a hypothesis; testing supplies the evidence |
+| Region, data store or primary site is lost; RPO/RTO and restore drills | `reliability-disaster-recovery` | Incident response handles the first hour; DR owns long-term recovery design |
+| Prove failure behaviour with faults, timeouts or load | `reliability-resilience-testing` | Design without evidence is a hypothesis; testing supplies the evidence |
 | Define SLOs, failure modes, degradation for a new or existing service | `reliability` (this family) | No active harm and no single narrow capability yet |
 | Instrumentation, dashboards, alert routing | `observability` | Reliability decides what to measure; observability builds it |
 | Pipeline, environment and release strategy design | `devops-deployment` | Reliability states the requirement; deployment implements it |

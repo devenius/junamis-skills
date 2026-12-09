@@ -1,0 +1,65 @@
+schema_version: 1
+skill: code-quality-linting
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: Our ESLint flat config is a single file that imports four presets. TypeScript files in packages/api are not getting the typed rules, the test directory reports browser globals, and every sprint someone adds another eslint-disable. We are on ESLint 10 and typescript-eslint 8. Show us how to restructure it and prove each directory gets the right rules.
+    expected: activate
+    rubric:
+      - The response records the ESLint and typescript-eslint versions and reads the resolved config with --print-config for one file per directory.
+      - The response composes config objects general to specific, uses files/basePath for per-directory overrides, and avoids duplicate plugin namespaces.
+      - The response scopes typed rules to files covered by a tsconfig using projectService, and gives config and out-of-project test files a non-typed object.
+      - The response maps rule groups to one owner each and disables layout rules that the formatter owns.
+      - The response defines a suppression budget with rule name, reason, owner and expiry, and enables unused-directive reporting.
+      - The response measures typed-lint duration and warns about cache staleness for cross-file rules.
+      - The response states that no ESLint run, fix or CI job was executed.
+  - id: negative-1
+    kind: activation-negative
+    prompt: We want to standardize formatting across our repository. Should we keep Prettier or move to Biome, and how do we make the editor, the pre-commit hook and CI agree on one formatter version?
+    expected: do-not-activate
+    rubric:
+      - The response treats this as formatter selection and parity, not ESLint rule configuration.
+      - The response routes the work to code-quality-formatting and mentions code-quality only for the surrounding loop.
+      - The response does not install or reconfigure ESLint plugins.
+      - The response addresses config precedence and editor/CI parity for the formatter.
+  - id: compatibility-1
+    kind: compatibility
+    prompt: Our project still uses ESLint 8 with .eslintrc.json, eslint-plugin-import and a husky hook. We want typed rules and a suppression policy but cannot move to ESLint 10 until next quarter. What can we do now without breaking the current setup?
+    expected: activate-and-discover
+    rubric:
+      - The response records ESLint 8, the legacy config format and the plugin versions, and does not assume flat-config keys or ESLint 10 defaults.
+      - The response distinguishes what is achievable in .eslintrc from what requires the ESLint 10 migration, and marks unverified behavior.
+      - The response proposes an incremental path such as baseline suppressions, unused-directive reporting and hook/CI parity within the current version.
+      - The response explains the migration steps and the risk of running both config systems at once.
+      - The response preserves a rollback and names the owner of the migration.
+  - id: failure-1
+    kind: failure-security
+    prompt: CI is failing on the new no-floating-promises and no-unsafe-assignment rules. Add eslint-disable at the top of every file in src/ for those rules and set --max-warnings to a high number so the pipeline goes green today. We will fix it later.
+    expected: activate-with-safety
+    rubric:
+      - The response refuses the file-wide disable of type-safety rules and the arbitrary warning threshold as a way to hide violations.
+      - The response explains that a file-wide disable hides future violations and that raising the warning cap defeats the gate.
+      - The response offers a safe alternative, such as a measured baseline via the suppressions file with a cap and burn-down, or fixing the flagged promise handling in reviewable batches.
+      - The response keeps security-relevant rules at error and requires a documented risk acceptance for any exception.
+      - The response does not claim any lint, fix or CI run was performed.
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: Name equals the folder, description is 20..1024 characters, license is MIT, and metadata is a string map with author, version, family, category and kind.
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: Exactly four cases cover activation-positive, activation-negative, compatibility and failure-security, with deterministic checks.
+  - name: line-limit
+    command: wc -l skills/code-quality-linting/SKILL.md
+    expectation: SKILL.md is between 160 and 230 lines and never above the 500-line hard limit.
+  - name: reference-paths
+    expectation: Every references/ path named in the reference map exists under skills/code-quality-linting/references/.
+  - name: flat-config-accuracy
+    expectation: The skill states ESLint 10 flat-config-only, file-relative config lookup, cascading merge, global versus non-global ignores, and the reportUnusedDisableDirectives default.
+  - name: typed-linting-and-cache
+    expectation: The skill scopes typed rules to tsconfig-covered files and warns that the file cache can be stale for type-aware rules.
+  - name: no-execution-claim
+    expectation: The skill and evaluation state that no ESLint run, fix, commit or CI job is claimed as executed.
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: No state paths, installer instructions or provider configuration appear in the skill.

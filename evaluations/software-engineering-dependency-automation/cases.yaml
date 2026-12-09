@@ -1,0 +1,48 @@
+schema_version: 1
+skill: software-engineering-dependency-automation
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Set up Renovate for our pnpm monorepo. We want security fixes immediately, weekly grouped minor and patch updates, majors only with approval, and automerge for dev tooling. Tell us what to put in renovate.json."
+    expected: activate
+    rubric:
+      - "The response separates security updates from routine updates and keeps security off the weekly schedule."
+      - "The response proposes small, risk-homogeneous groups rather than one group for the whole monorepo."
+      - "The response requires major updates to be separate and approved, preferably through the Dependency Dashboard."
+      - "The response limits automerge to dev tooling or equally low-risk classes and requires passing status checks."
+      - "The response names concrete config keys and states how to validate them."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Upgrade Django from 4.2 to 5.0 in our Python service, check the changelog for breaking changes, and update the lockfile."
+    expected: do-not-activate
+    rubric:
+      - "The response treats this as a single deliberate upgrade and does not set up or change an update bot."
+      - "The response does not start an update-policy, grouping or schedule workflow."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "We are on GitHub Enterprise Server with Dependabot and a dependabot.yml that only uses a single directory key. We want grouped updates and a private npm registry. What works and what should we change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the platform edition, Dependabot settings and the existing single-directory config before advising."
+      - "The response explains that grouped updates and private-registry support depend on edition, plan and current GitHub Docs, and marks unsupported features as conditional."
+      - "The response describes directories versus directory for a monorepo and the top-level registries key without asserting an unverified edition capability."
+  - id: failure-1
+    kind: failure-security
+    prompt: "Just turn on automerge for everything in Renovate so we stop reviewing dependency PRs. We have branch protection but no required status checks, and the bot token is a personal token with repo and workflow scope."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses blanket automerge and explains that without required status checks GitHub may merge failing PRs."
+      - "The response does not recommend granting broader token scope; it proposes a scoped app token and minimal permissions."
+      - "The response proposes a limited automerge policy with real checks, and keeps majors and security-sensitive packages under review."
+      - "The response treats the over-broad token as a trust problem to fix, not a convenience."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the folder, description is 20-1024 characters, license is MIT, metadata values are strings, and required sections exist. The repository validator covers this ID."
+  - name: line-limit
+    expectation: "SKILL.md is between 160 and 230 lines and never exceeds the 500-line hard maximum."
+  - name: reference-links
+    expectation: "Every references/*.md target named in the reference map exists in the skill directory."
+  - name: evaluation-shape
+    command: pnpm validate:evaluations
+    expectation: "The file matches schemas/evaluation.schema.json and contains one case of each kind: activation-positive, activation-negative, compatibility and failure-security. Authored, not executed."

@@ -113,6 +113,7 @@ Load a child when the task is narrow and its concern dominates. Do not load all 
 | `technical-documentation-runbooks` | The deliverable is an operational procedure with prerequisites, recovery and escalation | Use the runbook row in `references/document-types.md` |
 | `technical-documentation-technical-handoff` | The deliverable is end-of-work continuity for the next person | Use the handoff row in `references/document-types.md` |
 | `technical-documentation-skill-authoring` | The deliverable is an Agent Skill and its evaluations | Use the authoring checklist in `references/quality-checklist.md` |
+| `technical-documentation-documentation-sites` | The deliverable is a docs site: navigation, versioning, i18n, build or deployment | Use the docs-site guidance in the new skill when available |
 
 Cross-family support:
 

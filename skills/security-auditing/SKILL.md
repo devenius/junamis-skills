@@ -160,3 +160,4 @@ Standard versions are reference targets for this revision; they were not re-fetc
 | [Source review checklist](references/source-review-checklist.md) | You are reviewing code, configuration or delivery artifacts by category. |
 | [Safe audit operations](references/safe-audit-operations.md) | Any action beyond reading is proposed, or a live secret or vulnerability is found. |
 | [Report template](references/report-template.md) | You are writing the deliverable, counts or retest record. |
+| [Semgrep](references/semgrep.md) | You run Semgrep as automated audit evidence, write or review a rule, or decide whether a scan result is a finding. |

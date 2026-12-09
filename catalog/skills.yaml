@@ -207,6 +207,7 @@ skills:
       - software-engineering-dependency-management
       - software-engineering-error-handling
       - software-engineering-concurrency
+      - software-engineering-dependency-automation
     external_recommendations:
       - jsm-engineering
   - id: software-engineering-code-review
@@ -255,6 +256,17 @@ skills:
       - security
       - software-engineering
       - testing
+    capabilities: []
+    external_recommendations: []
+  - id: software-engineering-dependency-automation
+    kind: capability
+    category: foundation
+    family: software-engineering
+    status: ready
+    path: skills/software-engineering-dependency-automation
+    scope: Set continuous dependency update policy with Renovate and Dependabot, including grouping, automerge trust and failure handling.
+    related:
+      - software-engineering
     capabilities: []
     external_recommendations: []
   - id: software-engineering-dependency-management
@@ -340,6 +352,7 @@ skills:
       - technical-documentation-runbooks
       - technical-documentation-technical-handoff
       - technical-documentation-skill-authoring
+      - technical-documentation-documentation-sites
     external_recommendations:
       - anthropic-docs
       - jsm-engineering
@@ -372,6 +385,17 @@ skills:
     capabilities: []
     external_recommendations:
       - driftlock
+  - id: technical-documentation-documentation-sites
+    kind: capability
+    category: foundation
+    family: technical-documentation
+    status: ready
+    path: skills/technical-documentation-documentation-sites
+    scope: Build and maintain versioned documentation sites, covering navigation, link checks, MDX boundaries, i18n, search and static deployment.
+    related:
+      - technical-documentation
+    capabilities: []
+    external_recommendations: []
   - id: technical-documentation-research
     kind: capability
     category: foundation
@@ -9947,6 +9971,57 @@ skills:
       - security
       - software-engineering
       - testing
+    capabilities: []
+    external_recommendations: []
+  - id: code-quality
+    kind: domain
+    category: developer-tooling
+    family: code-quality
+    status: ready
+    path: skills/code-quality
+    scope: Establish and run the everyday lint, format and dead-code loop, with ownership, CI placement, baselines and suppression policy.
+    related:
+      - software-engineering
+      - software-engineering-code-review
+      - monorepo-workspaces
+      - github-actions-workflows
+      - tailwindcss-quality
+    capabilities:
+      - code-quality-linting
+      - code-quality-formatting
+      - code-quality-dead-code
+    external_recommendations: []
+  - id: code-quality-dead-code
+    kind: capability
+    category: developer-tooling
+    family: code-quality
+    status: ready
+    path: skills/code-quality-dead-code
+    scope: Find unused files, exports and dependencies with Knip, triage false positives and remove safely.
+    related:
+      - code-quality
+    capabilities: []
+    external_recommendations: []
+  - id: code-quality-formatting
+    kind: capability
+    category: developer-tooling
+    family: code-quality
+    status: ready
+    path: skills/code-quality-formatting
+    scope: Choose and configure Prettier or Biome, resolve config precedence and keep editor, hooks and CI consistent.
+    related:
+      - code-quality
+    capabilities: []
+    external_recommendations: []
+  - id: code-quality-linting
+    kind: capability
+    category: developer-tooling
+    family: code-quality
+    status: ready
+    path: skills/code-quality-linting
+    scope: Configure ESLint flat config, rule ownership, type-aware linting, overrides, suppression budgets and CI execution.
+    related:
+      - code-quality
     capabilities: []
     external_recommendations: []
   - id: git

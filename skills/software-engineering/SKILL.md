@@ -80,6 +80,7 @@ The full approval rules, including why `--yes`, `--force`, and skipped hooks are
 | `software-engineering-refactoring` | Shape changes but observable behavior must stay identical | Behavior is meant to change |
 | `software-engineering-code-review` | You must assess an existing diff read-only | You are expected to author the fix |
 | `software-engineering-dependency-management` | A dependency version, lockfile, advisory, or reproducibility issue is involved | The task is application code with no dependency change |
+| `software-engineering-dependency-automation` | Continuous update policy, Renovate/Dependabot configuration, grouping or automerge trust is the subject | One deliberate upgrade is being performed |
 | `software-engineering-error-handling` | Failure semantics, retries, user-facing errors, or logging design is the subject | Error paths are incidental to a normal feature change |
 | `software-engineering-concurrency` | Shared state, races, cancellation, backpressure, or parallelism is the subject | The code is single-threaded and has no shared state |
 
@@ -136,7 +137,7 @@ If a named related skill is planned or unavailable, apply this skill's method an
 
 Load only what the task needs:
 
-- Children: the seven capabilities in the selection table above.
+- Children: the eight capabilities in the selection table above.
 - `git`: when history, branching, worktrees, or recovery matters. Use it before any history-changing action.
 - `testing`: when the task needs a strategy, new test levels, or coverage decisions beyond running existing checks.
 - `security`: when the change crosses a trust boundary, handles credentials, or adds a dependency.

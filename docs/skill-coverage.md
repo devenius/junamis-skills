@@ -6,10 +6,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 
 | Metric | Count |
 |---|---:|
-| Catalog IDs | 658 |
-| Families | 130 |
-| Capabilities | 528 |
-| Ready | 658 |
+| Catalog IDs | 664 |
+| Families | 131 |
+| Capabilities | 533 |
+| Ready | 664 |
 | Planned | 0 |
 | Priority plans (deeply authored) | 0 |
 | Scoped outlines (anchored, to expand) | 0 |
@@ -18,7 +18,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 
 | Category | Ready | Planned | Total |
 |---|---:|---:|---:|
-| foundation | 27 | 0 | 27 |
+| foundation | 29 | 0 | 29 |
 | languages | 63 | 0 | 63 |
 | web-frontend | 77 | 0 | 77 |
 | full-stack | 52 | 0 | 52 |
@@ -29,7 +29,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | product-integrations | 51 | 0 | 51 |
 | testing-quality | 31 | 0 | 31 |
 | infrastructure-devops | 85 | 0 | 85 |
-| developer-tooling | 18 | 0 | 18 |
+| developer-tooling | 22 | 0 | 22 |
 
 ## Ready skills
 
@@ -49,6 +49,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `software-engineering-code-review` — `skills/software-engineering-code-review`
 - `software-engineering-concurrency` — `skills/software-engineering-concurrency`
 - `software-engineering-debugging` — `skills/software-engineering-debugging`
+- `software-engineering-dependency-automation` — `skills/software-engineering-dependency-automation`
 - `software-engineering-dependency-management` — `skills/software-engineering-dependency-management`
 - `software-engineering-error-handling` — `skills/software-engineering-error-handling`
 - `software-engineering-implementation` — `skills/software-engineering-implementation`
@@ -56,6 +57,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `technical-documentation` — `skills/technical-documentation`
 - `technical-documentation-api-documentation` — `skills/technical-documentation-api-documentation`
 - `technical-documentation-documentation-maintenance` — `skills/technical-documentation-documentation-maintenance`
+- `technical-documentation-documentation-sites` — `skills/technical-documentation-documentation-sites`
 - `technical-documentation-research` — `skills/technical-documentation-research`
 - `technical-documentation-runbooks` — `skills/technical-documentation-runbooks`
 - `technical-documentation-skill-authoring` — `skills/technical-documentation-skill-authoring`
@@ -678,6 +680,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `cli-development-distribution` — `skills/cli-development-distribution`
 - `cli-development-interface` — `skills/cli-development-interface`
 - `cli-development-operations` — `skills/cli-development-operations`
+- `code-quality` — `skills/code-quality`
+- `code-quality-dead-code` — `skills/code-quality-dead-code`
+- `code-quality-formatting` — `skills/code-quality-formatting`
+- `code-quality-linting` — `skills/code-quality-linting`
 - `git` — `skills/git`
 - `git-recovery` — `skills/git-recovery`
 - `git-security` — `skills/git-security`

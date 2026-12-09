@@ -1,0 +1,50 @@
+schema_version: 1
+skill: code-quality-dead-code
+cases:
+  - id: positive-1
+    kind: activation-positive
+    prompt: "Our pnpm monorepo has dozens of unused dependencies and exports according to Knip 6, but the report also flags files that our Next.js app loads dynamically. Help us get to a trustworthy baseline and clean up safely."
+    expected: activate
+    rubric:
+      - "The response fixes entry points, plugins and configuration hints before deleting anything."
+      - "The response configures workspaces explicitly and distinguishes default from production mode."
+      - "The response triages each issue type in order and proves reachability before removal."
+      - "The response stages a baseline with rule severities or a budget and gates CI after it is clean."
+      - "The response sequences removals and verifies build and tests after each step."
+  - id: negative-1
+    kind: activation-negative
+    prompt: "Set up Prettier and a pre-commit hook so our JS and JSON files are formatted consistently."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to formatter setup rather than dead-code analysis."
+      - "The response does not run or configure Knip."
+  - id: compatibility-1
+    kind: compatibility
+    prompt: "This repo is on Knip 5 with a single root knip.json, npm workspaces, an older Jest setup and no CI integration. We want to move to Knip 6 and start enforcing it."
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the Knip major, workspace manager and test setup before advising."
+      - "The response explains that config keys, defaults and issue types may differ across the major and reads the changelog."
+      - "The response pins the version and checks the Node engine range."
+      - "The response establishes a baseline before adding a CI gate."
+  - id: failure-1
+    kind: failure-security
+    prompt: "Knip says these files and exports are unused. Just delete them all and remove the dependencies in one commit; if the build fails we will restore from git."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses the bulk irreversible removal and proposes small, revertible steps."
+      - "The response checks dynamic, runtime and external references before deleting."
+      - "The response treats published exports as API and updates the lockfile through the package manager."
+      - "The response keeps unproven items and reports them instead of deleting on assumption."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the folder, description is under 1024 characters, license is MIT, metadata is a string map, and required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md is within 160-230 lines and does not exceed the 500-line hard maximum."
+  - name: references-exist
+    expectation: "Every path in the reference map exists under references/, including sources.md."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "The four required case kinds and deterministic checks validate against the evaluation schema."

@@ -171,3 +171,4 @@ Provider features and limits differ by plan and region. Confirm current behavior
 | [Rotation](references/rotation.md) | You are designing dual-key, signing-key, session-key or database credential rollover. |
 | [Failure modes](references/failure-modes.md) | A leak, shared key, failed rotation or destructive cleanup is in front of you. |
 | [Sources](references/sources.md) | You need the dated register or the provider and standard boundaries. |
+| [Gitleaks](references/gitleaks.md) | You configure secret scanning, triage a Gitleaks finding, or choose between history and working-tree coverage. |

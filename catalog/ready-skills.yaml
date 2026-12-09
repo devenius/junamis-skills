@@ -49,6 +49,9 @@ skills:
   - id: software-engineering-debugging
     path: skills/software-engineering-debugging
     description: reproduce, isolate, hypothesis, evidence and regression
+  - id: software-engineering-dependency-automation
+    path: skills/software-engineering-dependency-automation
+    description: Set continuous dependency update policy with Renovate and Dependabot, including grouping, automerge trust and failure handling.
   - id: software-engineering-dependency-management
     path: skills/software-engineering-dependency-management
     description: lockfiles, vulnerability review, upgrades and reproducibility
@@ -70,6 +73,9 @@ skills:
   - id: technical-documentation-documentation-maintenance
     path: skills/technical-documentation-documentation-maintenance
     description: drift detection, navigation, deprecation and ownership
+  - id: technical-documentation-documentation-sites
+    path: skills/technical-documentation-documentation-sites
+    description: Build and maintain versioned documentation sites, covering navigation, link checks, MDX boundaries, i18n, search and static deployment.
   - id: technical-documentation-research
     path: skills/technical-documentation-research
     description: official sources, version matching, uncertainty and citations
@@ -1936,6 +1942,18 @@ skills:
   - id: cli-development-operations
     path: skills/cli-development-operations
     description: cancellation, idempotency, logging and cross-platform compatibility
+  - id: code-quality
+    path: skills/code-quality
+    description: Establish and run the everyday lint, format and dead-code loop, with ownership, CI placement, baselines and suppression policy.
+  - id: code-quality-dead-code
+    path: skills/code-quality-dead-code
+    description: Find unused files, exports and dependencies with Knip, triage false positives and remove safely.
+  - id: code-quality-formatting
+    path: skills/code-quality-formatting
+    description: Choose and configure Prettier or Biome, resolve config precedence and keep editor, hooks and CI consistent.
+  - id: code-quality-linting
+    path: skills/code-quality-linting
+    description: Configure ESLint flat config, rule ownership, type-aware linting, overrides, suppression budgets and CI execution.
   - id: git
     path: skills/git
     description: Use Git safely and maintain coherent history

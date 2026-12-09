@@ -196,3 +196,4 @@ Version-dependent note: container modules, database defaults, migration tools an
 - `references/lifecycle.md` — startup, migrations, readiness, teardown ordering, orphan cleanup and signal handling. Load when setup or cleanup is flaky.
 - `references/failure-modes.md` — collision, readiness, rollback, drift and teardown diagnosis. Load when integration tests fail intermittently.
 - `references/sources.md` — verified pages, image and library version gates, and citation rules. Load when a claim depends on a version or date.
+- `references/api-client-collections.md` — Bruno, Postman/Newman and `.http` collections as request drivers: artifacts, environments and secrets, CI invocation, what they prove and do not, and CI hygiene. Load when a collection is proposed as integration or smoke coverage.

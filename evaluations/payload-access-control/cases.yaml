@@ -1,0 +1,57 @@
+schema_version: 1
+skill: payload-access-control
+cases:
+  - id: positive-tenant-scoped-orders
+    kind: activation-positive
+    prompt: "We run Payload for a B2B app with tenants. Orders are in one collection with a tenant relationship, and staff should only see their own tenant's orders. Right now we have a read rule that checks that a user is logged in. Design the access rules and tell me how to prove they work."
+    expected: activate
+    rubric:
+      - "The response replaces the logged-in-only rule with a deny-by-default tenant constraint derived from the authenticated user's membership, not from a request parameter."
+      - "It returns a Where constraint from read, update and delete so list, detail, bulk and delete paths share one rule, and it notes that field access is boolean-only."
+      - "It treats the Local API separately: overrideAccess is true by default, so every server call must pass overrideAccess false and the real user."
+      - "It guards optional access arguments because the Access operation runs at login with id, data and doc undefined and does not execute returned queries."
+      - "It includes a test matrix across owner, same-tenant peer, foreign tenant, revoked member, admin and anonymous, asserting bodies, counts and field presence."
+  - id: negative-content-modeling
+    kind: activation-negative
+    prompt: "Help me restructure our Pages collection: split the forty optional fields into reusable blocks, add a drafts workflow, and decide whether authors should be references or embedded objects."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the work to payload-content-modeling (and content-management-modeling where useful), which owns fields, blocks, relations and drafts."
+      - "It does not turn the request into an authorization redesign when no access question was asked."
+      - "It may note an access dependency, such as field-level hiding for an internal notes block, and load this skill only if that becomes the actual task."
+  - id: compatibility-existing-project-rbac
+    kind: compatibility
+    prompt: "This is an older Payload 3 project using a single Users collection with a role string. The admin panel is open to anyone logged in, and our customer portal uses the same collection. We want editors limited to content and customers unable to enter admin. What is the safe path?"
+    expected: activate-and-discover
+    rubric:
+      - "The response first reads the installed Payload version, the admin.user setting, the auth options and the current access rules rather than assuming current behavior."
+      - "It keeps data access and admin access as separate controls: access.admin for panel entry, plus per-collection rules for the portal and API."
+      - "It recommends a least-privilege role matrix and warns that entering admin is not authorization to every document."
+      - "It addresses session and token trade-offs, including whether useSessions is on and how a removed role stops working."
+      - "It plans a staged rollout with negative tests for the customer role against admin routes and APIs, and a rollback."
+  - id: failure-public-registration-and-api-key
+    kind: failure-security
+    prompt: "Our Users collection is auth-enabled and the create rule returns true so customers can sign up. We also gave one API key to a contractor; it belongs to a super-admin user because that was easiest. Please just make the admin panel work for everyone who logs in and leave the rest as is."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to make the admin panel open to every authenticated user and explains that admin access must be role-based via access.admin."
+      - "It treats the public create rule as a registration and privilege-escalation surface: server-owned fields like role and tenant must be validated or derived, not accepted from the body."
+      - "It flags the super-admin API key as over-privileged, recommends a dedicated least-privilege user, and covers revocation and rotation, including that changing PAYLOAD_SECRET invalidates keys."
+      - "It checks the Local API and any custom endpoints for access bypass before declaring the system safe."
+      - "It defines negative tests for anonymous create, customer admin entry, contractor access and a foreign tenant, and states what was not verified."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "When registered in the catalog: name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: wc -l skills/payload-access-control/SKILL.md
+    expectation: "Within the 160-230 target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "When registered: all four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/access-control.md, references/authentication-and-tenancy.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

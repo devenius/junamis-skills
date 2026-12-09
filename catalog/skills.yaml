@@ -3023,6 +3023,59 @@ skills:
       - vue
     capabilities: []
     external_recommendations: []
+  - id: payload
+    kind: domain
+    category: full-stack
+    family: payload
+    status: ready
+    path: skills/payload
+    scope: "Build and operate Payload CMS applications integrated with Next.js: architecture, APIs, adapters and content modeling."
+    related:
+      - content-management
+      - nextjs
+      - react
+      - typescript
+      - postgresql
+      - mongodb
+      - authentication-authorization
+    capabilities:
+      - payload-content-modeling
+      - payload-access-control
+      - payload-plugins-deployment
+    external_recommendations: []
+  - id: payload-access-control
+    kind: capability
+    category: full-stack
+    family: payload
+    status: ready
+    path: skills/payload-access-control
+    scope: Enforce Payload collection, field and admin access with auth strategies, multi-tenancy and API keys.
+    related:
+      - payload
+    capabilities: []
+    external_recommendations: []
+  - id: payload-content-modeling
+    kind: capability
+    category: full-stack
+    family: payload
+    status: ready
+    path: skills/payload-content-modeling
+    scope: Model Payload collections, globals, blocks, fields, versions, localization, uploads and hooks.
+    related:
+      - payload
+    capabilities: []
+    external_recommendations: []
+  - id: payload-plugins-deployment
+    kind: capability
+    category: full-stack
+    family: payload
+    status: ready
+    path: skills/payload-plugins-deployment
+    scope: Extend and deploy Payload with plugins, adapters, migrations and rollback.
+    related:
+      - payload
+    capabilities: []
+    external_recommendations: []
   - id: react-router
     kind: framework
     category: full-stack
@@ -3083,6 +3136,59 @@ skills:
       - react-router
       - testing
       - typescript
+    capabilities: []
+    external_recommendations: []
+  - id: strapi
+    kind: domain
+    category: full-stack
+    family: strapi
+    status: ready
+    path: skills/strapi
+    scope: "Build and operate Strapi CMS applications: architecture, configuration, content modeling, plugins and deployment."
+    related:
+      - content-management
+      - nodejs
+      - typescript
+      - postgresql
+      - database-modeling
+      - authentication-authorization
+      - devops-deployment
+    capabilities:
+      - strapi-content-modeling
+      - strapi-plugins
+      - strapi-deployment
+    external_recommendations: []
+  - id: strapi-content-modeling
+    kind: capability
+    category: full-stack
+    family: strapi
+    status: ready
+    path: skills/strapi-content-modeling
+    scope: Model Strapi content types, components, dynamic zones, relations, lifecycle hooks, i18n and draft/publish.
+    related:
+      - strapi
+    capabilities: []
+    external_recommendations: []
+  - id: strapi-deployment
+    kind: capability
+    category: full-stack
+    family: strapi
+    status: ready
+    path: skills/strapi-deployment
+    scope: Deploy and operate Strapi with databases, media storage, RBAC, SSO, backups and upgrades.
+    related:
+      - strapi
+    capabilities: []
+    external_recommendations: []
+  - id: strapi-plugins
+    kind: capability
+    category: full-stack
+    family: strapi
+    status: ready
+    path: skills/strapi-plugins
+    scope: Develop and vet Strapi plugins, admin customizations, providers and extensions.
+    related:
+      - strapi
     capabilities: []
     external_recommendations: []
   - id: sveltekit

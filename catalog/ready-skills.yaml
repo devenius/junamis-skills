@@ -583,6 +583,18 @@ skills:
   - id: nuxt-frontend
     path: skills/nuxt-frontend
     description: pages, layouts, composables, components and hydration
+  - id: payload
+    path: skills/payload
+    description: "Build and operate Payload CMS applications integrated with Next.js: architecture, APIs, adapters and content modeling."
+  - id: payload-access-control
+    path: skills/payload-access-control
+    description: Enforce Payload collection, field and admin access with auth strategies, multi-tenancy and API keys.
+  - id: payload-content-modeling
+    path: skills/payload-content-modeling
+    description: Model Payload collections, globals, blocks, fields, versions, localization, uploads and hooks.
+  - id: payload-plugins-deployment
+    path: skills/payload-plugins-deployment
+    description: Extend and deploy Payload with plugins, adapters, migrations and rollback.
   - id: react-router
     path: skills/react-router
     description: Build React Router apps in declarative, data or framework mode
@@ -595,6 +607,18 @@ skills:
   - id: react-router-routing
     path: skills/react-router-routing
     description: nested routes, loaders, actions and error boundaries
+  - id: strapi
+    path: skills/strapi
+    description: "Build and operate Strapi CMS applications: architecture, configuration, content modeling, plugins and deployment."
+  - id: strapi-content-modeling
+    path: skills/strapi-content-modeling
+    description: Model Strapi content types, components, dynamic zones, relations, lifecycle hooks, i18n and draft/publish.
+  - id: strapi-deployment
+    path: skills/strapi-deployment
+    description: Deploy and operate Strapi with databases, media storage, RBAC, SSO, backups and upgrades.
+  - id: strapi-plugins
+    path: skills/strapi-plugins
+    description: Develop and vet Strapi plugins, admin customizations, providers and extensions.
   - id: sveltekit
     path: skills/sveltekit
     description: Build full-stack SvelteKit applications

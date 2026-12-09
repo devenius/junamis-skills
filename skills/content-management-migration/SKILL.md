@@ -36,7 +36,7 @@ Deactivate once the work is purely scheme design (`content-management-modeling`)
 - **Designing the target content model from scratch.** Use `content-management-modeling`; this skill consumes a target model.
 - **Draft/review/publish roles, scheduling or audit design.** Use `content-management-editorial-workflow`.
 - **Locale fallback, translation workflow or localized URL policy.** Use `content-management-localization`; this skill executes the chosen policy.
-- **Platform-specific export commands, hooks, auth or CLI.** Use the matching platform skill (`wordpress`, `wordpress-operations`, `shopify`, `payload` (planned), `strapi` (planned)) and keep only the migration method here.
+- **Platform-specific export commands, hooks, auth or CLI.** Use the matching platform skill (`wordpress`, `wordpress-operations`, `shopify`, `payload`, `strapi`) and keep only the migration method here.
 - **Database schema changes, transactions or query tuning.** Use `database-*`; this skill treats the content store as a source and target.
 - **DNS, TLS, hosting or deployment mechanics.** Use `devops-*`; this skill defines the cutover sequence they execute.
 - **An SEO audit with no content move.** Use `search` or `technical-documentation-research`; here redirects are part of a migration.

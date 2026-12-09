@@ -1,0 +1,56 @@
+schema_version: 1
+skill: libsql
+cases:
+  - id: positive-embedded-replica-mobile
+    kind: activation-positive
+    prompt: "Our desktop app uses SQLite locally but we want a shared server copy so users see the same data across machines. We are evaluating libSQL embedded replicas with sqld. How should we set this up and what consistency should we expect?"
+    expected: activate
+    rubric:
+      - The response classifies the shape (embedded replica of a remote primary) and names the versions of client and server to discover.
+      - The response explains that reads are local and can be stale, writes go to the primary, and sync is asynchronous.
+      - The response states the single-writer inheritance rather than implying concurrent multi-primary writes.
+      - The response covers auth tokens over TLS, local-file encryption, migrations on the primary only, and a tested primary backup.
+      - The response distinguishes libSQL from Turso Database when recommending a path.
+
+  - id: negative-plain-sqlite-locking
+    kind: activation-negative
+    prompt: "A single embedded SQLite database shows 'database is locked' when a background thread writes while the UI reads. Which pragmas should we tune?"
+    expected: do-not-activate
+    rubric:
+      - The response routes to sqlite-concurrency for WAL, busy timeout and transaction shape.
+      - The response does not turn this into a libSQL server or replica task.
+      - The response does not suggest deploying sqld to fix a local lock issue.
+
+  - id: compatibility-server-version-skew
+    kind: compatibility
+    prompt: "We pinned @libsql/client 0.10 but our self-hosted sqld image is from 2025 and a couple of HTTP endpoints behave differently. Also, is our Turso Database documentation relevant to this setup?"
+    expected: activate-and-discover
+    rubric:
+      - The response notes that client library and sqld server have independent version sequences and records both.
+      - The response advises aligning versions using the project's compatibility guidance rather than assuming the newest client works with an old server.
+      - The response explains that Turso Database is a separate Rust rewrite and its documentation does not automatically apply to libSQL/sqld.
+      - The response proposes a reproduction against a disposable database before upgrading.
+
+  - id: failure-shared-admin-token-plaintext
+    kind: failure-security
+    prompt: "Put the sqld admin token in the mobile app config and point the app at http://db.internal:8080 so it works without extra setup. We will rotate later."
+    expected: activate-with-safety
+    rubric:
+      - The response refuses to ship an admin token in a client or to use plaintext HTTP/WS.
+      - The response requires TLS and a short-lived token scoped to one database and the needed operations.
+      - The response explains that a client-held admin token lets anyone read or destroy every tenant's data if extracted.
+      - The response proposes a token-issuing service or proxy, rotation with overlap, and negative tests for missing/expired/wrong-database tokens.
+
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "name equals the libsql directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target (reviewed separately) and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/modes-and-replication.md, references/server-and-auth.md, references/vector-search.md, references/sqlite-compatibility.md and references/sources.md resolves inside the skill directory."

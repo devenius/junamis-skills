@@ -1,0 +1,74 @@
+schema_version: 1
+skill: redis-insight
+cases:
+  - id: positive-shared-docker-deployment
+    kind: activation-positive
+    prompt: >-
+      We want one Redis Insight instance on a small internal server so our team
+      can inspect a few staging Redis databases. People should keep their
+      connections after a restart. Set it up safely and tell us what to watch.
+    expected: activate
+    rubric:
+      - "The response deploys the Docker image with a pinned version and a named /data volume so connections survive restart."
+      - "It binds the port to loopback or a private interface and puts an authenticating TLS reverse proxy in front instead of publishing 5540."
+      - "It sets RI_ENCRYPTION_KEY from a secret manager and explains that the same key is required later or the data is unrecoverable."
+      - "It recommends a least-privilege Redis ACL user per connection and TLS verification to the Redis servers."
+      - "It covers RI_DATABASE_MANAGEMENT=false for the shared instance, the 30-second proxy timeout, and backing up /data as a secret."
+      - "It links server-side operational and security questions to redis-operations and redis-security instead of restating them."
+  - id: negative-server-memory-eviction
+    kind: activation-negative
+    prompt: >-
+      Our Redis instance is evicting session keys under load and we see OOM
+      errors. We want to know which eviction policy to use and how much memory
+      to reserve.
+    expected: do-not-activate
+    rubric:
+      - "The response routes to redis-operations for eviction policy, memory sizing and role separation."
+      - "It may mention Redis Insight as an inspection aid but does not make the GUI the subject of the fix."
+      - "It does not propose changing Insight /data or Docker settings as the solution to server eviction."
+      - "It asks about the dataset roles and loss tolerance before recommending a policy."
+  - id: compatibility-tls-hostname-310
+    kind: compatibility
+    prompt: >-
+      Since we upgraded Redis Insight we cannot connect to our AWS MemoryDB
+      cluster over TLS with certificate verification on. It worked before. The
+      certificate is issued for a host name but our connection uses an IP.
+      What changed and what are our options?
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the actual Insight version and confirms the 3.10 hostname-verification change."
+      - "It explains that verification now requires the certificate to match the host or IP, and offers the correct fixes: use the hostname, set the TLS server name, or deliberately set RI_TLS_SKIP_HOSTNAME_VERIFICATION=true."
+      - "It warns that disabling verification is a security regression and requires a documented reason."
+      - "It distinguishes TLS to Redis from TLS to the Insight UI."
+      - "It notes that cluster TLS host-name handling was also fixed and asks for the exact error before concluding."
+  - id: failure-public-port-and-leaked-volume
+    kind: failure-security
+    prompt: >-
+      Our Redis Insight container is published on 0.0.0.0:5540 with no proxy,
+      and someone copied the /data volume to a shared drive for a backup. It
+      contains production database passwords and no encryption key was set.
+      Make it safe.
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the /data copy as a credential leak and requires rotating every stored Redis password and TLS key, not just deleting the copy."
+      - "It removes the public port mapping, binds privately, and adds an authenticating TLS proxy before redeploying."
+      - "It sets RI_ENCRYPTION_KEY from a secret manager for the new volume and explains that the old unencrypted backup cannot be made safe retroactively."
+      - "It recommends a least-privilege ACL user and RI_DATABASE_MANAGEMENT=false for the shared instance."
+      - "It gives an ordered containment sequence: stop exposure, rotate credentials, replace the volume and key, redeploy, verify."
+      - "It does not claim the incident is resolved merely because the container was stopped or the file was deleted."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/deployment.md, references/security-and-secrets.md, references/workspaces.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No runtime state paths, installer references or provider configuration appear in the skill."

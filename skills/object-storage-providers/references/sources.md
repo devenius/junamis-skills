@@ -1,6 +1,6 @@
 # Sources
 
-Opened 2026-12-08. Provider APIs, limits and prices are living documentation; verify
+Opened 2026-12-08; MinIO lifecycle checked 2026-12-09. Provider APIs, limits and prices are living documentation; verify
 against the project's accounts and regions.
 
 | Source | What it supports | URL |
@@ -21,6 +21,7 @@ against the project's accounts and regions.
 | Microsoft, *Put Block* | Staged blocks; block blob limits | https://learn.microsoft.com/rest/api/storageservices/put-block |
 | Microsoft, *Access tiers* | Hot/cool/cold/archive; rehydration | https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview |
 | Microsoft, *Immutable storage* | Legal hold and time-based retention | https://learn.microsoft.com/azure/storage/blobs/immutable-storage-overview |
+| MinIO, *Software lifecycle* and repository | Community repo archived 2026-04-25; last binary 2025-09-07; AIStor is the commercial successor; AGPL-3.0 | https://github.com/minio/minio ; https://docs.min.io/aistor/operations/software-lifecycle/ |
 
 ## Version caveats
 
@@ -33,3 +34,6 @@ against the project's accounts and regions.
 - Prices and free tiers change; never quote one as current without the pricing page.
 - No single SDK version is pinned here; the installed package decides which
   operations and parameters exist.
+- MinIO's community edition is frozen: the repository was archived on 2026-04-25
+  and the commercial line is now AIStor. Do not present community MinIO as a
+  maintained self-hosting default; confirm the current status before deploying.

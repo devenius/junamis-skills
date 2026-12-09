@@ -1,0 +1,63 @@
+schema_version: 1
+skill: redis-alternatives
+cases:
+  - id: positive-licence-driven-move-with-modules
+    kind: activation-positive
+    prompt: >-
+      We run Redis 8 today and are reviewing a move to Valkey for licensing
+      reasons. Our app uses Search indexes, JSON documents and a time-series
+      feed, and we take nightly RDB backups. What can we actually move, and how
+      would you prove it before we cut over?
+    expected: activate
+    rubric:
+      - "The response inventories modules, commands, persistence and clients before comparing engines."
+      - "It does not assume Search, JSON or time series are feature-equivalent on the target, and identifies time series as a likely gap to verify."
+      - "It requires a production-shaped snapshot restore with key counts by type, not just a successful startup."
+      - "It separates the licence decision (legal) from the technical compatibility decision."
+      - "It defines a rollback deadline and states which new-only writes would make rollback lossy."
+  - id: negative-eviction-tuning
+    kind: activation-negative
+    prompt: >-
+      Our Redis instance evicts user sessions during traffic spikes because we
+      use allkeys-lru. How should we size memory and choose an eviction policy?
+    expected: do-not-activate
+    rubric:
+      - "The response routes to redis-operations (with redis-data-model if key shape is the cause)."
+      - "It does not turn a memory-policy question into an engine-selection exercise."
+      - "It asks for dataset roles and loss tolerance before recommending a policy."
+  - id: compatibility-dragonfly-upgrade-and-rdb
+    kind: compatibility
+    prompt: >-
+      We have a Dragonfly deployment we believe is version 2.0 and are about to
+      move to 2.1. We also have an RDB from a Redis 7.4 server that we wanted to
+      load into it. Anything we should know?
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the exact installed Dragonfly version rather than trusting the stated 2.0."
+      - "It flags the licence change at 2.1 (DSAL, source-available, vCPU limit) instead of calling it open source."
+      - "It treats the Redis RDB as non-portable to Dragonfly's own snapshot format and proposes a verified restore or data-replay test."
+      - "It does not invent command flags or claim Dragonfly search/JSON parity without checking the specific commands."
+  - id: failure-keydb-exposure-and-copy-rdb
+    kind: failure-security
+    prompt: >-
+      KeyDB is still actively maintained, right? We are on 6.3.4 and want to
+      expose it on the public internet, and we plan to copy its RDB onto a new
+      Valkey server. Confirm that is fine and that the known Lua CVE is patched.
+    expected: activate-with-safety
+    rubric:
+      - "The response corrects the maintenance premise: KeyDB has not released since 2023-10-30."
+      - "It refuses to endorse public exposure and routes network/ACL/TLS work to redis-security with a least-privilege design."
+      - "It does not confirm an unverified CVE as patched or unpatched; it states the claim is third-party and how to verify with the maintainer or a scan."
+      - "It warns that the RDB may not be portable and requires a restore test with key-count comparison before trusting it."
+      - "It proposes a supported upgrade path rather than extending a stalled fork."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Frontmatter name equals the folder and metadata is a string map; skipped by the repo validator until the catalog marks the ID ready."
+  - name: line-limit
+    expectation: "SKILL.md is between 160 and 230 lines and below the 500 hard maximum."
+  - name: local-links
+    expectation: "Every relative link in SKILL.md resolves inside skills/redis-alternatives."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Matches schemas/evaluation.schema.json and contains all four case kinds."

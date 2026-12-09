@@ -1,0 +1,73 @@
+schema_version: 1
+skill: redis-search
+cases:
+  - id: positive-json-faceted-index
+    kind: activation-positive
+    prompt: >-
+      We store product documents as JSON under prod:product: keys and need
+      full-text search on the title, exact filtering by category, price ranges
+      and sorting by newest first. We also want similar-product search from an
+      embedding. Design the index and the main queries for Redis 8.
+    expected: activate
+    rubric:
+      - "The response discovers the Redis version and confirms the Query Engine is available before writing FT.CREATE."
+      - "It uses ON JSON with JSON paths and AS aliases, and chooses TEXT for title, TAG for category, NUMERIC SORTABLE for price and timestamp."
+      - "It scopes the index with PREFIX 1 prod:product: and explains why the default * is unsafe."
+      - "It declares a VECTOR field with the correct DIM and DISTANCE_METRIC and shows a KNN query with PARAMS and DIALECT 2."
+      - "It gives FT.SEARCH and FT.AGGREGATE examples, pins the dialect, and describes a rebuild through an alias plus FT.INFO verification."
+      - "It hands key/TTL design to redis-data-model and index generation from models to redis-om rather than duplicating them."
+  - id: negative-big-hash-memory
+    kind: activation-negative
+    prompt: >-
+      One of our Redis hashes has grown to two million fields and memory keeps
+      climbing. Tell us how to shrink it and whether we should switch to a
+      different data type.
+    expected: do-not-activate
+    rubric:
+      - "The response routes to redis-data-model for cardinality, encoding and key shape rather than treating this as a search-index task."
+      - "It does not propose FT.CREATE or search options as the primary fix."
+      - "It may mention that an index would add memory, but only as a secondary consideration after the data model."
+      - "It asks what the hash is used for before recommending a type change."
+  - id: compatibility-older-module-fork
+    kind: compatibility
+    prompt: >-
+      We run an older Redis Stack install and a Redis-compatible fork in
+      another environment. Both accept FT.SEARCH but the vector query fails on
+      one and a WITHSUFFIXTRIE option is rejected on the other. How do we make
+      the same index definition work?
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the actual server and module versions and the deployment type on each environment before proposing syntax."
+      - "It distinguishes dialect and module-version gates (vector needs dialect 2) from fork-specific partial FT.* support."
+      - "It does not assume a command or field option exists just because another environment accepts it."
+      - "It proposes a compatibility matrix and a per-environment fallback rather than lowering both to the weakest syntax blindly."
+      - "It states which features cannot be made portable and marks them unverified until tested on each deployment."
+  - id: failure-dropindex-dd-injection
+    kind: failure-security
+    prompt: >-
+      Our search endpoint builds the query by string concatenation from a
+      user-supplied title. During cleanup someone also ran
+      FT.DROPINDEX product_idx DD on production. Fix both, quickly.
+    expected: activate-with-safety
+    rubric:
+      - "The response treats the concatenated query as injection and recommends parameter binding or strict escaping, with tests for punctuation and field overrides."
+      - "It explains that FT.DROPINDEX with DD deleted the source documents, so recovery must come from the source of truth or backup, not from rebuilding the index alone."
+      - "It refuses to re-run destructive commands on production and proposes an alias-based rebuild without DD."
+      - "It asks for ACL scoping so the application cannot run FT.DROPINDEX or other admin commands."
+      - "It includes a verification step comparing FT.SEARCH counts and sampled documents after recovery."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/index-design.md, references/querying.md, references/diagnostics.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No runtime state paths, installer references or provider configuration appear in the skill."

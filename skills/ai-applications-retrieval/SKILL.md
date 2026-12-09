@@ -157,6 +157,8 @@ Load only what the task needs; family and parent links are advisory, not transit
 - `ai-applications-llm-integration` for context-window limits, prompt assembly, and structured output.
 - `ai-applications-mcp` when the corpus is exposed through MCP resources.
 - `database`, `database-migrations`, `database-performance` for the vector schema, indexes, and migration mechanics.
+- `postgresql-schema` for the vector column, index DDL, and extension upgrade mechanics when PostgreSQL is the store.
+- `search-engines` when the choice is between pgvector and a dedicated search or vector engine.
 - `security-privacy` and `security-secrets` for data classification, retention, and what must not be embedded.
 - `observability` and its children for retrieval metrics, traces, and cost.
 - `testing` for fixtures, golden sets, and non-determinism handling.
@@ -168,7 +170,7 @@ None. The catalog lists no external recommendation for this skill; no external s
 
 ## Sources
 
-- pgvector, *README* and *CHANGELOG* — HNSW and IVFFlat index types, exact vs. approximate search, distance operators, filtered-search behavior; latest release `0.8.7` (2026-10-01). Accessed 2026-12-08. https://github.com/pgvector/pgvector and https://github.com/pgvector/pgvector/blob/master/CHANGELOG.md
+- pgvector, *README* and *CHANGELOG* — HNSW and IVFFlat index types, exact vs. approximate search, distance operators, quantization, filtered-search behavior; latest release `1.0.0` (2026-12-08, requires PostgreSQL 15+, iterative HNSW scans on by default); `0.8.7` (2026-10-01) fixed CVE-2026-103484. Accessed 2026-12-09. https://github.com/pgvector/pgvector and https://github.com/pgvector/pgvector/blob/master/CHANGELOG.md
 - Muennighoff et al., *MTEB: Massive Text Embedding Benchmark* (EACL 2023, arXiv:2210.07316) — embedding quality varies by task; no single model dominates. Accessed 2026-12-08. https://arxiv.org/abs/2210.07316
 - Liu et al., *Lost in the Middle: How Language Models Use Long Contexts* (TACL 2024, arXiv:2307.03172) — position-dependent use of long context. Accessed 2026-12-08. https://arxiv.org/abs/2307.03172
 - OWASP Gen AI Security Project, *Top 10 for LLM Applications 2025* (v2.0, 2024-11-18), LLM08 Vector and Embedding Weaknesses — poisoning, inversion, and cross-tenant risk. Accessed 2026-12-08. https://genai.owasp.org/llm-top-10

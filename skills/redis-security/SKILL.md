@@ -167,6 +167,7 @@ Do not claim a control works because it is configured. Evidence is an observed a
 - `redis-data-model` — key namespaces that ACL patterns must enforce.
 - `redis-caching` — what personal or tenant data is cached and for how long.
 - `redis-operations` — replication/Sentinel/Cluster TLS and admin operations.
+- `redis-insight` — GUI/CLI connection hygiene: no-auth Docker exposure, `/data` credential storage, TLS verification and a read-only ACL user for the client.
 - `redis-atomicity` — restricting scripting and admin commands that bypass invariants.
 - `security` — threat modeling, trust boundaries and proportionate controls.
 - `security-secrets` — canonical secret storage, injection and rotation; do not duplicate it.

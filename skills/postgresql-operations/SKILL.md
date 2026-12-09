@@ -138,6 +138,7 @@ Complete when:
 - `postgresql-concurrency` — long transactions, `xmin` horizon, locks and wait events behind vacuum pressure.
 - `postgresql-schema` — storage parameters, partitioning and index maintenance that change bloat and rewrite cost.
 - `postgresql-queries` — plan regressions after statistics, configuration or upgrade changes.
+- `dbgate` and the PostgreSQL-native pgAdmin client — administration interfaces only; see [Administration clients](references/sources.md) for the client-versus-capability boundary.
 - `database` — technology-neutral persistence rules.
 - `reliability` and `reliability-incident-response` — targets, failure policy and live recovery; `database-reliability` covers cross-engine method.
 - `database-security` — backup encryption, retention and access classification.

@@ -37,6 +37,24 @@ Fill this row before selecting a type. If a cell is unknown, measure or ask; do 
 
 Choose the type whose native commands match the reads. A hash is usually better than a serialized JSON string when one field changes often. A sorted set is better than a hash plus application sorting when ranking is the primary read. A stream is better than a list when consumers need acknowledgement and replay.
 
+## JSON documents versus hashes
+
+| Need | Hash | JSON |
+|---|---|---|
+| Flat object, field-level reads and writes | Native `HGET`/`HSET`/`HINCRBY` | Possible, but more overhead |
+| Nested objects or arrays | Not supported; flatten or serialize | Native nesting and paths |
+| Update one field | `HSET` one field | `JSON.SET key $.path value` |
+| Per-field lifetime | `HEXPIRE` family on 7.4+ | No per-path TTL; the key expires as a whole |
+| Query by field value | Application-side, or a separate index | Path/JSONPath reads; the Query Engine can index JSON |
+
+Use a hash when the object is flat and fields change independently. Use JSON when the document is nested, callers need path queries, or the Query Engine indexes JSON fields. Both are one key: a huge document of either type is still a big key, and neither gives you a per-element index for free.
+
+## Time series, vector sets and probabilistic structures
+
+- **Time series** (`TS.CREATE`, `TS.ADD`, `TS.RANGE`, `TS.CREATERULE`, `TS.ALTER`): numeric samples with labels, range aggregation and compaction rules. Use it for metrics, not arbitrary event payloads (use a stream). `RETENTION` trims samples but does not expire the key; key TTL and retention are separate controls.
+- **Vector set** (`VADD`, `VSIM`): a standalone type for embedding similarity. The Query Engine's vector index is the alternative when vectors live inside hash or JSON documents and must combine with filters. Choose by whether the vector is the whole object or one field of a document.
+- **Probabilistic structures** (Bloom and Cuckoo filters, count-min sketch, Top-K, t-digest): fixed-memory approximations for membership, frequency, ranking and quantiles. They cannot enumerate members, and a filter's false-positive rate rises as it fills past its configured capacity. Confirm the deployed distribution includes them before modeling around them.
+
 ## Key shape rules
 
 1. **Namespace every key.** Use a consistent delimiter and include environment, tenant, entity, identifier and value version. Example: `prod:t42:order:o-9182:v3`.

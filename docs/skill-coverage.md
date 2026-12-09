@@ -6,10 +6,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 
 | Metric | Count |
 |---|---:|
-| Catalog IDs | 602 |
-| Families | 122 |
-| Capabilities | 480 |
-| Ready | 602 |
+| Catalog IDs | 616 |
+| Families | 123 |
+| Capabilities | 493 |
+| Ready | 616 |
 | Planned | 0 |
 | Priority plans (deeply authored) | 0 |
 | Scoped outlines (anchored, to expand) | 0 |
@@ -24,7 +24,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | full-stack | 37 | 0 | 37 |
 | backend | 81 | 0 | 81 |
 | mobile-desktop | 45 | 0 | 45 |
-| data-persistence | 89 | 0 | 89 |
+| data-persistence | 103 | 0 | 103 |
 | security-identity | 22 | 0 | 22 |
 | product-integrations | 36 | 0 | 36 |
 | testing-quality | 31 | 0 | 31 |
@@ -367,12 +367,14 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `bullmq-operations` — `skills/bullmq-operations`
 - `bullmq-reliability` — `skills/bullmq-reliability`
 - `database` — `skills/database`
+- `clickhouse` — `skills/clickhouse`
 - `database-migrations` — `skills/database-migrations`
 - `database-modeling` — `skills/database-modeling`
 - `database-performance` — `skills/database-performance`
 - `database-reliability` — `skills/database-reliability`
 - `database-security` — `skills/database-security`
 - `database-transactions` — `skills/database-transactions`
+- `dbgate` — `skills/dbgate`
 - `drizzle` — `skills/drizzle`
 - `drizzle-migrations` — `skills/drizzle-migrations`
 - `drizzle-queries` — `skills/drizzle-queries`
@@ -405,16 +407,19 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `object-storage-lifecycle` — `skills/object-storage-lifecycle`
 - `object-storage-providers` — `skills/object-storage-providers`
 - `object-storage-uploads` — `skills/object-storage-uploads`
+- `self-hosted-object-storage` — `skills/self-hosted-object-storage`
 - `orm-patterns` — `skills/orm-patterns`
 - `orm-patterns-mapping` — `skills/orm-patterns-mapping`
 - `orm-patterns-migration` — `skills/orm-patterns-migration`
 - `orm-patterns-querying` — `skills/orm-patterns-querying`
 - `postgresql` — `skills/postgresql`
+- `pgbouncer` — `skills/pgbouncer`
 - `postgresql-concurrency` — `skills/postgresql-concurrency`
 - `postgresql-operations` — `skills/postgresql-operations`
 - `postgresql-queries` — `skills/postgresql-queries`
 - `postgresql-schema` — `skills/postgresql-schema`
 - `postgresql-security` — `skills/postgresql-security`
+- `timescaledb` — `skills/timescaledb`
 - `prisma` — `skills/prisma`
 - `prisma-migrations` — `skills/prisma-migrations`
 - `prisma-operations` — `skills/prisma-operations`
@@ -425,12 +430,20 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `rabbitmq-operations` — `skills/rabbitmq-operations`
 - `rabbitmq-reliability` — `skills/rabbitmq-reliability`
 - `redis` — `skills/redis`
+- `redis-alternatives` — `skills/redis-alternatives`
 - `redis-atomicity` — `skills/redis-atomicity`
 - `redis-caching` — `skills/redis-caching`
 - `redis-data-model` — `skills/redis-data-model`
+- `redis-insight` — `skills/redis-insight`
 - `redis-operations` — `skills/redis-operations`
 - `redis-security` — `skills/redis-security`
+- `redis-om` — `skills/redis-om`
+- `redis-om-clients` — `skills/redis-om-clients`
+- `redis-om-migrations` — `skills/redis-om-migrations`
+- `redis-om-models` — `skills/redis-om-models`
+- `redis-om-queries` — `skills/redis-om-queries`
 - `search` — `skills/search`
+- `redis-search` — `skills/redis-search`
 - `search-design` — `skills/search-design`
 - `search-engines` — `skills/search-engines`
 - `search-relevance` — `skills/search-relevance`
@@ -440,6 +453,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `sqlalchemy-models` — `skills/sqlalchemy-models`
 - `sqlalchemy-queries` — `skills/sqlalchemy-queries`
 - `sqlite` — `skills/sqlite`
+- `libsql` — `skills/libsql`
 - `sqlite-concurrency` — `skills/sqlite-concurrency`
 - `sqlite-design` — `skills/sqlite-design`
 - `sqlite-operations` — `skills/sqlite-operations`

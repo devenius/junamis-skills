@@ -81,6 +81,8 @@ Never enumerate a production keyspace with `KEYS`. Use `SCAN` with a bounded `CO
 
 Prefer one structure that matches the commands. Do not emulate a sorted set with a hash plus application sorting, and do not use a list as an unbounded event log.
 
+For JSON versus hashes, use a hash for flat objects with independently updated fields and JSON for nested documents or path queries. Time series, vector sets and probabilistic structures are also core in Redis 8; match them to the access pattern and confirm the distribution exposes them. TTL is per key for all of these unless a field or member TTL feature applies; see [TTL and expiry](references/ttl-and-expiry.md).
+
 ## Key design
 
 A workable default is `{env}:{tenant}:{entity}:{id}:v{n}`, for example `prod:t42:cart:u987:v1`. Adapt the delimiter to the codebase, but apply it consistently.

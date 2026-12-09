@@ -109,9 +109,20 @@ Also test the failure path: truncate the AOF tail on a copy, confirm `aof-load-t
 ## Version and module compatibility
 
 - A newer Redis generally loads an older RDB/AOF; an older Redis may not load a newer format.
-- Module data types (JSON, search, time series, Bloom) require the module at restore time; a backup without it is incomplete.
+- From Redis 8, bundled modules follow the server version: "Redis X.Y requires modules of version X.Y". Record `INFO server` and `MODULE LIST` (name plus version) together, and do not treat a module version as independently upgradable. A Redis-compatible fork may ship a different module set.
+- Module data types (JSON, search, time series, vector sets, probabilistic) require the module at restore time; a backup without it is incomplete. Managed services may omit, pin or rename modules, so check the provider's module list as well as the live server.
 - Function libraries are stored with the dataset; verify `FUNCTION LIST` after restore.
 - Restoring into a different major version is a migration, not a routine restore. Test commands, modules and clients.
+
+## RDB/AOF portability across Redis and Valkey
+
+An RDB file is an engine-specific serialization, not a portable dump. Redis and Valkey have diverged: secondary analyses checked against the source trees report that Redis 7.4+ writes an RDB that Valkey refuses, while Valkey 9 writes a `VALKEY080` RDB that Redis refuses. AOF is a command log, so replay fails on any command, module or argument the target does not implement.
+
+- Do not prove a backup by restoring it into a different engine. A cross-engine restore is a migration: inventory commands and modules, pick a compatible target version, test on a disposable instance and keep a rollback.
+- Check `MODULE LIST` and `FUNCTION LIST` on both sides, and compare the RDB/AOF version banners before copying data.
+- The fork comparison (licence, maintenance, feature gaps) belongs to `redis-alternatives`; this reference covers only backup and restore portability.
+
+These interoperability statements are secondary and version-specific; re-test with the exact engine and module versions before relying on them.
 
 ## Failure patterns
 
@@ -131,5 +142,7 @@ Also test the failure path: truncate the AOF tail on a copy, confirm `aof-load-t
 - Redis, *INFO*, *BGSAVE*, *BGREWRITEAOF*, *LASTSAVE*, *BACKUP START/LIST/SEAL/CLEANUP* and *CONFIG SET* command reference (checked 2026-12-07): https://redis.io/docs/latest/commands/
 - Redis, *Redis replication* (checked 2026-12-07): https://redis.io/docs/latest/operate/oss_and_stack/management/replication/
 - Redis releases, 8.12.1 latest stable on 2026-12-04 (checked 2026-12-07): https://github.com/redis/redis/releases
+- Redis, *Module lifecycle* (Redis 8 bundled modules follow the server version) — https://redis.io/docs/latest/operate/oss_and_stack/stack-with-enterprise/modules-lifecycle/ — accessed 2026-12-09.
+- RDB interoperability, secondary analyses checked against source trees: https://cloud.layerbase.com/blog/redis-vs-valkey and https://www.ajayk.sh/blog/redis-vs-valkey-2026 — accessed 2026-12-09. Re-test before migrating.
 
 Version note: multi-part AOF is 7.0+; the `BACKUP` family and `preload-file` are 8.10+. Managed services often replace file-level backup with a provider snapshot; use the provider restore procedure and test it the same way.

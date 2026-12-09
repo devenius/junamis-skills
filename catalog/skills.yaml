@@ -5337,6 +5337,22 @@ skills:
       - database-reliability
       - database-security
       - database-transactions
+      - dbgate
+      - clickhouse
+    external_recommendations: []
+  - id: clickhouse
+    kind: capability
+    category: data-persistence
+    family: database
+    status: ready
+    path: skills/clickhouse
+    scope: Design and operate ClickHouse MergeTree schemas, ingestion, materialized views and replication.
+    related:
+      - database
+      - database-modeling
+      - database-performance
+      - sql
+    capabilities: []
     external_recommendations: []
   - id: database-migrations
     kind: capability
@@ -5427,6 +5443,24 @@ skills:
       - reliability
       - security
       - sql
+    capabilities: []
+    external_recommendations: []
+  - id: dbgate
+    kind: capability
+    category: data-persistence
+    family: database
+    status: ready
+    path: skills/dbgate
+    scope: Administer multiple database engines with DbGate across desktop, web and Docker, with least-privilege roles, TLS and safe production workflows.
+    related:
+      - database
+      - database-security
+      - postgresql-operations
+      - mysql-operations
+      - mongodb-operations
+      - redis-operations
+      - sqlite-operations
+      - object-storage-providers
     capabilities: []
     external_recommendations: []
   - id: drizzle
@@ -5818,6 +5852,7 @@ skills:
       - object-storage-lifecycle
       - object-storage-delivery
       - object-storage-providers
+      - self-hosted-object-storage
     external_recommendations:
       - cloudflare-official
   - id: object-storage-delivery
@@ -5874,6 +5909,20 @@ skills:
       - cloud
       - object-storage
       - security
+    capabilities: []
+    external_recommendations: []
+  - id: self-hosted-object-storage
+    kind: capability
+    category: data-persistence
+    family: object-storage
+    status: ready
+    path: skills/self-hosted-object-storage
+    scope: Choose and operate self-hosted S3-compatible storage such as SeaweedFS, Garage or archived MinIO with durability and backup plans.
+    related:
+      - object-storage
+      - object-storage-providers
+      - cloudflare-storage
+      - docker-compose
     capabilities: []
     external_recommendations: []
   - id: orm-patterns
@@ -5943,8 +5992,25 @@ skills:
       - postgresql-concurrency
       - postgresql-security
       - postgresql-operations
+      - pgbouncer
+      - timescaledb
     external_recommendations:
       - supabase-postgres
+  - id: pgbouncer
+    kind: capability
+    category: data-persistence
+    family: postgresql
+    status: ready
+    path: skills/pgbouncer
+    scope: Operate PgBouncer pooling modes, authentication, TLS, sizing and failure handling for PostgreSQL.
+    related:
+      - postgresql
+      - postgresql-operations
+      - backend-data-access
+      - prisma-operations
+      - sqlalchemy-queries
+    capabilities: []
+    external_recommendations: []
   - id: postgresql-concurrency
     kind: capability
     category: data-persistence
@@ -6013,6 +6079,20 @@ skills:
       - database-performance
       - postgresql
       - sql
+    capabilities: []
+    external_recommendations: []
+  - id: timescaledb
+    kind: capability
+    category: data-persistence
+    family: postgresql
+    status: ready
+    path: skills/timescaledb
+    scope: Model time-series data with TimescaleDB hypertables, continuous aggregates, compression and retention.
+    related:
+      - postgresql
+      - postgresql-schema
+      - postgresql-operations
+      - database-modeling
     capabilities: []
     external_recommendations: []
   - id: prisma
@@ -6160,6 +6240,24 @@ skills:
       - redis-atomicity
       - redis-operations
       - redis-security
+      - redis-insight
+      - redis-alternatives
+    external_recommendations: []
+  - id: redis-alternatives
+    kind: capability
+    category: data-persistence
+    family: redis
+    status: ready
+    path: skills/redis-alternatives
+    scope: Select or migrate among Redis-compatible engines such as Valkey, Dragonfly, KeyDB and Garnet, accounting for licenses and module gaps.
+    related:
+      - redis
+      - redis-operations
+      - redis-security
+      - redis-data-model
+      - redis-search
+      - database
+    capabilities: []
     external_recommendations: []
   - id: redis-atomicity
     kind: capability
@@ -6203,6 +6301,20 @@ skills:
       - security
     capabilities: []
     external_recommendations: []
+  - id: redis-insight
+    kind: capability
+    category: data-persistence
+    family: redis
+    status: ready
+    path: skills/redis-insight
+    scope: Deploy and secure Redis Insight for exploration and diagnostics without exposing credentials or administering the server through it.
+    related:
+      - redis
+      - redis-operations
+      - redis-security
+      - redis-om
+    capabilities: []
+    external_recommendations: []
   - id: redis-operations
     kind: capability
     category: data-persistence
@@ -6231,6 +6343,81 @@ skills:
       - security
     capabilities: []
     external_recommendations: []
+  - id: redis-om
+    kind: framework
+    category: data-persistence
+    family: redis-om
+    status: ready
+    path: skills/redis-om
+    scope: Map objects to Redis Hash/JSON, declare indexes and query the Redis Query Engine across the Node, Python, .NET and Spring implementations.
+    related:
+      - redis
+      - redis-data-model
+      - redis-atomicity
+      - orm-patterns
+      - orm-patterns-mapping
+      - python
+      - nodejs
+      - csharp-dotnet
+      - spring-boot-data
+    capabilities:
+      - redis-om-models
+      - redis-om-queries
+      - redis-om-migrations
+      - redis-om-clients
+    external_recommendations: []
+  - id: redis-om-clients
+    kind: capability
+    category: data-persistence
+    family: redis-om
+    status: ready
+    path: skills/redis-om-clients
+    scope: Operate Redis OM connection lifecycles, pooling, retries and tests, and decide between OM, plain clients, Functions/Lua and raw commands.
+    related:
+      - redis-om
+      - redis-atomicity
+      - redis-operations
+    capabilities: []
+    external_recommendations: []
+  - id: redis-om-migrations
+    kind: capability
+    category: data-persistence
+    family: redis-om
+    status: ready
+    path: skills/redis-om-migrations
+    scope: Create, rebuild and migrate Redis OM indexes and data safely, including expand/contract and rollback limits.
+    related:
+      - redis-om
+      - redis-search
+      - database-migrations
+    capabilities: []
+    external_recommendations: []
+  - id: redis-om-models
+    kind: capability
+    category: data-persistence
+    family: redis-om
+    status: ready
+    path: skills/redis-om-models
+    scope: Define Redis OM entities, keys, embedded models, field/index options, validation and TTL.
+    related:
+      - redis-om
+      - redis
+      - redis-data-model
+    capabilities: []
+    external_recommendations: []
+  - id: redis-om-queries
+    kind: capability
+    category: data-persistence
+    family: redis-om
+    status: ready
+    path: skills/redis-om-queries
+    scope: Write and tune Redis OM repository and fluent queries, filters, sorting, pagination, aggregation and vector search.
+    related:
+      - redis-om
+      - redis-search
+      - redis-data-model
+    capabilities: []
+    external_recommendations: []
   - id: search
     kind: domain
     category: data-persistence
@@ -6247,6 +6434,23 @@ skills:
       - search-synchronization
       - search-relevance
       - search-engines
+      - redis-search
+    external_recommendations: []
+  - id: redis-search
+    kind: capability
+    category: data-persistence
+    family: search
+    status: ready
+    path: skills/redis-search
+    scope: Model and query the Redis Query Engine with FT.CREATE, FT.SEARCH, FT.AGGREGATE, vector search and index diagnostics.
+    related:
+      - search
+      - search-design
+      - search-engines
+      - redis-data-model
+      - redis-om
+      - redis-insight
+    capabilities: []
     external_recommendations: []
   - id: search-design
     kind: capability
@@ -6376,6 +6580,21 @@ skills:
       - sqlite-design
       - sqlite-concurrency
       - sqlite-operations
+      - libsql
+    external_recommendations: []
+  - id: libsql
+    kind: capability
+    category: data-persistence
+    family: sqlite
+    status: ready
+    path: skills/libsql
+    scope: Use the libSQL SQLite fork in embedded, server and replica modes, including auth, vector search and Turso naming boundaries.
+    related:
+      - sqlite
+      - sqlite-operations
+      - sqlite-concurrency
+      - drizzle
+    capabilities: []
     external_recommendations: []
   - id: sqlite-concurrency
     kind: capability

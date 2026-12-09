@@ -32,6 +32,8 @@ Load when a recommendation depends on a Redis version, a default, a topology gua
 | Eviction policies | `noeviction`, `allkeys-lru/lfu/lrm/random`, `volatile-lru/lfu/lrm/random/ttl` | https://redis.io/docs/latest/develop/reference/eviction/ |
 | Volatile fallback | `volatile-*` behaves like `noeviction` when no key has a TTL | https://redis.io/docs/latest/develop/reference/eviction/ |
 | Expiry model | Passive on access plus active sampling; replicas wait for the master's synthesized `DEL` | https://redis.io/docs/latest/commands/expire/ |
+| Redis OM is a mapper, not a client | Four implementations (Node 0.4.7, 2024-10-24; Python 1.2.0, 2026-10-01; .NET 1.3.0; Spring 2.0.10, checked 2026-12-09) map objects to Hash/JSON, declare indexes and query the Query Engine; each depends on a plain client | https://redis.io/docs/latest/develop/clients/om-clients |
+| Functions vs `EVAL` | Functions (Redis 7+) are persistent, replicated and AOF-persisted with `FCALL`/`FCALL_RO`; `EVAL` scripts are ephemeral and must be reloaded after a restart, `SCRIPT FLUSH` or failover | https://redis.io/docs/latest/develop/programmability/functions-intro/ |
 
 The check date is when the page was read, not when the behaviour shipped. Cite the release date separately when the distinction matters. Managed providers can be several minors behind and can disable commands; the provider contract wins.
 
@@ -103,3 +105,5 @@ A docs citation supports a command contract or a documented default. It does not
 - Redis documentation, "HEXPIRE" — https://redis.io/docs/latest/commands/hexpire/ — accessed 2026-12-07.
 - Redis documentation, "Redis data types" — https://redis.io/docs/latest/develop/data-types/ — accessed 2026-12-07.
 - Redis documentation, node-redis client guide (connection, TLS, reconnect and command API) — https://redis.io/docs/latest/develop/clients/nodejs/ — accessed 2026-12-07.
+- Redis documentation, Redis OM client overview (mapper over JSON/Search, not a client; implementations and their client dependencies) — https://redis.io/docs/latest/develop/clients/om-clients — accessed 2026-12-09.
+- Redis documentation, "Redis functions introduction" (persistence, replication, `FCALL`/`FCALL_RO`, cluster loading) and "Scripting with Lua" (`EVAL` ephemerality) — https://redis.io/docs/latest/develop/programmability/functions-intro/ , https://redis.io/docs/latest/develop/programmability/eval-intro/ — accessed 2026-12-09.

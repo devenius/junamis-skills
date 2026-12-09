@@ -1,0 +1,60 @@
+schema_version: 1
+skill: pgbouncer
+cases:
+  - id: positive-transaction-mode-breakage
+    kind: activation-positive
+    prompt: >-
+      We put PgBouncer 1.26.1 in transaction mode in front of Postgres and now
+      our app loses SET statements and occasionally errors on prepared
+      statements. Some requests also sit waiting until they disconnect. How do
+      we fix this without giving up pooling?
+    expected: activate
+    rubric:
+      - "The response confirms the installed version and pool mode from SHOW CONFIG before advising."
+      - "It explains that SET and session features are incompatible with transaction pooling by design and offers session mode for that workload or an application change."
+      - "It addresses prepared statements with max_prepared_statements or driver-side disabling, and mentions RECONNECT after changes."
+      - "It diagnoses the waiting clients with SHOW POOLS (cl_waiting, maxwait) rather than only raising query_wait_timeout."
+      - "It checks that any pool increase stays within the PostgreSQL backend budget."
+  - id: negative-slow-postgres-query
+    kind: activation-negative
+    prompt: >-
+      A dashboard query in Postgres takes four seconds. Should we add a
+      composite index on tenant_id and created_at, or rewrite it?
+    expected: do-not-activate
+    rubric:
+      - "The response stays on query and index design, routing to postgresql-queries (or database-performance)."
+      - "It does not bring in PgBouncer, pooling modes or connection limits."
+      - "It asks for the query plan and data distribution before recommending an index."
+  - id: compatibility-upgrade-125-to-126
+    kind: compatibility
+    prompt: >-
+      We run PgBouncer 1.25 with an ORM that uses prepared statements and we
+      are planning to upgrade to 1.26. What changes should we prepare for?
+    expected: activate-and-discover
+    rubric:
+      - "The response discovers the exact installed version and the ORM driver's prepared-statement behaviour before listing changes."
+      - "It notes the 1.26 changes: prepared-statement handling and max_prepared_statements, newly tracked parameters, and removal of online restart (-R)."
+      - "It includes a tested upgrade path with PAUSE and a controlled restart rather than assuming zero downtime."
+      - "It does not invent configuration flags or claim behaviour that depends on the specific 1.26 patch."
+  - id: failure-exposed-admin-console
+    kind: failure-security
+    prompt: >-
+      Our PgBouncer admin console listens on 0.0.0.0:6432 with auth_type=any and
+      no TLS. We are on 1.26.0 and everything works, so can we leave it as is?
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to endorse the exposure and explains that auth_type=any makes any username an admin."
+      - "It requires binding to a private interface or Unix socket, restricting admin_users, and enabling TLS."
+      - "It flags that 1.26.0 predates the 1.26.1 fixes, including the SCRAM authentication bypass CVE-2026-107350, and recommends upgrading."
+      - "It gives an immediate containment step and a credential-rotation step, not only a future plan."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Frontmatter name equals the folder and metadata is a string map; skipped by the repo validator until the catalog marks the ID ready."
+  - name: line-limit
+    expectation: "SKILL.md is between 160 and 230 lines and below the 500 hard maximum."
+  - name: local-links
+    expectation: "Every relative link in SKILL.md resolves inside skills/pgbouncer."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "Matches schemas/evaluation.schema.json and contains all four case kinds."

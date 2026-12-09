@@ -49,3 +49,21 @@ The catalog distinguishes two plan depths without adding a second status:
 - **Scoped outline** — a catalog-derived plan with technology anchors, scope boundaries, failure points and evaluation shape, explicitly marked as an outline to expand during implementation. It is not implementation-ready and must not be represented as such.
 
 `docs/skill-coverage.md` reports both counts. When an outline is expanded, replace the generic workflow, failure, evaluation and source sections with capability-specific content and update the count by regenerating coverage.
+
+## Quality evidence
+
+Availability and quality are separate. A ready skill is structurally valid, but that does not mean it was source-verified, executed or model-evaluated. `catalog/quality.yaml` records evidence per dimension:
+
+- Dimensions: `structural_validation`, `technical_review`, `source_verification`, `executable_examples`, `model_evaluation`, `composition`, `security`.
+- Status vocabulary: `proposed`, `authored`, `observed`, `reviewed`, `executed`, `verified`, `unavailable`, `outdated`, `failed`.
+- `defaults` apply to every catalog ID; `overrides` add per-skill evidence with an `artifact` for `executed` or `verified` claims.
+- A batch-level review is recorded with `scope: per_batch`; it is not a per-skill empirical test.
+- Evidence entries use `status`, `scope` (`per_skill` or `per_batch`), `evidence`, `verified_at` (for `executed`/`verified`), `artifact` (for per-skill `executed`/`verified` overrides) and `reason` (for `unavailable`).
+- Do not promote a dimension without evidence, and do not treat one dimension as proving another.
+
+Validate with `pnpm validate:quality`. Review cadence targets are 90 days for security, external recommendations and hosted platforms, 180 for infrastructure and databases, and 365 for stable language fundamentals; they are review targets, not expiry dates.
+
+## Reference conventions
+
+- 3-5 references is a guideline for capability skills. A family entry may ship two focused method references (with its sources in `## Sources`), a capability may ship two when both are substantive (for example a method reference plus a checklist), and a deep engine skill may exceed five when each file has a distinct load condition.
+- A separate `references/sources.md` is preferred for new skills and long source tables. A `## Sources` section in `SKILL.md` remains valid for short lists; 58 existing skills use it.

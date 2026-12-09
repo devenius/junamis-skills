@@ -8,7 +8,7 @@
 |---|---|
 | `skills/<id>/` | Ready, independently usable first-party skills. |
 | `plans/skills/<id>/` | Real implementation plans for planned IDs. Not discoverable as skills. |
-| `catalog/` | Static metadata: categories, all skill IDs, aliases, external recommendations, generated ready manifest. |
+| `catalog/` | Static metadata: categories, all skill IDs, aliases, external recommendations, quality evidence, generated ready manifest. |
 | `schemas/` | Strict JSON Schemas for catalog, plans and evaluations. |
 | `templates/` | Non-discoverable authoring templates. |
 | `docs/` | Architecture, authoring, composition, recommendations, migration and coverage. |

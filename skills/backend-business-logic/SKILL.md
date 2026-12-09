@@ -187,7 +187,7 @@ Complete when the invariant is stated and enforced in one place, the use case ha
 
 ## Related first-party skills
 
-Load only what the task needs. Planned cross-domain skills are marked `(planned)`; batch siblings are ready.
+Load only what the task needs. Planned cross-domain skills are marked `(planned)`.
 
 | Skill | Load when | Boundary |
 |---|---|---|

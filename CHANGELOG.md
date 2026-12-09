@@ -4,7 +4,14 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- `catalog/quality.yaml` with a `validate:quality` validator and tests, separating availability from structural, review, source, execution, model, composition and security evidence.
+
 ### Changed
+
+- Corrected stale batch-readiness wording in six skills and tightened the refactor inventory wording.
+
 
 - **Breaking:** `junamis-skills` is now a standalone, first-party Agent Skills library. The installer, orchestration runtime, agent definitions, communication center, design registry, permission compiler, provider integration, external installer and publish/release automation are removed from this branch.
 - The repository is consumed directly from a Git checkout. Ready skills are copied individually; there is no consumer resolver or installation service.

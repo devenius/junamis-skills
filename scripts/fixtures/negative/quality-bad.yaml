@@ -1,0 +1,27 @@
+schema_version: 1
+# Negative fixture: must fail quality validation.
+# - unknown dimension
+# - invalid scope
+# - verified default without verified_at
+# - reviewed default without evidence
+# - unavailable default without reason
+# - override for a skill that does not exist
+# - duplicate override
+# - verified override without artifact
+dimensions: [structural_validation, technical_review, composition, invented_dimension]
+status_values: [reviewed, verified, unavailable]
+defaults:
+  structural_validation:
+    status: verified
+    scope: per_skil
+  technical_review:
+    status: reviewed
+  composition:
+    status: unavailable
+overrides:
+  - id: not-a-real-skill
+    structural_validation:
+      status: verified
+  - id: not-a-real-skill
+    technical_review:
+      status: reviewed

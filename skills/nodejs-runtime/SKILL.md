@@ -180,8 +180,8 @@ Do not claim a test passed unless it ran on the stated line.
 If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance. This capability is independently usable: `nodejs` is optional context, not a prerequisite.
 
 - `nodejs` — parent family. Load when the runtime line, module system or child selection is unresolved.
-- `nodejs-packaging` — load when the failure is resolution, `exports` or ESM/CJS, not runtime scheduling. Delivered in the same batch; use the family fallback if it is unavailable.
-- `nodejs-performance` — load when a heap profile, CPU profile, load test or capacity measurement is required. Delivered in the same batch; use the family fallback if it is unavailable.
+- `nodejs-packaging` — load when the failure is resolution, `exports` or ESM/CJS, not runtime scheduling.
+- `nodejs-performance` — load when a heap profile, CPU profile, load test or capacity measurement is required.
 - `javascript` / `javascript-language`: promise, iterator, closure and error-propagation semantics.
 - `javascript-server-runtime`: portable server I/O and cancellation patterns across runtimes.
 - `backend-resilience`: timeout, retry and circuit-breaker policy above the runtime.

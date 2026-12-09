@@ -6,10 +6,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 
 | Metric | Count |
 |---|---:|
-| Catalog IDs | 617 |
-| Families | 123 |
-| Capabilities | 494 |
-| Ready | 617 |
+| Catalog IDs | 626 |
+| Families | 124 |
+| Capabilities | 502 |
+| Ready | 626 |
 | Planned | 0 |
 | Priority plans (deeply authored) | 0 |
 | Scoped outlines (anchored, to expand) | 0 |
@@ -26,7 +26,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | mobile-desktop | 45 | 0 | 45 |
 | data-persistence | 103 | 0 | 103 |
 | security-identity | 22 | 0 | 22 |
-| product-integrations | 36 | 0 | 36 |
+| product-integrations | 45 | 0 | 45 |
 | testing-quality | 31 | 0 | 31 |
 | infrastructure-devops | 78 | 0 | 78 |
 | developer-tooling | 18 | 0 | 18 |
@@ -509,6 +509,15 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `email-delivery` — `skills/email-delivery`
 - `email-operations` — `skills/email-operations`
 - `email-security` — `skills/email-security`
+- `medusa` — `skills/medusa`
+- `medusa-admin` — `skills/medusa-admin`
+- `medusa-api` — `skills/medusa-api`
+- `medusa-commerce` — `skills/medusa-commerce`
+- `medusa-modules` — `skills/medusa-modules`
+- `medusa-operations` — `skills/medusa-operations`
+- `medusa-order-lifecycle` — `skills/medusa-order-lifecycle`
+- `medusa-storefront` — `skills/medusa-storefront`
+- `medusa-workflows` — `skills/medusa-workflows`
 - `notifications` — `skills/notifications`
 - `notifications-delivery` — `skills/notifications-delivery`
 - `notifications-design` — `skills/notifications-design`

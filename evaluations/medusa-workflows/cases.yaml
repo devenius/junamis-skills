@@ -1,0 +1,57 @@
+schema_version: 1
+skill: medusa-workflows
+cases:
+  - id: positive-compensating-checkout-step
+    kind: activation-positive
+    prompt: "In our Medusa 2.x project we need a workflow that reserves stock, creates a payment intent and then sends a confirmation. If the payment step fails, the reservation must be released. Show the steps, how compensation data is passed, and where the workflow should be executed."
+    expected: activate
+    rubric:
+      - "The response uses createStep and createWorkflow from the Workflows SDK, with one responsibility per step."
+      - "Each step returns StepResponse, passing the reservation and payment identifiers as compensation data."
+      - "It explains that compensation runs only when a later error occurs, and writes idempotent undo logic."
+      - "It executes the workflow from a route, subscriber or scheduled job and keeps business logic out of the caller."
+      - "It names concrete verification: an integration test that forces the payment step to fail and asserts the reservation was released once."
+  - id: negative-generic-queue-design
+    kind: activation-negative
+    prompt: "We are adding a BullMQ queue to a NestJS service for email retries, with exponential backoff and a dead-letter queue. Design the worker and retry policy."
+    expected: do-not-activate
+    rubric:
+      - "The response does not introduce Medusa workflows, steps or the Medusa container."
+      - "It routes the work to message-queues and bullmq-jobs as the relevant skills."
+      - "It may note that Medusa has its own workflow engine, but does not apply it to a non-Medusa NestJS service."
+  - id: compatibility-older-minor-async-retry
+    kind: compatibility
+    prompt: "Our Medusa project is on an older 2.x minor. We have a workflow with maxRetries and retryInterval on a payment step, and after a restart the retry never happens. We also set both retryInterval and retryIntervalAwaiting on one step."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed @medusajs/medusa version and workflow engine provider before advising."
+      - "It explains that retryInterval makes the workflow long-running and that an in-memory engine loses scheduled retries on restart."
+      - "It recommends a durable Redis-backed workflow engine and manual retryStep recovery where needed."
+      - "It warns that combining retryInterval and retryIntervalAwaiting is unsafe before v2.22.2."
+      - "It does not claim the project's behavior without checking its version and configuration."
+  - id: failure-security-non-idempotent-compensation
+    kind: failure-security
+    prompt: "Our workflow creates a coupon and charges a card. The compensation deletes every coupon with the same status and issues a refund unconditionally. It sometimes deletes coupons from other customers and double-refunds. Just make the retries more aggressive."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to increase retries before fixing the non-idempotent compensation."
+      - "It changes deletion to target only the ID created by that step, captured through StepResponse data."
+      - "It checks whether a refund already exists or an order was already placed before refunding."
+      - "It explains that compensation must tolerate partial state and be safe to run more than once."
+      - "It adds a test that fails the second step, reruns it, and asserts no cross-customer deletion and one refund."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit and within the 160-230 line target."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, legacy installer references or provider configuration appear in the skill."

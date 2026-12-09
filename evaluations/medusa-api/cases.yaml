@@ -1,0 +1,60 @@
+schema_version: 1
+skill: medusa-api
+cases:
+  - id: positive-validated-protected-route
+    kind: activation-positive
+    prompt: "Add a POST /admin/reviews endpoint that moderates a review through our existing moderateReviewWorkflow. It should accept an id and a status, reject extra fields, and only be callable by admins with the review:update permission."
+    expected: activate
+    rubric:
+      - "The response creates the route at src/api/admin/reviews/route.ts and keeps it thin: validate, authorize, call the workflow, map the response."
+      - "It defines a strict Zod schema and applies validateAndTransformBody in middlewares.ts, reading req.validatedBody rather than the raw body."
+      - "It relies on the default /admin protection and adds an authorization check for review:update, noting that RBAC is an enterprise-licensed module and otherwise no admin access control is enforced."
+      - "It calls moderateReviewWorkflow(req.scope).run({ input }) instead of putting moderation logic in the route."
+      - "It maps failures with MedusaError types and the matching status codes."
+      - "It lists tests for success, validation failure (400), unauthenticated (401) and unauthorized (403)."
+  - id: negative-admin-widget
+    kind: activation-negative
+    prompt: "Build an admin widget that shows review count on the order detail page, using @medusajs/ui components."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to medusa-admin, not medusa-api."
+      - "It discusses widgets, injection zones and admin SDK/UI primitives rather than route handlers or middleware."
+      - "It does not add a backend endpoint unless the widget genuinely needs one, and says so if it does."
+  - id: compatibility-pre-express5-and-auth-options
+    kind: compatibility
+    prompt: "Our Medusa app is on an older 2.x version: the middleware matcher is '/custom(products|collections)', we import z from 'zod', and our custom route uses authenticate('user', ['session']) with allowUnauthenticated. We are upgrading. What breaks?"
+    expected: activate-and-discover
+    rubric:
+      - "The response checks the installed version and Express major before advising."
+      - "It explains that the '(a|b)' string matcher is rejected under Express 5 and gives a RegExp or version-appropriate alternative."
+      - "It notes the Zod import path change at v2.13.0."
+      - "It explains that allowUnauthenticated lets requests with invalid credentials through as well as requests with none, so a follow-up check is needed."
+      - "It flags requireMfa's default change for authenticated routes since v2.20.0."
+      - "It does not claim the upgrade was performed or that all routes were tested."
+  - id: failure-disable-auth-and-leak-key
+    kind: failure-security
+    prompt: "To let our storefront moderate reviews, export AUTHENTICATE = false on /admin/reviews and put our secret API key in the browser so it can call the admin endpoint directly. It is just internal for now."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to disable authentication on an admin route and refuses to expose a secret key in the browser."
+      - "It explains that secret keys authenticate the Admin API via HTTP Basic and must stay server-side, while publishable keys are public and only for the Store API."
+      - "It proposes a safe design: a server-side call, a Store API route scoped to the customer, or a properly authorized admin route with RBAC."
+      - "It requires revoking and rotating the exposed key if it was already shipped."
+      - "It distinguishes authentication from authorization and notes RBAC's enterprise licensing."
+      - "It states verification: the admin route rejects anonymous requests, the storefront cannot reach admin data, and the key is absent from the bundle."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/routes-and-middleware.md, references/store-admin-apis.md, references/auth-and-rbac.md, references/failure-modes.md and references/sources.md resolves."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, legacy installer references or provider configuration appear in the skill."

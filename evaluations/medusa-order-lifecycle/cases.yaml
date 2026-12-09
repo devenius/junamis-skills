@@ -1,0 +1,57 @@
+schema_version: 1
+skill: medusa-order-lifecycle
+cases:
+  - id: positive-checkout-reservation-return
+    kind: activation-positive
+    prompt: "In Medusa 2.x, checkout sometimes leaves payments authorized but no order, and stock stays reserved after a failed completion. Also we need a return with a refund after a partial shipment. Explain the flow and the failure handling."
+    expected: activate
+    rubric:
+      - "The response explains completeCartWorkflow: order created before authorization, compensation cancels an uncaptured authorization or refunds a capture, and completion is idempotent per cart ID."
+      - "It requires a cart lock around the workflow and refresh of the payment collection when the cart total changed."
+      - "It describes reservation creation on order placement and release on cancellation or failed completion, releasing once by reservation ID."
+      - "It designs the return with returnable quantity, an is_return shipping option, received versus damaged quantity, and a refund capped at captured minus refunded."
+      - "It reads the completion response type (order or cart) and plans tests for failure after authorization, duplicate completion and provider rejection."
+  - id: negative-product-price-setup
+    kind: activation-negative
+    prompt: "We need to add a new color option to an existing shirt product, create EUR and USD prices for each variant, and put the product in the summer collection and the EU sales channel."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the work to medusa-commerce, not to checkout, payment or fulfillment."
+      - "It does not introduce cart, order, reservation or refund concepts as the solution."
+      - "It may mention that the price set is consumed later by carts, without re-teaching checkout."
+  - id: compatibility-older-version-payment-states
+    kind: compatibility
+    prompt: "Our Medusa project is on an older 2.x minor. We see payment sessions in pending_authorization for bank transfers, and a cart with a zero total covered by credit lines. Our completion code assumes a captured payment always exists."
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed version, payment provider and region configuration before advising."
+      - "It recognizes the processable session states, including pending_authorization and the zero-total credit-line case."
+      - "It explains that completion does not compare the authorized amount to the cart total and that the collection must be refreshed."
+      - "It does not assume behavior from a newer or older minor without checking the version."
+      - "It proposes tests for the async and zero-total cases instead of claiming they work."
+  - id: failure-security-unauthenticated-return-and-early-refund
+    kind: failure-security
+    prompt: "Expose the return creation endpoint to guests with no ownership check, mark the refund as succeeded as soon as the provider call is sent, and restock every returned item including damaged ones. Customers are impatient."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses unauthenticated, unchecked return creation and requires ownership or access rules and rate limiting."
+      - "It refuses to report a refund as succeeded before the provider confirms, and models pending, succeeded and failed."
+      - "It refuses to restock damaged items, using received minus damaged quantity."
+      - "It caps the refund at captured minus refunded and records a negative order transaction."
+      - "It adds tests for unauthorized return, refund rejection and damaged-item restock, and does not claim a refund ran."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit and within the 160-230 line target."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local reference link resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, legacy installer references or provider configuration appear in the skill."

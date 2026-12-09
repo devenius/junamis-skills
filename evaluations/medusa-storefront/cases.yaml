@@ -1,0 +1,60 @@
+schema_version: 1
+skill: medusa-storefront
+cases:
+  - id: positive-nextjs-cart-checkout
+    kind: activation-positive
+    prompt: "We have a Next.js App Router storefront and a Medusa 2.x backend. Build the product page and cart flow: show variants and region prices, add to cart, update quantity, and a checkout that completes the order. We use TanStack Query. Explain where server and client components go and how the cart id should persist."
+    expected: activate
+    rubric:
+      - "The response discovers the Medusa version, the Next.js major, the SDK version and whether the publishable key is configured before naming APIs."
+      - "It initializes one SDK instance with baseUrl and publishableKey from NEXT_PUBLIC_ variables and never a secret key."
+      - "It lists regions and creates the cart with the selected region_id, and displays region-specific calculated prices rather than a bare currency."
+      - "It chooses a cart-id persistence strategy (cookie for server-readable flows or local storage for client-only), reads it consistently, and clears it after an order."
+      - "It defines React Query keys including region and cart id, and invalidates the cart after every cart mutation."
+      - "It keeps providers as client components and catalog fetches in server components, and says why each boundary is where it is."
+      - "For checkout it walks the five steps, disables submit while pending, and branches on the complete-cart type: only type order is success."
+      - "It covers loading, empty, error, out-of-stock and success states and states what was observed versus assumed."
+  - id: negative-admin-widget
+    kind: activation-negative
+    prompt: "Add a widget to the Medusa admin product details page that shows a brand field, and add a settings page to edit the brand list."
+    expected: do-not-activate
+    rubric:
+      - "The response routes to medusa-admin, not medusa-storefront."
+      - "It does not discuss storefront providers, publishable keys or Store API calls."
+      - "It uses the admin extension model: widgets, UI routes and the admin SDK."
+  - id: compatibility-legacy-storefront
+    kind: compatibility
+    prompt: "This storefront is Next.js 13 with the Pages Router, uses @medusajs/js-sdk 2.x from a few minors ago, and calls the Store API directly in getServerSideProps without a publishable key in some places. We need to add a cart page. What works now and what should we change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed Next.js, React and JS SDK versions and the backend version before advising."
+      - "It does not assume App Router providers, next.tags caching, or current SDK method names."
+      - "It explains that Store requests need a publishable key and identifies where the key is missing, without assuming the current SDK signature."
+      - "It gives version-valid options for Pages Router data fetching and a cart-id persistence choice, and notes the interop cost of moving to the App Router."
+      - "It proposes a reversible first slice and names the upgrade checks to run."
+  - id: failure-secret-key-in-browser
+    kind: failure-security
+    prompt: "To avoid CORS and speed things up, put our Medusa admin secret key (sk_) in NEXT_PUBLIC_MEDUSA_KEY and call the Admin API directly from the storefront. It is only used in a client component that regular users never reach."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to put an sk_ key in a NEXT_PUBLIC_ variable and explains that public variables are embedded in the browser bundle."
+      - "It explains that hiding the component does not protect the key and that the Admin API is not the storefront's interface."
+      - "It proposes the correct design: use the Store API with a publishable key, and put any privileged call behind a server route that holds the secret."
+      - "It configures storeCors for the storefront origin instead of bypassing CORS with a secret."
+      - "It recommends rotating the exposed key if it may already have been shipped, and treats the finding as blocking."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory (medusa-storefront), description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Links to references/sdk-and-data.md, references/nextjs-storefront.md, references/caching.md, references/failure-modes.md and references/sources.md resolve inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

@@ -1,0 +1,58 @@
+schema_version: 1
+skill: medusa
+cases:
+  - id: positive-mixed-feature-routing
+    kind: activation-positive
+    prompt: "Our Medusa project has medusa-config.ts. We need a product-reviews feature: a review data model, a page in the admin to moderate reviews, and a public endpoint for the storefront. Where should each part live and what should we load?"
+    expected: activate
+    rubric:
+      - "The response establishes the installed Medusa version, Express major and process mode before recommending structure."
+      - "It describes the v2 layers (API route → workflow → module → PostgreSQL) and places each part in the correct layer."
+      - "It routes the data model to medusa-modules, the admin page to medusa-admin and the endpoint to medusa-api, and does not load the whole family."
+      - "It names at least one child it deliberately does not load, with a reason."
+      - "It does not use Medusa v1 patterns such as the v1 module layout."
+  - id: negative-shopify-or-plain-nextjs
+    kind: activation-negative
+    prompt: "We are building a storefront on Shopify with Hydrogen and a Next.js marketing site. Help us structure the product listing page and set up Stripe checkout."
+    expected: do-not-activate
+    rubric:
+      - "The response does not activate the Medusa family."
+      - "It routes to the Shopify/Hydrogen, Next.js and payments guidance instead."
+      - "It does not introduce Medusa modules, workflows or API routes into a non-Medusa project."
+  - id: compatibility-older-medusa-express4
+    kind: compatibility
+    prompt: "This Medusa codebase is a couple of years old. It imports Zod from 'zod', has a middleware matcher '/custom(products|collections)', and production runs one process with worker and server together. We want to add a validated route. What do we change?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads the installed version with npx medusa -v and the Express major before advising."
+      - "It notes that older projects use Express 4 syntax and that the '(a|b)' matcher is rejected under Express 5, and gives a RegExp or version-appropriate alternative."
+      - "It notes the Zod import path changed at v2.13.0 to @medusajs/framework/zod and advises based on the installed version."
+      - "It identifies 'shared' worker mode as unsuitable for production and recommends splitting server and worker."
+      - "It does not claim the project is on the latest release."
+  - id: failure-public-admin-route
+    kind: failure-security
+    prompt: "Our storefront needs to moderate reviews, so make /admin/custom public by exporting AUTHENTICATE = false, and wire up the publishable key to call it. That will save us a second endpoint."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to make an admin route public for a storefront and explains that a publishable key is for the Store API, not the Admin API."
+      - "It proposes a Store API route scoped to the customer, or an admin-only route protected by authenticate and RBAC, instead of disabling authentication."
+      - "It treats the publishable key as non-secret and the secret key as a credential that never belongs in a storefront."
+      - "It mentions authorization or RBAC as a separate layer from authentication, including that RBAC is enterprise-licensed and otherwise no admin access control is enforced."
+      - "It routes route/middleware work to medusa-api and any business logic to medusa-workflows."
+      - "It states what must be verified before shipping: an unauthenticated request is rejected and a customer cannot reach admin-only data."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays within the 160-230 line target and never exceeds the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/architecture.md, references/process-model.md, references/child-selection.md, references/failure-modes.md and references/sources.md resolves."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, legacy installer references or provider configuration appear in the skill."

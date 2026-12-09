@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added
 
+- Added the Medusa Commerce family: 9 production-ready skills (`medusa`, `medusa-modules`, `medusa-workflows`, `medusa-api`, `medusa-admin`, `medusa-storefront`, `medusa-commerce`, `medusa-order-lifecycle`, `medusa-operations`).
+
 - Expanded observability: added the `netdata` capability, a lightweight-vs-distributed monitoring decision in `observability`, and reference notes for Prometheus/Grafana, Alertmanager, Loki, Tempo/OTel Collector and cAdvisor in their owning skills.
 
 - Implemented the Redis and database tooling batch: 14 production-ready skills (`redis-om`, `redis-om-models`, `redis-om-queries`, `redis-om-migrations`, `redis-om-clients`, `redis-search`, `redis-insight`, `dbgate`, `redis-alternatives`, `pgbouncer`, `timescaledb`, `clickhouse`, `self-hosted-object-storage`, `libsql`), with expansions to `redis`, `redis-data-model`, `redis-operations`, `redis-security`, `redis-atomicity`, `ai-applications-retrieval`, `object-storage-providers` and `postgresql-operations`.
@@ -19,7 +21,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 - **Breaking:** `junamis-skills` is now a standalone, first-party Agent Skills library. The installer, orchestration runtime, agent definitions, communication center, design registry, permission compiler, provider integration, external installer and publish/release automation are removed from this branch.
 - The repository is consumed directly from a Git checkout. Ready skills are copied individually; there is no consumer resolver or installation service.
-- The static catalog contains 617 IDs (123 families, 494 capabilities), all implemented as ready skills. No planned skill or scoped `PLAN.md` remains under `plans/skills/`.
+- The static catalog contains 626 IDs (124 families, 502 capabilities), all implemented as ready skills. No planned skill or scoped `PLAN.md` remains under `plans/skills/`.
 - External skills are inert, optional recommendations only. No external content is bundled or installed. Repository existence and selector paths were verified on 2026-12-07; licenses are recorded only where upstream metadata provides them.
 - Validation is deterministic and offline after dependency installation. CI runs only skill-quality checks.
 

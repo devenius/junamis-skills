@@ -18,7 +18,7 @@ Related skills are advisory. Copy the ones the task needs; a client that has no 
 | Path | Purpose |
 |---|---|
 | `skills/` | 602 ready first-party skills. |
-| `catalog/` | Static metadata for 602 skill IDs, categories, aliases, external recommendations and the generated ready manifest. |
+| `catalog/` | Static metadata for 602 skill IDs, categories, aliases, external recommendations, quality evidence and the generated ready manifest. |
 | `schemas/` | Strict JSON Schemas for catalog, plan and evaluation data. |
 | `templates/` | Non-discoverable authoring templates. |
 | `docs/` | Architecture, authoring, composition, external recommendations, migration, inventory and coverage. |
@@ -60,7 +60,7 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-`pnpm check` runs catalog, skill, plan, evaluation, alias and external validation, the validator tests, generated-file checks, local-link checks, legacy coverage, runtime-coupling checks and the historical-release check. Validation is offline after dependency installation.
+`pnpm check` runs catalog, skill, plan, evaluation, alias, external and quality validation, the validator tests, generated-file checks, local-link checks, legacy coverage, runtime-coupling checks and the historical-release check. Validation is offline after dependency installation.
 
 ## Contributing
 

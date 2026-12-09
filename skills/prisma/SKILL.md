@@ -168,7 +168,7 @@ Complete when the stack is named, the correct child set is justified, the change
 
 ## Related first-party skills
 
-Load only what the task needs. Batch siblings are ready; planned cross-domain skills are marked `(planned)`.
+Load only what the task needs. Planned cross-domain skills are marked `(planned)`.
 
 | Skill | Load when | Boundary |
 |---|---|---|

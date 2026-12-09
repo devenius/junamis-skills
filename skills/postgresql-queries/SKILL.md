@@ -161,7 +161,7 @@ Complete when the first divergent node or access-path cause is identified with q
 
 ## Related first-party skills
 
-Load only what the task needs. Batch siblings are ready; planned cross-domain skills are marked.
+Load only what the task needs. Planned cross-domain skills are marked `(planned)`.
 
 | Skill | Load when | Boundary |
 |---|---|---|

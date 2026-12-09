@@ -1,0 +1,61 @@
+schema_version: 1
+updated: 2026-12-09
+description: >
+  Quality evidence is tracked separately from catalog availability. A ready skill
+  is not automatically technically reviewed, source-verified, executed or modeled.
+  Defaults apply to every catalog ID; overrides record per-skill evidence only.
+dimensions:
+  - structural_validation
+  - technical_review
+  - source_verification
+  - executable_examples
+  - model_evaluation
+  - composition
+  - security
+status_values:
+  - proposed
+  - authored
+  - observed
+  - reviewed
+  - executed
+  - verified
+  - unavailable
+  - outdated
+  - failed
+defaults:
+  structural_validation:
+    status: verified
+    scope: per_skill
+    evidence: "pnpm check covers every ready catalog entry"
+    verified_at: 2026-12-09
+  technical_review:
+    status: reviewed
+    scope: per_batch
+    evidence: "independent technical and repository-integration review for each implementation PR; not a per-skill empirical test"
+  source_verification:
+    status: unavailable
+    scope: per_skill
+    reason: "no per-skill source re-verification record yet; see the audit tiers"
+  executable_examples:
+    status: unavailable
+    scope: per_skill
+    reason: "the L1 executable layer is not implemented"
+  model_evaluation:
+    status: unavailable
+    scope: per_skill
+    reason: "L2 experiments require explicit owner authorization"
+  composition:
+    status: authored
+    scope: per_skill
+    evidence: "family selection tables and the related graph"
+  security:
+    status: reviewed
+    scope: per_batch
+    evidence: "security considerations were part of each batch review"
+overrides: []
+review_cadence_days:
+  security: 90
+  external_recommendations: 90
+  hosted_platforms: 90
+  infrastructure_and_databases: 180
+  language_fundamentals: 365

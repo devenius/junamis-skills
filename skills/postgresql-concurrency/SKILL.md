@@ -158,7 +158,7 @@ Complete when the breaking interleaving is reproduced, the chosen mechanism prev
 
 ## Related first-party skills
 
-Load only what the task needs. Batch siblings are ready; planned cross-domain skills are marked.
+Load only what the task needs. Planned cross-domain skills are marked `(planned)`.
 
 | Skill | Load when | Boundary |
 |---|---|---|

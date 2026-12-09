@@ -37,7 +37,7 @@ export function body(text) {
 }
 export function lineCount(text) { return text.split(/\r?\n/).length; }
 export function loadSchemas() {
-  const names = ['skills','categories','external-skills','aliases','plan-frontmatter','evaluation'];
+  const names = ['skills','categories','external-skills','aliases','plan-frontmatter','evaluation','quality'];
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   const out = {};
   for (const n of names) out[n] = ajv.compile(readJson(abs('schemas', `${n}.schema.json`)));

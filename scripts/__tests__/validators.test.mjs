@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import YAML from 'yaml';
-import { findDuplicateIds, containsRuntimeCoupling, isGenericPlan, hasRequiredSections, SLUG } from '../lib/rules.mjs';
+import { findDuplicateIds, containsRuntimeCoupling, isGenericPlan, hasRequiredSections, SLUG, validateQualityDocument } from '../lib/rules.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const read = (p) => fs.readFileSync(root + p, 'utf8');
@@ -154,4 +154,31 @@ test('integration: catalog validator rejects a duplicate ID', () => {
   const result = runValidator(dir, 'validate-catalog.mjs');
   assert.notEqual(result.status, 0);
   assert.match(result.stderr + result.stdout, /duplicate id/);
+});
+
+test('quality manifest is valid for the current catalog', () => {
+  const quality = YAML.parse(read('catalog/quality.yaml'));
+  const ids = new Set(catalog.skills.map(e => e.id));
+  assert.deepEqual(validateQualityDocument(quality, ids), []);
+});
+
+test('negative fixture: invalid quality document is detected', () => {
+  const fixture = YAML.parse(read('scripts/fixtures/negative/quality-bad.yaml'));
+  const ids = new Set(catalog.skills.map(e => e.id));
+  const errors = validateQualityDocument(fixture, ids);
+  assert.ok(errors.length >= 8, errors.join('; '));
+  for (const expected of ['unknown dimension invented_dimension', 'unknown skill', 'duplicate', 'requires artifact', 'scope must be per_skill or per_batch', 'unavailable requires reason', 'requires verified_at', 'reviewed requires evidence']) {
+    assert.ok(errors.some(e => e.includes(expected)), `${expected} missing from: ${errors.join('; ')}`);
+  }
+});
+
+test('integration: quality validator rejects an unknown skill override', () => {
+  const dir = tempRepo();
+  const file = path.join(dir, 'catalog', 'quality.yaml');
+  const data = YAML.parse(fs.readFileSync(file, 'utf8'));
+  data.overrides.push({ id: 'not-a-real-skill', structural_validation: { status: 'verified', artifact: 'x' } });
+  fs.writeFileSync(file, YAML.stringify(data));
+  const result = runValidator(dir, 'validate-quality.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /not-a-real-skill/);
 });

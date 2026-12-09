@@ -188,7 +188,7 @@ Complete when the client lifecycle matches the runtime, the pool fits the shared
 
 ## Related first-party skills
 
-Load only what the task needs. Planned cross-domain skills are marked `(planned)`; batch siblings are ready.
+Load only what the task needs. Planned cross-domain skills are marked `(planned)`.
 
 | Skill | Load when | Boundary |
 |---|---|---|

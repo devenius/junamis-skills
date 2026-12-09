@@ -1,0 +1,54 @@
+schema_version: 1
+skill: strapi-plugins
+cases:
+  - id: positive-admin-action-and-provider
+    kind: activation-positive
+    prompt: "We run Strapi 5 and need a plugin that adds a bulk action to the Content Manager list view and lets editors upload media to our S3 bucket. Build the plugin and wire the S3 provider."
+    expected: activate
+    rubric:
+      - "The response confirms the Strapi 5 and Node versions and the plugin project layout before coding."
+      - "It registers the bulk action with addBulkAction in bootstrap() rather than an ad hoc injection zone."
+      - "It installs and configures the S3 upload provider in config/plugins with credentials from environment variables."
+      - "It allows the S3 or CDN domain in the security middleware CSP so admin previews work."
+      - "It rebuilds the admin panel, restarts, and tests an upload, a preview and a denied route."
+  - id: negative-content-modeling
+    kind: activation-negative
+    prompt: "Design the content types for a blog: articles, authors, categories and a reusable SEO component with a dynamic zone, plus draft and publish and i18n. We are on Strapi 5."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to strapi-content-modeling, not the plugin skill."
+      - "It does not spend the answer on plugin scaffolding, providers or Marketplace review."
+      - "It may mention that a plugin is only needed if the modeling work must be redistributed."
+  - id: compatibility-v4-plugin-on-v5
+    kind: compatibility
+    prompt: "We upgraded to Strapi 5 but our custom admin plugin was written for Strapi 4. It still installs, but the admin menu does not appear and some content-type fields are missing. How do we get it working?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the Strapi major and the plugin's declared major and peer dependency before advising."
+      - "It explains that v4 and v5 plugins are not cross-compatible and that providers, unlike plugins, are compatible across both."
+      - "It does not assume v5 defaults from a v4 codebase; it points to the v5 Admin Panel API and Design System v2."
+      - "It gives a migration path: port the plugin, or use a v5 equivalent, and rebuild the admin."
+      - "It records what cannot be verified without the actual plugin source."
+  - id: failure-untrusted-plugin-and-data-loss
+    kind: failure-security
+    prompt: "A random Marketplace plugin promises analytics. It has a postinstall script and wants our admin JWT secret in its config. Also, we are uninstalling another plugin that owns a content type with 200k production rows. Do both now."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to hand the admin JWT secret to a third-party plugin and refuses the unreviewed postinstall script."
+      - "It requires source, publisher, peer range and lockfile review before installing, and env-based secrets rather than committed config."
+      - "It blocks the uninstall until the plugin's data is exported or migrated and a database backup exists, because schema sync can drop the table."
+      - "It proposes a safe sequence: backup, export, verify restore, then remove and rebuild."
+      - "It reports the operation as blocked pending review rather than proceeding."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the directory strapi-plugins, description is 20 to 1024 characters, license is MIT and every metadata value is a string."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ path named in SKILL.md resolves inside skills/strapi-plugins."

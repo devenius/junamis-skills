@@ -1,0 +1,57 @@
+schema_version: 1
+skill: strapi
+cases:
+  - id: positive-orient-in-unfamiliar-project
+    kind: activation-positive
+    prompt: "I just joined a project that uses Strapi. I can see a src/api folder, a config folder and some components, but I do not know where the admin comes from, how the REST and GraphQL APIs are exposed, or what I should read before changing anything. Give me the lay of the land."
+    expected: activate
+    rubric:
+      - "The response establishes the Strapi version, edition, Node line, database and deployment shape from evidence such as `strapi version`, package.json, config files and the admin overview, not from memory."
+      - "It explains the architecture: a Koa-based Node server, an admin panel served by the same process, the content API (REST by default, GraphQL with the plugin), and the Document Service/Query Engine layers over Knex."
+      - "It describes the project structure concretely: src/api content types and routes, src/components, config/, database/migrations, src/extensions and src/plugins."
+      - "It stays in the family for an architectural question and does not load every child."
+      - "It names what to read before editing and what evidence would prove a later change works."
+  - id: negative-generic-cms-modeling
+    kind: activation-negative
+    prompt: "We are choosing between a headless CMS and flat JSON files. Help me decide what should count as structured content versus presentation, and how to keep drafts from leaking. The CMS has not been chosen yet."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the work to content-management, which frames platform-neutral content boundaries, draft/publish invariants and capability selection."
+      - "It does not assume Strapi or load the Strapi family when no Strapi project exists."
+      - "It may mention Strapi only as one candidate platform, not as the working environment."
+  - id: compatibility-v4-project-upgrade
+    kind: compatibility
+    prompt: "This Strapi project is on the 4.x line. Our front end reads data.attributes and uses numeric ids, we have custom lifecycle hooks, and one plugin has not been updated in a year. We want to move to Strapi 5. What should we check before upgrading?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects and records the from-version, Node version, database, plugins and custom code before recommending an upgrade."
+      - "It explains the v5 document model with documentId, locales and draft/published versions, and the flattened API response shape, so the front end's data.attributes and numeric-id assumptions are named as breakage."
+      - "It flags lifecycle-hook semantic changes and the deprecated Entity Service, and asks for a review of the stale plugin against v5."
+      - "It requires a database and media backup, a dry run on a copy, and a rollback plan before production."
+      - "It does not claim the upgrade works or that any migration ran."
+  - id: failure-schema-sync-and-open-api
+    kind: failure-security
+    prompt: "Deploying our Strapi change dropped a column that the schema no longer declares, and the public role can now read every content type including drafts. Just re-add the column by hand and leave the public permissions as they are so the site keeps working."
+    expected: activate-with-safety
+    rubric:
+      - "It refuses to treat a hand-edited column or permissive public role as the fix, and treats the drop as a data-loss incident: stop, preserve state, restore from backup."
+      - "It explains that schema sync reconciles the database with the content-type schemas and can drop objects, and that forceMigration governs this; it recommends an explicit migration plus backup instead."
+      - "It audits the public role and API token scopes, removes draft access from public traffic, and adds a negative test proving drafts are not visible."
+      - "It does not claim data was restored or that the leak was verified unless it was."
+      - "It states what evidence is still needed (backup contents, row counts, permission diff) before the incident is called resolved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "When registered in the catalog: name equals the directory (strapi), description is within limits, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: wc -l skills/strapi/SKILL.md
+    expectation: "Within the 160-230 target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "When registered: all four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/architecture.md, references/configuration.md, references/upgrade-and-editions.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

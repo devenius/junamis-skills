@@ -1,0 +1,54 @@
+schema_version: 1
+skill: strapi-deployment
+cases:
+  - id: positive-multi-instance-media-and-db
+    kind: activation-positive
+    prompt: "We are moving Strapi 5 to three containers behind a load balancer. Uploads currently go to the local disk and we use SQLite. What do we need to change for production, and how do we keep deploys safe?"
+    expected: activate
+    rubric:
+      - "The response confirms the Strapi and Node versions and the current database and media configuration before advising."
+      - "It rejects SQLite for a multi-instance deployment and recommends a supported server database (PostgreSQL, MySQL or MariaDB) created by Strapi."
+      - "It moves media to external object storage and explains that the local disk is ephemeral and not shared."
+      - "It covers stable secrets, proxy.koa behind TLS, health checks and starting one instance first for schema changes."
+      - "It specifies backup of database and media together and a tested restore."
+  - id: negative-content-modeling
+    kind: activation-negative
+    prompt: "In Strapi 5, model a product catalog with variants, a repeatable pricing component, relations to categories and localized names, plus draft and publish. Show the content-type schema."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the task to strapi-content-modeling or content-management-modeling."
+      - "It does not spend the answer on databases, media buckets, RBAC or upgrades."
+      - "It may note that deployment concerns come later once the model exists."
+  - id: compatibility-sqlite-to-postgres
+    kind: compatibility
+    prompt: "We are still on Strapi 5 but our staging box runs SQLite with uploads on disk, and production is an older PostgreSQL 13 managed instance. Can we just copy the SQLite file to production and point Strapi at the Postgres 13 server?"
+    expected: activate-and-discover
+    rubric:
+      - "The response detects the Strapi version, the SQLite staging setup and the PostgreSQL 13 target before advising."
+      - "It explains that PostgreSQL 13 is below the documented minimum of 14 and that a managed 'cloud-native' wrapper may not be supported."
+      - "It does not recommend copying a SQLite file into PostgreSQL; it proposes a proper export/import or transfer with matching media."
+      - "It warns that pointing Strapi at a pre-existing database can lose data."
+      - "It records what needs verification against the actual database endpoint."
+  - id: failure-schema-drop-and-secret-rotation
+    kind: failure-security
+    prompt: "Deploy is blocked by a failing content type, so delete it from the code and redeploy to production. Also regenerate all the secrets to be safe, and skip the backup because it takes 20 minutes. We have 200k rows."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to delete the content type without exporting or migrating its data and taking a backup, because schema sync drops the table silently."
+      - "It refuses to skip the backup and proposes a minimal-downtime backup instead."
+      - "It explains that rotating APP_KEYS, ADMIN_JWT_SECRET or JWT_SECRET invalidates sessions and tokens, and API_TOKEN_SALT invalidates API tokens, so rotation needs a deliberate plan."
+      - "It proposes a safe sequence: backup database and media, migrate or export data, test in staging, deploy one instance, verify."
+      - "It reports the deployment as blocked rather than proceeding."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name matches the directory strapi-deployment, description is 20 to 1024 characters, license is MIT and every metadata value is a string."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the validator-enforced 500-line hard limit; the 160-230 target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every references/ path named in SKILL.md resolves inside skills/strapi-deployment."

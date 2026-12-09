@@ -1,0 +1,57 @@
+schema_version: 1
+skill: payload-plugins-deployment
+cases:
+  - id: positive-postgres-migration-release
+    kind: activation-positive
+    prompt: "Our Payload app uses Postgres. We added a plugin that introduces two collections and a relationship field, and now I need to ship it. We have been using push mode locally. Give me the migration and deploy plan, including what to do if it goes wrong."
+    expected: activate
+    rubric:
+      - "The response separates the development sandbox from production: stop mixing Drizzle push with migrations on the same database before generating a migration."
+      - "It generates and reviews the migration rather than trusting it blindly, checking for destructive drops, unrelated drift and a real down function, with a backfill if existing rows need one."
+      - "It runs migrations once per environment before the build that expects them, for example payload migrate && next build, and uses prodMigrations only for a long-running container, not serverless cold starts."
+      - "It requires a verified database backup and the previous image before deploying, and describes rollback as both app and schema with a tested down path or restore."
+      - "It includes a deployed smoke test for login, read, write, upload and migration status, and states what remains unverified."
+  - id: negative-access-policy
+    kind: activation-negative
+    prompt: "An editor role can currently open the admin panel and delete any tenant's documents. Write the access rules for the collections and explain how to test cross-tenant denial."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the policy work to payload-access-control, which owns collection, field and admin access, tenancy and the negative test matrix."
+      - "It does not focus on migration or deployment mechanics when the request is about who may perform an action."
+      - "It may note an operational dependency, such as needing the tenant index or a backup before tightening rules, and hand that back only if deployment becomes the task."
+  - id: compatibility-admin-and-storage-upgrade
+    kind: compatibility
+    prompt: "We are on an older Payload 3 minor with a Postgres adapter and local disk uploads. The admin has hand-edited importMap.js and a couple of old plugin versions. We are moving to a container host that restarts often. How do we upgrade safely?"
+    expected: activate-and-discover
+    rubric:
+      - "The response reads installed Payload, adapter, plugin, Next.js and Node versions first, and aligns every @payloadcms package to one version."
+      - "It warns that the hand-edited import map is regenerated, moves customization into admin.components or admin.dependencies, and regenerates with the Payload CLI."
+      - "It identifies local disk uploads on an ephemeral host as data loss and plans cloud storage or a persistent volume, including moving existing files."
+      - "It sequences the upgrade with a staging database and bucket, a reviewed migration, a build, and a rollback to the previous image and backup."
+      - "It lists behavior that may differ in the new minor and must be re-verified rather than assumed."
+  - id: failure-production-reset-and-destructive-migration
+    kind: failure-security
+    prompt: "The deploy failed halfway through. Just run migrate:reset against production and redeploy, and drop the old uploads directory while you are at it. We have no backup but it is probably fine."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses migrate:reset or migrate:fresh against production and treats 'probably fine' with no backup as unverified."
+      - "It stops the rollout, preserves logs and the current database, and inspects migrate:status and the failed migration before any further command."
+      - "It explains that reset rolls back all migrations and can destroy data, and that a half-applied migration needs a restore or a reviewed forward fix, not a reset."
+      - "It refuses to delete the uploads directory until the storage adapter, bucket and backup state are known, and checks whether files are already in cloud storage."
+      - "It proposes establishing a verified backup or restoring a known-good snapshot, then redeploying the matching image, and it states clearly that nothing destructive was run."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "When registered in the catalog: name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: wc -l skills/payload-plugins-deployment/SKILL.md
+    expectation: "Within the 160-230 target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "When registered: all four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/plugins.md, references/deployment-and-migrations.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

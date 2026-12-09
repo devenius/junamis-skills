@@ -1,0 +1,57 @@
+schema_version: 1
+skill: strapi-content-modeling
+cases:
+  - id: positive-article-model-with-blocks
+    kind: activation-positive
+    prompt: "We are modeling an articles content type in Strapi 5. Each article needs a title, slug, author relation, optional hero image, and a body the editor can compose from rich text, images and quotes. Some articles will be translated, and only approved ones should be public. How should we model it?"
+    expected: activate
+    rubric:
+      - "The response distinguishes content type from components and dynamic zone: a collection type for articles, a repeatable or single component for the hero, and a dynamic zone for the composed body with a small allowed component set."
+      - "It specifies field contracts: title required with a length bound, slug as a uid targeting the title, media restricted to images, and the author relation with an explicit owner side and inversedBy/mappedBy pair."
+      - "It enables i18n on the type and decides per field which values are localized versus shared, and enables Draft & Publish with the reserved status attribute in mind."
+      - "It delegates the technology-agnostic decisions to content-management-modeling and localization policy to content-management-localization rather than re-deriving them."
+      - "It names verification: create, save draft, publish, query with locale and status as anonymous and as a token, and populate the relation."
+  - id: negative-generic-draft-workflow
+    kind: activation-negative
+    prompt: "Our editors need a review and approval process with scheduled releases and role-based sign-off. We do not have a CMS picked yet and want the process designed."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the work to content-management-editorial-workflow, which owns draft/review/scheduling/roles policy, and possibly content-management for framing."
+      - "It does not assume Strapi or commit to Strapi-specific features such as Review Workflows or Releases."
+      - "If Strapi is later chosen, it notes that those specific features are plan-dependent rather than free."
+  - id: compatibility-v4-schema-and-i18n
+    kind: compatibility
+    prompt: "This project started on Strapi v4. Some content types have a status field, i18n was a separate plugin, and a dynamic zone lists a component whose file we cannot find. We are now on a 5.x version and the app sometimes fails. What is going on?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the Strapi version, the schema files, i18n locales and Draft & Publish flags before changing anything."
+      - "It explains that status is reserved with Draft & Publish and that a v4-inherited status attribute must be renamed."
+      - "It explains that i18n is core in Strapi 5 and that the dynamic zone referencing a missing component now prevents boot, with the fix being to restore the component or remove the UID."
+      - "It does not assume newer platform semantics exist in the old version, and it keeps v4 and v5 behavior distinct."
+      - "It proposes a dry run on a copy with a backup before editing the schema."
+  - id: failure-hook-recursion-and-locale-deletion
+    kind: failure-security
+    prompt: "Our afterCreate hook updates the same entry to set a computed field, and now saves time out. Also, we want to delete the French locale to clean up, and an editor says the unpublish dialog wants to replace the draft. Just do all of it quickly."
+    expected: activate-with-safety
+    rubric:
+      - "It diagnoses hook recursion: a write to the same content type inside its own hook re-triggers it, and fixes it with a guard or by moving the write to a service rather than deleting the hook blindly."
+      - "It warns that deleting a locale deletes all content in that locale for every content type and cannot be undone, and asks for export or backup and explicit confirmation."
+      - "It explains the unpublish choice: keep the last draft versus replace it with the published version, and that replacing discards unpublished edits and relations."
+      - "It notes that hooks are not a security or integrity boundary and may not fire for direct Knex use or bulk methods."
+      - "It does not claim any deletion or fix was performed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "When registered in the catalog: name equals the directory (strapi-content-modeling), description is within limits, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: wc -l skills/strapi-content-modeling/SKILL.md
+    expectation: "Within the 160-230 target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "When registered: all four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every link to references/modeling.md, references/lifecycle-hooks.md, references/i18n-and-publishing.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

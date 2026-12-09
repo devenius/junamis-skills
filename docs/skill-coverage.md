@@ -6,10 +6,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 
 | Metric | Count |
 |---|---:|
-| Catalog IDs | 650 |
-| Families | 128 |
-| Capabilities | 522 |
-| Ready | 650 |
+| Catalog IDs | 658 |
+| Families | 130 |
+| Capabilities | 528 |
+| Ready | 658 |
 | Planned | 0 |
 | Priority plans (deeply authored) | 0 |
 | Scoped outlines (anchored, to expand) | 0 |
@@ -21,7 +21,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | foundation | 27 | 0 | 27 |
 | languages | 63 | 0 | 63 |
 | web-frontend | 77 | 0 | 77 |
-| full-stack | 44 | 0 | 44 |
+| full-stack | 52 | 0 | 52 |
 | backend | 81 | 0 | 81 |
 | mobile-desktop | 45 | 0 | 45 |
 | data-persistence | 103 | 0 | 103 |
@@ -227,10 +227,18 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `nuxt-data-rendering` — `skills/nuxt-data-rendering`
 - `nuxt-deployment` — `skills/nuxt-deployment`
 - `nuxt-frontend` — `skills/nuxt-frontend`
+- `payload` — `skills/payload`
+- `payload-access-control` — `skills/payload-access-control`
+- `payload-content-modeling` — `skills/payload-content-modeling`
+- `payload-plugins-deployment` — `skills/payload-plugins-deployment`
 - `react-router` — `skills/react-router`
 - `react-router-migration` — `skills/react-router-migration`
 - `react-router-rendering` — `skills/react-router-rendering`
 - `react-router-routing` — `skills/react-router-routing`
+- `strapi` — `skills/strapi`
+- `strapi-content-modeling` — `skills/strapi-content-modeling`
+- `strapi-deployment` — `skills/strapi-deployment`
+- `strapi-plugins` — `skills/strapi-plugins`
 - `sveltekit` — `skills/sveltekit`
 - `sveltekit-backend` — `skills/sveltekit-backend`
 - `sveltekit-deployment` — `skills/sveltekit-deployment`

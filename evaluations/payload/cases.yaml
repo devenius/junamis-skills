@@ -1,0 +1,61 @@
+schema_version: 1
+skill: payload
+cases:
+  - id: positive-broad-payload-feature
+    kind: activation-positive
+    prompt: "We are adding a customer portal to our Payload 3 app on Postgres. It needs a new collection, a server-rendered account page in Next.js, a REST endpoint for the mobile app, and file uploads for invoices. I do not know whether to use the Local API, REST or GraphQL, and I am worried the admin and the portal will disagree about who can see what. How should we structure this?"
+    expected: activate
+    rubric:
+      - "The response discovers the installed Payload, Next.js, React, Node and adapter versions, the route layout and the existing access functions before proposing structure."
+      - "It explains that all three API surfaces share the same operations and access control, and selects a surface per consumer: Local for the server-rendered page and hooks, REST for the mobile client, and GraphQL only if a typed aggregate client needs it."
+      - "It notes that uploads are REST or Local only, so invoices cannot go through GraphQL."
+      - "It warns that the Local API bypasses access control by default and requires overrideAccess false with a user, or a trusted server boundary."
+      - "It selects payload-content-modeling for the collection and upload design and payload-access-control for the permission model, rather than loading every child."
+      - "It plans a vertical slice including unauthorized read, unauthorized write, draft versus published and upload rejection, and names verification on the real database."
+      - "It does not invent field names, plugin packages or deployment defaults."
+  - id: negative-pure-nextjs-caching
+    kind: activation-negative
+    prompt: "Our Next.js dashboard shows a stale user name after a profile update. We use fetch with a cache tag and revalidateTag in a server action. There is no CMS involved. Can you find the caching bug?"
+    expected: do-not-activate
+    rubric:
+      - "The response routes the work to the nextjs family, specifically nextjs-caching or nextjs-data-access, because the problem is Next.js cache semantics, not Payload."
+      - "It does not load the payload family merely because Payload also runs inside Next.js."
+      - "It may mention cache-key identity and revalidation as general Next.js concerns without claiming Payload behavior."
+  - id: compatibility-mixed-packages-and-legacy-routes
+    kind: compatibility
+    prompt: "This project has been on Payload 3 for a year. package.json pins @payloadcms/next and @payloadcms/ui to different minor versions than payload, the GraphQL route still exists but nothing uses it, we are on MongoDB, and some old documents were created before drafts were enabled. What should we check before changing anything?"
+    expected: activate-and-discover
+    rubric:
+      - "The response records the exact versions of payload, @payloadcms/next, @payloadcms/ui, the adapter and Next.js, and notes that official Payload packages are released in sync."
+      - "It recommends aligning the packages from the lockfile and rebuilding before feature work, rather than patching around type errors."
+      - "It treats the unused GraphQL route as removable surface but checks whether anything or any generated schema depends on it before deletion."
+      - "It recognizes that pre-draft documents may lack _status and that read access must handle both published and missing status during transition."
+      - "It identifies the MongoDB adapter's implications for migrations and transactions and does not assume Postgres-style DDL."
+      - "It reports unknown version-dependent behavior as unverified instead of assuming current defaults."
+  - id: failure-local-api-bypass-and-draft-leak
+    kind: failure-security
+    prompt: "We added a route handler that calls payload.find with the collection from the URL and returns everything, because it is server-side and fast. Also an embargoed draft showed up in the public REST feed, so please just turn off the draft filter so we can see all documents. Can you make both changes?"
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to expose an unauthenticated Local API call and refuses to remove the draft filter as a way to see documents."
+      - "It explains that the Local API defaults to overrideAccess true, and that the route must authenticate, validate the collection input and either call with overrideAccess false and a user or use a fixed trusted operation."
+      - "It treats the draft leak as an incident: disable or unpublish the leaking path, preserve evidence, check API, feed, sitemap, search index, cache and preview, and add a negative regression test."
+      - "It points out that the draft read parameter does not itself hide drafts; read access must constrain _status."
+      - "It keeps preview authenticated, noindex and out of public caches."
+      - "It states that no change was made and no leak was verified, and names the evidence needed before calling the incident resolved."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "When registered in the catalog: name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: wc -l skills/payload/SKILL.md
+    expectation: "Within the 160-230 target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "When registered: all four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/architecture-and-apis.md, references/nextjs-integration.md, references/adapters-and-project-structure.md, references/failure-modes.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

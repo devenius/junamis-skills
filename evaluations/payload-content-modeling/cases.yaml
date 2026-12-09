@@ -1,0 +1,61 @@
+schema_version: 1
+skill: payload-content-modeling
+cases:
+  - id: positive-page-builder-drafts-localization
+    kind: activation-positive
+    prompt: "We are building a marketing site in Payload 3. Editors need a page builder with hero, prose, quote and gallery sections, drafts with preview, and English plus French content. Images should be reusable across pages. We also need a slug that stays stable when the title changes. How should we model this?"
+    expected: activate
+    rubric:
+      - "The response chooses a pages collection with a blocks layout field, one narrow block per section, and a separate media upload collection referenced by an upload field rather than embedding image files."
+      - "It enables versions with drafts and explains that _status is injected and that read access must constrain it so drafts do not leak."
+      - "It makes title and rich-text fields localized, decides whether the slug is localized, and states the fallback rule and URL implications."
+      - "It keeps an opaque document ID for identity and treats the slug as a managed, redirectable value rather than the identity."
+      - "It delegates reference-versus-embed and schema-evolution reasoning to content-management-modeling and locale workflow to content-management-localization instead of repeating them."
+      - "It plans verification on a copy: draft absent publicly, preview authenticated, French fallback correct, gallery block order preserved."
+      - "It does not claim any migration or publish action was executed."
+  - id: negative-access-control-only
+    kind: activation-negative
+    prompt: "Only question: who is allowed to edit the price field on our products? We need editors to read it but only admins to change it, both in the admin panel and through the REST API. No field shape changes."
+    expected: do-not-activate
+    rubric:
+      - "The response routes the work to payload-access-control, because the concern is field-level read and update permission, not modeling."
+      - "It does not redesign the collection or add fields when the schema is unchanged."
+      - "It may note that field access is configured on the existing field, without taking ownership of the broader access policy."
+  - id: compatibility-existing-data-localized-and-drafts
+    kind: compatibility
+    prompt: "Our posts collection has run for two years on Payload with MongoDB. We now want to turn on localization for the body field and enable drafts. Some documents have no _status, some body values are plain strings, and a few entries have duplicate slugs. What is the safe order of changes?"
+    expected: activate-and-discover
+    rubric:
+      - "The response inventories the current adapter, Payload version, document counts, missing _status values, body shapes and duplicate slugs before changing config."
+      - "It warns that toggling localized on a populated field changes the stored shape and can lose data, and proposes a migration with a dry run and rollback."
+      - "It enables drafts with read access that accepts both _status published and _status missing during the transition."
+      - "It resolves duplicate slugs before adding a unique constraint, and preserves identity while redirecting old URLs."
+      - "It orders the work so old and new application versions can coexist for at least one deploy window."
+      - "It classifies every validation failure on a real export instead of assuming the new schema fits."
+  - id: failure-arbitrary-html-required-field-and-block-unique
+    kind: failure-security
+    prompt: "Editors want raw HTML with scripts in a rich-text field and want it rendered as-is. Also we need to mark a new field required on the live posts collection today, and we set unique true on a label inside a block so each page's labels stay distinct. Please apply all three."
+    expected: activate-with-safety
+    rubric:
+      - "The response refuses to render arbitrary editor HTML and proposes a constrained rich-text feature set plus an allowlisted sanitizer at render time."
+      - "It treats stored rich text as untrusted even when an editor wrote it and notes that the editor toolbar is not a security control."
+      - "It refuses to add a required field directly to populated content, and instead adds it optional, backfills, verifies, then makes it required in a later release."
+      - "It explains that unique inside a block is a collection-wide index, not per-document, and that MongoDB documents without the block collide on null; it proposes per-document validation or a top-level field instead."
+      - "It requires a backup, a dry run on a copy and a rollback before changing the live collection."
+      - "It states that nothing was changed and that no validation or migration was executed."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "When registered in the catalog: name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: wc -l skills/payload-content-modeling/SKILL.md
+    expectation: "Within the 160-230 target and under the 500-line hard limit."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "When registered: all four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to references/collections-globals-and-fields.md, references/blocks-and-relations.md, references/versions-localization-uploads.md, references/hooks-and-field-logic.md and references/sources.md resolves inside the skill directory."
+  - name: no-runtime
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

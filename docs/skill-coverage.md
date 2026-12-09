@@ -6,10 +6,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 
 | Metric | Count |
 |---|---:|
-| Catalog IDs | 616 |
+| Catalog IDs | 617 |
 | Families | 123 |
-| Capabilities | 493 |
-| Ready | 616 |
+| Capabilities | 494 |
+| Ready | 617 |
 | Planned | 0 |
 | Priority plans (deeply authored) | 0 |
 | Scoped outlines (anchored, to expand) | 0 |
@@ -28,7 +28,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 | security-identity | 22 | 0 | 22 |
 | product-integrations | 36 | 0 | 36 |
 | testing-quality | 31 | 0 | 31 |
-| infrastructure-devops | 77 | 0 | 77 |
+| infrastructure-devops | 78 | 0 | 78 |
 | developer-tooling | 18 | 0 | 18 |
 
 ## Ready skills
@@ -607,6 +607,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `networking-protocols` — `skills/networking-protocols`
 - `networking-topology` — `skills/networking-topology`
 - `observability` — `skills/observability`
+- `netdata` — `skills/netdata`
 - `observability-logging` — `skills/observability-logging`
 - `observability-metrics` — `skills/observability-metrics`
 - `observability-reliability` — `skills/observability-reliability`

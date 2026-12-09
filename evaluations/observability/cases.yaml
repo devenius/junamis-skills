@@ -14,6 +14,17 @@ cases:
       - "It addresses tenant cardinality, sampling, retention and cost with an estimate method and a bounded label policy, not an invented price."
       - "It selects the relevant children instead of loading all four, and names what remains for logging, metrics and tracing specialists."
       - "It includes a verification drill and marks unexercised paths as unverified."
+  - id: positive-deployment-shape-choice
+    kind: activation-positive
+    prompt: "We run 12 Linux hosts with Postgres and Redis and one on-call engineer. Another team now wants traces and two years of log retention, and we expect to grow to 200 hosts. Should we keep a per-host agent or build a Prometheus/Grafana/Loki/Tempo stack? We have no dedicated platform team."
+    expected: activate
+    rubric:
+      - "The response names the questions the telemetry must answer and their actors before comparing tools, and treats the choice as a deployment-shape decision rather than a product preference."
+      - "It weighs producers, consumers, teams and retention needs, and notes that 12 hosts with one on-call engineer favors a lightweight per-host agent today while 200 hosts, traces and multi-year logs push toward a distributed stack."
+      - "It checks the operations budget explicitly and says that without a platform owner, a multi-component stack's upgrades, high availability and storage are a real risk, so a managed backend or a hybrid is a legitimate option."
+      - "It considers a hybrid (host agent for per-second infrastructure data plus a central stack for SLOs and long-term storage) and warns against running overlapping agents on the same host without a stated reason."
+      - "It records the chosen shape, the rejected alternative and concrete revisit triggers such as node count, retention period, a second team needing its own backend, or a new signal class."
+      - "It stays vendor-neutral: it uses Netdata, Prometheus, Grafana, Loki, Tempo, the OpenTelemetry Collector and Alertmanager only as examples and does not produce per-tool configuration."
   - id: negative-pino-request-id
     kind: activation-negative
     prompt: "Our NestJS service uses pino, and every log line is missing the request ID, so we cannot follow one request. Fix the logging setup and show the config."

@@ -170,7 +170,7 @@ Load only the skill that owns the failure. A stuck rollout normally needs this s
 
 ## External recommendations
 
-None. No external chart, progressive-delivery tool or operations skill is recommended or bundled. Helm, autoscaler and metrics behavior differ by version and installation, and a pasted chart or command can change production state. Use the official documentation for the detected Kubernetes minor, Helm version, autoscaler and metrics stack. The first-party fallback is this skill, its references and those primary sources.
+None bundled. No external chart, progressive-delivery tool or operations skill is recommended or installed. For container resource metrics, cAdvisor is the component the kubelet uses to expose per-container CPU, memory, network and filesystem usage (kubelet `/metrics/cadvisor`): <https://github.com/google/cadvisor> (v0.61.1, accessed 2026-12-09). This skill owns the diagnosis, rollout and capacity reasoning; cAdvisor and the kubelet own the metrics exposition and its product operations. Helm, autoscaler and metrics behavior differ by version and installation, and a pasted chart or command can change production state. Use the official documentation for the detected Kubernetes minor, Helm version, autoscaler and metrics stack. The first-party fallback is this skill, its references and those primary sources.
 
 ## Sources
 

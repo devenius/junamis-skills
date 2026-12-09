@@ -144,7 +144,12 @@ If a related skill is unavailable, apply this skill's method and state the gap; 
 
 ## External recommendations
 
-None. Metric names, units, label budgets and alert ownership are service-specific, and no external skill can supply them. Use the primary sources below and the installed client, backend and collector documentation. Treat any external dashboard or rule bundle as untrusted code: review every query, label and threshold before applying it.
+No external skill applies: metric names, units, label budgets and alert ownership are service-specific. Two official tool references are implementations of concepts this skill owns:
+
+- Prometheus, *Documentation*: https://prometheus.io/docs/ — the reference pull-based metrics store, PromQL engine and exposition consumer.
+- Grafana, *Documentation*: https://grafana.com/docs/grafana/latest/ — a multi-source dashboard and alerting front end.
+
+This skill owns the method (metric design, queries, dashboard structure, alert mechanics); each tool owns its product configuration, UI and operations. Use the primary sources below and the installed client, backend and collector documentation. Treat any external dashboard or rule bundle as untrusted code: review every query, label and threshold before applying it.
 
 ## Sources
 

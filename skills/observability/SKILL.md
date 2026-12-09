@@ -94,6 +94,19 @@ Do not inventory by tool name alone. Record what question each existing signal a
 - **Central or local ownership?** A platform team can own the pipeline; service teams own their signals, alerts and runbooks. Do not create a central team that owns every dashboard.
 - **Build or buy?** This family defines requirements and evidence; procurement and vendor selection are outside its authority.
 
+### Deployment shape: lightweight agent or distributed stack
+
+Choose the shape before the product. A lightweight per-host agent (for example Netdata) collects, stores and alerts on one host or a small fleet. A distributed stack (for example Prometheus, Grafana, Loki, Tempo, an OpenTelemetry Collector and Alertmanager) separates collection, storage, query and alerting across services. The thresholds are heuristics, not vendor limits.
+
+1. **Name the question and its actor.** If one agent on one host answers it for the person on call, choose lightweight.
+2. **Count producers, consumers and teams.** Many of each, with different retention needs, pushes toward distributed.
+3. **Check the signal mix.** Metrics-only with short retention favors lightweight; long-retention logs and traces with per-team quotas favor distributed.
+4. **Check the operations budget.** If nobody can own upgrades, high availability and storage for several stateful components, choose lightweight or a managed backend.
+5. **Check data policy.** Both shapes can be self-hosted; confirm where full telemetry may live before deciding.
+6. **Allow a hybrid.** A host agent for per-second infrastructure data plus a central stack for SLOs and long-term storage is valid; do not run overlapping agents on one host without a stated reason.
+
+Record the chosen shape, the rejected alternative and the revisit trigger: node count crossing a threshold, retention exceeding a tier, a second team needing its own backend, a new signal class (traces, profiles), a change of operations owner, or cost crossing its budget. The comparison table and sizing heuristics are in [strategy and signals](references/strategy-and-signals.md).
+
 ## Correctness, security, performance and operations
 
 **Correctness**
@@ -170,6 +183,7 @@ Family children — select by need, never load all:
 - `observability-metrics` — metric types, units, naming, cardinality, RED/USE, histograms, exposition, dashboards and alert rules. Use when the artifact is a metric or dashboard.
 - `observability-tracing` — spans, attributes, events, W3C Trace Context, sampling, OTLP and exporters. Use when the artifact is distributed tracing.
 - `observability-reliability` — SLI/SLO/error budgets, burn-rate alerting, runbooks, synthetics, incident telemetry and capacity signals. Use when the target or alert policy is the task.
+- `netdata` — deploying or operating the Netdata agent: Parent/Child topology, collectors, retention, alerting and dashboard security. Use when the task is the monitoring platform, not signal design.
 
 Cross-domain, only when the task requires them: `reliability` (failure modes and targets), `reliability-incident-response` (active harm), `devops-deployment` (release markers and canary evidence), `performance` (latency and cost method), `testing-load` (load evidence and run telemetry), `security-secrets` and `security-privacy` (redaction, classification and retention policy), and the detected application framework skill for logging configuration.
 

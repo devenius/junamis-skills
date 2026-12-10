@@ -13,6 +13,8 @@
     "status_values": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
     "defaults": { "type": "object", "additionalProperties": { "$ref": "#/$defs/evidence" } },
     "overrides": { "type": "array", "items": { "$ref": "#/$defs/override" } },
+    "claim_policy": { "$ref": "#/$defs/claim_policy" },
+    "claims": { "type": "array", "items": { "$ref": "#/$defs/claim" } },
     "review_cadence_days": {
       "type": "object",
       "additionalProperties": { "type": "integer", "minimum": 1 }
@@ -39,6 +41,266 @@
       "properties": {
         "id": { "type": "string", "minLength": 1 }
       }
+    },
+    "claim_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enforce", "as_of"],
+      "properties": {
+        "enforce": { "type": "boolean" },
+        "as_of": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "date_time": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$" },
+    "skill_revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "path", "content_hash"],
+      "properties": {
+        "commit": { "$ref": "#/$defs/commit" },
+        "tree": { "$ref": "#/$defs/commit" },
+        "path": { "type": "string", "pattern": "^(skills|plans/skills)/[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "content_hash": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "execution_environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "arch", "runtime", "tool_versions", "network", "sanitized"],
+      "properties": {
+        "os": { "enum": ["linux", "darwin", "windows"] },
+        "os_version": { "type": "string" },
+        "arch": { "enum": ["x64", "arm64", "other"] },
+        "runtime": { "type": "string", "minLength": 1 },
+        "tool_versions": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } },
+        "network": { "enum": ["none", "install-only", "allowed"] },
+        "container_image": { "type": ["string", "null"] },
+        "sanitized": { "type": "boolean" }
+      }
+    },
+    "technology_version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "source": { "type": "string" }
+      }
+    },
+    "observed_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "summary"],
+      "properties": {
+        "outcome": { "enum": ["pass", "fail", "mixed", "inconclusive"] },
+        "exit_code": { "type": ["integer", "null"], "minimum": 0, "maximum": 255 },
+        "summary": { "type": "string", "minLength": 3 },
+        "metrics": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recorded_by", "recorded_at", "runner", "command"],
+      "properties": {
+        "recorded_by": { "type": "string", "minLength": 1 },
+        "recorded_at": { "$ref": "#/$defs/date_time" },
+        "runner": { "type": "string", "minLength": 1 },
+        "command": { "type": "string", "minLength": 1 },
+        "log_artifact": { "type": "string", "minLength": 1 },
+        "log_sha256": { "$ref": "#/$defs/sha256" },
+        "source_urls": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^https?://" } }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "provider"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "provider": { "type": "string" },
+        "parameters": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "dimension", "status", "scope", "known_limitations"],
+      "properties": {
+        "claim_id": { "$ref": "#/$defs/slug" },
+        "skill": { "type": "string" },
+        "skills": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+        "batch_id": { "type": "string" },
+        "dimension": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["proposed", "authored", "observed", "reviewed", "executed", "verified", "unavailable", "outdated", "failed"] },
+        "scope": { "enum": ["per_skill", "per_manifest", "per_batch", "per_experiment", "per_review"] },
+        "evaluation_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]*$" },
+        "run_id": { "type": "string" },
+        "skill_revision": { "$ref": "#/$defs/skill_revision" },
+        "skill_set_hash": { "$ref": "#/$defs/sha256" },
+        "evaluation_revision": { "$ref": "#/$defs/sha256" },
+        "execution_environment": { "$ref": "#/$defs/execution_environment" },
+        "technology_version": { "$ref": "#/$defs/technology_version" },
+        "verification_method": {
+          "enum": ["static_validation", "schema_validation", "lint", "unit_test", "integration_test", "end_to_end_test", "link_check", "manual_review", "source_recheck", "security_review", "model_comparison", "reproduction"]
+        },
+        "method_detail": { "type": "string" },
+        "observed_result": { "$ref": "#/$defs/observed_result" },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "claims_verified": { "type": "array", "items": { "type": "string", "minLength": 10 } },
+        "claims_not_verified": { "type": "array", "items": { "type": "string", "minLength": 10 } },
+        "known_limitations": { "type": "array", "items": { "type": "string", "minLength": 10 } },
+        "reviewed_at": { "$ref": "#/$defs/date" },
+        "cadence_category": { "type": "string" },
+        "review_after": { "$ref": "#/$defs/date" },
+        "reviewer": { "type": "string" },
+        "review_record": { "type": "string" },
+        "supersedes": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+        "superseded_by": { "$ref": "#/$defs/slug" },
+        "invalidated_by": { "enum": ["skill_content_change", "evaluation_manifest_change", "dependency_version_change", "environment_change", "upstream_source_change", "review_expired", "manual"] },
+        "invalidated_at": { "$ref": "#/$defs/date" },
+        "reason": { "type": "string", "minLength": 10 },
+        "model": { "$ref": "#/$defs/model" },
+        "cost": { "type": ["number", "null"], "minimum": 0 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "scope": { "enum": ["per_skill", "per_manifest", "per_review"] } }, "required": ["scope"] },
+          "then": { "required": ["skill"], "properties": { "skill": { "type": "string" }, "skills": false } }
+        },
+        {
+          "if": { "properties": { "scope": { "const": "per_batch" } }, "required": ["scope"] },
+          "then": {
+            "required": ["skills", "batch_id"],
+            "properties": {
+              "skills": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+              "batch_id": { "type": "string" },
+              "skill": false
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["observed", "executed", "verified", "failed"] } }, "required": ["status"] },
+          "then": {
+            "required": ["evaluation_id", "evaluation_revision", "execution_environment", "technology_version", "verification_method", "observed_result", "provenance"],
+            "properties": {
+              "evaluation_id": { "type": "string" },
+              "evaluation_revision": { "$ref": "#/$defs/sha256" },
+              "execution_environment": { "$ref": "#/$defs/execution_environment" },
+              "technology_version": { "$ref": "#/$defs/technology_version" },
+              "verification_method": { "type": "string" },
+              "observed_result": { "$ref": "#/$defs/observed_result" },
+              "provenance": { "$ref": "#/$defs/provenance" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["observed", "executed", "verified", "failed"] }, "scope": { "enum": ["per_skill", "per_manifest", "per_review"] } }, "required": ["status", "scope"] },
+          "then": {
+            "required": ["skill_revision"],
+            "properties": { "skill_revision": { "$ref": "#/$defs/skill_revision" } }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["observed", "executed", "verified", "failed"] }, "scope": { "const": "per_batch" } }, "required": ["status", "scope"] },
+          "then": {
+            "required": ["skill_set_hash"],
+            "properties": { "skill_set_hash": { "$ref": "#/$defs/sha256" } }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "executed" } }, "required": ["status"] },
+          "then": {
+            "required": ["provenance"],
+            "properties": {
+              "provenance": {
+                "type": "object",
+                "required": ["log_artifact"],
+                "properties": { "log_artifact": { "type": "string", "minLength": 1 } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "verified" } }, "required": ["status"] },
+          "then": {
+            "required": ["reviewed_at", "review_after", "cadence_category", "claims_verified"],
+            "properties": {
+              "reviewed_at": { "$ref": "#/$defs/date" },
+              "review_after": { "$ref": "#/$defs/date" },
+              "cadence_category": { "type": "string" },
+              "claims_verified": { "type": "array" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["reviewed", "executed"] } }, "required": ["status"] },
+          "then": {
+            "required": ["reviewed_at", "review_after", "cadence_category"],
+            "properties": {
+              "reviewed_at": { "$ref": "#/$defs/date" },
+              "review_after": { "$ref": "#/$defs/date" },
+              "cadence_category": { "type": "string" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "reviewed" } }, "required": ["status"] },
+          "then": {
+            "required": ["reviewer"],
+            "properties": { "reviewer": { "type": "string", "minLength": 1 } }
+          }
+        },
+        {
+          "if": { "properties": { "scope": { "const": "per_review" } }, "required": ["scope"] },
+          "then": {
+            "required": ["review_record"],
+            "properties": { "review_record": { "type": "string", "minLength": 1 } }
+          }
+        },
+        {
+          "if": { "properties": { "verification_method": { "const": "model_comparison" } }, "required": ["verification_method"] },
+          "then": {
+            "required": ["model"],
+            "properties": { "model": { "$ref": "#/$defs/model" } }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "outdated" } }, "required": ["status"] },
+          "then": {
+            "required": ["invalidated_by", "invalidated_at"],
+            "properties": {
+              "invalidated_by": { "type": "string" },
+              "invalidated_at": { "$ref": "#/$defs/date" }
+            },
+            "anyOf": [
+              { "required": ["superseded_by"], "properties": { "superseded_by": { "$ref": "#/$defs/slug" } } },
+              { "required": ["reason"], "properties": { "reason": { "type": "string", "minLength": 10 } } }
+            ]
+          }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["reviewed", "executed", "verified"] }, "dimension": { "const": "model_evaluation" } }, "required": ["status", "dimension"] },
+          "then": false
+        },
+        {
+          "if": { "properties": { "status": { "const": "verified" }, "dimension": { "const": "executable_examples" } }, "required": ["status", "dimension"] },
+          "then": false
+        },
+        {
+          "if": { "properties": { "status": { "const": "unavailable" } }, "required": ["status"] },
+          "then": {
+            "required": ["reason"],
+            "properties": { "reason": { "type": "string" } }
+          }
+        }
+      ]
     }
   }
 }

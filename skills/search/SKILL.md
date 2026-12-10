@@ -1,6 +1,6 @@
 ---
 name: search
-description: "Use when a task spans application search concerns or the right search capability is not yet obvious: framing the information need, deciding what belongs in the index versus the query versus ranking, choosing between database full-text search and a dedicated engine, or routing to design, engines, relevance and synchronization children. Discovers the installed engine and versions, corpus and update rate, query mix, permission model and evaluation data before recommending anything."
+description: "Use when a task spans application search concerns or the right search capability is not yet obvious: framing the information need, deciding what belongs in the index versus the query versus ranking, choosing between database full-text search and a dedicated engine, or routing to design, engines, relevance, synchronization or the Redis Query Engine. Discovers the installed engine and versions, corpus and update rate, query mix, permission model and evaluation data before recommending anything."
 license: MIT
 metadata:
   author: junamis
@@ -29,7 +29,7 @@ Activate when:
 - a new search feature needs a baseline before code is written;
 - the engine, version or correct capability is unknown and must be discovered first.
 
-Deactivate once the task resolves to one concern: index schema and analyzers are `search-design`; engine choice or cluster operation is `search-engines`; ranking, synonyms, typo tolerance and metrics are `search-relevance`; keeping the index current with the source of truth is `search-synchronization`.
+Deactivate once the task resolves to one concern: index schema and analyzers are `search-design`; engine choice or cluster operation is `search-engines`; ranking, synonyms, typo tolerance and metrics are `search-relevance`; keeping the index current with the source of truth is `search-synchronization`; using the Redis Query Engine as the backend is `redis-search`.
 
 ## When not to use
 
@@ -39,6 +39,7 @@ Deactivate once the task resolves to one concern: index schema and analyzers are
 - **Pure UI concerns** (autocomplete widget, result page layout): use `frontend` plus `frontend-accessibility`; this family defines the contract the UI consumes.
 - **A single tuning lever with a known engine and index**: go directly to `search-relevance` instead of loading the family.
 - **A live outage**: stabilize with `reliability-incident-response` first, then resume.
+- **A general Redis cache or data-model question without a search index**: use `redis` / `redis-data-model`; `redis-search` owns only the Query Engine.
 
 ## Project discovery
 
@@ -88,6 +89,7 @@ Do not run the source database and the index as two unowned sources of truth. Wh
 | `search-engines` | Engine choice, version differences, cluster sizing or operational comparison. | The engine is already chosen and healthy. |
 | `search-relevance` | Ranking signals, boosts, synonyms, typo tolerance, judgment sets or metrics. | Results are wrong because data is missing or stale. |
 | `search-synchronization` | Indexing pipeline, outbox/CDC, idempotency, reindex/alias swap, deletes or drift. | The index is current and the complaint is ordering. |
+| `redis-search` | Redis Query Engine is the backend: `FT.CREATE` schema, `FT.SEARCH`/`FT.AGGREGATE`, vector or hybrid queries, index diagnostics. | The engine is Elasticsearch, OpenSearch, Meilisearch, Typesense or database full-text search, or the task is Redis caching or key design. |
 
 Record non-selection explicitly: "no `search-engines` because the cluster is managed and healthy", "no `search-relevance` until synchronization is proven". A non-selection reason is a decision.
 
@@ -106,7 +108,7 @@ Record non-selection explicitly: "no `search-engines` because the cluster is man
 - **Choosing an engine before framing the need.** Leads to a migration that fixes nothing. Recovery: return to the query set and acceptance criteria, then re-evaluate.
 - **Treating search as a database query.** Exact SQL semantics (`LIKE`, equality) do not generalize to analyzed, ranked text; and a search index is not transactional. Recovery: separate truth from retrieval.
 - **Skipping the permission model.** Cross-tenant leakage is the highest-severity search bug. Recovery: stop, add the filter at the query layer, verify facet counts, re-test before continuing.
-- **Loading all four children.** Conflicting advice and wasted context. Recovery: use the selection table and justify each choice.
+- **Loading all five children.** Conflicting advice and wasted context. Recovery: use the selection table and justify each choice.
 - **Tuning relevance on a stale or incomplete index.** The measured "improvement" is noise. Recovery: prove convergence first.
 - **Assuming defaults.** Typo tolerance, fuzziness, result windows and refresh intervals differ by engine and version. Recovery: read the installed version's documentation and record the value.
 - **Reporting unverified results.** Never invent latency, recall or benchmark numbers. Mark the work `blocked` and name the missing data, environment or access.
@@ -129,7 +131,7 @@ Methods: engine version endpoint; `_analyze`-style token inspection; a labeled q
 
 Load on demand; none is mandatory.
 
-- `search-design`, `search-engines`, `search-relevance`, `search-synchronization` — the four capabilities of this family.
+- `search-design`, `search-engines`, `search-relevance`, `search-synchronization`, `redis-search` — the five capabilities of this family.
 - `database`, `database-modeling`, `database-transactions` — source-of-truth schema and consistency.
 - `postgresql` and `postgresql-queries` — when database full-text search or a query plan is the mechanism.
 - `backend`, `api-design` — the service contract around search.

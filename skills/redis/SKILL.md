@@ -35,6 +35,7 @@ Activate this skill when:
 | A multi-command invariant, Lua/Function, pipeline or distributed lock | `redis-atomicity` |
 | Memory, eviction, persistence, replication, failover, upgrade or monitoring depth | `redis-operations` |
 | Exposure, ACL, TLS, secret rotation or tenant isolation | `redis-security` |
+| Choosing or migrating a Redis-compatible engine (Valkey, Dragonfly, KeyDB, Garnet), or a license/module gap | `redis-alternatives` |
 | Next.js `use cache`, `revalidateTag`, ISR, CDN or browser caching policy | `nextjs-caching`, `frontend-data-fetching` |
 | Schema, transactions, query plans or backups for the system of record | `database`, `postgresql` |
 | HTTP timeouts, retries and circuit-breaker implementation | `backend-resilience` |
@@ -67,7 +68,7 @@ Version gate every feature claim. Redis 8.12.1 is the latest stable release obse
 3. **Discover the deployment.** Run the discovery commands above. Record version, topology, persistence, eviction, replica count, TLS/ACL mode and client settings.
 4. **Set the budgets.** Name acceptable data loss on failover, maximum staleness, p99 latency, and behavior when Redis is unavailable. These decide cache versus store and fail-open versus fail-closed.
 5. **Select the smallest topology.** Use the table below. Do not adopt Cluster for capacity that one node with replicas can serve, and do not use a single node for data whose loss is unacceptable.
-6. **Select children.** Load only the capabilities the task needs. A read-only cache review normally needs `redis-caching`, `redis-data-model` and `redis-operations`; not `redis-atomicity`.
+6. **Select children.** Load only the capabilities the task needs. A read-only cache review normally needs `redis-caching`, `redis-data-model` and `redis-operations`; not `redis-atomicity`. Add `redis-alternatives` only when the engine itself is being chosen, migrated or compared.
 7. **Change the smallest thing.** Prefer key scope, TTL or configuration changes before new structures or scripts. Never run `FLUSHALL`, `FLUSHDB`, `KEYS` or a production `CONFIG SET` without explicit approval and a rollback.
 8. **Verify the failure path.** Exercise miss, eviction, Redis-down, failover or restore on a disposable instance. Report what was not exercised.
 
@@ -92,7 +93,7 @@ Version gate every feature claim. Redis 8.12.1 is the latest stable release obse
 | Cluster | Sharding over 16,384 hash slots, automatic failover, linear capacity | Cross-slot multi-key commands, multiple databases, strong consistency |
 | Managed service | Provider failover, backups and limits | Control over every command, persistence setting or failover detail; verify the provider contract |
 
-Sentinel needs at least three independent Sentinel processes; quorum detects failure but a majority authorizes failover. Cluster is unavailable on the minority side of a partition and uses asynchronous replication with a last-failover-wins merge.
+Sentinel needs at least three independent Sentinel processes; quorum detects failure but a majority authorizes failover. Cluster is unavailable on the minority side of a partition and uses asynchronous replication with a last-failover-wins merge. When the engine is a Redis-compatible alternative, compare its supported commands, persistence and modules with `redis-alternatives` before adopting a topology.
 
 ### Durability and consistency budget
 
@@ -183,6 +184,7 @@ All Redis children are ready; load only what the task needs. Cross-domain skills
 | `redis-om` | Objects must be mapped to Hash/JSON and queried through declared indexes | Its own family; mapping and query API, not a client |
 | `redis-search` | The Redis Query Engine index, query dialect, aggregation or vector search is the task | Search engine, not storage or cache policy |
 | `redis-insight` | Keys, queries, slow log or memory must be inspected with the GUI/CLI client | Client application, not a server |
+| `redis-alternatives` | Engine choice, migration, license or module compatibility is the question | A compatible engine, not Redis itself |
 | `database` | The system of record, schema or transaction boundary is unresolved | Source of truth |
 | `backend` / `backend-resilience` | Request lifecycle, timeouts, retries, idempotency or degradation must be designed | Application failure policy |
 | `security` | Secrets, exposure or a suspected incident cross a trust boundary | Security control decision |

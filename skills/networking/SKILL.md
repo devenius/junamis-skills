@@ -1,6 +1,6 @@
 ---
 name: networking
-description: "Reason about application networking end to end. Use when a request, connection or private service is slow, failing or being designed, when you need to follow the path from DNS through TCP/TLS to HTTP or WebSocket, or when deciding whether networking-protocols, networking-topology, networking-diagnostics, reverse-proxy, linux or security owns the next step."
+description: "Reason about application networking end to end. Use when a request, connection or private service is slow, failing or being designed, when you need to follow the path from DNS through TCP/TLS to HTTP or WebSocket, or when deciding whether networking-protocols, networking-topology, networking-diagnostics, networking-mesh-vpn, reverse-proxy, linux or security owns the next step."
 license: MIT
 metadata:
   author: junamis
@@ -33,12 +33,13 @@ Activate when:
 ## When not to use
 
 - **The question is a specific protocol field, handshake or record type.** Use `networking-protocols`.
-- **The question is addressing, routing, NAT, VPN/mesh, ingress/egress or segmentation.** Use `networking-topology`.
+- **The question is addressing, routing, NAT, ingress/egress or segmentation.** Use `networking-topology`.
+- **The question is an identity-based mesh overlay, tailnet grant/ACL, subnet router, exit node or WireGuard peer design.** Use `networking-mesh-vpn`.
 - **Something is broken now and you need evidence.** Use `networking-diagnostics`.
 - **A proxy, gateway, load balancer or TLS-termination rule is the subject.** Use `reverse-proxy`, `reverse-proxy-routing`, `reverse-proxy-security` or `reverse-proxy-implementations`.
 - **The host's interfaces, routes, sockets or local firewall are the subject.** Use `linux-networking`; host hardening belongs to `linux-security`.
 - **The task is identity, authorization, secrets or a threat model.** Use `security`, `security-secrets` or `security-threat-modeling`.
-- **The task is a cloud VPC, security group or provider-specific mesh.** Use `cloud` or `cloud-security`; `aws-networking` and `cloudflare-network` are planned.
+- **The task is a cloud VPC, security group or provider-specific mesh.** Use `cloud` or `cloud-security`, and the provider network skills `aws-networking` or `cloudflare-network` when the provider is known.
 - **The task is cluster or pod networking.** Use `kubernetes-networking`.
 
 ## Project discovery
@@ -65,7 +66,7 @@ Record the command or file behind each fact. A value copied from another environ
 2. **Draw the actual path.** Mark every hop and whether it is known or assumed. Include the resolver, not just the destination.
 3. **Name the trust boundary at each hop.** Client to edge, edge to origin, host to network, tailnet to subnet, public to private zone. Mark where encryption starts and ends and who can read the traffic.
 4. **Locate the failing layer with cheap, read-only checks.** Resolve, connect, handshake, request: do them in order and stop at the first failure. Use `networking-diagnostics` for the evidence method.
-5. **Select one child by the layer, not by the tool.** `networking-protocols` for how a hop behaves, `networking-topology` for where traffic can go, `networking-diagnostics` for proving which hop fails. Add `reverse-proxy-*`, `linux` or `security` only when the boundary genuinely crosses there.
+5. **Select one child by the layer, not by the tool.** `networking-protocols` for how a hop behaves, `networking-topology` for where traffic can go, `networking-mesh-vpn` for an identity overlay or encrypted tunnel, `networking-diagnostics` for proving which hop fails. Add `reverse-proxy-*`, `linux` or `security` only when the boundary genuinely crosses there.
 6. **Bound the change.** State what you will not touch. A firewall or route change needs an out-of-band path and a rollback before it is proposed.
 7. **Apply the smallest change and verify the same symptom path.** Re-run the same check from the same vantage point.
 8. **Report.** Give the path, the evidence per hop, the selected child, the change and rollback, and what remains unverified.
@@ -76,6 +77,7 @@ Record the command or file behind each fact. A value copied from another environ
 |---|---|
 | What does this record, header, handshake or version negotiation mean? | `networking-protocols` |
 | Can traffic get from A to B, and through what? | `networking-topology` |
+| Do devices or sites need private access through a tailnet, mesh or WireGuard tunnel? | `networking-mesh-vpn` |
 | Which hop is failing, and what is the proof? | `networking-diagnostics` |
 | Where should the proxy sit, terminate TLS or route? | `reverse-proxy*` |
 | Is the host's own stack, listener or firewall at fault? | `linux-networking` |
@@ -148,6 +150,7 @@ Select by the failing layer; do not load the whole family.
 
 - `networking-protocols` — DNS records and resolution, HTTP versions, TLS/SNI/ALPN, TCP behavior, WebSocket upgrade, ports.
 - `networking-topology` — CIDR/subnets, routes, NAT, VPN/mesh, private services, ingress/egress, segmentation, load-balancer placement.
+- `networking-mesh-vpn` — identity overlays (Tailscale, Headscale) and WireGuard links, grants/ACLs, subnet routers, exit nodes and key lifecycle.
 - `networking-diagnostics` — reachability, packet evidence, DNS failure classes, MTU/TLS timeouts, safe firewall changes.
 - `reverse-proxy`, `reverse-proxy-routing`, `reverse-proxy-security`, `reverse-proxy-implementations` — where a proxy belongs, routing, TLS/ACME, header hygiene and concrete configuration.
 - `linux-networking` and `linux` — host interfaces, routes, sockets, firewall and the rest of host operations.
@@ -161,7 +164,7 @@ If a named skill is unavailable, use this skill's method, state the gap and do n
 
 ## External recommendations
 
-None. Networking evidence depends on the exact vantage point, tool versions and environment, so a generic external skill cannot substitute for the inspected path. The first-party fallback is this entry point, its three children and the references below; IETF, IANA, MDN, man pages and vendor documentation for the detected product remain authoritative.
+None. Networking evidence depends on the exact vantage point, tool versions and environment, so a generic external skill cannot substitute for the inspected path. The first-party fallback is this entry point, its four children and the references below; IETF, IANA, MDN, man pages and vendor documentation for the detected product remain authoritative.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 ---
 name: sqlite
-description: "Use for SQLite work that crosses more than one concern: embedding a database in a mobile, desktop, CLI, edge or single-node service, deciding WAL versus rollback journal, handling multi-process access, planning migrations and backups that survive app upgrades, or judging whether SQLite fits at all. Discovers the library and driver version, compile options, journal mode, concurrency model and file lifecycle first, then selects the smallest useful set of the three children."
+description: "Use for SQLite work that crosses more than one concern: embedding a database in a mobile, desktop, CLI, edge or single-node service, deciding WAL versus rollback journal, handling multi-process access, planning migrations and backups that survive app upgrades, or judging whether SQLite fits at all. Discovers the library and driver version, compile options, journal mode, concurrency model and file lifecycle first, then selects the smallest useful set of the four children."
 license: MIT
 metadata:
   author: junamis
@@ -24,7 +24,7 @@ Activate when:
 - the version, driver, journal mode or process model must be discovered before routing;
 - someone asks whether SQLite is the right engine for a workload.
 
-Deactivate once the task resolves to one concern. A schema or migration question is `sqlite-design`; a lock, WAL or durability question is `sqlite-concurrency`; a backup, integrity or distribution question is `sqlite-operations`.
+Deactivate once the task resolves to one concern. A schema or migration question is `sqlite-design`; a lock, WAL or durability question is `sqlite-concurrency`; a backup, integrity or distribution question is `sqlite-operations`; a libSQL URL, `sqld`, embedded replica or auth-token question is `libsql`.
 
 ## When not to use
 
@@ -33,6 +33,7 @@ Deactivate once the task resolves to one concern. A schema or migration question
 - **Schema, types, foreign keys, indexes or migrations**: use `sqlite-design`.
 - **Lock contention, WAL, busy timeouts or durability**: use `sqlite-concurrency`.
 - **Backup, restore, integrity checks, vacuum or shipping the file**: use `sqlite-operations`.
+- **A libSQL URL, `sqld` server, embedded replica, auth token or vector search**: use `libsql`; this family supplies the SQLite semantics it inherits.
 - **A shared database across many servers**: SQLite is usually the wrong engine; use `database` for the selection and a server database skill for the target.
 - **Encryption with a managed key**: SQLite has no built-in encryption; use `database-security` plus the platform key store, then return here for the file-lifecycle decision.
 - **A live corruption incident**: stabilize and restore first, then resume with `sqlite-operations`.
@@ -86,8 +87,9 @@ Do not assume the newest release is installed. Mobile operating systems, languag
 | `sqlite-design` | Schema, types, foreign keys, indexes, transactions or migrations. | The schema is fixed and the issue is locking or backup. |
 | `sqlite-concurrency` | WAL, busy timeouts, single-writer contention, durability or multi-process access. | The issue is a schema change or a corrupt file. |
 | `sqlite-operations` | Backup, restore, integrity checks, vacuum, distribution or file lifecycle. | The issue is query or schema design. |
+| `libsql` | A `libsql:`, `http(s):` or `ws(s):` URL, `@libsql/client`, `sqld`, embedded replicas, database auth tokens, vector search, or evaluating libSQL against plain SQLite. | The deployment is plain embedded SQLite with no server, replica or remote URL, or the question is schema, locking or backup, which the other children own. |
 
-Two children may be needed; all three rarely are. State why each selected child is needed and why the others are not.
+Two children may be needed; all four rarely are. State why each selected child is needed and why the others are not.
 
 ### Composition examples
 
@@ -95,6 +97,7 @@ Two children may be needed; all three rarely are. State why each selected child 
 - **"Should this service use SQLite?"**: this family alone, using the deployment model reference; recommend a server database when there are many concurrent writers or multiple hosts.
 - **Mobile offline store**: `sqlite-design` (schema and migrations) plus `sqlite-operations` (file lifecycle and bundled data); add concurrency when background work shares the file.
 - **Corrupt file after a crash**: `sqlite-operations` first; `sqlite-design` only to harden the schema afterward.
+- **Edge or mobile app syncing to a remote primary**: `libsql` (deployment mode, replica freshness and auth token) plus `sqlite-operations` (file lifecycle and backup); add `sqlite-concurrency` when local writers contend.
 
 ## Correctness, security and operations
 
@@ -140,11 +143,12 @@ If no database or device is available, set `status: blocked` and name the enviro
 
 ## Related first-party skills
 
-Load on demand; none is mandatory. All three SQLite children are ready.
+Load on demand; none is mandatory. All four SQLite children are ready.
 
 - `sqlite-design`: types and affinity, keys, indexes, foreign keys, transactions and `user_version` migrations.
 - `sqlite-concurrency`: WAL, busy handling, single-writer queues, checkpoints and durability.
 - `sqlite-operations`: backup and restore, integrity checks, vacuum, corruption recovery and distribution.
+- `libsql`: libSQL deployment modes, `sqld`, embedded replicas, auth tokens, vector search and Turso naming boundaries.
 - `database`: engine-neutral persistence method and engine selection.
 - `sql`: SQLite's SQL dialect, query shape and parameterization.
 - `database-modeling`, `database-migrations`, `database-transactions`, `database-security`, `database-reliability`: cross-engine method this family translates.

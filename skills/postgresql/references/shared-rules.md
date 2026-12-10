@@ -87,7 +87,7 @@ FROM pg_replication_slots;
 | Transaction | A server connection only for the transaction. | Session `SET`, `LISTEN/NOTIFY`, temporary tables, SQL `PREPARE`, session advisory locks; `SET LOCAL` still works. |
 | Statement | Almost nothing across statements. | Multi-statement transactions; rarely appropriate. |
 
-Use a direct connection for migrations, `pg_dump`, logical replication and tools that need a stable session. Verify whether the pooler supports protocol-level prepared statements; do not assume SQL `PREPARE` survives transaction pooling. Set `statement_timeout`, `idle_in_transaction_session_timeout` and `application_name` so pool and lock problems are diagnosable.
+Use a direct connection for migrations, `pg_dump`, logical replication and tools that need a stable session. Verify whether the pooler supports protocol-level prepared statements; do not assume SQL `PREPARE` survives transaction pooling. Set `statement_timeout`, `idle_in_transaction_session_timeout` and `application_name` so pool and lock problems are diagnosable. For pooler configuration, authentication, TLS and sizing, use `pgbouncer`; this section keeps only the rules every child must assume.
 
 ## Planner and statistics
 

@@ -2,7 +2,7 @@
 
 ## When to load this reference
 
-Load when a PostgreSQL request touches several concerns and you must choose the minimum set of children, order the work, or hand a concern to another capability. Load when the user asks for "a review", "tenant isolation plus performance", "zero-downtime migration", or any combination that could otherwise load all five children. Do not load it for a single, already-classified concern.
+Load when a PostgreSQL request touches several concerns and you must choose the minimum set of children, order the work, or hand a concern to another capability. Load when the user asks for "a review", "tenant isolation plus performance", "zero-downtime migration", or any combination that could otherwise load all seven children. Do not load it for a single, already-classified concern.
 
 ## Routing questions
 
@@ -23,6 +23,8 @@ Answer these before selecting a child:
 | `postgresql-concurrency` | MVCC, isolation anomalies, deadlocks, lock waits, `SKIP LOCKED` queues, long transactions, vacuum interaction. | Isolation and lock design with retry, timeout and queue behaviour. | Lock graph, wait events, transaction age, retry policy, isolation level. | The problem is a single query's access path. |
 | `postgresql-security` | Roles, grants, RLS, TLS, `pg_hba`, connection limits, `SECURITY DEFINER`, auditing. | Least-privilege role model, policy set and negative tests. | Roles, ownership, grants, RLS state, auth path, tenant context. | The problem is application login, session storage or secret management outside the database. |
 | `postgresql-operations` | Autovacuum/bloat/wraparound, backup/PITR, replication, failover, monitoring, upgrades. | Proven restore/failover path, maintenance plan or upgrade runbook. | Backup age, restore result, slot lag, autovacuum age, disk growth, provider limits. | The problem is a schema or query change. |
+| `pgbouncer` | Pool mode, prepared statements, SCRAM authentication, pooler TLS, admin console, pool sizing or connection exhaustion. | Pool configuration, authentication path, size and failover behaviour. | Client/server counts, pool mode, prepared-statement policy, auth method, TLS, `max_connections`. | The question is server-side connection limits or RLS context, or application pool code. |
+| `timescaledb` | Hypertables, chunk intervals, continuous aggregates, compression, retention or the edition/version split. | Hypertable, aggregate and retention DDL with policy rationale. | Installed PostgreSQL and TimescaleDB versions, edition, chunk sizes, compression policy, disk growth. | The data is ordinary relational, or generic partitioning/index/vacuum design owns the question. |
 
 ## Family versus `database`
 
@@ -48,10 +50,10 @@ A security or data-loss finding jumps the queue. Performance work never precedes
 
 - **"PostgreSQL 15 on RDS: tenant isolation across 40 tables, fix the orders query, no downtime."** Security first (role and RLS design, `FORCE RLS`), then schema and `database-migrations` (tenant columns, composite keys, expand/contract), then queries (measured plan). Concurrency and operations are not primary unless lock waits or backup risk are observed.
 - **"Will this self-hosted server survive a disk failure and a bad deploy?"** `postgresql-operations` for backup/PITR, replication, WAL archiving and restore evidence; `postgresql-security` for roles and TLS; family for version, platform and acceptance. Add `reliability` only when the answer becomes an incident or SLO decision.
-- **"Design an events table with 500M rows and 90-day retention."** `postgresql-schema` for types, partitioning, indexes and DDL locks; `postgresql-queries` only when a real query plan must justify the choice. `database-migrations` for the rollout.
+- **"Design an events table with 500M rows and 90-day retention."** `postgresql-schema` for types, partitioning, indexes and DDL locks; `timescaledb` when hypertables, continuous aggregates or retention policies fit better than hand-rolled partitions; `postgresql-queries` only when a real query plan must justify the choice. `database-migrations` for the rollout.
 - **"One query is slow."** `postgresql-queries`; do not load the family. If the fix requires a new index, the schema child supplies the DDL and lock profile.
 - **"Two updates deadlock."** `postgresql-concurrency`; schema changes only if the fix changes keys or indexes.
-- **"Connect a Node service with a pool."** `backend-data-access` and the driver/ORM skill; this family supplies `max_connections`, pooler mode and session-state constraints.
+- **"Connect a Node service with a pool."** `backend-data-access` and the driver/ORM skill; `pgbouncer` when pool mode, authentication, TLS or sizing is in scope; this family supplies `max_connections`, pooler mode and session-state constraints.
 - **"PostgreSQL or another engine?"** `database` owns the decision; this family supplies the PostgreSQL-specific costs, constraints and migration path.
 
 ## Handoff contract
@@ -70,7 +72,7 @@ Without this, the receiving skill repeats discovery or produces advice for the w
 
 ## Anti-patterns
 
-- Loading all five children "to be safe".
+- Loading all seven children "to be safe".
 - Treating `related` as a transitive dependency.
 - Sending a schema question to queries, or a plan question to schema, without the evidence the other needs.
 - Using the family to re-teach child depth; keep only cross-child decisions here.

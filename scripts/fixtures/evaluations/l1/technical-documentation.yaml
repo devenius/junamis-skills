@@ -3,5 +3,7 @@ fixture: scripts/fixtures/evaluations/l1/technical-documentation
 commands:
   - node check-links.mjs
 timeout_seconds: 60
+requires: [node]
+requires_version: ["node>=20.0"]
 network: none
 expected_exit: 0

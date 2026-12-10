@@ -5,6 +5,7 @@ import YAML from 'yaml';
 import { findDuplicateIds, containsRuntimeCoupling, isGenericPlan, hasRequiredSections, SLUG, validateQualityDocument, validateQualityClaims, effectiveQualityStatus, validateEvaluationEvidence, validateL1Manifest, validateL2Manifest } from '../lib/rules.mjs';
 import { canonicalSkillHash, canonicalSkillSetHash, currentEnvironment, evaluateDocument } from '../check-quality-staleness.mjs';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { inspectFixtureTree, parseVersion, compareVersions, checkVersionOutput } from '../evaluation/l1-guard.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const read = (p) => fs.readFileSync(root + p, 'utf8');
@@ -444,4 +445,53 @@ test('integration: quality validator rejects an invalid claim', () => {
   const result = runValidator(dir, 'validate-quality.mjs');
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /not-a-real-skill/);
+});
+
+
+test('L1 guard: version parsing and fixture inspection', () => {
+  assert.deepEqual(parseVersion('go version go1.24.4 linux/amd64'), [1, 24, 4]);
+  assert.equal(compareVersions([1, 23, 0], [1, 22, 9]), 1);
+  assert.equal(compareVersions([3, 11, 0], [3, 11]), 0);
+  assert.equal(checkVersionOutput('go>=1.22', 'go version go1.24.4').ok, true);
+  assert.equal(checkVersionOutput('go>=99.0', 'go version go1.24.4').ok, false);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-guard-'));
+  fs.mkdirSync(path.join(dir, 'tree'));
+  fs.writeFileSync(path.join(dir, 'tree', 'ok.txt'), 'x');
+  fs.symlinkSync('/etc/passwd', path.join(dir, 'tree', 'escape'));
+  const res = inspectFixtureTree(path.join(dir, 'tree'));
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.some(e => e.includes('symlink not allowed')));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('integration: hostile L1 manifests are rejected or contained', () => {
+  const dir = tempRepo();
+  const l1 = path.join(dir, 'scripts', 'fixtures', 'evaluations', 'l1');
+  fs.mkdirSync(path.join(l1, 'zz-symlink'), { recursive: true });
+  fs.writeFileSync(path.join(l1, 'zz-symlink', 'ok.txt'), 'x');
+  fs.symlinkSync('/etc/passwd', path.join(l1, 'zz-symlink', 'escape'));
+  fs.mkdirSync(path.join(l1, 'zz-spawn'), { recursive: true });
+  fs.writeFileSync(path.join(l1, 'zz-spawn', 'marker.txt'), 'x');
+  const mdir = path.join(dir, 'scripts', 'fixtures', 'l1-hostile-manifests');
+  fs.mkdirSync(mdir, { recursive: true });
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-hostile-out-'));
+  fs.writeFileSync(path.join(mdir, 'symlink.yaml'), 'skill: code-quality\nfixture: scripts/fixtures/evaluations/l1/zz-symlink\ncommands: [node --version]\ntimeout_seconds: 10\nnetwork: none\n');
+  let res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out], { cwd: dir, encoding: 'utf8' });
+  assert.notEqual(res.status, 0);
+  assert.match(res.stderr, /symlink not allowed/);
+  fs.writeFileSync(path.join(mdir, 'spawn.yaml'), [
+    'skill: code-quality',
+    'fixture: scripts/fixtures/evaluations/l1/zz-spawn',
+    'commands:',
+    '  - node -e "require(\'fs\').writeFileSync(\'/tmp/junamis-hostile-child.pid\', String(process.pid)); setTimeout(()=>{}, 300000)" & wait',
+    'timeout_seconds: 2',
+    'network: none',
+    '',
+  ].join('\n'));
+  fs.rmSync(path.join(mdir, 'symlink.yaml'));
+  res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run', '--allow-empty'], { cwd: dir, encoding: 'utf8', timeout: 120000 });
+  const childPid = fs.readFileSync('/tmp/junamis-hostile-child.pid', 'utf8').trim();
+  fs.rmSync('/tmp/junamis-hostile-child.pid', { force: true });
+  assert.equal(fs.existsSync(`/proc/${childPid}`), false, 'the spawned grandchild survived the process-group kill');
+  fs.rmSync(out, { recursive: true, force: true });
 });

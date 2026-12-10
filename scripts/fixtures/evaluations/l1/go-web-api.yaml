@@ -5,6 +5,7 @@ commands:
   - go test ./...
   - go build ./...
 timeout_seconds: 600
+requires_version: ["go>=1.22"]
 network: none
 requires: [go]
 expected_exit: 0

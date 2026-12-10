@@ -99,4 +99,17 @@ Record per run: model and version, task, condition, repetition index (the genera
 | `sqlite-design` | schema, constraint, index-plan and integrity checks | sqlite3 |
 | `technical-documentation` | dependency-free internal Markdown link checker | Node |
 
-A manifest may declare `requires: [command, ...]`; it checks that a command exists, not its version (a version-sensitive fixture must check the version itself). The "Requires" column is descriptive where a manifest has no `requires` field. The runner reports a fixture as `unavailable` (not failed) when a required command is missing, so a host without a toolchain does not produce a false failure. Fixtures run sequentially in the disposable copy; with a memory-constrained host do not run several builds concurrently.
+A manifest may declare `requires: [command, ...]`; it checks that a command exists; `requires_version` (for example `go>=1.22`) additionally checks a minimum version parsed from the command output. The "Requires" column is descriptive where a manifest has no `requires` field. The runner reports a fixture as `unavailable` (not failed) when a required command is missing, so a host without a toolchain does not produce a false failure. Fixtures run sequentially in the disposable copy; with a memory-constrained host do not run several builds concurrently.
+
+## Runner hardening
+
+The opt-in runner applies the following guards. They reduce risk; they do not make L1 a sandbox.
+
+- **Process control:** commands run in their own process group; on timeout the group gets SIGTERM, then SIGKILL after a grace period, so grandchildren do not survive.
+- **Resource limits:** a userspace monitor samples the process tree every 200 ms and kills the group on aggregate RSS, PID-count or disk-growth overrun; `ulimit -f` caps file size. These are aggregate approximations, not cgroup v2 limits (cgroup delegation needs privileges).
+- **Network:** `network_enforced: false`, `network_mode: documentation-only`. `network: none` is a fixture contract; no namespace is created (owner decision OD-16 pending).
+- **Filesystem:** fixtures are inspected with `lstat`; symlinks, hardlinks, FIFOs, sockets and device files are rejected before copying. The log records a SHA-256 of the fixture tree.
+- **Isolation:** private `HOME`, `TMPDIR` and an environment allowlist, with the disposable root under the user cache. The host filesystem is still readable; only reviewed repository fixtures may run.
+- **Outputs:** the `--out` directory must be outside the repository, is created `0700`, and logs are `0600`.
+- **Honest results:** a run that executes zero fixtures exits non-zero unless `--allow-empty`; a missing command or unmet `requires_version` is reported `unavailable`, not passed.
+- **Denylist:** defense in depth only. Fixture scripts are reviewed as code.

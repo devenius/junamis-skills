@@ -356,6 +356,7 @@ export function validateL1Manifest(doc, catalogIds, forbiddenPaths = []) {
     for (const p of forbiddenPaths) if (p && cmd.includes(p)) errors.push(`L1 command references a protected path: ${p}`);
   }
   if (!L1_NETWORK_MODES.includes(doc.network)) errors.push(`L1 network must be one of ${L1_NETWORK_MODES.join(', ')}`);
+  if (doc.requires_version !== undefined && (!Array.isArray(doc.requires_version) || doc.requires_version.some((x) => typeof x !== 'string' || !/^[A-Za-z0-9._-]+>=\d+\.\d+(\.\d+)?$/.test(x)))) errors.push('L1 requires_version must be a list like "go>=1.22"');
   if (doc.requires !== undefined && (!Array.isArray(doc.requires) || doc.requires.some((x) => typeof x !== 'string' || !/^[A-Za-z0-9._-]+$/.test(x)))) errors.push('L1 requires must be a list of command names');
   if (!Number.isInteger(doc.timeout_seconds) || doc.timeout_seconds <= 0 || doc.timeout_seconds > 900) errors.push('L1 timeout_seconds must be an integer 1..900');
   if (doc.expected_exit !== undefined && (!Number.isInteger(doc.expected_exit) || doc.expected_exit < 0 || doc.expected_exit > 255)) errors.push('L1 expected_exit must be 0..255');

@@ -4,6 +4,7 @@ commands:
   - cargo build --offline
   - cargo test --offline
 timeout_seconds: 900
+requires_version: ["cargo>=1.80"]
 network: none
 requires: [cargo]
 expected_exit: 0

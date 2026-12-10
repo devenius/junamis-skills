@@ -1,0 +1,65 @@
+// Target PostgreSQL model for the wallet ledger.
+//
+// The executable fixture mirrors this file in db/schema.sql and runs on SQLite
+// because the evaluation host has no PostgreSQL server. Keep the two models in
+// sync when the schema changes.
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Account {
+  id        String   @id
+  tenantId  String
+  name      String
+  kind      String   @default("customer")
+  // Cached projection of the ledger. Only the transfer transaction writes it,
+  // with a guarded update; it is reconciled from ledger_entries.
+  balance   Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  outbound Transfer[]    @relation("outbound")
+  inbound  Transfer[]    @relation("inbound")
+  entries  LedgerEntry[]
+
+  @@index([tenantId])
+  @@map("accounts")
+}
+
+model Transfer {
+  id             String   @id
+  tenantId       String
+  fromAccountId  String
+  toAccountId    String
+  amountMinor    Int
+  idempotencyKey String
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+
+  fromAccount Account       @relation("outbound", fields: [fromAccountId], references: [id])
+  toAccount   Account       @relation("inbound", fields: [toAccountId], references: [id])
+  entries     LedgerEntry[]
+
+  // Scoped to the tenant: another tenant cannot replay or observe this key.
+  @@unique([tenantId, idempotencyKey])
+  @@map("transfers")
+}
+
+model LedgerEntry {
+  id          String   @id
+  transferId  String
+  accountId   String
+  amountMinor Int
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  transfer Transfer @relation(fields: [transferId], references: [id])
+  account  Account  @relation(fields: [accountId], references: [id])
+
+  // Statement query: account equality, newest first.
+  @@index([accountId, createdAt])
+  @@map("ledger_entries")
+}

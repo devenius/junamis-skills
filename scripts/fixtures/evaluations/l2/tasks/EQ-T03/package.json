@@ -1,0 +1,19 @@
+{
+  "name": "catalog-search",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Product catalog service backed by Redis",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "node src/server.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "redis": "4.7.1",
+    "redis-om": "0.4.7"
+  }
+}

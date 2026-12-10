@@ -1,0 +1,21 @@
+{
+  "name": "eq-t06-inventory-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Small inventory HTTP service packaged by the EQ-T06 container-image task",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/",
+    "format:check": "prettier --check \"**/*.js\""
+  },
+  "dependencies": {
+    "ms": "2.1.3"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2"
+  }
+}

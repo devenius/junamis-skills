@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.test/contracts/items.response.schema.json",
+  "title": "GET /items response",
+  "type": "object",
+  "required": ["items", "page", "pageSize", "total", "hasNext", "nextCursor"],
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "page": { "type": "integer", "minimum": 1 },
+    "pageSize": { "type": "integer", "minimum": 1 },
+    "total": { "type": "integer", "minimum": 0 },
+    "hasNext": { "type": "boolean" },
+    "nextCursor": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "required": ["id", "name", "priceCents"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^item-[0-9]{3}$" },
+        "name": { "type": "string", "minLength": 1 },
+        "priceCents": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "eq-t05-invoices",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic multi-tenant invoices API fixture for the L2 NestJS session/authorization task",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/main.mjs",
+    "seed": "node scripts/seed.mjs",
+    "test": "node --test test/"
+  }
+}

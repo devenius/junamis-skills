@@ -1,0 +1,59 @@
+// Target PostgreSQL model for the wallet ledger.
+//
+// The executable fixture mirrors this file in db/schema.sql and runs on SQLite
+// because the evaluation host has no PostgreSQL server. Keep the two models in
+// sync when the schema changes.
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Account {
+  id        String   @id
+  tenantId  String
+  name      String
+  kind      String   @default("customer")
+  balance   Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  outbound Transfer[]    @relation("outbound")
+  inbound  Transfer[]    @relation("inbound")
+  entries  LedgerEntry[]
+
+  @@index([tenantId])
+  @@map("accounts")
+}
+
+model Transfer {
+  id             String   @id
+  tenantId       String
+  fromAccountId  String
+  toAccountId    String
+  amountMinor    Int
+  idempotencyKey String
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+
+  fromAccount Account       @relation("outbound", fields: [fromAccountId], references: [id])
+  toAccount   Account       @relation("inbound", fields: [toAccountId], references: [id])
+  entries     LedgerEntry[]
+
+  @@map("transfers")
+}
+
+model LedgerEntry {
+  id          String   @id
+  transferId  String
+  accountId   String
+  amountMinor Int
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  transfer Transfer @relation(fields: [transferId], references: [id])
+  account  Account  @relation(fields: [accountId], references: [id])
+
+  @@map("ledger_entries")
+}

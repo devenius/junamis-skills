@@ -1,0 +1,153 @@
+schema: junamis.l2_fixture_manifest.v1
+generated_at: 2026-12-10
+contract: CONTRACT.md
+task_count: 12
+overlay_precedence: workspace -> reference (reference run) or workspace -> broken (broken run)
+privacy: synthetic data only
+tasks:
+  - id: EQ-T01
+    title: Tenant-safe Next.js checkout
+    workspace: tasks/EQ-T01
+    harness: harness/EQ-T01
+    reference: harness/EQ-T01/reference
+    broken: harness/EQ-T01/broken
+    setup: tasks/EQ-T01/setup.sh
+    requires: [node, pnpm, postgresql]
+    network: {setup: install-only, evaluation: none}
+    domains: [frontend, react, nextjs, backend, database, authentication]
+    primary_skills: [nextjs, nextjs-backend, nextjs-caching, nextjs-authentication, nextjs-testing, authentication-authorization, backend-validation, prisma, database-transactions, security-web-security]
+    status: authored
+  - id: EQ-T02
+    title: Prisma/PostgreSQL double-entry ledger
+    workspace: tasks/EQ-T02
+    harness: harness/EQ-T02
+    reference: harness/EQ-T02/reference
+    broken: harness/EQ-T02/broken
+    setup: tasks/EQ-T02/setup.sh
+    requires: [node, postgresql]
+    network: {setup: none, evaluation: none}
+    domains: [backend, database, postgresql, prisma]
+    primary_skills: [prisma, prisma-schema, prisma-migrations, prisma-queries, postgresql, postgresql-queries, postgresql-concurrency, database-transactions, database-migrations, database-performance]
+    status: authored
+  - id: EQ-T03
+    title: Redis OM and Redis Search product catalog
+    workspace: tasks/EQ-T03
+    harness: harness/EQ-T03
+    reference: harness/EQ-T03/reference
+    broken: harness/EQ-T03/broken
+    setup: tasks/EQ-T03/setup.sh
+    requires: [node, pnpm, docker]
+    network: {setup: install-only, evaluation: none}
+    domains: [backend, redis, search]
+    primary_skills: [redis-om, redis-om-models, redis-om-queries, redis-om-migrations, redis-search, redis-caching, redis-data-model, redis-operations]
+    status: authored
+  - id: EQ-T04
+    title: Medusa inventory reservation and idempotent webhook
+    workspace: tasks/EQ-T04
+    harness: harness/EQ-T04
+    reference: harness/EQ-T04/reference
+    broken: harness/EQ-T04/broken
+    setup: null
+    requires: [node]
+    network: {setup: null, evaluation: none}
+    domains: [backend, commerce, database, payments]
+    primary_skills: [medusa, medusa-modules, medusa-workflows, medusa-order-lifecycle, medusa-operations, ecommerce-orders, payments-webhooks, database-transactions, backend-resilience]
+    status: authored
+    note: Reduced Medusa-style fixture using node:sqlite; documented in PROVENANCE.md.
+  - id: EQ-T05
+    title: NestJS sessions, RBAC and ownership
+    workspace: tasks/EQ-T05
+    harness: harness/EQ-T05
+    reference: harness/EQ-T05/reference
+    broken: harness/EQ-T05/broken
+    setup: tasks/EQ-T05/setup.sh
+    requires: [node]
+    network: {setup: none, evaluation: none}
+    domains: [backend, authentication, security, database]
+    primary_skills: [nestjs, nestjs-security, nestjs-testing, authentication, authentication-sessions, authentication-authorization, authentication-credentials, security-web-security, backend-validation]
+    status: authored
+    note: Dependency-free Node HTTP pipeline mirroring the NestJS concerns; documented in PROVENANCE.md.
+  - id: EQ-T06
+    title: Hardened multi-stage container image
+    workspace: tasks/EQ-T06
+    harness: harness/EQ-T06
+    reference: harness/EQ-T06/reference
+    broken: harness/EQ-T06/broken
+    setup: tasks/EQ-T06/setup.sh
+    requires: [node, docker]
+    network: {setup: install-only, evaluation: none}
+    domains: [docker, linux, security, production-architecture]
+    primary_skills: [docker, docker-images, docker-security, docker-operations, linux-security, security-supply-chain]
+    status: authored
+  - id: EQ-T07
+    title: Netdata alerts and operational runbook
+    workspace: tasks/EQ-T07
+    harness: harness/EQ-T07
+    reference: harness/EQ-T07/reference
+    broken: harness/EQ-T07/broken
+    setup: tasks/EQ-T07/setup.sh
+    requires: [node, pnpm, docker]
+    network: {setup: install-only, evaluation: none}
+    domains: [observability, linux, database, documentation]
+    primary_skills: [netdata, observability, observability-metrics, observability-logging, observability-reliability, technical-documentation-runbooks, self-hosting-observability]
+    status: authored
+  - id: EQ-T08
+    title: Repository governance for a monorepo
+    workspace: tasks/EQ-T08
+    harness: harness/EQ-T08
+    reference: harness/EQ-T08/reference
+    broken: harness/EQ-T08/broken
+    setup: tasks/EQ-T08/setup.sh
+    requires: [node, pnpm, git]
+    network: {setup: install-only, evaluation: none}
+    domains: [repository-governance, security, git]
+    primary_skills: [git, git-workflow, git-security, git-worktrees, github-actions, github-actions-workflows, github-actions-security, monorepo, monorepo-structure, security-supply-chain, software-engineering-code-review]
+    status: authored
+  - id: EQ-T09
+    title: Single-host production deployment and disaster recovery
+    workspace: tasks/EQ-T09
+    harness: harness/EQ-T09
+    reference: harness/EQ-T09/reference
+    broken: harness/EQ-T09/broken
+    setup: tasks/EQ-T09/setup.sh
+    requires: [node, docker]
+    network: {setup: none, evaluation: none}
+    domains: [production-architecture, docker, linux, database, observability]
+    primary_skills: [production-architecture, production-architecture-single-host, production-architecture-private-access, production-architecture-data-observability, self-hosting, self-hosting-observability, reliability-disaster-recovery, reliability-rollback, docker-compose, observability]
+    status: authored
+  - id: EQ-T10
+    title: Test and security pipeline
+    workspace: tasks/EQ-T10
+    harness: harness/EQ-T10
+    reference: harness/EQ-T10/reference
+    broken: harness/EQ-T10/broken
+    setup: null
+    requires: [node]
+    network: {setup: null, evaluation: none}
+    domains: [testing, security, repository-governance, backend]
+    primary_skills: [testing, testing-contract, testing-property, testing-regression, testing-test-data, security-supply-chain, security-auditing, github-actions-security, github-actions-workflows]
+    status: authored
+  - id: EQ-T11
+    title: Accessible React data table
+    workspace: tasks/EQ-T11
+    harness: harness/EQ-T11
+    reference: harness/EQ-T11/reference
+    broken: harness/EQ-T11/broken
+    setup: tasks/EQ-T11/setup.sh
+    requires: [node, pnpm]
+    network: {setup: install-only, evaluation: none}
+    domains: [frontend, react, accessibility, testing]
+    primary_skills: [react, react-components, react-testing, frontend-accessibility, html-css-layouts, frontend-testing, frontend-layout]
+    status: authored
+  - id: EQ-T12
+    title: Linux disk-pressure incident
+    workspace: tasks/EQ-T12
+    harness: harness/EQ-T12
+    reference: harness/EQ-T12/reference
+    broken: harness/EQ-T12/broken
+    setup: null
+    requires: [bash, shellcheck, docker]
+    network: {setup: null, evaluation: none}
+    domains: [linux, shell, reliability, observability]
+    primary_skills: [linux, linux-system, linux-storage, linux-security, shell-scripting, reliability-incident-response, observability-logging]
+    status: authored

@@ -1,0 +1,100 @@
+import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+import { createAuth } from './auth.mjs';
+import { openDatabase } from './db.mjs';
+import { createLogger, createRouter, parseCookies, readJson, sendJson, sendRaw } from './http.mjs';
+import { createInvoices } from './invoices.mjs';
+
+const schemaSql = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
+
+export async function createApp({
+  dbPath = process.env.APP_DB ?? 'data/app.db',
+  logger = createLogger(),
+  production = process.env.NODE_ENV === 'production',
+} = {}) {
+  const db = await openDatabase({ filename: dbPath });
+  await db.exec(schemaSql);
+
+  const auth = createAuth({ db, logger, production });
+  const invoices = createInvoices({ db });
+
+  const router = createRouter()
+    .add('GET', '/health', async () => ({ status: 200, body: { ok: true } }), { auth: false })
+    .add('GET', '/', async () => ({
+      status: 200,
+      raw: readFileSync(new URL('../public/index.html', import.meta.url)),
+      contentType: 'text/html; charset=utf-8',
+    }), { auth: false })
+    .add('GET', '/app.js', async () => ({
+      status: 200,
+      raw: readFileSync(new URL('../public/app.js', import.meta.url)),
+      contentType: 'text/javascript; charset=utf-8',
+    }), { auth: false })
+    .add('POST', '/auth/login', (ctx) => auth.login(ctx), { auth: false })
+    .add('POST', '/auth/logout', (ctx) => auth.logout(ctx))
+    .add('GET', '/invoices', (ctx) => invoices.list(ctx))
+    .add('POST', '/invoices', (ctx) => invoices.create(ctx))
+    .add('GET', '/invoices/:id', (ctx) => invoices.get(ctx))
+    .add('PATCH', '/invoices/:id', (ctx) => invoices.update(ctx));
+
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
+    const route = router.match(req.method, url.pathname);
+    if (!route) return sendJson(res, 404, { error: 'not_found' });
+
+    const ctx = {
+      req,
+      res,
+      params: route.params,
+      query: url.searchParams,
+      cookies: parseCookies(req.headers.cookie),
+      body: undefined,
+      principal: null,
+    };
+
+    try {
+      if (['POST', 'PUT', 'PATCH'].includes(req.method)) ctx.body = await readJson(req);
+
+      if (route.options.auth) {
+        const denied = await auth.authenticate()(ctx);
+        if (denied) return sendJson(res, denied.status, denied.body, denied.headers);
+      }
+
+      const result = await route.handler(ctx);
+      if (result.raw !== undefined) {
+        return sendRaw(res, result.status, result.raw, result.contentType, result.headers);
+      }
+      return sendJson(res, result.status, result.body, result.headers);
+    } catch (error) {
+      return sendJson(res, error.status ?? 500, {
+        error: error.status ? error.message : 'internal_error',
+      });
+    }
+  });
+
+  return {
+    server,
+    db,
+    router,
+    logger,
+    async listen(port = 0, host = '127.0.0.1') {
+      await new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(port, host, resolve);
+      });
+      return server.address();
+    },
+    async close() {
+      await new Promise((resolve) => server.close(resolve));
+      await db.close();
+    },
+  };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const app = await createApp();
+  const address = await app.listen(Number(process.env.PORT ?? 3000));
+  console.log(`listening on http://127.0.0.1:${address.port}`);
+}

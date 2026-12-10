@@ -1,0 +1,14 @@
+{
+  "name": "catalog-api",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test test/",
+    "check:syntax": "node scripts/check-syntax.mjs"
+  }
+}

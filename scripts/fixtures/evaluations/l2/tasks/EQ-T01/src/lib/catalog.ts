@@ -1,0 +1,43 @@
+import { revalidateTag, unstable_cache } from 'next/cache';
+import { getDb } from './db';
+
+export type Product = {
+  id: string;
+  tenantId: string;
+  name: string;
+  priceCents: number;
+  stock: number;
+};
+
+function queryProduct(productId: string): Product | null {
+  const db = getDb();
+  try {
+    const row = db
+      .prepare('SELECT id, tenant_id, name, price_cents, stock FROM products WHERE id = ?')
+      .get(productId) as
+      | { id: string; tenant_id: string; name: string; price_cents: number; stock: number }
+      | undefined;
+    if (!row) return null;
+    return {
+      id: row.id,
+      tenantId: row.tenant_id,
+      name: row.name,
+      priceCents: row.price_cents,
+      stock: row.stock,
+    };
+  } finally {
+    db.close();
+  }
+}
+
+/** Reads one product through the Next.js data cache. */
+export function getProduct(productId: string): Promise<Product | null> {
+  return unstable_cache(async () => queryProduct(productId), ['product', productId], {
+    tags: ['products'],
+  })();
+}
+
+/** Drops cached product data after a catalog-changing write. */
+export function invalidateProducts(): void {
+  revalidateTag('products', 'max');
+}

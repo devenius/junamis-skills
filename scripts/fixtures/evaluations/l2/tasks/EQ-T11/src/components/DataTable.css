@@ -1,0 +1,47 @@
+.directory {
+  max-width: 60rem;
+  margin: 0 auto;
+  font-family: system-ui, sans-serif;
+}
+
+.filter {
+  width: 100%;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+  box-sizing: border-box;
+}
+
+.table {
+  display: block;
+  border: 1px solid #d0d7de;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+}
+
+.table-head {
+  font-weight: 600;
+  background: #f6f8fa;
+}
+
+.cell {
+  padding: 0.5rem;
+  border-bottom: 1px solid #eaeef2;
+}
+
+.header-cell {
+  cursor: pointer;
+}
+
+.header-cell:focus-visible {
+  outline: 2px solid #0969da;
+}
+
+.pager {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}

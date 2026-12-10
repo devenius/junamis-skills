@@ -1,0 +1,10 @@
+{
+  "fallback": "@example/repo-admins",
+  "packages": {
+    "apps/api": "@example/api",
+    "apps/web": "@example/web",
+    "packages/config": "@example/platform",
+    "packages/contracts": "@example/contracts",
+    "packages/ui": "@example/design"
+  }
+}

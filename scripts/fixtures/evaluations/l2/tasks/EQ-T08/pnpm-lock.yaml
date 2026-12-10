@@ -1,0 +1,23 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .: {}
+
+  apps/api:
+    dependencies:
+      '@acme/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+
+  apps/web: {}
+
+  packages/config: {}
+
+  packages/contracts: {}
+
+  packages/ui: {}

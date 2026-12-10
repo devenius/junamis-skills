@@ -1,0 +1,15 @@
+{
+  "name": "eq-t02-ledger",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic double-entry wallet fixture for the L2 Prisma/PostgreSQL ledger task",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "seed": "node scripts/seed.mjs",
+    "explain": "node scripts/explain.mjs"
+  }
+}

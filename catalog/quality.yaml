@@ -24,7 +24,7 @@ defaults:
   structural_validation:
     status: verified
     scope: per_batch
-    evidence: repository-wide pnpm check covers every ready catalog entry; it is not a per-skill empirical test
+    evidence: repository-wide pnpm check covers every ready catalog entry; last run 2026-12-10 (pass, local and CI validate); it is not a per-skill empirical test
     verified_at: 2026-12-10
   technical_review:
     status: reviewed
@@ -33,7 +33,7 @@ defaults:
   source_verification:
     status: unavailable
     scope: per_skill
-    reason: no per-skill source re-verification record exists for this skill; source URLs are listed in each SKILL.md but are not re-checked by repository validation
+    reason: no per-skill source re-verification record exists for this skill; source references are listed in each SKILL.md (full URLs where available) but are not re-checked by repository validation
   executable_examples:
     status: unavailable
     scope: per_skill
@@ -41,7 +41,7 @@ defaults:
   model_evaluation:
     status: unavailable
     scope: per_skill
-    reason: no authorized L2 result is recorded in this repository; L2 evidence is observational and stored outside it
+    reason: no authorized L2 result is recorded in this repository; L2 evidence is observational and results are normally stored outside it
   composition:
     status: authored
     scope: per_skill

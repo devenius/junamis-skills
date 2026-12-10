@@ -260,3 +260,12 @@ test('integration: external validator rejects a review_after that is not 90 days
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /exactly 90 days/);
 });
+
+test('L1 manifest: requires must be a list of command names', () => {
+  const ids = new Set(catalog.skills.map(e => e.id));
+  const base = { skill: 'code-quality', fixture: 'scripts/fixtures/evaluations/l1/example-project', commands: ['node --version'], network: 'none', timeout_seconds: 60 };
+  assert.deepEqual(validateL1Manifest(base, ids), []);
+  assert.ok(validateL1Manifest({ ...base, requires: 'python3' }, ids).length >= 1);
+  assert.ok(validateL1Manifest({ ...base, requires: [123] }, ids).length >= 1);
+  assert.ok(validateL1Manifest({ ...base, requires: ['ok', 'bad;rm -rf'] }, ids).length >= 1);
+});

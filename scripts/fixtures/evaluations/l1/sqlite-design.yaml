@@ -1,0 +1,8 @@
+skill: sqlite-design
+fixture: scripts/fixtures/evaluations/l1/sqlite-design
+commands:
+  - sh check.sh
+timeout_seconds: 120
+network: none
+requires: [sqlite3]
+expected_exit: 0

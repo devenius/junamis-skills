@@ -83,3 +83,20 @@ Record per run: model and version, task, condition, seed, task completion, techn
 - Fake secrets, clearly marked.
 - Mandatory teardown; leaked containers or volumes are a failure.
 - Results are stored outside the repository unless the owner asks for a curated artifact.
+
+## Current L1 fixtures
+
+| Skill | What runs | Requires |
+|---|---|---|
+| `code-quality` | `node --version`, file presence | Harness self-test |
+| `docker-compose` | `docker compose config --quiet` on a three-service stack | Docker with Compose |
+| `go-web-api` | `go vet`, `go test`, `go build` on a stdlib-only service | Go |
+| `javascript-language` | `node --check` and `node --test` (built-ins only) | Node |
+| `python-packaging` | `compileall`, `unittest`, `tomllib` metadata check | Python 3.11+ |
+| `rust-tooling` | `cargo build --offline`, `cargo test --offline` | Rust and Cargo |
+| `shell-scripting` | `bash -n`, `sh -n`, behavioral bash harness | bash and POSIX sh |
+| `shell-scripting` (lint) | `shellcheck -S error` | shellcheck |
+| `sqlite-design` | schema, constraint, index-plan and integrity checks | sqlite3 |
+| `technical-documentation` | dependency-free internal Markdown link checker | Node |
+
+A manifest may declare `requires: [command, ...]`; it checks that a command exists, not its version (a version-sensitive fixture must check the version itself). The "Requires" column is descriptive where a manifest has no `requires` field. The runner reports a fixture as `unavailable` (not failed) when a required command is missing, so a host without a toolchain does not produce a false failure. Fixtures run sequentially in the disposable copy; with a memory-constrained host do not run several builds concurrently.

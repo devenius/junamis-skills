@@ -1,0 +1,8 @@
+skill: javascript-language
+fixture: scripts/fixtures/evaluations/l1/javascript-language
+commands:
+  - node --check src/util.js
+  - node --test
+timeout_seconds: 60
+network: none
+expected_exit: 0

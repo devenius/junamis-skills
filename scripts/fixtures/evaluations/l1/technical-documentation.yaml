@@ -1,0 +1,7 @@
+skill: technical-documentation
+fixture: scripts/fixtures/evaluations/l1/technical-documentation
+commands:
+  - node check-links.mjs
+timeout_seconds: 60
+network: none
+expected_exit: 0

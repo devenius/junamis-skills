@@ -1,7 +1,7 @@
 schema_version: 1
 updated: 2026-12-10
 description: |
-  Quality evidence is tracked separately from catalog availability. A ready skill is not automatically technically reviewed, source-verified, executed or modeled. Defaults apply to every catalog ID; overrides record per-skill evidence only.
+  Quality evidence is tracked separately from catalog availability. A ready skill is not automatically technically reviewed, source-verified, executed or modeled. Defaults apply to every catalog ID; overrides record scoped evidence for specific IDs.
 dimensions:
   - structural_validation
   - technical_review
@@ -23,9 +23,9 @@ status_values:
 defaults:
   structural_validation:
     status: verified
-    scope: per_skill
-    evidence: pnpm check covers every ready catalog entry
-    verified_at: 2026-12-09
+    scope: per_batch
+    evidence: repository-wide pnpm check covers every ready catalog entry; last run 2026-12-10 (pass, local and CI validate); it is not a per-skill empirical test
+    verified_at: 2026-12-10
   technical_review:
     status: reviewed
     scope: per_batch
@@ -33,15 +33,15 @@ defaults:
   source_verification:
     status: unavailable
     scope: per_skill
-    reason: no per-skill source re-verification record yet; see the audit tiers
+    reason: no per-skill source re-verification record exists for this skill; source references are listed in each SKILL.md (full URLs where available) but are not re-checked by repository validation
   executable_examples:
     status: unavailable
     scope: per_skill
-    reason: no per-skill L1 artifact recorded for this skill; artifacts exist for 8 skills
+    reason: no per-skill L1 execution artifact is recorded for this skill; L1 manifests exist for 9 skills (code-quality is a harness self-test) and 8 skills are recorded in overrides
   model_evaluation:
     status: unavailable
     scope: per_skill
-    reason: L2 experiments require explicit owner authorization
+    reason: no authorized L2 result is recorded in this repository; L2 evidence is observational and results are normally stored outside it
   composition:
     status: authored
     scope: per_skill
@@ -56,56 +56,56 @@ overrides:
       status: executed
       scope: per_skill
       evidence: The L1 fixture for this skill executed successfully on the host (docker compose config --quiet, exit 0).
-      artifact: scripts/fixtures/evaluations/l1/docker-compose.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      artifact: scripts/fixtures/evaluations/l1/docker-compose.yaml (sha256 db55490233595e60660a0ead4bc2cf6fc2b88444da5e9fe330765df38ad98ae4); log /tmp/junamis-l1-runs/docker-compose-2026-12-10T10-32-12-612Z.log (sha256 aec64df80424e4aaa9614101bf77b3bb201b0ac7d15bb3c1dbf439cffb197aee); host-local, not durable
       verified_at: 2026-12-10
   - id: go-web-api
     executable_examples:
       status: executed
       scope: per_skill
       evidence: The L1 fixture for this skill executed successfully on the host (go vet, go test and go build, exit 0).
-      artifact: scripts/fixtures/evaluations/l1/go-web-api.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      artifact: scripts/fixtures/evaluations/l1/go-web-api.yaml (sha256 56922e83fe4cd67e1767e907eee4f06e96bd0a6ef3cfe0fa62d61e933d34cdf3); log /tmp/junamis-l1-runs/go-web-api-2026-12-10T10-32-12-730Z.log (sha256 1b8118e8c8fad263afe536bbf77246505493009d7e2703fbc8f9c87dca803db8); host-local, not durable
       verified_at: 2026-12-10
   - id: javascript-language
     executable_examples:
       status: executed
       scope: per_skill
       evidence: The L1 fixture for this skill executed successfully on the host (node --check and node --test, exit 0).
-      artifact: scripts/fixtures/evaluations/l1/javascript-language.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      artifact: scripts/fixtures/evaluations/l1/javascript-language.yaml (sha256 f272c9c3959b78611b7b34bb86f2dec5054d76ad1e68111480281ffa1a245c17); log /tmp/junamis-l1-runs/javascript-language-2026-12-10T10-32-33-873Z.log (sha256 ea0ca0a78507af347f52a0abca9d4acccc5b77af3595f5b18505ad94b46cdcb4); host-local, not durable
       verified_at: 2026-12-10
   - id: python-packaging
     executable_examples:
       status: executed
       scope: per_skill
       evidence: The L1 fixture for this skill executed successfully on the host (compileall, unittest and the tomllib metadata check, exit 0).
-      artifact: scripts/fixtures/evaluations/l1/python-packaging.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      artifact: scripts/fixtures/evaluations/l1/python-packaging.yaml (sha256 7a10b49e61e25733267a93f10abaf4bb57c8fd1cd869e142283c38dc46a6f04b); log /tmp/junamis-l1-runs/python-packaging-2026-12-10T10-32-34-030Z.log (sha256 c3917bcbb7a48f87b617afd8afd60f56381fe1c114e1cd1715a98b20c90a6788); host-local, not durable
       verified_at: 2026-12-10
   - id: rust-tooling
     executable_examples:
       status: executed
       scope: per_skill
       evidence: The L1 fixture for this skill executed successfully on the host (cargo build --offline and cargo test --offline, exit 0).
-      artifact: scripts/fixtures/evaluations/l1/rust-tooling.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      artifact: scripts/fixtures/evaluations/l1/rust-tooling.yaml (sha256 6d90a787b98a5404a913a18eada708347514a543b44ccf343e179acf383d6412); log /tmp/junamis-l1-runs/rust-tooling-2026-12-10T10-32-34-140Z.log (sha256 387d97702d798f3263f7dba06ff74011a0ecc997755f058664f5510507a16b49); host-local, not durable
       verified_at: 2026-12-10
   - id: shell-scripting
     executable_examples:
       status: executed
       scope: per_skill
       evidence: The L1 fixture for this skill executed successfully on the host (bash -n, sh -n, the behavioral harness and shellcheck, exit 0).
-      artifact: scripts/fixtures/evaluations/l1/shell-scripting.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      artifact: scripts/fixtures/evaluations/l1/shell-scripting.yaml (sha256 b021b5ceaff6fa25cf766faa2dc9065dd35eb14ed03d60b794346da4d699c4bf) and scripts/fixtures/evaluations/l1/shell-scripting-shellcheck.yaml (sha256 ace4058e6874a746943b8f9eb37de8d7458f162c0581833fe8f8b2798cfd5908); logs /tmp/junamis-l1-runs/shell-scripting-2026-12-10T10-32-34-705Z.log (sha256 561034174e4e263a6e95d69a379da534da86c476e2a3f8eb5106304eff52063f) and /tmp/junamis-l1-runs/shell-scripting-2026-12-10T10-32-34-547Z.log (sha256 818d54525d3e5e338b170cf2f58c2f6a24f0005e6b4f42432bd30e9dbca02b0a); host-local, not durable
       verified_at: 2026-12-10
   - id: sqlite-design
     executable_examples:
       status: executed
       scope: per_skill
       evidence: The L1 fixture for this skill executed successfully on the host (schema, constraint, index-plan and integrity checks, exit 0).
-      artifact: scripts/fixtures/evaluations/l1/sqlite-design.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      artifact: scripts/fixtures/evaluations/l1/sqlite-design.yaml (sha256 a4636f9cec7373885ac199e8057f55b23bb029bca5b880b862faf630621af1cf); log /tmp/junamis-l1-runs/sqlite-design-2026-12-10T10-32-34-842Z.log (sha256 7938589d6afa977dc72b743d2764d6b8b7fa879cbe0ca05f20981d21f3f2424a); host-local, not durable
       verified_at: 2026-12-10
   - id: technical-documentation
     executable_examples:
       status: executed
       scope: per_skill
       evidence: The L1 fixture for this skill executed successfully on the host (the internal Markdown link checker, exit 0).
-      artifact: scripts/fixtures/evaluations/l1/technical-documentation.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      artifact: scripts/fixtures/evaluations/l1/technical-documentation.yaml (sha256 7538c8ef4986f3f5a847e7acecec5ae5b9520da3ee69772191ee4b7fad7208b6); log /tmp/junamis-l1-runs/technical-documentation-2026-12-10T10-32-34-857Z.log (sha256 34355dd7da9880dcf8a3d02ad447c1091e4951f1b5674bb348c4bf16de11d11a); host-local, not durable
       verified_at: 2026-12-10
 review_cadence_days:
   security: 90

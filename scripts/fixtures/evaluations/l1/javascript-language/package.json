@@ -1,0 +1,11 @@
+{
+  "name": "javascript-language-l1-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline L1 fixture: strict value parsing and recursive freezing with Node built-ins only.",
+  "scripts": {
+    "check": "node --check src/util.js",
+    "test": "node --test"
+  }
+}

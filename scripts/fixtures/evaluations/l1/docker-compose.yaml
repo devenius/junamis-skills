@@ -1,0 +1,7 @@
+skill: docker-compose
+fixture: scripts/fixtures/evaluations/l1/docker-compose
+commands:
+  - docker compose -f compose.yaml config --quiet
+timeout_seconds: 60
+network: none
+expected_exit: 0

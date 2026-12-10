@@ -1,0 +1,9 @@
+skill: shell-scripting
+fixture: scripts/fixtures/evaluations/l1/shell-scripting
+commands:
+  - bash -n scripts/backup.sh
+  - sh -n scripts/posix.sh
+  - bash scripts/run-tests.sh
+timeout_seconds: 120
+network: none
+expected_exit: 0

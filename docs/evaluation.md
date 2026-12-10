@@ -83,3 +83,15 @@ Record per run: model and version, task, condition, seed, task completion, techn
 - Fake secrets, clearly marked.
 - Mandatory teardown; leaked containers or volumes are a failure.
 - Results are stored outside the repository unless the owner asks for a curated artifact.
+
+## Current L1 fixtures
+
+| Skill | What runs | Environment |
+|---|---|---|
+| `code-quality` | `node --version`, file presence | Harness self-test |
+| `docker-compose` | `docker compose config --quiet` on a three-service stack | Docker with Compose |
+| `javascript-language` | `node --check` and `node --test` (built-ins only) | Node |
+| `shell-scripting` | `bash -n`, `sh -n`, behavioral bash test harness | bash and POSIX sh |
+| `technical-documentation` | dependency-free internal Markdown link checker | Node |
+
+Deferred because the toolchains are unavailable in the authoring environment: Python, Go, Rust, SQL and shellcheck-based fixtures. Add them when those runtimes exist; do not fake their results.

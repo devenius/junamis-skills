@@ -1,0 +1,69 @@
+schema_version: 1
+# Negative fixture: claim-level quality evidence must fail.
+# - an observed per-manifest claim without skill_revision
+# - a model_evaluation claim marked verified (cap is observed)
+dimensions: [executable_examples, model_evaluation]
+status_values: [observed, executed, verified, unavailable, outdated]
+defaults:
+  executable_examples: {status: unavailable, reason: none recorded}
+  model_evaluation: {status: unavailable, reason: none recorded}
+review_cadence_days: {security: 90}
+claim_policy: {enforce: false, as_of: 2026-12-10}
+claims:
+  - claim_id: no-revision
+    skill: nextjs
+    dimension: executable_examples
+    scope: per_manifest
+    status: observed
+    evaluation_id: l1:nextjs
+    evaluation_revision: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    execution_environment:
+      os: linux
+      arch: x64
+      runtime: node 26.14.0
+      tool_versions: {node: 26.14.0}
+      network: none
+      sanitized: true
+    technology_version: {name: nextjs, version: 16.0.0}
+    verification_method: integration_test
+    observed_result: {outcome: pass, summary: fixture exited 0}
+    provenance:
+      recorded_by: tester
+      recorded_at: 2026-12-10T12:00:00Z
+      runner: pnpm eval:l1 --run
+      command: node scripts/evaluation/l1-run.mjs --run
+      log_artifact: /tmp/junamis-l1-runs/x.log
+    known_limitations: [Only the repository fixture was executed.]
+  - claim_id: model-verified
+    skill: nextjs
+    dimension: model_evaluation
+    scope: per_skill
+    status: verified
+    evaluation_id: l2:nextjs
+    evaluation_revision: sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    skill_revision:
+      commit: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      path: skills/nextjs
+      content_hash: sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+    execution_environment:
+      os: linux
+      arch: x64
+      runtime: node 26.14.0
+      tool_versions: {node: 26.14.0}
+      network: none
+      sanitized: true
+    technology_version: {name: nextjs, version: 16.0.0}
+    verification_method: model_comparison
+    model: {name: example, version: "1", provider: example}
+    observed_result: {outcome: pass, summary: rubric mean higher}
+    provenance:
+      recorded_by: tester
+      recorded_at: 2026-12-10T12:00:00Z
+      runner: external
+      command: run experiment
+      log_artifact: /tmp/opencode/l2.log
+    claims_verified: [The with-skill answers scored higher on one task.]
+    known_limitations: [One task and one answerer model only.]
+    reviewed_at: 2026-12-10
+    cadence_category: security
+    review_after: 2027-03-10

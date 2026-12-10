@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import YAML from 'yaml';
-import { findDuplicateIds, containsRuntimeCoupling, isGenericPlan, hasRequiredSections, SLUG, validateQualityDocument, validateEvaluationEvidence, validateL1Manifest, validateL2Manifest } from '../lib/rules.mjs';
+import { findDuplicateIds, containsRuntimeCoupling, isGenericPlan, hasRequiredSections, SLUG, validateQualityDocument, validateQualityClaims, effectiveQualityStatus, validateEvaluationEvidence, validateL1Manifest, validateL2Manifest } from '../lib/rules.mjs';
+import { canonicalSkillHash, canonicalSkillSetHash, currentEnvironment, evaluateDocument } from '../check-quality-staleness.mjs';
+import Ajv2020 from 'ajv/dist/2020.js';
 
 const root = new URL('../../', import.meta.url).pathname;
 const read = (p) => fs.readFileSync(root + p, 'utf8');
@@ -120,8 +122,14 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 
+const tempDirs = [];
+process.on('exit', () => {
+  for (const dir of tempDirs) fs.rmSync(dir, { recursive: true, force: true });
+});
+
 function tempRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-validator-'));
+  tempDirs.push(dir);
   fs.cpSync(root, dir, {
     recursive: true,
     filter: (src) => !/[\\/](node_modules|\.git|\.build|coverage)([\\/]|$)/.test(src)
@@ -268,4 +276,172 @@ test('L1 manifest: requires must be a list of command names', () => {
   assert.ok(validateL1Manifest({ ...base, requires: 'python3' }, ids).length >= 1);
   assert.ok(validateL1Manifest({ ...base, requires: [123] }, ids).length >= 1);
   assert.ok(validateL1Manifest({ ...base, requires: ['ok', 'bad;rm -rf'] }, ids).length >= 1);
+});
+
+const claimsCatalog = new Set(['nextjs']);
+const claimsDoc = (claims, over = {}) => ({
+  schema_version: 1,
+  dimensions: ['executable_examples', 'model_evaluation'],
+  status_values: ['observed', 'executed', 'verified', 'unavailable', 'outdated', 'failed'],
+  defaults: {
+    executable_examples: { status: 'unavailable', reason: 'none recorded' },
+    model_evaluation: { status: 'unavailable', reason: 'none recorded' }
+  },
+  review_cadence_days: { security: 90 },
+  claim_policy: { enforce: false, as_of: '2026-12-10' },
+  claims,
+  ...over
+});
+const validClaim = (over = {}) => ({
+  claim_id: 'l1-nextjs',
+  skill: 'nextjs',
+  dimension: 'executable_examples',
+  scope: 'per_manifest',
+  status: 'executed',
+  evaluation_id: 'l1:nextjs',
+  evaluation_revision: `sha256:${'a'.repeat(64)}`,
+  skill_revision: { commit: 'b'.repeat(40), path: 'skills/nextjs', content_hash: `sha256:${'c'.repeat(64)}` },
+  execution_environment: { os: 'linux', arch: 'x64', runtime: 'node 26.14.0', tool_versions: { node: '26.14.0' }, network: 'none', sanitized: true },
+  technology_version: { name: 'nextjs', version: '16.0.0' },
+  verification_method: 'integration_test',
+  observed_result: { outcome: 'pass', summary: 'fixture exited 0' },
+  provenance: { recorded_by: 'tester', recorded_at: '2026-12-10T12:00:00Z', runner: 'pnpm eval:l1 --run', command: 'node scripts/evaluation/l1-run.mjs --run', log_artifact: '/tmp/junamis-l1-runs/x.log' },
+  known_limitations: ['Only the repository fixture was executed.'],
+  reviewed_at: '2026-12-10',
+  cadence_category: 'security',
+  review_after: '2027-03-10',
+  ...over
+});
+
+test('quality claims: a complete executed claim is valid', () => {
+  const experimentClaim = validClaim({ claim_id: 'l2-nextjs', evaluation_id: 'l2:nextjs', scope: 'per_experiment', skills: ['nextjs'], skill_set_hash: `sha256:${'e'.repeat(64)}` });
+  delete experimentClaim.skill;
+  delete experimentClaim.skill_revision;
+  assert.deepEqual(validateQualityClaims(claimsDoc([validClaim(), experimentClaim]), claimsCatalog), []);
+  const withoutPolicy = claimsDoc([validClaim()]);
+  delete withoutPolicy.claim_policy;
+  assert.ok(validateQualityClaims(withoutPolicy, claimsCatalog).some(e => e.includes('claims require claim_policy')));
+});
+
+test('quality claims: missing revision, invalid caps and bad dates are rejected', () => {
+  const { skill_revision, ...withoutRevision } = validClaim();
+  assert.ok(validateQualityClaims(claimsDoc([withoutRevision]), claimsCatalog).some(e => e.includes('requires skill_revision')));
+  assert.ok(validateQualityClaims(claimsDoc([validClaim({ dimension: 'model_evaluation', status: 'verified', claims_verified: ['one verified claim'] })]), claimsCatalog).some(e => e.includes('model_evaluation cannot exceed observed')));
+  assert.ok(validateQualityClaims(claimsDoc([validClaim({ dimension: 'model_evaluation', status: 'executed' })]), claimsCatalog).some(e => e.includes('model_evaluation cannot exceed observed')));
+  assert.ok(validateQualityClaims(claimsDoc([validClaim({ status: 'verified', claims_verified: ['one verified claim'] })]), claimsCatalog).some(e => e.includes('executable_examples cannot be verified')));
+  assert.ok(validateQualityClaims(claimsDoc([validClaim({ review_after: '2027-03-11' })]), claimsCatalog).some(e => e.includes('review_after must be 2027-03-10')));
+  assert.ok(validateQualityClaims(claimsDoc([validClaim({ status: 'outdated', invalidated_by: 'manual', invalidated_at: '2026-12-10' })]), claimsCatalog).some(e => e.includes('superseded_by or reason')));
+  assert.ok(validateQualityClaims(claimsDoc([validClaim({ status: 'verified', observed_result: { outcome: 'fail', summary: 'failed' }, claims_verified: ['one verified claim'] })]), claimsCatalog).some(e => e.includes('verified requires a passing observed_result')));
+  assert.ok(validateQualityClaims(claimsDoc([validClaim({ skill_revision: { commit: 'b'.repeat(40), path: 'skills/docker', content_hash: `sha256:${'c'.repeat(64)}` } })]), claimsCatalog).some(e => e.includes('skill_revision.path must be')));
+  const noCadence = claimsDoc([validClaim()]);
+  delete noCadence.review_cadence_days;
+  assert.ok(validateQualityClaims(noCadence, claimsCatalog).some(e => e.includes('cadence_category requires review_cadence_days')));
+});
+
+test('quality schema: caps and revision requirements are enforced', () => {
+  const schema = JSON.parse(read('schemas/quality.schema.json'));
+  const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
+  const doc = {
+    schema_version: 1,
+    dimensions: ['executable_examples', 'model_evaluation'],
+    status_values: ['observed', 'executed', 'verified', 'unavailable'],
+    defaults: {
+      executable_examples: { status: 'unavailable', reason: 'none recorded' },
+      model_evaluation: { status: 'unavailable', reason: 'none recorded' }
+    },
+    claim_policy: { enforce: false, as_of: '2026-12-10' },
+    claims: [validClaim({ dimension: 'model_evaluation', status: 'verified', claims_verified: ['one verified claim'] })]
+  };
+  assert.equal(validate(doc), false);
+  const noRevision = validClaim({ status: 'observed' });
+  delete noRevision.skill_revision;
+  assert.equal(validate({ ...doc, claims: [noRevision] }), false);
+  assert.equal(validate({ ...doc, claims: [validClaim()] }), true);
+});
+
+test('quality claims: duplicate active claims and broken supersede links are rejected', () => {
+  const first = validClaim();
+  const second = validClaim({ claim_id: 'l1-nextjs-2' });
+  assert.ok(validateQualityClaims(claimsDoc([first, second]), claimsCatalog).some(e => e.includes('duplicate active claim')));
+  const superseding = validClaim({ claim_id: 'l1-nextjs-2', supersedes: ['l1-nextjs'] });
+  assert.ok(validateQualityClaims(claimsDoc([first, superseding]), claimsCatalog).some(e => e.includes('superseded_by is not l1-nextjs-2')));
+  const linked = validClaim({ claim_id: 'l1-nextjs-2', supersedes: ['l1-nextjs'] });
+  const superseded = validClaim({ superseded_by: 'l1-nextjs-2', status: 'outdated', invalidated_by: 'manual', invalidated_at: '2026-12-10', reason: 'superseded by a newer run' });
+  assert.deepEqual(validateQualityClaims(claimsDoc([superseded, linked]), claimsCatalog), []);
+  const oneWay = validClaim({ claim_id: 'old', superseded_by: 'new', status: 'outdated', invalidated_by: 'manual', invalidated_at: '2026-12-10', reason: 'superseded by new' });
+  assert.ok(validateQualityClaims(claimsDoc([oneWay, validClaim({ claim_id: 'new' })]), claimsCatalog).some(e => e.includes('does not list old in supersedes')));
+});
+
+test('negative fixture: invalid quality claims are detected', () => {
+  const fixture = YAML.parse(read('scripts/fixtures/negative/quality-claim-bad.yaml'));
+  const errors = validateQualityClaims(fixture, new Set(['nextjs']));
+  assert.ok(errors.some(e => e.includes('requires skill_revision')), errors.join('; '));
+  assert.ok(errors.some(e => e.includes('model_evaluation cannot exceed observed')), errors.join('; '));
+});
+
+test('quality claims: enforcement rejects legacy execution evidence', () => {
+  const doc = claimsDoc([], {
+    claim_policy: { enforce: true, as_of: '2026-12-10' },
+    overrides: [{ id: 'nextjs', executable_examples: { status: 'executed', artifact: 'x', verified_at: '2026-12-10' } }]
+  });
+  assert.ok(validateQualityClaims(doc, claimsCatalog).some(e => e.includes('legacy executed evidence cannot satisfy an enforced claim')));
+});
+
+test('quality claims: effective status detects hash mismatch and review expiry', () => {
+  const claim = validClaim();
+  const current = effectiveQualityStatus(claim, { asOf: '2026-12-10', skillHashes: { 'skills/nextjs': claim.skill_revision.content_hash } });
+  assert.equal(current.status, 'executed');
+  assert.equal(current.reason, null);
+  const changed = effectiveQualityStatus(claim, { asOf: '2026-12-10', skillHashes: { 'skills/nextjs': `sha256:${'d'.repeat(64)}` } });
+  assert.equal(changed.status, 'outdated');
+  assert.equal(changed.reason, 'skill_content_change');
+  const expired = effectiveQualityStatus(claim, { asOf: '2027-04-01', skillHashes: { 'skills/nextjs': claim.skill_revision.content_hash } });
+  assert.equal(expired.status, 'outdated');
+  assert.equal(expired.reason, 'review_expired');
+  const moved = effectiveQualityStatus(claim, { asOf: '2026-12-10', environment: { os: 'darwin' } });
+  assert.equal(moved.review_required, true);
+  assert.equal(moved.reason, 'environment_change');
+  assert.equal(currentEnvironment().runtimeMajor, process.versions.node.split('.')[0]);
+  const runtimeMoved = effectiveQualityStatus(claim, { asOf: '2026-12-10', environment: { runtimeMajor: '99' } });
+  assert.equal(runtimeMoved.review_required, true);
+  assert.equal(runtimeMoved.reason, 'environment_change');
+});
+
+test('staleness: canonical skill hash is content-addressed and drives the report', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-staleness-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'a.txt'), 'one');
+    fs.mkdirSync(path.join(dir, 'nested'));
+    fs.writeFileSync(path.join(dir, 'nested', 'b.txt'), 'two');
+    const original = canonicalSkillHash(dir);
+    assert.match(original, /^sha256:[0-9a-f]{64}$/);
+    fs.writeFileSync(path.join(dir, 'a.txt'), 'changed');
+    assert.notEqual(canonicalSkillHash(dir), original);
+    const claim = validClaim({ skill_revision: { commit: 'b'.repeat(40), path: 'skills/nextjs', content_hash: original } });
+    const rows = evaluateDocument(claimsDoc([claim]), { asOf: '2026-12-10', skillHashes: { 'skills/nextjs': canonicalSkillHash(dir) }, environment: { os: 'linux', arch: 'x64' } });
+    assert.equal(rows[0].needs_action, true);
+    assert.equal(rows[0].reason, 'skill_content_change');
+
+    const setHash = canonicalSkillSetHash([['nextjs', canonicalSkillHash(dir)]]);
+    const batch = validClaim({ claim_id: 'batch-nextjs', scope: 'per_batch', batch_id: 'batch-1', skills: ['nextjs'], skill_set_hash: setHash });
+    delete batch.skill;
+    delete batch.skill_revision;
+    const batchRows = evaluateDocument(claimsDoc([batch]), { asOf: '2026-12-10', skillHashes: { nextjs: canonicalSkillHash(dir), 'skills/nextjs': canonicalSkillHash(dir) } });
+    assert.equal(batchRows[0].needs_action, false);
+    const changedRows = evaluateDocument(claimsDoc([batch]), { asOf: '2026-12-10', skillHashes: { nextjs: `sha256:${'d'.repeat(64)}`, 'skills/nextjs': `sha256:${'d'.repeat(64)}` } });
+    assert.equal(changedRows[0].reason, 'skill_content_change');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('integration: quality validator rejects an invalid claim', () => {
+  const dir = tempRepo();
+  const file = path.join(dir, 'catalog', 'quality.yaml');
+  const data = YAML.parse(fs.readFileSync(file, 'utf8'));
+  data.claims = [validClaim({ skill: 'not-a-real-skill' })];
+  fs.writeFileSync(file, YAML.stringify(data));
+  const result = runValidator(dir, 'validate-quality.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /not-a-real-skill/);
 });

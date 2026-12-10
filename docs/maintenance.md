@@ -63,4 +63,4 @@ Evidence levels are cumulative and recorded per dimension in `catalog/quality.ya
 - **Q6 agent-evaluated:** optional L2 experiment, never `verified`.
 - **Q7 maintained:** an orthogonal state on top of the achieved level, not a shortcut past Q4–Q6.
 
-Promotion is a recorded override with `evidence`, `artifact` and `verified_at`; it is never automatic. A source that goes stale downgrades the affected dimension at the next review.
+Promotion is a recorded override with `evidence`, `artifact` and `verified_at`; it is never automatic. A source that goes stale downgrades the affected dimension at the next review. New execution evidence is recorded as a claim in `claims[]` (see `docs/authoring.md`); the override form remains for legacy records and cannot satisfy execution dimensions once `claim_policy.enforce` is true.

@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added
 
+- Extended external-recommendation metadata with repository grouping, license scope, per-skill license verification, verification dates, review cadence and first-party overlap; added nine GitHub issue templates and `docs/maintenance.md`.
+
 - Added production architecture patterns: the `production-architecture` family (5 skills) covering single-host stacks, private administration, data/observability, and environment separation.
 
 - Added developer tooling: the `code-quality` family (linting, formatting, dead code), `software-engineering-dependency-automation` and `technical-documentation-documentation-sites`, with Changesets 3.x and security-scanner references.

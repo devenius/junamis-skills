@@ -1,10 +1,14 @@
 # External recommendations
 
-This catalog lists optional upstream skills and guidance that may help a task. Recommendations are advisory, disabled by default, and never bundled. A recommendation is not an install instruction and is not a permission grant. Verify the upstream license and selector before relying on a recommendation.
+This catalog lists optional upstream skills and guidance that may help a task. Each entry records `repository_group`, `license_scope`, `per_skill_license_checked`, `last_verified`, `review_after` and `overlap_with_first_party` in addition to its selectors and evidence. Recommendations are advisory, disabled by default, and never bundled. A recommendation is not an install instruction and is not a permission grant. Verify the upstream license and selector before relying on a recommendation.
 
 ## Verification
 
-All 24 recommendations across 15 repositories and their selector paths were checked on 2026-12-07 against the default branch. Repository existence and selector location are verified; repository-level license metadata is recorded where GitHub reports it. A null license means no repository-level license was detected, not that the code is unlicensed. Check the skill folder's own license before use.
+All 24 recommendations across 15 repositories (13 GitHub owners) and their selector paths were checked on 2026-12-07 against the default branch. No entry has `per_skill_license_checked: true`: repository-level metadata is not a per-skill license. Repository existence and selector location are verified; repository-level license metadata is recorded where GitHub reports it. A null license means no repository-level license was detected, not that the code is unlicensed. Check the skill folder's own license before use. Entries with an unknown license remain disabled and must not be presented as approved consumable skills.
+
+## Re-verification
+
+Recommendations are re-verified on a 90-day cadence (`review_after` is 90 days after `last_verified`). A repository-level license is never treated as applying to every contained skill. A moved selector or an archived repository disables the entry until rechecked. New candidates are added only after their exact selector, per-skill license, upstream revision and intended use are verified; repository existence alone is not sufficient.
 
 | ID | Repository | Selectors | Applies to | License | Reviewed |
 |---|---|---|---|---|---|

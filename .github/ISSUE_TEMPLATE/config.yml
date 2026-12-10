@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security policy
+    url: https://github.com/devenius/junamis-skills/security/policy
+    about: Do not report secrets or private data in a public issue.

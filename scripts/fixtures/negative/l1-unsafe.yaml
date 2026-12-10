@@ -1,0 +1,7 @@
+skill: code-quality
+fixture: scripts/fixtures/evaluations/l1/example-project
+commands:
+  - sudo rm -rf /
+  - docker run --privileged -v /var/run/docker.sock:/var/run/docker.sock image
+timeout_seconds: 5000
+network: everything

@@ -1,4 +1,5 @@
 import { loadCatalog, abs, exists, readYaml, loadSchemas, schemaErrors, reportErrors } from './lib/common.mjs';
+import { validateEvaluationEvidence } from './lib/rules.mjs';
 
 const errors = [];
 const schemas = loadSchemas();
@@ -11,6 +12,7 @@ for (const e of ready) {
   const data = readYaml(file);
   for (const err of schemaErrors(schemas.evaluation, data)) errors.push(`${e.id}: ${err}`);
   if (data.skill !== e.id) errors.push(`${e.id}: evaluation skill mismatch`);
+  for (const err of validateEvaluationEvidence(data)) errors.push(`${e.id}: ${err}`);
   for (const c of data.cases || []) kinds.add(c.kind);
   for (const k of ['activation-positive','activation-negative','compatibility','failure-security']) {
     if (!(data.cases || []).some(c => c.kind === k)) errors.push(`${e.id}: missing ${k} case`);

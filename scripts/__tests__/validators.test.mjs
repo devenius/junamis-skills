@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import YAML from 'yaml';
-import { findDuplicateIds, containsRuntimeCoupling, isGenericPlan, hasRequiredSections, SLUG, validateQualityDocument } from '../lib/rules.mjs';
+import { findDuplicateIds, containsRuntimeCoupling, isGenericPlan, hasRequiredSections, SLUG, validateQualityDocument, validateEvaluationEvidence, validateL1Manifest, validateL2Manifest } from '../lib/rules.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const read = (p) => fs.readFileSync(root + p, 'utf8');
@@ -181,4 +181,47 @@ test('integration: quality validator rejects an unknown skill override', () => {
   const result = runValidator(dir, 'validate-quality.mjs');
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /not-a-real-skill/);
+});
+
+
+test('evidence: a verified L2 claim and an incomplete observed claim are rejected', () => {
+  const fixture = YAML.parse(read('scripts/fixtures/negative/evaluation-bad-evidence.yaml'));
+  const errors = validateEvaluationEvidence(fixture);
+  assert.ok(errors.some(e => e.includes('L2')), errors.join('; '));
+  assert.ok(errors.some(e => e.includes('requires a layer')), errors.join('; '));
+});
+
+test('L1 manifest: the example is valid and the unsafe fixture is rejected', () => {
+  const catalogIds = new Set(catalog.skills.map(e => e.id));
+  const good = YAML.parse(read('scripts/fixtures/evaluations/l1/example.yaml'));
+  assert.deepEqual(validateL1Manifest(good, catalogIds), []);
+  const bad = YAML.parse(read('scripts/fixtures/negative/l1-unsafe.yaml'));
+  const errors = validateL1Manifest(bad, catalogIds);
+  assert.ok(errors.some(e => e.includes('forbidden pattern')), errors.join('; '));
+  assert.ok(errors.some(e => e.includes('timeout_seconds')), errors.join('; '));
+  assert.ok(errors.some(e => e.includes('network')), errors.join('; '));
+});
+
+test('L2 manifest: the example is valid and an unbudgeted execution claim is rejected', () => {
+  const good = YAML.parse(read('scripts/fixtures/evaluations/l2/example.yaml'));
+  assert.deepEqual(validateL2Manifest(good), []);
+  const bad = { ...good, seeds: 1, blinding: false, budget_authorized: true };
+  const errors = validateL2Manifest(bad);
+  assert.ok(errors.length >= 3, errors.join('; '));
+});
+
+test('evidence: a complete observed block is accepted and malformed input does not throw', () => {
+  const good = { cases: [{ id: 'p', evidence: { status: 'observed', layer: 'L1', recorded_at: '2026-12-09', environment: 'node 26.14.0', artifact: 'runs/p.log' } }] };
+  assert.deepEqual(validateEvaluationEvidence(good), []);
+  assert.ok(validateEvaluationEvidence({ cases: 5 }).length >= 1);
+  assert.ok(validateL1Manifest({ commands: 5 }, new Set()).length >= 1);
+  assert.ok(validateL2Manifest({ conditions: 5 }).length >= 1);
+});
+
+test('L2 manifest: an unknown catalog skill is rejected', () => {
+  const doc = YAML.parse(read('scripts/fixtures/evaluations/l2/example.yaml'));
+  const ids = new Set(catalog.skills.map(e => e.id));
+  assert.deepEqual(validateL2Manifest(doc, ids), []);
+  const errors = validateL2Manifest({ ...doc, conditions: [{ name: 'with-skill', skills: ['not-a-skill'] }, { name: 'without-skill', skills: [] }] }, ids);
+  assert.ok(errors.some(e => e.includes('unknown skill')), errors.join('; '));
 });

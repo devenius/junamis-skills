@@ -1,0 +1,9 @@
+skill: rust-tooling
+fixture: scripts/fixtures/evaluations/l1/rust-tooling
+commands:
+  - cargo build --offline
+  - cargo test --offline
+timeout_seconds: 900
+network: none
+requires: [cargo]
+expected_exit: 0

@@ -66,7 +66,11 @@ if (!run) {
 
 fs.mkdirSync(outDir, { recursive: true });
 let failed = false;
+let unavailable = 0;
+const hasCommand = (cmd) => { try { execFileSync('/bin/sh', ['-c', 'command -v "$1"', 'sh', cmd], { stdio: 'ignore' }); return true; } catch { return false; } };
 for (const { name, doc, fixtureAbs } of valid) {
+  const missing = (Array.isArray(doc.requires) ? doc.requires : []).filter((c) => !hasCommand(c));
+  if (missing.length) { unavailable++; console.log(`\n${doc.skill}: unavailable (missing ${missing.join(', ')})`); continue; }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-l1-'));
   let exit = 0;
   let logFile;
@@ -96,5 +100,5 @@ for (const { name, doc, fixtureAbs } of valid) {
   console.log(`\n${doc.skill}: exit ${exit} -> ${logFile}`);
   if (exit !== (doc.expected_exit ?? 0)) failed = true;
 }
-console.log(failed ? '\nl1: one or more fixtures failed' : '\nl1: all fixtures produced their expected exit');
+console.log(failed ? '\nl1: one or more fixtures failed' : `\nl1: all fixtures produced their expected exit${unavailable ? ` (${unavailable} unavailable)` : ''}`);
 process.exit(failed ? 1 : 0);

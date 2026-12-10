@@ -1,0 +1,10 @@
+skill: go-web-api
+fixture: scripts/fixtures/evaluations/l1/go-web-api
+commands:
+  - go vet ./...
+  - go test ./...
+  - go build ./...
+timeout_seconds: 600
+network: none
+requires: [go]
+expected_exit: 0

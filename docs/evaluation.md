@@ -86,12 +86,17 @@ Record per run: model and version, task, condition, seed, task completion, techn
 
 ## Current L1 fixtures
 
-| Skill | What runs | Environment |
+| Skill | What runs | Requires |
 |---|---|---|
 | `code-quality` | `node --version`, file presence | Harness self-test |
 | `docker-compose` | `docker compose config --quiet` on a three-service stack | Docker with Compose |
+| `go-web-api` | `go vet`, `go test`, `go build` on a stdlib-only service | Go |
 | `javascript-language` | `node --check` and `node --test` (built-ins only) | Node |
-| `shell-scripting` | `bash -n`, `sh -n`, behavioral bash test harness | bash and POSIX sh |
+| `python-packaging` | `compileall`, `unittest`, `tomllib` metadata check | Python 3.11+ |
+| `rust-tooling` | `cargo build --offline`, `cargo test --offline` | Rust and Cargo |
+| `shell-scripting` | `bash -n`, `sh -n`, behavioral bash harness | bash and POSIX sh |
+| `shell-scripting` (lint) | `shellcheck -S error` | shellcheck |
+| `sqlite-design` | schema, constraint, index-plan and integrity checks | sqlite3 |
 | `technical-documentation` | dependency-free internal Markdown link checker | Node |
 
-Deferred because the toolchains are unavailable in the authoring environment: Python, Go, Rust, SQL and shellcheck-based fixtures. Add them when those runtimes exist; do not fake their results.
+A manifest may declare `requires: [command, ...]`. The runner reports a fixture as `unavailable` (not failed) when a required command is missing, so a host without a toolchain does not produce a false failure. Fixtures run sequentially in the disposable copy; with a memory-constrained host do not run several builds concurrently.

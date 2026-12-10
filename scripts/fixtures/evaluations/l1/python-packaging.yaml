@@ -1,0 +1,10 @@
+skill: python-packaging
+fixture: scripts/fixtures/evaluations/l1/python-packaging
+commands:
+  - python3 -m compileall -q src
+  - PYTHONPATH=src python3 -m unittest discover -s tests -v
+  - python3 -c "import tomllib; d=tomllib.load(open('pyproject.toml','rb')); assert d['project']['name']=='l1-python-packaging'"
+timeout_seconds: 180
+network: none
+requires: [python3]
+expected_exit: 0

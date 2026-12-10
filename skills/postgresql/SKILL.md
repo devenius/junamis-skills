@@ -1,6 +1,6 @@
 ---
 name: postgresql
-description: "Use for PostgreSQL work that crosses more than one concern: assessing a server or managed platform, adding tenant isolation with a zero-downtime migration, reviewing schema, queries, concurrency, security and operations together, or deciding which PostgreSQL capability applies. Discovers the actual server version, provider, extensions, topology and pooler first, then selects the smallest useful set of the five children and keeps the PostgreSQL-wide rules consistent across them."
+description: "Use for PostgreSQL work that crosses more than one concern: assessing a server or managed platform, adding tenant isolation with a zero-downtime migration, reviewing schema, queries, concurrency, security and operations together, or deciding which PostgreSQL capability applies. Discovers the actual server version, provider, extensions, topology and pooler first, then selects the smallest useful set of the seven children and keeps the PostgreSQL-wide rules consistent across them."
 license: MIT
 metadata:
   author: junamis
@@ -23,7 +23,7 @@ Activate when:
 - a new PostgreSQL deployment needs a baseline before schema or code is written;
 - the version, provider, topology or connection path must be discovered before routing, or the correct capability is not obvious.
 
-Deactivate once the task resolves to one concern. A single slow query is `postgresql-queries`; one lock wait is `postgresql-concurrency`; one policy is `postgresql-security`; one restore is `postgresql-operations`; one table design is `postgresql-schema`.
+Deactivate once the task resolves to one concern. A single slow query is `postgresql-queries`; one lock wait is `postgresql-concurrency`; one policy is `postgresql-security`; one restore is `postgresql-operations`; one table design is `postgresql-schema`; one pool-mode or pool-sizing decision is `pgbouncer`; one hypertable, aggregate or retention policy is `timescaledb`.
 
 ## When not to use
 
@@ -33,6 +33,8 @@ Deactivate once the task resolves to one concern. A single slow query is `postgr
 - **Roles, grants, RLS, `pg_hba`, TLS or `SECURITY DEFINER` hardening**: use `postgresql-security`.
 - **Autovacuum, backup/PITR, replication, upgrades or recovery**: use `postgresql-operations`.
 - **Types, keys, constraints, indexes, partitioning or DDL lock design**: use `postgresql-schema`.
+- **Pooler mode, authentication, TLS termination, pool sizing or pooler failure**: use `pgbouncer`.
+- **Hypertables, continuous aggregates, compression or retention policy**: use `timescaledb`.
 - **The rollout sequence for a live schema change**: use `database-migrations`; schema owns the DDL, migrations owns the compatibility path.
 - **Application connection code, ORM setup or repository design**: use `backend-data-access` plus the detected driver or ORM skill.
 - **A live outage**: stabilize with `reliability-incident-response` first; resume design after recovery.
@@ -73,8 +75,8 @@ Provider checks are mandatory when the server is managed: confirm the supported 
 
 1. **Discover the platform.** Complete the table above. Separate observed facts from assumptions and name the evidence that is still missing.
 2. **Frame the outcome.** One sentence plus an acceptance check, for example "no tenant can read another tenant's rows, and the API role cannot bypass the policy".
-3. **Classify the concerns.** Split the request into schema, query, concurrency, security and operations. Rank by data-loss and security risk, not by the order the user mentioned them.
-4. **Select the minimum children.** Use the table below. Name each rejected child and why; a task rarely needs all five.
+3. **Classify the concerns.** Split the request into schema, query, concurrency, security, operations, pooling and time-series. Rank by data-loss and security risk, not by the order the user mentioned them.
+4. **Select the minimum children.** Use the table below. Name each rejected child and why; a task rarely needs all seven.
 5. **Establish a baseline.** Capture plans, timings, table sizes, autovacuum age, role grants, backup age or replication lag as applicable. Without a baseline, a change cannot be shown to help.
 6. **Sequence by risk.** Security and data-loss risks first, then schema and migration, then query performance, then operational hardening. Destructive steps need an explicit approval and a verified backup.
 7. **Delegate detail.** Keep cross-child decisions here; let each child own its method, references and verification.
@@ -90,6 +92,8 @@ Provider checks are mandatory when the server is managed: confirm the supported 
 | `postgresql-concurrency` | MVCC, isolation anomalies, deadlocks, lock waits, `SKIP LOCKED` queues, long transactions, vacuum interaction. | The problem is a single query's access path. |
 | `postgresql-security` | Roles, grants, RLS, TLS, `pg_hba`, connection limits, `SECURITY DEFINER`, auditing. | The problem is application authentication or secret storage. |
 | `postgresql-operations` | Autovacuum/bloat/wraparound, backup/PITR, replication, failover, monitoring, major upgrades. | The problem is a schema or query change. |
+| `pgbouncer` | Connection pooling, pool mode (session/transaction/statement), prepared statements or SCRAM through the pooler, pooler TLS, admin-console security, pool sizing from connection math, connection exhaustion or a pooler upgrade. | The question is server-side `max_connections`, role limits or RLS policy design (`postgresql-security`), or application pool code and ORM settings (`backend-data-access`). RLS bugs caused by transaction pooling belong here. |
+| `timescaledb` | Time-series or event data on PostgreSQL: hypertables and chunk intervals, continuous aggregates, retention policies, columnstore compression, the Apache-2 versus TSL edition split, or planning TimescaleDB and PostgreSQL upgrades together. | The table is ordinary relational data, or the question is generic partitioning, indexing or vacuum design that `postgresql-schema` or `postgresql-operations` owns. |
 
 ### Sequencing and non-selection
 
@@ -147,7 +151,7 @@ Version-dependent advice: partitioning, `MERGE`, `NULLS NOT DISTINCT`, virtual g
 
 - **Assuming one platform or the current major.** Managed services differ on extensions, superuser, `pg_hba`, WAL access, slots and backup, and advising 19 behaviour on 15 produces failed DDL. Discover first; provider documentation wins.
 - **Treating transactional DDL as lock-free.** A failed migration rolls back, but an `ACCESS EXCLUSIVE` lock still queues traffic. Use `lock_timeout` and a rehearsed window.
-- **Loading all five children.** Conflicting advice and wasted context. Use the selection table and justify each choice.
+- **Loading all seven children.** Conflicting advice and wasted context. Use the selection table and justify each choice.
 - **Skipping the pooler question.** Session state, `SET`, `LISTEN/NOTIFY`, temporary tables, SQL `PREPARE` and RLS context behave differently under transaction pooling.
 - **Ignoring autovacuum until wraparound.** The server can stop accepting writes. Treat age, slots and long transactions as availability signals.
 - **Enabling RLS on an owner-connected application.** Policies are bypassed; the test passes and isolation fails. Use `FORCE` and test as the application role.
@@ -190,13 +194,14 @@ Also run the application's smoke test against both schema versions where a deplo
 
 ## Related first-party skills
 
-Load on demand; none is mandatory. All five PostgreSQL children are ready; cross-domain IDs marked `(planned)` are not yet implemented, so apply this skill's method and record the gap rather than inventing their guidance.
+Load on demand; none is mandatory. All seven PostgreSQL children are ready; cross-domain IDs marked `(planned)` are not yet implemented, so apply this skill's method and record the gap rather than inventing their guidance.
 
 - `postgresql-schema`: types, identifiers, keys, constraints, indexes, partitioning and DDL lock design.
 - `postgresql-queries`: plan nodes, statistics, sargability, joins, pagination and plan regression.
 - `postgresql-concurrency`: MVCC, isolation, lock modes, queues, advisory locks and deadlocks.
 - `postgresql-security`: roles, grants, RLS, TLS, `pg_hba`, `SECURITY DEFINER` and auditing.
 - `postgresql-operations`: autovacuum, bloat, wraparound, backup/PITR, replication, monitoring and upgrades.
+- `pgbouncer`: pooling modes, authentication, TLS, pool sizing and failure handling; `timescaledb`: hypertables, continuous aggregates, compression and retention.
 - `database`: engine-neutral persistence method and engine selection.
 - `database-migrations`: expand/contract sequencing, backfills, rehearsal and rollback limits.
 - `backend-data-access`: application data-access boundaries and pooling from the service side.
@@ -211,16 +216,11 @@ Load on demand; none is mandatory. All five PostgreSQL children are ready; cross
 
 ## Sources
 
-- PostgreSQL 19 documentation, current release (19.0, released 2026-11-19), accessed 2026-12-07: https://www.postgresql.org/docs/19/
-- PostgreSQL versioning policy and supported-major table, accessed 2026-12-07: https://www.postgresql.org/support/versioning/
-- PostgreSQL 19 release notes, accessed 2026-12-07: https://www.postgresql.org/docs/19/release-19.html
+- PostgreSQL 19 documentation (current release 19.0, released 2026-11-19), versioning policy and supported-major table, and 19 release notes, accessed 2026-12-07: https://www.postgresql.org/docs/19/, https://www.postgresql.org/support/versioning/ and https://www.postgresql.org/docs/19/release-19.html
 - PostgreSQL 18, 17, 16 and 15 release notes, accessed 2026-12-07: https://www.postgresql.org/docs/18/release-18.html (and the corresponding 17, 16, 15 pages)
 - PostgreSQL documentation: `ALTER TABLE`, `CREATE INDEX`, concurrency control, routine vacuuming, WAL and roles/RLS, accessed 2026-12-07: https://www.postgresql.org/docs/19/sql-altertable.html
-- Amazon RDS for PostgreSQL: common DBA tasks and `rds_superuser` limits, accessed 2026-12-07: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.html
-- Cloud SQL for PostgreSQL: extensions and `cloudsqlsuperuser`, accessed 2026-12-07: https://cloud.google.com/sql/docs/postgres/extensions
-- Azure Database for PostgreSQL flexible server: extension allowlist, accessed 2026-12-07: https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-extensions
-- Supabase connection guidance (direct versus pooler), accessed 2026-12-07: https://supabase.com/docs/guides/database/connecting-to-postgres
-- Neon connection pooling (PgBouncer transaction mode), last updated 2026-11-26, accessed 2026-12-07: https://neon.com/docs/connect/connection-pooling
+- Managed-provider documentation, accessed 2026-12-07: Amazon RDS for PostgreSQL common DBA tasks and `rds_superuser` limits (https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.PostgreSQL.CommonDBATasks.html), Cloud SQL for PostgreSQL extensions and `cloudsqlsuperuser` (https://cloud.google.com/sql/docs/postgres/extensions), and Azure Database for PostgreSQL flexible server extension allowlist (https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-extensions).
+- Pooling guidance: Supabase direct versus pooler connections (https://supabase.com/docs/guides/database/connecting-to-postgres) and Neon connection pooling, PgBouncer transaction mode, last updated 2026-11-26 (https://neon.com/docs/connect/connection-pooling), both accessed 2026-12-07.
 
 ## Reference map
 

@@ -1,6 +1,6 @@
 ---
 name: database
-description: "Use when a data-persistence task is broad or its technology is not yet identified, such as choosing or reviewing a database engine, reviewing a schema, planning a migration, diagnosing slow queries, or deciding how durability, isolation, backups and access control fit together. Acts as the entry point to the six database capabilities, selects the smallest relevant set, and states the cross-cutting rules they share."
+description: "Use when a data-persistence task is broad or its technology is not yet identified, such as choosing or reviewing a database engine, reviewing a schema, planning a migration, diagnosing slow queries, or deciding how durability, isolation, backups and access control fit together. Acts as the entry point to the eight database capabilities, selects the smallest relevant set, and states the cross-cutting rules they share."
 license: MIT
 metadata:
   author: junamis
@@ -34,6 +34,8 @@ Deactivate once the task resolves to one narrow concern; load that capability di
 - Backup, restore, replication or failover execution: use `database-reliability`.
 - Least privilege, encryption, tenancy or audit controls: use `database-security`.
 - A specific schema change on a live system: use `database-migrations`.
+- Multi-engine administration through a shared GUI, DbGate editions, connections or Team roles: use `dbgate`.
+- An analytical (OLAP) workload or ClickHouse engine decision: use `clickhouse`; start here only when the engine is still open.
 - ORM-specific query or mapping behavior: use the matching ORM skill and come back here only for the persistence decision.
 - Infrastructure provisioning, network or managed-service selection: use the cloud or platform skill; this family states the data requirements.
 - A live outage: use `reliability-incident-response` first, then `database-reliability`.
@@ -69,14 +71,16 @@ Also read the project's conventions: naming, timestamps and time zones, ID strat
 
 ### Capability selection
 
-| Capability | Select when | Typical deliverable |
-|---|---|---|
-| `database-modeling` | New entities, keys, relationships, constraints, ownership or invariants; normalization or denormalization decision. | Schema and constraint design with rationale. |
-| `database-migrations` | Any change to a live schema or existing rows: add, rename, drop, retype, constrain, backfill. | Expand/contract sequence, rehearsal and rollback note. |
-| `database-performance` | A query, index, plan, pooling or access-pattern problem with a measurable baseline. | Plan evidence and a minimal, costed change. |
-| `database-reliability` | Backup, restore, replication, failover, capacity or durability requirement. | Proven restore/failover path and limits. |
-| `database-security` | Least privilege, encryption, tenant isolation, auditing, PII or secret exposure. | Role model and controls with verification. |
-| `database-transactions` | Atomicity, isolation level, deadlock, consistency across statements or retries. | Transaction boundary and retry policy. |
+| Capability | Select when | Do not select when | Typical deliverable |
+|---|---|---|---|
+| `database-modeling` | New entities, keys, relationships, constraints, ownership or invariants; normalization or denormalization decision. | The schema is fixed and only a query, migration or policy changes. | Schema and constraint design with rationale. |
+| `database-migrations` | Any change to a live schema or existing rows: add, rename, drop, retype, constrain, backfill. | No deployed schema or existing data changes, or the work is only a query plan. | Expand/contract sequence, rehearsal and rollback note. |
+| `database-performance` | A query, index, plan, pooling or access-pattern problem that can be measured. | The engine or schema is still being chosen, or the concern is correctness rather than measured speed. | Plan evidence and a minimal, costed change. |
+| `database-reliability` | Backup, restore, replication, failover, capacity or durability requirement. | The concern is query speed, schema design or access control, not durability. | Proven restore/failover path and limits. |
+| `database-security` | Least privilege, encryption, tenant isolation, auditing, PII or secret exposure. | The concern is application authentication or secret storage outside the database. | Role model and controls with verification. |
+| `database-transactions` | Atomicity, isolation level, deadlock, consistency across statements or retries. | The issue is one statement's plan, index choice or schema shape. | Transaction boundary and retry policy. |
+| `dbgate` | Administering several engines through one client (desktop, web or Docker), choosing an edition, scoping Team roles, TLS/SSH, read-only mode, import/export, schema compare or backup/restore. | The task is engine-specific DDL, tuning or recovery that the engine child owns; DbGate is the client, not the database. | Edition and deployment decision, least-privilege connections and a change-control workflow. |
+| `clickhouse` | An OLAP workload: event or metric tables, MergeTree engine and ordering-key choice, batched ingestion, materialized views, replication/sharding, or deciding whether ClickHouse should replace a transactional store. | The workload is transactional (OLTP), needs heavy ad-hoc joins or per-row updates/deletes, or the engine is still open at family level. | Table engine and order-key design, ingestion and retention plan, and a replication topology note. |
 
 Do not load a capability merely because it is related. A migration does not automatically need performance tuning; a schema review does not automatically need transactions.
 
@@ -146,8 +150,10 @@ If a named related skill is planned or unavailable, apply this skill's method an
 
 Load on demand; none is mandatory.
 
-- `database-modeling`, `database-migrations`, `database-performance`, `database-reliability`, `database-security`, `database-transactions`: the six children. Select by the table above.
+- `database-modeling`, `database-migrations`, `database-performance`, `database-reliability`, `database-security`, `database-transactions`: the core children. Select by the table above.
+- `dbgate`, `clickhouse`: client administration across engines and analytical (OLAP) storage. Load only when the workload clearly needs them.
 - `sql`: dialect and query construction once the engine is known.
+- `postgresql`, `mysql`, `mongodb`, `redis`, `sqlite`: engine-specific families once an engine is chosen.
 - `security`: broader application security when data protection crosses authentication, secrets or transport.
 - `observability`: instrumentation and alerting for database signals.
 - `reliability`: SLOs, incident response and rollback when persistence risk becomes an operational risk.
@@ -156,7 +162,7 @@ Load on demand; none is mandatory.
 
 ## External recommendations
 
-None. The six first-party capabilities cover this family; no external skill is required. Engine-specific tuning guidance may be useful for a narrow performance task, but it does not replace the first-party workflow and must be evaluated against the target version.
+None. The eight first-party capabilities cover this family; no external skill is required. Engine-specific tuning guidance may be useful for a narrow performance task, but it does not replace the first-party workflow and must be evaluated against the target version.
 
 ## Sources
 

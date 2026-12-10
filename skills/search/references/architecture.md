@@ -39,6 +39,8 @@ Choose when you need one or more of: relevance controls, facets, typo tolerance,
 
 The cost is that you now operate a distributed datastore: capacity planning, JVM or memory tuning (engine-dependent), shard and replica strategy, snapshots, upgrades, security, and a synchronization pipeline. Do not choose it for "better search" without naming which of these needs it satisfies.
 
+The Redis Query Engine is an additional shape: search embedded in Redis, where the index and the cached data share one deployment. It is attractive when Redis is already operated; route index and query work to `redis-search`.
+
 ## Pattern C: managed search service
 
 Choose when the capability is needed but a search-operations team is not available, and residency/cost/latency constraints allow it. Verify the exact engine and version offered: managed services lag upstream releases, restrict plugins and settings, and may expose a different query API. Do not assume a feature from the latest docs exists on the managed version.

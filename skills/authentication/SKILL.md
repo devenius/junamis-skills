@@ -1,6 +1,6 @@
 ---
 name: authentication
-description: "Design and review an application's identity system end to end: subject and tenant model, assurance, session or token strategy, account lifecycle, recovery, enforcement inventory and selection of the six authentication capabilities. Use when adding sign-in, SSO, MFA or passkeys, reviewing auth across web, mobile and services, or when the right mechanism and child skill are not yet clear. Does not implement OAuth flows, credential algorithms or session internals in depth."
+description: "Design and review an application's identity system end to end: subject and tenant model, assurance, session or token strategy, account lifecycle, recovery, enforcement inventory and selection of the seven authentication capabilities. Use when adding sign-in, SSO, MFA or passkeys, reviewing auth across web, mobile and services, or when the right mechanism and child skill are not yet clear. Does not implement OAuth flows, credential algorithms or session internals in depth."
 license: MIT
 metadata:
   author: junamis
@@ -37,6 +37,7 @@ Outcome: a written identity contract, an account-state and lifecycle model, a me
 - The task is an OAuth/OIDC message flow, PKCE, token validation or provider logout: use `authentication-oauth-oidc`.
 - The task is API keys, client credentials, workload identity or signed service requests: use `authentication-service-auth`.
 - The task is native app login, secure storage, app links or biometric gating: use `authentication-mobile-auth`.
+- The task is a reverse-proxy SSO gateway, Authelia access policy, trusted headers or forward-auth: use `authentication-sso-gateway`.
 - The task is a specific provider's SDK, schema or migration: use the provider integration or migration skill; this family is mechanism-neutral.
 - The task is a threat model, secret storage, privacy retention or web attack review: use `security`, `security-secrets`, `security-privacy` or `security-web-security`.
 - The task is live penetration testing or a production identity write: stop; that needs separate authorization, an isolated target and a rollback plan.
@@ -96,6 +97,7 @@ If the provider, subject model or tenancy cannot be established, report the gap 
 | `authentication-authorization` | Roles, permissions, ABAC/ReBAC, ownership, tenant isolation, admin paths and policy tests. | The only question is whether the user is signed in. |
 | `authentication-service-auth` | Service-to-service calls, API keys, client credentials, workload identity, audience and rotation. | The caller is an end user in a browser or native app. |
 | `authentication-mobile-auth` | Native login, secure token storage, app/universal links, refresh lifecycle and biometric gating. | The client is browser-based web. |
+| `authentication-sso-gateway` | Putting an SSO gateway such as Authelia in front of self-hosted services: forward-auth, trusted headers, proxy trust, access policy, gateway session store and MFA, or the OIDC provider role. | The task is application identity design, an OAuth/OIDC client flow, session internals, or the reverse-proxy configuration itself. |
 
 ### Mechanism decision table
 
@@ -180,9 +182,9 @@ Complete when:
 
 ## Related first-party skills
 
-All six children are ready; never require the whole family. Load this family when several concerns interact or the child is unclear.
+All seven children are ready; never require the whole family. Load this family when several concerns interact or the child is unclear.
 
-- Children: `authentication-credentials`, `authentication-sessions`, `authentication-oauth-oidc`, `authentication-authorization`, `authentication-service-auth`, `authentication-mobile-auth` — select with the table above.
+- Children: `authentication-credentials`, `authentication-sessions`, `authentication-oauth-oidc`, `authentication-authorization`, `authentication-service-auth`, `authentication-mobile-auth`, `authentication-sso-gateway` — select with the table above.
 - `security` — threat framing and control selection; this family supplies the identity design.
 - `security-secrets` — client secrets, signing keys and leak response; report the gap if unavailable.
 - `security-privacy` — account data, audit retention and deletion.
@@ -197,9 +199,7 @@ All six children are ready; never require the whole family. Load this family whe
 
 ## External recommendations
 
-- `supabase-platform` (supabase/agent-skills, selector `supabase`, MIT) — optional and conditional. Use only when Supabase Auth is the detected and selected platform, the team has opted into external recommendations, and the skill's version and MIT licence have been checked. It is never bundled, never a default, and does not replace local authorization checks. First-party fallback: this family and the selected children.
-
-No other external skill is recommended for the authentication family.
+- `supabase-platform` (supabase/agent-skills, selector `supabase`, MIT) — optional and conditional. Use only when Supabase Auth is the detected and selected platform, the team has opted into external recommendations, and the skill's version and MIT licence have been checked. It is never bundled, never a default, and does not replace local authorization checks. First-party fallback: this family and the selected children. No other external skill is recommended for the authentication family.
 
 ## Sources
 

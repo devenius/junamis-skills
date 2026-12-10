@@ -51,6 +51,7 @@ Ask in order:
 | "Which engine?", version differences, cluster sizing, operational comparison | `search-engines` |
 | Right documents exist but order is poor, synonyms/typos, no way to prove improvement | `search-relevance` |
 | Results lag edits, deletes reappear, reindex needed, drift between DB and index | `search-synchronization` |
+| Redis Query Engine index, `FT.*` query dialect, aggregation, vector search or index diagnostics | `redis-search` |
 | It spans all of the above or the need is not yet clear | this family (`search`) |
 
 Name the rejected children and why. "No `search-relevance` yet because the index is missing 20% of documents" is a decision that prevents wasted tuning.

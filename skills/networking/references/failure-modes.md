@@ -56,7 +56,8 @@ A firewall, route, DNS or proxy change that removes access is an outage. Before 
 | Situation | Route to |
 |---|---|
 | Protocol semantics or version negotiation | `networking-protocols` |
-| Address plan, route, NAT, mesh, segmentation | `networking-topology` |
+| Address plan, route, NAT, segmentation | `networking-topology` |
+| Mesh overlay, tailnet ACL, subnet router, exit node | `networking-mesh-vpn` |
 | Need evidence for which hop fails | `networking-diagnostics` |
 | Proxy placement, routing, TLS termination | `reverse-proxy*` |
 | Host stack, sockets, local firewall | `linux-networking` |

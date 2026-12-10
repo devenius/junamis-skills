@@ -22,7 +22,7 @@ Activate this skill when:
 - The task is "make this secure" and the risk is not yet framed: what data, whose data, exposed to whom, with what impact.
 - You must choose between hardening options, or decide whether a residual risk is acceptable.
 - A security question spans several areas (for example uploads plus authorization plus logging) and needs one coherent plan.
-- You need to route to one or more of the seven security capabilities below.
+- You need to route to one or more of the eight security capabilities below.
 
 ## When not to use
 
@@ -32,6 +32,7 @@ Activate this skill when:
 - **Dependency, lockfile, SBOM, provenance or CI supply-chain work.** Use `security-supply-chain`.
 - **Personal-data minimization, retention, deletion or privacy logging.** Use `security-privacy`.
 - **Designing abuse cases, isolation and safe defaults at architecture time.** Use `security-secure-design`.
+- **Deploying or tuning IP bans, jails, bouncers or allowlists.** Use `security-intrusion-prevention`; this skill decides that blocking is warranted, not how to operate the enforcement tool.
 - **Live penetration testing, red-teaming or sending attack traffic at a running system.** Out of scope. That work needs separate written authorization, an isolated environment and a rules-of-engagement document.
 - **Containing or recovering from an active incident.** Use `reliability-incident-response` and `reliability-rollback`; security analysis resumes after containment.
 - **Legal or regulatory interpretation.** Engineering controls only. Compliance conclusions belong to qualified counsel.
@@ -73,6 +74,15 @@ Establish these before recommending controls. Ask for what you cannot inspect; s
 | `security-auditing` | You must examine existing code or configuration and report evidence-backed findings with severity and retest. | You are designing or implementing a control rather than reviewing an existing one. |
 | `security-privacy` | Personal data lifecycle: minimization, retention, deletion, export, privacy-safe logging and analytics. | The data is non-personal, or the question is access control rather than data lifecycle. |
 | `security-secure-design` | Architecture-level abuse cases, isolation, failure modes, safe defaults and blast-radius reduction. | The design is fixed and only a localized control is needed. |
+| `security-intrusion-prevention` | Brute-force, scanning or credential-stuffing traffic must be detected and blocked; bans hit legitimate clients; you are adding or reviewing CrowdSec/Fail2ban, bouncers or allowlists. | You need request-level detection or virtual patching inside HTTP, only host firewall mechanics, or log pipeline design; use `security-web-security`, `linux-security` or `observability-logging` instead. |
+
+`security-intrusion-prevention` is the only child that changes live enforcement. Before loading it, establish:
+
+- the trusted client address at the proxy or edge;
+- an allowlist for administrators, health checks and partners;
+- an out-of-band unban path, written down before a ban is enabled.
+
+Without those, a ban is an outage risk rather than a control.
 
 ## Correctness, security and operations
 
@@ -119,7 +129,8 @@ The task is complete when:
 
 If a named related skill is planned or unavailable, apply this skill's method and record the gap; do not invent the missing guidance.
 
-- `security-auditing`, `security-threat-modeling`, `security-web-security`, `security-secrets`, `security-supply-chain`, `security-privacy`, `security-secure-design`: the children above; load by selection criteria, never all at once.
+- `security-auditing`, `security-threat-modeling`, `security-web-security`, `security-secrets`, `security-supply-chain`, `security-privacy`, `security-secure-design`, `security-intrusion-prevention`: the children above; load by selection criteria, never all at once.
+- `linux-security`, `reverse-proxy-security` and `observability-logging`: the firewall enforcement point, trusted client address and log pipeline that an intrusion-prevention deployment depends on.
 - `authentication` and `authentication-authorization`: identity, session and permission policy implementation.
 - `software-architecture`: place controls where the architecture already has boundaries; avoid parallel security architecture.
 - `testing`: turn each control into a repeatable negative and positive test.

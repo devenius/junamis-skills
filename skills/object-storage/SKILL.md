@@ -1,6 +1,6 @@
 ---
 name: object-storage
-description: "Build durable object storage and file delivery: model buckets, keys, metadata and versions; reason about consistency, durability and cost classes; choose among S3, GCS, Azure Blob and S3-compatible services; and route upload, lifecycle, delivery and provider work to the right capability. Use for broad storage design, a new file feature, or deciding which object-storage skill applies. Does not replace provider IAM, CDN or database skills."
+description: "Build durable object storage and file delivery: model buckets, keys, metadata and versions; reason about consistency, durability and cost classes; choose among S3, GCS, Azure Blob and S3-compatible services; and route upload, lifecycle, delivery, provider or self-hosted work to the right capability. Use for broad storage design, a new file feature, or deciding which object-storage skill applies. Does not replace provider IAM, CDN or database skills."
 license: MIT
 metadata:
   author: junamis
@@ -36,7 +36,7 @@ This family owns the object model and the choice of capability. It does not own 
 - **The upload path (signed URLs, multipart, validation, quarantine) is the task.** Use `object-storage-uploads`.
 - **Versioning, lifecycle rules, retention, legal hold, archival tiers or deletion are the task.** Use `object-storage-lifecycle`.
 - **Public/private access, signed downloads, CDN, cache headers, range requests or content-disposition are the task.** Use `object-storage-delivery`.
-- **Provider selection, S3-compatible quirks, IAM shape or migration is the task.** Use `object-storage-providers`.
+- **Provider selection, S3-compatible quirks, IAM shape or migration is the task.** Use `object-storage-providers`; when you run the service yourself, use `self-hosted-object-storage`.
 - **Relational modeling, queries or transactions over file metadata.** Use `database` and its children; the object store is not the system of record for queryable state.
 - **Cloud account IAM, networking or cost governance beyond storage.** Use `cloud` / `cloud-security` / `cloud-cost`, or provider-specific `aws`, `gcp`, `azure`.
 - **CDN edge logic, Workers or cache rules beyond storage origin.** Use `cloudflare` and its children.
@@ -111,8 +111,9 @@ Storage is only one meter. Model the whole bill: GB-month by class, PUT/GET/LIST
 | `object-storage-lifecycle` | Versioning, expiration, retention, legal hold, archive tiers, deletion | The object is live and only delivery is discussed |
 | `object-storage-delivery` | Public/private access, signed downloads, CDN, caching, ranges, variants | The file is not yet stored or validated |
 | `object-storage-providers` | Choosing or migrating a provider, S3-compatible gaps, API portability | The provider is fixed and the question is one feature |
+| `self-hosted-object-storage` | Running your own S3-compatible service (SeaweedFS, Garage, MinIO), durability/backup or on-prem operations | You consume a managed provider and only need its API behavior |
 
-If evidence spans two, state the order: provider → model → upload → lifecycle → delivery.
+If evidence spans two, state the order: provider (managed or self-hosted) → model → upload → lifecycle → delivery.
 
 ## Correctness, security and operations
 
@@ -189,6 +190,7 @@ Complete when:
 | `object-storage-lifecycle` | Retention, versioning, archive, deletion | Data lifetime |
 | `object-storage-delivery` | Access, CDN, caching, ranges, variants | Read path |
 | `object-storage-providers` | Provider choice, compatibility, migration | Platform |
+| `self-hosted-object-storage` | You operate the storage service yourself | Self-hosted platform |
 | `cloudflare-storage` | R2 or Cloudflare storage specifics dominate | Provider implementation |
 | `aws` / `aws-data`, `gcp` / `gcp-data`, `azure` / `azure-data` | The storage is one service in a broader cloud account | Cloud platform |
 | `cloud`, `cloud-cost`, `cloud-security` | Cost or security spans the account | Cloud governance |
@@ -204,14 +206,13 @@ Load only the skill that owns the next layer. If a related skill is unavailable,
 
 ## External recommendations
 
-`cloudflare-official` (applies to `cloudflare`, `hono`, `object-storage`; upstream status verified) is an optional external recommendation for Cloudflare platform guidance. It is disabled by default and never bundled or copied. This skill and its references are the first-party fallback; consult it only with explicit opt-in and the repository's external-skill policy. No external recommendation applies to the four capability skills.
+`cloudflare-official` (applies to `cloudflare`, `hono`, `object-storage`; upstream status verified) is an optional external recommendation for Cloudflare platform guidance. It is disabled by default and never bundled or copied. This skill and its references are the first-party fallback; consult it only with explicit opt-in and the repository's external-skill policy. No external recommendation applies to the five capability skills.
 
 ## Sources
 
 Opened 2026-12-08 unless stated. Provider documentation is living; re-check against the project's own service version.
 
-- Amazon Web Services, *What is Amazon S3?* and *Amazon S3 data consistency model* — strong read-after-write for PUT/DELETE and list. https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
-- Amazon Web Services, *Amazon S3 Strong Consistency* — consistency scope and history. https://aws.amazon.com/s3/consistency
+- Amazon Web Services, *What is Amazon S3?*, *Amazon S3 data consistency model* and *Amazon S3 Strong Consistency* — strong read-after-write for PUT/DELETE and list, with consistency scope and history. https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html, https://aws.amazon.com/s3/consistency
 - Amazon Web Services, *Amazon S3 objects overview* — key, version ID, value, metadata. https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingObjects.html
 - Amazon Web Services, *Amazon S3 multipart upload limits* — 10,000 parts, 5 MiB–5 GiB parts, 48.8 TiB object. https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html
 - Amazon Web Services, *Understanding and managing Amazon S3 storage classes* — class families and minimum durations. https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html

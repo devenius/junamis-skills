@@ -2,7 +2,7 @@
 
 ## When to load this reference
 
-Load this when the question is "can traffic get from A to B, and should it?" rather than "which protocol field is wrong?". It gives the family-level model; `networking-topology` owns the full procedure for CIDR, routing tables, NAT, VPN/mesh and segmentation.
+Load this when the question is "can traffic get from A to B, and should it?" rather than "which protocol field is wrong?". It gives the family-level model; `networking-topology` owns the full procedure for CIDR, routing tables, NAT and segmentation, while `networking-mesh-vpn` owns overlay identity, policy, subnet routers and exit nodes.
 
 ## 1. Addresses, networks and routes
 

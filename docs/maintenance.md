@@ -51,3 +51,16 @@ Every template requires affected skill IDs, the consumed revision, an environmen
 - Family entries are re-read when any child is promoted.
 - Quarterly scan for "planned" prose attached to ready IDs (the automated normalizer covers backticked markers; prose needs review).
 - Count-dependent validators are updated by the integration owner in the same batch as the catalog change.
+
+## Quality promotion
+
+Evidence levels are cumulative and recorded per dimension in `catalog/quality.yaml`:
+
+- **Q2 structural:** `pnpm check` passes.
+- **Q3 reviewed:** only with a cited review record (a batch-level review is `scope: per_batch`, not a per-skill empirical test).
+- **Q4 example-verified:** only with an L1 artifact for that skill. "Verified" here means at least one example was actually executed (status `executed`), not that every behavior was proven.
+- **Q5 technically tested:** only with a disposable-environment result.
+- **Q6 agent-evaluated:** optional L2 experiment, never `verified`.
+- **Q7 maintained:** an orthogonal state on top of the achieved level, not a shortcut past Q4–Q6.
+
+Promotion is a recorded override with `evidence`, `artifact` and `verified_at`; it is never automatic. A source that goes stale downgrades the affected dimension at the next review.

@@ -7,7 +7,7 @@ Disposable, synthetic engineering workspaces for comparative model experiments. 
 ```
 l2/
   CONTRACT.md          # mandatory rules for a task fixture
-  manifest.yaml        # machine-readable index of the twelve tasks
+  index/manifest.yaml  # machine-readable index of the twelve tasks
   tasks/<task-id>/     # answerer-visible workspace
   harness/<task-id>/   # private reference and broken overlays
 ```

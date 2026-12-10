@@ -64,7 +64,7 @@ The harness runs setup before the answerer; the answerer runs with `network: non
 
 ## 6. Ownership
 
-Each task directory pair (`tasks/<id>` and `harness/<id>`) has exactly one owner during B2a. Shared files (`README.md`, `CONTRACT.md`, `manifest.yaml`) are owned by the integration owner. No worker edits another worker's task directory or a shared file.
+Each task directory pair (`tasks/<id>` and `harness/<id>`) has exactly one owner during B2a. Shared files (`README.md`, `CONTRACT.md`, `index/manifest.yaml`) are owned by the integration owner. No worker edits another worker's task directory or a shared file.
 
 ## 7. Completeness
 

@@ -5,6 +5,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+if git rev-parse --show-toplevel >/dev/null 2>&1; then
+  echo "setup: run this in a disposable copy, not inside a git repository" >&2
+  exit 1
+fi
+
 if [ ! -d .git ]; then
   git init -q -b main
 fi

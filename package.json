@@ -16,6 +16,7 @@
     "validate:plans": "node scripts/validate-plans.mjs",
     "validate:evaluations": "node scripts/validate-evaluations.mjs",
     "validate:quality": "node scripts/validate-quality.mjs",
+    "check:quality-staleness": "node scripts/check-quality-staleness.mjs",
     "validate:external": "node scripts/validate-external.mjs",
     "validate:aliases": "node scripts/validate-aliases.mjs",
     "check:generated": "node scripts/generate-catalog.mjs --check && node scripts/generate-ready-manifest.mjs --check && node scripts/generate-coverage.mjs --check",

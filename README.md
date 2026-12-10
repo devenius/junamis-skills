@@ -49,7 +49,7 @@ git clone --branch v1.2.0 --depth 1 https://github.com/devenius/junamis-skills.g
 
 ## External recommendations
 
-`catalog/external-skills.yaml` lists optional upstream skills. They are advisory, disabled by default and never bundled or installed automatically. Repository existence and selector paths were verified on 2026-12-07; licenses are recorded only where the upstream repository reports one. A null license means no repository-level license was detected, not that the content is unlicensed. See `docs/external-recommendations.md`.
+`catalog/external-skills.yaml` lists optional upstream skills. They are advisory, disabled by default and never bundled or installed automatically. Repository existence and selector paths were verified on 2026-12-10; licenses are recorded only where the upstream repository reports one. A null license means no repository-level license was detected, not that the content is unlicensed. See `docs/external-recommendations.md`.
 
 ## Development
 

@@ -67,14 +67,14 @@ task: "Decide lightweight agent vs distributed stack for a 12-host fleet."
 conditions:
   - { name: with-skill, skills: [observability, netdata] }
   - { name: without-skill, skills: [] }
-seeds: 3
+seeds: 3          # historical field name: the number of REPETITIONS, not a provider seed
 blinding: true
 budget_authorized: false
 ```
 
-`pnpm eval:l2` validates the manifest and prints a seed-rotated run matrix plus a results template. It never calls a model: `--execute` exits with an explanation because model execution and budgets belong to the consuming orchestration project. Requirements: at least two conditions, at least three seeds, blinding, and no claimed budget in a planning manifest.
+`pnpm eval:l2` validates the manifest and prints a repetition-rotated run matrix plus a results template. The manifest key is still `seeds` for compatibility, but no provider seed is sent or assumed. A run is described as *seeded* only if an actual seed value was passed in the request and recorded; even then, provider seed support is often best-effort. It never calls a model: `--execute` exits with an explanation because model execution and budgets belong to the consuming orchestration project. Requirements: at least two conditions, at least three repetitions, blinding, and no claimed budget in a planning manifest.
 
-Record per run: model and version, task, condition, seed, task completion, technical correctness, security findings, activated skills, tokens in/out, corrective iterations and cost when available. Report `observed on N runs`, never a general pass rate from a small sample.
+Record per run: model and version, task, condition, repetition index (and a provider seed only if one was actually sent and recorded), task completion, technical correctness, security findings, activated skills, tokens in/out, corrective iterations and cost when available. Two judges scoring the same answer are repeated measurements, not independent answer-generation runs. Report `observed on N runs`, never a general pass rate from a small sample.
 
 ## Fixtures and hygiene
 

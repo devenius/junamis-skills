@@ -13,7 +13,7 @@ import { effectiveQualityStatus, isIsoDate, validateQualityDocument } from './li
 // `path\0size\0bytes\0` is fed to SHA-256. Directories are represented only by
 // their files. The result is `sha256:<hex>`.
 export function canonicalSkillHash(directory) {
-  if (!fs.existsSync(directory) || !fs.statSync(directory).isDirectory()) return null;
+  if (!fs.existsSync(directory) || !fs.lstatSync(directory).isDirectory()) return null;
   const files = [];
   let unsupported = false;
   const walk = (dir, prefix) => {
@@ -40,6 +40,18 @@ export function canonicalSkillHash(directory) {
   return `sha256:${hash.digest('hex')}`;
 }
 
+// Canonical skill-set hash: SHA-256 over sorted `<skill-id>\0<canonicalSkillHash>\0`.
+export function canonicalSkillSetHash(pairs) {
+  const hash = crypto.createHash('sha256');
+  for (const [skill, value] of pairs.slice().sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))) {
+    hash.update(skill, 'utf8');
+    hash.update('\0');
+    hash.update(value, 'utf8');
+    hash.update('\0');
+  }
+  return `sha256:${hash.digest('hex')}`;
+}
+
 function parsePairs(args, flag) {
   const out = {};
   for (let i = 0; i < args.length; i++) {
@@ -51,11 +63,11 @@ function parsePairs(args, flag) {
   return out;
 }
 
-function currentEnvironment() {
+export function currentEnvironment() {
   const platform = process.platform;
   const os = platform === 'darwin' ? 'darwin' : platform === 'win32' ? 'windows' : platform === 'linux' ? 'linux' : 'other';
   const arch = process.arch === 'x64' ? 'x64' : process.arch === 'arm64' ? 'arm64' : 'other';
-  return { os, arch, runtime: `node ${process.versions.node}` };
+  return { os, arch, runtime: `node ${process.versions.node}`, runtimeMajor: process.versions.node.split('.')[0] };
 }
 
 export function evaluateDocument(doc, options = {}) {
@@ -65,13 +77,18 @@ export function evaluateDocument(doc, options = {}) {
   const technologyMajors = options.technologyMajors || {};
   const environment = options.environment || currentEnvironment();
   return (doc.claims || []).map((claim) => {
-    const effective = effectiveQualityStatus(claim, { asOf, skillHashes, evaluationHashes, technologyMajors, environment });
+    const skillSetHash = claim.skills?.length && claim.skills.every((skill) => skillHashes[skill])
+      ? canonicalSkillSetHash(claim.skills.map((skill) => [skill, skillHashes[skill]]))
+      : undefined;
+    const effective = effectiveQualityStatus(claim, { asOf, skillHashes, evaluationHashes, technologyMajors, environment, skillSetHash });
     const revision = claim.skill_revision;
+    let status = effective.status;
     let reason = effective.reason;
-    if (revision && !skillHashes[revision.path]) reason = 'skill_path_missing';
+    const pathMissing = (revision && !skillHashes[revision.path]) || (claim.skills || []).some((skill) => !skillHashes[skill]);
+    if (pathMissing && reason === null) { status = 'outdated'; reason = 'skill_path_missing'; }
     const wasActive = !claim.superseded_by && !claim.invalidated_by && !['outdated', 'unavailable', 'proposed', 'authored'].includes(claim.status);
-    const needsAction = wasActive && (effective.status === 'outdated' || effective.review_required === true || reason === 'skill_path_missing');
-    return { claim_id: claim.claim_id, declared: claim.status, effective: effective.status, review_required: effective.review_required === true, reason, needs_action: needsAction };
+    const needsAction = wasActive && (status === 'outdated' || effective.review_required === true);
+    return { claim_id: claim.claim_id, declared: claim.status, effective: status, review_required: effective.review_required === true, reason, needs_action: needsAction };
   });
 }
 
@@ -97,11 +114,16 @@ function main() {
     return;
   }
   const skillHashes = {};
+  const paths = new Set();
   for (const claim of doc.claims || []) {
-    const revision = claim.skill_revision;
-    if (!revision?.path) continue;
-    const hash = canonicalSkillHash(abs(revision.path));
-    if (hash) skillHashes[revision.path] = hash;
+    if (claim.skill_revision?.path) paths.add(claim.skill_revision.path);
+    for (const skill of claim.skills || []) paths.add(`skills/${skill}`);
+  }
+  for (const skillPath of [...paths].sort()) {
+    const hash = canonicalSkillHash(abs(skillPath));
+    if (!hash) continue;
+    skillHashes[skillPath] = hash;
+    if (skillPath.startsWith('skills/')) skillHashes[skillPath.slice('skills/'.length)] = hash;
   }
   const rows = evaluateDocument(doc, {
     asOf,

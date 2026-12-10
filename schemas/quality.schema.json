@@ -14,12 +14,21 @@
     "defaults": { "type": "object", "additionalProperties": { "$ref": "#/$defs/evidence" } },
     "overrides": { "type": "array", "items": { "$ref": "#/$defs/override" } },
     "claim_policy": { "$ref": "#/$defs/claim_policy" },
-    "claims": { "type": "array", "items": { "$ref": "#/$defs/claim" } },
+    "claims": { "type": "array", "maxItems": 5000, "items": { "$ref": "#/$defs/claim" } },
     "review_cadence_days": {
       "type": "object",
       "additionalProperties": { "type": "integer", "minimum": 1 }
     }
   },
+  "allOf": [
+    {
+      "if": { "properties": { "claims": { "type": "array", "minItems": 1 } }, "required": ["claims"] },
+      "then": {
+        "required": ["claim_policy"],
+        "properties": { "claim_policy": { "$ref": "#/$defs/claim_policy" } }
+      }
+    }
+  ],
   "$defs": {
     "evidence": {
       "type": "object",
@@ -208,7 +217,17 @@
           }
         },
         {
-          "if": { "properties": { "status": { "enum": ["observed", "executed", "verified", "failed"] }, "scope": { "const": "per_batch" } }, "required": ["status", "scope"] },
+          "if": { "properties": { "scope": { "const": "per_experiment" } }, "required": ["scope"] },
+          "then": {
+            "required": ["skills"],
+            "properties": {
+              "skills": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+              "skill": false
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["observed", "executed", "verified", "failed"] }, "scope": { "enum": ["per_batch", "per_experiment"] } }, "required": ["status", "scope"] },
           "then": {
             "required": ["skill_set_hash"],
             "properties": { "skill_set_hash": { "$ref": "#/$defs/sha256" } }

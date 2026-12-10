@@ -73,9 +73,13 @@ export function effectiveQualityStatus(claim, context = {}) {
   }
   if (claim.technology_version && context.technologyMajors) {
     const actual = context.technologyMajors[claim.technology_version.name];
-    if (actual !== undefined && String(actual) !== String(claim.technology_version.version).split('.')[0]) {
+    const claimedMajor = String(claim.technology_version.version).match(/(\d+)/)?.[1];
+    if (actual !== undefined && claimedMajor !== undefined && String(actual) !== claimedMajor) {
       return { status: 'outdated', reason: 'dependency_version_change' };
     }
+  }
+  if (claim.skill_set_hash && context.skillSetHash && claim.skill_set_hash !== context.skillSetHash) {
+    return { status: 'outdated', reason: 'skill_content_change' };
   }
   if (claim.execution_environment && context.environment) {
     const claimed = claim.execution_environment;
@@ -156,11 +160,19 @@ export function validateQualityClaims(doc, catalogIds, options = {}) {
       if (isPlainObject(claim.provenance) && !isDateTime(claim.provenance.recorded_at)) errors.push(`${label}: provenance.recorded_at must be an ISO date-time`);
       if (['per_skill', 'per_manifest', 'per_review'].includes(claim.scope) && !claim.skill_revision) errors.push(`${label}: active ${claim.scope} claim requires skill_revision`);
       if (['per_batch', 'per_experiment'].includes(claim.scope) && !claim.skill_set_hash) errors.push(`${label}: active ${claim.scope} claim requires skill_set_hash`);
+      if (claim.skill_set_hash !== undefined && !/^sha256:[0-9a-f]{64}$/.test(claim.skill_set_hash)) errors.push(`${label}: skill_set_hash must be sha256:...`);
+      if (claim.evaluation_revision !== undefined && !/^sha256:[0-9a-f]{64}$/.test(claim.evaluation_revision)) errors.push(`${label}: evaluation_revision must be sha256:...`);
       if (claim.skill_revision) {
         if (!/^[0-9a-f]{40}$/.test(claim.skill_revision.commit || '')) errors.push(`${label}: skill_revision.commit must be 40 hex`);
         if (!/^sha256:[0-9a-f]{64}$/.test(claim.skill_revision.content_hash || '')) errors.push(`${label}: skill_revision.content_hash must be sha256:...`);
         if (typeof claim.skill_revision.path !== 'string' || !/^(skills|plans\/skills)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(claim.skill_revision.path)) errors.push(`${label}: skill_revision.path must be a skill path`);
+        else if (['per_skill', 'per_manifest', 'per_review'].includes(claim.scope) && claim.skill) {
+          const expected = [`skills/${claim.skill}`, `plans/skills/${claim.skill}`];
+          if (!expected.includes(claim.skill_revision.path)) errors.push(`${label}: skill_revision.path must be ${expected[0]} or ${expected[1]}`);
+        }
       }
+      if (claim.skill_revision && ['per_batch', 'per_experiment'].includes(claim.scope)) errors.push(`${label}: ${claim.scope} claims must use skill_set_hash, not skill_revision`);
+      if (!Array.isArray(claim.known_limitations)) errors.push(`${label}: known_limitations must be an array`);
       if (!QUALITY_CLAIM_METHODS.includes(claim.verification_method)) errors.push(`${label}: invalid verification_method`);
       if (!isPlainObject(claim.observed_result)) errors.push(`${label}: observed_result must be an object`);
       else {
@@ -169,7 +181,7 @@ export function validateQualityClaims(doc, catalogIds, options = {}) {
         if (claim.status === 'failed' && claim.observed_result.outcome !== 'fail') errors.push(`${label}: failed requires outcome fail`);
       }
       if (claim.status === 'executed' && !(claim.provenance && claim.provenance.log_artifact)) errors.push(`${label}: executed requires provenance.log_artifact`);
-      if (claim.evaluation_id) {
+      if (claim.evaluation_id && !claim.superseded_by && !claim.invalidated_by) {
         for (const skill of subjectSkills) {
           const key = `${skill}|${claim.dimension}|${claim.evaluation_id}`;
           if (activeKeys.has(key)) errors.push(`${label}: duplicate active claim for ${key} (also ${activeKeys.get(key)})`);
@@ -200,14 +212,16 @@ export function validateQualityClaims(doc, catalogIds, options = {}) {
       if (claim[field] !== undefined && !isIsoDate(claim[field])) errors.push(`${label}: ${field} must be a real date`);
     }
     if (isIsoDate(claim.reviewed_at) && asOf && claim.reviewed_at > asOf) errors.push(`${label}: reviewed_at must not be after as_of`);
-    if (isIsoDate(claim.reviewed_at) && isIsoDate(claim.review_after)) {
-      if (claim.review_after <= claim.reviewed_at) errors.push(`${label}: review_after must be after reviewed_at`);
-      const days = doc.review_cadence_days?.[claim.cadence_category];
-      if (Number.isInteger(days)) {
-        const expected = addDays(claim.reviewed_at, days);
-        if (claim.review_after !== expected) errors.push(`${label}: review_after must be ${expected} (${days} days)`);
-      } else if (claim.cadence_category && doc.review_cadence_days && !(claim.cadence_category in doc.review_cadence_days)) {
-        errors.push(`${label}: unknown cadence_category ${claim.cadence_category}`);
+    if (isIsoDate(claim.reviewed_at) && isIsoDate(claim.review_after) && claim.review_after <= claim.reviewed_at) errors.push(`${label}: review_after must be after reviewed_at`);
+    if (claim.cadence_category) {
+      if (!doc.review_cadence_days) errors.push(`${label}: cadence_category requires review_cadence_days`);
+      else {
+        const days = doc.review_cadence_days[claim.cadence_category];
+        if (!Number.isInteger(days)) errors.push(`${label}: unknown cadence_category ${claim.cadence_category}`);
+        else if (isIsoDate(claim.reviewed_at) && isIsoDate(claim.review_after)) {
+          const expected = addDays(claim.reviewed_at, days);
+          if (claim.review_after !== expected) errors.push(`${label}: review_after must be ${expected} (${days} days)`);
+        }
       }
     }
   });
@@ -217,7 +231,10 @@ export function validateQualityClaims(doc, catalogIds, options = {}) {
       if (!byId.has(superseded)) errors.push(`claim ${id}: supersedes unknown claim ${superseded}`);
       else if (byId.get(superseded).superseded_by !== id) errors.push(`claim ${id}: supersedes ${superseded} but ${superseded}.superseded_by is not ${id}`);
     }
-    if (claim.superseded_by && !byId.has(claim.superseded_by)) errors.push(`claim ${id}: superseded_by unknown claim ${claim.superseded_by}`);
+    if (claim.superseded_by) {
+      if (!byId.has(claim.superseded_by)) errors.push(`claim ${id}: superseded_by unknown claim ${claim.superseded_by}`);
+      else if (!(byId.get(claim.superseded_by).supersedes || []).includes(id)) errors.push(`claim ${id}: superseded_by ${claim.superseded_by} but that claim does not list ${id} in supersedes`);
+    }
   }
   const state = new Map();
   const visit = (id, stack) => {

@@ -28,6 +28,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Changed
 
+- Re-verified five more external entries across four repositories (`shadcn-ui/ui`, `mattbx/shadcn-skills`, `Kadajett/agent-nestjs-skills`, `supabase/agent-skills`) at pinned HEAD commits: MIT at repository scope for four entries and an explicit unknown for `nestjs-community`, whose upstream has no license file.
 - Re-verified 11 external recommendations (`vercel-labs/*` and `anthropics/skills`) at pinned HEAD commits: recorded per-skill Apache-2.0 licenses for four Anthropic skills, repository-scope licenses for `agent-browser` and `find-skills`, and explicit unknown licenses for the four `agent-skills` entries and `anthropic-docs`.
 
 - Corrected stale batch-readiness wording in six skills and tightened the refactor inventory wording.
@@ -35,7 +36,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **Breaking:** `junamis-skills` is now a standalone, first-party Agent Skills library. The installer, orchestration runtime, agent definitions, communication center, design registry, permission compiler, provider integration, external installer and publish/release automation are removed from this branch.
 - The repository is consumed directly from a Git checkout. Ready skills are copied individually; there is no consumer resolver or installation service.
 - The static catalog contains 669 IDs (132 families, 537 capabilities), all implemented as ready skills. No planned skill or scoped `PLAN.md` remains under `plans/skills/`.
-- External skills are inert, optional recommendations only. No external content is bundled or installed. Repository existence and selector paths were verified on 2026-12-07; licenses are recorded only where upstream metadata provides them.
+- External skills are inert, optional recommendations only. No external content is bundled or installed. Repository existence and selector paths were initially verified on 2026-12-07 and are re-verified entry by entry thereafter (see each entry's `last_verified`); licenses are recorded only where evidence exists.
 - Validation is deterministic and offline after dependency installation. CI runs only skill-quality checks.
 
 ### Added

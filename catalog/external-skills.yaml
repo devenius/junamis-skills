@@ -193,14 +193,14 @@ external_skills:
       - frontend-components
     rationale: Official shadcn/ui component guidance.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository shadcn-ui/ui exists; skill path skills/shadcn/SKILL.md found on main. Repository license metadata: MIT."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD c666d3cf934de461faf5ebfb24717cf06ab3bbd5: repository exists and is not archived; selector skills/shadcn/SKILL.md found. Repository root LICENSE.md is MIT (Copyright (c) 2023 shadcn); the selector subtree has no license file, so scope is repository, not per-skill."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: shadcn-ui-ui
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: shadcn-ui, frontend-components"
     enabled: false
   - id: shadcn-community
@@ -213,14 +213,14 @@ external_skills:
       - shadcn-ui
     rationale: Community shadcn component discovery and review guidance.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository mattbx/shadcn-skills exists; selectors skills/shadcn-component-discovery/SKILL.md and skills/shadcn-component-review/SKILL.md found on main. Repository license metadata: MIT."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD 4d6045fc5301b796353e90438a55e8293a55b04a: repository exists and is not archived; both selectors have SKILL.md. Repository root LICENSE is MIT; neither selector directory contains a license file, so scope is repository."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: mattbx-shadcn-skills
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: shadcn-ui"
     enabled: false
   - id: nestjs-community
@@ -232,14 +232,14 @@ external_skills:
       - nestjs
     rationale: Community NestJS best-practice guidance.
     license: null
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-07-23T02:35:52Z. Selector path(s) found: skills/nestjs-best-practices, skills/nestjs-best-practices/SKILL.md, skills/nestjs-best-practices/rules No repository license metadata detected; per-skill license must be checked."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD 3986e0cede33958e000f959031cbee0cd83c2941: repository exists and is not archived; selector skills/nestjs-best-practices/SKILL.md found. No LICENSE/COPYING/NOTICE at the repository root or in the selector; GitHub metadata reports none. SKILL.md frontmatter declares MIT but no license file exists, so the status is unknown."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: kadajett-agent-nestjs-skills
     license_scope: unknown
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: nestjs"
     enabled: false
   - id: supabase-postgres
@@ -254,14 +254,14 @@ external_skills:
       - drizzle
     rationale: Supabase PostgreSQL optimization guidance.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-02T10:57:03Z. Selector path(s) found: skills/supabase-postgres-best-practices, skills/supabase-postgres-best-practices/CHANGELOG.md, skills/supabase-postgres-best-practices/SKILL.md Repository license metadata: MIT."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD c9be0e931b7930f7d02126d04774d904c381e7d7: repository exists and is not archived; selector skills/supabase-postgres-best-practices/SKILL.md found. Repository root LICENSE is MIT (Copyright (c) 2026 Supabase); no license file in the selector directory."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: supabase-agent-skills
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: postgresql, database-performance, prisma, drizzle"
     enabled: false
   - id: supabase-platform
@@ -275,14 +275,14 @@ external_skills:
       - nextjs-authentication
     rationale: Supabase platform guidance.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-02T10:57:03Z. Selector path(s) found: skills/supabase, skills/supabase/CHANGELOG.md, skills/supabase/SKILL.md Repository license metadata: MIT."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD c9be0e931b7930f7d02126d04774d904c381e7d7: repository exists and is not archived; selector skills/supabase/SKILL.md found. Repository root LICENSE is MIT; no license file in the selector directory."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: supabase-agent-skills
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: supabase, authentication, nextjs-authentication"
     enabled: false
   - id: expo-official

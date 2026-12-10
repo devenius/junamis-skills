@@ -44,11 +44,13 @@ commands:
   - node --version
   - test -f README.md
 timeout_seconds: 60
+requires: [node]
+requires_version: ["node>=20.0"]
 network: none
 expected_exit: 0
 ```
 
-`pnpm eval:l1` prints the plan; `pnpm eval:l1 -- --run` executes each manifest in a disposable copy of its fixture, with a sanitized environment, a timeout and a log written outside the repository (default `/tmp/junamis-l1-runs`). It is never part of `pnpm check` or branch protection.
+`pnpm eval:l1` prints the plan; `pnpm eval:l1 -- --run` executes each manifest in a disposable copy of its fixture under the user cache, with a sanitized environment, a timeout and a log written outside the repository (default `/tmp/junamis-l1-runs`, or `--out`). `--manifest-dir` selects another manifest directory (used by tests); `--memory-mb`, `--pids`, `--cpu-seconds`, `--disk-mb`, `--inodes` and `--file-size-mb` tune limits; `--allow-empty` accepts a run where every fixture is unavailable. It is never part of `pnpm check` or branch protection.
 
 Safety rules:
 - Fixture must live under `scripts/fixtures/evaluations/l1/`.
@@ -105,10 +107,10 @@ A manifest may declare `requires: [command, ...]`; it checks that a command exis
 
 The opt-in runner applies the following guards. They reduce risk; they do not make L1 a sandbox.
 
-- **Process control:** commands run in their own process group; on timeout the group gets SIGTERM, then SIGKILL after a grace period, so grandchildren do not survive.
-- **Resource limits:** a userspace monitor samples the process tree every 200 ms and kills the group on aggregate RSS, PID-count or disk-growth overrun; `ulimit -f` caps file size. These are aggregate approximations, not cgroup v2 limits (cgroup delegation needs privileges).
+- **Process control:** commands run in their own process group; on timeout the group and all /proc descendants get SIGTERM, then SIGKILL after a grace period. A process that calls `setsid` or double-forks and reparents to PID 1 can still escape; this is containment, not a sandbox.
+- **Resource limits:** a userspace monitor samples the process tree every 200 ms and kills it on aggregate RSS, PID-count, CPU-time, disk-bytes or inode overrun; `ulimit -f` caps file size. These are aggregate approximations, not cgroup v2 limits (cgroup delegation needs privileges), and a process that reparents away from the tree can evade accounting.
 - **Network:** `network_enforced: false`, `network_mode: documentation-only`. `network: none` is a fixture contract; no namespace is created (owner decision OD-16 pending).
-- **Filesystem:** fixtures are inspected with `lstat`; symlinks, hardlinks, FIFOs, sockets and device files are rejected before copying. The log records a SHA-256 of the fixture tree.
+- **Filesystem:** fixtures are inspected with `lstat`; symlinks, hardlinks, FIFOs, sockets and device files are rejected before copying, and every copied file is `realpath`-verified under the copy root afterwards. The log records a SHA-256 of the fixture tree.
 - **Isolation:** private `HOME`, `TMPDIR` and an environment allowlist, with the disposable root under the user cache. The host filesystem is still readable; only reviewed repository fixtures may run.
 - **Outputs:** the `--out` directory must be outside the repository, is created `0700`, and logs are `0600`.
 - **Honest results:** a run that executes zero fixtures exits non-zero unless `--allow-empty`; a missing command or unmet `requires_version` is reported `unavailable`, not passed.

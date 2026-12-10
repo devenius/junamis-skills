@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -133,7 +134,7 @@ function tempRepo() {
   tempDirs.push(dir);
   fs.cpSync(root, dir, {
     recursive: true,
-    filter: (src) => !/[\\/](node_modules|\.git|\.build|coverage)([\\/]|$)/.test(src)
+    filter: (src) => !/[\\/](node_modules|\.git|\.build|coverage)([\\/]|$)/.test(src) && !src.includes('scripts/fixtures/evaluations/l2/')
   });
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
   return dir;
@@ -458,9 +459,16 @@ test('L1 guard: version parsing and fixture inspection', () => {
   fs.mkdirSync(path.join(dir, 'tree'));
   fs.writeFileSync(path.join(dir, 'tree', 'ok.txt'), 'x');
   fs.symlinkSync('/etc/passwd', path.join(dir, 'tree', 'escape'));
+  assert.ok(validateL1Manifest({ skill: 'code-quality', fixture: 'scripts/fixtures/evaluations/l1/x', commands: ['true'], network: 'none', timeout_seconds: 5, requires_version: ['go>=1.22'] }, new Set(catalog.skills.map(e => e.id))).length === 0);
+  assert.ok(validateL1Manifest({ skill: 'code-quality', fixture: 'scripts/fixtures/evaluations/l1/x', commands: ['true'], network: 'none', timeout_seconds: 5, requires_version: ['go228'] }, new Set(catalog.skills.map(e => e.id))).length >= 1);
   const res = inspectFixtureTree(path.join(dir, 'tree'));
   assert.equal(res.ok, false);
   assert.ok(res.errors.some(e => e.includes('symlink not allowed')));
+  fs.mkdirSync(path.join(dir, 'tree2'));
+  execFileSync('mkfifo', [path.join(dir, 'tree2', 'pipe')]);
+  const res2 = inspectFixtureTree(path.join(dir, 'tree2'));
+  assert.equal(res2.ok, false);
+  assert.ok(res2.errors.some(e => e.includes('special file not allowed')));
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -483,7 +491,7 @@ test('integration: hostile L1 manifests are rejected or contained', () => {
     'skill: code-quality',
     'fixture: scripts/fixtures/evaluations/l1/zz-spawn',
     'commands:',
-    '  - node -e "require(\'fs\').writeFileSync(\'/tmp/junamis-hostile-child.pid\', String(process.pid)); setTimeout(()=>{}, 300000)" & wait',
+    '  - ' + process.execPath + ' -e "require(\'fs\').writeFileSync(\'/tmp/junamis-hostile-child.pid\', String(process.pid)); setTimeout(()=>{}, 300000)" & wait',
     'timeout_seconds: 2',
     'network: none',
     '',

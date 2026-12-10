@@ -14,9 +14,12 @@ export function inspectFixtureTree(root) {
   else if (!stat.isDirectory()) errors.push('fixture root must be a directory');
   if (errors.length) return { ok: false, errors, files };
   const walk = (dir) => {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { errors.push(`cannot read ${path.relative(root, dir) || '.'}: ${e.code || e.message}`); return; }
+    for (const entry of entries) {
       const full = path.join(dir, entry.name);
-      const st = fs.lstatSync(full);
+      let st;
+      try { st = fs.lstatSync(full); } catch (e) { errors.push(`cannot stat ${path.relative(root, full)}: ${e.code || e.message}`); continue; }
       const relPath = path.relative(root, full);
       if (st.isSymbolicLink()) { errors.push(`symlink not allowed: ${relPath}`); continue; }
       if (st.isFIFO() || st.isSocket() || st.isBlockDevice() || st.isCharacterDevice()) { errors.push(`special file not allowed: ${relPath}`); continue; }
@@ -91,13 +94,32 @@ export function descendantPids(pid) {
 export function processTreeUsage(pid) {
   let rssKb = 0;
   let count = 0;
+  let cpuTicks = 0;
   for (const p of descendantPids(pid)) {
     try {
       const status = fs.readFileSync(`/proc/${p}/status`, 'utf8');
       const m = status.match(/^VmRSS:\s+(\d+) kB/m);
       if (m) rssKb += Number(m[1]);
+      const stat = fs.readFileSync(`/proc/${p}/stat`, 'utf8');
+      const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+      cpuTicks += Number(fields[11] || 0) + Number(fields[12] || 0);
       count++;
     } catch { /* process vanished */ }
   }
-  return { rssKb, count };
+  return { rssKb, count, cpuTicks };
+}
+
+// F6: post-copy containment. Every copied file must really live under the copy root.
+export function verifyCopiedTree(sourceRoot, copyRoot, files) {
+  const errors = [];
+  let realCopy;
+  try { realCopy = fs.realpathSync(copyRoot); } catch { return [`copy root does not exist: ${copyRoot}`]; }
+  for (const f of files) {
+    const target = path.join(copyRoot, f.rel);
+    try {
+      const real = fs.realpathSync(target);
+      if (!real.startsWith(realCopy + path.sep)) errors.push(`copied file escapes the copy root: ${f.rel}`);
+    } catch { errors.push(`copied file missing: ${f.rel}`); }
+  }
+  return errors;
 }

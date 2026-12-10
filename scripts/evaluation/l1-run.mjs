@@ -16,7 +16,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import YAML from 'yaml';
 import { ROOT, loadCatalog, idsOf, rel } from '../lib/common.mjs';
 import { validateL1Manifest } from '../lib/rules.mjs';
-import { inspectFixtureTree, hashFixtureTree, checkVersionOutput, processTreeUsage } from './l1-guard.mjs';
+import { inspectFixtureTree, hashFixtureTree, checkVersionOutput, processTreeUsage, descendantPids, verifyCopiedTree } from './l1-guard.mjs';
 
 const args = process.argv.slice(2);
 const run = args.includes('--run');
@@ -31,20 +31,12 @@ const limits = {
   pids: Number(flag('--pids', 256)),
   diskMb: Number(flag('--disk-mb', 512)),
   fileSizeMb: Number(flag('--file-size-mb', 64)),
+  cpuSeconds: Number(flag('--cpu-seconds', 120)),
+  inodes: Number(flag('--inodes', 100000)),
 };
 const catalogIds = idsOf(loadCatalog());
 
 // L1H-7: never write into the repository.
-const outExisted = fs.existsSync(outDir);
-fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
-try { fs.chmodSync(outDir, 0o700); } catch { /* best effort */ }
-const realOut = fs.realpathSync(outDir);
-const realRoot = fs.realpathSync(ROOT);
-if (realOut === realRoot || realOut.startsWith(realRoot + path.sep)) {
-  if (!outExisted) fs.rmSync(outDir, { recursive: true, force: true });
-  console.error(`l1: --out must be outside the repository (${realOut})`);
-  process.exit(1);
-}
 
 const manifests = fs.existsSync(manifestDir) ? fs.readdirSync(manifestDir).filter((f) => f.endsWith('.yaml')).sort() : [];
 if (!manifests.length) { console.error(`l1: no manifests under ${rel(manifestDir) || manifestDir}`); process.exit(1); }
@@ -84,6 +76,18 @@ if (run) {
   process.exit(0);
 }
 
+// L1H-7: never write into the repository (only when a run will write logs).
+const outExisted = fs.existsSync(outDir);
+fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
+try { fs.chmodSync(outDir, 0o700); } catch { /* best effort */ }
+const realOut = fs.realpathSync(outDir);
+const realRoot = fs.realpathSync(ROOT);
+if (realOut === realRoot || realOut.startsWith(realRoot + path.sep)) {
+  if (!outExisted) fs.rmSync(outDir, { recursive: true, force: true });
+  console.error(`l1: --out must be outside the repository (${realOut})`);
+  process.exit(1);
+}
+
 const active = new Set();
 let currentChild = null;
 const cleanupAll = () => {
@@ -95,11 +99,12 @@ for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
   process.on(sig, () => { cleanupAll(); console.error(`\nl1: ${sig} received; killed the process group and removed temp dirs`); process.exit(130); });
 }
 
-const dirSizeKb = (dir) => {
+const dirUsage = (dir) => {
   let total = 0;
-  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); const st = fs.lstatSync(p); if (st.isDirectory()) walk(p); else if (st.isFile()) total += st.size; } };
+  let inodes = 0;
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); const st = fs.lstatSync(p); if (st.isDirectory()) walk(p); else { inodes++; if (st.isFile()) total += st.size; } } };
   try { walk(dir); } catch { /* racing writes */ }
-  return Math.round(total / 1024);
+  return { kb: Math.round(total / 1024), inodes };
 };
 const hasCommand = (cmd) => { try { execFileSync('/bin/sh', ['-c', 'command -v "$1"', 'sh', cmd], { stdio: 'ignore' }); return true; } catch { return false; } };
 const commandVersion = (cmd) => {
@@ -108,6 +113,11 @@ const commandVersion = (cmd) => {
   }
   return '';
 };
+
+function killTree(pid, sig) {
+  try { process.kill(-pid, sig); } catch { /* group gone */ }
+  for (const p of descendantPids(pid)) { try { process.kill(p, sig); } catch { /* gone */ } }
+}
 
 function runInGroup(cmd, cwd, timeoutMs, rootDir) {
   return new Promise((resolve) => {
@@ -119,25 +129,30 @@ function runInGroup(cmd, cwd, timeoutMs, rootDir) {
     let stdout = '';
     let stderr = '';
     let killedFor = null;
+    let graceTimer = null;
     child.stdout.on('data', (d) => { stdout += d; });
     child.stderr.on('data', (d) => { stderr += d; });
-    const killGroup = (sig) => { try { process.kill(-child.pid, sig); } catch { /* gone */ } };
-    const timer = setTimeout(() => { killedFor = 'timeout'; killGroup('SIGTERM'); setTimeout(() => killGroup('SIGKILL'), 2000).unref(); }, timeoutMs);
+    const timer = setTimeout(() => {
+      killedFor = 'timeout';
+      killTree(child.pid, 'SIGTERM');
+      graceTimer = setTimeout(() => killTree(child.pid, 'SIGKILL'), 2000);
+      graceTimer.unref();
+    }, timeoutMs);
     const monitor = setInterval(() => {
-      const { pid } = child;
-      if (!pid) return;
-      const { rssKb, count } = processTreeUsage(pid);
-      if (rssKb > limits.memoryMb * 1024 || count > limits.pids) {
-        killedFor = rssKb > limits.memoryMb * 1024 ? 'memory-limit' : 'pids-limit';
-        killGroup('SIGKILL');
-      }
-      if (dirSizeKb(rootDir || cwd) > limits.diskMb * 1024) { killedFor = 'disk-limit'; killGroup('SIGKILL'); }
+      if (!child.pid || child.exitCode !== null) return;
+      const { rssKb, count, cpuTicks } = processTreeUsage(child.pid);
+      const usage = dirUsage(rootDir || cwd);
+      if (rssKb > limits.memoryMb * 1024) killedFor = 'memory-limit';
+      else if (count > limits.pids) killedFor = 'pids-limit';
+      else if (cpuTicks / 100 > limits.cpuSeconds) killedFor = 'cpu-limit';
+      else if (usage.kb > limits.diskMb * 1024 || usage.inodes > limits.inodes) killedFor = 'disk-limit';
+      if (killedFor) killTree(child.pid, 'SIGKILL');
     }, 200);
     child.on('close', (code, signal) => {
       clearTimeout(timer);
+      if (graceTimer) clearTimeout(graceTimer);
       clearInterval(monitor);
-      // A successful command may still leave a background grandchild; the group is private, so reap it.
-      try { process.kill(-child.pid, 'SIGKILL'); } catch { /* already empty */ }
+      if (child.pid) killTree(child.pid, 'SIGKILL');
       currentChild = null;
       resolve({ code: code === null ? 124 : code, signal, stdout, stderr, killedFor });
     });
@@ -166,18 +181,17 @@ for (const { name, doc, fixtureAbs, inspected } of valid) {
   const tmp = fs.mkdtempSync(path.join(base, path.sep));
   active.add(tmp);
   const work = path.join(tmp, 'project');
-  const privateHome = path.join(tmp, 'home');
-  const privateTmp = path.join(tmp, 'tmpdir');
-  fs.mkdirSync(privateHome, { mode: 0o700 });
-  fs.mkdirSync(privateTmp, { mode: 0o700 });
   let exit = 0;
   let logFile;
   try {
+    fs.mkdirSync(path.join(tmp, 'home'), { mode: 0o700 });
+    fs.mkdirSync(path.join(tmp, 'tmpdir'), { mode: 0o700 });
     fs.cpSync(fixtureAbs, work, { recursive: true, dereference: false });
+    for (const err of verifyCopiedTree(fixtureAbs, work, inspected.files)) throw new Error(err);
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    logFile = path.join(outDir, `${doc.skill}-${stamp}.log`);
+    logFile = path.join(outDir, `${name.replace(/.yaml$/, '')}-${stamp}.log`);
     const treeHash = hashFixtureTree(fixtureAbs, inspected.files);
-    let log = `# L1 run\nskill: ${doc.skill}\nmanifest: ${name}\nfixture: ${rel(fixtureAbs) || doc.fixture}\nfixture_files: ${inspected.files.length}\nfixture_tree_sha256: ${treeHash}\nnetwork: ${doc.network}\nnetwork_enforced: false\nnetwork_mode: documentation-only\nlimits: memory=${limits.memoryMb}MB pids=${limits.pids} disk=${limits.diskMb}MB file=${limits.fileSizeMb}MB timeout=${doc.timeout_seconds}s\nisolation: private HOME/TMPDIR under the user cache and env allowlist (host filesystem remains readable; not a sandbox)\nstarted: ${new Date().toISOString()}\n\n`;
+    let log = `# L1 run\nskill: ${doc.skill}\nmanifest: ${name}\nfixture: ${rel(fixtureAbs) || doc.fixture}\nfixture_files: ${inspected.files.length}\nfixture_tree_sha256: ${treeHash}\nnetwork: ${doc.network}\nnetwork_enforced: false\nnetwork_mode: documentation-only\nlimits: memory=${limits.memoryMb}MB pids=${limits.pids} cpu=${limits.cpuSeconds}s disk=${limits.diskMb}MB inodes=${limits.inodes} file=${limits.fileSizeMb}MB timeout=${doc.timeout_seconds}s\nisolation: private HOME/TMPDIR under the user cache and env allowlist (host filesystem remains readable; not a sandbox)\nstarted: ${new Date().toISOString()}\n\n`;
     for (const cmd of doc.commands) {
       log += `$ ${cmd}\n`;
       const res = await runInGroup(cmd, work, doc.timeout_seconds * 1000, tmp);

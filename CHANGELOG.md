@@ -28,6 +28,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Changed
 
+- Re-verified the final eight external entries across seven repositories (expo, angular, cloudflare, mattpocock, jsmastery-pro, driftlock, agent-rules) at pinned HEAD commits: named licenses for seven (including the MIT/CC-BY-SA split in `agent-rules`) and an explicit unknown for `angular-official`. All 24 entries now carry a 2026-12-10 verification.
 - Re-verified five more external entries across four repositories (`shadcn-ui/ui`, `mattbx/shadcn-skills`, `Kadajett/agent-nestjs-skills`, `supabase/agent-skills`) at pinned HEAD commits: MIT at repository scope for four entries and an explicit unknown for `nestjs-community`, whose upstream has no license file.
 - Re-verified 11 external recommendations (`vercel-labs/*` and `anthropics/skills`) at pinned HEAD commits: recorded per-skill Apache-2.0 licenses for four Anthropic skills, repository-scope licenses for `agent-browser` and `find-skills`, and explicit unknown licenses for the four `agent-skills` entries and `anthropic-docs`.
 

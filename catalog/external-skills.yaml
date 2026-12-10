@@ -303,14 +303,14 @@ external_skills:
       - mobile
     rationale: Official Expo application guidance.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository expo/skills exists; all eight selectors found under plugins/expo/skills/<selector>/SKILL.md on main. Repository license metadata: MIT."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD d7589dd9875ad491421babcd1cc530a330cee9d4: repository exists and is not archived; all eight selectors have SKILL.md. Repository root LICENSE is MIT (650 Industries); plugins/expo/LICENSE is the same blob. No license file inside any selector directory, so scope is repository."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: expo-skills
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: expo, react-native, mobile"
     enabled: false
   - id: angular-official
@@ -322,14 +322,14 @@ external_skills:
       - angular
     rationale: Official Angular skill repository; selectors require discovery.
     license: null
-    evidence: "Verified on 2026-12-07: repository angular/skills exists; selector angular-developer/SKILL.md found on main. Repository license metadata is absent; verify per-skill license before use."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD cae1c61ac4b40ff239c0fbda072fb5af00c5ce0f: repository exists and is not archived; selector angular-developer/SKILL.md found. No LICENSE/COPYING/NOTICE anywhere in the repository and the README contains no license statement; GitHub metadata reports none. Status unknown."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: angular-skills
     license_scope: unknown
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: angular"
     enabled: false
   - id: cloudflare-official
@@ -343,14 +343,14 @@ external_skills:
       - object-storage
     rationale: Official Cloudflare platform guidance.
     license: Apache-2.0
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-02T22:39:47Z. Selector path(s) found: skills/cloudflare, skills/cloudflare/SKILL.md, skills/cloudflare/references Repository license metadata: Apache-2.0."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD a1a43d22585ad23bc4e51dc45dd70be030315939: repository exists and is not archived; selector skills/cloudflare/SKILL.md found. Repository root LICENSE is Apache-2.0; the selector directory has no license file."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: cloudflare-skills
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: cloudflare, hono, object-storage"
     enabled: false
   - id: agent-browser
@@ -383,14 +383,14 @@ external_skills:
       - software-engineering-implementation
     rationale: Test-driven development workflow.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-06T19:35:47Z. Selector path(s) found: skills/engineering/tdd, skills/engineering/tdd/SKILL.md, skills/engineering/tdd/agents Repository license metadata: MIT."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD 1fffdf0c54d934d4cde43044cdf7477ec5284dfd: repository exists and is not archived; selector skills/engineering/tdd/SKILL.md found. Repository root LICENSE is MIT; no license file in the selector directory."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: mattpocock-skills
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: testing-unit, software-engineering-implementation"
     enabled: false
   - id: pocock-requirements
@@ -404,14 +404,14 @@ external_skills:
       - software-architecture
     rationale: Requirements interrogation and design stress-testing.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository mattpocock/skills exists; selectors skills/productivity/grill-me/SKILL.md and skills/engineering/grill-with-docs/SKILL.md found on main. Repository license metadata: MIT."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD 1fffdf0c54d934d4cde43044cdf7477ec5284dfd: repository exists and is not archived; selectors skills/productivity/grill-me/SKILL.md and skills/engineering/grill-with-docs/SKILL.md found. Repository root LICENSE is MIT; no license file in either selector directory."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: mattpocock-skills
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: project-discovery-requirements, software-architecture"
     enabled: false
   - id: jsm-engineering
@@ -432,14 +432,14 @@ external_skills:
       - technical-documentation
     rationale: General engineering workflow guidance.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository jsmastery-pro/skills exists; selectors found at skills/architect, skills/scope, skills/develop, skills/debug, skills/check, skills/test and skills/document (SKILL.md in each). Repository license metadata: MIT."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD 43b69e44c9ca905fe3a3418ccdf4102255e20d40: repository exists and is not archived; all seven selectors have SKILL.md. Repository root LICENSE is MIT; no license file inside any selector directory."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: jsmastery-pro-skills
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: software-architecture, software-engineering, testing, technical-documentation"
     enabled: false
   - id: driftlock
@@ -451,14 +451,14 @@ external_skills:
       - technical-documentation-documentation-maintenance
     rationale: Documentation drift tracking.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository KairosSignal/driftlock-agent-docs exists; root SKILL.md found on main. Repository license metadata: MIT."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD c51bca5c0904e0b0f8bd38e86430f4c9214e3678: repository exists and is not archived; SKILL.md at the repository root. Root LICENSE is MIT; the skill directory is the repository root, so there is no separate skill-scoped license."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: kairossignal-driftlock-agent-docs
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: technical-documentation-documentation-maintenance"
     enabled: false
   - id: agent-rules
@@ -469,15 +469,15 @@ external_skills:
     applies_to:
       - technical-documentation-skill-authoring
     rationale: Project instruction rule generation and validation.
-    license: NOASSERTION
-    evidence: "Verified on 2026-12-07: repository lufox-digital/agent-rules-skill exists; selector skills/agent-rules/SKILL.md found on main. Repository license metadata: NOASSERTION; verify per-skill license."
-    reviewed_at: 2026-12-07
+    license: MIT + CC-BY-SA-4.0
+    evidence: "Checked 2026-12-10 at HEAD 308608065058dd9b7ff51bd5f18d787f648721e5: repository exists and is not archived; selector skills/agent-rules/SKILL.md found. Split licensing per the README: code (scripts, workflows, configs) is MIT (LICENSE-MIT) and content (skill definitions, docs, references) is CC-BY-SA-4.0 (LICENSE-CC-BY-SA-4.0). No license file inside the selector; GitHub reports NOASSERTION because of the split."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: lufox-digital-agent-rules-skill
-    license_scope: unknown
+    license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: technical-documentation-skill-authoring"
     enabled: false
   - id: find-skills

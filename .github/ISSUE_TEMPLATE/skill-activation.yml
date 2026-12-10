@@ -1,0 +1,63 @@
+name: Skill activation problem
+description: A skill activated when it should not, or did not activate when it should.
+title: "[Skill activation problem]: "
+labels:
+  - skill-activation
+body:
+  - type: markdown
+    attributes:
+      value: Do **not** include private application source, credentials, customer data
+        or secrets. Redact logs and use a synthetic reproduction.
+  - type: input
+    id: skills
+    attributes:
+      label: Affected skill ID(s)
+      placeholder: fastapi-security, django-security
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Consumed revision
+      description: Commit or tag of junamis-skills you used
+      placeholder: 8e59f03 or v2.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Prompt (redacted)
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Expected skill(s)
+    validations:
+      required: true
+  - type: input
+    id: actual
+    attributes:
+      label: Actual skill(s)
+    validations:
+      required: true
+  - type: textarea
+    id: transcript
+    attributes:
+      label: Short transcript summary
+  - type: input
+    id: environment
+    attributes:
+      label: Agent and environment
+      description: Agent, model if relevant, OS/toolchain versions
+      placeholder: opencode, node 26.14.0, Ubuntu 24.04
+    validations:
+      required: true
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Redaction
+      options:
+        - label: I confirm this report contains no private source code, credentials or
+            customer data.
+          required: true

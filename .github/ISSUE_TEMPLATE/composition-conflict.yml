@@ -1,0 +1,54 @@
+name: Composition conflict
+description: Two skills give contradictory instructions.
+title: "[Composition conflict]: "
+labels:
+  - composition-conflict
+body:
+  - type: markdown
+    attributes:
+      value: Do **not** include private application source, credentials, customer data
+        or secrets. Redact logs and use a synthetic reproduction.
+  - type: input
+    id: skills
+    attributes:
+      label: Affected skill ID(s)
+      placeholder: fastapi-security, django-security
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Consumed revision
+      description: Commit or tag of junamis-skills you used
+      placeholder: 8e59f03 or v2.0.0
+    validations:
+      required: true
+  - type: input
+    id: involved
+    attributes:
+      label: Skills involved
+      placeholder: nextjs-caching, frontend-data-fetching
+    validations:
+      required: true
+  - type: textarea
+    id: conflict
+    attributes:
+      label: Contradictory instructions and the task that exposed them
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Agent and environment
+      description: Agent, model if relevant, OS/toolchain versions
+      placeholder: opencode, node 26.14.0, Ubuntu 24.04
+    validations:
+      required: true
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Redaction
+      options:
+        - label: I confirm this report contains no private source code, credentials or
+            customer data.
+          required: true

@@ -1,0 +1,53 @@
+name: Missing knowledge
+description: A real task that the library cannot handle.
+title: "[Missing knowledge]: "
+labels:
+  - missing-knowledge
+body:
+  - type: markdown
+    attributes:
+      value: Do **not** include private application source, credentials, customer data
+        or secrets. Redact logs and use a synthetic reproduction.
+  - type: input
+    id: skills
+    attributes:
+      label: Affected skill ID(s)
+      placeholder: fastapi-security, django-security
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Consumed revision
+      description: Commit or tag of junamis-skills you used
+      placeholder: 8e59f03 or v2.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Task that failed
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: Missing knowledge and adjacent skills checked
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Agent and environment
+      description: Agent, model if relevant, OS/toolchain versions
+      placeholder: opencode, node 26.14.0, Ubuntu 24.04
+    validations:
+      required: true
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Redaction
+      options:
+        - label: I confirm this report contains no private source code, credentials or
+            customer data.
+          required: true

@@ -225,3 +225,38 @@ test('L2 manifest: an unknown catalog skill is rejected', () => {
   const errors = validateL2Manifest({ ...doc, conditions: [{ name: 'with-skill', skills: ['not-a-skill'] }, { name: 'without-skill', skills: [] }] }, ids);
   assert.ok(errors.some(e => e.includes('unknown skill')), errors.join('; '));
 });
+
+test('integration: external validator rejects an unverified per-skill license claim', () => {
+  const dir = tempRepo();
+  const file = path.join(dir, 'catalog', 'external-skills.yaml');
+  const data = YAML.parse(fs.readFileSync(file, 'utf8'));
+  data.external_skills[0].per_skill_license_checked = true;
+  fs.writeFileSync(file, YAML.stringify(data));
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /per_skill_license_checked|cannot claim/);
+});
+
+test('integration: external validator rejects a placeholder license with a per-skill claim', () => {
+  const dir = tempRepo();
+  const file = path.join(dir, 'catalog', 'external-skills.yaml');
+  const data = YAML.parse(fs.readFileSync(file, 'utf8'));
+  data.external_skills[0].license = 'NOASSERTION';
+  data.external_skills[0].license_scope = 'repository';
+  data.external_skills[0].per_skill_license_checked = true;
+  fs.writeFileSync(file, YAML.stringify(data));
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /cannot claim a per-skill license check|requires license_scope skill/);
+});
+
+test('integration: external validator rejects a review_after that is not 90 days later', () => {
+  const dir = tempRepo();
+  const file = path.join(dir, 'catalog', 'external-skills.yaml');
+  const data = YAML.parse(fs.readFileSync(file, 'utf8'));
+  data.external_skills[0].review_after = '2027-03-08';
+  fs.writeFileSync(file, YAML.stringify(data));
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /exactly 90 days/);
+});

@@ -16,13 +16,19 @@
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
           "repository": { "type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+          "repository_group": { "type": "string", "minLength": 1 },
           "selectors": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true },
-          "selector_status": { "enum": ["verified-upstream", "existing-inventory", "verified-repository-discover-selectors"] },
+          "selector_status": { "enum": ["verified-upstream", "existing-inventory", "verified-repository-discover-selectors", "needs-recheck", "moved"] },
           "applies_to": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
           "rationale": { "type": "string", "minLength": 10 },
           "evidence": { "type": "string", "minLength": 10 },
           "reviewed_at": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "last_verified": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "review_after": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
           "license": { "type": ["string", "null"] },
+          "license_scope": { "enum": ["repository", "skill", "unknown"] },
+          "per_skill_license_checked": { "type": "boolean" },
+          "overlap_with_first_party": { "type": ["string", "null"] },
           "compatibility": { "type": ["string", "null"] },
           "enabled": { "const": false }
         }

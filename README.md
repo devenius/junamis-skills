@@ -21,7 +21,7 @@ Related skills are advisory. Copy the ones the task needs; a client that has no 
 | `catalog/` | Static metadata for 669 skill IDs, categories, aliases, external recommendations, quality evidence and the generated ready manifest. |
 | `schemas/` | Strict JSON Schemas for catalog, plan and evaluation data. |
 | `templates/` | Non-discoverable authoring templates. |
-| `docs/` | Architecture, authoring, composition, external recommendations, migration, inventory and coverage. |
+| `docs/` | Architecture, authoring, composition, evaluation, external recommendations, maintenance, migration, inventory and coverage. |
 | `evaluations/` | Activation and quality cases for ready skills, plus proposed cross-skill scenarios. |
 | `scripts/` | Deterministic offline validation and generation. |
 | `.github/` | Skill-quality CI and pull-request checklist. |

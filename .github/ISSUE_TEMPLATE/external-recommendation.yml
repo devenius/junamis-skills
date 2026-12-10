@@ -1,0 +1,57 @@
+name: External recommendation problem
+description: An external recommendation is stale, moved or mislicensed.
+title: "[External recommendation problem]: "
+labels:
+  - external-recommendation
+body:
+  - type: markdown
+    attributes:
+      value: Do **not** include private application source, credentials, customer data
+        or secrets. Redact logs and use a synthetic reproduction.
+  - type: input
+    id: skills
+    attributes:
+      label: Affected skill ID(s)
+      placeholder: fastapi-security, django-security
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Consumed revision
+      description: Commit or tag of junamis-skills you used
+      placeholder: 8e59f03 or v2.0.0
+    validations:
+      required: true
+  - type: input
+    id: recommendation
+    attributes:
+      label: Recommendation ID and repository
+    validations:
+      required: true
+  - type: input
+    id: selector
+    attributes:
+      label: Selector path observed
+  - type: textarea
+    id: license
+    attributes:
+      label: License evidence (or "unknown") and last verified date
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Agent and environment
+      description: Agent, model if relevant, OS/toolchain versions
+      placeholder: opencode, node 26.14.0, Ubuntu 24.04
+    validations:
+      required: true
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Redaction
+      options:
+        - label: I confirm this report contains no private source code, credentials or
+            customer data.
+          required: true

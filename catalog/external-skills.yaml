@@ -14,6 +14,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-11-20T19:20:13Z. Selector path(s) found: skills/react-best-practices, skills/react-best-practices/AGENTS.md, skills/react-best-practices/README.md No repository license metadata detected; per-skill license must be checked."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: vercel-labs-agent-skills
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: react, nextjs, frontend-performance"
     enabled: false
   - id: vercel-design
     repository: https://github.com/vercel-labs/agent-skills
@@ -29,6 +35,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-11-20T19:20:13Z. Selector path(s) found: skills/web-design-guidelines, skills/web-design-guidelines/SKILL.md, skills/web-design-guidelines/references No repository license metadata detected; per-skill license must be checked."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: vercel-labs-agent-skills
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: frontend, ui-ux-design, frontend-accessibility"
     enabled: false
   - id: vercel-native
     repository: https://github.com/vercel-labs/agent-skills
@@ -44,6 +56,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository vercel-labs/agent-skills exists; selector skills/react-native-skills/SKILL.md found on main. Repository license metadata is absent; verify per-skill license before use."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: vercel-labs-agent-skills
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: react-native, expo, mobile-performance"
     enabled: false
   - id: vercel-optimize
     repository: https://github.com/vercel-labs/agent-skills
@@ -58,6 +76,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-11-20T19:20:13Z. Selector path(s) found: skills/vercel-optimize, skills/vercel-optimize/AGENTS.md, skills/vercel-optimize/CONTRIBUTING.md No repository license metadata detected; per-skill license must be checked."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: vercel-labs-agent-skills
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: vercel, nextjs-deployment"
     enabled: false
   - id: anthropic-ui
     repository: https://github.com/anthropics/skills
@@ -74,6 +98,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository anthropics/skills exists; selectors skills/frontend-design/SKILL.md and skills/theme-factory/SKILL.md found on main. Repository license metadata absent; per-skill LICENSE.txt must be checked."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: anthropics-skills
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: frontend, ui-ux-design, ui-ux-design-design-system"
     enabled: false
   - id: anthropic-tests
     repository: https://github.com/anthropics/skills
@@ -89,6 +119,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/webapp-testing, skills/webapp-testing/LICENSE.txt, skills/webapp-testing/SKILL.md No repository license metadata detected; per-skill license must be checked."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: anthropics-skills
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: testing, playwright, frontend-testing"
     enabled: false
   - id: anthropic-docs
     repository: https://github.com/anthropics/skills
@@ -102,6 +138,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/doc-coauthoring, skills/doc-coauthoring/SKILL.md No repository license metadata detected; per-skill license must be checked."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: anthropics-skills
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: technical-documentation"
     enabled: false
   - id: anthropic-mcp
     repository: https://github.com/anthropics/skills
@@ -115,6 +157,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/mcp-builder, skills/mcp-builder/LICENSE.txt, skills/mcp-builder/SKILL.md No repository license metadata detected; per-skill license must be checked."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: anthropics-skills
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: ai-applications-mcp"
     enabled: false
   - id: anthropic-author
     repository: https://github.com/anthropics/skills
@@ -128,6 +176,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/skill-creator, skills/skill-creator/LICENSE.txt, skills/skill-creator/SKILL.md No repository license metadata detected; per-skill license must be checked."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: anthropics-skills
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: technical-documentation-skill-authoring"
     enabled: false
   - id: shadcn-official
     repository: https://github.com/shadcn-ui/ui
@@ -142,6 +196,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository shadcn-ui/ui exists; skill path skills/shadcn/SKILL.md found on main. Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: shadcn-ui-ui
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: shadcn-ui, frontend-components"
     enabled: false
   - id: shadcn-community
     repository: https://github.com/mattbx/shadcn-skills
@@ -156,6 +216,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository mattbx/shadcn-skills exists; selectors skills/shadcn-component-discovery/SKILL.md and skills/shadcn-component-review/SKILL.md found on main. Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: mattbx-shadcn-skills
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: shadcn-ui"
     enabled: false
   - id: nestjs-community
     repository: https://github.com/Kadajett/agent-nestjs-skills
@@ -169,6 +235,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-07-23T02:35:52Z. Selector path(s) found: skills/nestjs-best-practices, skills/nestjs-best-practices/SKILL.md, skills/nestjs-best-practices/rules No repository license metadata detected; per-skill license must be checked."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: kadajett-agent-nestjs-skills
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: nestjs"
     enabled: false
   - id: supabase-postgres
     repository: https://github.com/supabase/agent-skills
@@ -185,6 +257,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-02T10:57:03Z. Selector path(s) found: skills/supabase-postgres-best-practices, skills/supabase-postgres-best-practices/CHANGELOG.md, skills/supabase-postgres-best-practices/SKILL.md Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: supabase-agent-skills
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: postgresql, database-performance, prisma, drizzle"
     enabled: false
   - id: supabase-platform
     repository: https://github.com/supabase/agent-skills
@@ -200,6 +278,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-02T10:57:03Z. Selector path(s) found: skills/supabase, skills/supabase/CHANGELOG.md, skills/supabase/SKILL.md Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: supabase-agent-skills
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: supabase, authentication, nextjs-authentication"
     enabled: false
   - id: expo-official
     repository: https://github.com/expo/skills
@@ -222,6 +306,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository expo/skills exists; all eight selectors found under plugins/expo/skills/<selector>/SKILL.md on main. Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: expo-skills
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: expo, react-native, mobile"
     enabled: false
   - id: angular-official
     repository: https://github.com/angular/skills
@@ -235,6 +325,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository angular/skills exists; selector angular-developer/SKILL.md found on main. Repository license metadata is absent; verify per-skill license before use."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: angular-skills
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: angular"
     enabled: false
   - id: cloudflare-official
     repository: https://github.com/cloudflare/skills
@@ -250,6 +346,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-02T22:39:47Z. Selector path(s) found: skills/cloudflare, skills/cloudflare/SKILL.md, skills/cloudflare/references Repository license metadata: Apache-2.0."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: cloudflare-skills
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: cloudflare, hono, object-storage"
     enabled: false
   - id: agent-browser
     repository: https://github.com/vercel-labs/agent-browser
@@ -264,6 +366,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository vercel-labs/agent-browser exists; skill path skills/agent-browser/SKILL.md found on main. Repository license metadata: Apache-2.0."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: vercel-labs-agent-browser
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: testing-end-to-end, frontend-testing"
     enabled: false
   - id: pocock-tdd
     repository: https://github.com/mattpocock/skills
@@ -278,6 +386,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-06T19:35:47Z. Selector path(s) found: skills/engineering/tdd, skills/engineering/tdd/SKILL.md, skills/engineering/tdd/agents Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: mattpocock-skills
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: testing-unit, software-engineering-implementation"
     enabled: false
   - id: pocock-requirements
     repository: https://github.com/mattpocock/skills
@@ -293,6 +407,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository mattpocock/skills exists; selectors skills/productivity/grill-me/SKILL.md and skills/engineering/grill-with-docs/SKILL.md found on main. Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: mattpocock-skills
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: project-discovery-requirements, software-architecture"
     enabled: false
   - id: jsm-engineering
     repository: https://github.com/jsmastery-pro/skills
@@ -315,6 +435,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository jsmastery-pro/skills exists; selectors found at skills/architect, skills/scope, skills/develop, skills/debug, skills/check, skills/test and skills/document (SKILL.md in each). Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: jsmastery-pro-skills
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: software-architecture, software-engineering, testing, technical-documentation"
     enabled: false
   - id: driftlock
     repository: https://github.com/KairosSignal/driftlock-agent-docs
@@ -328,6 +454,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository KairosSignal/driftlock-agent-docs exists; root SKILL.md found on main. Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: kairossignal-driftlock-agent-docs
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: technical-documentation-documentation-maintenance"
     enabled: false
   - id: agent-rules
     repository: https://github.com/lufox-digital/agent-rules-skill
@@ -341,6 +473,12 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository lufox-digital/agent-rules-skill exists; selector skills/agent-rules/SKILL.md found on main. Repository license metadata: NOASSERTION; verify per-skill license."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: lufox-digital-agent-rules-skill
+    license_scope: unknown
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: "Overlaps the first-party skills: technical-documentation-skill-authoring"
     enabled: false
   - id: find-skills
     repository: https://github.com/vercel-labs/skills
@@ -353,4 +491,10 @@ external_skills:
     evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-07T02:36:05Z. Selector path(s) found: skills/find-skills, skills/find-skills/SKILL.md Repository license metadata: MIT."
     reviewed_at: 2026-12-07
     compatibility: null
+    repository_group: vercel-labs-skills
+    license_scope: repository
+    per_skill_license_checked: false
+    last_verified: 2026-12-07
+    review_after: 2027-03-07
+    overlap_with_first_party: null
     enabled: false

@@ -11,14 +11,14 @@ external_skills:
       - frontend-performance
     rationale: Official Vercel React guidance for component and performance work.
     license: null
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-11-20T19:20:13Z. Selector path(s) found: skills/react-best-practices, skills/react-best-practices/AGENTS.md, skills/react-best-practices/README.md No repository license metadata detected; per-skill license must be checked."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/react-best-practices/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; the README prose says MIT but GitHub metadata reports no license. Per-skill license not verified; treat as unknown."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-agent-skills
     license_scope: unknown
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: react, nextjs, frontend-performance"
     enabled: false
   - id: vercel-design
@@ -32,14 +32,14 @@ external_skills:
       - frontend-accessibility
     rationale: Official Vercel web design guidance for interface reviews.
     license: null
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-11-20T19:20:13Z. Selector path(s) found: skills/web-design-guidelines, skills/web-design-guidelines/SKILL.md, skills/web-design-guidelines/references No repository license metadata detected; per-skill license must be checked."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/web-design-guidelines/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; README prose says MIT, GitHub metadata reports none. Per-skill license not verified."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-agent-skills
     license_scope: unknown
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: frontend, ui-ux-design, frontend-accessibility"
     enabled: false
   - id: vercel-native
@@ -53,14 +53,14 @@ external_skills:
       - mobile-performance
     rationale: Official Vercel React Native guidance.
     license: null
-    evidence: "Verified on 2026-12-07: repository vercel-labs/agent-skills exists; selector skills/react-native-skills/SKILL.md found on main. Repository license metadata is absent; verify per-skill license before use."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/react-native-skills/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; README prose says MIT, GitHub metadata reports none. Per-skill license not verified."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-agent-skills
     license_scope: unknown
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: react-native, expo, mobile-performance"
     enabled: false
   - id: vercel-optimize
@@ -73,14 +73,14 @@ external_skills:
       - nextjs-deployment
     rationale: Official Vercel optimization guidance.
     license: null
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-11-20T19:20:13Z. Selector path(s) found: skills/vercel-optimize, skills/vercel-optimize/AGENTS.md, skills/vercel-optimize/CONTRIBUTING.md No repository license metadata detected; per-skill license must be checked."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/vercel-optimize/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; README prose says MIT, GitHub metadata reports none. Per-skill license not verified."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-agent-skills
     license_scope: unknown
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: vercel, nextjs-deployment"
     enabled: false
   - id: anthropic-ui
@@ -94,15 +94,15 @@ external_skills:
       - ui-ux-design
       - ui-ux-design-design-system
     rationale: Anthropic frontend design and theme guidance.
-    license: null
-    evidence: "Verified on 2026-12-07: repository anthropics/skills exists; selectors skills/frontend-design/SKILL.md and skills/theme-factory/SKILL.md found on main. Repository license metadata absent; per-skill LICENSE.txt must be checked."
-    reviewed_at: 2026-12-07
+    license: Apache-2.0
+    evidence: "Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selectors frontend-design and theme-factory both have SKILL.md. Per-skill LICENSE.txt files found: skills/frontend-design/LICENSE.txt (Apache-2.0) and skills/theme-factory/LICENSE.txt (Apache-2.0, Copyright 2026 Anthropic, PBC). No repository-root license."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: anthropics-skills
-    license_scope: unknown
-    per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    license_scope: skill
+    per_skill_license_checked: true
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: frontend, ui-ux-design, ui-ux-design-design-system"
     enabled: false
   - id: anthropic-tests
@@ -115,15 +115,15 @@ external_skills:
       - playwright
       - frontend-testing
     rationale: Anthropic browser-based web app testing guidance.
-    license: null
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/webapp-testing, skills/webapp-testing/LICENSE.txt, skills/webapp-testing/SKILL.md No repository license metadata detected; per-skill license must be checked."
-    reviewed_at: 2026-12-07
+    license: Apache-2.0
+    evidence: "Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector webapp-testing/SKILL.md found. Per-skill LICENSE.txt at skills/webapp-testing/LICENSE.txt (Apache-2.0, Copyright 2026 Anthropic, PBC). No repository-root license."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: anthropics-skills
-    license_scope: unknown
-    per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    license_scope: skill
+    per_skill_license_checked: true
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: testing, playwright, frontend-testing"
     enabled: false
   - id: anthropic-docs
@@ -135,14 +135,14 @@ external_skills:
       - technical-documentation
     rationale: Anthropic document co-authoring guidance.
     license: null
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/doc-coauthoring, skills/doc-coauthoring/SKILL.md No repository license metadata detected; per-skill license must be checked."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector doc-coauthoring/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector tree and no repository-root license; GitHub metadata reports none. Per-skill license unresolved; treat as unknown."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: anthropics-skills
     license_scope: unknown
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: technical-documentation"
     enabled: false
   - id: anthropic-mcp
@@ -153,15 +153,15 @@ external_skills:
     applies_to:
       - ai-applications-mcp
     rationale: Anthropic MCP server building guidance.
-    license: null
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/mcp-builder, skills/mcp-builder/LICENSE.txt, skills/mcp-builder/SKILL.md No repository license metadata detected; per-skill license must be checked."
-    reviewed_at: 2026-12-07
+    license: Apache-2.0
+    evidence: "Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector mcp-builder/SKILL.md found. Per-skill LICENSE.txt at skills/mcp-builder/LICENSE.txt (Apache-2.0). No repository-root license."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: anthropics-skills
-    license_scope: unknown
-    per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    license_scope: skill
+    per_skill_license_checked: true
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: ai-applications-mcp"
     enabled: false
   - id: anthropic-author
@@ -172,15 +172,15 @@ external_skills:
     applies_to:
       - technical-documentation-skill-authoring
     rationale: Anthropic skill authoring guidance.
-    license: null
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/skill-creator, skills/skill-creator/LICENSE.txt, skills/skill-creator/SKILL.md No repository license metadata detected; per-skill license must be checked."
-    reviewed_at: 2026-12-07
+    license: Apache-2.0
+    evidence: "Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector skill-creator/SKILL.md found. Per-skill LICENSE.txt at skills/skill-creator/LICENSE.txt (Apache-2.0). No repository-root license."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: anthropics-skills
-    license_scope: unknown
-    per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    license_scope: skill
+    per_skill_license_checked: true
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: technical-documentation-skill-authoring"
     enabled: false
   - id: shadcn-official
@@ -363,14 +363,14 @@ external_skills:
       - frontend-testing
     rationale: Browser automation for verification tasks.
     license: Apache-2.0
-    evidence: "Verified on 2026-12-07: repository vercel-labs/agent-browser exists; skill path skills/agent-browser/SKILL.md found on main. Repository license metadata: Apache-2.0."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD fd77245d0d287c96cf6810a1ef0baa41d11cf9bb: repository exists and is not archived; selector skills/agent-browser/SKILL.md found. Repository root LICENSE is Apache-2.0 (Copyright 2025 Vercel Inc.); the selector directory has no license file, so the scope is repository, not per-skill."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-agent-browser
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: "Overlaps the first-party skills: testing-end-to-end, frontend-testing"
     enabled: false
   - id: pocock-tdd
@@ -488,13 +488,13 @@ external_skills:
     applies_to: []
     rationale: Consumer-side skill discovery only; not a skill extension.
     license: MIT
-    evidence: "Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-07T02:36:05Z. Selector path(s) found: skills/find-skills, skills/find-skills/SKILL.md Repository license metadata: MIT."
-    reviewed_at: 2026-12-07
+    evidence: "Checked 2026-12-10 at HEAD 3ca7fc7f7fa409bd3039258f06d2f0747e0dc4c5: repository exists and is not archived; selector skills/find-skills/SKILL.md found. Repository root LICENSE is MIT (Copyright (c) 2026 Vercel, Inc.); no license file in the selector directory. ThirdPartyNoticeText.txt covers third-party components only."
+    reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-skills
     license_scope: repository
     per_skill_license_checked: false
-    last_verified: 2026-12-07
-    review_after: 2027-03-07
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
     overlap_with_first_party: null
     enabled: false

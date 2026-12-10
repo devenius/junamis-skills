@@ -4,7 +4,7 @@ This catalog lists optional upstream skills and guidance that may help a task. E
 
 ## Verification
 
-All 24 recommendations across 15 repositories (13 GitHub owners) and their selector paths were checked on 2026-12-07 against the default branch. No entry has `per_skill_license_checked: true`: repository-level metadata is not a per-skill license. Repository existence and selector location are verified; repository-level license metadata is recorded where GitHub reports it. A null license means no repository-level license was detected, not that the code is unlicensed. Check the skill folder's own license before use. Entries with an unknown license remain disabled and must not be presented as approved consumable skills.
+Of the 24 recommendations across 15 repositories (13 GitHub owners), 11 entries in `vercel-labs/*` and `anthropics/skills` were re-verified on 2026-12-10 at pinned HEAD commits; the remaining 13 were checked on 2026-12-07. Four entries record `per_skill_license_checked: true` because the skill folder itself contains a license file; repository-level metadata is never treated as a per-skill license. Repository existence and selector location are verified; repository-level license metadata is recorded where GitHub reports it. A null license means no repository-level license was detected, not that the code is unlicensed. Check the skill folder's own license before use. Entries with an unknown license remain disabled and must not be presented as approved consumable skills.
 
 ## Re-verification
 
@@ -12,15 +12,15 @@ Recommendations are re-verified on a 90-day cadence (`review_after` is 90 days a
 
 | ID | Repository | Selectors | Applies to | License | Reviewed |
 |---|---|---|---|---|---|
-| `vercel-react` | https://github.com/vercel-labs/agent-skills | `react-best-practices` | `react`, `nextjs`, `frontend-performance` | unknown | 2026-12-07 |
-| `vercel-design` | https://github.com/vercel-labs/agent-skills | `web-design-guidelines` | `frontend`, `ui-ux-design`, `frontend-accessibility` | unknown | 2026-12-07 |
-| `vercel-native` | https://github.com/vercel-labs/agent-skills | `react-native-skills` | `react-native`, `expo`, `mobile-performance` | unknown | 2026-12-07 |
-| `vercel-optimize` | https://github.com/vercel-labs/agent-skills | `vercel-optimize` | `vercel`, `nextjs-deployment` | unknown | 2026-12-07 |
-| `anthropic-ui` | https://github.com/anthropics/skills | `frontend-design`, `theme-factory` | `frontend`, `ui-ux-design`, `ui-ux-design-design-system` | unknown | 2026-12-07 |
-| `anthropic-tests` | https://github.com/anthropics/skills | `webapp-testing` | `testing`, `playwright`, `frontend-testing` | unknown | 2026-12-07 |
-| `anthropic-docs` | https://github.com/anthropics/skills | `doc-coauthoring` | `technical-documentation` | unknown | 2026-12-07 |
-| `anthropic-mcp` | https://github.com/anthropics/skills | `mcp-builder` | `ai-applications-mcp` | unknown | 2026-12-07 |
-| `anthropic-author` | https://github.com/anthropics/skills | `skill-creator` | `technical-documentation-skill-authoring` | unknown | 2026-12-07 |
+| `vercel-react` | https://github.com/vercel-labs/agent-skills | `react-best-practices` | `react`, `nextjs`, `frontend-performance` | unknown | 2026-12-10 |
+| `vercel-design` | https://github.com/vercel-labs/agent-skills | `web-design-guidelines` | `frontend`, `ui-ux-design`, `frontend-accessibility` | unknown | 2026-12-10 |
+| `vercel-native` | https://github.com/vercel-labs/agent-skills | `react-native-skills` | `react-native`, `expo`, `mobile-performance` | unknown | 2026-12-10 |
+| `vercel-optimize` | https://github.com/vercel-labs/agent-skills | `vercel-optimize` | `vercel`, `nextjs-deployment` | unknown | 2026-12-10 |
+| `anthropic-ui` | https://github.com/anthropics/skills | `frontend-design`, `theme-factory` | `frontend`, `ui-ux-design`, `ui-ux-design-design-system` | Apache-2.0 | 2026-12-10 |
+| `anthropic-tests` | https://github.com/anthropics/skills | `webapp-testing` | `testing`, `playwright`, `frontend-testing` | Apache-2.0 | 2026-12-10 |
+| `anthropic-docs` | https://github.com/anthropics/skills | `doc-coauthoring` | `technical-documentation` | unknown | 2026-12-10 |
+| `anthropic-mcp` | https://github.com/anthropics/skills | `mcp-builder` | `ai-applications-mcp` | Apache-2.0 | 2026-12-10 |
+| `anthropic-author` | https://github.com/anthropics/skills | `skill-creator` | `technical-documentation-skill-authoring` | Apache-2.0 | 2026-12-10 |
 | `shadcn-official` | https://github.com/shadcn-ui/ui | `shadcn` | `shadcn-ui`, `frontend-components` | MIT | 2026-12-07 |
 | `shadcn-community` | https://github.com/mattbx/shadcn-skills | `shadcn-component-discovery`, `shadcn-component-review` | `shadcn-ui` | MIT | 2026-12-07 |
 | `nestjs-community` | https://github.com/Kadajett/agent-nestjs-skills | `nestjs-best-practices` | `nestjs` | unknown | 2026-12-07 |
@@ -29,25 +29,25 @@ Recommendations are re-verified on a 90-day cadence (`review_after` is 90 days a
 | `expo-official` | https://github.com/expo/skills | `expo-overview`, `expo-router`, `expo-native-ui`, `expo-design-system`, `expo-data-fetching`, `expo-module`, `expo-upgrade`, `eas-app-stores` | `expo`, `react-native`, `mobile` | MIT | 2026-12-07 |
 | `angular-official` | https://github.com/angular/skills | `angular-developer` | `angular` | unknown | 2026-12-07 |
 | `cloudflare-official` | https://github.com/cloudflare/skills | `cloudflare` | `cloudflare`, `hono`, `object-storage` | Apache-2.0 | 2026-12-07 |
-| `agent-browser` | https://github.com/vercel-labs/agent-browser | `agent-browser` | `testing-end-to-end`, `frontend-testing` | Apache-2.0 | 2026-12-07 |
+| `agent-browser` | https://github.com/vercel-labs/agent-browser | `agent-browser` | `testing-end-to-end`, `frontend-testing` | Apache-2.0 | 2026-12-10 |
 | `pocock-tdd` | https://github.com/mattpocock/skills | `tdd` | `testing-unit`, `software-engineering-implementation` | MIT | 2026-12-07 |
 | `pocock-requirements` | https://github.com/mattpocock/skills | `grill-me`, `grill-with-docs` | `project-discovery-requirements`, `software-architecture` | MIT | 2026-12-07 |
 | `jsm-engineering` | https://github.com/jsmastery-pro/skills | `architect`, `scope`, `develop`, `debug`, `check`, `test`, `document` | `software-architecture`, `software-engineering`, `testing`, `technical-documentation` | MIT | 2026-12-07 |
 | `driftlock` | https://github.com/KairosSignal/driftlock-agent-docs | `SKILL.md` | `technical-documentation-documentation-maintenance` | MIT | 2026-12-07 |
 | `agent-rules` | https://github.com/lufox-digital/agent-rules-skill | `agent-rules` | `technical-documentation-skill-authoring` | NOASSERTION | 2026-12-07 |
-| `find-skills` | https://github.com/vercel-labs/skills | `find-skills` | consumer discovery only | MIT | 2026-12-07 |
+| `find-skills` | https://github.com/vercel-labs/skills | `find-skills` | consumer discovery only | MIT | 2026-12-10 |
 
 ## Evidence notes
 
-- **vercel-react** (verified-upstream): Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-11-20T19:20:13Z. Selector path(s) found: skills/react-best-practices, skills/react-best-practices/AGENTS.md, skills/react-best-practices/README.md No repository license metadata detected; per-skill license must be checked.
-- **vercel-design** (verified-upstream): Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-11-20T19:20:13Z. Selector path(s) found: skills/web-design-guidelines, skills/web-design-guidelines/SKILL.md, skills/web-design-guidelines/references No repository license metadata detected; per-skill license must be checked.
-- **vercel-native** (verified-upstream): Verified on 2026-12-07: repository vercel-labs/agent-skills exists; selector skills/react-native-skills/SKILL.md found on main. Repository license metadata is absent; verify per-skill license before use.
-- **vercel-optimize** (verified-upstream): Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-11-20T19:20:13Z. Selector path(s) found: skills/vercel-optimize, skills/vercel-optimize/AGENTS.md, skills/vercel-optimize/CONTRIBUTING.md No repository license metadata detected; per-skill license must be checked.
-- **anthropic-ui** (verified-upstream): Verified on 2026-12-07: repository anthropics/skills exists; selectors skills/frontend-design/SKILL.md and skills/theme-factory/SKILL.md found on main. Repository license metadata absent; per-skill LICENSE.txt must be checked.
-- **anthropic-tests** (verified-upstream): Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/webapp-testing, skills/webapp-testing/LICENSE.txt, skills/webapp-testing/SKILL.md No repository license metadata detected; per-skill license must be checked.
-- **anthropic-docs** (verified-upstream): Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/doc-coauthoring, skills/doc-coauthoring/SKILL.md No repository license metadata detected; per-skill license must be checked.
-- **anthropic-mcp** (verified-upstream): Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/mcp-builder, skills/mcp-builder/LICENSE.txt, skills/mcp-builder/SKILL.md No repository license metadata detected; per-skill license must be checked.
-- **anthropic-author** (verified-upstream): Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-04T17:29:03Z. Selector path(s) found: skills/skill-creator, skills/skill-creator/LICENSE.txt, skills/skill-creator/SKILL.md No repository license metadata detected; per-skill license must be checked.
+- **vercel-react** (verified-upstream): Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/react-best-practices/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; the README prose says MIT but GitHub metadata reports no license. Per-skill license not verified; treat as unknown.
+- **vercel-design** (verified-upstream): Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/web-design-guidelines/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; README prose says MIT, GitHub metadata reports none. Per-skill license not verified.
+- **vercel-native** (verified-upstream): Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/react-native-skills/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; README prose says MIT, GitHub metadata reports none. Per-skill license not verified.
+- **vercel-optimize** (verified-upstream): Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/vercel-optimize/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; README prose says MIT, GitHub metadata reports none. Per-skill license not verified.
+- **anthropic-ui** (verified-upstream): Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selectors frontend-design and theme-factory both have SKILL.md. Per-skill LICENSE.txt files found: skills/frontend-design/LICENSE.txt (Apache-2.0) and skills/theme-factory/LICENSE.txt (Apache-2.0, Copyright 2026 Anthropic, PBC). No repository-root license.
+- **anthropic-tests** (verified-upstream): Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector webapp-testing/SKILL.md found. Per-skill LICENSE.txt at skills/webapp-testing/LICENSE.txt (Apache-2.0, Copyright 2026 Anthropic, PBC). No repository-root license.
+- **anthropic-docs** (verified-upstream): Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector doc-coauthoring/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector tree and no repository-root license; GitHub metadata reports none. Per-skill license unresolved; treat as unknown.
+- **anthropic-mcp** (verified-upstream): Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector mcp-builder/SKILL.md found. Per-skill LICENSE.txt at skills/mcp-builder/LICENSE.txt (Apache-2.0). No repository-root license.
+- **anthropic-author** (verified-upstream): Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector skill-creator/SKILL.md found. Per-skill LICENSE.txt at skills/skill-creator/LICENSE.txt (Apache-2.0). No repository-root license.
 - **shadcn-official** (verified-upstream): Verified on 2026-12-07: repository shadcn-ui/ui exists; skill path skills/shadcn/SKILL.md found on main. Repository license metadata: MIT.
 - **shadcn-community** (verified-upstream): Verified on 2026-12-07: repository mattbx/shadcn-skills exists; selectors skills/shadcn-component-discovery/SKILL.md and skills/shadcn-component-review/SKILL.md found on main. Repository license metadata: MIT.
 - **nestjs-community** (verified-upstream): Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-07-23T02:35:52Z. Selector path(s) found: skills/nestjs-best-practices, skills/nestjs-best-practices/SKILL.md, skills/nestjs-best-practices/rules No repository license metadata detected; per-skill license must be checked.
@@ -56,13 +56,13 @@ Recommendations are re-verified on a 90-day cadence (`review_after` is 90 days a
 - **expo-official** (verified-upstream): Verified on 2026-12-07: repository expo/skills exists; all eight selectors found under plugins/expo/skills/<selector>/SKILL.md on main. Repository license metadata: MIT.
 - **angular-official** (verified-upstream): Verified on 2026-12-07: repository angular/skills exists; selector angular-developer/SKILL.md found on main. Repository license metadata is absent; verify per-skill license before use.
 - **cloudflare-official** (verified-upstream): Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-02T22:39:47Z. Selector path(s) found: skills/cloudflare, skills/cloudflare/SKILL.md, skills/cloudflare/references Repository license metadata: Apache-2.0.
-- **agent-browser** (verified-upstream): Verified on 2026-12-07: repository vercel-labs/agent-browser exists; skill path skills/agent-browser/SKILL.md found on main. Repository license metadata: Apache-2.0.
+- **agent-browser** (verified-upstream): Checked 2026-12-10 at HEAD fd77245d0d287c96cf6810a1ef0baa41d11cf9bb: repository exists and is not archived; selector skills/agent-browser/SKILL.md found. Repository root LICENSE is Apache-2.0 (Copyright 2025 Vercel Inc.); the selector directory has no license file, so the scope is repository, not per-skill.
 - **pocock-tdd** (verified-upstream): Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-06T19:35:47Z. Selector path(s) found: skills/engineering/tdd, skills/engineering/tdd/SKILL.md, skills/engineering/tdd/agents Repository license metadata: MIT.
 - **pocock-requirements** (verified-upstream): Verified on 2026-12-07: repository mattpocock/skills exists; selectors skills/productivity/grill-me/SKILL.md and skills/engineering/grill-with-docs/SKILL.md found on main. Repository license metadata: MIT.
 - **jsm-engineering** (verified-upstream): Verified on 2026-12-07: repository jsmastery-pro/skills exists; selectors found at skills/architect, skills/scope, skills/develop, skills/debug, skills/check, skills/test and skills/document (SKILL.md in each). Repository license metadata: MIT.
 - **driftlock** (verified-upstream): Verified on 2026-12-07: repository KairosSignal/driftlock-agent-docs exists; root SKILL.md found on main. Repository license metadata: MIT.
 - **agent-rules** (verified-upstream): Verified on 2026-12-07: repository lufox-digital/agent-rules-skill exists; selector skills/agent-rules/SKILL.md found on main. Repository license metadata: NOASSERTION; verify per-skill license.
-- **find-skills** (verified-upstream): Verified on 2026-12-07: repository exists (default branch main); repository is not archived; last push 2026-12-07T02:36:05Z. Selector path(s) found: skills/find-skills, skills/find-skills/SKILL.md Repository license metadata: MIT.
+- **find-skills** (verified-upstream): Checked 2026-12-10 at HEAD 3ca7fc7f7fa409bd3039258f06d2f0747e0dc4c5: repository exists and is not archived; selector skills/find-skills/SKILL.md found. Repository root LICENSE is MIT (Copyright (c) 2026 Vercel, Inc.); no license file in the selector directory. ThirdPartyNoticeText.txt covers third-party components only.
 
 ## Consumption policy
 

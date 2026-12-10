@@ -28,8 +28,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Changed
 
-- Corrected stale batch-readiness wording in six skills and tightened the refactor inventory wording.
+- Re-verified 11 external recommendations (`vercel-labs/*` and `anthropics/skills`) at pinned HEAD commits: recorded per-skill Apache-2.0 licenses for four Anthropic skills, repository-scope licenses for `agent-browser` and `find-skills`, and explicit unknown licenses for the four `agent-skills` entries and `anthropic-docs`.
 
+- Corrected stale batch-readiness wording in six skills and tightened the refactor inventory wording.
 
 - **Breaking:** `junamis-skills` is now a standalone, first-party Agent Skills library. The installer, orchestration runtime, agent definitions, communication center, design registry, permission compiler, provider integration, external installer and publish/release automation are removed from this branch.
 - The repository is consumed directly from a Git checkout. Ready skills are copied individually; there is no consumer resolver or installation service.

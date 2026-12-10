@@ -1,9 +1,7 @@
 schema_version: 1
-updated: 2026-12-09
-description: >
-  Quality evidence is tracked separately from catalog availability. A ready skill
-  is not automatically technically reviewed, source-verified, executed or modeled.
-  Defaults apply to every catalog ID; overrides record per-skill evidence only.
+updated: 2026-12-10
+description: |
+  Quality evidence is tracked separately from catalog availability. A ready skill is not automatically technically reviewed, source-verified, executed or modeled. Defaults apply to every catalog ID; overrides record per-skill evidence only.
 dimensions:
   - structural_validation
   - technical_review
@@ -26,33 +24,89 @@ defaults:
   structural_validation:
     status: verified
     scope: per_skill
-    evidence: "pnpm check covers every ready catalog entry"
+    evidence: pnpm check covers every ready catalog entry
     verified_at: 2026-12-09
   technical_review:
     status: reviewed
     scope: per_batch
-    evidence: "independent technical and repository-integration review for each implementation PR; not a per-skill empirical test"
+    evidence: independent technical and repository-integration review for each implementation PR; not a per-skill empirical test
   source_verification:
     status: unavailable
     scope: per_skill
-    reason: "no per-skill source re-verification record yet; see the audit tiers"
+    reason: no per-skill source re-verification record yet; see the audit tiers
   executable_examples:
     status: unavailable
     scope: per_skill
-    reason: "the L1 executable layer is not implemented"
+    reason: no per-skill L1 artifact recorded for this skill; artifacts exist for 8 skills
   model_evaluation:
     status: unavailable
     scope: per_skill
-    reason: "L2 experiments require explicit owner authorization"
+    reason: L2 experiments require explicit owner authorization
   composition:
     status: authored
     scope: per_skill
-    evidence: "family selection tables and the related graph"
+    evidence: family selection tables and the related graph
   security:
     status: reviewed
     scope: per_batch
-    evidence: "security considerations were part of each batch review"
-overrides: []
+    evidence: security considerations were part of each batch review
+overrides:
+  - id: docker-compose
+    executable_examples:
+      status: executed
+      scope: per_skill
+      evidence: The L1 fixture for this skill executed successfully on the host (docker compose config --quiet, exit 0).
+      artifact: scripts/fixtures/evaluations/l1/docker-compose.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      verified_at: 2026-12-10
+  - id: go-web-api
+    executable_examples:
+      status: executed
+      scope: per_skill
+      evidence: The L1 fixture for this skill executed successfully on the host (go vet, go test and go build, exit 0).
+      artifact: scripts/fixtures/evaluations/l1/go-web-api.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      verified_at: 2026-12-10
+  - id: javascript-language
+    executable_examples:
+      status: executed
+      scope: per_skill
+      evidence: The L1 fixture for this skill executed successfully on the host (node --check and node --test, exit 0).
+      artifact: scripts/fixtures/evaluations/l1/javascript-language.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      verified_at: 2026-12-10
+  - id: python-packaging
+    executable_examples:
+      status: executed
+      scope: per_skill
+      evidence: The L1 fixture for this skill executed successfully on the host (compileall, unittest and the tomllib metadata check, exit 0).
+      artifact: scripts/fixtures/evaluations/l1/python-packaging.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      verified_at: 2026-12-10
+  - id: rust-tooling
+    executable_examples:
+      status: executed
+      scope: per_skill
+      evidence: The L1 fixture for this skill executed successfully on the host (cargo build --offline and cargo test --offline, exit 0).
+      artifact: scripts/fixtures/evaluations/l1/rust-tooling.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      verified_at: 2026-12-10
+  - id: shell-scripting
+    executable_examples:
+      status: executed
+      scope: per_skill
+      evidence: The L1 fixture for this skill executed successfully on the host (bash -n, sh -n, the behavioral harness and shellcheck, exit 0).
+      artifact: scripts/fixtures/evaluations/l1/shell-scripting.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      verified_at: 2026-12-10
+  - id: sqlite-design
+    executable_examples:
+      status: executed
+      scope: per_skill
+      evidence: The L1 fixture for this skill executed successfully on the host (schema, constraint, index-plan and integrity checks, exit 0).
+      artifact: scripts/fixtures/evaluations/l1/sqlite-design.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      verified_at: 2026-12-10
+  - id: technical-documentation
+    executable_examples:
+      status: executed
+      scope: per_skill
+      evidence: The L1 fixture for this skill executed successfully on the host (the internal Markdown link checker, exit 0).
+      artifact: scripts/fixtures/evaluations/l1/technical-documentation.yaml (or the shellcheck manifest); pnpm eval:l1 --run at 8e9851d (2026-12-10)
+      verified_at: 2026-12-10
 review_cadence_days:
   security: 90
   external_recommendations: 90

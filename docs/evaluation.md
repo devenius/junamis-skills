@@ -99,4 +99,4 @@ Record per run: model and version, task, condition, seed, task completion, techn
 | `sqlite-design` | schema, constraint, index-plan and integrity checks | sqlite3 |
 | `technical-documentation` | dependency-free internal Markdown link checker | Node |
 
-A manifest may declare `requires: [command, ...]`. The runner reports a fixture as `unavailable` (not failed) when a required command is missing, so a host without a toolchain does not produce a false failure. Fixtures run sequentially in the disposable copy; with a memory-constrained host do not run several builds concurrently.
+A manifest may declare `requires: [command, ...]`; it checks that a command exists, not its version (a version-sensitive fixture must check the version itself). The "Requires" column is descriptive where a manifest has no `requires` field. The runner reports a fixture as `unavailable` (not failed) when a required command is missing, so a host without a toolchain does not produce a false failure. Fixtures run sequentially in the disposable copy; with a memory-constrained host do not run several builds concurrently.

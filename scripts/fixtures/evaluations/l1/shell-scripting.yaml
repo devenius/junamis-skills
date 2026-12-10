@@ -6,4 +6,5 @@ commands:
   - bash scripts/run-tests.sh
 timeout_seconds: 120
 network: none
+requires: [bash, sh]
 expected_exit: 0

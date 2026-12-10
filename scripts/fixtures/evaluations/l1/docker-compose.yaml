@@ -4,4 +4,5 @@ commands:
   - docker compose -f compose.yaml config --quiet
 timeout_seconds: 60
 network: none
+requires: [docker]
 expected_exit: 0

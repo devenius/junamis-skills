@@ -18,8 +18,11 @@ func TestTickets(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 1 || got[0].Status != "open" {
+	if len(got) != 1 || got[0].Status != "open" || got[0].Title != "printer" {
 		t.Fatalf("unexpected %+v", got)
+	}
+	if ct := rec.Header().Get("Content-Type"); ct != "application/json" {
+		t.Fatalf("content-type %q", ct)
 	}
 }
 

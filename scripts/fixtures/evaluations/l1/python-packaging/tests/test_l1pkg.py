@@ -10,9 +10,10 @@ class TestPkg(unittest.TestCase):
     def test_chunks(self):
         self.assertEqual(chunks([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]])
 
-    def test_chunks_rejects_zero(self):
-        with self.assertRaises(ValueError):
-            chunks([1], 0)
+    def test_chunks_rejects_negative(self):
+        # range(0, n, -1) would return [] without the guard, so this asserts the guard itself.
+        with self.assertRaisesRegex(ValueError, "size must be positive"):
+            chunks([1], -1)
 
 
 if __name__ == "__main__":

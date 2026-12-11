@@ -1,0 +1,6 @@
+# Review routing (work in progress)
+* @example/platform
+apps/web/ @example/web
+packages/contracts/ @example/contracts
+packages/ @example/platform
+packages/ui/ @example/design

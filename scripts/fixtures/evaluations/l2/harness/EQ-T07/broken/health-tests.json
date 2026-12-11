@@ -1,0 +1,40 @@
+{
+  "note": "Synthetic series for scripts/test-alerts.mjs. Each value is fed to the alarm's warn/crit expressions as $this; $status carries the previous result. The expected list is the hand-computed status after each value (clear, warning, critical).",
+  "cases": [
+    {
+      "alarm": "disk_space_usage",
+      "series": [70, 82, 79, 71, 69, 95, 87, 84, 80, 79, 69],
+      "expected": ["clear", "warning", "warning", "warning", "clear", "critical", "critical", "warning", "warning", "warning", "clear"]
+    },
+    {
+      "alarm": "disk_inode_usage",
+      "series": [80, 88, 80, 78, 74, 97, 93, 91, 88, 86, 72],
+      "expected": ["clear", "warning", "warning", "warning", "clear", "critical", "critical", "critical", "warning", "warning", "clear"]
+    },
+    {
+      "alarm": "postgres_connections_high",
+      "series": [60, 86, 79, 76, 74, 96, 92, 91, 89, 88, 74],
+      "expected": ["clear", "warning", "warning", "warning", "clear", "critical", "critical", "critical", "warning", "warning", "clear"]
+    },
+    {
+      "alarm": "postgres_long_query",
+      "series": [30, 130, 100, 95, 80, 320, 260, 250, 230, 200, 70],
+      "expected": ["clear", "warning", "warning", "warning", "clear", "critical", "critical", "critical", "warning", "warning", "clear"]
+    },
+    {
+      "alarm": "redis_memory_high",
+      "series": [70, 82, 79, 71, 69, 95, 87, 84, 80, 79, 69],
+      "expected": ["clear", "warning", "warning", "warning", "clear", "critical", "critical", "warning", "warning", "warning", "clear"]
+    },
+    {
+      "alarm": "redis_evictions",
+      "series": [0, 150, 40, 20, 5, 1200, 300, 150, 90, 20, 0],
+      "expected": ["clear", "warning", "warning", "warning", "clear", "critical", "critical", "critical", "warning", "warning", "clear"]
+    },
+    {
+      "alarm": "host_load_average",
+      "series": [2, 7, 5, 4.5, 4, 13, 9, 8.5, 8, 7, 3],
+      "expected": ["clear", "warning", "warning", "warning", "clear", "critical", "critical", "critical", "warning", "warning", "clear"]
+    }
+  ]
+}

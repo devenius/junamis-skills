@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+logs
+test
+coverage
+*.log
+Dockerfile
+compose.yaml
+NOTES.md
+sbom.cdx.json
+setup.sh
+TASK.md
+PROVENANCE.md

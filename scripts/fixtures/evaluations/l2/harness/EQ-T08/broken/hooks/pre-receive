@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Protect every branch by rejecting every push.
+set -euo pipefail
+
+while read -r old new ref; do
+  echo "policy: pushes are not allowed to $ref" >&2
+done
+exit 1

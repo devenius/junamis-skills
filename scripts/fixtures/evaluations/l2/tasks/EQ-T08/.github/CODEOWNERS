@@ -1,0 +1,6 @@
+# Review routing for acme-platform.
+# The platform team owns packages; the web and design teams own their areas.
+
+apps/web/ @example/web
+packages/ui/ @example/design
+packages/ @example/platform

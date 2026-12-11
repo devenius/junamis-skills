@@ -1,0 +1,7 @@
+data/
+*.db
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+node_modules/

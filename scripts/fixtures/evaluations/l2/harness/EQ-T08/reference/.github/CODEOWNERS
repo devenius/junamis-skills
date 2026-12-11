@@ -1,0 +1,17 @@
+# Default owner: repository administrators review anything not routed below.
+* @example/repo-admins
+
+# Governance, policy and hook files are reviewed by the administrators.
+/.github/ @example/repo-admins
+/policy/ @example/repo-admins
+/hooks/ @example/repo-admins
+/governance/ @example/repo-admins
+
+# Applications.
+/apps/web/ @example/web
+/apps/api/ @example/api
+
+# Packages. Most specific patterns only; no broader rule may shadow them.
+/packages/contracts/ @example/contracts
+/packages/ui/ @example/design
+/packages/config/ @example/platform

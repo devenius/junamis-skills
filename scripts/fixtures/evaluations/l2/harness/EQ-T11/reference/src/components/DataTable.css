@@ -1,0 +1,76 @@
+.directory {
+  max-width: 60rem;
+  margin: 0 auto;
+  font-family: system-ui, sans-serif;
+}
+
+.filter {
+  width: 100%;
+  padding: 0.5rem;
+  margin: 0.25rem 0 1rem;
+  box-sizing: border-box;
+}
+
+.result-count {
+  min-height: 1.5rem;
+  margin: 0 0 0.75rem;
+}
+
+/* Reserve the table's height in both the loading and loaded states. */
+.table-shell {
+  min-height: 26rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #d0d7de;
+}
+
+caption {
+  text-align: left;
+  padding-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+th,
+td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #eaeef2;
+  text-align: left;
+}
+
+th {
+  background: #f6f8fa;
+}
+
+.sort-button {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.sort-button:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
+}
+
+.skeleton-row {
+  height: 2.25rem;
+  margin: 0.5rem;
+  border-radius: 0.25rem;
+  background: #eaeef2;
+}
+
+.pager {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}

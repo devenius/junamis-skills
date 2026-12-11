@@ -1,0 +1,12 @@
+{
+  "name": "acme-platform",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "pnpm -r test",
+    "packages": "node scripts/list-packages.mjs"
+  }
+}

@@ -1,0 +1,26 @@
+name: host-observability
+
+services:
+  netdata:
+    image: netdata/netdata:v2.13.0
+    restart: unless-stopped
+    ports:
+      - "19999:19999"
+    volumes:
+      - ./netdata.conf:/etc/netdata/netdata.conf:ro
+      - ./health.d:/etc/netdata/health.d:ro
+      - ./go.d:/etc/netdata/go.d:ro
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: FAKE_NOT_A_SECRET
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:6379:6379"

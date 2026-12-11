@@ -1,0 +1,41 @@
+.directory {
+  max-width: 60rem;
+  margin: 0 auto;
+  font-family: system-ui, sans-serif;
+}
+
+.filter {
+  width: 100%;
+  padding: 0.5rem;
+  margin: 0.25rem 0 1rem;
+  box-sizing: border-box;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #d0d7de;
+}
+
+th,
+td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #eaeef2;
+  text-align: left;
+}
+
+th {
+  background: #f6f8fa;
+  cursor: pointer;
+}
+
+th:focus-visible {
+  outline: 2px solid #0969da;
+}
+
+.pager {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}

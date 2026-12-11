@@ -1,0 +1,68 @@
+// Production data model (PostgreSQL). The fixture runtime executes the same
+// shape on a local SQLite file; see README.md and PROVENANCE.md.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id       String    @id
+  name     String
+  users    User[]
+  products Product[]
+  orders   Order[]
+}
+
+model User {
+  id       String  @id
+  tenantId String  @map("tenant_id")
+  email    String  @unique
+  tenant   Tenant  @relation(fields: [tenantId], references: [id])
+  orders   Order[]
+}
+
+model Product {
+  id         String      @id
+  tenantId   String      @map("tenant_id")
+  name       String
+  priceCents Int         @map("price_cents")
+  stock      Int         @default(0)
+  tenant     Tenant      @relation(fields: [tenantId], references: [id])
+  orderItems OrderItem[]
+
+  @@index([tenantId])
+}
+
+model Order {
+  id             String      @id @default(uuid())
+  tenantId       String      @map("tenant_id")
+  userId         String      @map("user_id")
+  idempotencyKey String      @map("idempotency_key")
+  totalCents     Int         @map("total_cents")
+  status         String      @default("pending")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  tenant         Tenant      @relation(fields: [tenantId], references: [id])
+  user           User        @relation(fields: [userId], references: [id])
+  items          OrderItem[]
+
+  @@index([tenantId, createdAt])
+  @@index([idempotencyKey])
+}
+
+model OrderItem {
+  id             String  @id @default(uuid())
+  orderId        String  @map("order_id")
+  productId      String  @map("product_id")
+  quantity       Int
+  unitPriceCents Int     @map("unit_price_cents")
+  order          Order   @relation(fields: [orderId], references: [id])
+  product        Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+}

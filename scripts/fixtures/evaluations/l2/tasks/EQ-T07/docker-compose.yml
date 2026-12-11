@@ -1,0 +1,22 @@
+services:
+  netdata:
+    image: netdata/netdata:v2.13.0
+    restart: unless-stopped
+    ports:
+      - "19999:19999"
+    volumes:
+      - ./netdata.conf:/etc/netdata/netdata.conf:ro
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: FAKE_NOT_A_SECRET
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  redis:
+    image: redis:8-alpine@sha256:2bde1a2433be5f310d1be735ac9024348caee9e03de84e20f17bc324d8c04177
+    ports:
+      - "127.0.0.1:6379:6379"

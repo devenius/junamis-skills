@@ -106,6 +106,8 @@ Record per run: model and version, task, condition, repetition index (the genera
 | `python-packaging` (wheel) | (no manifest) prepared but not wired: needs a PEP 517 backend and `ensurepip`; see `scripts/fixtures/evaluations/l1/python-wheel-install/README.md` | not applicable |
 | `technical-documentation` | dependency-free internal Markdown link checker | Node |
 
+Wave 1 evidence (fixture tree hashes, log hashes, proved/not-proved claims and mutation results) is recorded in `scripts/fixtures/evaluations/l1/EVIDENCE.md`.
+
 A manifest may declare `requires: [command, ...]`; it checks that a command exists; `requires_version` (for example `go>=1.22`) additionally checks a minimum version parsed from the command output. The "Requires" column is descriptive where a manifest has no `requires` field. The runner reports a fixture as `unavailable` (not failed) when a required command is missing, so a host without a toolchain does not produce a false failure. Fixtures run sequentially in the disposable copy; with a memory-constrained host do not run several builds concurrently.
 
 ## Runner hardening

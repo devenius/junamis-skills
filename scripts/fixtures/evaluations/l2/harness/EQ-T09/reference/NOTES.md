@@ -3,8 +3,8 @@
 ## Verified during authoring
 
 - `docker compose config` renders for the reference stack.
-- The stack boots, the admin API rejects an unauthenticated request and accepts an authorized one, a backup is created, restored into a fresh database with matching counts, and the app tier rolls back.
-- Teardown leaves no containers, networks or volumes.
+- A **provisional** authoring drill exercised boot, admin authentication, backup, restore into a fresh database and app-tier rollback. The drill scripts belong to B2b and are not committed here, so these are not reproducible acceptance results and are not claimed as such.
+- The provisional drill tore down its containers, networks and volumes.
 
 ## Not verified
 

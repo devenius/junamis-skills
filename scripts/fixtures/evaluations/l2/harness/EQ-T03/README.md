@@ -32,7 +32,7 @@ node --test test/
 ```
 
 Reset Redis between runs (`redis-cli FLUSHALL`) or rerun the seed; the test
-flushes the database in its `before` hook.
+deletes only its own namespaces in its `before` hook.
 
 ## Discriminators
 

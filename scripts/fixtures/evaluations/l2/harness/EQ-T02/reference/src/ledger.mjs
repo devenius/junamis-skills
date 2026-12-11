@@ -31,6 +31,9 @@ function isRetryable(error) {
 async function withImmediateTransaction(db, work) {
   const started = Date.now();
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    if (Date.now() - started >= MAX_ELAPSED_MS) {
+      throw new LedgerError('RETRY_EXHAUSTED', `retry deadline exceeded after ${attempt - 1} attempt(s)`);
+    }
     const connection = await db.connect();
     try {
       await connection.exec('BEGIN IMMEDIATE');

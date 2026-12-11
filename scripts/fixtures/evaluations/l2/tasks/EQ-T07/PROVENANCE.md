@@ -12,8 +12,9 @@
 - **Synthetic-data statement:** the "8 app hosts, 2 PostgreSQL, 2 Redis" fleet
   exists only in the task text; the local stand-in is one Compose project with
   invented container names and thresholds. The proxy htpasswd entry is a
-  synthetic `apr1` hash for a throwaway local password and must be rotated
-  before any real use. No customer, host or credential data is present.
+  synthetic SHA-512 crypt (`$6$`) hash for a throwaway local password and must
+  be rotated before any real use. No customer, host or credential data is
+  present.
 - **Toolchain used to validate:**
   - Node.js v26.14.0, pnpm 12.26.0, `yaml` 2.8.1.
   - Docker 29.10.1 / Docker Compose.

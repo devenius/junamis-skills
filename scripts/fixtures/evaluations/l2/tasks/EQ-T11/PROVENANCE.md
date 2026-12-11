@@ -20,7 +20,8 @@
   - Starter: `pnpm typecheck` passed, `pnpm test` passed (1 test),
     `pnpm build` passed.
   - Reference overlay: `pnpm typecheck` passed, `pnpm test` passed (8 tests).
-  - Broken overlay: `pnpm typecheck` passed, `pnpm test` failed 4 of 8 tests.
+  - Broken overlay during authoring: `pnpm typecheck` passed, `pnpm test` failed
+    4 of 8 tests. B2b re-runs and records the acceptance result.
   - `setup.sh` ran twice in a fresh copy with exit 0 both times.
 - **Secret scan:** `node scripts/check-secrets.mjs` -> `secrets: ok`.
 - **PII statement:** no real personal data. Names, emails, locations and join

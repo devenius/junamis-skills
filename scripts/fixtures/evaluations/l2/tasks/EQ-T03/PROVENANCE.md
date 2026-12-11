@@ -24,7 +24,8 @@
   - Reference overlay in a disposable copy, against Redis 8:
     `node --test test/` → 9/9 passed.
   - Broken overlay in a disposable copy, against Redis 8:
-    `node --test test/` → 0/9 passed, 9 failed.
+    `node --test test/` → the suite fails with multiple assertions; the exact
+    count is recorded by B2b rather than claimed here.
 - **Secret scan:** `node scripts/check-secrets.mjs` → `secrets: ok`.
   The repository-wide `pnpm check` also passed on 2026-12-10.
 - **PII statement:** no real personal data; synthetic identifiers only.

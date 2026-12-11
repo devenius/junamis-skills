@@ -1,0 +1,8 @@
+skill: backend-configuration
+fixture: scripts/fixtures/evaluations/l1/configuration-precedence
+commands:
+  - python3 -m unittest discover -s tests -v
+timeout_seconds: 60
+requires: [python3]
+network: none
+expected_exit: 0

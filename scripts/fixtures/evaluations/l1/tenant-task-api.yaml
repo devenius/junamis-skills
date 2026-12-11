@@ -1,0 +1,10 @@
+skill: authentication
+fixture: scripts/fixtures/evaluations/l1/tenant-task-api
+commands:
+  - python3 -m unittest discover -s tests -v
+  - db="${TMPDIR:-/tmp}/tenant-task-api/app.db"; test -f "$db" && test "$(sqlite3 "$db" 'PRAGMA integrity_check;')" = ok; rc=$?; rm -f "$db"; rmdir "$(dirname "$db")" 2>/dev/null || true; exit $rc
+timeout_seconds: 180
+requires: [python3, sqlite3, ip]
+requires_version: ["python3>=3.11", "sqlite3>=3.37"]
+network: none
+expected_exit: 0

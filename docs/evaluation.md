@@ -44,16 +44,18 @@ commands:
   - node --version
   - test -f README.md
 timeout_seconds: 60
+requires: [node]
+requires_version: ["node>=20.0"]
 network: none
 expected_exit: 0
 ```
 
-`pnpm eval:l1` prints the plan; `pnpm eval:l1 -- --run` executes each manifest in a disposable copy of its fixture, with a sanitized environment, a timeout and a log written outside the repository (default `/tmp/junamis-l1-runs`). It is never part of `pnpm check` or branch protection.
+`pnpm eval:l1` prints the plan; `pnpm eval:l1 -- --run` executes each manifest in a disposable copy of its fixture under the system temp directory, with a sanitized environment, a timeout and a log written outside the repository (default `/tmp/junamis-l1-runs`, or `--out`). `--manifest-dir` selects another manifest directory (used by tests); `--work-dir` selects the disposable-root filesystem (default `$TMPDIR`, must be outside the repository and should allow execution); `--memory-mb`, `--pids`, `--cpu-seconds`, `--disk-mb`, `--inodes` and `--file-size-mb` tune limits; `--allow-empty` accepts a run where every fixture is unavailable. It is never part of `pnpm check` or branch protection.
 
 Safety rules:
 - Fixture must live under `scripts/fixtures/evaluations/l1/`.
-- Commands may not use `sudo`, `--privileged`, the Docker socket, recursive forced deletion of `/`, piping downloads to a shell, production environment names, fork bombs, or paths inside the repository or home directory. The denylist is defense in depth, **not a sandbox**: L1 executes reviewed, repository-owned fixtures only.
-- `network` must be `none`, `install-only` or `allowed`; prefer `none`. The runner does not create a network namespace: `none` is a fixture contract, and any other value requires `--allow-network`.
+- Commands may not use `sudo`, `--privileged`, a Docker socket mount, recursive forced deletion of `/`, piping downloads to a shell, production environment names, fork bombs, or paths inside the repository or home directory. The denylist is defense in depth, **not a sandbox**: L1 executes reviewed, repository-owned fixtures only.
+- `network` must be `none`, `install-only` or `allowed`; prefer `none`. For non-Docker fixtures the runner creates a network namespace when it can; Docker-using fixtures are recorded as `docker-shared` because the daemon escapes the namespace. Any value other than `none` requires `--allow-network`.
 - `timeout_seconds` is capped at 900.
 - No production credentials, customer data or destructive operations against real services.
 
@@ -78,8 +80,8 @@ Record per run: model and version, task, condition, repetition index (the genera
 
 ## Fixtures and hygiene
 
-- Synthetic or public sample projects only; no host mounts beyond the fixture; no Docker socket.
-- Prefer no network. The runner does not isolate the network; `network: none` is a fixture contract and anything else needs `--allow-network`.
+- Synthetic or public sample projects only; no host mounts beyond the fixture; no Docker socket mount inside a fixture.
+- Prefer no network. `network: none` is enforced in a network namespace for non-Docker fixtures when available; Docker-using fixtures are recorded as `docker-shared`, and anything other than `none` needs `--allow-network`.
 - Fake secrets, clearly marked.
 - Mandatory teardown; leaked containers or volumes are a failure.
 - Results are stored outside the repository unless the owner asks for a curated artifact.
@@ -99,4 +101,17 @@ Record per run: model and version, task, condition, repetition index (the genera
 | `sqlite-design` | schema, constraint, index-plan and integrity checks | sqlite3 |
 | `technical-documentation` | dependency-free internal Markdown link checker | Node |
 
-A manifest may declare `requires: [command, ...]`; it checks that a command exists, not its version (a version-sensitive fixture must check the version itself). The "Requires" column is descriptive where a manifest has no `requires` field. The runner reports a fixture as `unavailable` (not failed) when a required command is missing, so a host without a toolchain does not produce a false failure. Fixtures run sequentially in the disposable copy; with a memory-constrained host do not run several builds concurrently.
+A manifest may declare `requires: [command, ...]`; it checks that a command exists; `requires_version` (for example `go>=1.22`) additionally checks a minimum version parsed from the command output. The "Requires" column is descriptive where a manifest has no `requires` field. The runner reports a fixture as `unavailable` (not failed) when a required command is missing, so a host without a toolchain does not produce a false failure. Fixtures run sequentially in the disposable copy; with a memory-constrained host do not run several builds concurrently.
+
+## Runner hardening
+
+The opt-in runner applies the following guards. They reduce risk; they do not make L1 a sandbox.
+
+- **Process control:** commands run in their own process group; on timeout the group and all /proc descendants get SIGTERM, then SIGKILL after a grace period. A process that calls `setsid` or double-forks and reparents to PID 1 can still escape; a PID-reuse race remains between reaping and the final group kill. This is containment, not a sandbox.
+- **Resource limits:** a userspace monitor samples the process tree every 200 ms and kills it on aggregate RSS, PID-count, CPU-time, disk-bytes or inode overrun; `ulimit -f` caps file size and `ulimit -c 0` disables core dumps. These are aggregate approximations, not cgroup v2 limits (cgroup delegation needs privileges). A fast allocator or fork burst can exceed the limit within one 200 ms window, a process that reparents away can evade accounting, and disk writes outside the disposable root are not counted.
+- **Network:** when unprivileged user and network namespaces are available, non-Docker `network: none` fixtures run in a new network namespace (`network_enforced: true`, `network_mode: net-namespace`). Docker fixtures record `docker_access: true` and `network_mode: docker-shared`, because the Docker daemon is outside the namespace and can reach the network and host regardless; a `network: none` Docker fixture therefore also requires `--allow-network`. If a network namespace is unavailable, a `network: none` fixture is reported `unavailable` unless `--allow-network` accepts a documented downgrade. `install-only` and `allowed` fixtures require `--allow-network`.
+- **Filesystem:** fixtures are inspected with `lstat`; symlinks, hardlinks, FIFOs, sockets and device files are rejected before copying, and every copied file is `realpath`-verified under the copy root afterwards. The log records a SHA-256 of the fixture tree.
+- **Isolation:** private `HOME`, `TMPDIR` and an environment allowlist, with the disposable root on the system temp filesystem. When a mount namespace is available, the root mount is remounted read-only for the fixture while the disposable root stays writable, `/dev/shm` is hidden, and credential-bearing host paths are hidden on a best-effort basis. Separately mounted tmpfs such as `/tmp` may remain writable; a fixture with `CAP_SYS_ADMIN` in its namespace can unmount the hidden paths; the fixture has the same real UID and can signal the runner; `/proc` is visible. The kernel and Docker daemon are shared. This is not a complete sandbox; only reviewed repository fixtures may run.
+- **Outputs:** the `--out` directory must be outside the repository, is created `0700`, and logs are opened `O_EXCL` with mode `0600`. Logs are not tamper-evident against a same-UID fixture.
+- **Honest results:** a run that executes zero fixtures exits non-zero unless `--allow-empty`; a missing command or unmet `requires_version` is reported `unavailable`, not passed. `requires_version` probes are restricted to an allowlist of known toolchains and resolved before any fixture runs.
+- **Denylist:** defense in depth only. Fixture scripts are reviewed as code.

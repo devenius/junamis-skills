@@ -1,8 +1,10 @@
 skill: docker-compose
 fixture: scripts/fixtures/evaluations/l1/docker-compose
 commands:
+  - docker compose version
   - docker compose -f compose.yaml config --quiet
 timeout_seconds: 60
+requires_version: ["docker>=2.20"]
 network: none
 requires: [docker]
 expected_exit: 0

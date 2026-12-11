@@ -4,5 +4,7 @@ commands:
   - node --version
   - test -f README.md
 timeout_seconds: 60
+requires: [node]
+requires_version: ["node>=20.0"]
 network: none
 expected_exit: 0

@@ -3,6 +3,7 @@ fixture: scripts/fixtures/evaluations/l1/shell-scripting
 commands:
   - shellcheck -S error scripts/backup.sh scripts/posix.sh scripts/run-tests.sh
 timeout_seconds: 120
+requires_version: ["shellcheck>=0.9"]
 network: none
 requires: [shellcheck]
 expected_exit: 0

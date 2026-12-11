@@ -5,6 +5,7 @@ commands:
   - sh -n scripts/posix.sh
   - bash scripts/run-tests.sh
 timeout_seconds: 120
+requires_version: ["bash>=5.0"]
 network: none
 requires: [bash, sh]
 expected_exit: 0

@@ -3,6 +3,7 @@ fixture: scripts/fixtures/evaluations/l1/sqlite-design
 commands:
   - sh check.sh
 timeout_seconds: 120
+requires_version: ["sqlite3>=3.37"]
 network: none
 requires: [sqlite3]
 expected_exit: 0

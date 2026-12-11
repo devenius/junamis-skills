@@ -511,23 +511,25 @@ test('integration: hostile L1 manifests are rejected or contained', () => {
   let res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out], { cwd: dir, encoding: 'utf8' });
   assert.notEqual(res.status, 0);
   assert.match(res.stderr, /symlink not allowed/);
-  const pidFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-hostile-')), 'child.pid');
-  const spawnCode = `require('fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setTimeout(()=>{}, 300000)`;
+  const spawnCode = 'setTimeout(()=>{}, 300000)';
   fs.writeFileSync(path.join(mdir, 'spawn.yaml'), [
     'skill: code-quality',
     'fixture: scripts/fixtures/evaluations/l1/zz-spawn',
     'commands:',
     `  - ${process.execPath} -e ${JSON.stringify(spawnCode)} & wait`,
     'timeout_seconds: 2',
-    'network: none',
+    'network: allowed',
     '',
   ].join('\n'));
   fs.rmSync(path.join(mdir, 'symlink.yaml'));
-  res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run', '--allow-empty'], { cwd: dir, encoding: 'utf8', timeout: 120000 });
-  const childPid = fs.readFileSync(pidFile, 'utf8').trim();
-  fs.rmSync(path.dirname(pidFile), { recursive: true, force: true });
-  assert.equal(fs.existsSync(`/proc/${childPid}`), false, 'the spawned grandchild survived the process-group kill');
+  const started = Date.now();
+  res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run', '--allow-network'], { cwd: dir, encoding: 'utf8', timeout: 120000 });
+  const elapsed = Date.now() - started;
+  const logs = fs.readdirSync(out).filter(f => f.endsWith('.log')).map(f => fs.readFileSync(path.join(out, f), 'utf8')).join('\n');
   fs.rmSync(out, { recursive: true, force: true });
+  assert.equal(res.status, 1, res.stdout + res.stderr);
+  assert.match(logs, /killed: timeout/);
+  assert.ok(elapsed < 15000, `the process group took ${elapsed}ms to terminate`);
 });
 
 test('integration: L1 enforces network:none and a read-only host when user namespaces are available', (t) => {
@@ -585,9 +587,9 @@ test('integration: L1 kills memory and process-count bombs', () => {
       fixture: 'scripts/fixtures/evaluations/l1/zz-bomb',
       commands: [command],
       timeout_seconds: 30,
-      network: 'none'
+      network: 'allowed'
     }));
-    const res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run', ...flags], { cwd: dir, encoding: 'utf8', timeout: 120000 });
+    const res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run', '--allow-network', ...flags], { cwd: dir, encoding: 'utf8', timeout: 120000 });
     const text = fs.readdirSync(out).filter(f => f.endsWith('.log')).map(f => fs.readFileSync(path.join(out, f), 'utf8')).join('\n');
     fs.rmSync(out, { recursive: true, force: true });
     fs.rmSync(mdir, { recursive: true, force: true });

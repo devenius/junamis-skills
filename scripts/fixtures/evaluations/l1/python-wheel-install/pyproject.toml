@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "l1-wheel-install"
+version = "1.2.3"
+description = "L1 evaluation fixture: build a wheel, install it, and use it."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Junamis", email = "dev@junamis.example" }]
+keywords = ["evaluation", "packaging", "wheel"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.scripts]
+l1wheel = "l1wheel.cli:main"
+
+[project.urls]
+Homepage = "https://example.invalid/l1-wheel-install"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+l1wheel = ["data/*.txt"]

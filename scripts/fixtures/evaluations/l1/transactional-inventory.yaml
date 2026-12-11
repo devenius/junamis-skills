@@ -1,0 +1,10 @@
+skill: sqlite-design
+fixture: scripts/fixtures/evaluations/l1/transactional-inventory
+commands:
+  - python3 -m unittest discover -s tests -v
+  - sqlite3 "${TMPDIR:-/tmp}/l1-transactional-inventory/app.db" 'PRAGMA integrity_check;'
+timeout_seconds: 120
+requires_version: ["python3>=3.8", "sqlite3>=3.37"]
+network: none
+requires: [python3, sqlite3]
+expected_exit: 0

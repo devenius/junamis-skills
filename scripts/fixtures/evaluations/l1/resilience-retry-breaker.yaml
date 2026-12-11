@@ -1,0 +1,8 @@
+skill: backend-resilience
+fixture: scripts/fixtures/evaluations/l1/resilience-retry-breaker
+commands:
+  - python3 -m unittest discover -s tests -v
+timeout_seconds: 120
+network: none
+requires: [python3]
+expected_exit: 0

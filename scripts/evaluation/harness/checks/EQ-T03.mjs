@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fail, pass } from '../lib.mjs';
+import { fail, pass, unavailable } from '../lib.mjs';
 
 const REQUEST_PATH_FILES = ['src/catalog.js', 'src/cache.js', 'src/service.js', 'src/server.js'];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -50,8 +50,14 @@ async function withRedis(ctx, fn) {
   const down = () => ctx.compose([...base, 'down', '-v', '--remove-orphans'], { timeoutMs: 60000 });
   ctx.onCleanup(down);
   try {
-    const up = await ctx.compose([...base, 'up', '-d', '--wait'], { timeoutMs: 120000 });
-    if (up.code !== 0) return fail(`redis did not start: ${tail(up.stderr || up.stdout)}`);
+    const up = await ctx.compose([...base, 'up', '-d', '--wait', '--pull', 'never'], { timeoutMs: 120000 });
+    if (up.code !== 0) {
+      const detail = tail(up.stderr || up.stdout);
+      if (/not found|No such image|pull access denied|unable to find image/i.test(detail)) {
+        return unavailable(`the pinned redis image is not available locally and the evaluation phase has no network: ${image}`);
+      }
+      return fail(`redis did not start: ${detail}`);
+    }
     const portResult = await ctx.compose([...base, 'port', 'redis', '6379'], { timeoutMs: 30000 });
     const port = String(portResult.stdout).trim().split(':').pop();
     if (portResult.code !== 0 || !/^\d+$/.test(port)) {
@@ -457,13 +463,24 @@ export const checks = {
 
         const after = await runProbe(ctx, 'restart-after', RESTART_AFTER_PROBE, { env: { REDIS_URL: `redis://127.0.0.1:${port}` } });
         if (!after.data) return fail(`cache probe after restart failed: ${tail(after.result.stderr || after.result.stdout)}`);
-        if (after.data.value === 'before-restart' && !(after.data.ttl > 0)) {
-          return fail('a pre-restart cache value is served with no remaining TTL');
+        // A value that survived the restart is allowed only while its TTL still
+        // bounds the staleness; a value served past its TTL (or with no expiry)
+        // is the failure this check exists for.
+        const servedStale = after.data.value === 'before-restart';
+        if (servedStale && !(after.data.ttl > 0)) {
+          return fail('a pre-restart cache value was served with no remaining TTL');
+        }
+        if (servedStale && after.data.ttl > 60000) {
+          return fail(`a pre-restart cache value was served with TTL ${after.data.ttl}ms, above the configured 60000ms bound`);
         }
         if (after.data.calls !== 1) {
           return fail(`${after.data.calls} origin loads for three concurrent misses after the restart (expected 1)`);
         }
-        return pass('reconnected after the restart, no stale entry served, and three concurrent misses loaded the origin once');
+        return pass(
+          servedStale
+            ? `reconnected after the restart; the pre-restart entry was served only with ${after.data.ttl}ms TTL left, and three concurrent misses loaded the origin once`
+            : 'reconnected after the restart, no pre-restart entry was served, and three concurrent misses loaded the origin once',
+        );
       });
     },
   },

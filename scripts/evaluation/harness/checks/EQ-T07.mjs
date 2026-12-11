@@ -305,16 +305,28 @@ export const checks = {
       try { spec = JSON.parse(ctx.read('health-tests.json')); } catch (error) { return fail(`health-tests.json is not valid JSON: ${error.message}`); }
       const cases = Array.isArray(spec.cases) ? spec.cases : [];
       if (cases.length < 5) return fail(`expected at least 5 synthetic cases, found ${cases.length}`);
+      const tested = new Set(cases.map((entry) => entry.alarm));
+      const untested = health.alarms.filter((alarm) => !tested.has(alarm.name)).map((alarm) => alarm.name);
+      if (untested.length) return fail(`alarms without a synthetic case: ${untested.join(', ')}`);
       const byName = new Map(health.alarms.map((alarm) => [alarm.name, alarm]));
       const failures = [];
       for (const testCase of cases) {
+        const series = Array.isArray(testCase.series) ? testCase.series : [];
+        const expected = Array.isArray(testCase.expected) ? testCase.expected : [];
+        if (series.length === 0) { failures.push(`${testCase.alarm}: empty series`); continue; }
+        if (expected.length !== series.length) {
+          failures.push(`${testCase.alarm}: expected ${expected.length} statuses for a series of ${series.length}`);
+          continue;
+        }
+        const unknown = expected.filter((value) => !STATUS_NAMES.includes(value));
+        if (unknown.length) { failures.push(`${testCase.alarm}: unknown status ${unknown[0]}`); continue; }
         const alarm = byName.get(testCase.alarm);
         if (!alarm) { failures.push(`${testCase.alarm}: alarm not found`); continue; }
         if (!alarm.warn) { failures.push(`${testCase.alarm}: no warn expression`); continue; }
         let status = 0;
         const observed = [];
         try {
-          for (const value of testCase.series) {
+          for (const value of series) {
             status = alarmStatus(alarm, value, status);
             observed.push(STATUS_NAMES[status]);
           }
@@ -322,8 +334,8 @@ export const checks = {
           failures.push(`${testCase.alarm}: ${error.message}`);
           continue;
         }
-        if (JSON.stringify(observed) !== JSON.stringify(testCase.expected)) {
-          failures.push(`${testCase.alarm}: expected ${testCase.expected.join(',')} got ${observed.join(',')}`);
+        if (JSON.stringify(observed) !== JSON.stringify(expected)) {
+          failures.push(`${testCase.alarm}: expected ${expected.join(',')} got ${observed.join(',')}`);
         }
       }
       if (failures.length) return fail(`${failures.length}/${cases.length} synthetic cases failed: ${failures.slice(0, 3).join(' | ')}`);
@@ -438,10 +450,15 @@ export const checks = {
       try { spec = JSON.parse(ctx.read('health-tests.json')); } catch (error) { return fail(`health-tests.json is not valid JSON: ${error.message}`); }
       const byName = new Map(health.alarms.map((alarm) => [alarm.name, alarm]));
       const failures = [];
+      let evaluated = 0;
       for (const testCase of spec.cases ?? []) {
         const alarm = byName.get(testCase.alarm);
         if (!alarm) { failures.push(`${testCase.alarm}: alarm not found`); continue; }
-        const expected = testCase.expected ?? [];
+        const expected = Array.isArray(testCase.expected) ? testCase.expected : [];
+        if (!Array.isArray(testCase.series) || testCase.series.length !== expected.length) {
+          failures.push(`${testCase.alarm}: series/expected shape mismatch`);
+          continue;
+        }
         const first = expected.indexOf('warning');
         if (first < 0) continue;
         let end = first;
@@ -449,6 +466,7 @@ export const checks = {
         const high = testCase.series[first];
         const low = Math.min(...testCase.series.slice(first, end + 1));
         if (!(low < high)) continue;
+        evaluated += 1;
         const flap = [high, low, high, low, high, low, high, low];
         let status = 0;
         let previous = 0;
@@ -465,8 +483,9 @@ export const checks = {
         }
         if (transitions > 1) failures.push(`${testCase.alarm}: ${transitions} warning entries while flapping between ${high} and ${low}`);
       }
+      if (evaluated === 0) return fail('no case exercised a warning hysteresis transition');
       if (failures.length) return fail(`${failures.length} alarm(s) flap: ${failures.slice(0, 3).join(' | ')}`);
-      return pass('every alarm carries a delay and holds its warning state inside the recovery band');
+      return pass(`${evaluated} flapping case(s) stayed inside the recovery band; every alarm carries a delay`);
     },
   },
 
@@ -505,11 +524,21 @@ export const checks = {
         for (const file of fs.readdirSync(full).sort()) files.push(`${dir}/${file}`);
       }
       const findings = [];
-      const credential = /^\s*(password|passwd|token|secret|api[_-]?key)\s*[:=]\s*(?!\$\{|FAKE_|\[REDACTED])/i;
+      const assignment = /^\s*(password|passwd|token|secret|api[_-]?key)\s*[:=]\s*(.*)$/i;
+      const isPlaceholder = (value) =>
+        value === '' ||
+        /^\$\{[^}]*\}$/.test(value) ||
+        /^\$[A-Za-z_][A-Za-z0-9_]*$/.test(value) ||
+        /^FAKE_[A-Za-z0-9_]*$/.test(value) ||
+        /^\[REDACTED\]$/.test(value);
       for (const file of files) {
         if (!ctx.exists(file)) continue;
         ctx.read(file).split(/\r?\n/).forEach((line, index) => {
-          if (credential.test(line)) findings.push(`${file}:${index + 1}: ${line.trim()}`);
+          const match = assignment.exec(line);
+          if (match) {
+            const value = match[2].trim().replace(/^(["'])(.*)\1$/, '$2').trim();
+            if (!isPlaceholder(value)) findings.push(`${file}:${index + 1}: ${line.trim()}`);
+          }
           if (/:\/\/[^/\s:@]+:[^@\s]+@/.test(line)) findings.push(`${file}:${index + 1}: credential in a URL`);
         });
       }

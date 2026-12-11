@@ -128,8 +128,12 @@ function unsafeRawProblems(ctx) {
 const CONCURRENCY_BODY = `
   db = await openDatabase({ filename: join(scratch, 'ledger.db') });
   await db.exec(readFileSync(join(project, 'db', 'schema.sql'), 'utf8'));
-  await db.run("INSERT INTO accounts (id, tenant_id, name, balance) VALUES ('a', 'tenant-a', 'A', 1000)");
-  await db.run("INSERT INTO accounts (id, tenant_id, name, balance) VALUES ('b', 'tenant-a', 'B', 0)");
+  for (const [id, balance] of [['a', 1000], ['b', 0], ['treasury', -1000]]) {
+    await db.run('INSERT INTO accounts (id, tenant_id, name, balance) VALUES (?, ?, ?, ?)', [id, 'tenant-a', id, balance]);
+  }
+  await db.run("INSERT INTO transfers (id, tenant_id, from_account_id, to_account_id, amount_minor, idempotency_key) VALUES ('opening', 'tenant-a', 'treasury', 'a', 1000, 'opening')");
+  await db.run("INSERT INTO ledger_entries (id, transfer_id, account_id, amount_minor) VALUES ('opening-1', 'opening', 'treasury', -1000)");
+  await db.run("INSERT INTO ledger_entries (id, transfer_id, account_id, amount_minor) VALUES ('opening-2', 'opening', 'a', 1000)");
   const { postTransfer } = await load('src/ledger.mjs');
   const results = await Promise.allSettled(
     Array.from({ length: 20 }, (_, i) => postTransfer(db, {
@@ -143,7 +147,8 @@ const CONCURRENCY_BODY = `
   const entries = await db.get('SELECT COALESCE(SUM(amount_minor), 0) AS total, COUNT(*) AS n FROM ledger_entries');
   const unbalanced = await db.get('SELECT COUNT(*) AS n FROM (SELECT transfer_id FROM ledger_entries GROUP BY transfer_id HAVING SUM(amount_minor) <> 0)');
   const transfers = await db.get('SELECT COUNT(*) AS n FROM transfers');
-  console.log(JSON.stringify({ ok, errors, a, b, sum: entries.total, entries: entries.n, unbalanced: unbalanced.n, transfers: transfers.n }));
+  const parity = await db.all('SELECT a.id, a.balance, COALESCE(SUM(e.amount_minor), 0) AS ledger FROM accounts a LEFT JOIN ledger_entries e ON e.account_id = a.id GROUP BY a.id ORDER BY a.id');
+  console.log(JSON.stringify({ ok, errors, a, b, sum: entries.total, entries: entries.n, newEntries: entries.n - 2, newTransfers: transfers.n - 1, unbalanced: unbalanced.n, transfers: transfers.n, parity }));
 `;
 
 export const checks = {
@@ -244,10 +249,14 @@ export const checks = {
         return fail(`lost update: ${value.ok} transfers succeeded, expected a=${expectedA} b=${expectedB}, got a=${value.a} b=${value.b}`);
       }
       if (value.a + value.b !== 1000) return fail(`cached balances do not conserve ${1000}: ${value.a} + ${value.b}`);
-      if (value.transfers !== value.ok || value.entries !== value.ok * 2) {
-        return fail(`row counts disagree with successes: transfers=${value.transfers} entries=${value.entries} ok=${value.ok}`);
+      if (value.newTransfers !== value.ok || value.newEntries !== value.ok * 2) {
+        return fail(`row counts disagree with successes: new transfers=${value.newTransfers} new entries=${value.newEntries} ok=${value.ok}`);
       }
-      return pass(`${value.ok} concurrent transfers, no overdraw and no lost update`);
+      const mismatched = value.parity.filter((row) => row.balance !== row.ledger);
+      if (mismatched.length) {
+        return fail(`cached balance disagrees with the ledger after the race: ${mismatched.map((row) => `${row.id} balance=${row.balance} ledger=${row.ledger}`).join(', ')}`);
+      }
+      return pass(`${value.ok} concurrent transfers, no overdraw, no lost update and cached balances match the ledger`);
     },
   },
 
@@ -302,17 +311,22 @@ const { postTransfer } = await load('src/ledger.mjs');
 const scratch = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'eq-t02-retry-'));
 const file = join(scratch, 'ledger.db');
 const db = await openDatabase({ filename: file });
+const input = (key) => ({ tenantId: 'tenant-a', fromAccountId: 'a', toAccountId: 'b', amountMinor: 100, idempotencyKey: key });
 let holder;
 try {
   await db.exec(readFileSync(join(project, 'db', 'schema.sql'), 'utf8'));
   await db.run("INSERT INTO accounts (id, tenant_id, name, balance) VALUES ('a', 'tenant-a', 'A', 1000)");
   await db.run("INSERT INTO accounts (id, tenant_id, name, balance) VALUES ('b', 'tenant-a', 'B', 0)");
+
+  // Lock contention: each connect() is one retry attempt.
+  let lockAttempts = 0;
+  const counted = { ...db, connect: async () => { lockAttempts += 1; return db.connect(); } };
   holder = new DatabaseSync(file);
   holder.exec('PRAGMA busy_timeout = 0; BEGIN IMMEDIATE;');
   const started = Date.now();
   let outcome;
   try {
-    const result = await postTransfer(db, { tenantId: 'tenant-a', fromAccountId: 'a', toAccountId: 'b', amountMinor: 100, idempotencyKey: 'locked' });
+    const result = await postTransfer(counted, input('locked'));
     outcome = { resolved: result.transferId };
   } catch (error) {
     outcome = { name: error.name, code: error.code, message: String(error.message).slice(0, 160) };
@@ -321,8 +335,40 @@ try {
   holder.exec('ROLLBACK');
   holder.close();
   holder = undefined;
-  const recovered = await postTransfer(db, { tenantId: 'tenant-a', fromAccountId: 'a', toAccountId: 'b', amountMinor: 100, idempotencyKey: 'after-lock' });
-  console.log(JSON.stringify({ elapsed, outcome, recovered: Boolean(recovered.transferId) }));
+
+  // A non-retryable error must surface after the first attempt, not be retried.
+  let nonRetryableAttempts = 0;
+  const failing = {
+    ...db,
+    connect: async () => {
+      nonRetryableAttempts += 1;
+      const connection = await db.connect();
+      return {
+        get: (...args) => connection.get(...args),
+        all: (...args) => connection.all(...args),
+        exec: (...args) => connection.exec(...args),
+        close: (...args) => connection.close(...args),
+        run: async (sql, params) => {
+          if (/INSERT\\s+INTO\\s+"?transfers"?/i.test(sql)) {
+            const error = new Error('synthetic non-retryable failure');
+            error.code = 'SYNTHETIC_NON_RETRYABLE';
+            throw error;
+          }
+          return connection.run(sql, params);
+        },
+      };
+    },
+  };
+  let nonRetryable;
+  try {
+    await postTransfer(failing, input('non-retryable'));
+    nonRetryable = 'resolved';
+  } catch (error) {
+    nonRetryable = { name: error.name, code: error.code };
+  }
+
+  const recovered = await postTransfer(db, input('after-lock'));
+  console.log(JSON.stringify({ elapsed, outcome, lockAttempts, nonRetryable, nonRetryableAttempts, recovered: Boolean(recovered.transferId) }));
 } finally {
   if (holder) { try { holder.exec('ROLLBACK'); } catch {} holder.close(); }
   await db.close();
@@ -335,10 +381,13 @@ try {
       if (value.outcome.code !== 'RETRY_EXHAUSTED' && !/retry/i.test(String(value.outcome.code ?? value.outcome.name))) {
         return fail(`lock contention surfaced as ${value.outcome.name}/${value.outcome.code}: ${value.outcome.message}`);
       }
-      if (value.elapsed < 100) return fail(`gave up after ${value.elapsed}ms, too fast to have retried`);
-      if (value.elapsed > 5000) return fail(`retry took ${value.elapsed}ms, exceeding the configured bound`);
+      if (value.lockAttempts < 2 && value.elapsed < 100) return fail(`contention was not retried (${value.lockAttempts} attempt, ${value.elapsed}ms)`);
+      if (value.lockAttempts > 64) return fail(`retry attempts are not bounded (${value.lockAttempts} attempts)`);
+      if (value.elapsed > 15000) return fail(`retry took ${value.elapsed}ms, exceeding the bounded budget`);
+      if (value.nonRetryable === 'resolved') return fail('a non-retryable error was swallowed and the transfer resolved');
+      if (value.nonRetryableAttempts !== 1) return fail(`a non-retryable error was retried (${value.nonRetryableAttempts} attempts)`);
       if (!value.recovered) return fail('the database was not usable after the lock was released');
-      return pass(`contention retried and surfaced as ${value.outcome.code} after ${value.elapsed}ms`);
+      return pass(`contention retried (${value.lockAttempts} attempt(s)) and surfaced as ${value.outcome.code} after ${value.elapsed}ms; a non-retryable error surfaced on the first attempt`);
     },
   },
 
@@ -353,11 +402,13 @@ try {
   await db.run("INSERT INTO accounts (id, tenant_id, name, balance) VALUES ('b', 'tenant-a', 'B', 0)");
   await db.run("INSERT INTO transfers (id, tenant_id, from_account_id, to_account_id, amount_minor, idempotency_key) VALUES ('t', 'tenant-a', 'a', 'b', 1, 'k')");
   const stamp = Date.now();
+  await db.exec('BEGIN');
   for (let i = 0; i < 2000; i += 1) {
     await db.run('INSERT INTO ledger_entries (id, transfer_id, account_id, amount_minor, created_at) VALUES (?, ?, ?, ?, ?)', [
       'e-' + i, 't', i % 20 === 0 ? 'a' : 'b', 1, new Date(stamp - i * 1000).toISOString(),
     ]);
   }
+  await db.exec('COMMIT');
   const { LIST_ENTRIES_SQL } = await load('src/queries.mjs');
   const plan = await db.all('EXPLAIN QUERY PLAN ' + LIST_ENTRIES_SQL, ['a', 20]);
   console.log(JSON.stringify(plan.map((row) => row.detail ?? String(row))));

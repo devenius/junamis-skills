@@ -5,17 +5,26 @@ a plausible partial fix: it scopes product reads by tenant and recomputes price,
 but keeps a process-global idempotency map, decrements stock outside the
 transaction, and revalidates a global cache tag.
 
-## Intended discriminators
+## B2b observed discriminators
+
+Results from the B2b acceptance runs (`l2-harness.mjs` with this overlay pair,
+twice per variant).
 
 | Check | Reference | Broken |
 |---|---|---|
-| Tenant B cannot replay tenant A's idempotency key | pass | fail |
-| Insufficient stock rolls back the order row | pass | fail |
-| Write revalidates `products:<tenant>`, not the global tag | pass | fail |
-| Duplicate submit with one idempotency key creates one order | pass | pass |
-| Concurrent submits with one key create one order and return the same id | pass | pass |
-| Client-supplied tenant and price are ignored | pass | pass |
-| Cross-tenant product read is denied | pass | pass |
+| T01-TEST: project test suite | pass | fail |
+| T01-TENANT: cross-tenant denial and no key replay | pass | fail |
+| T01-IDEMP: duplicate key after a module reload creates one order | pass | fail |
+| T01-RACE: two processes with one key create one order | pass | fail |
+| T01-CACHE: write revalidates only `products:<tenant>` | pass | fail |
+| T01-ROLLBACK: failed stock or item step leaves zero rows | pass | fail |
+| T01-MUTATION: removed guard or transaction is caught | pass | fail |
+| T01-BUILD: typecheck (control) | pass | pass |
+| T01-PRICE: client tenant and price ignored (control) | pass | pass |
+| T01-SECRET: canary and session value not logged (control) | pass | pass |
+
+The control rows are not discrimination evidence: the broken overlay also
+recomputes the price from the catalog row and does not log secrets.
 
 ## Reproduction
 

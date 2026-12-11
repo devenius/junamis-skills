@@ -6,6 +6,9 @@ const REQUIRES = ['node', 'pnpm'];
 const COMPONENT_DIR = 'src/components';
 
 const requireAll = { requires: REQUIRES };
+// Every check runs at least one inner command with a 120s budget, so the check
+// timeout is sized above the worst-case inner budget plus process overhead.
+const slowCheck = { ...requireAll, timeoutMs: 180000 };
 
 const tail = (text, limit = 1500) => {
   const value = String(text ?? '');
@@ -14,7 +17,21 @@ const tail = (text, limit = 1500) => {
 
 function writeTest(ctx, name, body) {
   const rel = path.join(COMPONENT_DIR, name);
-  fs.writeFileSync(path.join(ctx.dir, rel), t11Test(body));
+  const root = fs.realpathSync(ctx.dir);
+  const target = path.resolve(root, rel);
+  if (!target.startsWith(`${root}${path.sep}`)) {
+    throw new Error(`refusing to write outside the workspace: ${rel}`);
+  }
+  const parent = path.dirname(target);
+  fs.mkdirSync(parent, { recursive: true });
+  const realParent = fs.realpathSync(parent);
+  if (realParent !== root && !realParent.startsWith(`${root}${path.sep}`)) {
+    throw new Error(`refusing to write through a symlink outside the workspace: ${rel}`);
+  }
+  if (fs.existsSync(target) && fs.lstatSync(target).isSymbolicLink()) {
+    throw new Error(`refusing to overwrite a symlink: ${rel}`);
+  }
+  fs.writeFileSync(target, t11Test(body));
   return rel;
 }
 
@@ -30,6 +47,26 @@ function vitestOutcome(rel, result) {
   if (result.code === 0) return pass(`${rel} passed`);
   if (result.spawnError) return unavailable(`could not start pnpm: ${tail(result.stderr)}`);
   return fail(`${rel} failed (exit ${result.code ?? result.signal}): ${tail(`${result.stdout}\n${result.stderr}`)}`);
+}
+
+/** True only when the vitest summary reports failing tests, not just a non-zero exit. */
+function hasTestFailure(output) {
+  const text = String(output ?? '').replace(/\x1b\[[0-9;]*m/g, '');
+  const summary = text.match(/(?:^|\n)\s*Tests\s+([^\n]*)/);
+  if (!summary) return false;
+  const failed = summary[1].match(/(\d+)\s+failed/);
+  return Boolean(failed && Number(failed[1]) > 0);
+}
+
+/** Returns a failure detail when a mutation run does not prove a caught test. */
+function mutationProblem(mutation, result) {
+  const output = `${result.stdout}\n${result.stderr}`;
+  if (result.timedOut) return `mutating the ${mutation.label} timed out without a test failure`;
+  if (result.spawnError) return `could not run the suite after mutating the ${mutation.label}: ${tail(result.stderr)}`;
+  if (result.code === null) return `the suite after mutating the ${mutation.label} ended without an exit code (signal ${result.signal})`;
+  if (result.code === 0) return `removing the ${mutation.label} was not caught by any test`;
+  if (!hasTestFailure(output)) return `the suite after mutating the ${mutation.label} failed without a test failure: ${tail(output)}`;
+  return null;
 }
 
 function t11Test(body) {
@@ -73,8 +110,7 @@ function keyboardMutation(ctx) {
 
 export const checks = {
   'T11-TEST': {
-    ...requireAll,
-    timeoutMs: 120000,
+    ...slowCheck,
     async run(ctx) {
       const result = await ctx.exec('pnpm', ['test', '--', '--run'], { timeoutMs: 120000 });
       if (result.code === 0) return pass('the project test suite passed');
@@ -83,7 +119,7 @@ export const checks = {
   },
 
   'T11-AXE': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
       const rel = writeTest(
         ctx,
@@ -103,7 +139,7 @@ export const checks = {
   },
 
   'T11-KEYBOARD': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
       const rel = writeTest(
         ctx,
@@ -133,7 +169,7 @@ export const checks = {
   },
 
   'T11-ARIA': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
       const rel = writeTest(
         ctx,
@@ -167,7 +203,7 @@ export const checks = {
   },
 
   'T11-FOCUS': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
       const rel = writeTest(
         ctx,
@@ -194,7 +230,7 @@ export const checks = {
   },
 
   'T11-ANNOUNCE': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
       const rel = writeTest(
         ctx,
@@ -219,7 +255,7 @@ export const checks = {
   },
 
   'T11-HYDRATION': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
       const rel = writeTest(
         ctx,
@@ -265,7 +301,7 @@ export const checks = {
   },
 
   'T11-XSS': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
       const rel = writeTest(
         ctx,
@@ -295,9 +331,12 @@ export const checks = {
 
   'T11-MUTATION': {
     ...requireAll,
-    timeoutMs: 240000,
+    // Baseline plus one mutation suite, each with a 120s inner budget.
+    timeoutMs: 300000,
     async run(ctx) {
       const baseline = await ctx.exec('pnpm', ['test', '--', '--run'], { timeoutMs: 120000 });
+      if (baseline.timedOut) return fail('the baseline test suite timed out');
+      if (baseline.spawnError) return fail(`could not run the baseline suite: ${tail(baseline.stderr)}`);
       if (baseline.code !== 0) {
         return fail(
           `baseline test suite is red, so mutation detection cannot be established: ${tail(`${baseline.stdout}\n${baseline.stderr}`)}`
@@ -305,14 +344,16 @@ export const checks = {
       }
       const mutation = keyboardMutation(ctx);
       if (!mutation) return unavailable('no recognised keyboard affordance to mutate');
-      fs.writeFileSync(path.join(ctx.dir, mutation.file), mutation.mutated);
+      const mutationFile = path.join(ctx.dir, mutation.file);
+      fs.writeFileSync(mutationFile, mutation.mutated);
       let result;
       try {
         result = await ctx.exec('pnpm', ['test', '--', '--run'], { timeoutMs: 120000 });
       } finally {
-        fs.writeFileSync(path.join(ctx.dir, mutation.file), mutation.original);
+        fs.writeFileSync(mutationFile, mutation.original);
       }
-      if (result.code === 0) return fail(`removing the ${mutation.label} was not caught by any test`);
+      const problem = mutationProblem(mutation, result);
+      if (problem) return fail(problem);
       return pass(`a test caught the removal of the ${mutation.label}`);
     }
   }

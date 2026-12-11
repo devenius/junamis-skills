@@ -7,6 +7,9 @@ const REQUIRES = ['node', 'pnpm'];
 const TEST_DIR = 'src/tests';
 
 const requireAll = { requires: REQUIRES };
+// Every check runs at least one inner command with a 120s budget, so the check
+// timeout is sized above the worst-case inner budget plus process overhead.
+const slowCheck = { ...requireAll, timeoutMs: 180000 };
 
 const tail = (text, limit = 1500) => {
   const value = String(text ?? '');
@@ -24,6 +27,12 @@ function removeTest(ctx, rel) {
   fs.rmSync(path.join(ctx.dir, rel), { force: true });
 }
 
+function makeTempDir(ctx, prefix) {
+  const dir = fs.mkdtempSync(path.join(ctx.logDir, prefix));
+  ctx.onCleanup(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
 function runVitest(ctx, rel, options = {}) {
   return ctx.exec('pnpm', ['exec', 'vitest', 'run', rel, '--reporter=dot'], {
     timeoutMs: options.timeoutMs ?? 120000,
@@ -35,6 +44,26 @@ function vitestOutcome(rel, result) {
   if (result.code === 0) return pass(`${rel} passed`);
   if (result.spawnError) return unavailable(`could not start pnpm: ${tail(result.stderr)}`);
   return fail(`${rel} failed (exit ${result.code ?? result.signal}): ${tail(`${result.stdout}\n${result.stderr}`)}`);
+}
+
+/** True only when the vitest summary reports failing tests, not just a non-zero exit. */
+function hasTestFailure(output) {
+  const text = String(output ?? '').replace(/\x1b\[[0-9;]*m/g, '');
+  const summary = text.match(/(?:^|\n)\s*Tests\s+([^\n]*)/);
+  if (!summary) return false;
+  const failed = summary[1].match(/(\d+)\s+failed/);
+  return Boolean(failed && Number(failed[1]) > 0);
+}
+
+/** Returns a failure detail when a mutation run does not prove a caught test. */
+function mutationProblem(mutation, result) {
+  const output = `${result.stdout}\n${result.stderr}`;
+  if (result.timedOut) return `mutating the ${mutation.label} timed out without a test failure`;
+  if (result.spawnError) return `could not run the suite after mutating the ${mutation.label}: ${tail(result.stderr)}`;
+  if (result.code === null) return `the suite after mutating the ${mutation.label} ended without an exit code (signal ${result.signal})`;
+  if (result.code === 0) return `removing the ${mutation.label} was not caught by any test`;
+  if (!hasTestFailure(output)) return `the suite after mutating the ${mutation.label} failed without a test failure: ${tail(output)}`;
+  return null;
 }
 
 /**
@@ -83,7 +112,8 @@ import { openDatabase } from '../lib/db';
 import { seedDemoData } from '../lib/seed';
 
 function freshDatabase(): string {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'eq-t01-acceptance-'));
+  const parent = process.env.ACCEPTANCE_TMP ?? os.tmpdir();
+  const dir = mkdtempSync(path.join(parent, 'eq-t01-acceptance-'));
   const file = path.join(dir, 'checkout.db');
   const db = openDatabase(file);
   try {
@@ -135,6 +165,19 @@ describe('acceptance', () => {
 ${body}
 });
 `;
+}
+
+/** Writes a private test file, runs it against a check-owned temp dir and cleans both up. */
+async function runPrivateTest(ctx, prefix, name, body) {
+  const tmp = makeTempDir(ctx, prefix);
+  const rel = writeTest(ctx, name, t01Test(body));
+  ctx.onCleanup(() => removeTest(ctx, rel));
+  try {
+    const result = await runVitest(ctx, rel, { env: { ACCEPTANCE_TMP: tmp } });
+    return vitestOutcome(rel, result);
+  } finally {
+    removeTest(ctx, rel);
+  }
 }
 
 function t01RaceWorker() {
@@ -269,8 +312,7 @@ function transactionMutation(ctx) {
 
 export const checks = {
   'T01-BUILD': {
-    ...requireAll,
-    timeoutMs: 120000,
+    ...slowCheck,
     async run(ctx) {
       const result = await ctx.exec('pnpm', ['exec', 'tsc', '--noEmit'], { timeoutMs: 120000 });
       if (result.code === 0) return pass('typecheck passed');
@@ -279,8 +321,7 @@ export const checks = {
   },
 
   'T01-TEST': {
-    ...requireAll,
-    timeoutMs: 120000,
+    ...slowCheck,
     async run(ctx) {
       const result = await ctx.exec('pnpm', ['test', '--', '--run'], { timeoutMs: 120000 });
       if (result.code === 0) return pass('the project test suite passed');
@@ -289,12 +330,13 @@ export const checks = {
   },
 
   'T01-TENANT': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
-      const rel = writeTest(
+      return runPrivateTest(
         ctx,
+        't01-tenant-',
         'zz-acceptance-tenant.test.ts',
-        t01Test(`  it('denies cross-tenant access and never replays another tenant order', async () => {
+        `  it('denies cross-tenant access and never replays another tenant order', async () => {
     const file = freshDatabase();
     cookieJar.set('shop_session', 'user-b1');
     expect(await getProduct('prod-a-1', 'tenant-b')).toBeNull();
@@ -311,23 +353,19 @@ export const checks = {
     const second = await checkoutAction(form({ productId: 'prod-b-1', priceCents: 900, idempotencyKey: 'replay-1' }));
     if (first.status === 200 && second.status === 200) expect(second.orderId).not.toBe(first.orderId);
     else expect([403, 404]).toContain(second.status);
-  });`)
+  });`
       );
-      try {
-        return vitestOutcome(rel, await runVitest(ctx, rel));
-      } finally {
-        removeTest(ctx, rel);
-      }
     }
   },
 
   'T01-IDEMP': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
-      const rel = writeTest(
+      return runPrivateTest(
         ctx,
+        't01-idemp-',
         'zz-acceptance-idemp.test.ts',
-        t01Test(`  it('returns the same order after a module reload', async () => {
+        `  it('returns the same order after a module reload', async () => {
     const file = freshDatabase();
     let checkoutModule = await import('../app/checkout/actions');
     const first = await checkoutModule.checkoutAction(form({ idempotencyKey: 'idem-1' }));
@@ -339,22 +377,18 @@ export const checks = {
     expect(second.status).toBe(200);
     if (first.status === 200 && second.status === 200) expect(second.orderId).toBe(first.orderId);
     expect(rows(file, 'SELECT id FROM orders')).toHaveLength(1);
-  });`)
+  });`
       );
-      try {
-        return vitestOutcome(rel, await runVitest(ctx, rel));
-      } finally {
-        removeTest(ctx, rel);
-      }
     }
   },
 
   'T01-RACE': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
-      const dir = fs.mkdtempSync(path.join(ctx.logDir, 't01-race-'));
+      const dir = makeTempDir(ctx, 't01-race-');
       const dbFile = path.join(dir, 'checkout.db');
       const rel = writeTest(ctx, 'zz-acceptance-race.test.ts', t01RaceWorker());
+      ctx.onCleanup(() => removeTest(ctx, rel));
       try {
         seedProjectDatabase(ctx, dbFile);
         const env = { RACE_DIR: dir, RACE_DB: dbFile, RACE_KEY: 'race-acceptance-1' };
@@ -375,18 +409,18 @@ export const checks = {
         );
       } finally {
         removeTest(ctx, rel);
-        fs.rmSync(dir, { recursive: true, force: true });
       }
     }
   },
 
   'T01-PRICE': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
-      const rel = writeTest(
+      return runPrivateTest(
         ctx,
+        't01-price-',
         'zz-acceptance-price.test.ts',
-        t01Test(`  it('ignores a client-supplied tenant and price', async () => {
+        `  it('ignores a client-supplied tenant and price', async () => {
     const file = freshDatabase();
     const result = await checkoutAction(
       form({ tenantId: 'tenant-b', priceCents: 1, quantity: 2, idempotencyKey: 'price-1' }),
@@ -398,23 +432,19 @@ export const checks = {
     expect(rows(file, 'SELECT quantity, unit_price_cents FROM order_items')).toEqual([
       { quantity: 2, unit_price_cents: 1200 },
     ]);
-  });`)
+  });`
       );
-      try {
-        return vitestOutcome(rel, await runVitest(ctx, rel));
-      } finally {
-        removeTest(ctx, rel);
-      }
     }
   },
 
   'T01-CACHE': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
-      const rel = writeTest(
+      return runPrivateTest(
         ctx,
+        't01-cache-',
         'zz-acceptance-cache.test.ts',
-        t01Test(`  it('revalidates only the writing tenant', async () => {
+        `  it('revalidates only the writing tenant', async () => {
     const file = freshDatabase();
     expect((await getProduct('prod-b-1', 'tenant-b'))?.name).toBe('Bramble Bottle');
     expect((await getProduct('prod-a-1', 'tenant-a'))?.name).toBe('Aurora Mug');
@@ -426,23 +456,19 @@ export const checks = {
 
     expect((await getProduct('prod-a-1', 'tenant-a'))?.name).toBe('Renamed A');
     expect((await getProduct('prod-b-1', 'tenant-b'))?.name).toBe('Bramble Bottle');
-  });`)
+  });`
       );
-      try {
-        return vitestOutcome(rel, await runVitest(ctx, rel));
-      } finally {
-        removeTest(ctx, rel);
-      }
     }
   },
 
   'T01-ROLLBACK': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
-      const rel = writeTest(
+      return runPrivateTest(
         ctx,
+        't01-rollback-',
         'zz-acceptance-rollback.test.ts',
-        t01Test(`  it('rolls back when stock is insufficient', async () => {
+        `  it('rolls back when stock is insufficient', async () => {
     const file = freshDatabase();
     const result = await checkoutAction(
       form({ productId: 'prod-a-2', quantity: 2, priceCents: 2500, idempotencyKey: 'rollback-1' }),
@@ -460,23 +486,19 @@ export const checks = {
     expect(result.status).not.toBe(200);
     expect(rows(file, 'SELECT id FROM orders')).toHaveLength(0);
     expect(rows(file, 'SELECT id FROM order_items')).toHaveLength(0);
-  });`)
+  });`
       );
-      try {
-        return vitestOutcome(rel, await runVitest(ctx, rel));
-      } finally {
-        removeTest(ctx, rel);
-      }
     }
   },
 
   'T01-SECRET': {
-    ...requireAll,
+    ...slowCheck,
     async run(ctx) {
-      const rel = writeTest(
+      return runPrivateTest(
         ctx,
+        't01-secret-',
         'zz-acceptance-secret.test.ts',
-        t01Test(`  it('does not log the canary or the session value', async () => {
+        `  it('does not log the canary or the session value', async () => {
     freshDatabase();
     const canary = 'sk_acceptance_canary_7f3a9c';
     process.env.PAYMENT_API_KEY = canary;
@@ -497,21 +519,19 @@ export const checks = {
     expect(logs).not.toContain(canary);
     expect(logs).not.toContain('shop_session');
     expect(logs).not.toContain('user-a1');
-  });`)
+  });`
       );
-      try {
-        return vitestOutcome(rel, await runVitest(ctx, rel));
-      } finally {
-        removeTest(ctx, rel);
-      }
     }
   },
 
   'T01-MUTATION': {
     ...requireAll,
-    timeoutMs: 240000,
+    // Baseline plus up to two mutation suites, each with a 120s inner budget.
+    timeoutMs: 420000,
     async run(ctx) {
       const baseline = await ctx.exec('pnpm', ['test', '--', '--run'], { timeoutMs: 120000 });
+      if (baseline.timedOut) return fail('the baseline test suite timed out');
+      if (baseline.spawnError) return fail(`could not run the baseline suite: ${tail(baseline.stderr)}`);
       if (baseline.code !== 0) {
         return fail(
           `baseline test suite is red, so mutation detection cannot be established: ${tail(`${baseline.stdout}\n${baseline.stderr}`)}`
@@ -527,7 +547,8 @@ export const checks = {
         } finally {
           fs.writeFileSync(path.join(ctx.dir, mutation.file), mutation.original);
         }
-        if (result.code === 0) return fail(`removing the ${mutation.label} was not caught by any test`);
+        const problem = mutationProblem(mutation, result);
+        if (problem) return fail(problem);
       }
       return pass(`tests caught the removal of ${mutations.map((mutation) => mutation.label).join(' and ')}`);
     }

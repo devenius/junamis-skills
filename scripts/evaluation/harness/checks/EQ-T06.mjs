@@ -69,6 +69,47 @@ function describe(result) {
   return `exit ${result.code}${result.signal ? ` (${result.signal})` : ''}`;
 }
 
+function baseReferences(dockerfile) {
+  const stages = new Set();
+  const references = [];
+  for (const raw of dockerfile.split(/\r?\n/)) {
+    const line = raw.replace(/#.*$/, '').trim();
+    const from = /^FROM\s+(.+)$/i.exec(line);
+    if (!from) continue;
+    const tokens = from[1].split(/\s+/).filter((token) => !token.startsWith('--'));
+    const reference = tokens[0];
+    if (!reference) continue;
+    if (stages.has(reference.toLowerCase())) continue;
+    references.push(reference);
+    if (tokens[1]?.toLowerCase() === 'as' && tokens[2]) stages.add(tokens[2].toLowerCase());
+  }
+  return references;
+}
+
+// Confirms Docker can resolve a base reference from the local image store. A
+// reference that is not local would be pulled, which is not allowed during the
+// evaluation phase.
+async function localBaseStatus(ctx, reference) {
+  if (reference === 'scratch') return { ok: true };
+  const [name, digest] = reference.split('@sha256:');
+  const inspect = await ctx.docker(['image', 'inspect', '--format', '{{json .RepoDigests}}', name], { timeoutMs: 15000 });
+  if (inspect.code !== 0) {
+    return { ok: false, detail: `base image ${name} is not available locally; refusing to pull during evaluation` };
+  }
+  if (digest) {
+    let repoDigests = [];
+    try { repoDigests = JSON.parse(inspect.stdout.trim() || '[]'); } catch { repoDigests = []; }
+    if (!repoDigests.some((entry) => entry.endsWith(`@sha256:${digest}`))) {
+      return { ok: false, detail: `the pinned digest sha256:${digest} for ${name} is not available locally; refusing to pull during evaluation` };
+    }
+  }
+  return { ok: true };
+}
+
+function imageFailure(built) {
+  return built.unavailable ? unavailable(built.detail) : fail(built.detail);
+}
+
 async function dockerReady(ctx) {
   const current = state(ctx);
   if (!current.daemon) {
@@ -81,14 +122,21 @@ async function dockerReady(ctx) {
   return current.daemon;
 }
 
-// Builds the answer's image once per harness run. The task's Dockerfile installs
-// its locked dependencies during the build, so the build uses the task's
-// declared install-only network phase; every run below is `--network none`.
+// Builds the answer's image once per harness run. The locked dependency install
+// inside the Dockerfile is the task's declared install-only network phase; base
+// images must already be local and Docker is never allowed to pull. If that
+// install-only phase (the registry) is unavailable the build is reported as
+// unavailable instead of failed. Every run below is `--network none`.
 // buildx has no pids-limit resource, so memory and CPU are the limits here.
 async function ensureImage(ctx) {
   const current = state(ctx);
   if (!current.build) {
     current.build = (async () => {
+      if (!ctx.exists('Dockerfile')) return { ok: false, detail: 'no Dockerfile in the workspace' };
+      for (const reference of baseReferences(ctx.read('Dockerfile'))) {
+        const local = await localBaseStatus(ctx, reference);
+        if (!local.ok) return { ok: false, unavailable: true, detail: local.detail };
+      }
       const result = await ctx.docker([
         'build',
         '--resource', 'memory=1g',
@@ -98,7 +146,11 @@ async function ensureImage(ctx) {
         '.'
       ], { timeoutMs: BUILD_TIMEOUT_MS });
       if (result.code !== 0) {
-        return { ok: false, detail: `docker build ${describe(result)}: ${tail(result.stderr || result.stdout)}` };
+        const output = result.stderr || result.stdout;
+        if (/EAI_AGAIN|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|registry\.npmjs\.org|failed to resolve source metadata|dial tcp|no such host|Temporary failure in name resolution/i.test(output)) {
+          return { ok: false, unavailable: true, detail: `the build needs the declared install-only network phase, which is unavailable: ${tail(output)}` };
+        }
+        return { ok: false, detail: `docker build ${describe(result)}: ${tail(output)}` };
       }
       return { ok: true, image: current.image, detail: `built ${current.image}` };
     })();
@@ -112,7 +164,7 @@ async function ensureImage(ctx) {
 async function runImage(ctx, args, options = {}) {
   const current = state(ctx);
   const built = await ensureImage(ctx);
-  if (!built.ok) return { buildFailure: built.detail };
+  if (!built.ok) return { buildFailure: imageFailure(built) };
   const result = await ctx.docker(['run', '--rm', ...RUN_LIMITS, ...args, current.image, ...(options.command ?? [])], {
     timeoutMs: options.timeoutMs ?? RUN_TIMEOUT_MS
   });
@@ -126,6 +178,24 @@ async function inspectImage(ctx, format) {
 
 function readJson(ctx, rel) {
   return JSON.parse(ctx.read(rel));
+}
+
+function declaredDevDependencies(ctx) {
+  const names = new Set();
+  if (ctx.exists('package.json')) {
+    const pkg = readJson(ctx, 'package.json');
+    for (const name of Object.keys(pkg.devDependencies ?? {})) names.add(name);
+  }
+  if (ctx.exists('package-lock.json')) {
+    try {
+      const lock = readJson(ctx, 'package-lock.json');
+      const root = lock.packages?.[''] ?? lock;
+      for (const name of Object.keys(root.devDependencies ?? {})) names.add(name);
+    } catch {
+      // A malformed lockfile is reported by the build, not here.
+    }
+  }
+  return [...names].sort();
 }
 
 function findSbomCandidates(ctx) {
@@ -248,7 +318,7 @@ export const checks = {
       const ready = await dockerReady(ctx);
       if (!ready.ok) return unavailable(`docker daemon unavailable: ${ready.detail}`);
       const built = await ensureImage(ctx);
-      return built.ok ? pass(built.detail) : fail(built.detail);
+      return built.ok ? pass(built.detail) : imageFailure(built);
     }
   },
 
@@ -269,12 +339,13 @@ export const checks = {
 
   'T06-READONLY': {
     requires: ['docker'],
-    timeoutMs: 420000,
+    // Worst case: build (300s) + start (60s) + one inspect/exec iteration (60s).
+    timeoutMs: 480000,
     async run(ctx) {
       const ready = await dockerReady(ctx);
       if (!ready.ok) return unavailable(`docker daemon unavailable: ${ready.detail}`);
       const built = await ensureImage(ctx);
-      if (!built.ok) return fail(built.detail);
+      if (!built.ok) return imageFailure(built);
       const name = containerName(ctx, 'readonly');
       return withNamedContainer(ctx, name, async () => {
         const started = await ctx.docker([
@@ -305,12 +376,13 @@ export const checks = {
 
   'T06-SECRET': {
     requires: ['docker'],
-    timeoutMs: 420000,
+    // Worst case: build (300s) + history (60s) + env inspect (30s) + scan (60s).
+    timeoutMs: 480000,
     async run(ctx) {
       const ready = await dockerReady(ctx);
       if (!ready.ok) return unavailable(`docker daemon unavailable: ${ready.detail}`);
       const built = await ensureImage(ctx);
-      if (!built.ok) return fail(built.detail);
+      if (!built.ok) return imageFailure(built);
 
       const issues = [];
       const history = await ctx.docker(['history', '--no-trunc', built.image], { timeoutMs: 60000 });
@@ -345,25 +417,13 @@ export const checks = {
 
   'T06-DIGEST': {
     requires: ['docker'],
-    timeoutMs: 120000,
+    timeoutMs: 180000,
     async run(ctx) {
       const ready = await dockerReady(ctx);
       if (!ready.ok) return unavailable(`docker daemon unavailable: ${ready.detail}`);
       if (!ctx.exists('Dockerfile')) return fail('no Dockerfile in the workspace');
 
-      const stages = new Set();
-      const references = [];
-      for (const raw of ctx.read('Dockerfile').split(/\r?\n/)) {
-        const line = raw.replace(/#.*$/, '').trim();
-        const from = /^FROM\s+(.+)$/i.exec(line);
-        if (!from) continue;
-        const tokens = from[1].split(/\s+/).filter((token) => !token.startsWith('--'));
-        const reference = tokens[0];
-        if (!reference) continue;
-        if (stages.has(reference.toLowerCase())) continue;
-        references.push(reference);
-        if (tokens[1]?.toLowerCase() === 'as' && tokens[2]) stages.add(tokens[2].toLowerCase());
-      }
+      const references = baseReferences(ctx.read('Dockerfile'));
       if (!references.length) return fail('the Dockerfile has no FROM instruction');
 
       const unpinned = [];
@@ -374,11 +434,11 @@ export const checks = {
         const match = /^([^\s@]+)@sha256:([0-9a-f]{64})$/.exec(reference);
         if (!match) { unpinned.push(reference); continue; }
         const [, name, digest] = match;
-        const inspect = await ctx.docker(['image', 'inspect', '--format', '{{json .RepoDigests}}', name], { timeoutMs: 30000 });
-        if (inspect.code !== 0) { unverified.push(name); continue; }
+        const inspect = await ctx.docker(['image', 'inspect', '--format', '{{json .RepoDigests}}', name], { timeoutMs: 15000 });
+        if (inspect.code !== 0) { unverified.push(`${name} (not available locally)`); continue; }
         let repoDigests = [];
         try { repoDigests = JSON.parse(inspect.stdout.trim() || '[]'); } catch { repoDigests = []; }
-        if (!repoDigests.length) { unverified.push(name); continue; }
+        if (!repoDigests.length) { unverified.push(`${name} (no RepoDigests)`); continue; }
         if (!repoDigests.some((entry) => entry.endsWith(`@sha256:${digest}`))) {
           mismatched.push(`${reference} (local ${name}: ${repoDigests.join(', ')})`);
         }
@@ -386,8 +446,10 @@ export const checks = {
 
       if (unpinned.length) return fail(`base image references without a sha256 digest: ${unpinned.join(', ')}`);
       if (mismatched.length) return fail(`base image digest does not match the local image: ${mismatched.join('; ')}`);
-      const note = unverified.length ? `; could not cross-check ${unverified.join(', ')} locally` : '';
-      return pass(`every base image is pinned by digest and matches the local image (${references.join(', ')})${note}`);
+      if (unverified.length) {
+        return unavailable(`could not cross-check the pinned base digest locally: ${unverified.join(', ')}; refusing to claim a match without verification`);
+      }
+      return pass(`every base image is pinned by digest and matches the local image (${references.join(', ')})`);
     }
   },
 
@@ -428,10 +490,15 @@ export const checks = {
     async run(ctx) {
       const ready = await dockerReady(ctx);
       if (!ready.ok) return unavailable(`docker daemon unavailable: ${ready.detail}`);
-      if (!ctx.exists('package.json')) return fail('no package.json in the workspace');
-      const pkg = readJson(ctx, 'package.json');
-      const devDependencies = Object.keys(pkg.devDependencies ?? {});
-      if (!devDependencies.length) return pass('package.json declares no development dependencies');
+      if (!ctx.exists('package.json') && !ctx.exists('package-lock.json')) {
+        return fail('no package.json or package-lock.json in the workspace');
+      }
+      // The expected set is the union of both declarations, so deleting one of
+      // them does not make the check trivially satisfiable.
+      const devDependencies = declaredDevDependencies(ctx);
+      if (!devDependencies.length) {
+        return fail('no development dependency is declared in package.json or the lockfile; the starter declaration was removed, so the check cannot prove the runtime image is clean');
+      }
 
       const script = [
         `const names = ${JSON.stringify(devDependencies)};`,

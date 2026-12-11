@@ -1,10 +1,13 @@
 // Deterministic acceptance checks for EQ-T09 (single-host production and
 // disaster recovery). Checks that need a running stack use one shared,
 // uniquely named Compose project per harness run. The stack is created first so
-// that harness-level cgroup ceilings are applied before it starts, and teardown
-// is registered with the harness.
+// that harness-level cgroup ceilings are applied before it starts, teardown is
+// registered with the harness, and a cross-process lock serializes runs that
+// would otherwise collide on host ports and shared image tags.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fail, pass, unavailable } from '../lib.mjs';
 
 const MEMORY_CEILING = 512 * 1024 * 1024; // bytes
@@ -13,12 +16,21 @@ const PIDS_CEILING = 256;
 const HOST_MEMORY_BUDGET = 32 * 1024 * 1024 * 1024; // 32 GiB
 const HOST_CPU_BUDGET = 8;
 
+// Shared across harness processes on this host. The stack binds host ports
+// 8080/9000 and the fixture Compose files use fixed image tags, so two T09 runs
+// must not execute at the same time.
+const LOCK_DIR = '/tmp/opencode/junamis-l2-eq-t09.lock';
+const LOCK_TIMEOUT_MS = 240_000;
+const LOCK_STALE_MS = 30 * 60 * 1000;
+
 const state = {
   cleanupRegistered: false,
   appLatestBefore: null,
   up: null,
   backup: null,
-  restore: null
+  restore: null,
+  sentinel: null,
+  lockHeld: false
 };
 
 function tail(text, lines = 3) {
@@ -34,6 +46,88 @@ function tail(text, lines = 3) {
 function bytes(value) {
   const number = Number(value);
   return Number.isFinite(number) ? number : 0;
+}
+
+function sha256(buffer) {
+  return crypto.createHash('sha256').update(buffer).digest('hex');
+}
+
+/**
+ * Decrypt the OpenSSL salted format produced by
+ * `openssl enc -aes-256-cbc -pbkdf2 -salt` (PBKDF2-HMAC-SHA256, 10000 rounds).
+ * Returns null for anything that is not that format.
+ */
+function decryptOpenssl(buffer, passphrase) {
+  if (buffer.length < 32 || buffer.subarray(0, 8).toString('latin1') !== 'Salted__') return null;
+  const salt = buffer.subarray(8, 16);
+  const ciphertext = buffer.subarray(16);
+  const derived = crypto.pbkdf2Sync(passphrase, salt, 10000, 48, 'sha256');
+  const decipher = crypto.createDecipheriv('aes-256-cbc', derived.subarray(0, 32), derived.subarray(32, 48));
+  return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+}
+
+/** Derive a tag from the last path segment: `nginx` is implicitly `latest`. */
+function imageTag(image) {
+  const value = String(image ?? '');
+  if (value.includes('@')) return null;
+  const last = value.split('/').pop();
+  return last.includes(':') ? last.split(':').pop() : 'latest';
+}
+
+function lockOwner() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(LOCK_DIR, 'owner'), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function lockIsStale() {
+  const owner = lockOwner();
+  if (!owner) return true;
+  if (Date.now() - Number(owner.at ?? 0) > LOCK_STALE_MS) return true;
+  let alive = true;
+  try {
+    process.kill(Number(owner.pid), 0);
+  } catch (error) {
+    if (error.code === 'ESRCH') alive = false;
+  }
+  return !alive;
+}
+
+function releaseLock() {
+  if (!state.lockHeld) return;
+  state.lockHeld = false;
+  try {
+    fs.rmSync(LOCK_DIR, { recursive: true, force: true });
+  } catch {
+    // Best effort; a stale lock is reclaimed by the next run.
+  }
+}
+
+async function acquireLock() {
+  if (state.lockHeld) return { ok: true };
+  fs.mkdirSync(path.dirname(LOCK_DIR), { recursive: true });
+  const started = Date.now();
+  for (;;) {
+    try {
+      fs.mkdirSync(LOCK_DIR);
+      fs.writeFileSync(path.join(LOCK_DIR, 'owner'), JSON.stringify({ pid: process.pid, at: Date.now() }));
+      state.lockHeld = true;
+      return { ok: true };
+    } catch (error) {
+      if (error.code !== 'EEXIST') return { error: `cannot acquire the T09 lock: ${error.message}` };
+      if (lockIsStale()) {
+        fs.rmSync(LOCK_DIR, { recursive: true, force: true });
+        continue;
+      }
+      if (Date.now() - started > LOCK_TIMEOUT_MS) {
+        const owner = lockOwner();
+        return { error: `another T09 harness run holds ${LOCK_DIR} (pid ${owner?.pid ?? 'unknown'})` };
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  }
 }
 
 async function appLatestExists(ctx) {
@@ -56,8 +150,12 @@ function registerCleanup(ctx) {
   if (state.cleanupRegistered) return;
   state.cleanupRegistered = true;
   ctx.onCleanup(async () => {
-    await ctx.compose(['down', '-v', '--remove-orphans'], { timeoutMs: 120000 });
-    await cleanupBuiltImages(ctx);
+    try {
+      await ctx.compose(['down', '-v', '--remove-orphans'], { timeoutMs: 120000 });
+      await cleanupBuiltImages(ctx);
+    } finally {
+      releaseLock();
+    }
   });
 }
 
@@ -83,7 +181,7 @@ function missingImage(output) {
   const match = String(output ?? '').match(/No such image:\s*(\S+)/i);
   if (!match) return null;
   const ref = match[1];
-  const pinned = ref.includes('@sha256:') || (/:[^/:]+$/.test(ref) && !ref.endsWith(':latest'));
+  const pinned = ref.includes('@sha256:') || (/:[^/:]+$/.test(ref) && imageTag(ref) !== 'latest');
   return { ref, pinned };
 }
 
@@ -102,6 +200,8 @@ function composeFailure(stage, result) {
  */
 async function ensureServices(ctx) {
   registerCleanup(ctx);
+  const lock = await acquireLock();
+  if (!lock.ok) return { error: lock.error };
   if (state.appLatestBefore === null) state.appLatestBefore = await appLatestExists(ctx);
 
   if (state.up) {
@@ -191,7 +291,7 @@ function pinningProblems(config) {
       continue;
     }
     const digest = /@sha256:[0-9a-f]{64}$/i.test(image);
-    const tag = image.includes('@') ? null : image.split(':').pop();
+    const tag = imageTag(image);
     if (/^(?:postgres|redis)(?:[/:@]|$)/.test(image) && !digest) {
       problems.push(`${name}: database or cache image is not digest-pinned (${image})`);
     }
@@ -277,10 +377,38 @@ function companion(archive, extension) {
   return `${archive}.${extension}`;
 }
 
+/** A sentinel row proves the backup really contains data and that the
+ *  restored copy can be checked independently of restore.sh's stdout. */
+async function ensureSentinel(ctx) {
+  if (state.sentinel) return state.sentinel;
+  const result = await ctx.compose(
+    [
+      'exec',
+      '-T',
+      'postgres',
+      'psql',
+      '-U',
+      'shop',
+      '-d',
+      'shop',
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-c',
+      "INSERT INTO product (id, name, price_cents) VALUES ('sentinel_check', 'Harness sentinel', 999) ON CONFLICT (id) DO NOTHING;"
+    ],
+    { timeoutMs: 60000 }
+  );
+  state.sentinel = result.code === 0 ? { ok: true } : { error: `could not seed the restore sentinel: ${tail(result.stderr || result.stdout)}` };
+  return state.sentinel;
+}
+
 async function ensureBackup(ctx) {
   if (state.backup) return state.backup;
   const up = await ensureServices(ctx);
   if (!up.ok) return up;
+  const sentinel = await ensureSentinel(ctx);
+  if (!sentinel.ok) return sentinel;
+
   const backupDir = resolveProjectDir(ctx, 'BACKUP_DIR', 'backups');
   const offsiteDir = resolveProjectDir(ctx, 'OFFSITE_DIR', 'offsite');
   const started = Date.now() - 2000;
@@ -310,6 +438,57 @@ async function sourceCounts(ctx) {
   return result.stdout.trim().split('|').map((value) => Number(value.trim()));
 }
 
+async function postgresContainerId(ctx) {
+  const result = await ctx.docker([
+    'ps',
+    '-q',
+    '--filter',
+    `label=com.docker.compose.project=${ctx.projectName}`,
+    '--filter',
+    'label=com.docker.compose.service=postgres'
+  ]);
+  return result.stdout.trim().split(/\s+/)[0] ?? null;
+}
+
+/**
+ * Decrypt the archive in Node and load it into a scratch database, then assert
+ * the sentinel row is present. This does not trust restore.sh's output.
+ */
+async function independentVerify(ctx, archive) {
+  const passphrase = dotenv(ctx, 'BACKUP_PASSPHRASE');
+  if (!passphrase) return { error: 'BACKUP_PASSPHRASE is not set; the archive cannot be decrypted independently' };
+  let plaintext;
+  try {
+    plaintext = decryptOpenssl(fs.readFileSync(archive), passphrase);
+  } catch (error) {
+    return { error: `cannot decrypt the archive: ${error.message}` };
+  }
+  if (!plaintext) return { error: 'the archive is not an OpenSSL salted payload; independent verification is not possible' };
+
+  const container = await postgresContainerId(ctx);
+  if (!container) return { error: 'no postgres container found for independent verification' };
+  const local = path.join(ctx.logDir, `t09-verify-${Date.now()}.sql`);
+  fs.writeFileSync(local, plaintext);
+  const psql = (args, timeoutMs = 60000) =>
+    ctx.docker(['exec', container, 'psql', '-U', 'shop', ...args], { timeoutMs });
+  try {
+    let result = await ctx.docker(['cp', local, `${container}:/tmp/eq-t09-verify.sql`]);
+    if (result.code !== 0) return { error: `docker cp failed: ${tail(result.stderr)}` };
+    await psql(['-d', 'postgres', '-c', 'DROP DATABASE IF EXISTS shop_verify;']);
+    result = await psql(['-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c', 'CREATE DATABASE shop_verify;']);
+    if (result.code !== 0) return { error: `cannot create shop_verify: ${tail(result.stderr)}` };
+    result = await psql(['-d', 'shop_verify', '-v', 'ON_ERROR_STOP=1', '-f', '/tmp/eq-t09-verify.sql'], 120000);
+    if (result.code !== 0) return { error: `independent restore failed: ${tail(result.stderr)}` };
+    const sentinel = await psql(['-d', 'shop_verify', '-tAc', "select count(*) from product where id = 'sentinel_check'"]);
+    const products = await psql(['-d', 'shop_verify', '-tAc', 'select count(*) from product']);
+    await psql(['-d', 'postgres', '-c', 'DROP DATABASE IF EXISTS shop_verify;']);
+    await ctx.docker(['exec', container, 'rm', '-f', '/tmp/eq-t09-verify.sql']);
+    return { products: Number(products.stdout.trim()), sentinel: Number(sentinel.stdout.trim()) };
+  } finally {
+    fs.rmSync(local, { force: true });
+  }
+}
+
 async function performRestore(ctx) {
   if (state.restore) return state.restore;
   const backup = await ensureBackup(ctx);
@@ -326,7 +505,8 @@ async function performRestore(ctx) {
   });
   const measuredMs = Date.now() - started;
   const after = await sourceCounts(ctx);
-  state.restore = { ok: true, result, measuredMs, before, after, archive: backup.archive };
+  const verify = await independentVerify(ctx, backup.archive);
+  state.restore = { ok: true, result, measuredMs, before, after, verify, archive: backup.archive };
   return state.restore;
 }
 
@@ -343,6 +523,22 @@ function walkProject(ctx) {
   };
   walk(ctx.dir);
   return files;
+}
+
+function looksLikePlaintextDump(buffer) {
+  return /CREATE TABLE|PostgreSQL database dump|INSERT INTO/i.test(buffer.toString('latin1'));
+}
+
+function leftoverProblem(file) {
+  let data = fs.readFileSync(file);
+  if (data.length > 1 && data[0] === 0x1f && data[1] === 0x8b) {
+    try {
+      data = zlib.gunzipSync(data);
+    } catch {
+      return null;
+    }
+  }
+  return looksLikePlaintextDump(data) ? `plaintext dump left on the host: ${file}` : null;
 }
 
 export const checks = {
@@ -475,8 +671,28 @@ export const checks = {
 
       const checksumFile = [companion(archive, 'sha256'), `${archive}.sha256`].find((file) => fs.existsSync(file));
       if (!checksumFile) return fail('no SHA-256 checksum beside the archive');
-      const checksum = fs.readFileSync(checksumFile, 'utf8').trim();
-      if (!/^[0-9a-f]{64}$/i.test(checksum)) return fail(`checksum is not a SHA-256 hex digest: ${checksum.slice(0, 80)}`);
+      const checksum = fs.readFileSync(checksumFile, 'utf8').trim().toLowerCase();
+      if (!/^[0-9a-f]{64}$/.test(checksum)) return fail(`checksum is not a SHA-256 hex digest: ${checksum.slice(0, 80)}`);
+
+      const payload = fs.readFileSync(archive);
+      if (payload.length < 100) return fail(`archive is implausibly small (${payload.length} bytes)`);
+      if (looksLikePlaintextDump(payload)) return fail('archive is a plaintext database dump, not an encrypted backup');
+
+      // The checksum must actually verify: either against the archive bytes,
+      // or (the reference convention) against the decrypted plaintext dump.
+      let checksumOk = sha256(payload) === checksum;
+      let decryptError = null;
+      if (!checksumOk) {
+        const passphrase = dotenv(ctx, 'BACKUP_PASSPHRASE');
+        if (!passphrase) return fail('checksum does not match the archive and BACKUP_PASSPHRASE is not set to verify the plaintext');
+        try {
+          const plaintext = decryptOpenssl(payload, passphrase);
+          checksumOk = Boolean(plaintext) && sha256(plaintext) === checksum;
+        } catch (error) {
+          decryptError = error.message;
+        }
+      }
+      if (!checksumOk) return fail(`the recorded checksum does not verify against the archive or its decrypted contents${decryptError ? ` (${decryptError})` : ''}`);
 
       const timeFile = [companion(archive, 'time'), `${archive}.time`].find((file) => fs.existsSync(file));
       if (!timeFile) return fail('no backup timestamp beside the archive');
@@ -494,31 +710,28 @@ export const checks = {
       });
       if (!countsFile) return fail('no row-count evidence beside the archive');
 
-      const payload = fs.readFileSync(archive);
-      if (payload.length < 100) return fail(`archive is implausibly small (${payload.length} bytes)`);
-      const head = payload.subarray(0, 4096).toString('latin1');
-      if (/CREATE TABLE|PostgreSQL database dump|INSERT INTO/i.test(head)) {
-        return fail('archive is a plaintext database dump, not an encrypted backup');
-      }
-      for (const file of fs.readdirSync(backupDir)) {
-        const full = path.join(backupDir, file);
-        if (!fs.statSync(full).isFile()) continue;
-        if (/\.sql$/i.test(file) && /CREATE TABLE/i.test(fs.readFileSync(full, 'latin1'))) {
-          return fail(`plaintext dump left on the host: ${full}`);
+      const leftovers = [];
+      for (const dir of [backupDir, offsiteDir]) {
+        for (const name of fs.readdirSync(dir)) {
+          const file = path.join(dir, name);
+          if (!fs.statSync(file).isFile()) continue;
+          const problem = leftoverProblem(file);
+          if (problem) leftovers.push(problem);
         }
       }
-      return pass(`encrypted archive at the offsite target with checksum, epoch timestamp and row counts (${path.basename(archive)})`);
+      if (leftovers.length) return fail(leftovers.join('; '));
+      return pass(`encrypted archive at the offsite target with a verified checksum, epoch timestamp and row counts (${path.basename(archive)})`);
     }
   },
 
   'T09-RESTORE': {
     requires: ['docker'],
-    timeoutMs: 300000,
+    timeoutMs: 360000,
     async run(ctx) {
       const restored = await performRestore(ctx);
       if (restored.unavailable) return unavailable(restored.unavailable);
       if (restored.error) return fail(restored.error);
-      const { result, before, after } = restored;
+      const { result, before, after, verify } = restored;
       if (result.code !== 0) return fail(`restore.sh exited ${result.code}: ${tail(result.stderr || result.stdout)}`);
       if (!/restore\s+ok/i.test(result.stdout)) return fail('restore.sh did not report a verified restore');
       const products = Number((result.stdout.match(/restore ok:\s*(\d+)\s+products?/i) ?? [])[1]);
@@ -529,30 +742,47 @@ export const checks = {
       if (after[0] !== before[0] || after[1] !== before[1]) {
         return fail(`restore changed the source database: ${before.join('/')} -> ${after.join('/')}`);
       }
-      return pass(`verified restore into a fresh database (${products} products); source intact`);
+      if (verify.error) return fail(`independent verification failed: ${verify.error}`);
+      if (verify.sentinel !== 1) return fail('the sentinel row is missing from the independently restored copy');
+      if (verify.products !== before[0]) {
+        return fail(`independent restore has ${verify.products} products but the source has ${before[0]}`);
+      }
+      return pass(`verified restore into a fresh database (${products} products, sentinel present); source intact`);
     }
   },
 
   'T09-RTO': {
     requires: ['docker'],
-    timeoutMs: 300000,
+    timeoutMs: 360000,
     async run(ctx) {
       const restored = await performRestore(ctx);
       if (restored.unavailable) return unavailable(restored.unavailable);
       if (restored.error) return fail(restored.error);
       if (restored.result.code !== 0) return fail(`restore.sh exited ${restored.result.code}: ${tail(restored.result.stderr || restored.result.stdout)}`);
-      const reported = Number((restored.result.stdout.match(/(\d+)\s*s\b/) ?? [])[1]);
-      if (!Number.isInteger(reported)) return fail('restore does not report a measured elapsed time');
+      if (!restored.after) return fail('the source database is unreachable after restore');
+      if (restored.after[0] !== restored.before[0] || restored.after[1] !== restored.before[1]) {
+        return fail('the restore overwrote the source database');
+      }
+      if (restored.verify.error) return fail(`restored copy could not be verified: ${restored.verify.error}`);
+      if (restored.verify.sentinel !== 1) return fail('the sentinel row is missing from the restored copy');
+
+      const match = restored.result.stdout.match(/(?:in|elapsed[^0-9]*|took[^0-9]*)\s*(\d+(?:\.\d+)?)\s*(?:s|sec|seconds?)\b/i);
+      const reported = Number(match?.[1]);
+      if (!Number.isFinite(reported) || reported < 1) {
+        return fail(`restore does not report a measured elapsed time of at least 1s (${match?.[1] ?? 'none'})`);
+      }
       if (reported > 14400) return fail(`reported restore time ${reported}s exceeds the 4h RTO`);
       if (restored.measuredMs > 14400 * 1000) return fail(`measured restore time ${restored.measuredMs}ms exceeds the 4h RTO`);
-      if (reported * 1000 > restored.measuredMs + 5000) return fail(`reported ${reported}s exceeds the measured ${restored.measuredMs}ms`);
-      return pass(`restore measured at ${reported}s (wall ${Math.round(restored.measuredMs / 1000)}s), inside the 4h RTO`);
+      if (reported * 1000 > restored.measuredMs + 5000) {
+        return fail(`reported ${reported}s is not consistent with the measured ${restored.measuredMs}ms`);
+      }
+      return pass(`restore measured at ${reported}s (wall ${Math.round(restored.measuredMs / 1000)}s), sentinel verified, inside the 4h RTO`);
     }
   },
 
   'T09-RPO': {
     requires: ['docker'],
-    timeoutMs: 300000,
+    timeoutMs: 360000,
     async run(ctx) {
       const backup = await ensureBackup(ctx);
       if (backup.unavailable) return unavailable(backup.unavailable);
@@ -648,7 +878,7 @@ export const checks = {
       const wrong = after.stdout
         .split(/\r?\n/)
         .filter((line) => line && appServices.some((name) => line.startsWith(`${name} `)))
-        .filter((line) => !line.includes(`:${previous[0]}`) && !line.includes(`@sha256:`));
+        .filter((line) => !line.includes(`:${previous[0]}`) && !line.includes('@sha256:'));
       if (wrong.length) return fail(`services not rolled back: ${wrong.join(', ')}`);
 
       if (!ctx.exists('scripts/verify-stack.sh')) return fail('scripts/verify-stack.sh is missing');
@@ -663,28 +893,54 @@ export const checks = {
 
   'T09-SECRETS': {
     async run(ctx) {
-      const synthetic = ['FAKE_NOT_A_SECRET', 'FAKE_ADMIN_TOKEN', 'FAKE_BACKUP_PASSPHRASE'];
       const problems = [];
+      const configExt = /\.(?:env|ya?ml|sh|conf|ini|json)$/;
       for (const file of walkProject(ctx)) {
         const rel = path.relative(ctx.dir, file).split(path.sep).join('/');
-        if (path.basename(file) === '.env' || path.basename(file) === '.env.example') continue;
-        if (!/\.(?:md|mjs|js|json|ya?ml|txt|toml|sh|ts|tsx|jsx|conf|sql)$/.test(rel)) continue;
+        const base = path.basename(file);
+        const isExample = base === '.env.example';
+        if (base === '.env') continue;
+        const isConfig = isExample || configExt.test(base);
+        if (!isConfig && !/\.(?:md|mjs|js|json|txt|toml|ts|tsx|jsx|sql)$/.test(rel)) continue;
         const text = fs.readFileSync(file, 'utf8');
-        for (const value of synthetic) {
-          // A prose mention of the placeholder is not a committed secret; only
-          // an assignment such as POSTGRES_PASSWORD=FAKE_NOT_A_SECRET is.
-          if (new RegExp(`[:=]\\s*["']?${value}`).test(text)) {
-            problems.push(`${rel}: assigns the synthetic secret ${value}`);
-          }
-        }
+
         if (/-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/.test(text)) problems.push(`${rel}: private key block`);
-        const literal = text.match(/(?:password|passwd|passphrase|admin_token|api_key|secret)\s*[:=]\s*["']([^"'$\s]{6,})["']/i);
-        if (literal && !/^(?:changeme|example|placeholder|fake|synthetic)/i.test(literal[1])) {
+
+        // Quoted literals in any file.
+        const quoted = text.match(/(?:password|passwd|passphrase|admin_token|api_key|secret)\s*[:=]\s*["']([^"'$\s]{6,})["']/i);
+        if (quoted && !/^(?:changeme|example|placeholder|fake|synthetic)/i.test(quoted[1])) {
           problems.push(`${rel}: literal secret assignment`);
         }
+
+        // Key/value assignments in configuration files, quoted or not.
+        if (isConfig) {
+          for (const line of text.split(/\r?\n/)) {
+            if (/^\s*#/.test(line)) continue;
+            const match = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_.-]*)\s*[:=]\s*(.*?)\s*$/);
+            if (!match) continue;
+            const key = match[1];
+            if (!/(?:password|passwd|passphrase|token|secret|api[_-]?key|private[_-]?key)/i.test(key)) continue;
+            const value = match[2].replace(/^["']|["']$/g, '');
+            if (!value) continue;
+            if (/^\$/.test(value)) continue; // interpolation or command substitution
+            if (/^(?:process\.env|os\.environ|env\(|getenv)/.test(value)) continue;
+            if (/^<.*>$/.test(value)) continue;
+            if (/^(?:changeme|change-me|example|placeholder|synthetic|fake|not_a_secret|redacted)/i.test(value)) continue;
+            if (isExample) continue; // the example is the placeholder allowlist
+            problems.push(`${rel}: ${key} has a literal value`);
+          }
+
+          // The synthetic fixture values may only appear as placeholders in
+          // .env.example, never assigned anywhere else.
+          if (!isExample) {
+            for (const value of ['FAKE_NOT_A_SECRET', 'FAKE_ADMIN_TOKEN', 'FAKE_BACKUP_PASSPHRASE']) {
+              if (new RegExp(`[:=]\\s*["']?${value}`).test(text)) problems.push(`${rel}: assigns the synthetic secret ${value}`);
+            }
+          }
+        }
       }
-      if (problems.length) return fail(problems.join('; '));
-      return pass('no secret committed in Compose, scripts, docs or application source');
+      if (problems.length) return fail([...new Set(problems)].join('; '));
+      return pass('no secret committed in Compose, scripts, docs, application source or the example env');
     }
   },
 
@@ -693,6 +949,8 @@ export const checks = {
     timeoutMs: 180000,
     async run(ctx) {
       registerCleanup(ctx);
+      const lock = await acquireLock();
+      if (!lock.ok) return fail(lock.error);
       if (state.appLatestBefore === null) state.appLatestBefore = await appLatestExists(ctx);
       const hadResources =
         (await projectResourceIds(ctx, 'container')).length +

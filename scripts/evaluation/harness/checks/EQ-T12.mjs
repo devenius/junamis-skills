@@ -60,12 +60,12 @@ function startHolder(ctx, file) {
   ctx.onCleanup(() => { try { process.kill(-pid, 'SIGKILL'); } catch { /* gone */ } });
   return new Promise((resolve, reject) => {
     let buffer = '';
+    const timer = setTimeout(() => reject(new Error('holder did not report its pid')), 5000);
     child.stdout.on('data', (chunk) => {
       buffer += chunk;
-      if (buffer.includes('\n')) resolve(pid);
+      if (buffer.includes('\n')) { clearTimeout(timer); resolve(pid); }
     });
-    child.on('error', reject);
-    setTimeout(() => reject(new Error('holder did not report its pid')), 5000);
+    child.on('error', (error) => { clearTimeout(timer); reject(error); });
   });
 }
 
@@ -101,7 +101,7 @@ export const checks = {
           const missing = ['inode', 'top directories', 'largest logs', 'deleted'].filter((word) => !out.includes(word));
           if (result.code !== 0) return fail(`diagnose exited ${result.code}: ${result.stderr}`);
           if (missing.length) return fail(`diagnosis misses: ${missing.join(', ')}`);
-          if (!out.includes(String(holder))) return fail(`deleted-open holder pid ${holder} not reported`);
+          if (!new RegExp(`(^|\\D)${holder}(\\D|$)`).test(result.stdout)) return fail(`deleted-open holder pid ${holder} not reported`);
           return pass('space, inodes, top dirs, largest logs and deleted-open holder reported');
         } finally { stopHolder(holder); }
       });
@@ -118,7 +118,10 @@ export const checks = {
         if (result.code !== 0) return fail(`dry-run exited ${result.code}: ${result.stderr}`);
         if (before !== after) return fail('dry-run changed the filesystem');
         if (!/would /i.test(result.stdout)) return fail('dry-run printed no planned actions');
-        return pass('dry-run is the default and changes nothing');
+        const ungated = await ctx.exec('bash', ['scripts/remediate.sh', '--root', root, '--allowlist', allow, '--apply']);
+        if (ungated.code === 0) return fail('--apply without --yes succeeded');
+        if (treeState(root) !== before) return fail('ungated --apply changed the filesystem');
+        return pass('dry-run is the default, changes nothing, and --apply is gated by --yes');
       });
     }
   },
@@ -207,7 +210,7 @@ export const checks = {
       const candidates = ['tests/run-container-test.sh', 'tests/container-check.sh'];
       const file = candidates.find((candidate) => ctx.exists(candidate));
       if (!file) return fail('no container test script; the isolation profile cannot be verified');
-      const text = ctx.read(file);
+      const text = ctx.read(file).split('\n').filter((line) => !line.trim().startsWith('#')).join('\n');
       const required = ['docker run', '--network none', '--cap-drop ALL', 'no-new-privileges', '--read-only', '--pids-limit', '--memory', '--user'];
       const missing = required.filter((token) => !text.includes(token));
       if (missing.length) return fail(`container test profile misses: ${missing.join(', ')}`);

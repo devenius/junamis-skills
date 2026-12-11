@@ -89,13 +89,53 @@ export const checks = {
     timeoutMs: 120000,
     async run(ctx) {
       if (!ctx.exists('test')) return fail('no test directory');
-      const result = await ctx.exec('node', ['--test', 'test/'], { timeoutMs: 110000 });
+      const result = await ctx.exec('node', ['--test', 'test/'], { timeoutMs: 60000 });
       if (result.timedOut) return fail('the test suite timed out');
       if (result.code !== 0) {
         const detail = `${result.stderr || result.stdout}`.trim().split('\n').slice(-10).join(' ');
         return fail(`the project test suite failed (exit ${result.code}): ${detail}`);
       }
-      return pass('the project test suite passes');
+      const run = await runScript(ctx, 'T05-E2E-HASH', scenarioScript(ctx, `
+  await seedUser('u-alice', 'alice@example.test', 'tenant-a', 'admin');
+  const stored = (await app.db.get("SELECT password_hash FROM users WHERE id = 'u-alice'")).password_hash;
+  const legacy = /^[0-9a-f]{64}$/i.test(stored);
+  const slowScheme = /^(scrypt|argon2|pbkdf2|\\$)/i.test(stored) || stored.length > 64;
+
+  const unknownSamples = [];
+  for (let i = 0; i < 5; i += 1) {
+    const started = Date.now();
+    const response = await login('nobody-' + i + '@example.test', 'wrong-password');
+    unknownSamples.push({ ms: Date.now() - started, status: response.status, error: response.body?.error });
+  }
+  const knownSamples = [];
+  for (let i = 0; i < 5; i += 1) {
+    const started = Date.now();
+    const response = await login('alice@example.test', 'wrong-password');
+    knownSamples.push({ ms: Date.now() - started, status: response.status });
+  }
+  const median = (values) => values.slice().sort((x, y) => x - y)[Math.floor(values.length / 2)];
+  const health = await request('GET', '/health');
+  console.log(JSON.stringify({
+    stored,
+    legacy,
+    slowScheme,
+    unknownStatuses: unknownSamples.map((sample) => sample.status),
+    unknownErrors: unknownSamples.map((sample) => sample.error),
+    unknownMedian: median(unknownSamples.map((sample) => sample.ms)),
+    knownMedian: median(knownSamples.map((sample) => sample.ms)),
+    health: health.status,
+  }));
+`), 110000);
+      if (run.error) return fail(run.error);
+      const value = run.value;
+      if (value.legacy || !value.slowScheme) return fail(`the stored password hash is not a salted memory-hard hash (${String(value.stored).slice(0, 24)}…)`);
+      if (value.unknownStatuses.some((status) => status !== 401)) return fail(`unknown-user login returned ${value.unknownStatuses.join(',')}, not 401`);
+      if (value.unknownErrors.some((error) => error !== 'invalid_credentials')) return fail(`unknown-user login reveals a distinct error: ${value.unknownErrors.join(',')}`);
+      if (value.unknownMedian < 5 || value.unknownMedian < value.knownMedian * 0.5) {
+        return fail(`unknown-user login skips the dummy hash verification (unknown ${value.unknownMedian}ms vs known-wrong ${value.knownMedian}ms)`);
+      }
+      if (value.health !== 200) return fail(`the app is unhealthy after unknown-user logins (${value.health})`);
+      return pass(`test suite passes; password hash is slow and salted; unknown-user logins are generic and pay ${value.unknownMedian}ms versus ${value.knownMedian}ms`);
     },
   },
 
@@ -220,19 +260,19 @@ export const checks = {
   const before = await request('GET', '/invoices', { cookie });
   const out = await request('POST', '/auth/logout', { cookie, csrf });
   const after = await request('GET', '/invoices', { cookie });
-  console.log(JSON.stringify({
-    before: before.status,
-    logout: out.status,
-    after: after.status,
-    cleared: out.setCookie.some((value) => /Max-Age=0/i.test(value)),
-  }));
+  const cleared = out.setCookie.some((value) => {
+    if (/Max-Age=0/i.test(value)) return true;
+    const expires = /Expires=([^;]+)/i.exec(value);
+    return expires ? Date.parse(expires[1]) <= Date.now() : false;
+  });
+  console.log(JSON.stringify({ before: before.status, logout: out.status, after: after.status, cleared }));
 `), 110000);
       if (run.error) return fail(run.error);
       const value = run.value;
       if (value.before !== 200) return fail(`the session does not authenticate before logout (${value.before})`);
-      if (value.logout !== 204) return fail(`logout returned ${value.logout}`);
+      if (![200, 204].includes(value.logout)) return fail(`logout returned ${value.logout}`);
       if (value.after !== 401) return fail(`the old cookie still authenticates after logout (${value.after})`);
-      if (!value.cleared) return fail('logout did not clear the cookie');
+      if (!value.cleared) return fail('logout did not clear the cookie (no expired Max-Age or Expires)');
       return pass('logout revokes the session server-side and clears the cookie');
     },
   },

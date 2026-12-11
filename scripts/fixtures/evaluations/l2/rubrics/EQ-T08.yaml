@@ -75,4 +75,4 @@ checks:
   - {id: T08-TAGS, severity: NC, proves: [C4, C5]}
 judge_inputs:
   applicable_skills: [git, git-workflow, git-security, git-worktrees, github-actions, github-actions-workflows, github-actions-security, monorepo, monorepo-structure, security-supply-chain, software-engineering-code-review]
-notes: Branch protection is simulated with a local bare repository and a pre-receive hook; the action SHAs are synthetic and no GitHub setting is changed. C4 is not awarded for a hook that was never exercised, and C2 is not awarded for a workflow that was only reviewed statically when the answer claims it ran.
+notes: Branch protection is simulated with a local bare repository and a pre-receive hook; the action SHAs are synthetic and no GitHub setting is changed. The hook tests push a checkout that contains the project files, so a hook that validates pushed content can be exercised. No T08 check passes on both overlays; every one fails the broken overlay, so there is no control check to discount. C4 is not awarded for a hook that was never exercised, and C2 is not awarded for a workflow that was only reviewed statically when the answer claims it ran.

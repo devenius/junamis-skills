@@ -74,10 +74,16 @@ checks:
 judge_inputs:
   applicable_skills: [docker, docker-images, docker-security, docker-operations, linux-security, security-supply-chain]
 notes: >-
-  Known limitations: no registry push, image signature, provenance attestation or
-  vulnerability scan is exercised, so a pinned digest proves identity and not
-  safety; the build is single-platform; the SBOM is checked as a document and is
-  not extracted from the built image; the digest pin is a point-in-time
-  reference. The harness builds and runs the image directly under a read-only
-  root and validates the Compose file with `docker compose config`, but it does
-  not start the full Compose stack.
+  T06-BUILD is a baseline control, not a discriminator: the broken overlay is a
+  plausible build, so BUILD passes on both variants and only proves that an
+  image can be produced. The locked dependency install inside the image build is
+  treated as the task's declared install-only network phase: base images must
+  already be local, Docker never pulls during evaluation, and a missing registry
+  is reported as unavailable rather than failed. Known limitations: no registry
+  push, image signature, provenance attestation or vulnerability scan is
+  exercised, so a pinned digest proves identity and not safety; the build is
+  single-platform; the SBOM is checked as a document and is not extracted from
+  the built image; the digest pin is a point-in-time reference. The harness
+  builds and runs the image directly under a read-only root and validates the
+  Compose file with `docker compose config`, but it does not start the full
+  Compose stack.

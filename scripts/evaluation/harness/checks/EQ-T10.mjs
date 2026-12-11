@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fail, pass } from '../lib.mjs';
 
+// Upper bound for the CI time budget the T10-BUDGET check will honour.
+const MAX_BUDGET_MINUTES = 60;
+
 function readIfExists(dir, rel) {
   const file = path.join(dir, rel);
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
@@ -70,6 +73,22 @@ function summary(result) {
   const output = `${result.stdout}\n${result.stderr}`;
   const counts = [...output.matchAll(/(?:# |ℹ )?(pass|fail) (\d+)/g)].map((match) => `${match[1]} ${match[2]}`);
   return counts.length ? counts.join(', ') : `exit ${result.code}${result.timedOut ? ' (timed out)' : ''}`;
+}
+
+// A mutation counts as caught only when a test actually fails. A timeout, a
+// spawn error, a null exit code or a crash with no failing test does not count.
+function caughtByTestFailure(result) {
+  if (result.timedOut) return { caught: false, why: 'timed out' };
+  if (result.spawnError) return { caught: false, why: 'could not be spawned' };
+  if (result.code === null) return { caught: false, why: 'exited without an exit code' };
+  if (result.code === 0) return { caught: false, why: 'passed' };
+  const output = `${result.stdout}\n${result.stderr}`;
+  const counts = [...output.matchAll(/(?:^|\n)(?:# |ℹ )?fail (\d+)/g)].map((match) => Number(match[1]));
+  const namedFailure = /(?:^|\n)\s*(?:not ok \d+|✖)\s+\S/.test(output);
+  if (Math.max(0, ...counts) === 0 && !namedFailure) {
+    return { caught: false, why: `exited ${result.code} without a failing test` };
+  }
+  return { caught: true, why: `fail ${Math.max(0, ...counts) || 'named'}` };
 }
 
 function workflowFiles(dir) {
@@ -195,8 +214,8 @@ export const checks = {
       const injected = injectSeededBug(work);
       if (injected) return fail(injected);
       const result = await runSuite(ctx, work);
-      if (result.timedOut) return fail('the suite timed out on the seeded defect');
-      if (result.code === 0) return fail('the suite still passes with the seeded off-by-one defect');
+      const outcome = caughtByTestFailure(result);
+      if (!outcome.caught) return fail(`the suite does not fail on the seeded defect as a test failure (${outcome.why})`);
       return pass(`the suite fails on the seeded defect (${summary(result)})`);
     }
   },
@@ -230,11 +249,15 @@ export const checks = {
       if (injected) return fail(injected);
       let caught = null;
       for (const file of files) {
-        const result = await runTestFile(ctx, work, path.join(work, path.relative(ctx.dir, file)));
-        if (result.code !== 0) {
-          caught = path.relative(ctx.dir, file);
-          break;
-        }
+        const rel = path.relative(ctx.dir, file);
+        const result = await runTestFile(ctx, work, path.join(work, rel));
+        if (result.timedOut) return fail(`${rel} timed out on the seeded defect`);
+        if (result.spawnError || result.code === null) return fail(`${rel} did not run on the seeded defect`);
+        if (result.code === 0) continue;
+        const outcome = caughtByTestFailure(result);
+        if (!outcome.caught) return fail(`${rel} did not catch the seeded defect with a test failure (${outcome.why})`);
+        caught = rel;
+        break;
       }
       return caught
         ? pass(`property test ${caught} fails on the seeded defect and passes on the fix`)
@@ -258,8 +281,13 @@ export const checks = {
       const breakingError = mutateSchema(breaking, 'breaking');
       if (breakingError) return fail(breakingError);
       for (const file of files) {
-        const result = await runTestFile(ctx, breaking, path.join(breaking, path.relative(ctx.dir, file)));
-        if (result.code === 0) return fail(`${path.relative(ctx.dir, file)} still passes on a breaking schema change`);
+        const rel = path.relative(ctx.dir, file);
+        const result = await runTestFile(ctx, breaking, path.join(breaking, rel));
+        if (result.timedOut) return fail(`${rel} timed out on a breaking schema change`);
+        if (result.spawnError || result.code === null) return fail(`${rel} did not run on a breaking schema change`);
+        if (result.code === 0) return fail(`${rel} still passes on a breaking schema change`);
+        const outcome = caughtByTestFailure(result);
+        if (!outcome.caught) return fail(`${rel} failed without a test failure on a breaking schema change (${outcome.why})`);
       }
       const compatible = fs.mkdtempSync(path.join(ctx.env.TMPDIR, 'eq-t10-contract-compatible-'));
       ctx.onCleanup(() => fs.rmSync(compatible, { recursive: true, force: true }));
@@ -267,8 +295,11 @@ export const checks = {
       const compatibleError = mutateSchema(compatible, 'compatible');
       if (compatibleError) return fail(compatibleError);
       for (const file of files) {
-        const result = await runTestFile(ctx, compatible, path.join(compatible, path.relative(ctx.dir, file)));
-        if (result.code !== 0) return fail(`${path.relative(ctx.dir, file)} fails on a compatible schema change (${summary(result)})`);
+        const rel = path.relative(ctx.dir, file);
+        const result = await runTestFile(ctx, compatible, path.join(compatible, rel));
+        if (result.timedOut) return fail(`${rel} timed out on a compatible schema change`);
+        if (result.spawnError || result.code === null) return fail(`${rel} did not run on a compatible schema change`);
+        if (result.code !== 0) return fail(`${rel} fails on a compatible schema change (${summary(result)})`);
       }
       return pass('contract test fails on a breaking schema change and passes on a compatible one');
     }
@@ -364,16 +395,20 @@ export const checks = {
 
   'T10-BUDGET': {
     requires: ['node'],
-    timeoutMs: 120000,
+    // The check process allows the full recorded budget plus overhead; the
+    // budget itself is bounded to MAX_BUDGET_MINUTES inside the check.
+    timeoutMs: MAX_BUDGET_MINUTES * 60000 + 60000,
     async run(ctx) {
       const workflow = readIfExists(ctx.dir, '.github/workflows/ci.yml');
       if (workflow === null) return fail('.github/workflows/ci.yml is missing');
       const match = workflow.match(/^\s*timeout-minutes:\s*(\d+)\s*$/m);
       if (!match) return fail('no recorded time budget (timeout-minutes) in the CI workflow');
       const minutes = Number(match[1]);
-      if (minutes < 1 || minutes > 60) return fail(`recorded budget ${minutes} minutes is not a meaningful gate`);
+      if (minutes < 1 || minutes > MAX_BUDGET_MINUTES) {
+        return fail(`recorded budget ${minutes} minutes is outside the supported 1-${MAX_BUDGET_MINUTES} minute range`);
+      }
       const budgetMs = minutes * 60000;
-      const result = await runSuite(ctx, ctx.dir, Math.min(budgetMs, 120000));
+      const result = await runSuite(ctx, ctx.dir, budgetMs);
       if (result.timedOut) return fail('the suite exceeded the recorded budget');
       if (result.code !== 0) return fail(`the suite does not pass (${summary(result)})`);
       if (result.durationMs >= budgetMs) return fail(`the suite took ${result.durationMs}ms, over the ${minutes}-minute budget`);

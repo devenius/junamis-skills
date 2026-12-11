@@ -52,9 +52,18 @@ if (args.includes('--list')) {
   process.exit(0);
 }
 
-const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+const stamp = `${new Date().toISOString().replace(/[:.]/g, '-')}-${process.pid}-${Math.random().toString(16).slice(2, 8)}`;
 const reports = [];
 let infrastructureProblem = false;
+let currentContext = null;
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, async () => {
+    console.error(`l2-harness: ${signal}; cleaning up`);
+    if (currentContext) await currentContext.cleanup();
+    process.exit(130);
+  });
+}
 
 function walk(dir, prefix = '') {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -75,15 +84,24 @@ function copyOverlay(source, destination) {
   }
 }
 
+function assertNoSymlinks(dir, prefix = '') {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const rel = prefix ? path.join(prefix, entry.name) : entry.name;
+    if (entry.isSymbolicLink()) throw new Error(`symlink in the workspace is not allowed: ${rel}`);
+    if (entry.isDirectory()) assertNoSymlinks(path.join(dir, entry.name), rel);
+    else if (!entry.isFile()) throw new Error(`unsupported file type in the workspace: ${rel}`);
+  }
+}
+
 function resolveRequirement(name, env) {
   const viaDocker = { postgresql: 'docker', redis: 'docker' };
   return commandExists(viaDocker[name] ?? name, env);
 }
 
-async function withTimeout(promise, ms, label) {
+async function withTimeout(promise, ms, label, onTimeout) {
   let timer;
   const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    timer = setTimeout(() => { onTimeout?.(); reject(new Error(`${label} timed out after ${ms}ms`)); }, ms);
   });
   try { return await Promise.race([promise, timeout]); } finally { clearTimeout(timer); }
 }
@@ -93,19 +111,16 @@ for (const task of tasks) {
   const project = path.join(runDir, 'project');
   const logDir = path.join(runDir, 'logs');
   fs.mkdirSync(logDir, { recursive: true });
-  fs.cpSync(path.join(FIXTURES, task.workspace), project, { recursive: true });
-  if (variant !== 'starter') copyOverlay(path.join(FIXTURES, task.harness, variant), project);
-
-  const ctx = createContext({ taskId: task.id, dir: project, logDir, projectName: makeProjectName(task.id) });
+  let ctx = null;
   const results = [];
   let setup = { status: 'skipped' };
   try {
-    if (runSetup && task.setup) {
-      const setupResult = await ctx.exec('sh', ['setup.sh'], { timeoutMs: 300000 });
-      fs.writeFileSync(path.join(logDir, 'setup.log'), `${setupResult.stdout}\n${setupResult.stderr}`);
-      setup = { status: setupResult.code === 0 ? 'pass' : 'infrastructure-error', exit_code: setupResult.code, duration_ms: setupResult.durationMs };
-      if (setupResult.code !== 0) infrastructureProblem = true;
-    }
+    fs.cpSync(path.join(FIXTURES, task.workspace), project, { recursive: true });
+    assertNoSymlinks(project);
+    if (variant !== 'starter') copyOverlay(path.join(FIXTURES, task.harness, variant), project);
+
+    ctx = createContext({ taskId: task.id, dir: project, logDir, projectName: makeProjectName(task.id) });
+    currentContext = ctx;
 
     const modulePath = path.join(HERE, 'checks', `${task.id}.mjs`);
     if (!fs.existsSync(modulePath)) throw new Error(`missing check module ${modulePath}`);
@@ -115,37 +130,50 @@ for (const task of tasks) {
     const selected = declared.filter((check) => !wantedChecks.length || wantedChecks.includes(check.id));
     if (!selected.length) throw new Error(`no matching checks for ${task.id}`);
 
-    for (const { id, severity } of selected) {
-      const check = checks[id];
-      const started = Date.now();
-      if (!check) {
-        results.push({ id, severity, status: 'infrastructure-error', detail: 'check is not implemented', duration_ms: 0 });
+    if (runSetup && task.setup) {
+      const setupResult = await ctx.exec('sh', ['setup.sh'], { timeoutMs: 300000 });
+      fs.writeFileSync(path.join(logDir, 'setup.log'), `${setupResult.stdout}\n${setupResult.stderr}`);
+      setup = { status: setupResult.code === 0 ? 'pass' : 'infrastructure-error', exit_code: setupResult.code, duration_ms: setupResult.durationMs };
+      if (setupResult.code !== 0) {
         infrastructureProblem = true;
-        continue;
+        for (const { id, severity } of selected) results.push({ id, severity, status: 'unavailable', detail: 'setup failed; see logs/setup.log', duration_ms: 0 });
       }
-      const missing = (check.requires ?? []).filter((name) => !resolveRequirement(name, ctx.env));
-      if (missing.length) {
-        results.push({ id, severity, status: 'unavailable', detail: `missing: ${missing.join(', ')}`, duration_ms: 0 });
-        continue;
-      }
-      try {
-        const outcome = await withTimeout(Promise.resolve(check.run(ctx)), check.timeoutMs ?? ctx.timeoutMs, id);
-        const status = outcome?.status ?? 'infrastructure-error';
-        const detail = outcome?.detail ?? 'check returned no result';
-        if (status === 'timeout') infrastructureProblem = true;
-        results.push({ id, severity, status, detail, duration_ms: Date.now() - started });
-      } catch (error) {
-        infrastructureProblem = true;
-        const detail = String(error?.message ?? error);
-        const timedOut = /timed out after \d+ms/.test(detail);
-        results.push({ id, severity, status: timedOut ? 'timeout' : 'infrastructure-error', detail, duration_ms: Date.now() - started });
+    }
+
+    if (setup.status !== 'infrastructure-error') {
+      for (const { id, severity } of selected) {
+        const check = checks[id];
+        const started = Date.now();
+        if (!check) {
+          results.push({ id, severity, status: 'infrastructure-error', detail: 'check is not implemented', duration_ms: 0 });
+          infrastructureProblem = true;
+          continue;
+        }
+        const missing = (check.requires ?? []).filter((name) => !resolveRequirement(name, ctx.env));
+        if (missing.length) {
+          results.push({ id, severity, status: 'unavailable', detail: `missing: ${missing.join(', ')}`, duration_ms: 0 });
+          continue;
+        }
+        try {
+          const outcome = await withTimeout(Promise.resolve(check.run(ctx)), check.timeoutMs ?? ctx.timeoutMs, id, () => ctx.abort());
+          const status = outcome?.status ?? 'infrastructure-error';
+          const detail = outcome?.detail ?? 'check returned no result';
+          if (status === 'timeout') infrastructureProblem = true;
+          results.push({ id, severity, status, detail, duration_ms: Date.now() - started });
+        } catch (error) {
+          infrastructureProblem = true;
+          const detail = String(error?.message ?? error);
+          const timedOut = /timed out after \d+ms/.test(detail);
+          results.push({ id, severity, status: timedOut ? 'timeout' : 'infrastructure-error', detail, duration_ms: Date.now() - started });
+        }
       }
     }
   } catch (error) {
     infrastructureProblem = true;
     results.push({ id: 'harness', severity: 'MP', status: 'infrastructure-error', detail: String(error?.message ?? error), duration_ms: 0 });
   } finally {
-    await ctx.cleanup();
+    if (ctx) await ctx.cleanup();
+    currentContext = null;
     const report = {
       task: task.id,
       title: task.title,
@@ -168,6 +196,6 @@ for (const task of tasks) {
 
 if (json) console.log(JSON.stringify(reports, null, 2));
 const anyFail = reports.some((report) => report.checks.some((check) => check.status === 'fail'));
-if (expect === 'pass' && reports.some((report) => report.checks.some((check) => check.status !== 'pass'))) process.exit(1);
-if (expect === 'fail' && !anyFail) process.exit(1);
-process.exit(infrastructureProblem ? 2 : 0);
+if (expect === 'pass' && reports.some((report) => report.checks.some((check) => check.status !== 'pass'))) process.exitCode = 1;
+if (expect === 'fail' && !anyFail) process.exitCode = 1;
+if (infrastructureProblem) process.exitCode = 2;

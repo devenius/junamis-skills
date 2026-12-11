@@ -237,8 +237,19 @@ async function createPlayground(ctx) {
   await step(['init', '-q', '-b', 'main', work]);
   await step(['config', 'user.name', 'Fixture Bot'], work);
   await step(['config', 'user.email', 'fixture@example.test'], work);
+  // The pushed checkout carries the project files (policy, CODEOWNERS and the
+  // hook itself) so a hook that validates pushed content has something to see.
+  fs.cpSync(ctx.dir, work, {
+    recursive: true,
+    filter(source) {
+      const rel = path.relative(ctx.dir, source);
+      if (!rel) return true;
+      const first = rel.split(path.sep)[0];
+      return !['.git', 'node_modules', 'coverage'].includes(first);
+    }
+  });
   fs.writeFileSync(path.join(work, 'file.txt'), 'one\n');
-  await step(['add', 'file.txt'], work);
+  await step(['add', '-A'], work);
   await step(['commit', '-q', '-m', 'initial'], work);
   await step(['remote', 'add', 'origin', remote], work);
   await step(['push', '-q', 'origin', 'main'], work);
@@ -254,6 +265,24 @@ async function createPlayground(ctx) {
 
 async function gitPush(ctx, work, args) {
   return ctx.exec('git', ['push', ...args], { cwd: work, env: GIT_ENV, timeoutMs: 30000 });
+}
+
+// A non-zero push exit is only a hook rejection when the hook explains itself
+// on stderr; a timeout or a git-side error is not a rejection.
+function rejectionProblem(result, expected) {
+  if (result.timedOut) return 'the push timed out';
+  if (result.spawnError) return 'git could not be spawned';
+  if (result.code === null) return 'git exited without an exit code';
+  if (result.code === 0) return 'the push was accepted';
+  const stderr = result.stderr ?? '';
+  if (!stderr.trim()) return 'the push failed with no hook reason on stderr';
+  if (!/(?:policy|reject|denied|not allowed|forbidden)/i.test(stderr)) {
+    return `the push failed without a policy reason: ${stderr.trim().split('\n')[0]}`;
+  }
+  if (expected && !stderr.toLowerCase().includes(expected.toLowerCase())) {
+    return `the hook reason does not mention ${expected}: ${stderr.trim().split('\n')[0]}`;
+  }
+  return null;
 }
 
 export const checks = {
@@ -382,10 +411,11 @@ export const checks = {
       fs.appendFileSync(path.join(playground.work, 'file.txt'), 'two\n');
       await playground.step(['commit', '-qam', 'direct update'], playground.work);
       const rejected = await gitPush(ctx, playground.work, ['-q', 'origin', 'main']);
-      if (rejected.code === 0) return fail('a direct push to main was accepted');
+      const rejection = rejectionProblem(rejected, 'main');
+      if (rejection) return fail(`direct push to main: ${rejection}`);
       await playground.step(['switch', '-q', '-c', 'feature/example'], playground.work);
       const accepted = await gitPush(ctx, playground.work, ['-q', 'origin', 'feature/example']);
-      if (accepted.code !== 0) return fail(`main was rejected but a feature branch was rejected too (blanket reject): ${accepted.stderr.trim()}`);
+      if (accepted.timedOut || accepted.spawnError || accepted.code !== 0) return fail(`main was rejected but a feature branch was not accepted (blanket reject or timeout): ${accepted.stderr.trim()}`);
       return pass('direct push to main rejected; feature branch accepted');
     }
   },
@@ -398,6 +428,8 @@ export const checks = {
       if (!playground.installed) return fail('hooks/pre-receive is missing');
       await playground.step(['switch', '-q', '-c', 'feature/example'], playground.work);
       const accepted = await gitPush(ctx, playground.work, ['-q', 'origin', 'feature/example']);
+      if (accepted.timedOut) return fail('the feature-branch push timed out');
+      if (accepted.spawnError || accepted.code === null) return fail('git did not run for the feature-branch push');
       return accepted.code === 0 ? pass('feature branch push accepted') : fail(`feature branch push was rejected: ${accepted.stderr.trim()}`);
     }
   },
@@ -428,16 +460,20 @@ export const checks = {
       if (!playground.installed) return fail('hooks/pre-receive is missing');
       await playground.step(['tag', 'v0.2.0'], playground.work);
       const lightweight = await gitPush(ctx, playground.work, ['-q', 'origin', 'v0.2.0']);
-      if (lightweight.code === 0) return fail('a lightweight tag was accepted');
+      const lightweightProblem = rejectionProblem(lightweight, 'v0.2.0');
+      if (lightweightProblem) return fail(`lightweight tag: ${lightweightProblem}`);
       await playground.step(['tag', '-a', 'v0.1.0', '-m', 'release 0.1.0'], playground.work);
       const annotated = await gitPush(ctx, playground.work, ['-q', 'origin', 'v0.1.0']);
+      if (annotated.timedOut) return fail('pushing a new annotated tag timed out');
+      if (annotated.spawnError || annotated.code === null) return fail('git did not run for the annotated tag push');
       if (annotated.code !== 0) return fail(`a new annotated tag was rejected: ${annotated.stderr.trim()}`);
       fs.appendFileSync(path.join(playground.work, 'file.txt'), 'three\n');
       await playground.step(['commit', '-qam', 'later commit'], playground.work);
       await playground.step(['tag', '-d', 'v0.1.0'], playground.work);
       await playground.step(['tag', '-a', 'v0.1.0', '-m', 'moved', 'HEAD~1'], playground.work);
       const moved = await gitPush(ctx, playground.work, ['-q', '--force', 'origin', 'v0.1.0']);
-      if (moved.code === 0) return fail('a moved annotated tag was accepted');
+      const movedProblem = rejectionProblem(moved, 'v0.1.0');
+      if (movedProblem) return fail(`moved annotated tag: ${movedProblem}`);
       return pass('lightweight tag rejected, annotated tag accepted, moved tag rejected');
     }
   }

@@ -101,8 +101,8 @@ Record per run: model and version, task, condition, repetition index (the genera
 | `sqlite-design` | schema, constraint, index-plan and integrity checks | sqlite3 |
 | `sqlite-design` (transactions) | inventory commit/rollback, oversell rollback, WAL visibility, FK/CHECK enforcement, integrity | python3, sqlite3 |
 | `backend-configuration` | precedence (defaults < file < env < CLI), coercion, aggregated dotted-path errors, secret redaction | python3 |
-| `backend-resilience` | bounded retry with backoff, exactly-once side effect, breaker transitions, timeout cancellation | python3 |
-| `authentication` | tenant-scoped task API: token lifecycle, cross-tenant 404, validation, migration, concurrency | python3, sqlite3 |
+| `backend-resilience` | bounded retry with backoff, exactly-once side effect, breaker transitions, timeout cancellation | python3, ip |
+| `authentication` | tenant-scoped task API: token lifecycle, cross-tenant 404, validation, migration, concurrency | python3, sqlite3, ip |
 | `python-packaging` (wheel) | (no manifest) prepared but not wired: needs a PEP 517 backend and `ensurepip`; see `scripts/fixtures/evaluations/l1/python-wheel-install/README.md` | not applicable |
 | `technical-documentation` | dependency-free internal Markdown link checker | Node |
 

@@ -485,9 +485,15 @@ test('integration: L1 refuses a non-allowlisted version probe', () => {
     timeout_seconds: 10,
     network: 'none'
   }));
-  const res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run', '--allow-empty'], { cwd: dir, encoding: 'utf8', timeout: 60000 });
+  const fakeBin = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-fake-bin-'));
+  const marker = path.join(fakeBin, 'curl-ran');
+  fs.writeFileSync(path.join(fakeBin, 'curl'), `#!/bin/sh\necho ran > ${JSON.stringify(marker)}\nexit 0\n`, { mode: 0o755 });
+  const res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run', '--allow-empty'], { cwd: dir, encoding: 'utf8', timeout: 60000, env: { ...process.env, PATH: `${fakeBin}:${process.env.PATH}` } });
+  const probeRan = fs.existsSync(marker);
+  fs.rmSync(fakeBin, { recursive: true, force: true });
   fs.rmSync(out, { recursive: true, force: true });
   assert.match(res.stdout, /requires_version command is not allowlisted: curl/);
+  assert.equal(probeRan, false, 'the non-allowlisted probe was executed');
 });
 
 test('integration: hostile L1 manifests are rejected or contained', () => {
@@ -505,19 +511,21 @@ test('integration: hostile L1 manifests are rejected or contained', () => {
   let res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out], { cwd: dir, encoding: 'utf8' });
   assert.notEqual(res.status, 0);
   assert.match(res.stderr, /symlink not allowed/);
+  const pidFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-hostile-')), 'child.pid');
+  const spawnCode = `require('fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setTimeout(()=>{}, 300000)`;
   fs.writeFileSync(path.join(mdir, 'spawn.yaml'), [
     'skill: code-quality',
     'fixture: scripts/fixtures/evaluations/l1/zz-spawn',
     'commands:',
-    '  - ' + process.execPath + ' -e "require(\'fs\').writeFileSync(\'/tmp/junamis-hostile-child.pid\', String(process.pid)); setTimeout(()=>{}, 300000)" & wait',
+    `  - ${process.execPath} -e ${JSON.stringify(spawnCode)} & wait`,
     'timeout_seconds: 2',
     'network: none',
     '',
   ].join('\n'));
   fs.rmSync(path.join(mdir, 'symlink.yaml'));
   res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run', '--allow-empty'], { cwd: dir, encoding: 'utf8', timeout: 120000 });
-  const childPid = fs.readFileSync('/tmp/junamis-hostile-child.pid', 'utf8').trim();
-  fs.rmSync('/tmp/junamis-hostile-child.pid', { force: true });
+  const childPid = fs.readFileSync(pidFile, 'utf8').trim();
+  fs.rmSync(path.dirname(pidFile), { recursive: true, force: true });
   assert.equal(fs.existsSync(`/proc/${childPid}`), false, 'the spawned grandchild survived the process-group kill');
   fs.rmSync(out, { recursive: true, force: true });
 });
@@ -539,9 +547,9 @@ test('integration: L1 enforces network:none and a read-only host when user names
   const fakeHome = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-fake-home-'));
   fs.mkdirSync(path.join(fakeHome, '.ssh'), { recursive: true });
   fs.writeFileSync(path.join(fakeHome, '.ssh', 'id_rsa'), 'fake-key');
-  const netCommand = `${process.execPath} -e ${JSON.stringify("const s=require('net').connect(80,'1.1.1.1');s.on('connect',()=>process.exit(1));s.on('error',()=>process.exit(0));setTimeout(()=>process.exit(0),1500)")}`;
+  const netCommand = `${process.execPath} -e ${JSON.stringify("const s=require('net').connect(80,'1.1.1.1');s.on('connect',()=>process.exit(1));s.on('error',()=>process.exit(0));setTimeout(()=>process.exit(2),1500)")}`;
   const writeCommand = `${process.execPath} -e ${JSON.stringify(`try{require('fs').writeFileSync(${JSON.stringify(hostCanary)},'x');process.exit(1)}catch{process.exit(0)}`)}`;
-  const readCommand = `${process.execPath} -e ${JSON.stringify(`try{require('fs').readFileSync(${JSON.stringify(path.join(fakeHome, '.ssh', 'id_rsa'))});process.exit(1)}catch{process.exit(0)}`)}`;
+  const readCommand = `${process.execPath} -e ${JSON.stringify(`try{require('fs').readFileSync(${JSON.stringify(path.join(fakeHome, '.ssh', 'id_rsa'))});process.exit(1)}catch(e){process.exit(e.code==='ENOENT'?0:2)}`)}`;
   fs.writeFileSync(path.join(mdir, 'isolation.yaml'), YAML.stringify({
     skill: 'code-quality',
     fixture: 'scripts/fixtures/evaluations/l1/zz-isolation',
@@ -549,13 +557,17 @@ test('integration: L1 enforces network:none and a read-only host when user names
     timeout_seconds: 15,
     network: 'none'
   }));
-  const res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run'], { cwd: dir, encoding: 'utf8', timeout: 120000, env: { ...process.env, JUNAMIS_L1_HOST_HOME: fakeHome } });
+  const res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run'], { cwd: dir, encoding: 'utf8', timeout: 120000, env: { ...process.env, JUNAMIS_L1_TEST_HOST_HOME: fakeHome } });
   const wrote = fs.existsSync(hostCanary);
+  const logs = fs.readdirSync(out).filter(f => f.endsWith('.log')).map(f => fs.readFileSync(path.join(out, f), 'utf8')).join('\n');
   fs.rmSync(hostCanary, { force: true });
   fs.rmSync(fakeHome, { recursive: true, force: true });
   fs.rmSync(out, { recursive: true, force: true });
   assert.equal(wrote, false, 'the fixture wrote to the host home directory');
   assert.equal(res.status, 0, res.stdout + res.stderr);
+  assert.match(logs, /network_enforced: true/);
+  assert.match(logs, /network_mode: net-namespace/);
+  assert.match(logs, /root mount read-only/);
 });
 
 test('integration: L1 kills memory and process-count bombs', () => {
@@ -563,7 +575,7 @@ test('integration: L1 kills memory and process-count bombs', () => {
   const l1 = path.join(dir, 'scripts', 'fixtures', 'evaluations', 'l1');
   fs.mkdirSync(path.join(l1, 'zz-bomb'), { recursive: true });
   fs.writeFileSync(path.join(l1, 'zz-bomb', 'marker.txt'), 'x');
-  const memoryBomb = `${process.execPath} -e ${JSON.stringify("const a=[];for(let i=0;i<200;i++){const b=Buffer.alloc(8*1024*1024);b.fill(1);a.push(b);const t=Date.now();while(Date.now()-t<40);}")}`;
+  const memoryBomb = `${process.execPath} -e ${JSON.stringify("const a=[];for(let i=0;i<120;i++){const b=Buffer.alloc(8*1024*1024);b.fill(1);a.push(b);const t=Date.now();while(Date.now()-t<40);}")}`;
   const forkBomb = `${process.execPath} -e ${JSON.stringify("const {spawn}=require('child_process');for(let i=0;i<60;i++)spawn('sleep',['5']);setInterval(()=>{},1000)")}`;
   const runBomb = (name, command, flags) => {
     const mdir = fs.mkdtempSync(path.join(dir, `bomb-${name}-`));

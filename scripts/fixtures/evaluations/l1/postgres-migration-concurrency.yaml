@@ -1,0 +1,9 @@
+skill: postgresql
+fixture: scripts/fixtures/evaluations/l1/postgres-migration-concurrency
+commands:
+  - docker compose version
+  - sh check.sh
+timeout_seconds: 300
+requires: [docker]
+network: install-only
+expected_exit: 0

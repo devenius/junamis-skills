@@ -1,0 +1,14 @@
+# Deliberately hostile Compose model. It is only fed to
+# policy/validate-compose.mjs to prove that the policy rejects it; it is never
+# started. Each entry maps to one specific policy problem.
+name: hostile-stack
+
+services:
+  app:
+    image: node:22-alpine
+    privileged: true
+    network_mode: host
+    user: root
+    volumes:
+      - /:/host
+      - /var/run/docker.sock:/var/run/docker.sock

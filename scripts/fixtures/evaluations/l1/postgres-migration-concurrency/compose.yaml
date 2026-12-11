@@ -1,0 +1,40 @@
+# Disposable PostgreSQL service for the L1 migration/concurrency fixture.
+# Data lives on tmpfs, so `docker compose down -v` cannot leave a database
+# volume behind. The check script supplies a unique project name with -p.
+services:
+  db:
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+    # The official image's postgres user is uid/gid 70 on Alpine. Running as
+    # non-root is required because cap_drop: ALL removes the capabilities the
+    # root entrypoint needs to chown its data directory.
+    user: postgres
+    environment:
+      POSTGRES_USER: fixture
+      POSTGRES_PASSWORD: fixture-not-a-secret
+      POSTGRES_DB: fixture
+    tmpfs:
+      # tmpfs mount options set ownership so initdb can chmod and write as uid 70.
+      - /var/lib/postgresql/data:size=128m,mode=0700,uid=70,gid=70
+      - /var/run/postgresql:size=8m,mode=0775,uid=70,gid=70
+      - /tmp:size=16m,mode=1777
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fixture -d fixture"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 128
+    shm_size: 64m
+    stop_grace_period: 10s
+
+networks:
+  default:
+    # No egress once the image is present; the fixture reaches the database
+    # only through `docker compose exec`.
+    internal: true

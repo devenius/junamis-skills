@@ -56,3 +56,57 @@ Log paths are host-local under `/tmp/junamis-l1-runs`. The SHA-256 values are th
 - The L1 runner is not a complete sandbox: Docker is a privileged escape, `/tmp` may remain writable, credential hiding is best effort, and the fixture shares the runner's real UID.
 - The wheel-build fixture is blocked and has no manifest: this host lacks a PEP 517 backend and `ensurepip`. It is not claimed to pass.
 - The full gate (`pnpm check`) validates the repository, not these fixtures; the fixtures are exercised only by the opt-in L1 runner.
+
+# L1 Wave 2 evidence (Docker)
+
+Recorded 2026-12-11. Fixture revision: the B5 branch (this record is added in a follow-up commit; the tree hashes bind the content).
+
+## Full run
+
+Command: `node scripts/evaluation/l1-run.mjs --run --allow-network`.
+
+Result: `l1: all executed fixtures produced their expected exit (executed 17, unavailable 0)`.
+
+The three Docker fixtures declare `network: install-only` for image setup, so their logs record `network_enforced: false`, `network_mode: declared-open` and `docker_access: true`. The Docker daemon is outside every namespace and can reach the network and host; these fixtures are not network-isolated.
+
+## Wave 2 fixtures
+
+| Manifest | Skill | Fixture tree SHA-256 | Run 1 log SHA-256 | Run 2 log SHA-256 | Result |
+|---|---|---:|---|---|---|
+| `postgres-migration-concurrency.yaml` | `postgresql` | `61fe4ccd73d66e2432b724d2d6ce8c3cc7b0c4f682495f5fb5482e1ca79cd01c` | `0aef29257895ce370e350cc72c59d89d3fa2278a51757e9fc6f93b8c171aa9cb` | `f41b77392af02c42428f6bdd10c9cb31c9cb0dac4b45bfcf9afd12af9b7d73d6` | observed-success (both) |
+| `redis-cache-invalidation.yaml` | `redis` | `15a1ffef090298229dd9d4bdf6063725ee937caae4b7e511b645c4ef21acd201` | `0f6aa76ea71bdbabfc8502c419799779254be3199d1495982d7ec025992ef2b4` | `62a68bd7eff0e49340b37898d95d61da4a9e77e40142c4e22d080dcc56b16ebf` | observed-success (both) |
+| `container-lifecycle-policy.yaml` | `docker` | `0e9148a346e529207be685aaaa20034925073c69eb9cd03507ef78525256e81a` | `059b58a31da289b4360e1143fc7afd1596bb6143020ffc764cad89192d631704` | `aa69c76d88606ea9699c029de7a58c274a12bee743a982d14300c1120e1fc6c6` | observed-success (both) |
+
+Both runs used the identical fixture tree hashes above, so each revision has two passing runs. The full 17-manifest run was executed before the final race-test corrections; the three changed fixtures were then run twice on the final tree (hashes above), each observed-success. Logs are host-local and outside the repository (the two-run evidence set used `/home/agent/l1-b5-evidence`); the hashes are the durable record.
+
+## What each proves
+
+- **PostgreSQL migration/concurrency:** a failed migration rolls back version, rows, table and columns; FK/PK/unique/CHECK are enforced; two overlapping sessions inserting the same unique key produce exactly one winner; `EXPLAIN` uses the tenant/status index; teardown leaves no container, network or volume.
+- **Redis cache invalidation:** cache-aside fill/hit; update plus invalidation yields the new value; TTL is bounded; `SET NX EX` has exactly one winner and compare-and-delete releases only the owner; Query Engine TAG/NUMERIC search works and a hostile TAG does not broaden results; command stats show no `KEYS`/`SCAN` on the exercised path; no persistence files; teardown is clean.
+- **Container lifecycle/policy:** the image builds from a digest-pinned base, runs as UID 10001 with a read-only root and bounded tmpfs, dropped capabilities, no-new-privileges, memory/PID/CPU limits, no published host port and a healthy in-container probe; the policy checker accepts the good Compose file and rejects the hostile one (privileged, host network, root, `/:/host`, Docker socket); teardown removes the project's containers, networks, volumes and local images.
+
+## Mutation checks
+
+| Fixture | Mutation | Result | Provenance |
+|---|---|---|---|
+| postgres-migration-concurrency | Remove `BEGIN`/`COMMIT` from the failing migration | Fixture failed (`schema_version changed despite the failed migration`) | Fixture owner |
+| postgres-migration-concurrency | Remove the unique slug constraint | Fixture failed (duplicate accepted) | Fixture owner |
+| redis-cache-invalidation | Remove invalidation from the update path | 2 assertions failed | Fixture owner |
+| redis-cache-invalidation | Replace owner-checked lock release with plain `DEL` | 3 assertions failed | Fixture owner |
+| container-lifecycle-policy | Remove `cap_drop` | Fixture failed (`cap_drop does not include ALL`) | Fixture owner |
+| container-lifecycle-policy | Force the policy checker to accept the hostile file | Fixture failed (hostile file accepted) | Fixture owner |
+
+## Not proved
+
+- The image-pull path was not exercised: the pinned images were already present. A cold host needs network during the declared install-only phase.
+- Docker is a privileged dependency. The fixtures rely on unique project names and teardown assertions; the daemon can escape any namespace.
+- PostgreSQL and Redis are single containers: no replication, failover, pooling, eviction pressure or persistence/restore.
+- The Redis request path is simulated in shell; it is not a client library with pooling, timeouts or retries.
+- The Compose policy checker parses only the YAML subset used by the fixture; it is fixture policy, not a general linter or a security boundary.
+- `--wait` proves the declared healthcheck, not full application readiness.
+- The base image digest fixes content, not its vulnerability state.
+- The Compose policy checker validates explicit settings; a non-root image `USER` is verified at runtime, not statically.
+- Docker build work runs in the daemon and is outside the userspace resource monitor.
+- A missing pinned image produces a failed run, not an `unavailable` result: the runner has no image-capability check.
+- The manifests rely on runner-level resource limits; they do not declare `resource_limits` or `container` blocks.
+- Mutation results are owner-attested and were not independently reproduced by the orchestrator.

@@ -9,7 +9,8 @@ aggregation:
   formula: "(mean(R1..R6) / 4 * 12) + (mean(task criteria) / 4 * 12)"
 rounding: "Report to one decimal; round half-up."
 weighting: "Criteria are equally weighted within each half. A task criterion is worth 12/n points, so criterion count does not change the 24-point total."
-level_4_rule: "Level 4 must add a distinct behavior, adversarial condition or operational proof. Additional tests alone belong in evidence_required or the test-strength criterion."
+level_4_rule: "Level 4 must add a distinct behavior, adversarial condition or operational proof. Additional tests alone belong in evidence_required or the test-strength criterion. Accepted pre-experiment exceptions are listed in rubrics/README.md."
+overlap_rule: "When two criteria overlap, the more specific criterion owns the requirement; the other may claim only what its check actually asserts. Recorded exceptions are in rubrics/README.md."
 caps:
   critical_defect: 4
   must_pass_failed: 8

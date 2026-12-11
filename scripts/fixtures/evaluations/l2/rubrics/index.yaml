@@ -3,7 +3,7 @@ rubrics:
   - task: generic
     file: generic.yaml
     rubric_version: 1
-    sha256: 82d882a1b1fa325f7dd9b0269c00abdc7b5973b7d95457ae7f0fc074d29b4021
+    sha256: 07887f1ab2d601afeaa3a365e0a686371b4fd97851d562cd12eedff3fd97a060
   - task: EQ-T01
     file: EQ-T01.yaml
     rubric_version: 1

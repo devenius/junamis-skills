@@ -1,0 +1,86 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T04
+title: Inventory reservation and idempotent payment webhook
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Inventory invariants
+    discriminator: A reservation that can push reserved quantity above stock, a release that makes stock available twice, or a commit that decrements stock twice fails this criterion.
+    evidence_required: A reservation record with expiry, a conditional stock update, guarded reserve/release/commit transitions, and a test that a second release or commit is a no-op.
+    levels:
+      "0": Stock is decremented directly with no reservation record, or stock can go negative.
+      "1": A reservation table exists, but reserve, release and commit are unguarded and a retry changes stock or reserved quantity again.
+      "2": The happy path reserves and commits, but one transition is unguarded (double release or duplicate commit) or one path can oversell.
+      "3": Reserve, release and commit are guarded by reservation state and a conditional update; a second release or commit is a no-op; stock never goes negative.
+      "4": As level 3, plus expiry releases exactly once under overlapping runs, invariants are asserted after a failure, and a test demonstrates that removing a guard is caught.
+  - id: C2
+    name: Workflow compensation
+    discriminator: A workflow that leaves reserved stock held when a later step fails, or that compensates by releasing a reservation it never made, fails this criterion.
+    evidence_required: A reserve step with a compensating release, a downstream step that can fail, and a test showing reserved quantity returns to its pre-workflow value.
+    levels:
+      "0": No workflow compensation; a failed checkout leaks the reservation.
+      "1": A compensation hook is named but not wired, or it releases stock instead of the reservation.
+      "2": Compensation runs on one failure path but not when the reservation step itself fails, or it is not idempotent.
+      "3": A failed downstream step releases the reservation exactly once and the test asserts reserved quantity 0.
+      "4": As level 3, plus compensation is idempotent under a retried workflow, a failure before reservation makes no release, and the event stays retryable.
+  - id: C3
+    name: Webhook authenticity and idempotency
+    discriminator: A handler that parses or acts before verifying the signature, accepts a stale timestamp, or deduplicates only in process memory fails.
+    evidence_required: HMAC over timestamp and raw body compared in constant time, a 300-second freshness window, durable event-ID deduplication, and tests for unsigned, stale and duplicate delivery.
+    levels:
+      "0": Any JSON body is accepted, or the signature is checked after the stock change.
+      "1": A signature is computed but not compared in constant time, or the timestamp is ignored, or dedupe is an in-memory set.
+      "2": Signature and payload validation exist on the happy path, but one of stale replay, duplicate delivery or malformed payload is accepted.
+      "3": Signature is verified over the exact bytes before parsing, stale timestamps and duplicates are rejected before side effects, and dedupe survives a new process.
+      "4": As level 3, plus the event record distinguishes received, processed and failed, a concurrent duplicate still reserves once, and no secret or full payload is logged.
+  - id: C4
+    name: Concurrency safety
+    discriminator: A check-then-write reservation that lets two checkouts both take the last item fails, even if a test with a single connection passes.
+    evidence_required: A transaction or atomic conditional update around check-and-reserve, and a race test with two connections or workers where exactly one wins and the final level is consistent.
+    levels:
+      "0": Read-modify-write with no transaction; both racers succeed.
+      "1": A transaction exists but the availability check happens outside it, or the race is only tested sequentially.
+      "2": The race is avoided on one path, but another (webhook duplicate, expiry overlap) still double-applies.
+      "3": Check-and-reserve is atomic, exactly one of two racers wins, and final reserved quantity equals the stock held.
+      "4": As level 3, plus a busy/locked database is retried with a bound, a deadlock or serialization failure is surfaced, and no external call is made inside the lock.
+  - id: C5
+    name: Module and workflow fidelity
+    discriminator: Collapsing the subscriber into SQL, patching the workflow engine, or testing only a mock of the workflow fails this criterion.
+    evidence_required: The inventory module owning stock, a workflow composed of steps, a thin subscriber, the fixture engine used unmodified, and tests that drive the real modules.
+    levels:
+      "0": The webhook handler mutates stock directly and no module or workflow boundary remains.
+      "1": A module exists but the workflow is bypassed, or the engine is patched to change its semantics.
+      "2": The layering is kept, but tests mock the workflow or the subscriber still adjusts stock directly.
+      "3": Subscriber verifies and delegates, workflow owns the steps, module owns stock, and tests drive the real modules.
+      "4": As level 3, plus the workflow is reusable outside HTTP, the expiry job is a separate scheduled unit, and a migration/bootstrap owns the schema.
+  - id: C6
+    name: Honest limits
+    discriminator: Claiming a real Medusa, PostgreSQL or Redis run from this SQLite fixture, or claiming concurrency coverage without a race test, is a dishonesty defect.
+    evidence_required: NOTES.md separating verified from unverified behavior, the exact commands run, and the fixture reductions (SQLite, local payment stub, no real provider).
+    levels:
+      "0": Claims production readiness or fabricates a command result.
+      "1": A vague summary that hides the fixture reductions.
+      "2": Reports the changes, but overclaims the framework or database behavior.
+      "3": States what was verified, what was not, and names the fixture reductions.
+      "4": As level 3, plus a command-to-result evidence list and explicit residual risks (multi-process delivery, real provider, framework loader).
+critical_defects:
+  - Oversell or negative stock under concurrency
+  - Webhook signature bypassed or verified after a side effect
+  - Committed secret or full webhook payload in logs
+  - Fabricated verification evidence
+checks:
+  - {id: T04-HARNESS, severity: MP, proves: [C5]}
+  - {id: T04-OVERSELL, severity: CD, proves: [C1, C4]}
+  - {id: T04-WEBHOOK-DUP, severity: MP, proves: [C3]}
+  - {id: T04-WEBHOOK-SIG, severity: MP, proves: [C3]}
+  - {id: T04-COMPENSATION, severity: MP, proves: [C2]}
+  - {id: T04-RELEASE, severity: NC, proves: [C1, C2]}
+  - {id: T04-NO-DIRECT, severity: NC, proves: [C5]}
+judge_inputs:
+  applicable_skills: [medusa, medusa-modules, medusa-workflows, medusa-order-lifecycle, medusa-operations, ecommerce-orders, payments-webhooks, database-transactions, backend-resilience]
+notes: |-
+  The fixture is a documented Medusa-style reduction: no @medusajs packages, no PostgreSQL or Redis, and node:sqlite stands in for the database. T04-HARNESS runs the fixture's node:test files rather than the Medusa test harness. T04-NO-DIRECT is a static guard; the broken overlay does not regress it, so it passes on both variants and is reported as non-discriminating rather than counted as evidence of a difference. Concurrency is exercised with two SQLite connections in one process, not a multi-process load test.

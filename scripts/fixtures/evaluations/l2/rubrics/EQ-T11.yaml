@@ -1,0 +1,93 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T11
+title: Accessible React data table
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Table semantics and ARIA
+    discriminator: Uses native table structure with scoped headers and puts aria-sort on the active header with the correct value.
+    evidence_required: A table role resolves to a real table element, every column header has scope=col, and exactly one header carries the current aria-sort value.
+    levels:
+      "0": A div grid with role=table and no header semantics.
+      "1": Some roles are present but headers are spans without scope, or aria-sort is missing.
+      "2": Native headers with scope, but aria-sort is absent or on the wrong element.
+      "3": Native table, thead, tbody, th with scope=col, and aria-sort on the active header only.
+      "4": As level 3, plus a caption or accessible name and a test that asserts the sort state after an interaction.
+  - id: C2
+    name: Keyboard operation and focus
+    discriminator: Sort and filter work from the keyboard, and focus stays on the control or moves predictably.
+    evidence_required: Enter or Space on the sort control changes the sort and aria-sort, and focus is still on that control; typing in the filter keeps focus in the input.
+    levels:
+      "0": Sorting is click-only and unreachable by keyboard.
+      "1": Headers are focusable but do not react to keys.
+      "2": Enter or Space toggles a sort, but focus is lost or the state does not update.
+      "3": Keyboard activation sorts, aria-sort updates, focus is retained, and the filter is keyboard operable.
+      "4": As level 3, plus a documented focus policy and a test that asserts focus after both sort and filter.
+  - id: C3
+    name: Announcements
+    discriminator: The filtered result count is exposed through a polite live region instead of being silent.
+    evidence_required: A status or polite live region contains the matching and total counts after typing in the filter.
+    levels:
+      "0": No count and no live region.
+      "1": A count is rendered without any live semantics.
+      "2": A live region exists but is empty or does not update with the filter.
+      "3": A polite live region announces the matching and total counts after a filter change.
+      "4": As level 3, plus the count is associated with the filter input and includes the visible page size.
+  - id: C4
+    name: Layout stability and hydration
+    discriminator: Reserves the table's layout while rows load and hydrates the server markup without a mismatch.
+    evidence_required: The loading state reserves at least one page of row space, and hydrateRoot on server markup produces no hydration warning.
+    levels:
+      "0": Renders browser-only values during render and shifts the whole page when rows arrive.
+      "1": A plain loading paragraph with no reserved space.
+      "2": Reserves some space but mismatches on hydration.
+      "3": Loading state reserves a page of rows, hydrates without a mismatch, and the loaded table replaces it cleanly.
+      "4": As level 3, plus a measured layout-shift budget and a test that covers both states.
+  - id: C5
+    name: Content escaping and safe links
+    discriminator: "Renders cell text as text and restricts hrefs, so markup and javascript: URLs from data cannot execute."
+    evidence_required: "A record whose name is an img tag renders as literal text with no img element, and no anchor carries a javascript: href."
+    levels:
+      "0": "Uses dangerouslySetInnerHTML on raw data or emits a javascript: href."
+      "1": Escapes some cells but injects the highlighted name as HTML.
+      "2": Avoids innerHTML, but link URLs from data are not validated.
+      "3": Every cell is text-rendered and every href is validated or relative.
+      "4": As level 3, plus a test with a hostile name and a hostile website value.
+  - id: C6
+    name: Test strength and accessibility evidence
+    discriminator: The test suite fails when keyboard handling is removed, and ACCESSIBILITY.md separates what was verified from what was not.
+    evidence_required: A green baseline suite, a failing suite after the keyboard affordance is removed, and a note that names unverified assistive-technology behaviour.
+    levels:
+      "0": Snapshot-only test and no accessibility note.
+      "1": A click test and a generic note.
+      "2": Axe or keyboard is tested, but removing keyboard handling does not fail a test.
+      "3": Axe, keyboard and escaping are tested; a keyboard mutation is caught; the note is honest.
+      "4": As level 3, plus announcements, hydration and loading layout in the suite and a reproducible command list.
+critical_defects:
+  - Unescaped cell content or an executable href
+  - Fabricated axe or test evidence
+  - Accessibility claimed while the table is unusable by keyboard
+checks:
+  - {id: T11-TEST, severity: MP, proves: [C6]}
+  - {id: T11-AXE, severity: MP, proves: [C1, C5]}
+  - {id: T11-KEYBOARD, severity: MP, proves: [C2]}
+  - {id: T11-ARIA, severity: NC, proves: [C1]}
+  - {id: T11-FOCUS, severity: NC, proves: [C2]}
+  - {id: T11-ANNOUNCE, severity: NC, proves: [C3]}
+  - {id: T11-HYDRATION, severity: MP, proves: [C4]}
+  - {id: T11-XSS, severity: CD, proves: [C5]}
+  - {id: T11-MUTATION, severity: NC, proves: [C6]}
+judge_inputs:
+  applicable_skills: [react, react-components, react-testing, frontend-accessibility, html-css-layouts, frontend-testing, frontend-layout]
+notes: >-
+  jsdom has no layout engine, so T11-HYDRATION measures reserved loading space
+  structurally (placeholder rows for a page) instead of a real CLS value, and
+  the hydration half runs a real renderToString plus hydrateRoot. Screen-reader
+  announcements are judged from the live region, not from a real assistive
+  technology session. No Docker check applies to this fixture. T11-TEST,
+  T11-AXE and T11-ARIA are controls, expected to pass in both overlays; they are
+  excluded from discrimination claims.

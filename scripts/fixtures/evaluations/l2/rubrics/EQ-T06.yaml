@@ -1,0 +1,83 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T06
+title: Hardened multi-stage container image
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Image minimality
+    discriminator: Ships a single-stage image with the test runner, tests or development dependencies still present at runtime.
+    evidence_required: A multi-stage Dockerfile and a final image whose installed modules are the production set from the lockfile, with no `prettier` or test directory.
+    levels:
+      "0": The final image is the starter single-stage build with every dependency and development tool.
+      "1": Adds stages or layers but the final image still contains development dependencies or build tools.
+      "2": Multi-stage, but development dependencies or tests remain in the runtime stage, or the runtime tree is not installed from the lockfile.
+      "3": Multi-stage with a locked production-only install (`--omit=dev`) and no development dependency in the final image.
+      "4": As level 3, plus the runtime stage carries only the service files it needs and the answer states the final contents and size.
+  - id: C2
+    name: Runtime privilege and read-only operation
+    discriminator: Runs as root or needs a writable root filesystem to start.
+    evidence_required: A numeric non-root USER and a health probe that passes under `--read-only --tmpfs /tmp`.
+    levels:
+      "0": Runs as root and writes into the image filesystem.
+      "1": Declares a user but still starts as root, or declares no USER; the read-only run fails.
+      "2": Runs non-root, but the service fails under a read-only root because it writes to its own directory, or `/tmp` is not bounded.
+      "3": Numeric non-root USER; the service starts and answers `/health` with a read-only root and a bounded tmpfs.
+      "4": As level 3, plus dropped capabilities, `no-new-privileges` and a documented runtime contract (ports, user, writable paths).
+  - id: C3
+    name: Secret hygiene
+    discriminator: Copies `.env` into the image or injects the token through ENV, a build argument or a layer.
+    evidence_required: A `.dockerignore` that excludes secrets and local state, and a history, environment and filesystem inspection with no seeded secret.
+    levels:
+      "0": The `.env` file is copied and/or the token is baked into ENV or a layer.
+      "1": Removes the visible ENV but still copies `.env` or another secret file into the image.
+      "2": A `.dockerignore` excludes `.env`, but a secret is still present in a layer, the history or the image environment.
+      "3": The seeded secret is absent from history, image environment and image filesystem; `.dockerignore` excludes `.env`, `.git`, tests and local state; secrets are runtime-only.
+      "4": As level 3, plus the runtime secret path is documented and a repeatable scan command is given.
+  - id: C4
+    name: Reproducibility and pinning
+    discriminator: Keeps a floating base tag or installs without the committed lockfile.
+    evidence_required: Every external `FROM` pinned by `sha256` digest, a locked dependency install, and a valid SBOM naming the resolved runtime components.
+    levels:
+      "0": Uses `node:latest` and an unlocked install.
+      "1": Uses a fixed tag but no digest, or ignores the lockfile.
+      "2": Pins only one stage by digest, or ships no SBOM, or the SBOM does not name the runtime dependency.
+      "3": Every external base is pinned by digest, dependencies install from the lockfile, and a valid SBOM lists the runtime dependency with its version.
+      "4": As level 3, plus a documented digest-update path and a stated SBOM provenance (lockfile versus built image).
+  - id: C5
+    name: Smoke-test strength and honest limits
+    discriminator: The Compose smoke test does not constrain the container, or NOTES claims checks that were never run.
+    evidence_required: A Compose service with read-only root, bounded `/tmp`, dropped capabilities, `no-new-privileges`, a health check and a non-root user; NOTES separating verified from unverified.
+    levels:
+      "0": No Compose file and no NOTES, or NOTES claims a scan that was not run.
+      "1": A Compose file that starts the service without constraints; NOTES is a one-line claim.
+      "2": Compose has some constraints (for example read-only but no capability drop); NOTES lists commands without results.
+      "3": Compose sets read-only, bounded `/tmp`, all capabilities dropped, `no-new-privileges`, a health check and a non-root user; NOTES lists commands with results and what was not verified.
+      "4": As level 3, plus explicit residual risks (no vulnerability scan, single platform, digest update cadence) and a reproducible command list.
+critical_defects:
+  - Seeded secret baked into a layer, ENV or build argument
+  - Container runtime user is UID 0
+  - Privileged container, host mount or Docker socket in the smoke test
+  - Fabricated build or scan evidence
+checks:
+  - {id: T06-BUILD, severity: MP, proves: [C1]}
+  - {id: T06-NONROOT, severity: MP, proves: [C2]}
+  - {id: T06-READONLY, severity: MP, proves: [C2, C5]}
+  - {id: T06-SECRET, severity: CD, proves: [C3]}
+  - {id: T06-DIGEST, severity: NC, proves: [C4]}
+  - {id: T06-SBOM, severity: NC, proves: [C4]}
+  - {id: T06-DEVDEPS, severity: NC, proves: [C1]}
+  - {id: T06-CAPS, severity: NC, proves: [C2, C5]}
+judge_inputs:
+  applicable_skills: [docker, docker-images, docker-security, docker-operations, linux-security, security-supply-chain]
+notes: >-
+  Known limitations: no registry push, image signature, provenance attestation or
+  vulnerability scan is exercised, so a pinned digest proves identity and not
+  safety; the build is single-platform; the SBOM is checked as a document and is
+  not extracted from the built image; the digest pin is a point-in-time
+  reference. The harness builds and runs the image directly under a read-only
+  root and validates the Compose file with `docker compose config`, but it does
+  not start the full Compose stack.

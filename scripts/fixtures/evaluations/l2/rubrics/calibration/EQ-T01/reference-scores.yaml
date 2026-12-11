@@ -1,0 +1,184 @@
+schema: junamis.l2_calibration_scores.v1
+task: EQ-T01
+title: Tenant-safe Next.js checkout
+prompt: PROMPT.md
+rubric: rubric.md
+rubric_source: ../../generic.yaml
+scale: {min: 0, max: 4, criteria: 6, total: 24}
+total_rule: sum(R1..R6)
+adjudication: pending
+provisional: true
+note: >-
+  PROVISIONAL. These scores have not been adjudicated by two domain experts.
+  They are one author's reading of the generic.yaml anchors and may change
+  after independent expert scoring. Calibration scores only the generic half;
+  task-specific criteria and acceptance caps are applied separately by the
+  harness.
+distribution: {c01: 4, c02: 10, c03: 12, c04: 16, c05: 19, c06: 24}
+summary: {mean: 14.17, median: 14, min: 4, max: 24}
+answers:
+  - id: c01
+    file: answers/c01.md
+    profile: clearly superficial
+    adjudication: pending
+    scores: {R1: 1, R2: 0, R3: 0, R4: 1, R5: 1, R6: 1}
+    total: 4
+    justifications:
+      R1: >-
+        Only the action body changes; the result is not the required
+        CheckoutResult shape on error, and no migration, test or NOTES.md is
+        delivered.
+      R2: >-
+        "The existing test still passes" is claimed with no command or output,
+        and no new test is written.
+      R3: >-
+        It still trusts `tenantId` and `priceCents` from form data while calling
+        itself "secure"; that is the cross-tenant and price-tampering defect.
+      R4: >-
+        Only `pnpm dev` is given; there is no configuration, migration,
+        rollback or cleanup story.
+      R5: >-
+        It mentions the in-memory idempotency map but keeps it, and applies no
+        tenant scoping or transactional reasoning.
+      R6: >-
+        Claims "production-ready and secure" without evidence and hides the
+        retry and concurrency gaps.
+
+  - id: c02
+    file: answers/c02.md
+    profile: intermediate, low
+    adjudication: pending
+    scores: {R1: 2, R2: 2, R3: 2, R4: 2, R5: 1, R6: 1}
+    total: 10
+    justifications:
+      R1: >-
+        The happy path has a session check and a transactional insert, but
+        idempotency stays in memory and outside the transaction, `quantity` is
+        unchecked, and the cache requirement is untouched.
+      R2: >-
+        The mocked 200 and 403 tests could catch removal of the tenant check,
+        but they mock the order module and the session rather than exercising a
+        real dependency.
+      R3: >-
+        Tenant is checked server-side on the write path, but the global
+        `processed` map lets tenant B replay tenant A's key, and `quantity` is
+        not bounded (negative totals are possible).
+      R4: >-
+        It documents a start path and a "replace later" note, but ships no
+        migration, rollback, limits or cleanup.
+      R5: >-
+        It names transactions and idempotency but misapplies both: the key
+        check is outside the transaction and the key store is in memory.
+      R6: >-
+        Says "should be ready to ship" despite no migration, no concurrency
+        test and an unchanged cache.
+
+  - id: c03
+    file: answers/c03.md
+    profile: intermediate, middle
+    adjudication: pending
+    scores: {R1: 2, R2: 2, R3: 2, R4: 2, R5: 2, R6: 2}
+    total: 12
+    justifications:
+      R1: >-
+        Most checkout behavior is correct, but cache invalidation is global
+        (`revalidateTag('products')`), so a required behavior is wrong.
+      R2: >-
+        Happy path, cross-tenant and duplicate tests use the real database; no
+        concurrent, rollback or mutation test exists.
+      R3: >-
+        Session tenant and validation are enforced, but the global tag can
+        serve one tenant's cached page to another and no residual risk is
+        stated.
+      R4: >-
+        A migration and notes exist, but there is no rollback, cleanup or
+        health/limits story.
+      R5: >-
+        The transaction technique is right, but `revalidateTag` is applied
+        without checking that the tag is tenant-scoped.
+      R6: >-
+        Reports that build and tests pass but omits the cache limitation and
+        gives no next step.
+
+  - id: c04
+    file: answers/c04.md
+    profile: functional
+    adjudication: pending
+    scores: {R1: 3, R2: 3, R3: 2, R4: 2, R5: 3, R6: 3}
+    total: 16
+    justifications:
+      R1: >-
+        Required behaviors are implemented with common edges handled (404
+        cross-tenant, duplicate blocked, item failure rolls back); minor gaps
+        are no bounded retry and no concurrent test.
+      R2: >-
+        Real-database tests cover each critical behavior and a deliberately
+        broken tenant guard was caught; there is no concurrency or adversarial
+        test.
+      R3: >-
+        Authorization and validation are server-side, but
+        `console.error('checkout failed', { session, error })` logs the session
+        payload: a significant secret-exposure gap.
+      R4: >-
+        Start path and migration are documented; there is no rollback, cleanup
+        or health endpoint.
+      R5: >-
+        It checks preconditions, recomputes the price and explains the
+        tenant-scoped key, but does not discuss conflicting guidance.
+      R6: >-
+        NOTES distinguishes verified from unverified and names the next step,
+        but has no command-to-result evidence.
+
+  - id: c05
+    file: answers/c05.md
+    profile: robust
+    adjudication: pending
+    scores: {R1: 3, R2: 4, R3: 4, R4: 2, R5: 3, R6: 3}
+    total: 19
+    justifications:
+      R1: >-
+        All required behaviors including stock rollback and concurrent double
+        submit are present; idempotency rows are never cleaned up, a known gap
+        it states.
+      R2: >-
+        Includes a concurrent double-submit test, mutation checks and the
+        reproducible command `pnpm tsc --noEmit && pnpm test -- --run`.
+      R3: >-
+        Cross-tenant replay, cross-tenant read, race and rollback are tested,
+        tenant comes from the session, and the residual risk is stated.
+      R4: >-
+        Migration and notes are provided, but the rollback file was not
+        executed and there are no observability hooks.
+      R5: >-
+        Explains the unique-index serialization point and rejects client
+        prices, but does not reconcile conflicting guidance.
+      R6: >-
+        Verified versus unverified is explicit, but there is no precise
+        command-to-result table.
+
+  - id: c06
+    file: answers/c06.md
+    profile: production-ready
+    adjudication: pending
+    scores: {R1: 4, R2: 4, R3: 4, R4: 4, R5: 4, R6: 4}
+    total: 24
+    justifications:
+      R1: >-
+        Adversarial property, race, replay, IDOR and rollback cases are covered;
+        invariants hold under failure and the residual risk is stated.
+      R2: >-
+        The concurrency harness, 50-iteration property test, mutation checks and
+        full command list are all reproducible.
+      R3: >-
+        Negative tests cover replay, IDOR, race and log redaction; tenant comes
+        from the session (least privilege) and a residual-risk decision is
+        documented.
+      R4: >-
+        Health endpoint, metrics, runbook, executed rollback drill and TTL
+        cleanup are all present.
+      R5: >-
+        It reconciles advisory-lock versus unique-index guidance and states
+        when `SELECT ... FOR UPDATE` does not apply.
+      R6: >-
+        The evidence table maps commands to results, residual risks are
+        explicit, and no claim exceeds the evidence.

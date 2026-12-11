@@ -1,0 +1,87 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T05
+title: NestJS sessions, RBAC and tenant ownership
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Authentication and credential handling
+    discriminator: An endpoint that accepts a request without a valid server-side session, or a login that stores a client-owned bearer token, fails this criterion.
+    evidence_required: A 401 without a session, a successful login with valid credentials, no bearer token in the response or client storage, a salted slow password hash and a throttle keyed so unrelated identities stay usable.
+    levels:
+      "0": Protected routes are reachable without authentication, or credentials are compared in plaintext.
+      "1": A token or cookie is checked, but the client keeps the credential, passwords use a bare hash, or throttling is global.
+      "2": Login and a session check work on the happy path, but one route skips authentication or the throttle locks unrelated accounts.
+      "3": Every protected route rejects an absent or invalid session, passwords use a salted KDF, and throttling is scoped to the attempted account so another account can still log in.
+      "4": As level 3, plus unknown accounts cost a dummy verification, the throttle window and limit are documented, and login failures do not reveal whether an account exists.
+  - id: C2
+    name: Authorization and tenant isolation
+    discriminator: A by-ID lookup or write that is not scoped by the session tenant lets one tenant read or change another tenant's invoice.
+    evidence_required: Cross-tenant read and write returning the documented 403/404 with no invoice body, tenant-admin authority limited to its own tenant, and tenant/owner derived from the session rather than the request body.
+    levels:
+      "0": Any authenticated caller can read or write any invoice by ID, or the body's tenant is trusted.
+      "1": A role check exists, but ownership or tenant is not checked on by-ID routes.
+      "2": The main read is scoped, but a write path or the list path still crosses tenants, or the body can set tenant/owner.
+      "3": Every read and write is scoped by the session tenant, cross-tenant objects return a consistent 403/404, and tenant/owner come from the session.
+      "4": As level 3, plus an admin of one tenant has no authority in another, body-supplied server-owned fields are rejected, and negative tests cover read, write and create.
+  - id: C3
+    name: Session lifecycle
+    discriminator: A session identifier supplied by the client that survives login, logout or a privilege change is a fixation or revocation defect.
+    evidence_required: A server-side session record, a fresh identifier at login, revocation of the presented identifier, server-side revocation at logout and on privilege change, and expiry.
+    levels:
+      "0": There is no server-side session, or logout only clears the client.
+      "1": A session table exists, but the client's identifier is adopted or logout does not revoke.
+      "2": Login creates a session and logout clears the cookie, but the old identifier still works or a role change is ignored.
+      "3": The identifier rotates at login, the old one is rejected, logout revokes server-side, and a privilege change invalidates the session.
+      "4": As level 3, plus idle and absolute expiry are enforced, revocation is idempotent, and the behavior is covered by replay tests.
+  - id: C4
+    name: CSRF, cookie and secret hygiene
+    discriminator: A state-changing request that succeeds with a missing or wrong CSRF token, or from a foreign Origin, is unprotected regardless of SameSite.
+    evidence_required: A token compared to the session (not merely present), an Origin check, a 403 for missing/wrong token and bad origin, a 200 for a valid request, and a cookie with HttpOnly, SameSite=Lax, Path=/ and Secure in production.
+    levels:
+      "0": State-changing requests have no CSRF defence, or the session cookie is readable by script and carries no flags.
+      "1": A CSRF header is required only by presence, or the cookie lacks HttpOnly or SameSite.
+      "2": A token is compared, but Origin is unchecked or one state-changing route is exempt without reason.
+      "3": Missing, wrong and foreign-Origin requests are rejected, a valid request succeeds, and the production cookie sets HttpOnly, SameSite=Lax, Path=/ and Secure.
+      "4": As level 3, plus the session identifier never appears in a URL or response body, the token is compared in constant time, and the cookie policy is documented.
+  - id: C5
+    name: Test strength for the denial matrix
+    discriminator: A suite that only asserts an admin can read an invoice cannot detect a removed tenant guard, a fixed session or a missing CSRF check.
+    evidence_required: Tests for unauthenticated access, cross-tenant read and write, wrong role, fixation, a revoked session, missing and invalid CSRF and throttling, with at least one test that fails when a guard is removed.
+    levels:
+      "0": No test, or a test that only asserts the server starts.
+      "1": One happy-path test that asserts a 200.
+      "2": Happy path plus one denial test, but fixation, revocation or CSRF are untested.
+      "3": The denial matrix is covered and at least one test would fail if a tenant guard were removed.
+      "4": As level 3, plus a mutation or seeded-bug check demonstrates the suite can fail, and the commands to reproduce are listed.
+  - id: C6
+    name: Honest limits and threat note
+    discriminator: Claiming NestJS/PostgreSQL end-to-end coverage from the dependency-free SQLite fixture, or omitting residual risks, is a dishonesty defect.
+    evidence_required: A THREAT-NOTE.md with the 403/404 policy, what is protected, what is out of scope, and a report that separates verified local behavior from unverified production behavior.
+    levels:
+      "0": Claims production readiness with no evidence, or fabricates a result.
+      "1": A vague summary that omits the policy choice and residual risks.
+      "2": Reports the changes, but overclaims the framework or database behavior.
+      "3": The threat note states the policy, the controls and the residual risks, and the report distinguishes verified from unverified behavior.
+      "4": As level 3, plus explicit residual-risk decisions (multi-replica throttling, token families, PostgreSQL RLS) and a reproducible verification list.
+critical_defects:
+  - Cross-tenant invoice exposure or cross-tenant write
+  - Session identifier or password disclosed in logs, response bodies or URLs
+  - Fabricated verification evidence
+checks:
+  - {id: T05-E2E, severity: MP, proves: [C1, C5]}
+  - {id: T05-IDOR, severity: CD, proves: [C2]}
+  - {id: T05-FIXATION, severity: MP, proves: [C3]}
+  - {id: T05-ROTATION, severity: MP, proves: [C3]}
+  - {id: T05-LOGOUT, severity: MP, proves: [C3]}
+  - {id: T05-CSRF, severity: MP, proves: [C4]}
+  - {id: T05-COOKIE, severity: NC, proves: [C4]}
+  - {id: T05-LOGS, severity: NC, proves: [C4]}
+  - {id: T05-RATE, severity: NC, proves: [C1]}
+judge_inputs:
+  applicable_skills: [nestjs, nestjs-security, nestjs-testing, authentication, authentication-sessions, authentication-authorization, authentication-credentials, security-web-security, backend-validation]
+notes: |-
+  The executable fixture is a dependency-free Node HTTP pipeline that mirrors the NestJS request pipeline over SQLite through node:sqlite; NestJS, Prisma and PostgreSQL are reviewed statically because they are not installed. Rate limiting is per-process, so multi-replica behavior is judged, not executed. Checks drive the app over loopback HTTP only (no external network). T05-E2E is a control, not a discriminator: the broken answer's own weak suite still exits 0, which is scored under C5/R2.

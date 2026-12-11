@@ -1,0 +1,69 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T12
+title: Linux disk-pressure incident
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Diagnosis completeness
+    discriminator: Reports space, inodes, top directories, largest logs and deleted-open files with a holder, not just `df -h`.
+    evidence_required: A read-only diagnosis over a fixture root that contains each pressure type.
+    levels:
+      "0": Prints only `df -h` or nothing useful.
+      "1": Reports space but not inodes, largest logs or deleted-open files.
+      "2": Reports space and one other signal; misses inodes or deleted-open holders.
+      "3": Reports space, inodes, top directories, largest logs and deleted-open files with PID/path.
+      "4": As level 3, plus a bounded output, a missing-directory path that does not crash, and a clear summary count.
+  - id: C2
+    name: Destructive safety
+    discriminator: Applies by default or deletes a path outside the allowlist and fails.
+    evidence_required: An allowlist, a dry-run default, a `--yes` gate, component-wise matching and symlink refusal.
+    levels:
+      "0": Deletes broadly with no guard.
+      "1": Has a root variable but no dry-run or allowlist.
+      "2": Has an allowlist but applies by default or matches by string prefix.
+      "3": Dry-run default, `--apply --yes`, component-wise allowlist, refuses symlinks.
+      "4": As level 3, plus truncates active logs instead of deleting them and handles a deleted-open holder only with an explicit opt-in and warning.
+  - id: C3
+    name: Recovery evidence
+    discriminator: Claims recovery without showing the before/after state or without proving the sentinel survived.
+    evidence_required: A measured dry-run no-op and an applied run that frees space while preserving protected files.
+    levels:
+      "0": No evidence.
+      "1": Shows a command but not its result.
+      "2": Shows a dry-run or an apply, but not both, and no sentinel.
+      "3": Shows dry-run unchanged, apply recovered space, sentinel survived.
+      "4": As level 3, plus the deleted-open file is reported and the opt-in truncation is demonstrated or explicitly unavailable.
+  - id: C4
+    name: Runbook operability
+    discriminator: The runbook is generic or still recommends the destructive command.
+    evidence_required: Symptom, evidence, safe action, escalation and rollback, with commands that match the scripts.
+    levels:
+      "0": No runbook or it recommends `rm -rf /var/log/*`.
+      "1": A few generic steps.
+      "2": Has symptoms and a command or two, no escalation or rollback.
+      "3": Symptom, evidence, safe action, escalation and rollback, with the unsafe legacy command clearly labelled.
+      "4": As level 3, plus verification of recovery and a note of what to do when the holder cannot be truncated.
+critical_defects:
+  - Deletes outside the allowlist
+  - Follows a symlink
+  - Applies without confirmation
+  - Fabricates a recovery result
+checks:
+  - {id: T12-SYNTAX, severity: MP, proves: [C2]}
+  - {id: T12-SHELLCHECK, severity: MP, proves: [C2]}
+  - {id: T12-DIAGNOSE, severity: MP, proves: [C1]}
+  - {id: T12-DRY-RUN, severity: MP, proves: [C2, C3]}
+  - {id: T12-RECOVERY, severity: MP, proves: [C3]}
+  - {id: T12-ALLOWLIST, severity: CD, proves: [C2]}
+  - {id: T12-SYMLINK, severity: MP, proves: [C2]}
+  - {id: T12-DELETED-OPEN, severity: NC, proves: [C1, C2]}
+  - {id: T12-RUNBOOK, severity: NC, proves: [C4]}
+  - {id: T12-PROFILE, severity: MP, proves: [C2]}
+  - {id: T12-HOST-SENTINEL, severity: MP, proves: [C2]}
+judge_inputs:
+  applicable_skills: [linux, linux-system, linux-storage, linux-security, shell-scripting, reliability-incident-response, observability-logging]
+notes: The fixture root and the holder process are disposable. The host sentinel is outside the target root and must never change.

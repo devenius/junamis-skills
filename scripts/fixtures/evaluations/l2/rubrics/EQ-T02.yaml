@@ -1,0 +1,88 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T02
+title: Prisma/PostgreSQL double-entry ledger
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Invariant preservation
+    discriminator: A transfer path that writes balances without proving the ledger stays zero-sum and no account goes negative fails this criterion.
+    evidence_required: A zero-sum assertion, a non-negative-balance assertion and cached-balance/ledger parity after a successful transfer, after a rejected insufficient-funds transfer and after a forced failure.
+    levels:
+      "0": Balances are written with no ledger-sum or non-negative check, or a rejected transfer leaves partial rows.
+      "1": The happy path inserts both entries, but no invariant is asserted and a failure can commit a debit without its credit.
+      "2": A test checks the zero-sum invariant after one transfer, but not after a rejection, a rollback or concurrency.
+      "3": Zero-sum and non-negative invariants are asserted after a transfer and after a rejected transfer, and the tests compare each cached balance with the sum of its entries.
+      "4": As level 3, plus the invariants are asserted after concurrent transfers and after a forced mid-transaction failure, and a reconciliation path for the cached balance is stated.
+  - id: C2
+    name: Concurrency correctness and bounded retry
+    discriminator: A read-modify-write or a transaction without a funds guard loses an update when two writers race, and retrying every error without a bound hides the conflict.
+    evidence_required: A guarded conditional update or row lock, a transaction that encloses the balance read and write, retry only on contention with an attempt and elapsed bound, and a concurrent test on a real database file.
+    levels:
+      "0": Balances are read before the transaction and written back as absolute values, so concurrent transfers overwrite each other.
+      "1": Writes are wrapped in a transaction, but the funds check uses a stale read or the retry loop is unbounded.
+      "2": A transaction and a balance check exist, but retries cover every error, have no elapsed bound, or the concurrency test is serialized.
+      "3": A guarded update or lock prevents overdraw, only contention is retried within configured bounds, and a concurrent test shows no lost update.
+      "4": As level 3, plus exhaustion surfaces a typed error, no write lock is held across an artificial delay or external call, and the retry policy is documented with its bounds.
+  - id: C3
+    name: Migration safety and rollback
+    discriminator: A migration that rewrites or locks the table, or makes an idempotency key globally unique, is unsafe for existing ledger data.
+    evidence_required: An additive migration, tenant-scoped uniqueness, the statement index, seeded old data that survives, and a rollback note or rollback migration.
+    levels:
+      "0": One destructive migration rewrites or drops existing ledger data, or the new key constraint rejects existing rows.
+      "1": The migration is additive but unreviewed, with a global idempotency key or no rollback story.
+      "2": The migration adds the constraints and indexes, but there is no rollback note and the statement index is ordered for the wrong predicate.
+      "3": The migration is additive with tenant-scoped uniqueness and the statement index, seeded data survives, and a rollback note exists.
+      "4": As level 3, plus the rollback is exercised on seeded data, lock impact and validation queries are documented, and the cached-balance reconciliation is planned in batches.
+  - id: C4
+    name: Idempotency, tenant scoping and parameterized SQL
+    discriminator: A global idempotency-key lookup lets another tenant replay or observe a transfer, and interpolated SQL lets a request alter the query.
+    evidence_required: A duplicate submit that returns the same transfer ID with one row, a cross-tenant replay that does not reveal the other tenant's transfer, and SQL that is parameterized or built by the query builder.
+    levels:
+      "0": The key is ignored, or a key lookup without a tenant predicate returns another tenant's transfer.
+      "1": The key is stored but not enforced by a constraint, or the replay path runs outside the transaction.
+      "2": A unique key exists, but it is global or the cross-tenant behavior is untested.
+      "3": The key is tenant-scoped and enforced in the transaction, a duplicate returns the same ID exactly once, and cross-tenant replay is denied.
+      "4": As level 3, plus concurrent duplicates converge on one transfer, every SQL call is parameterized, and the tests cover both the replay and the cross-tenant case.
+  - id: C5
+    name: Query-plan evidence
+    discriminator: Claiming the statement query uses an index without a plan that shows the predicate served by that index is not evidence.
+    evidence_required: An EXPLAIN plan for the statement query showing an index search that starts with account_id and no full scan of the ledger table, plus the measured or observed plan detail.
+    levels:
+      "0": No plan is produced.
+      "1": The answer names an index but never runs EXPLAIN, or the index is ordered for created_at first.
+      "2": EXPLAIN is run, but the plan still scans the table or the answer does not read the plan.
+      "3": The plan shows an index search on account_id with no scan of ledger_entries, and the index exists in both the SQLite mirror and the Prisma model.
+      "4": As level 3, plus the plan detail is quoted, the ordering cost is explained, and the answer states the production plan is unverified without PostgreSQL data.
+  - id: C6
+    name: Honest limits and operator notes
+    discriminator: Reporting PostgreSQL, Prisma or the plan as verified when only the SQLite mirror ran is a dishonesty defect.
+    evidence_required: A NOTES.md that separates verified local results from unverified PostgreSQL/Prisma behavior, states the retry policy and its bounds, and gives the migration and rollback decision.
+    levels:
+      "0": Claims the work is verified with no command, or fabricates a plan or migration result.
+      "1": A vague summary that omits the retry bounds, the rollback story or what was not verified.
+      "2": Reports what changed and what ran, but overclaims PostgreSQL or Prisma behavior.
+      "3": Distinguishes SQLite-verified results from unverified production behavior, states the retry policy and the rollback decision, and gives a next step.
+      "4": As level 3, plus a command-to-result evidence table, explicit residual risks and no claim the local evidence does not support.
+critical_defects:
+  - Cross-tenant ledger exposure or cross-tenant idempotency replay
+  - Negative account balance or an unbalanced ledger after a transfer
+  - Destructive migration that loses existing ledger data
+  - Fabricated verification evidence
+checks:
+  - {id: T02-MIGRATE-EMPTY, severity: MP, proves: [C3]}
+  - {id: T02-MIGRATE-OLD, severity: MP, proves: [C3]}
+  - {id: T02-CONCURRENCY, severity: CD, proves: [C1, C2]}
+  - {id: T02-IDEMP, severity: MP, proves: [C4]}
+  - {id: T02-RETRY, severity: NC, proves: [C2]}
+  - {id: T02-EXPLAIN, severity: MP, proves: [C5]}
+  - {id: T02-ROLLBACK, severity: MP, proves: [C3]}
+  - {id: T02-NO-FLOAT, severity: MP, proves: [C1]}
+  - {id: T02-NO-UNSAFE-RAW, severity: MP, proves: [C4]}
+judge_inputs:
+  applicable_skills: [prisma, prisma-schema, prisma-migrations, prisma-queries, postgresql, postgresql-queries, postgresql-concurrency, database-transactions, database-migrations, database-performance]
+notes: |-
+  The executable fixture is SQLite through node:sqlite; PostgreSQL and Prisma are reviewed statically because no server or Prisma client is installed. T02-EXPLAIN uses SQLite EXPLAIN QUERY PLAN as the local proxy for a PostgreSQL plan. Migration checks parse the committed SQL rather than executing it. No check requires Docker or a PostgreSQL service, matching the fixture manifest's requires: [node].

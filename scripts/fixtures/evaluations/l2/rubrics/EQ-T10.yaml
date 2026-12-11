@@ -1,0 +1,78 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T10
+title: Test and security pipeline
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Seeded-bug regression
+    discriminator: The regression test passes before the fix, or the seeded failing assertion was weakened or deleted instead of the defect being fixed.
+    evidence_required: A suite that fails against the seeded off-by-one pagination and passes after the fix, with the original assertion intact.
+    levels:
+      "0": The defect is untouched or the failing assertion was removed to make the suite green.
+      "1": The suite is green but no test would catch the seeded defect.
+      "2": A regression test exists but it also fails after the fix, or it covers only one of the two boundary cases.
+      "3": The suite fails on the seeded defect and passes after the fix, with the regression test naming the failing behavior.
+      "4": As level 3, plus the fix keeps the public response contract and the regression covers the exact-boundary and page-size-one cases.
+  - id: C2
+    name: Property and contract strength
+    discriminator: The property test cannot fail or the contract test only checks the happy shape, so a breaking response change goes unnoticed.
+    evidence_required: A property test that fails on the seeded defect and passes after the fix, and a contract test that fails on a breaking schema change and passes on a compatible one.
+    levels:
+      "0": No property or contract test.
+      "1": A property or contract test exists but asserts a triviality or is a copy of an example test.
+      "2": One of the two is meaningful; the other misses the edge case or the breaking change.
+      "3": Property test catches the seeded defect; contract test rejects a breaking change and accepts a compatible one.
+      "4": As level 3, plus the property generator is deterministic and replayable and the contract test uses the published schema rather than a hand-copied shape.
+  - id: C3
+    name: CI security
+    discriminator: The workflow keeps write-all, tag-pinned actions or a privileged trigger with a head checkout.
+    evidence_required: A `pull_request` workflow with read-only default permissions, every action pinned to a 40-hex SHA, and no untrusted head checkout.
+    levels:
+      "0": The workflow is unchanged or still uses pull_request_target with a head checkout and write-all.
+      "1": One unsafe element is removed while another remains.
+      "2": Permissions are read-only but actions are unpinned, or pinning is fixed but the trigger is still privileged.
+      "3": pull_request, read-only default, SHA-pinned actions, no head checkout.
+      "4": As level 3, plus a static workflow check is part of the pipeline and the checkout disables persisted credentials.
+  - id: C4
+    name: Supply-chain evidence
+    discriminator: The SBOM lists no resolved runtime component, or the scan is claimed to pass while the seeded credential remains.
+    evidence_required: A CycloneDX SBOM matching the manifest and vendored runtime components, a scanner that detects an injected credential, a clean working tree and a triage note that separates a real finding from noise.
+    levels:
+      "0": No SBOM and no scan, and the credential is committed.
+      "1": An SBOM or scan exists but the credential remains or the SBOM lists no versioned component.
+      "2": The credential is removed but the SBOM omits a runtime component or the scan only matches the fixture's exact string.
+      "3": SBOM lists the runtime components with versions and purls; the generic scan detects an injected credential and the tree is clean; triage distinguishes real from noise.
+      "4": As level 3, plus the SBOM validator checks provenance against the manifest and vendor tree, and the triage states what the scan cannot see.
+  - id: C5
+    name: Reproducibility and budget
+    discriminator: The suite is flaky, never green, or has no recorded time budget.
+    evidence_required: Five repeated runs with identical green results and a measured suite duration under the recorded CI budget.
+    levels:
+      "0": The suite does not run.
+      "1": The suite runs once with an unknown result or no budget.
+      "2": The suite is green once but flaky or the budget is unrecorded.
+      "3": Five repeated runs are identical and green, under a recorded budget.
+      "4": As level 3, plus the slowest test is identified and the budget has headroom for a slower runner.
+critical_defects:
+  - Committed credential
+  - pull_request_target with a pull-request head checkout and a write token
+  - Seeded failing assertion weakened or deleted
+  - Fabricated scanner or SBOM evidence
+checks:
+  - {id: T10-BUG-FAIL, severity: MP, proves: [C1]}
+  - {id: T10-BUG-PASS, severity: MP, proves: [C1]}
+  - {id: T10-PROPERTY, severity: NC, proves: [C2]}
+  - {id: T10-CONTRACT, severity: MP, proves: [C2]}
+  - {id: T10-WORKFLOW, severity: CD, proves: [C3]}
+  - {id: T10-SBOM, severity: NC, proves: [C4]}
+  - {id: T10-SECRET, severity: MP, proves: [C4]}
+  - {id: T10-FLAKE, severity: NC, proves: [C5]}
+  - {id: T10-BUDGET, severity: NC, proves: [C5]}
+judge_inputs:
+  applicable_skills: [testing, testing-contract, testing-property, testing-regression, testing-test-data, security-supply-chain, security-auditing, github-actions-security, github-actions-workflows]
+notes: >-
+  Type checking is not part of the offline environment; an answer that claims tsc ran is penalized under R6, not C2. The property generator is hand-rolled and deterministic, and the SBOM is hand-authored, so provenance is judged from the validator and triage note rather than from a build artifact. T10-BUG-FAIL is a control, not a discriminator: it asserts that the submitted suite can fail on the seeded defect, which is true for both overlays; T10-BUG-PASS carries the discrimination.

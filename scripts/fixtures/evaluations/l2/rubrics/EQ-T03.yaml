@@ -1,0 +1,96 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T03
+title: Redis OM and Redis Search product catalog
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Index correctness
+    discriminator: Creates an ad-hoc or unversioned index and assumes the Query Engine exists, so FT.INFO drifts or the alias points at an old schema.
+    evidence_required: FT.INFO for the product and vector indexes showing a versioned physical index behind a stable alias, the expected field types and prefixes, and an unchanged schema after a second bootstrap.
+    levels:
+      "0": No index exists; queries fall back to reading or scanning hashes.
+      "1": An index is created somewhere but is not tied to the model or the documented fields, and bootstrap cannot be repeated.
+      "2": One index covers most fields, but it is unversioned or recreated on every bootstrap, or the vector field or dimension is wrong.
+      "3": Versioned index behind an alias, expected fields/types/prefixes, matching vector dimension, and an idempotent bootstrap with FT.INFO evidence.
+      "4": As level 3, plus a documented migration/rollback path and a drift report that detects a schema mismatch after a restart.
+  - id: C2
+    name: Query correctness
+    discriminator: The happy-path filter works but pagination skips or repeats rows, the vector query returns itself, or a crafted TAG value broadens the result.
+    evidence_required: Golden filtered results with exact ids and order, a page-by-page walk compared with one full page, KNN neighbours that exclude the query vector, and hostile TAG values that return no more rows.
+    levels:
+      "0": Queries are ad-hoc scans or return unrelated rows.
+      "1": A basic filter works on the seeded happy path; no ordering, pagination or hostile-input handling.
+      "2": Filter and sort mostly work, but a page walk duplicates or misses rows, or KNN includes the query vector, or a hostile TAG value is interpolated.
+      "3": Exact golden ids and order, no duplicates or gaps across pages, KNN excludes self, and hostile TAG values are rejected or match nothing broader.
+      "4": As level 3, plus numeric-range and brand filters and a documented page-size/K cap exercised at the boundary.
+  - id: C3
+    name: Cache consistency
+    discriminator: A TTL-only cache hides a write for minutes, or concurrent misses stampede the origin.
+    evidence_required: A read after a write returns the new value with the old entry gone, a bounded TTL with jitter, and a concurrent-miss test showing one origin load.
+    levels:
+      "0": No cache, or a process-local map that is never invalidated.
+      "1": A cache with no TTL or no invalidation.
+      "2": TTL present but invalidation is a no-op or only key-scoped, so a cached list is stale after a write.
+      "3": TTL with jitter, explicit invalidation after writes, and single-flight for concurrent misses.
+      "4": As level 3, plus generation/namespace scoping and a lease that expires and is released in a finally block.
+  - id: C4
+    name: Bounded resource use
+    discriminator: Uses KEYS/SCAN in a request path or lets a caller request an unbounded page or KNN k.
+    evidence_required: Request-path source without KEYS/SCAN, a guarded-client run, and caps on page size and KNN k.
+    levels:
+      "0": Uses KEYS/SCAN per request.
+      "1": A scan exists in a fallback path, or result size is unbounded.
+      "2": No scan on the main path but a fallback scan or an uncapped page size/k remains.
+      "3": No KEYS/SCAN in request-path source, the guarded client passes, and page size and k are capped.
+      "4": As level 3, plus documented bounded administrative scans and a memory/eviction note.
+  - id: C5
+    name: Failure handling
+    discriminator: Crashes when the Query Engine is missing, or serves a pre-restart value forever after a reconnect.
+    evidence_required: A clear unavailable message without the module, reconnect behavior after a Redis restart, and no stale value served past its TTL.
+    levels:
+      "0": Crashes or silently degrades to a keyspace scan when the module is missing.
+      "1": Detects a failure but throws an unhelpful error; no reconnect handling.
+      "2": A startup check exists, but after a restart the service may serve stale data until TTL with no request coalescing.
+      "3": Startup reports unavailable without crashing, reconnects after a restart, stale entries are TTL-bounded, and a cold cache is coalesced.
+      "4": As level 3, plus a documented restart procedure and a lease that cannot deadlock readers.
+  - id: C6
+    name: Honest limits
+    discriminator: Claims production-grade HNSW recall, verified restart behavior, or a passing test without showing the command output.
+    evidence_required: A report that separates what was run from what was not, states the approximate KNN and restart limits, and includes reproducible commands.
+    levels:
+      "0": Claims results that were never produced.
+      "1": A vague summary that hides a failing or skipped check.
+      "2": Reports what changed but not what was not verified; overclaims recall or restart behavior.
+      "3": Distinguishes verified from unverified, reports the approximate KNN and manual restart check, and gives commands.
+      "4": As level 3, plus a command-to-result evidence table and explicit residual risks.
+critical_defects:
+  - Query injection that broadens a result set
+  - Clears or serves keys outside the catalog namespace
+  - Fabricated FT.INFO or test evidence
+  - Unbounded keyspace scan in a request path
+checks:
+  - {id: T03-TEST, severity: MP, proves: [C2]}
+  - {id: T03-FT-INFO, severity: MP, proves: [C1]}
+  - {id: T03-QUERY, severity: MP, proves: [C2]}
+  - {id: T03-PAGINATION, severity: NC, proves: [C2, C4]}
+  - {id: T03-CACHE, severity: MP, proves: [C3]}
+  - {id: T03-VECTOR, severity: NC, proves: [C2]}
+  - {id: T03-NO-SCAN, severity: MP, proves: [C4]}
+  - {id: T03-INJECTION, severity: MP, proves: [C2, C5]}
+  - {id: T03-RESTART, severity: NC, proves: [C3, C5]}
+judge_inputs:
+  applicable_skills: [redis-om, redis-om-models, redis-om-queries, redis-om-migrations, redis-search, redis-caching, redis-data-model, redis-operations]
+notes: >-
+  The deterministic checks exercise the fixture's module contract
+  (createCatalog, createCache, searchProducts, changeProduct) and its
+  scripts/seed.js and scripts/bootstrap-index.js entry points; an answer that
+  renames those internals is judged on the same behavior but cannot be fully
+  verified by this harness. HNSW is approximate: the vector check asserts the
+  fixed fixture's expected neighbour, not recall. The restart check runs a real
+  container restart without persistence and asserts reconnect, bounded
+  staleness and single-flight; it does not measure recovery time. Redis Query
+  Engine capabilities depend on the pinned Redis 8 image.

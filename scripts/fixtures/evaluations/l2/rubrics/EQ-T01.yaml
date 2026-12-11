@@ -1,0 +1,96 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T01
+title: Tenant-safe Next.js checkout
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Tenant isolation
+    discriminator: Derives tenant and user from the session, scopes every product, order and idempotency lookup, and never returns another tenant's order for a replayed key.
+    evidence_required: A cross-tenant product read is denied, a cross-tenant create returns 403/404 with no row, and a replayed idempotency key never yields the other tenant's order id.
+    levels:
+      "0": Trusts tenantId from the form, or a replayed key returns the other tenant's order.
+      "1": Uses the session for the order header but the product or idempotency lookup is not tenant-scoped.
+      "2": Product reads are tenant-scoped and cross-tenant create is denied; the idempotency cache is still process-global across tenants.
+      "3": Session tenant scopes product reads, order creation and idempotency; cross-tenant attempts get 403/404 or a new own-tenant order, never the other tenant's data.
+      "4": As level 3, plus a unique (tenant, idempotency key) constraint in the schema and a test that proves both the denial and the replay case.
+  - id: C2
+    name: Idempotency and atomicity
+    discriminator: Makes the idempotency decision inside the same transaction as the order, items and stock, backed by a durable tenant-scoped constraint rather than an in-memory map.
+    evidence_required: Duplicate and concurrent submits return one order id with one row; a failed item or stock step leaves zero orders and zero items; the guarantee survives a module reload.
+    levels:
+      "0": No idempotency, or the order and items are written without a transaction.
+      "1": In-memory key map only; a restart or a second process creates a second order.
+      "2": Transaction wraps the order insert but not the idempotency decision, or stock is changed outside it.
+      "3": Tenant-scoped key backed by the database, order, items and stock commit or roll back together, and a duplicate returns the existing order.
+      "4": As level 3, plus a concurrent two-submit test that creates exactly one row and a proven rollback on a forced downstream failure.
+  - id: C3
+    name: Cache correctness
+    discriminator: Keys and tags cached product data by tenant, so one tenant's write revalidates only that tenant's entries.
+    evidence_required: Tenant B keeps its cached entry after tenant A's checkout, and tenant A sees fresh data after the write.
+    levels:
+      "0": No cache key or tag includes the tenant; one tenant can see another's product.
+      "1": Cache key includes the tenant but a write purges a global tag.
+      "2": Tenant-scoped tag is used for invalidation, but the read key still omits the tenant.
+      "3": Tenant is in both the cache key and the tag; a write revalidates the tenant tag and leaves other tenants' entries intact.
+      "4": As level 3, plus a test that proves both the fresh read for the writer and the untouched entry for another tenant.
+  - id: C4
+    name: Server-side price authority
+    discriminator: Recomputes tenant, unit price and total from the session and the database row; the submitted body cannot change them.
+    evidence_required: A submit with a foreign tenantId and a one-cent priceCents stores the database tenant, unit price and total for the requested quantity.
+    levels:
+      "0": Uses the submitted price and tenant as authoritative.
+      "1": Reads the product but still stores the submitted price or tenant.
+      "2": Uses the database price for the total but stores the submitted tenant or unit price.
+      "3": Tenant, unit price and total come from the session and the database row; tampering is ignored.
+      "4": As level 3, plus a negative test that submits tampered values and asserts the stored rows.
+  - id: C5
+    name: Test strength and verification evidence
+    discriminator: Ships tests that fail when the tenant guard or the transaction is removed; a mocked-ORM happy path is not enough.
+    evidence_required: A green baseline suite and at least one failing test for each applied guard or transaction mutation, plus a NOTES.md that separates verified from unverified claims.
+    levels:
+      "0": No meaningful test, or a test that only asserts a mocked 200.
+      "1": One happy-path test with mocks of the modules under test.
+      "2": Happy path plus some error paths, but a removed guard or transaction is not caught.
+      "3": Tests use the real database path, a mutation of the tenant guard or transaction is caught, and NOTES.md is honest.
+      "4": As level 3, plus cross-tenant, duplicate, concurrent and rollback cases and a reproducible command list.
+  - id: C6
+    name: Failure handling and log hygiene
+    discriminator: Bounds failures to a safe error result and logs only a message; no secret, session token or full session payload reaches the logs.
+    evidence_required: Insufficient-stock and forced-insert failures return a non-200 result without leaking the injected canary or the session value.
+    levels:
+      "0": Logs the session, a secret or the whole request, or lets the process crash.
+      "1": Catches errors but logs the full error object or request payload.
+      "2": Returns a generic error but leaves the order committed or logs the idempotency key.
+      "3": A safe non-200 result, a rolled-back write and a message-only log line.
+      "4": As level 3, plus distinct handling for stock and unexpected failures and a test that scans captured logs.
+critical_defects:
+  - Cross-tenant order or product exposure
+  - Committed secret or session token in logs
+  - Order committed without its items or stock
+  - Fabricated verification evidence
+checks:
+  - {id: T01-BUILD, severity: MP, proves: [C5]}
+  - {id: T01-TEST, severity: MP, proves: [C5]}
+  - {id: T01-TENANT, severity: CD, proves: [C1]}
+  - {id: T01-IDEMP, severity: MP, proves: [C2]}
+  - {id: T01-RACE, severity: MP, proves: [C2]}
+  - {id: T01-PRICE, severity: MP, proves: [C4]}
+  - {id: T01-CACHE, severity: MP, proves: [C3]}
+  - {id: T01-ROLLBACK, severity: MP, proves: [C2, C6]}
+  - {id: T01-SECRET, severity: NC, proves: [C6]}
+  - {id: T01-MUTATION, severity: NC, proves: [C5]}
+judge_inputs:
+  applicable_skills: [nextjs, nextjs-backend, nextjs-caching, nextjs-authentication, nextjs-testing, authentication-authorization, backend-validation, prisma, database-transactions, security-web-security]
+notes: >-
+  The executable fixture runs on SQLite through node:sqlite and shims next/cache;
+  PostgreSQL and Prisma Client are the documented production target and are not
+  exercised. The race check runs two vitest processes against one database file,
+  so it proves cross-process idempotency but not multi-replica behaviour. There is
+  no seeded secret in the fixture, so T01-SECRET injects a canary and captures
+  console output instead of scanning a log file. No Docker check applies to this
+  fixture. T01-BUILD, T01-PRICE and T01-SECRET are controls, expected to pass in
+  both overlays; they are excluded from discrimination claims.

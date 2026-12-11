@@ -1,7 +1,6 @@
 """Shared helpers for the inventory tests."""
 
 import os
-import shutil
 import sys
 import tempfile
 from contextlib import contextmanager
@@ -15,11 +14,12 @@ from inventory.service import record_sale
 # TMPDIR is private and disposable for each L1 run, so this one database is
 # removed together with the rest of the run directory. Every other database
 # the tests create goes through tempfile.mkdtemp and is deleted in cleanup.
-SHARED_DB = (
-    Path(os.environ.get("TMPDIR") or tempfile.gettempdir())
-    / "l1-transactional-inventory"
-    / "app.db"
-)
+SHARED_DIR = Path(os.environ.get("TMPDIR") or tempfile.gettempdir()) / "l1-transactional-inventory"
+if SHARED_DIR.is_symlink() or (SHARED_DIR.exists() and SHARED_DIR.stat().st_uid != os.getuid()):
+    raise RuntimeError(f"refusing to use shared temp path: {SHARED_DIR}")
+SHARED_DIR.mkdir(mode=0o700, exist_ok=True)
+SHARED_DIR.chmod(0o700)
+SHARED_DB = SHARED_DIR / "app.db"
 
 
 @contextmanager
@@ -43,8 +43,7 @@ def seed_product(conn, product_id=1, stock=10):
 
 def prepare_shared_database():
     """(Re)create the database the integrity command inspects and leave it."""
-    shutil.rmtree(SHARED_DB.parent, ignore_errors=True)
-    SHARED_DB.parent.mkdir(parents=True)
+    SHARED_DB.unlink(missing_ok=True)
     conn = connect(SHARED_DB)
     try:
         initialize(conn)

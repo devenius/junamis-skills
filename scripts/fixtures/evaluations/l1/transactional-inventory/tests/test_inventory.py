@@ -10,6 +10,9 @@ import sqlite3
 import tempfile
 import unittest
 
+if sqlite3.sqlite_version_info < (3, 37, 0):
+    raise RuntimeError("SQLite 3.37+ is required for STRICT tables; a skip would look like a pass")
+
 from inventory.db import connect, initialize
 from inventory.errors import InsufficientStock, InvalidQuantity, UnknownProduct
 from inventory.repository import ORDER_LINES_SQL

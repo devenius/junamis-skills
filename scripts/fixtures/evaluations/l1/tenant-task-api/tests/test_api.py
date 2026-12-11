@@ -2,10 +2,14 @@
 
 import json
 import shutil
+import sqlite3
 import threading
 import time
 import unittest
 import uuid
+
+if sqlite3.sqlite_version_info < (3, 37, 0):
+    raise RuntimeError("SQLite 3.37+ is required; a skip would look like a pass")
 
 from app import db, security
 from app.server import TaskApiServer
@@ -394,8 +398,10 @@ class ResponseHygieneTests(unittest.TestCase):
             CLIENT.get("/tasks/999999", token=token),
             CLIENT.post("/auth/register", {"email": "bad", "password": "x", "tenant_name": ""}),
         ]
-        for response in responses:
+        expected = [400, 401, 404, 400]
+        for response, status in zip(responses, expected):
             with self.subTest(status=response.status):
+                self.assertEqual(status, response.status)
                 text = response.text().lower()
                 for leak in ("traceback", "sqlite", "select ", "insert ", "app/service.py"):
                     self.assertNotIn(leak, text)

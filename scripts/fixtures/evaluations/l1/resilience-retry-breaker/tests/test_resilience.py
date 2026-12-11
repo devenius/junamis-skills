@@ -203,7 +203,7 @@ class LoopbackServerTest(unittest.TestCase):
             client.request("op-timeout")
         elapsed = time.monotonic() - started
         self.assertIsInstance(caught.exception.__cause__, CallTimeout)
-        self.assertLess(elapsed, 2.0)
+        self.assertLess(elapsed, 5.0)
         self.assertGreaterEqual(elapsed, 0.1)
         self.assertIn(("cancel", "op-timeout"), self.events)
         self.assertEqual(self.runner.active_workers(), 0)

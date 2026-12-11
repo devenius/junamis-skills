@@ -103,7 +103,7 @@ Record per run: model and version, task, condition, repetition index (the genera
 | `backend-configuration` | precedence (defaults < file < env < CLI), coercion, aggregated dotted-path errors, secret redaction | python3 |
 | `backend-resilience` | bounded retry with backoff, exactly-once side effect, breaker transitions, timeout cancellation | python3 |
 | `authentication` | tenant-scoped task API: token lifecycle, cross-tenant 404, validation, migration, concurrency | python3, sqlite3 |
-| `python-packaging` (wheel) | prepared but not wired: needs a PEP 517 backend and `ensurepip`; see the fixture README | python3, pip, backend, venv |
+| `python-packaging` (wheel) | (no manifest) prepared but not wired: needs a PEP 517 backend and `ensurepip`; see `scripts/fixtures/evaluations/l1/python-wheel-install/README.md` | not applicable |
 | `technical-documentation` | dependency-free internal Markdown link checker | Node |
 
 A manifest may declare `requires: [command, ...]`; it checks that a command exists; `requires_version` (for example `go>=1.22`) additionally checks a minimum version parsed from the command output. The "Requires" column is descriptive where a manifest has no `requires` field. The runner reports a fixture as `unavailable` (not failed) when a required command is missing, so a host without a toolchain does not produce a false failure. Fixtures run sequentially in the disposable copy; with a memory-constrained host do not run several builds concurrently.

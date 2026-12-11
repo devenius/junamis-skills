@@ -5,8 +5,9 @@ import unittest
 
 from config_loader import ConfigError, load_config
 
-SECRET = "sk-live-0123456789abcdef"
-SHORT_SECRET = "sk-live-LEAKME"
+# Clearly fake values: never real credentials.
+SECRET = "sk-test-FAKE-0123456789abcdef"
+SHORT_SECRET = "sk-test-FAKE"
 
 
 def environ(**overrides):

@@ -2,6 +2,7 @@
 
 import http.client
 import json
+import os
 import tempfile
 import uuid
 from pathlib import Path
@@ -10,6 +11,10 @@ from pathlib import Path
 # TMPDIR to a private directory). The manifest's sqlite3 command reads the same
 # path after the suite, so the tests deliberately leave this one file behind.
 DB_DIR = Path(tempfile.gettempdir()) / "tenant-task-api"
+if DB_DIR.is_symlink() or (DB_DIR.exists() and DB_DIR.stat().st_uid != os.getuid()):
+    raise RuntimeError(f"refusing to use shared temp path: {DB_DIR}")
+DB_DIR.mkdir(mode=0o700, exist_ok=True)
+DB_DIR.chmod(0o700)
 DB_PATH = DB_DIR / "app.db"
 
 PASSWORD = "correct-horse-battery-staple"

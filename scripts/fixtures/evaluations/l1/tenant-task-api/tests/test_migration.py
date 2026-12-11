@@ -7,6 +7,9 @@ from pathlib import Path
 
 from app import db
 
+if sqlite3.sqlite_version_info < (3, 37, 0):
+    raise RuntimeError("SQLite 3.37+ is required; a skip would look like a pass")
+
 
 class MigrationTests(unittest.TestCase):
     def setUp(self):
@@ -99,12 +102,19 @@ class MigrationTests(unittest.TestCase):
     def test_failed_migration_rolls_back(self):
         self.seed_v1()
         tasks = self.conn.execute("SELECT count(*) FROM tasks").fetchone()[0]
-        # An incompatible pre-existing table makes 002 fail half-way through.
-        self.conn.execute("CREATE TABLE tenants (id INTEGER)")
+        # Conflict on a late statement (tasks_v2 is created after the tenant and
+        # membership backfill). A per-statement-commit migration would leave the
+        # backfill behind; a real transaction rolls it all back.
+        self.conn.execute("CREATE TABLE tasks_v2 (id INTEGER)")
         with self.assertRaises(sqlite3.OperationalError):
             db.migrate(self.conn)
         self.assertEqual(1, self.conn.execute("PRAGMA user_version").fetchone()[0])
         self.assertEqual(tasks, self.conn.execute("SELECT count(*) FROM tasks").fetchone()[0])
+        tables = {row[0] for row in self.conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        self.assertNotIn("tenants", tables)
+        self.assertNotIn("memberships", tables)
+        columns = [row[1] for row in self.conn.execute("PRAGMA table_info(tasks)")]
+        self.assertNotIn("tenant_id", columns)
         self.assertEqual("ok", self.conn.execute("PRAGMA integrity_check").fetchone()[0])
 
 

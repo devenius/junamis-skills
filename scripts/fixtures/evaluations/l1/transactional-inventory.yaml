@@ -2,7 +2,7 @@ skill: sqlite-design
 fixture: scripts/fixtures/evaluations/l1/transactional-inventory
 commands:
   - python3 -m unittest discover -s tests -v
-  - sqlite3 "${TMPDIR:-/tmp}/l1-transactional-inventory/app.db" 'PRAGMA integrity_check;'
+  - db="${TMPDIR:-/tmp}/l1-transactional-inventory/app.db"; test -f "$db" && test "$(sqlite3 "$db" 'PRAGMA integrity_check;')" = ok; rc=$?; rm -f "$db"; rmdir "$(dirname "$db")" 2>/dev/null || true; exit $rc
 timeout_seconds: 120
 requires_version: ["python3>=3.8", "sqlite3>=3.37"]
 network: none

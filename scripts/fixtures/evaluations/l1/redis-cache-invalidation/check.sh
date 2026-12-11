@@ -198,12 +198,22 @@ contend() {
 
 LOCK="lock:product:42"
 rcli DEL "$LOCK" >/dev/null
+rcli CONFIG RESETSTAT >/dev/null
 contend token-a &
 pid_a=$!
 contend token-b &
 pid_b=$!
 wait "$pid_a" 2>/dev/null || true
 wait "$pid_b" 2>/dev/null || true
+lock_stats=$(rcli INFO commandstats)
+case "$lock_stats" in
+  *cmdstat_set:calls=2*) pass "lock: both contenders issued SET" ;;
+  *) fail "lock: expected two SET calls" ;;
+esac
+case "$lock_stats" in
+  *cmdstat_get:*) fail "lock: a contender read the lock before writing" ;;
+  *) pass "lock: no contender read the lock before writing" ;;
+esac
 winner_a=$(cat "$WORK/token-a")
 winner_b=$(cat "$WORK/token-b")
 winners=0
@@ -234,7 +244,7 @@ case "$acquisition" in
   *) fail "lock: acquisition is not one atomic SET NX" ;;
 esac
 case "$acquisition" in
-  *GET*) fail "lock: acquisition reads before writing" ;;
+  *[Gg][Ee][Tt]*) fail "lock: acquisition reads before writing" ;;
   *) pass "lock: acquisition does not read before writing" ;;
 esac
 

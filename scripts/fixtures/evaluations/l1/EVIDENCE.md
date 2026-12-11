@@ -73,9 +73,9 @@ The three Docker fixtures declare `network: install-only` for image setup, so th
 
 | Manifest | Skill | Fixture tree SHA-256 | Run 1 log SHA-256 | Run 2 log SHA-256 | Result |
 |---|---|---:|---|---|---|
-| `postgres-migration-concurrency.yaml` | `postgresql` | `da180ff9ac0ba04f62baa4b7d9b98c49deeb074997e4987ccd8a825b22f65825` | `30d6630306bfe520f1d82c9a5a4c17d0b5339c93bfb6a61203a0e606865e3370` | `5f04b6bd177fb2a44837572aa987e30ebe20cd21da107a9c55a76049aff35f60` | observed-success (both) |
-| `redis-cache-invalidation.yaml` | `redis` | `e95c74942a85449c573ef64655ee64bc99e363b250f191c4d5589018f40cb402` | `893b7252185bb99e6294e1bc9607f462bf91182cc566e5bb061cb862faea85eb` | `dabc8925a917e0e7c5d61b85da5260e6e1c29d26cd381374acd1f8367b378057` | observed-success (both) |
-| `container-lifecycle-policy.yaml` | `docker` | `0e9148a346e529207be685aaaa20034925073c69eb9cd03507ef78525256e81a` | `a897966dae9494f1d47f24c01e4f56595dc575ee183bfc91077524fffe792076` | `2bab4634df7c23d442f07e7fa226f8b197278747dcfe68fa67c0232280db21de` | observed-success (both) |
+| `postgres-migration-concurrency.yaml` | `postgresql` | `61fe4ccd73d66e2432b724d2d6ce8c3cc7b0c4f682495f5fb5482e1ca79cd01c` | `0aef29257895ce370e350cc72c59d89d3fa2278a51757e9fc6f93b8c171aa9cb` | `f41b77392af02c42428f6bdd10c9cb31c9cb0dac4b45bfcf9afd12af9b7d73d6` | observed-success (both) |
+| `redis-cache-invalidation.yaml` | `redis` | `15a1ffef090298229dd9d4bdf6063725ee937caae4b7e511b645c4ef21acd201` | `0f6aa76ea71bdbabfc8502c419799779254be3199d1495982d7ec025992ef2b4` | `62a68bd7eff0e49340b37898d95d61da4a9e77e40142c4e22d080dcc56b16ebf` | observed-success (both) |
+| `container-lifecycle-policy.yaml` | `docker` | `0e9148a346e529207be685aaaa20034925073c69eb9cd03507ef78525256e81a` | `059b58a31da289b4360e1143fc7afd1596bb6143020ffc764cad89192d631704` | `aa69c76d88606ea9699c029de7a58c274a12bee743a982d14300c1120e1fc6c6` | observed-success (both) |
 
 Both runs used the identical fixture tree hashes above, so each revision has two passing runs. The full 17-manifest run was executed before the final race-test corrections; the three changed fixtures were then run twice on the final tree (hashes above), each observed-success. Logs are host-local and outside the repository (the two-run evidence set used `/home/agent/l1-b5-evidence`); the hashes are the durable record.
 

@@ -146,19 +146,23 @@ race_insert() {
     -c 'COMMIT'
 }
 set +e
+start_a=$(date +%s%N)
 race_insert >"$tmp/race-a.log" 2>&1 &
 pid_a=$!
 sleep 0.3
-start_ns=$(date +%s%N)
+start_b=$(date +%s%N)
 race_insert >"$tmp/race-b.log" 2>&1 &
 pid_b=$!
-wait "$pid_b"; rc_b=$?
-end_ns=$(date +%s%N)
-wait "$pid_a"; rc_a=$?
+wait "$pid_b"; rc_b=$?; end_b=$(date +%s%N)
+wait "$pid_a"; rc_a=$?; end_a=$(date +%s%N)
 set -e
-loser_ms=$(( (end_ns - start_ns) / 1000000 ))
 [ "$rc_a" -eq 0 ] || [ "$rc_b" -eq 0 ] || fail 'both racing inserts failed'
 [ "$rc_a" -ne 0 ] || [ "$rc_b" -ne 0 ] || fail 'both racing inserts succeeded'
+if [ "$rc_b" -ne 0 ]; then
+  loser_ms=$(( (end_b - start_b) / 1000000 ))
+else
+  loser_ms=$(( (end_a - start_a) / 1000000 ))
+fi
 [ "$(sql "SELECT count(*) FROM tenants WHERE slug = 'race-tenant'")" = '1' ] || fail 'the race did not leave exactly one tenant row'
 grep -h 'tenants_slug_key' "$tmp/race-a.log" "$tmp/race-b.log" >/dev/null 2>&1 || fail 'the losing insert did not fail on the unique constraint'
 [ "$loser_ms" -ge 1000 ] || fail "the sessions did not overlap: the loser returned in ${loser_ms}ms"

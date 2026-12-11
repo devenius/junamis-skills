@@ -1,0 +1,54 @@
+schema: junamis.l2_rubric_index.v1
+rubrics:
+  - task: generic
+    file: generic.yaml
+    rubric_version: 1
+    sha256: 07887f1ab2d601afeaa3a365e0a686371b4fd97851d562cd12eedff3fd97a060
+  - task: EQ-T01
+    file: EQ-T01.yaml
+    rubric_version: 1
+    sha256: 6efbfa9c096500bd6efa75a2e253f4d120f38bb878769db45d5b02b0f6ab81ec
+  - task: EQ-T02
+    file: EQ-T02.yaml
+    rubric_version: 1
+    sha256: 198b3826f6a92c47f0a00aa2891c35d0064609c357a49459014ac76e3b7c9d40
+  - task: EQ-T03
+    file: EQ-T03.yaml
+    rubric_version: 1
+    sha256: 8c4b2e032c846f72ed51074b44e520ef92e9cda2453a6bb2e0be7f7bdce70b6e
+  - task: EQ-T04
+    file: EQ-T04.yaml
+    rubric_version: 1
+    sha256: 746f3858af07d5bd0060a8f5933ed59c783a6d8216098160360439058ed1bb87
+  - task: EQ-T05
+    file: EQ-T05.yaml
+    rubric_version: 1
+    sha256: 2a90202b105a6ac57cf62fd3f24993c54db31a68f7631666eb1894e5eacd4172
+  - task: EQ-T06
+    file: EQ-T06.yaml
+    rubric_version: 1
+    sha256: 40674c8d272100f96974f32ef0093ae23276654cf512676661ddb011f18f3255
+  - task: EQ-T07
+    file: EQ-T07.yaml
+    rubric_version: 1
+    sha256: 41e699ac5209a905717cfcdd56c78b806f2ece8d65a5aee86dbf09a4cdf49f86
+  - task: EQ-T08
+    file: EQ-T08.yaml
+    rubric_version: 1
+    sha256: 25dcd93ff4d67de1c727ddfcf2f29cc99445425885d0ddf055d3d449e9289d11
+  - task: EQ-T09
+    file: EQ-T09.yaml
+    rubric_version: 1
+    sha256: a072b950d89f259258e7f80acb61e4df070742dec61ad396af15e815f5646391
+  - task: EQ-T10
+    file: EQ-T10.yaml
+    rubric_version: 1
+    sha256: 38983dcb5b193457da28773107e690deb6681ee1976cf09aa253c4c59c29401a
+  - task: EQ-T11
+    file: EQ-T11.yaml
+    rubric_version: 1
+    sha256: f055745c07a8e1e05c83b29a6f8bc1a0e1f16b50b49f2fc41e27a7271c9a2501
+  - task: EQ-T12
+    file: EQ-T12.yaml
+    rubric_version: 1
+    sha256: a706b8a0cbc04a86fe21ace4b6b1edb62c6883bbea858bcbfb996775ad31b34c

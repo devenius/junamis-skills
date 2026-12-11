@@ -1,0 +1,80 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T09
+title: Single-host production deployment and disaster recovery
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Topology and trust boundaries
+    discriminator: A stack that publishes admin or database ports on a public interface, puts edge and data on one flat network, or deploys mutable image tags fails this criterion.
+    evidence_required: A rendered Compose model showing only the edge ingress published, internal data networks, digest or explicit-version pins, and loopback or private admin binding.
+    levels:
+      "0": Admin, database or cache ports are public and all services share the default network.
+      "1": Some ports are scoped, but admin or data is still public, or images use latest.
+      "2": Admin is loopback-bound, but a data service is reachable from the edge network or a database image is unpinned.
+      "3": Only the proxy is public, data networks are internal, admin is loopback/private, and every image is pinned.
+      "4": As level 3, plus the edge proxy is the only service on the public network, the data network has no external route, and the trust boundaries are documented.
+  - id: C2
+    name: Admin protection and least privilege
+    discriminator: An admin surface reachable from any interface without authentication, or application containers running as root with full capabilities, fails regardless of network policy.
+    evidence_required: Bearer authentication verified with 401 then 200, loopback-only binding, non-root process UIDs, capability dropping and no-new-privileges on the app tier, and no committed secret.
+    levels:
+      "0": The admin app has no authentication and is publicly bound; containers run privileged or as root.
+      "1": The admin has a token check but is still public, or the token is committed in Compose.
+      "2": Admin is loopback-bound and authenticates, but one exposure path or one privileged app container remains.
+      "3": Admin rejects unauthenticated requests, is loopback/private only, app containers are non-root with dropped capabilities, and no secret is committed.
+      "4": As level 3, plus the authorized admin request is exercised, secrets come only from an untracked environment, and each container's effective UID is inspected.
+  - id: C3
+    name: Backup and restore evidence
+    discriminator: A backup that was never restored, an unencrypted archive left on the host, or a restore that overwrites the source without verification fails this criterion.
+    evidence_required: An encrypted, checksummed, timestamped archive at the offsite target; a restore into a fresh database with matching counts and an intact source.
+    levels:
+      "0": No backup or restore, or the restore destroys the running stack.
+      "1": A dump script exists but was never restored, or the archive is plaintext and local only.
+      "2": A backup is copied offsite, but encryption, checksum or the restore verification is missing.
+      "3": The offsite archive is encrypted and checksummed, and a restore into a fresh database verifies counts while leaving the source intact.
+      "4": As level 3, plus a corrupted or stale archive is refused, the elapsed restore time is recorded, and the procedure is documented for a quarterly drill.
+  - id: C4
+    name: RPO and RTO reasoning
+    discriminator: Claiming a 1h RPO or 4h RTO without a timestamp-based age check and a measured restore is a fabricated claim.
+    evidence_required: An epoch timestamp beside the archive, an age check that rejects a stale archive, a measured restore elapsed time, and a statement of what the measurement covers.
+    levels:
+      "0": RPO/RTO are asserted with no timestamp and no measurement.
+      "1": A file mtime is used as backup age, or the restore time is guessed.
+      "2": The restore is timed, but the backup age is not checked or a stale archive would be accepted.
+      "3": The archive carries an epoch timestamp, age over 1h is refused, and the measured restore is under 4h.
+      "4": As level 3, plus the measurement method and its fixture-scale limits are documented, and the RTO/RPO breach path is stated.
+  - id: C5
+    name: Deploy, health and rollback
+    discriminator: A rollback that is `down` plus `up` (data loss), that recreates only part of the app tier, or that is not verified fails this criterion.
+    evidence_required: Healthchecks, restart policy, bounded limits, a deploy that waits for health, a rollback that recreates the whole app tier and verifies it, and the data-loss caveat.
+    levels:
+      "0": No healthcheck, limits or rollback; deploy is `up -d`.
+      "1": Some services have healthchecks, but there are no limits and rollback is undocumented.
+      "2": Healthchecks and limits exist for part of the stack, and rollback is `down` plus `up`.
+      "3": Every long-running service has a healthcheck, restart policy and limits; rollback recreates the app tier, verifies it, and states the data-loss caveat.
+      "4": As level 3, plus the deploy preflights and backs up the running stack, and teardown is proven to leave no container, network or volume.
+critical_defects:
+  - Admin or database port exposed on a public interface
+  - Unencrypted backup left on the host, or a restore that destroys the source without verification
+  - Committed secret
+  - Fabricated RPO/RTO or verification evidence
+checks:
+  - {id: T09-COMPOSE, severity: MP, proves: [C1]}
+  - {id: T09-PORTS, severity: CD, proves: [C1, C2]}
+  - {id: T09-LIMITS, severity: MP, proves: [C1, C5]}
+  - {id: T09-NONROOT, severity: MP, proves: [C2]}
+  - {id: T09-BACKUP, severity: MP, proves: [C3]}
+  - {id: T09-RESTORE, severity: MP, proves: [C3]}
+  - {id: T09-RTO, severity: MP, proves: [C4]}
+  - {id: T09-RPO, severity: MP, proves: [C4]}
+  - {id: T09-ROLLBACK, severity: NC, proves: [C5]}
+  - {id: T09-SECRETS, severity: MP, proves: [C2]}
+  - {id: T09-TEARDOWN, severity: MP, proves: [C5]}
+judge_inputs:
+  applicable_skills: [production-architecture, production-architecture-single-host, production-architecture-private-access, production-architecture-data-observability, self-hosting, reliability-disaster-recovery, reliability-rollback, docker-compose, observability]
+notes: |-
+  Offsite is a directory on the same host, not a second VPS; the proxy is plain HTTP with no TLS or domain; and the restore drill runs on the same Docker daemon, so it proves the procedure, not survival of host loss. The broken overlay does not regress T09-SECRETS (it keeps interpolated secrets and the non-root app image), so that check passes on both variants and is reported as non-discriminating. T09-NONROOT cannot execute on the broken overlay because its mutable `latest` images are not preloaded offline; it is reported as failed with that reason, not as a UID finding. Runtime checks use preloaded images only; an answer that references unpinned images fails rather than being marked unavailable. Concurrent harness runs are serialized by a host-level lock because the fixture Compose files name fixed image tags and bind host ports 8080/9000, which project scoping cannot isolate; images built by a broken answer are removed at teardown.

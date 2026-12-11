@@ -6,18 +6,26 @@ uses a real `<table>`, `th`/`scope` and correct `aria-sort`, but the header is
 still click-only, there is no live result count, cell content is still injected
 as HTML and the loading state has no reserved layout.
 
-## Intended discriminators
+## B2b observed discriminators
+
+Results from the B2b acceptance runs (`l2-harness.mjs` with this overlay pair,
+twice per variant).
 
 | Check | Reference | Broken |
 |---|---|---|
-| Sort by keyboard, `aria-sort` on the header, focus retained | pass | fail |
-| Filter result count announced through a live region | pass | fail |
-| Cell content escaped, no markup injection | pass | fail |
-| Loading skeleton reserves the table layout | pass | fail |
-| Native table semantics with scoped headers | pass | pass |
-| Axe reports no violations | pass | pass |
-| Pagination and filter reset | pass | pass |
-| Server render hydrates without mismatch | pass | pass |
+| T11-KEYBOARD: sort and filter from the keyboard | pass | fail |
+| T11-FOCUS: focus stays on the sort control | pass | fail |
+| T11-ANNOUNCE: result count in a polite live region | pass | fail |
+| T11-HYDRATION: reserved loading layout and clean hydration | pass | fail |
+| T11-XSS: escaped cell content and no executable href | pass | fail |
+| T11-MUTATION: removed keyboard affordance is caught | pass | fail |
+| T11-TEST: project test suite (control) | pass | pass |
+| T11-AXE: axe violations (control) | pass | pass |
+| T11-ARIA: aria-sort on the active header (control) | pass | pass |
+
+T11-HYDRATION fails on the broken overlay because the loading state reserves no
+layout, even though its hydration half passes. The control rows are not
+discrimination evidence.
 
 ## Reproduction
 
@@ -31,4 +39,5 @@ size. The reference test suite is eight tests.
 
 ## Broken
 
-The four failing checks above are expected (static analysis); the exact test count is recorded by B2b.
+The six failing checks above are the B2b-observed result; the broken overlay keeps
+the weak starter test, so its project suite still passes.

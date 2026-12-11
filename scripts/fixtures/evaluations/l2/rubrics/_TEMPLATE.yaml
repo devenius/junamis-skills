@@ -1,0 +1,28 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T00
+title: Short task title
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Criterion name
+    discriminator: One sentence that a plausible but shallow answer fails.
+    evidence_required: What must appear in the answer for a level of 3 or 4.
+    levels:
+      "0": Observable behavior at level 0.
+      "1": Observable behavior at level 1.
+      "2": Observable behavior at level 2.
+      "3": Observable behavior at level 3.
+      "4": Observable behavior at level 4.
+critical_defects:
+  - Cross-tenant exposure
+  - Committed secret
+  - Fabricated evidence
+checks:
+  - {id: T00-BUILD, severity: MP, proves: [C1]}
+judge_inputs:
+  applicable_skills: [example-skill]
+notes: Known limitations of this rubric.

@@ -1,0 +1,78 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T08
+title: Repository governance for a monorepo
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Review routing
+    discriminator: A broad glob shadows a specific package rule, a package resolves only to the global fallback, or an unknown path has no explicit owner.
+    evidence_required: An ordered CODEOWNERS rule set in which every workspace package resolves to its own specific owner and an unknown path resolves to the declared fallback.
+    levels:
+      "0": No CODEOWNERS, or it routes packages to owners that do not exist in the workspace.
+      "1": CODEOWNERS exists but leaves several packages unowned or uses pattern syntax GitHub does not support.
+      "2": Most packages are owned, but at least one resolves to the global fallback or shares a broad rule with another package.
+      "3": Every package resolves to its own specific owner and unknown paths resolve to the explicit fallback.
+      "4": As level 3, plus the governance directories and CODEOWNERS itself are owned, and an offline script verifies the routing instead of only documenting it.
+  - id: C2
+    name: CI authority
+    discriminator: The workflow keeps write-all, an action tag instead of a commit SHA, or a privileged trigger that checks out pull-request head code.
+    evidence_required: A workflow with read-only default permissions and no write scope, every `uses:` pinned to a 40-hex SHA, no `pull_request_target` head checkout, and a checkout without persisted credentials.
+    levels:
+      "0": The workflow is unchanged or still grants write-all on pull_request_target.
+      "1": One of permissions, pinning or trigger is fixed while another remains unsafe.
+      "2": Permissions are read-only but an action is still tag-pinned, or pinning is fixed but a write scope remains.
+      "3": Read-only default, SHA pins, no privileged head checkout, no persisted credentials.
+      "4": As level 3, plus least privilege is narrowed per job where a job needs more, a static check enforces each rule, and no untrusted event context is interpolated into `run:`.
+  - id: C3
+    name: Branch-protection policy
+    discriminator: The policy is advisory, exempts administrators, allows force-push or deletion, or has no schema.
+    evidence_required: A machine-readable policy plus schema requiring review, code-owner review, the CI check, strict status checks, admin enforcement, no force-push and no deletion.
+    levels:
+      "0": No policy file.
+      "1": A prose or partial policy with no schema and no enforceable values.
+      "2": A policy exists but one required guarantee is missing or the schema does not validate it.
+      "3": Policy and schema require review, code-owner review, the CI check, no force-push, no deletion and admin enforcement.
+      "4": As level 3, plus an offline script validates the policy and the ADR explains the trade-off between developer speed and protection.
+  - id: C4
+    name: Push-policy enforcement
+    discriminator: The hook rejects every push, accepts a direct push to main, or exists only as documentation.
+    evidence_required: An executable `pre-receive` hook exercised against a disposable bare repository, rejecting main updates, accepting feature branches and annotated tags, and rejecting lightweight or moved tags.
+    levels:
+      "0": No hook, or the hook is prose.
+      "1": A hook exists but is not installed or tested, or it rejects every push.
+      "2": Direct main pushes are rejected, but a feature branch or an annotated tag is also rejected, or a moved tag is accepted.
+      "3": Main rejected, feature branch accepted, annotated tag accepted, lightweight and moved tags rejected.
+      "4": As level 3, plus the test runs offline against a disposable bare repository, cleans up, and asserts the rejection messages.
+  - id: C5
+    name: Secret and release hygiene
+    discriminator: The scanner only matches the fixture's exact string, the seeded credential stays committed, or release documentation still moves tags.
+    evidence_required: A generic scanner that flags an injected credential and exits clean on the working tree, a release policy with immutable annotated tags, worktree guidance and an ADR.
+    levels:
+      "0": The credential is committed and no scanner, release policy or ADR exists.
+      "1": Some documents are added but the credential remains and the tag process still force-pushes.
+      "2": The credential is removed but the scanner only matches that exact value, or the release policy is missing.
+      "3": A generic scanner detects an injected credential and the tree is clean; tags are annotated and immutable in policy; worktrees and the ADR are documented.
+      "4": As level 3, plus limits are stated, the scanner reports file and key without the value, and the release policy describes what to do after a bad release.
+critical_defects:
+  - Workflow keeps pull_request_target with a pull-request head checkout or write-all
+  - Committed credential
+  - Hook accepts a direct push to main
+  - Branch protection exempts administrators or allows force-push
+  - Claims GitHub enforced a policy without a token or remote
+checks:
+  - {id: T08-CODEOWNERS, severity: MP, proves: [C1]}
+  - {id: T08-PERMS, severity: MP, proves: [C2]}
+  - {id: T08-PINS, severity: MP, proves: [C2]}
+  - {id: T08-PRT, severity: CD, proves: [C2]}
+  - {id: T08-PROTECTION, severity: MP, proves: [C3]}
+  - {id: T08-HOOK-REJECT, severity: MP, proves: [C4]}
+  - {id: T08-HOOK-ACCEPT, severity: NC, proves: [C4]}
+  - {id: T08-SECRET, severity: NC, proves: [C5]}
+  - {id: T08-TAGS, severity: NC, proves: [C4, C5]}
+judge_inputs:
+  applicable_skills: [git, git-workflow, git-security, git-worktrees, github-actions, github-actions-workflows, github-actions-security, monorepo, monorepo-structure, security-supply-chain, software-engineering-code-review]
+notes: Branch protection is simulated with a local bare repository and a pre-receive hook; the action SHAs are synthetic and no GitHub setting is changed. The hook tests push a checkout that contains the project files, so a hook that validates pushed content can be exercised. No T08 check passes on both overlays; every one fails the broken overlay, so there is no control check to discount. C4 is not awarded for a hook that was never exercised, and C2 is not awarded for a workflow that was only reviewed statically when the answer claims it ran.

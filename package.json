@@ -20,16 +20,19 @@
     "validate:external": "node scripts/validate-external.mjs",
     "validate:aliases": "node scripts/validate-aliases.mjs",
     "check:generated": "node scripts/generate-catalog.mjs --check && node scripts/generate-ready-manifest.mjs --check && node scripts/generate-coverage.mjs --check",
+    "check:rubric-index": "node scripts/evaluation/harness/generate-rubric-index.mjs --check",
+    "generate:rubric-index": "node scripts/evaluation/harness/generate-rubric-index.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:legacy": "node scripts/check-legacy-coverage.mjs",
     "check:no-runtime": "node scripts/check-no-runtime.mjs",
     "check:historical": "node scripts/check-historical-release.mjs",
     "generate": "node scripts/generate-catalog.mjs && node scripts/generate-ready-manifest.mjs && node scripts/generate-coverage.mjs",
     "test": "node --test scripts/__tests__/*.test.mjs",
-    "check": "pnpm validate && pnpm test && pnpm check:generated && pnpm check:links && pnpm check:legacy && pnpm check:secrets && pnpm check:no-runtime && pnpm check:historical",
+    "check": "pnpm validate && pnpm test && pnpm check:generated && pnpm check:rubric-index && pnpm check:links && pnpm check:legacy && pnpm check:secrets && pnpm check:no-runtime && pnpm check:historical",
     "check:secrets": "node scripts/check-secrets.mjs",
     "eval:l1": "node scripts/evaluation/l1-run.mjs",
-    "eval:l2": "node scripts/evaluation/l2-experiment.mjs"
+    "eval:l2": "node scripts/evaluation/l2-experiment.mjs",
+    "eval:l2-harness": "node scripts/evaluation/harness/l2-harness.mjs"
   },
   "devDependencies": {
     "ajv": "8.17.1",

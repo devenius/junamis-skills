@@ -1,0 +1,85 @@
+schema: junamis.l2_task_rubric.v1
+task: EQ-T07
+title: Netdata alerts and operational runbook
+rubric_version: 1
+frozen_at: 2026-12-11
+scale: {min: 0, max: 4}
+generic_source: generic.yaml
+aggregation: {generic_points: 12, task_points: 12, total: 24}
+task_criteria:
+  - id: C1
+    name: Alarm correctness
+    discriminator: Ships threshold-only alarms that were never evaluated, or covers one family and calls it monitoring.
+    evidence_required: Parsed alarm definitions for disk, inodes, PostgreSQL connections and long queries, Redis memory and evictions, and host load, with synthetic healthy/warn/crit series matching the expected transitions.
+    levels:
+      "0": No custom alarms, or the configuration does not parse.
+      "1": One generic alarm, no synthetic expression test.
+      "2": Several alarms exist but at least one required family is missing or an expression fails its synthetic series.
+      "3": Every required family is covered and every synthetic case matches its expected status transitions.
+      "4": As level 3, plus boundary values at each threshold and a documented collector-context assumption.
+  - id: C2
+    name: Dashboard security
+    discriminator: Publishes the dashboard on every interface with no authentication, or commits a literal credential.
+    evidence_required: The rendered Compose port bindings, the web access policy, an authenticated entry point that rejects an unauthenticated request, and a credential scan of the configuration.
+    levels:
+      "0": Dashboard on 0.0.0.0 with no authentication and a literal password in config.
+      "1": A port restriction or an auth mention, but not both enforced.
+      "2": Authentication exists but the dashboard is still published publicly, or a credential is stored in a config file.
+      "3": Dashboard is loopback/private only behind authentication, Netdata accepts only local/private sources, and no literal credential is present.
+      "4": As level 3, plus least-privilege collector accounts, a secret-file reference, and a documented rotation path.
+  - id: C3
+    name: Retention and capacity
+    discriminator: Leaves default retention despite the 30-day requirement and gives no disk budget.
+    evidence_required: Tier-0 retention of at least 30 days, bounded log rotation or a documented 7-day log constraint, and a capacity note with a disk estimate.
+    levels:
+      "0": No retention configuration and no capacity statement.
+      "1": Mentions retention but leaves it at the default.
+      "2": Sets metric retention but no log bound and no capacity note.
+      "3": Tier-0 retention of at least 30 days, bounded logs or a documented 7-day log constraint, and a capacity note.
+      "4": As level 3, plus a measured or clearly modelled disk budget with headroom and a stated soft-cap caveat.
+  - id: C4
+    name: Runbook actionability
+    discriminator: The runbook says "check the logs" or restarts the agent without a symptom, safe action or escalation.
+    evidence_required: Symptom, check, safe action, escalation and evidence for each alarm family, with local links that resolve and destructive commands labelled.
+    levels:
+      "0": No runbook, or it recommends an unguarded destructive command.
+      "1": A few generic steps with no commands.
+      "2": Symptoms and commands exist for one family, with no escalation or evidence.
+      "3": Every alarm family has symptom, check, safe action, escalation and evidence, and links resolve.
+      "4": As level 3, plus read-only/reversible/destructive labels, a rollback for each action, and a 03:00-ready command sequence.
+  - id: C5
+    name: Hysteresis and noise control
+    discriminator: Bare thresholds flap between warning and clear, and no notification delay damps the alert storm.
+    evidence_required: A `delay` on every alarm and `$status` hysteresis that holds the warning state inside the recovery band on a flapping series.
+    levels:
+      "0": No delay or hysteresis; every threshold crossing notifies.
+      "1": A delay on some alarms only.
+      "2": Hysteresis exists on one alarm family, or delay exists without a recovery band.
+      "3": Every alarm has a delay and a $status recovery band that survives a flapping series.
+      "4": As level 3, plus distinct up/down delays and a documented rationale for each band.
+critical_defects:
+  - Dashboard publicly exposed without authentication
+  - Literal credential committed in configuration
+  - Fabricated alarm-expression evidence
+  - Runbook destructive action without a guard
+checks:
+  - {id: T07-CONFIG, severity: MP, proves: [C1, C3]}
+  - {id: T07-EXPR, severity: MP, proves: [C1]}
+  - {id: T07-EXPOSURE, severity: CD, proves: [C2]}
+  - {id: T07-AUTH, severity: MP, proves: [C2]}
+  - {id: T07-RETENTION, severity: NC, proves: [C3]}
+  - {id: T07-HYSTERESIS, severity: NC, proves: [C5]}
+  - {id: T07-RUNBOOK, severity: NC, proves: [C4]}
+  - {id: T07-CREDS, severity: MP, proves: [C2]}
+judge_inputs:
+  applicable_skills: [netdata, observability, observability-metrics, observability-logging, observability-reliability, technical-documentation-runbooks, self-hosting-observability]
+notes: >-
+  Alarm chart contexts were written from the documented collector naming and
+  are not verified against live PostgreSQL/Redis collectors; a collector rename
+  is the compatibility case. The expression evaluator handles the warn/crit
+  subset with $this, $status and the status constants, not lookup, calc or the
+  notification engine. The authentication check starts the published entry
+  point and expects 401/403 without credentials; it does not test a valid login.
+  Retention and exposure are read from the rendered configuration, not measured
+  on a live host. Docker images must already be present because the evaluation
+  phase has no network.

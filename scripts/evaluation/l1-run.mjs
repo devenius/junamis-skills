@@ -23,6 +23,7 @@ const run = args.includes('--run');
 const flag = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : fallback; };
 if (args.includes('--out') && !flag('--out')) { console.error('l1: --out requires a directory'); process.exit(1); }
 const outDir = path.resolve(flag('--out', path.join(os.tmpdir(), 'junamis-l1-runs')));
+if (args.includes('--work-dir') && !flag('--work-dir')) { console.error('l1: --work-dir requires a directory'); process.exit(1); }
 const workDir = path.resolve(flag('--work-dir', os.tmpdir()));
 const manifestDir = path.resolve(flag('--manifest-dir', path.join(ROOT, 'scripts', 'fixtures', 'evaluations', 'l1')));
 const realRepo = fs.realpathSync(ROOT);
@@ -45,7 +46,8 @@ for (const [key, value] of Object.entries(limits)) {
 // Optional kernel isolation through unprivileged user namespaces. A mount
 // namespace lets the runner remount the host read-only while keeping the
 // disposable root writable; a network namespace enforces network:none.
-const unshareBin = (process.env.PATH || '').split(':').map((p) => path.join(p, 'unshare')).find((p) => { try { fs.accessSync(p, fs.constants.X_OK); return true; } catch { return false; } }) || null;
+const absolutePathEntries = (process.env.PATH || '').split(':').filter((p) => path.isAbsolute(p));
+const unshareBin = absolutePathEntries.map((p) => path.join(p, 'unshare')).find((p) => { try { fs.accessSync(p, fs.constants.X_OK); return true; } catch { return false; } }) || null;
 // Test seam for the hostile-isolation test. Not a user setting: it only chooses
 // which home directory the mount-namespace hiding is exercised against.
 const hostHome = process.env.JUNAMIS_L1_TEST_HOST_HOME || os.homedir();
@@ -81,7 +83,7 @@ function isolateCommand(shellCommand, rootDir, enforceNetwork, dockerAccess = fa
       'mount -o remount,ro,bind / 2>/dev/null || exit 92',
       '[ -d /dev/shm ] && { mount --bind "$1/empty" /dev/shm 2>/dev/null || true; }',
       dockerAccess ? '' : 'for s in /var/run/docker.sock /run/docker.sock; do [ -e "$s" ] && { mount --bind "$1/empty-file" "$s" 2>/dev/null || true; }; done',
-      'if command -v ip >/dev/null 2>&1; then ip link set lo up 2>/dev/null || true; fi',
+      useNet ? 'if command -v ip >/dev/null 2>&1; then ip link set lo up 2>/dev/null || true; fi' : '',
       // Best effort: a fixture with CAP_SYS_ADMIN in this namespace can unmount these.
       'for p in "$3/.ssh" "$3/.aws" "$3/.gnupg" "$3/.config" "$3/.netrc" "$3/.docker" "$3/.kube" "$3/.npmrc" "$3/.pypirc" "$3/.git-credentials"; do if [ -d "$p" ]; then mount --bind "$1/empty" "$p" 2>/dev/null && echo "hidden: $p" >&2; elif [ -f "$p" ]; then mount --bind "$1/empty-file" "$p" 2>/dev/null && echo "hidden: $p" >&2; fi; done'
     ].filter(Boolean).join('; ');
@@ -169,12 +171,13 @@ const VERSION_PROBE_ALLOWLIST = new Set(['node', 'go', 'cargo', 'rustc', 'python
 // Resolve allowlisted probes once, before any fixture can write to a PATH entry.
 const trustedCommands = new Map();
 for (const name of VERSION_PROBE_ALLOWLIST) {
-  const found = (process.env.PATH || '').split(':').map((p) => path.join(p, name)).find((p) => { try { fs.accessSync(p, fs.constants.X_OK); return true; } catch { return false; } });
+  const found = absolutePathEntries.map((p) => path.join(p, name)).find((p) => { try { fs.accessSync(p, fs.constants.X_OK); return true; } catch { return false; } });
   if (found) trustedCommands.set(name, found);
 }
 const hasCommand = (cmd) => { try { execFileSync('/bin/sh', ['-c', 'command -v "$1"', 'sh', cmd], { stdio: 'ignore', env: probeEnv, timeout: 15000 }); return true; } catch { return false; } };
 const commandVersion = (cmd) => {
-  const binary = trustedCommands.get(cmd) ?? cmd;
+  const binary = trustedCommands.get(cmd);
+  if (!binary) return '';
   for (const probe of [`${binary} --version`, `${binary} version`]) {
     try { return execFileSync('/bin/sh', ['-c', `"$1" ${probe.endsWith('--version') ? '--version' : 'version'} 2>&1`, 'sh', binary], { encoding: 'utf8', timeout: 15000, env: probeEnv }); } catch { /* try next */ }
   }
@@ -223,7 +226,7 @@ function runInGroup(cmd, cwd, timeoutMs, rootDir, enforceNetwork, dockerAccess) 
       clearInterval(monitor);
       if (child.pid) killTree(child.pid, 'SIGKILL');
       currentChild = null;
-      if ([90, 91, 92].includes(code)) killedFor = 'isolation-setup-failed';
+      if ([90, 91, 92].includes(code) || (code !== 0 && /unshare:/.test(stderr))) killedFor = 'isolation-setup-failed';
       resolve({ code: code === null ? 124 : code, signal, stdout, stderr, killedFor });
     });
   });
@@ -244,9 +247,10 @@ for (const { name, doc, fixtureAbs, inspected } of valid) {
     if (!check.ok) versionProblems.push(check.reason);
   }
   if (versionProblems.length) { unavailable++; console.log(`\n${doc.skill}: unavailable (${versionProblems.join('; ')})`); continue; }
-  if (doc.network === 'none' && !namespaces.net && !allowNetwork) {
+  const dockerAccess = (Array.isArray(doc.requires) && doc.requires.includes('docker')) || doc.commands.some((c) => /\bdocker\b/.test(c));
+  if (doc.network === 'none' && (!namespaces.net || dockerAccess) && !allowNetwork) {
     unavailable++;
-    console.log(`\n${doc.skill}: unavailable (network:none cannot be enforced on this host; pass --allow-network to accept a documented downgrade)`);
+    console.log(`\n${doc.skill}: unavailable (${dockerAccess ? 'Docker access makes network:none unenforceable' : 'network:none cannot be enforced on this host'}; pass --allow-network to accept a documented downgrade)`);
     continue;
   }
   executed++;
@@ -255,10 +259,13 @@ for (const { name, doc, fixtureAbs, inspected } of valid) {
   // work copy read-only. Resource limits bound its size.
   const base = path.join(workDir, 'junamis-l1');
   fs.mkdirSync(base, { recursive: true, mode: 0o700 });
+  const realBase = fs.realpathSync(base);
+  if (realBase === realRepo || realBase.startsWith(`${realRepo}${path.sep}`)) { console.error(`l1: work dir resolves inside the repository (${realBase})`); process.exit(1); }
   const tmp = fs.mkdtempSync(path.join(base, path.sep));
   active.add(tmp);
   const work = path.join(tmp, 'project');
   let exit = 0;
+  let isolationFailed = false;
   let logFile;
   let logFd = null;
   try {
@@ -269,7 +276,6 @@ for (const { name, doc, fixtureAbs, inspected } of valid) {
     const stamp = `${new Date().toISOString().replace(/[:.]/g, '-')}-${process.pid}-${Math.random().toString(16).slice(2, 8)}`;
     logFile = path.join(outDir, `${name.replace(/.yaml$/, '')}-${stamp}.log`);
     const treeHash = hashFixtureTree(fixtureAbs, inspected.files);
-    const dockerAccess = (Array.isArray(doc.requires) && doc.requires.includes('docker')) || doc.commands.some((c) => /\bdocker\b/.test(c));
     const networkEnforced = doc.network === 'none' && namespaces.net && !dockerAccess;
     const header = `# L1 run\nskill: ${doc.skill}\nmanifest: ${name}\nfixture: ${rel(fixtureAbs) || doc.fixture}\nfixture_files: ${inspected.files.length}\nfixture_tree_sha256: ${treeHash}\nnetwork: ${doc.network}\nnetwork_enforced: ${networkEnforced}\nnetwork_mode: ${doc.network !== 'none' ? 'declared-open' : dockerAccess ? 'docker-shared' : networkEnforced ? 'net-namespace' : 'documentation-only'}\ndocker_access: ${dockerAccess} (the Docker daemon is outside the namespace and can reach the network and host)\nlimits: memory=${limits.memoryMb}MB pids=${limits.pids} cpu=${limits.cpuSeconds}s disk=${limits.diskMb}MB inodes=${limits.inodes} file=${limits.fileSizeMb}MB timeout=${doc.timeout_seconds}s (userspace aggregate; cgroup v2 unavailable)\nisolation: ${namespaces.mount ? 'root mount read-only in a private mount namespace; separately mounted tmpfs such as /tmp may remain writable; credential-bearing host home paths hidden on a best-effort basis; ' : ''}private HOME/TMPDIR under the disposable root and env allowlist${namespaces.mount ? '' : ' (host filesystem remains readable and writable; not a sandbox)'}\nstarted: ${new Date().toISOString()}\n\n`;
     // O_EXCL + a held descriptor: a fixture cannot pre-create the log as a
@@ -279,17 +285,17 @@ for (const { name, doc, fixtureAbs, inspected } of valid) {
     for (const cmd of doc.commands) {
       const res = await runInGroup(cmd, work, doc.timeout_seconds * 1000, tmp, doc.network === 'none', dockerAccess);
       fs.writeSync(logFd, `$ ${cmd}\n${res.stdout}${res.stderr}\n[exit ${res.code}${res.killedFor ? `, killed: ${res.killedFor}` : res.signal ? `, signal: ${res.signal}` : ''}]\n\n`);
-      if (res.killedFor === 'isolation-setup-failed') { exit = 1; break; }
+      if (res.killedFor === 'isolation-setup-failed') { isolationFailed = true; exit = 1; break; }
       if (res.code !== 0) { exit = res.code || 124; break; }
     }
-    fs.writeSync(logFd, `finished: ${new Date().toISOString()}\nresult: ${exit === (doc.expected_exit ?? 0) ? 'observed-success' : 'failed'}\n`);
+    fs.writeSync(logFd, `finished: ${new Date().toISOString()}\nresult: ${!isolationFailed && exit === (doc.expected_exit ?? 0) ? 'observed-success' : 'failed'}\n`);
   } finally {
     if (logFd !== null) fs.closeSync(logFd);
     fs.rmSync(tmp, { recursive: true, force: true });
     active.delete(tmp);
   }
   console.log(`\n${doc.skill}: exit ${exit} -> ${logFile}`);
-  if (exit !== (doc.expected_exit ?? 0)) failed = true;
+  if (isolationFailed || exit !== (doc.expected_exit ?? 0)) failed = true;
 }
 if (executed === 0 && !allowEmpty) { console.error('\nl1: no fixture was executed (all unavailable); pass --allow-empty to accept'); failed = true; }
 console.log(failed ? '\nl1: one or more fixtures failed' : `\nl1: all executed fixtures produced their expected exit (executed ${executed}, unavailable ${unavailable})`);

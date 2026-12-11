@@ -1,0 +1,8 @@
+skill: redis
+fixture: scripts/fixtures/evaluations/l1/redis-cache-invalidation
+commands:
+  - sh check.sh
+timeout_seconds: 180
+requires: [docker]
+network: install-only
+expected_exit: 0

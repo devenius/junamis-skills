@@ -56,3 +56,52 @@ Log paths are host-local under `/tmp/junamis-l1-runs`. The SHA-256 values are th
 - The L1 runner is not a complete sandbox: Docker is a privileged escape, `/tmp` may remain writable, credential hiding is best effort, and the fixture shares the runner's real UID.
 - The wheel-build fixture is blocked and has no manifest: this host lacks a PEP 517 backend and `ensurepip`. It is not claimed to pass.
 - The full gate (`pnpm check`) validates the repository, not these fixtures; the fixtures are exercised only by the opt-in L1 runner.
+
+# L1 Wave 2 evidence (Docker)
+
+Recorded 2026-12-11. Fixture revision: the B5 branch (this record is added in a follow-up commit; the tree hashes bind the content).
+
+## Full run
+
+Command: `node scripts/evaluation/l1-run.mjs --run --allow-network`.
+
+Result: `l1: all executed fixtures produced their expected exit (executed 17, unavailable 0)`.
+
+The three Docker fixtures declare `network: install-only` for image setup, so their logs record `network_enforced: false`, `network_mode: declared-open` and `docker_access: true`. The Docker daemon is outside every namespace and can reach the network and host; these fixtures are not network-isolated.
+
+## Wave 2 fixtures
+
+| Manifest | Skill | Fixture tree SHA-256 | Log SHA-256 | Result |
+|---|---|---|---:|---|
+| `postgres-migration-concurrency.yaml` | `postgresql` | `a40acf88635b7a7b4d5492f2523c0b46681fa8bf2abb629abbf9e92f31f10128` | `372ef602c6d6a6ebdb4bc93bae089a4140232630c57dc22e414936bc438de134` | observed-success |
+| `redis-cache-invalidation.yaml` | `redis` | `77c5ad73d096e44b5268c53f116439a055a2ef1e7aa9e29a84cc7805e5e4f035` | `b161b9ef180099383a103d5d4bb46cd62e33ed0ac0394c082748439fe9fe68d9` | observed-success |
+| `container-lifecycle-policy.yaml` | `docker` | `451f7697d2b07dd5b28e2b5465c591932140179a921b8fdbaa1077f0ea5303ab` | `57d3ac698b84603dcd77040c405d2537ed8b0f9678d7d129dc37c36c728433b7` | observed-success |
+
+Logs are host-local under `/tmp/junamis-l1-runs`; the hashes are the durable record.
+
+## What each proves
+
+- **PostgreSQL migration/concurrency:** a failed migration rolls back version, rows, table and columns; FK/PK/unique/CHECK are enforced; two overlapping sessions inserting the same unique key produce exactly one winner; `EXPLAIN` uses the tenant/status index; teardown leaves no container, network or volume.
+- **Redis cache invalidation:** cache-aside fill/hit; update plus invalidation yields the new value; TTL is bounded; `SET NX EX` has exactly one winner and compare-and-delete releases only the owner; Query Engine TAG/NUMERIC search works and a hostile TAG does not broaden results; command stats show no `KEYS`/`SCAN` on the exercised path; no persistence files; teardown is clean.
+- **Container lifecycle/policy:** the image builds from a digest-pinned base, runs as UID 10001 with a read-only root and bounded tmpfs, dropped capabilities, no-new-privileges, memory/PID/CPU limits, no published host port and a healthy in-container probe; the policy checker accepts the good Compose file and rejects the hostile one (privileged, host network, root, `/:/host`, Docker socket); teardown removes the project's containers, networks, volumes and local images.
+
+## Mutation checks
+
+| Fixture | Mutation | Result | Provenance |
+|---|---|---|---|
+| postgres-migration-concurrency | Remove `BEGIN`/`COMMIT` from the failing migration | Fixture failed (`schema_version changed despite the failed migration`) | Fixture owner |
+| postgres-migration-concurrency | Remove the unique slug constraint | Fixture failed (duplicate accepted) | Fixture owner |
+| redis-cache-invalidation | Remove invalidation from the update path | 2 assertions failed | Fixture owner |
+| redis-cache-invalidation | Replace owner-checked lock release with plain `DEL` | 3 assertions failed | Fixture owner |
+| container-lifecycle-policy | Remove `cap_drop` | Fixture failed (`cap_drop does not include ALL`) | Fixture owner |
+| container-lifecycle-policy | Force the policy checker to accept the hostile file | Fixture failed (hostile file accepted) | Fixture owner |
+
+## Not proved
+
+- The image-pull path was not exercised: the pinned images were already present. A cold host needs network during the declared install-only phase.
+- Docker is a privileged dependency. The fixtures rely on unique project names and teardown assertions; the daemon can escape any namespace.
+- PostgreSQL and Redis are single containers: no replication, failover, pooling, eviction pressure or persistence/restore.
+- The Redis request path is simulated in shell; it is not a client library with pooling, timeouts or retries.
+- The Compose policy checker parses only the YAML subset used by the fixture; it is fixture policy, not a general linter or a security boundary.
+- `--wait` proves the declared healthcheck, not full application readiness.
+- The base image digest fixes content, not its vulnerability state.

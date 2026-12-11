@@ -105,6 +105,9 @@ Record per run: model and version, task, condition, repetition index (the genera
 | `authentication` | tenant-scoped task API: token lifecycle, cross-tenant 404, validation, migration, concurrency | python3, sqlite3, ip |
 | `python-packaging` (wheel) | (no manifest) prepared but not wired: needs a PEP 517 backend and `ensurepip`; see `scripts/fixtures/evaluations/l1/python-wheel-install/README.md` | not applicable |
 | `technical-documentation` | dependency-free internal Markdown link checker | Node |
+| `postgresql` | Docker PostgreSQL: migration rollback, FK/unique enforcement, concurrent uniqueness, index plan, teardown | Docker |
+| `redis` | Docker Redis: cache invalidation, bounded TTL, single-flight lock, Query Engine search, teardown | Docker |
+| `docker` | container lifecycle: digest-pinned non-root image, read-only run, dropped capabilities, limits, hostile Compose rejection, teardown | Docker |
 
 Wave 1 evidence (fixture tree hashes, log hashes, proved/not-proved claims and mutation results) is recorded in `scripts/fixtures/evaluations/l1/EVIDENCE.md`.
 

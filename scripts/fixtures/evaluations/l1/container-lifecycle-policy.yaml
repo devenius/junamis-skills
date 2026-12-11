@@ -1,0 +1,8 @@
+skill: docker
+fixture: scripts/fixtures/evaluations/l1/container-lifecycle-policy
+commands:
+  - sh check.sh
+timeout_seconds: 300
+network: install-only
+requires: [docker]
+expected_exit: 0

@@ -1,0 +1,45 @@
+# L1-G: disposable Redis for cache-aside, invalidation, a stampede lease and
+# Query Engine checks. The pinned image ships the Query Engine module, and the
+# image entrypoint loads every module under /usr/local/lib/redis/modules when
+# it starts redis-server.
+#
+# No persistence, no host port, no host mount, no network: the check script
+# talks to the server with `docker compose exec -T redis redis-cli`.
+#
+# `name` is the default for manual use. The check script overrides it with
+# `docker compose -p <unique>` so concurrent runs cannot share a project.
+name: l1-redis-cache-invalidation
+
+services:
+  redis:
+    image: redis:8-alpine@sha256:2bde1a2433be5f310d1be735ac9024348caee9e03de84e20f17bc324d8c04177
+    user: redis
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 192m
+    pids_limit: 64
+    # Writable scratch for the server's working directory only. It is a
+    # container tmpfs, not a host mount, and disappears with the container.
+    tmpfs:
+      - /data:rw,mode=1777,size=16m
+    network_mode: none
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - noeviction
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+      start_period: 2s
+    restart: "no"
+    stop_grace_period: 5s

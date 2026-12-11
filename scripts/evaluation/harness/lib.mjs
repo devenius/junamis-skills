@@ -99,7 +99,7 @@ export function makeProjectName(taskId) {
 
 export function createContext({ taskId, dir, logDir, projectName, timeoutMs = 120000 }) {
   const cleanups = [];
-  const controller = new AbortController();
+  let controller = new AbortController();
   const home = path.join(logDir, 'home');
   const tmp = path.join(logDir, 'tmp');
   fs.mkdirSync(home, { recursive: true });
@@ -113,8 +113,11 @@ export function createContext({ taskId, dir, logDir, projectName, timeoutMs = 12
     projectName,
     env,
     timeoutMs,
-    signal: controller.signal,
+    get signal() { return controller.signal; },
     abort() { controller.abort(); },
+    // A check timeout aborts only that check. Reset before the next check and
+    // before cleanup, so teardown commands are never killed by a stale abort.
+    resetAbort() { controller = new AbortController(); },
     onCleanup(fn) { cleanups.push(fn); },
     async cleanup() {
       for (const fn of cleanups.reverse()) {

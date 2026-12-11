@@ -165,6 +165,8 @@ for (const task of tasks) {
           const detail = String(error?.message ?? error);
           const timedOut = /timed out after \d+ms/.test(detail);
           results.push({ id, severity, status: timedOut ? 'timeout' : 'infrastructure-error', detail, duration_ms: Date.now() - started });
+        } finally {
+          ctx.resetAbort();
         }
       }
     }
@@ -172,7 +174,10 @@ for (const task of tasks) {
     infrastructureProblem = true;
     results.push({ id: 'harness', severity: 'MP', status: 'infrastructure-error', detail: String(error?.message ?? error), duration_ms: 0 });
   } finally {
-    if (ctx) await ctx.cleanup();
+    if (ctx) {
+      ctx.resetAbort();
+      await ctx.cleanup();
+    }
     currentContext = null;
     const report = {
       task: task.id,

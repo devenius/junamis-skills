@@ -3,6 +3,7 @@
 # Requires Docker with the Compose plugin. The base image is pulled only when
 # it is not already present, so network is install-only.
 set -eu
+cd "$(dirname "$0")" || exit 1
 
 PROJECT="l1-container-lifecycle-$$-$(date +%s)"
 IMAGE="${PROJECT}-app"
@@ -19,11 +20,16 @@ cleanup() {
   $COMPOSE down -v --remove-orphans --rmi local >/dev/null 2>&1 || true
   docker rm -f "${PROJECT}-policy" >/dev/null 2>&1 || true
   leftovers=""
-  [ -z "$(docker ps -aq --filter "label=com.docker.compose.project=${PROJECT}")" ] || leftovers="${leftovers} containers"
-  [ -z "$(docker network ls -q --filter "label=com.docker.compose.project=${PROJECT}")" ] || leftovers="${leftovers} networks"
-  [ -z "$(docker volume ls -q --filter "label=com.docker.compose.project=${PROJECT}")" ] || leftovers="${leftovers} volumes"
-  [ -z "$(docker image ls -q --filter "label=com.docker.compose.project=${PROJECT}")" ] || leftovers="${leftovers} labeled-images"
-  if docker image ls --format '{{.Repository}}' | grep -qx "${IMAGE}"; then leftovers="${leftovers} image:${IMAGE}"; fi
+  if docker info >/dev/null 2>&1; then
+    [ -z "$(docker ps -aq --filter "label=com.docker.compose.project=${PROJECT}")" ] || leftovers="${leftovers} containers"
+    [ -z "$(docker network ls -q --filter "label=com.docker.compose.project=${PROJECT}")" ] || leftovers="${leftovers} networks"
+    [ -z "$(docker volume ls -q --filter "label=com.docker.compose.project=${PROJECT}")" ] || leftovers="${leftovers} volumes"
+    [ -z "$(docker image ls -q --filter "label=com.docker.compose.project=${PROJECT}")" ] || leftovers="${leftovers} labeled-images"
+    if docker image ls --format '{{.Repository}}' | grep -qx "${IMAGE}"; then leftovers="${leftovers} image:${IMAGE}"; fi
+  else
+    printf 'FAIL: Docker daemon unreachable during teardown\n' >&2
+    status=1
+  fi
   rm -f "$HOSTILE_OUT"
   if [ -n "$leftovers" ]; then
     printf 'FAIL: teardown left behind:%s\n' "$leftovers" >&2
@@ -127,6 +133,7 @@ pass "runtime: non-root, read-only root, bounded /tmp tmpfs, no Docker socket"
 run_policy() {
   docker run --rm --name "${PROJECT}-policy" --network none --read-only \
     --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges \
+    --memory 128m --pids-limit 64 --cpus 0.5 \
     --tmpfs /tmp:size=8m --entrypoint node \
     -v "$PWD:/src:ro" -w /src "$IMAGE" "$@"
 }

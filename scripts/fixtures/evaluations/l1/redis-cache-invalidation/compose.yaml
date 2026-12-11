@@ -20,6 +20,7 @@ services:
       - no-new-privileges:true
     mem_limit: 192m
     pids_limit: 64
+    cpus: 1.0
     # Writable scratch for the server's working directory only. It is a
     # container tmpfs, not a host mount, and disappears with the container.
     tmpfs:

@@ -18,7 +18,7 @@ covered by the same scenario and documented here.
 ```
 compose.yaml   digest-pinned redis:8-alpine, no persistence, no host port,
                no host mount, no network, cap_drop ALL, no-new-privileges,
-               memory/PID limits, healthcheck, unique project name
+               memory/PID/CPU limits, healthcheck, fixed default project name overridden per run with -p
 check.sh       starts the stack, runs the assertions, tears it down and
                asserts that no container, network or volume is left
 README.md      this file

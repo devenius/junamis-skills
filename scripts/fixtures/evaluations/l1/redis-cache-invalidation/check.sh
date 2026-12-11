@@ -53,6 +53,19 @@ on_exit() {
   rc=$?
   trap - EXIT INT TERM HUP
   cleanup
+  if docker info >/dev/null 2>&1; then
+    leftovers=""
+    [ -z "$(docker ps -aq --filter "label=com.docker.compose.project=$PROJECT")" ] || leftovers="$leftovers containers"
+    [ -z "$(docker network ls -q --filter "label=com.docker.compose.project=$PROJECT")" ] || leftovers="$leftovers networks"
+    [ -z "$(docker volume ls -q --filter "label=com.docker.compose.project=$PROJECT")" ] || leftovers="$leftovers volumes"
+    if [ -n "$leftovers" ]; then
+      printf 'FAIL: teardown left behind:%s\n' "$leftovers" >&2
+      [ "$rc" -eq 0 ] && rc=1
+    fi
+  else
+    printf 'FAIL: Docker daemon unreachable during teardown\n' >&2
+    [ "$rc" -eq 0 ] && rc=1
+  fi
   rm -rf "$WORK"
   exit "$rc"
 }

@@ -73,11 +73,11 @@ The three Docker fixtures declare `network: install-only` for image setup, so th
 
 | Manifest | Skill | Fixture tree SHA-256 | Log SHA-256 | Result |
 |---|---|---|---:|---|
-| `postgres-migration-concurrency.yaml` | `postgresql` | `a40acf88635b7a7b4d5492f2523c0b46681fa8bf2abb629abbf9e92f31f10128` | `372ef602c6d6a6ebdb4bc93bae089a4140232630c57dc22e414936bc438de134` | observed-success |
-| `redis-cache-invalidation.yaml` | `redis` | `77c5ad73d096e44b5268c53f116439a055a2ef1e7aa9e29a84cc7805e5e4f035` | `b161b9ef180099383a103d5d4bb46cd62e33ed0ac0394c082748439fe9fe68d9` | observed-success |
-| `container-lifecycle-policy.yaml` | `docker` | `451f7697d2b07dd5b28e2b5465c591932140179a921b8fdbaa1077f0ea5303ab` | `57d3ac698b84603dcd77040c405d2537ed8b0f9678d7d129dc37c36c728433b7` | observed-success |
+| `postgres-migration-concurrency.yaml` | `postgresql` | `e98a1c555af4d3ed617f382cfceb01830dfbcbc8c24c18b3df8597cba05d1f89` | `32fe173e23c0851fa2f0960ef4223e7870235242fafc5362e5da88a458da3bb0` | observed-success |
+| `redis-cache-invalidation.yaml` | `redis` | `6ae65e6579f88a5cd60e661b22c317098ebff2b07d050c7fe93aec9b91a2802c` | `07f46f34b2bcb8e1fe7dd3c87d14c4536b4216942d126802772297fa0042d229` | observed-success |
+| `container-lifecycle-policy.yaml` | `docker` | `0e9148a346e529207be685aaaa20034925073c69eb9cd03507ef78525256e81a` | `6bc3535ff3f282d180dbe627a7d00b57a3632bdb494df631d30b4609006a9155` | observed-success |
 
-Logs are host-local under `/tmp/junamis-l1-runs`; the hashes are the durable record.
+Logs are host-local and outside the repository (the final run used `/home/agent/l1-b5-final-out`); the hashes are the durable record.
 
 ## What each proves
 

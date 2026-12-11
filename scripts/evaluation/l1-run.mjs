@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import YAML from 'yaml';
 import { ROOT, loadCatalog, idsOf, rel } from '../lib/common.mjs';
 import { validateL1Manifest } from '../lib/rules.mjs';
@@ -35,6 +35,48 @@ const limits = {
   inodes: Number(flag('--inodes', 100000)),
 };
 const catalogIds = idsOf(loadCatalog());
+
+// Optional kernel isolation through unprivileged user namespaces. A mount
+// namespace lets the runner remount the host read-only while keeping the
+// disposable root writable; a network namespace enforces network:none.
+const namespaces = (() => {
+  const unshare = '/usr/bin/unshare';
+  if (!fs.existsSync(unshare)) return { mount: false, net: false };
+  const probeMount = () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-l1-ns-'));
+    try {
+      return spawnSync(unshare, ['--user', '--map-root-user', '--mount', 'sh', '-c', 'mount --make-rprivate / 2>/dev/null && mount --bind "$1" "$1" && mount -o remount,ro,bind / 2>/dev/null', 'sh', dir], { stdio: 'ignore', timeout: 15000 }).status === 0;
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  };
+  return {
+    mount: probeMount(),
+    net: spawnSync(unshare, ['--user', '--map-root-user', '--net', 'true'], { stdio: 'ignore', timeout: 15000 }).status === 0
+  };
+})();
+
+function isolateCommand(shellCommand, rootDir, enforceNetwork) {
+  const useMount = namespaces.mount;
+  const useNet = enforceNetwork && namespaces.net;
+  if (!useMount && !useNet) return { command: '/bin/sh', args: ['-c', shellCommand] };
+  const flags = ['--user', '--map-root-user'];
+  if (useMount) flags.push('--mount');
+  if (useNet) flags.push('--net');
+  let setup = '';
+  if (useMount) {
+    fs.mkdirSync(path.join(rootDir, 'empty'), { recursive: true });
+    setup = [
+      'mount --make-rprivate / 2>/dev/null || exit 90',
+      'mount --bind "$1" "$1" || exit 91',
+      'mount -o remount,ro,bind / 2>/dev/null || exit 92',
+      // Hide credential-bearing host directories behind an empty bind mount.
+      'for p in "$3/.ssh" "$3/.aws" "$3/.gnupg" "$3/.config" "$3/.netrc"; do [ -e "$p" ] && { mount --bind "$1/empty" "$p" 2>/dev/null || true; }; done'
+    ].join('; ');
+  }
+  return {
+    command: '/usr/bin/unshare',
+    args: [...flags, 'sh', '-c', `${setup}\nexec /bin/sh -c "$2"`, 'sh', rootDir, shellCommand, process.env.JUNAMIS_L1_HOST_HOME || os.homedir()]
+  };
+}
 
 // L1H-7: never write into the repository.
 
@@ -62,9 +104,10 @@ if (errors.length) {
 }
 
 console.log(`l1: ${valid.length} manifest(s) valid`);
-console.log('note: network is documentation-only in this runner (network_enforced=false); no network namespace is created.');
+console.log(`note: network namespace ${namespaces.net ? 'available: network:none is enforced' : 'unavailable: network_enforced=false, documentation-only'}.`);
+console.log(`note: mount namespace ${namespaces.mount ? 'available: the host is remounted read-only and the disposable root stays writable' : 'unavailable: host filesystem isolation is not enforced'}.`);
 console.log('note: resource limits are userspace aggregate monitoring plus per-process ulimit, not cgroup v2.');
-console.log('note: L1 is NOT a sandbox. Fixtures are reviewed, repository-owned code; the denylist is defense in depth.');
+console.log('note: L1 is NOT a complete sandbox. Fixtures are reviewed, repository-owned code; the denylist is defense in depth.');
 for (const { name, doc } of valid) {
   console.log(`\n[${name}] skill=${doc.skill} network=${doc.network} timeout=${doc.timeout_seconds}s`);
   for (const cmd of doc.commands) console.log(`  $ ${cmd}`);
@@ -106,10 +149,13 @@ const dirUsage = (dir) => {
   try { walk(dir); } catch { /* racing writes */ }
   return { kb: Math.round(total / 1024), inodes };
 };
-const hasCommand = (cmd) => { try { execFileSync('/bin/sh', ['-c', 'command -v "$1"', 'sh', cmd], { stdio: 'ignore' }); return true; } catch { return false; } };
+const probeEnv = { PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8', CI: 'true' };
+// requires_version must not turn a manifest into arbitrary host command execution.
+const VERSION_PROBE_ALLOWLIST = new Set(['node', 'go', 'cargo', 'rustc', 'python3', 'docker', 'bash', 'sh', 'shellcheck', 'sqlite3', 'git', 'pnpm', 'npm']);
+const hasCommand = (cmd) => { try { execFileSync('/bin/sh', ['-c', 'command -v "$1"', 'sh', cmd], { stdio: 'ignore', env: probeEnv, timeout: 15000 }); return true; } catch { return false; } };
 const commandVersion = (cmd) => {
   for (const probe of [`${cmd} --version`, `${cmd} version`]) {
-    try { return execFileSync('/bin/sh', ['-c', `${probe} 2>&1`], { encoding: 'utf8', timeout: 15000 }); } catch { /* try next */ }
+    try { return execFileSync('/bin/sh', ['-c', `${probe} 2>&1`], { encoding: 'utf8', timeout: 15000, env: probeEnv }); } catch { /* try next */ }
   }
   return '';
 };
@@ -119,9 +165,11 @@ function killTree(pid, sig) {
   for (const p of descendantPids(pid)) { try { process.kill(p, sig); } catch { /* gone */ } }
 }
 
-function runInGroup(cmd, cwd, timeoutMs, rootDir) {
+function runInGroup(cmd, cwd, timeoutMs, rootDir, enforceNetwork) {
   return new Promise((resolve) => {
-    const child = spawn('/bin/sh', ['-c', `ulimit -f ${limits.fileSizeMb * 1024} 2>/dev/null || true; ${cmd}`], {
+    const shellCommand = `ulimit -f ${limits.fileSizeMb * 1024} 2>/dev/null || true; ${cmd}`;
+    const isolated = isolateCommand(shellCommand, rootDir, enforceNetwork);
+    const child = spawn(isolated.command, isolated.args, {
       cwd, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
       env: { PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin', HOME: path.join(path.dirname(cwd), 'home'), TMPDIR: path.join(path.dirname(cwd), 'tmpdir'), LANG: 'C.UTF-8', CI: 'true' },
     });
@@ -169,14 +217,16 @@ for (const { name, doc, fixtureAbs, inspected } of valid) {
   for (const spec of doc.requires_version || []) {
     const parsed = /^([A-Za-z0-9._-]+)>=/.exec(spec);
     if (!parsed) { versionProblems.push(`invalid requires_version ${spec}`); continue; }
+    if (!VERSION_PROBE_ALLOWLIST.has(parsed[1])) { versionProblems.push(`requires_version command is not allowlisted: ${parsed[1]}`); continue; }
     const check = checkVersionOutput(spec, commandVersion(parsed[1]));
     if (!check.ok) versionProblems.push(check.reason);
   }
   if (versionProblems.length) { unavailable++; console.log(`\n${doc.skill}: unavailable (${versionProblems.join('; ')})`); continue; }
   executed++;
-  // Go (and other tools) ignore a module rooted in the system temp directory,
-  // so the disposable root lives under the user cache with private HOME/TMPDIR.
-  const base = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'junamis-l1');
+  // The disposable root lives on the system temp filesystem (tmpfs here), so a
+  // mount namespace can remount the host overlay read-only without making the
+  // work copy read-only. Resource limits bound its size.
+  const base = path.join(os.tmpdir(), 'junamis-l1');
   fs.mkdirSync(base, { recursive: true, mode: 0o700 });
   const tmp = fs.mkdtempSync(path.join(base, path.sep));
   active.add(tmp);
@@ -188,18 +238,18 @@ for (const { name, doc, fixtureAbs, inspected } of valid) {
     fs.mkdirSync(path.join(tmp, 'tmpdir'), { mode: 0o700 });
     fs.cpSync(fixtureAbs, work, { recursive: true, dereference: false });
     for (const err of verifyCopiedTree(fixtureAbs, work, inspected.files)) throw new Error(err);
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const stamp = `${new Date().toISOString().replace(/[:.]/g, '-')}-${process.pid}-${Math.random().toString(16).slice(2, 8)}`;
     logFile = path.join(outDir, `${name.replace(/.yaml$/, '')}-${stamp}.log`);
     const treeHash = hashFixtureTree(fixtureAbs, inspected.files);
-    let log = `# L1 run\nskill: ${doc.skill}\nmanifest: ${name}\nfixture: ${rel(fixtureAbs) || doc.fixture}\nfixture_files: ${inspected.files.length}\nfixture_tree_sha256: ${treeHash}\nnetwork: ${doc.network}\nnetwork_enforced: false\nnetwork_mode: documentation-only\nlimits: memory=${limits.memoryMb}MB pids=${limits.pids} cpu=${limits.cpuSeconds}s disk=${limits.diskMb}MB inodes=${limits.inodes} file=${limits.fileSizeMb}MB timeout=${doc.timeout_seconds}s\nisolation: private HOME/TMPDIR under the user cache and env allowlist (host filesystem remains readable; not a sandbox)\nstarted: ${new Date().toISOString()}\n\n`;
+    const networkEnforced = doc.network === 'none' && namespaces.net;
+    const header = `# L1 run\nskill: ${doc.skill}\nmanifest: ${name}\nfixture: ${rel(fixtureAbs) || doc.fixture}\nfixture_files: ${inspected.files.length}\nfixture_tree_sha256: ${treeHash}\nnetwork: ${doc.network}\nnetwork_enforced: ${networkEnforced}\nnetwork_mode: ${doc.network !== 'none' ? 'declared-open' : networkEnforced ? 'net-namespace' : 'documentation-only'}\nlimits: memory=${limits.memoryMb}MB pids=${limits.pids} cpu=${limits.cpuSeconds}s disk=${limits.diskMb}MB inodes=${limits.inodes} file=${limits.fileSizeMb}MB timeout=${doc.timeout_seconds}s (userspace aggregate; cgroup v2 unavailable)\nisolation: ${namespaces.mount ? 'host filesystem read-only in a private mount namespace; credential-bearing host home directories hidden; ' : ''}private HOME/TMPDIR under the disposable root and env allowlist${namespaces.mount ? '' : ' (host filesystem remains readable and writable; not a sandbox)'}\nstarted: ${new Date().toISOString()}\n\n`;
+    fs.writeFileSync(logFile, header, { mode: 0o600 });
     for (const cmd of doc.commands) {
-      log += `$ ${cmd}\n`;
-      const res = await runInGroup(cmd, work, doc.timeout_seconds * 1000, tmp);
-      log += `${res.stdout}${res.stderr}\n[exit ${res.code}${res.killedFor ? `, killed: ${res.killedFor}` : res.signal ? `, signal: ${res.signal}` : ''}]\n\n`;
+      const res = await runInGroup(cmd, work, doc.timeout_seconds * 1000, tmp, doc.network === 'none');
+      fs.appendFileSync(logFile, `$ ${cmd}\n${res.stdout}${res.stderr}\n[exit ${res.code}${res.killedFor ? `, killed: ${res.killedFor}` : res.signal ? `, signal: ${res.signal}` : ''}]\n\n`);
       if (res.code !== 0) { exit = res.code || 124; break; }
     }
-    log += `finished: ${new Date().toISOString()}\nresult: ${exit === (doc.expected_exit ?? 0) ? 'observed-success' : 'failed'}\n`;
-    fs.writeFileSync(logFile, log, { mode: 0o600 });
+    fs.appendFileSync(logFile, `finished: ${new Date().toISOString()}\nresult: ${exit === (doc.expected_exit ?? 0) ? 'observed-success' : 'failed'}\n`);
     fs.chmodSync(logFile, 0o600);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

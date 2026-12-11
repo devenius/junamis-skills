@@ -472,6 +472,24 @@ test('L1 guard: version parsing and fixture inspection', () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('integration: L1 refuses a non-allowlisted version probe', () => {
+  const dir = tempRepo();
+  const mdir = path.join(dir, 'scripts', 'fixtures', 'l1-version-manifests');
+  fs.mkdirSync(mdir, { recursive: true });
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-version-out-'));
+  fs.writeFileSync(path.join(mdir, 'probe.yaml'), YAML.stringify({
+    skill: 'code-quality',
+    fixture: 'scripts/fixtures/evaluations/l1/example-project',
+    commands: ['node --version'],
+    requires_version: ['curl>=1.0'],
+    timeout_seconds: 10,
+    network: 'none'
+  }));
+  const res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run', '--allow-empty'], { cwd: dir, encoding: 'utf8', timeout: 60000 });
+  fs.rmSync(out, { recursive: true, force: true });
+  assert.match(res.stdout, /requires_version command is not allowlisted: curl/);
+});
+
 test('integration: hostile L1 manifests are rejected or contained', () => {
   const dir = tempRepo();
   const l1 = path.join(dir, 'scripts', 'fixtures', 'evaluations', 'l1');
@@ -502,4 +520,71 @@ test('integration: hostile L1 manifests are rejected or contained', () => {
   fs.rmSync('/tmp/junamis-hostile-child.pid', { force: true });
   assert.equal(fs.existsSync(`/proc/${childPid}`), false, 'the spawned grandchild survived the process-group kill');
   fs.rmSync(out, { recursive: true, force: true });
+});
+
+test('integration: L1 enforces network:none and a read-only host when user namespaces are available', (t) => {
+  const unshare = '/usr/bin/unshare';
+  const netOk = spawnSync(unshare, ['--user', '--map-root-user', '--net', 'true'], { stdio: 'ignore' }).status === 0;
+  const mountOk = spawnSync(unshare, ['--user', '--map-root-user', '--mount', 'true'], { stdio: 'ignore' }).status === 0;
+  if (!netOk || !mountOk) { t.skip('user namespaces are not available on this host'); return; }
+  const dir = tempRepo();
+  const l1 = path.join(dir, 'scripts', 'fixtures', 'evaluations', 'l1');
+  fs.mkdirSync(path.join(l1, 'zz-isolation'), { recursive: true });
+  fs.writeFileSync(path.join(l1, 'zz-isolation', 'marker.txt'), 'x');
+  const mdir = path.join(dir, 'scripts', 'fixtures', 'l1-isolation-manifests');
+  fs.mkdirSync(mdir, { recursive: true });
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-isolation-out-'));
+  const hostCanary = path.join('/var/tmp', `junamis-l1-hostile-write-${process.pid}`);
+  fs.rmSync(hostCanary, { force: true });
+  const fakeHome = fs.mkdtempSync(path.join(os.tmpdir(), 'junamis-fake-home-'));
+  fs.mkdirSync(path.join(fakeHome, '.ssh'), { recursive: true });
+  fs.writeFileSync(path.join(fakeHome, '.ssh', 'id_rsa'), 'fake-key');
+  const netCommand = `${process.execPath} -e ${JSON.stringify("const s=require('net').connect(80,'1.1.1.1');s.on('connect',()=>process.exit(1));s.on('error',()=>process.exit(0));setTimeout(()=>process.exit(0),1500)")}`;
+  const writeCommand = `${process.execPath} -e ${JSON.stringify(`try{require('fs').writeFileSync(${JSON.stringify(hostCanary)},'x');process.exit(1)}catch{process.exit(0)}`)}`;
+  const readCommand = `${process.execPath} -e ${JSON.stringify(`try{require('fs').readFileSync(${JSON.stringify(path.join(fakeHome, '.ssh', 'id_rsa'))});process.exit(1)}catch{process.exit(0)}`)}`;
+  fs.writeFileSync(path.join(mdir, 'isolation.yaml'), YAML.stringify({
+    skill: 'code-quality',
+    fixture: 'scripts/fixtures/evaluations/l1/zz-isolation',
+    commands: [netCommand, writeCommand, readCommand],
+    timeout_seconds: 15,
+    network: 'none'
+  }));
+  const res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run'], { cwd: dir, encoding: 'utf8', timeout: 120000, env: { ...process.env, JUNAMIS_L1_HOST_HOME: fakeHome } });
+  const wrote = fs.existsSync(hostCanary);
+  fs.rmSync(hostCanary, { force: true });
+  fs.rmSync(fakeHome, { recursive: true, force: true });
+  fs.rmSync(out, { recursive: true, force: true });
+  assert.equal(wrote, false, 'the fixture wrote to the host home directory');
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+});
+
+test('integration: L1 kills memory and process-count bombs', () => {
+  const dir = tempRepo();
+  const l1 = path.join(dir, 'scripts', 'fixtures', 'evaluations', 'l1');
+  fs.mkdirSync(path.join(l1, 'zz-bomb'), { recursive: true });
+  fs.writeFileSync(path.join(l1, 'zz-bomb', 'marker.txt'), 'x');
+  const memoryBomb = `${process.execPath} -e ${JSON.stringify("const a=[];for(let i=0;i<200;i++){const b=Buffer.alloc(8*1024*1024);b.fill(1);a.push(b);const t=Date.now();while(Date.now()-t<40);}")}`;
+  const forkBomb = `${process.execPath} -e ${JSON.stringify("const {spawn}=require('child_process');for(let i=0;i<60;i++)spawn('sleep',['5']);setInterval(()=>{},1000)")}`;
+  const runBomb = (name, command, flags) => {
+    const mdir = fs.mkdtempSync(path.join(dir, `bomb-${name}-`));
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), `junamis-bomb-${name}-`));
+    fs.writeFileSync(path.join(mdir, `${name}.yaml`), YAML.stringify({
+      skill: 'code-quality',
+      fixture: 'scripts/fixtures/evaluations/l1/zz-bomb',
+      commands: [command],
+      timeout_seconds: 30,
+      network: 'none'
+    }));
+    const res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'evaluation', 'l1-run.mjs'), '--manifest-dir', mdir, '--out', out, '--run', ...flags], { cwd: dir, encoding: 'utf8', timeout: 120000 });
+    const text = fs.readdirSync(out).filter(f => f.endsWith('.log')).map(f => fs.readFileSync(path.join(out, f), 'utf8')).join('\n');
+    fs.rmSync(out, { recursive: true, force: true });
+    fs.rmSync(mdir, { recursive: true, force: true });
+    return { res, text };
+  };
+  const memory = runBomb('memory', memoryBomb, ['--memory-mb', '128']);
+  const pids = runBomb('pids', forkBomb, ['--memory-mb', '512', '--pids', '24']);
+  assert.notEqual(memory.res.status, 0);
+  assert.notEqual(pids.res.status, 0);
+  assert.match(memory.text, /killed: memory-limit/);
+  assert.match(pids.text, /killed: pids-limit/);
 });

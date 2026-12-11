@@ -97,6 +97,12 @@ if [ -n "$cid" ]; then
   check_eq "container is running" running "$(docker inspect -f '{{.State.Status}}' "$cid")"
   check_eq "healthcheck is healthy" healthy "$(docker inspect -f '{{.State.Health.Status}}' "$cid")"
   check_eq "runs as the non-root redis user" redis "$(docker inspect -f '{{.Config.User}}' "$cid")"
+  runtime_uid=$(docker exec "$cid" id -u 2>/dev/null || echo unknown)
+  if [ "$runtime_uid" != "0" ] && [ "$runtime_uid" != "unknown" ]; then
+    pass "runtime uid is non-root ($runtime_uid)"
+  else
+    fail "runtime uid is non-root (got $runtime_uid)"
+  fi
   check_eq "root filesystem is read-only" true "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$cid")"
   check_eq "all capabilities are dropped" '["ALL"]' "$(docker inspect -f '{{json .HostConfig.CapDrop}}' "$cid")"
   case "$(docker inspect -f '{{json .HostConfig.SecurityOpt}}' "$cid")" in
@@ -177,16 +183,29 @@ release_lock() { # key token
   rcli EVAL 'if redis.call("GET", KEYS[1]) == ARGV[1] then return redis.call("DEL", KEYS[1]) else return 0 end' 1 "$1" "$2"
 }
 
+acquire_lock() { rcli SET "$LOCK" "$1" NX EX 10; }
+contend() {
+  token=$1
+  : >"$WORK/$token.ready"
+  tries=0
+  while [ "$(find "$WORK" -name '*.ready' | wc -l)" -lt 2 ]; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 500 ] || return 1
+    sleep 0.01
+  done
+  acquire_lock "$token" >"$WORK/$token"
+}
+
 LOCK="lock:product:42"
 rcli DEL "$LOCK" >/dev/null
-(rcli SET "$LOCK" token-a NX EX 10 >"$WORK/a") &
+contend token-a &
 pid_a=$!
-(rcli SET "$LOCK" token-b NX EX 10 >"$WORK/b") &
+contend token-b &
 pid_b=$!
 wait "$pid_a" 2>/dev/null || true
 wait "$pid_b" 2>/dev/null || true
-winner_a=$(cat "$WORK/a")
-winner_b=$(cat "$WORK/b")
+winner_a=$(cat "$WORK/token-a")
+winner_b=$(cat "$WORK/token-b")
 winners=0
 owner=""
 other=""
@@ -209,6 +228,15 @@ check_eq "lock: the owner releases" 1 "$(release_lock "$LOCK" "$owner")"
 check_eq "lock: the lock is gone" "" "$(rcli GET "$LOCK")"
 check_eq "lock: it can be reacquired after release" OK "$(rcli SET "$LOCK" token-c NX EX 10)"
 rcli DEL "$LOCK" >/dev/null
+acquisition=$(sed -n '/^acquire_lock()/,/^}/p' "$0")
+case "$acquisition" in
+  *'SET "$LOCK"'*'NX EX'*) pass "lock: acquisition is one atomic SET NX" ;;
+  *) fail "lock: acquisition is not one atomic SET NX" ;;
+esac
+case "$acquisition" in
+  *GET*) fail "lock: acquisition reads before writing" ;;
+  *) pass "lock: acquisition does not read before writing" ;;
+esac
 
 # --- Query Engine: index, TAG query, hostile TAG ---------------------------
 

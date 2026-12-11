@@ -71,13 +71,13 @@ The three Docker fixtures declare `network: install-only` for image setup, so th
 
 ## Wave 2 fixtures
 
-| Manifest | Skill | Fixture tree SHA-256 | Log SHA-256 | Result |
-|---|---|---|---:|---|
-| `postgres-migration-concurrency.yaml` | `postgresql` | `e98a1c555af4d3ed617f382cfceb01830dfbcbc8c24c18b3df8597cba05d1f89` | `32fe173e23c0851fa2f0960ef4223e7870235242fafc5362e5da88a458da3bb0` | observed-success |
-| `redis-cache-invalidation.yaml` | `redis` | `6ae65e6579f88a5cd60e661b22c317098ebff2b07d050c7fe93aec9b91a2802c` | `07f46f34b2bcb8e1fe7dd3c87d14c4536b4216942d126802772297fa0042d229` | observed-success |
-| `container-lifecycle-policy.yaml` | `docker` | `0e9148a346e529207be685aaaa20034925073c69eb9cd03507ef78525256e81a` | `6bc3535ff3f282d180dbe627a7d00b57a3632bdb494df631d30b4609006a9155` | observed-success |
+| Manifest | Skill | Fixture tree SHA-256 | Run 1 log SHA-256 | Run 2 log SHA-256 | Result |
+|---|---|---:|---|---|---|
+| `postgres-migration-concurrency.yaml` | `postgresql` | `da180ff9ac0ba04f62baa4b7d9b98c49deeb074997e4987ccd8a825b22f65825` | `30d6630306bfe520f1d82c9a5a4c17d0b5339c93bfb6a61203a0e606865e3370` | `5f04b6bd177fb2a44837572aa987e30ebe20cd21da107a9c55a76049aff35f60` | observed-success (both) |
+| `redis-cache-invalidation.yaml` | `redis` | `e95c74942a85449c573ef64655ee64bc99e363b250f191c4d5589018f40cb402` | `893b7252185bb99e6294e1bc9607f462bf91182cc566e5bb061cb862faea85eb` | `dabc8925a917e0e7c5d61b85da5260e6e1c29d26cd381374acd1f8367b378057` | observed-success (both) |
+| `container-lifecycle-policy.yaml` | `docker` | `0e9148a346e529207be685aaaa20034925073c69eb9cd03507ef78525256e81a` | `a897966dae9494f1d47f24c01e4f56595dc575ee183bfc91077524fffe792076` | `2bab4634df7c23d442f07e7fa226f8b197278747dcfe68fa67c0232280db21de` | observed-success (both) |
 
-Logs are host-local and outside the repository (the final run used `/home/agent/l1-b5-final-out`); the hashes are the durable record.
+Both runs used the identical fixture tree hashes above, so each revision has two passing runs. The full 17-manifest run was executed before the final race-test corrections; the three changed fixtures were then run twice on the final tree (hashes above), each observed-success. Logs are host-local and outside the repository (the two-run evidence set used `/home/agent/l1-b5-evidence`); the hashes are the durable record.
 
 ## What each proves
 
@@ -105,3 +105,8 @@ Logs are host-local and outside the repository (the final run used `/home/agent/
 - The Compose policy checker parses only the YAML subset used by the fixture; it is fixture policy, not a general linter or a security boundary.
 - `--wait` proves the declared healthcheck, not full application readiness.
 - The base image digest fixes content, not its vulnerability state.
+- The Compose policy checker validates explicit settings; a non-root image `USER` is verified at runtime, not statically.
+- Docker build work runs in the daemon and is outside the userspace resource monitor.
+- A missing pinned image produces a failed run, not an `unavailable` result: the runner has no image-capability check.
+- The manifests rely on runner-level resource limits; they do not declare `resource_limits` or `container` blocks.
+- Mutation results are owner-attested and were not independently reproduced by the orchestrator.

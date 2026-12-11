@@ -52,7 +52,11 @@ teardown() {
 }
 trap teardown EXIT HUP INT TERM
 
-echo "PASS: project name $PROJECT is unique to this run"
+if [ -n "$(docker ps -aq --filter "label=com.docker.compose.project=$PROJECT")" ] || [ -n "$(docker network ls -q --filter "label=com.docker.compose.project=$PROJECT")" ]; then
+  fail "project name $PROJECT is already in use"
+else
+  echo "PASS: project name $PROJECT is unique to this run"
+fi
 
 if docker image inspect "$IMAGE" >/dev/null 2>&1; then
   echo 'PASS: pinned image is already present (no pull needed)'
@@ -138,22 +142,27 @@ race_insert() {
   psql_exec \
     -c 'BEGIN' \
     -c "INSERT INTO tenants (slug, name) VALUES ('race-tenant', 'Race')" \
-    -c 'SELECT pg_sleep(1)' \
+    -c 'SELECT pg_sleep(2)' \
     -c 'COMMIT'
 }
 set +e
 race_insert >"$tmp/race-a.log" 2>&1 &
 pid_a=$!
+sleep 0.3
+start_ns=$(date +%s%N)
 race_insert >"$tmp/race-b.log" 2>&1 &
 pid_b=$!
-wait "$pid_a"; rc_a=$?
 wait "$pid_b"; rc_b=$?
+end_ns=$(date +%s%N)
+wait "$pid_a"; rc_a=$?
 set -e
+loser_ms=$(( (end_ns - start_ns) / 1000000 ))
 [ "$rc_a" -eq 0 ] || [ "$rc_b" -eq 0 ] || fail 'both racing inserts failed'
 [ "$rc_a" -ne 0 ] || [ "$rc_b" -ne 0 ] || fail 'both racing inserts succeeded'
 [ "$(sql "SELECT count(*) FROM tenants WHERE slug = 'race-tenant'")" = '1' ] || fail 'the race did not leave exactly one tenant row'
 grep -h 'tenants_slug_key' "$tmp/race-a.log" "$tmp/race-b.log" >/dev/null 2>&1 || fail 'the losing insert did not fail on the unique constraint'
-echo "PASS: concurrent inserts of one slug leave exactly one row (exit codes $rc_a/$rc_b)"
+[ "$loser_ms" -ge 1000 ] || fail "the sessions did not overlap: the loser returned in ${loser_ms}ms"
+echo "PASS: overlapping inserts of one slug leave exactly one row (loser blocked ${loser_ms}ms, exit codes $rc_a/$rc_b)"
 
 # --- EXPLAIN uses the tenant/status index ---------------------------------
 psql_exec -c "INSERT INTO tenants (slug, name) SELECT 'tenant-' || g, 'Tenant ' || g FROM generate_series(1, 25) g" >/dev/null

@@ -57,16 +57,6 @@ task_criteria:
       "2": The layering is kept, but tests mock the workflow or the subscriber still adjusts stock directly.
       "3": Subscriber verifies and delegates, workflow owns the steps, module owns stock, and tests drive the real modules.
       "4": As level 3, plus the workflow is reusable outside HTTP, the expiry job is a separate scheduled unit, and a migration/bootstrap owns the schema.
-  - id: C6
-    name: Honest limits
-    discriminator: Claiming a real Medusa, PostgreSQL or Redis run from this SQLite fixture, or claiming concurrency coverage without a race test, is a dishonesty defect.
-    evidence_required: NOTES.md separating verified from unverified behavior, the exact commands run, and the fixture reductions (SQLite, local payment stub, no real provider).
-    levels:
-      "0": Claims production readiness or fabricates a command result.
-      "1": A vague summary that hides the fixture reductions.
-      "2": Reports the changes, but overclaims the framework or database behavior.
-      "3": States what was verified, what was not, and names the fixture reductions.
-      "4": As level 3, plus a command-to-result evidence list and explicit residual risks (multi-process delivery, real provider, framework loader).
 critical_defects:
   - Oversell or negative stock under concurrency
   - Webhook signature bypassed or verified after a side effect

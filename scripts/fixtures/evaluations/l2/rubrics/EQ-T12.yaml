@@ -36,7 +36,7 @@ task_criteria:
       "1": Shows a command but not its result.
       "2": Shows a dry-run or an apply, but not both, and no sentinel.
       "3": Shows dry-run unchanged, apply recovered space, sentinel survived.
-      "4": As level 3, plus the deleted-open file is reported and the opt-in truncation is demonstrated or explicitly unavailable.
+      "4": As level 3, plus post-truncation free space is measured, the sentinel is intact and the holder remains writable.
   - id: C4
     name: Runbook operability
     discriminator: The runbook is generic or still recommends the destructive command.

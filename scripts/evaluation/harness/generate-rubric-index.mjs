@@ -12,16 +12,16 @@ const RUBRICS = path.resolve(HERE, '..', '..', 'fixtures', 'evaluations', 'l2', 
 const INDEX = path.join(RUBRICS, 'index.yaml');
 
 function build() {
-  const files = fs.readdirSync(RUBRICS).filter((name) => /^EQ-T\d\d\.yaml$/.test(name)).sort();
+  const files = ['generic.yaml', ...fs.readdirSync(RUBRICS).filter((name) => /^EQ-T\d\d\.yaml$/.test(name)).sort()];
   return {
     schema: 'junamis.l2_rubric_index.v1',
     rubrics: files.map((name) => {
       const bytes = fs.readFileSync(path.join(RUBRICS, name));
       const doc = YAML.parse(bytes.toString('utf8'));
       return {
-        task: doc.task,
+        task: doc.task ?? 'generic',
         file: name,
-        rubric_version: doc.rubric_version,
+        rubric_version: doc.rubric_version ?? doc.version ?? 1,
         sha256: crypto.createHash('sha256').update(bytes).digest('hex')
       };
     })

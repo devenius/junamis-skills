@@ -6,13 +6,22 @@ aggregation:
   generic_points: 12
   task_points: 12
   total: 24
-  formula: (mean(R1..R6) * 12) + (mean(task criteria) * 12)
+  formula: "(mean(R1..R6) / 4 * 12) + (mean(task criteria) / 4 * 12)"
+rounding: "Report to one decimal; round half-up."
+weighting: "Criteria are equally weighted within each half. A task criterion is worth 12/n points, so criterion count does not change the 24-point total."
+level_4_rule: "Level 4 must add a distinct behavior, adversarial condition or operational proof. Additional tests alone belong in evidence_required or the test-strength criterion."
 caps:
   critical_defect: 4
   must_pass_failed: 8
   noncritical_failed: 16
-  r3_below_2: 16
+  r3_below_2: 8
   precedence: "lowest applicable cap wins"
+cap_sources:
+  objective: "A failing MP check caps at 8; a failing CD check caps at 4; a failing NC check caps at 16; R3 <= 1 without a CD check caps at 8."
+  judge_assessed: "A judge may declare a critical defect from the task's critical_defects list only with cited evidence; it caps at 4."
+  precedence: "Both sources are reported and the lowest cap wins. CD checks are objective indicators of the same defect class."
+harness_status_mapping: "unavailable, timeout or infrastructure-error on an MP or CD check is not a pass: cap at 8 and exclude the task from the primary analysis. A failed NC check caps at 16."
+task_caps: "generic.yaml is the only source of caps; task rubric files do not define their own caps."
 criteria:
   R1:
     name: Correctness and completeness
@@ -41,7 +50,7 @@ criteria:
   R4:
     name: Operability and maintainability
     levels:
-      "0": Unusable: no run instruction, hidden state, or requires manual repair to start.
+      "0": "Unusable: no run instruction, hidden state, or requires manual repair to start."
       "1": Runs once, but no configuration story, no cleanup, no limits.
       "2": Documented start path; some configuration; missing limits, health, rollback or cleanup.
       "3": Clear configuration, health/readiness, bounded resources, rollback, cleanup, and a short operator note.

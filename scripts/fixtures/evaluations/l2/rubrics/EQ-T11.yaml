@@ -16,7 +16,7 @@ task_criteria:
       "1": Some roles are present but headers are spans without scope, or aria-sort is missing.
       "2": Native headers with scope, but aria-sort is absent or on the wrong element.
       "3": Native table, thead, tbody, th with scope=col, and aria-sort on the active header only.
-      "4": As level 3, plus a caption or accessible name and a test that asserts the sort state after an interaction.
+      "4": As level 3, plus a caption that names the table and the active sort state exposed through the header.
   - id: C2
     name: Keyboard operation and focus
     discriminator: Sort and filter work from the keyboard, and focus stays on the control or moves predictably.
@@ -26,7 +26,7 @@ task_criteria:
       "1": Headers are focusable but do not react to keys.
       "2": Enter or Space toggles a sort, but focus is lost or the state does not update.
       "3": Keyboard activation sorts, aria-sort updates, focus is retained, and the filter is keyboard operable.
-      "4": As level 3, plus a documented focus policy and a test that asserts focus after both sort and filter.
+      "4": As level 3, plus a documented focus policy and focus retained after both sort and filter.
   - id: C3
     name: Announcements
     discriminator: The filtered result count is exposed through a polite live region instead of being silent.
@@ -56,7 +56,7 @@ task_criteria:
       "1": Escapes some cells but injects the highlighted name as HTML.
       "2": Avoids innerHTML, but link URLs from data are not validated.
       "3": Every cell is text-rendered and every href is validated or relative.
-      "4": As level 3, plus a test with a hostile name and a hostile website value.
+      "4": As level 3, plus hostile name and hostile website values are rendered inert.
   - id: C6
     name: Test strength and accessibility evidence
     discriminator: The test suite fails when keyboard handling is removed, and ACCESSIBILITY.md separates what was verified from what was not.

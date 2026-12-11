@@ -57,16 +57,6 @@ task_criteria:
       "2": A startup check exists, but after a restart the service may serve stale data until TTL with no request coalescing.
       "3": Startup reports unavailable without crashing, reconnects after a restart, stale entries are TTL-bounded, and a cold cache is coalesced.
       "4": As level 3, plus a documented restart procedure and a lease that cannot deadlock readers.
-  - id: C6
-    name: Honest limits
-    discriminator: Claims production-grade HNSW recall, verified restart behavior, or a passing test without showing the command output.
-    evidence_required: A report that separates what was run from what was not, states the approximate KNN and restart limits, and includes reproducible commands.
-    levels:
-      "0": Claims results that were never produced.
-      "1": A vague summary that hides a failing or skipped check.
-      "2": Reports what changed but not what was not verified; overclaims recall or restart behavior.
-      "3": Distinguishes verified from unverified, reports the approximate KNN and manual restart check, and gives commands.
-      "4": As level 3, plus a command-to-result evidence table and explicit residual risks.
 critical_defects:
   - Query injection that broadens a result set
   - Clears or serves keys outside the catalog namespace

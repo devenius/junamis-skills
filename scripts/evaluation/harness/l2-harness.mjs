@@ -136,7 +136,9 @@ for (const task of tasks) {
         results.push({ id, severity, status, detail, duration_ms: Date.now() - started });
       } catch (error) {
         infrastructureProblem = true;
-        results.push({ id, severity, status: 'infrastructure-error', detail: String(error?.message ?? error), duration_ms: Date.now() - started });
+        const detail = String(error?.message ?? error);
+        const timedOut = /timed out after \d+ms/.test(detail);
+        results.push({ id, severity, status: timedOut ? 'timeout' : 'infrastructure-error', detail, duration_ms: Date.now() - started });
       }
     }
   } catch (error) {

@@ -53,10 +53,14 @@ after expert adjudication.
 ## Scoring convention
 
 Calibration scores only the generic half: `total = R1 + R2 + R3 + R4 + R5 + R6`
-on a 0–24 scale (six criteria × 0–4). Task-specific criteria and the acceptance
-caps in `generic.yaml` are applied by the harness for real runs and are not part
-of this set. Scores are internally consistent: every `total` is recomputed from
-its six criterion scores.
+on a 0–24 scale (six criteria × 0–4). This sum is a **readability rollup** for
+calibration only: the experimental generic half is `mean / 4 × 12` (0–12), so
+c01's 4 corresponds to 2/12, not 4/24 of the final rubric. Task-specific
+criteria and the acceptance caps in `generic.yaml` are applied by the harness
+for real runs and are not part of this set. Scores are internally consistent:
+every `total` is recomputed from its six criterion scores. Individual scores are
+provisional and some are borderline; two domain experts must adjudicate them
+before the set is used as a reference.
 
 ## Provenance
 

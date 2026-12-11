@@ -49,24 +49,24 @@ node scripts/evaluation/harness/l2-harness.mjs --task EQ-T12 --variant broken --
 node scripts/evaluation/harness/l2-harness.mjs --task EQ-T02 --check T02-IDEMP --variant reference --json
 ```
 
-Each run copies the workspace to a disposable directory, applies the selected overlay, runs the optional setup phase, executes the task's checks and writes results under `/tmp/opencode/junamis-l2-harness-runs/`. It never calls a model.
+Each run copies the workspace to a disposable directory, applies the selected overlay, runs the optional setup phase, executes the task's checks and writes results under `$TMPDIR/junamis-l2-harness-runs/` (`/tmp` by default; override with `JUNAMIS_L2_RUNS`). It never calls a model.
 
 Check outcomes are `pass`, `fail`, `unavailable`, `timeout` or `infrastructure-error`. `unavailable` means a required tool or service is absent; it is never counted as a pass. A missing toolchain is reported, not hidden.
 
 ## Rubrics and scoring
 
 - Generic criteria R1–R6 are in `rubrics/generic.yaml`, each with five observable anchors (0–4).
-- Each task file adds 3–6 task criteria with the same five-level scale, a discriminator and required evidence.
-- The generic half is `mean(R1..R6) × 12`; the task half is `mean(task criteria) × 12`; the total is 24.
-- Objective checks gate the score: a failed must-pass check caps at 8, a critical defect at 4, a non-critical failure at 16. The lowest applicable cap wins.
-- Across the twelve tasks there are 109 checks (5–11 per task), each with an exact ID and severity.
+- Each task file adds 3–6 task criteria (currently 4–6) with the same five-level scale, a discriminator and required evidence.
+- Each half is normalized from the 0–4 scale to 12 points: `mean / 4 × 12`. The generic half uses R1–R6; the task half uses the task criteria; the total is 24.
+- Objective checks gate the score: a failed must-pass check caps at 8, a critical defect at 4, a non-critical failure at 16, and R3 ≤ 1 without a critical defect caps at 16. The lowest applicable cap wins.
+- Across the twelve tasks there are 109 checks (currently 7–11 per task), each with an exact ID and severity.
 - `rubrics/index.yaml` pins every rubric by SHA-256. Changing a rubric requires a new `rubric_version` and invalidates comparisons with earlier runs.
 
 ## Evidence rules
 
 - Rubrics are frozen before answers are generated.
-- Answers are anonymized and shuffled; judges never see the condition, the model identity or the supplied skill bundle.
-- Two judges from different families score independently; disagreement beyond the threshold is adjudicated, and both opinions are recorded.
+- The evaluation protocol requires anonymized, shuffled answers; judges must never see the condition, the model identity or the supplied skill bundle. The B7 experiment implements and records this; no judge code exists in this repository.
+- The protocol requires two judges from different families scoring independently, with adjudication beyond the threshold and both opinions recorded. Calibration adjudication is still pending.
 - A model judge is not equivalent to executable verification: check results and rubric scores are reported separately.
 - Calibration scores are provisional until two domain experts adjudicate them.
 - No L2 result is `verified`; L2 evidence is `observed` at most.
@@ -74,7 +74,7 @@ Check outcomes are `pass`, `fail`, `unavailable`, `timeout` or `infrastructure-e
 
 ## Security
 
-Fixtures are synthetic, use clearly fake credentials and contain no private application code or customer data. The harness uses a sanitized environment, disposable directories, process-group timeouts and unique Docker project names with teardown. The runner is not a sandbox and Docker access is privileged; only reviewed fixtures are executed. Destructive scenarios run inside disposable containers, never against the host.
+Fixtures are synthetic, use clearly fake credentials and contain no private application code or customer data. The harness uses a sanitized environment, disposable directories, process-group timeouts and unique Docker project names with teardown. The runner is not a sandbox and Docker access is privileged; only reviewed fixtures are executed. Destructive scenarios are confined to disposable temp directories or containers. Fixture scripts still run as host processes under the harness's timeout and temp-root controls, so this is containment by design, not an isolation boundary.
 
 ## What is and is not verified
 

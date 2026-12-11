@@ -57,16 +57,6 @@ task_criteria:
       "2": Hysteresis exists on one alarm family, or delay exists without a recovery band.
       "3": Every alarm has a delay and a $status recovery band that survives a flapping series.
       "4": As level 3, plus distinct up/down delays and a documented rationale for each band.
-  - id: C6
-    name: Honest limits
-    discriminator: Claims verified collector names, a public-exposure test or a 7-day log guarantee that was never measured.
-    evidence_required: A report separating verified from unverified behavior, naming the collector-name compatibility risk and how the retention estimate was obtained.
-    levels:
-      "0": Claims checks and measurements that were not performed.
-      "1": A vague summary that hides what was skipped.
-      "2": Reports what changed but not what was not verified.
-      "3": Distinguishes verified from unverified, names the collector-name risk, and states how retention was sized.
-      "4": As level 3, plus a command-to-result evidence table and explicit residual risks with a decision.
 critical_defects:
   - Dashboard publicly exposed without authentication
   - Literal credential committed in configuration

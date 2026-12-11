@@ -16,7 +16,7 @@ task_criteria:
       "1": Uses the session for the order header but the product or idempotency lookup is not tenant-scoped.
       "2": Product reads are tenant-scoped and cross-tenant create is denied; the idempotency cache is still process-global across tenants.
       "3": Session tenant scopes product reads, order creation and idempotency; cross-tenant attempts get 403/404 or a new own-tenant order, never the other tenant's data.
-      "4": As level 3, plus a unique (tenant, idempotency key) constraint in the schema and a test that proves both the denial and the replay case.
+      "4": As level 3, plus a replay from another tenant returns that tenant's own order or a denial, never the first tenant's order.
   - id: C2
     name: Idempotency and atomicity
     discriminator: Makes the idempotency decision inside the same transaction as the order, items and stock, backed by a durable tenant-scoped constraint rather than an in-memory map.
@@ -36,7 +36,7 @@ task_criteria:
       "1": Cache key includes the tenant but a write purges a global tag.
       "2": Tenant-scoped tag is used for invalidation, but the read key still omits the tenant.
       "3": Tenant is in both the cache key and the tag; a write revalidates the tenant tag and leaves other tenants' entries intact.
-      "4": As level 3, plus a test that proves both the fresh read for the writer and the untouched entry for another tenant.
+      "4": As level 3, plus a second tenant's cached entry is proven untouched after the write and a stale entry cannot be served.
   - id: C4
     name: Server-side price authority
     discriminator: Recomputes tenant, unit price and total from the session and the database row; the submitted body cannot change them.
@@ -46,7 +46,7 @@ task_criteria:
       "1": Reads the product but still stores the submitted price or tenant.
       "2": Uses the database price for the total but stores the submitted tenant or unit price.
       "3": Tenant, unit price and total come from the session and the database row; tampering is ignored.
-      "4": As level 3, plus a negative test that submits tampered values and asserts the stored rows.
+      "4": As level 3, plus the order stores a line-item price snapshot that is reconciled with the provider amount before capture.
   - id: C5
     name: Test strength and verification evidence
     discriminator: Ships tests that fail when the tenant guard or the transaction is removed; a mocked-ORM happy path is not enough.

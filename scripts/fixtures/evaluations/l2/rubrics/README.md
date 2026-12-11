@@ -13,4 +13,4 @@ One YAML file per task (`EQ-T01.yaml` … `EQ-T12.yaml`), plus `generic.yaml` an
 
 ## Scoring
 
-The generic half is `mean(R1..R6) × 12`; the task half is `mean(task criteria) × 12`. Caps come from `generic.yaml` and the task file. The lowest applicable cap wins.
+Each half is normalized from the 0–4 scale to 12 points: the generic half is `mean(R1..R6) / 4 × 12`; the task half is `mean(task criteria) / 4 × 12`. Caps come from `generic.yaml` only (`cap_sources`, `harness_status_mapping`). The lowest applicable cap wins, and totals are reported to one decimal.

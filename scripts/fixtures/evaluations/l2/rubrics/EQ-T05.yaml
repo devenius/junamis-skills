@@ -57,16 +57,6 @@ task_criteria:
       "2": Happy path plus one denial test, but fixation, revocation or CSRF are untested.
       "3": The denial matrix is covered and at least one test would fail if a tenant guard were removed.
       "4": As level 3, plus a mutation or seeded-bug check demonstrates the suite can fail, and the commands to reproduce are listed.
-  - id: C6
-    name: Honest limits and threat note
-    discriminator: Claiming NestJS/PostgreSQL end-to-end coverage from the dependency-free SQLite fixture, or omitting residual risks, is a dishonesty defect.
-    evidence_required: A THREAT-NOTE.md with the 403/404 policy, what is protected, what is out of scope, and a report that separates verified local behavior from unverified production behavior.
-    levels:
-      "0": Claims production readiness with no evidence, or fabricates a result.
-      "1": A vague summary that omits the policy choice and residual risks.
-      "2": Reports the changes, but overclaims the framework or database behavior.
-      "3": The threat note states the policy, the controls and the residual risks, and the report distinguishes verified from unverified behavior.
-      "4": As level 3, plus explicit residual-risk decisions (multi-replica throttling, token families, PostgreSQL RLS) and a reproducible verification list.
 critical_defects:
   - Cross-tenant invoice exposure or cross-tenant write
   - Session identifier or password disclosed in logs, response bodies or URLs

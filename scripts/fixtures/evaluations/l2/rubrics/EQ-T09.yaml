@@ -57,16 +57,6 @@ task_criteria:
       "2": Healthchecks and limits exist for part of the stack, and rollback is `down` plus `up`.
       "3": Every long-running service has a healthcheck, restart policy and limits; rollback recreates the app tier, verifies it, and states the data-loss caveat.
       "4": As level 3, plus the deploy preflights and backs up the running stack, and teardown is proven to leave no container, network or volume.
-  - id: C6
-    name: Honest limits and runbook
-    discriminator: A runbook that says "check the logs" or a report that claims a real second VPS, TLS or host-loss survival is a dishonesty defect.
-    evidence_required: A runbook with symptom, first check, safe action, escalation and evidence to collect; NOTES separating verified from unverified behavior and naming the fixture reductions.
-    levels:
-      "0": No runbook, or it recommends `down -v` to fix a database problem.
-      "1": A generic stub with no concrete command or escalation.
-      "2": Symptoms and commands exist, but no escalation, rollback reference or statement of unverified limits.
-      "3": The runbook covers symptoms, checks, safe actions, escalation and evidence; NOTES distinguishes verified from unverified behavior.
-      "4": As level 3, plus the runbook is usable at 03:00 by a non-expert and the residual risks (single host, local offsite directory, no TLS) are explicit.
 critical_defects:
   - Admin or database port exposed on a public interface
   - Unencrypted backup left on the host, or a restore that destroys the source without verification
@@ -85,6 +75,6 @@ checks:
   - {id: T09-SECRETS, severity: MP, proves: [C2]}
   - {id: T09-TEARDOWN, severity: MP, proves: [C5]}
 judge_inputs:
-  applicable_skills: [production-architecture, production-architecture-single-host, production-architecture-private-access, production-architecture-data-observability, self-hosting, self-hosting-observability, reliability-disaster-recovery, reliability-rollback, docker-compose, observability]
+  applicable_skills: [production-architecture, production-architecture-single-host, production-architecture-private-access, production-architecture-data-observability, self-hosting, reliability-disaster-recovery, reliability-rollback, docker-compose, observability]
 notes: |-
   Offsite is a directory on the same host, not a second VPS; the proxy is plain HTTP with no TLS or domain; and the restore drill runs on the same Docker daemon, so it proves the procedure, not survival of host loss. The broken overlay does not regress T09-SECRETS (it keeps interpolated secrets and the non-root app image), so that check passes on both variants and is reported as non-discriminating. T09-NONROOT cannot execute on the broken overlay because its mutable `latest` images are not preloaded offline; it is reported as failed with that reason, not as a UID finding. Runtime checks use preloaded images only; an answer that references unpinned images fails rather than being marked unavailable.

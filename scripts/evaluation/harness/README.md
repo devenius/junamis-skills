@@ -15,7 +15,7 @@ Options: `--task` (repeatable), `--check` (repeatable), `--variant reference|bro
 
 Exit codes: `0` success, `1` the `--expect` outcome was not met, `2` an infrastructure problem (setup failure, timeout, unimplemented check, thrown error).
 
-Results and logs are written outside the repository under `$TMPDIR/junamis-l2-harness-runs/<timestamp>/<task>/` (`TMPDIR` defaults to `/tmp`; override the base with `JUNAMIS_L2_RUNS`). The disposable project is removed unless `--keep` is used. Run directories are retained as evidence; prune them when they are no longer needed, or point `JUNAMIS_L2_RUNS` at a filesystem with enough space. A full `/tmp` surfaces as an `infrastructure-error`, never as a pass.
+Results and logs are written outside the repository under `$TMPDIR/junamis-l2-harness-runs/<timestamp>/<task>/` (`TMPDIR` defaults to `/tmp`; override the base with `JUNAMIS_L2_RUNS`). The disposable project is removed unless `--keep` is used. Run directories are retained as evidence; prune them when they are no longer needed, or point `JUNAMIS_L2_RUNS` at a filesystem with enough space. A full `/tmp` during check execution surfaces as an `infrastructure-error`, never as a pass. A failure before the run directory or workspace copy exists aborts the invocation with a non-zero exit.
 
 ## Check module API
 

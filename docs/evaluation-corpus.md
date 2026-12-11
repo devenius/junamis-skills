@@ -58,7 +58,7 @@ Check outcomes are `pass`, `fail`, `unavailable`, `timeout` or `infrastructure-e
 - Generic criteria R1–R6 are in `rubrics/generic.yaml`, each with five observable anchors (0–4).
 - Each task file adds 3–6 task criteria (currently 4–6) with the same five-level scale, a discriminator and required evidence.
 - Each half is normalized from the 0–4 scale to 12 points: `mean / 4 × 12`. The generic half uses R1–R6; the task half uses the task criteria; the total is 24.
-- Objective checks gate the score: a failed must-pass check caps at 8, a critical defect at 4, a non-critical failure at 16, and R3 ≤ 1 without a critical defect caps at 16. The lowest applicable cap wins.
+- Objective checks gate the score: a failed must-pass check caps at 8, a critical defect at 4, a non-critical failure at 16, and R3 ≤ 1 without a critical defect caps at 8. The lowest applicable cap wins.
 - Across the twelve tasks there are 109 checks (currently 7–11 per task), each with an exact ID and severity.
 - `rubrics/index.yaml` pins every rubric by SHA-256. Changing a rubric requires a new `rubric_version` and invalidates comparisons with earlier runs.
 

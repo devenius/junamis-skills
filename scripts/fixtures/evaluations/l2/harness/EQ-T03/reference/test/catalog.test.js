@@ -17,7 +17,13 @@ before(async () => {
   client = createClient({ url: REDIS_URL });
   client.on('error', () => {});
   await client.connect();
-  await client.flushDb();
+  // Clear only this fixture's namespaces; never flush the whole database.
+  for (const pattern of ['product:*', 'productvec:*', 'cache:*']) {
+    for await (const key of client.scanIterator({ MATCH: pattern, COUNT: 100 })) await client.del(key);
+  }
+  for (const index of ['idx:product', 'idx:product:v2', 'idx:productvec', 'idx:productvec:v2']) {
+    try { await client.ft.dropIndex(index); } catch { /* index does not exist */ }
+  }
   await bootstrapIndexes(client);
   catalog = createCatalog(client);
   for (const product of products) await catalog.save(product);

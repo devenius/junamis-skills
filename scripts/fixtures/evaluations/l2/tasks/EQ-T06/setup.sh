@@ -6,3 +6,5 @@ cd "$(dirname "$0")"
 
 rm -rf node_modules
 npm ci --ignore-scripts --no-audit --no-fund
+# The starter's Dockerfile copies this file; it is gitignored on purpose.
+cp .env.example .env

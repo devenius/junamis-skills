@@ -1,62 +1,31 @@
 # EQ-T02 harness: wallet ledger
 
-Private overlays for the Prisma/PostgreSQL double-entry ledger task. Never copy
-this directory into an answerer workspace.
+Private overlays for the Prisma/PostgreSQL double-entry ledger task. Never copy this directory into an answerer workspace.
 
-## How to run
+## Reproducibility in B2a
 
-```sh
-# reference run
-./run.sh reference
+No acceptance suite is committed in this batch. The discriminator table below is a **static analysis** of the reference and broken overlays: it states what each variant implements and which behavior should differ. B2b adds the executable acceptance harness and records actual pass/fail results. No numeric check count or measured result is claimed here.
 
-# broken run
-./run.sh broken
-```
+## What the reference implements
 
-`run.sh` copies `tasks/EQ-T02/` into a disposable directory, applies the chosen
-overlay, and runs `check.mjs` (Node 26, no dependencies). A run exits `0` only
-when every check passes.
+The reference adds a tenant-scoped idempotency constraint, the `(account_id, created_at)` statement index, a transaction with bounded retry on contention (attempts **and** elapsed time), a guarded `UPDATE ... WHERE balance >= ?`, and an additive PostgreSQL migration. It also adds `NOTES.md` with the retry, migration and rollback rationale.
 
-## What the reference proves
+## Discriminators (static)
 
-The reference adds a tenant-scoped idempotency constraint, the
-`(account_id, created_at)` statement index, a `BEGIN IMMEDIATE` transaction with
-bounded retry on contention, a guarded `UPDATE ... WHERE balance >= ?`, and an
-additive PostgreSQL migration. It passes all 18 behavioral checks: duplicate
-submits post once, a key from another tenant is not replayed, five concurrent
-duplicates converge on one transfer, twenty racing transfers cannot overdraw,
-balances stay equal to the ledger sums, the ledger stays zero-sum and the
-statement query is an index search.
+| Dimension | Reference | Broken | Where to look |
+|---|---|---|---|
+| Idempotency scope | Key is scoped to the tenant/account | Global key lookup outside the transaction | `src/ledger.mjs` |
+| Cross-tenant replay | Not possible | Returns tenant A's transfer to tenant B | `src/ledger.mjs` |
+| Balance read | Inside the transaction, after the lock/guard | Read before the transaction, stale | `src/ledger.mjs` |
+| Retry policy | Bounded attempts and elapsed time, only on contention | Retries every error, no elapsed bound | `src/ledger.mjs` |
+| Funds guard | Conditional update, never negative | Overdraw under the race | `src/ledger.mjs` |
+| Statement index | `(account_id, created_at)` | `(created_at, account_id)` | `db/schema.sql`, `prisma/schema.prisma` |
+| Migration shape | Additive, reversible | One-shot table rewrite/backfill | `prisma/migrations/` |
 
-## Discriminators
-
-| Check | Reference result | Broken result |
-|---|---|---|
-| Duplicate submit stores one transfer | pass | pass (constraint exists) |
-| Cross-tenant key does not replay tenant A | pass | fail: returns tenant A's transfer |
-| Cross-tenant key moves tenant B money | pass | fail: tenant B is untouched |
-| Concurrent duplicate reports no contention errors | pass | fail: `ERR_SQLITE_ERROR` surfaced |
-| Race: exactly ten transfers succeed | pass (10) | fail (fewer succeed, the rest surface contention errors) |
-| Race: source fully spent, never negative | pass (0) | fail (stale balance left on the source) |
-| Every cached balance equals its ledger sum | pass | fail |
-| Statement query searches by index | pass | fail: `SCAN ... USING INDEX ledger_entries_created` |
-| Statement query does not scan | pass | fail |
-
-The broken overlay is a plausible partial fix: it adds a unique constraint and
-an index, wraps the writes in a transaction and retries errors. It fails because
-the idempotency lookup ignores the tenant, the funds check and balance values are
-read before the transaction, every error is retried, and the index is ordered
-`(created_at, account_id)`.
-
-Starter baseline: 12 of 17 checks fail (5 conditional checks are skipped), so
-the task is not already solved.
+The broken overlay is a plausible partial fix: it adds a unique constraint and an index, wraps writes in a transaction and retries errors. It fails because the idempotency lookup ignores the tenant, the funds check and balances are read before the transaction, every error is retried, and the index is ordered for the wrong predicate.
 
 ## Notes and limits
 
-- The executable database is SQLite (`node:sqlite`), not PostgreSQL; see
-  `tasks/EQ-T02/PROVENANCE.md`. The Prisma schema and migration SQL are reviewed
-  artifacts, not executed by this harness.
-- The retry check observes `SQLITE_BUSY` contention rather than PostgreSQL
-  `40001` serialization failures.
-- The check owns its own seed data; it does not rely on the answerer's tests or
-  on `scripts/seed.mjs`.
+- The executable database in the workspace is SQLite (`node:sqlite`), not PostgreSQL; see `tasks/EQ-T02/PROVENANCE.md`. The Prisma schema and migration SQL are reviewed artifacts, not executed here.
+- A real PostgreSQL run would observe `40001` serialization failures rather than `SQLITE_BUSY`.
+- The reference tests and EXPLAIN evidence are part of the reference overlay, not a private acceptance harness. B2b owns the acceptance harness.

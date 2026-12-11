@@ -19,12 +19,16 @@ as HTML and the loading state has no reserved layout.
 | Pagination and filter reset | pass | pass |
 | Server render hydrates without mismatch | pass | pass |
 
+## Reproduction
+
+Apply an overlay to a disposable copy, run `setup.sh`, and run `pnpm test`. The broken overlay does not ship the test file; copy `reference/src/components/DataTable.test.tsx` into the broken copy first. `pnpm build` was not recorded in B2a; B2b records it.
+
 ## Reference
 
 Semantic table, native sort buttons, tenant-free deterministic render, escaped
 cells, a status live region, a fixed-height shell and a skeleton with the page
-size. Eight tests pass.
+size. The reference test suite is eight tests.
 
 ## Broken
 
-The four failing checks above. Four of eight reference tests fail against it.
+The four failing checks above are expected (static analysis); the exact test count is recorded by B2b.

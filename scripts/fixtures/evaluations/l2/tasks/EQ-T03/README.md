@@ -6,12 +6,13 @@ A small product catalog service. Products live in Redis; the HTTP layer in
 ## Run it
 
 ```bash
-cp .env.example .env
 docker compose up -d redis
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm seed
 pnpm dev
 ```
+
+`.env.example` documents optional overrides; the code reads environment variables directly, so copy it only if you want to change a default.
 
 The API listens on `http://127.0.0.1:8080`:
 

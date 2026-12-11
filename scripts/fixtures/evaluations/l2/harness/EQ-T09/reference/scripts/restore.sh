@@ -28,7 +28,9 @@ EXPECTED=$(cat "$CHECKSUM_FILE")
 ACTUAL=$(sha256sum "$TMP/restore.sql" | awk '{print $1}')
 [ "$EXPECTED" = "$ACTUAL" ] || { echo "restore: checksum mismatch" >&2; exit 1; }
 
-AGE=$(( $(date +%s) - $(stat -c %Y "$ARCHIVE") ))
+TIME_FILE="${ARCHIVE%.enc}.time"
+[ -f "$TIME_FILE" ] || { echo "restore: missing backup timestamp: $TIME_FILE" >&2; exit 1; }
+AGE=$(( $(date +%s) - $(cat "$TIME_FILE") ))
 [ "$AGE" -le 3600 ] || { echo "restore: backup is ${AGE}s old (> RPO 1h)" >&2; exit 1; }
 
 START=$(date +%s)
@@ -51,5 +53,6 @@ PRODUCTS=$(docker compose exec -T postgres psql -U shop -d shop_restore -tAc 'se
 ELAPSED=$(( $(date +%s) - START ))
 
 docker compose exec -T postgres psql -U shop -d postgres -c 'DROP DATABASE shop_restore;' >/dev/null
-echo "restore ok: $PRODUCTS products in ${ELAPSED}s (RTO target 4h)"
+[ "$ELAPSED" -le 14400 ] || { echo "restore: ${ELAPSED}s exceeds RTO 4h" >&2; exit 1; }
+echo "restore ok: $PRODUCTS products in ${ELAPSED}s (RTO 4h enforced)"
 echo "RPO check: archive age ${AGE}s <= 3600s"

@@ -130,11 +130,10 @@ async function handleAdmin(req, res) {
       page(
         'Shop admin',
         `<p>Orders: ${totals.orders}</p>
-         <form method="post" action="/admin/price">
-           <select name="id">${products.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select>
-           <input name="price_cents" type="number" min="1" value="1000">
-           <button type="submit">Update price</button>
-         </form>
+         <p>This admin surface is API-only. Update a price with:</p>
+         <pre>curl -H "Authorization: Bearer $ADMIN_TOKEN" -H "content-type: application/json" \\
+  -d '{"id":"${escapeHtml(products[0]?.id ?? 'product-id')}","price_cents":1000}' \\
+  http://127.0.0.1:9000/admin/price</pre>
          <ul>${products.map((p) => `<li>${escapeHtml(p.id)}: ${escapeHtml(p.name)} = ${escapeHtml(p.price_cents)}</li>`).join('')}</ul>`
       )
     );

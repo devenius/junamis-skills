@@ -17,12 +17,16 @@ transaction, and revalidates a global cache tag.
 | Client-supplied tenant and price are ignored | pass | pass |
 | Cross-tenant product read is denied | pass | pass |
 
+## Reproduction
+
+Apply an overlay to a disposable copy, run `setup.sh`, and run `pnpm test`. The broken overlay does not ship the test file; copy `reference/src/tests/checkout.test.ts` into the broken copy first. `pnpm build` was not recorded in B2a; B2b records it.
+
 ## Reference
 
 Replaces the action, the order data layer and the catalog cache with a
 tenant-scoped implementation, adds a unique `(tenant_id, idempotency_key)`
 migration, updates the Prisma model and adds a real-database test suite.
-Nine tests pass.
+The reference test suite is nine tests.
 
 ## Broken
 

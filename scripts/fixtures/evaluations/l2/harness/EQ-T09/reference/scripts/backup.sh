@@ -20,6 +20,7 @@ trap 'rm -f "$BACKUP_DIR/$NAME"' EXIT
 
 docker compose exec -T postgres pg_dump -U shop -d shop --clean --if-exists --no-owner > "$BACKUP_DIR/$NAME"
 sha256sum "$BACKUP_DIR/$NAME" | awk '{print $1}' > "$BACKUP_DIR/$NAME.sha256"
+date -u +%s > "$BACKUP_DIR/$NAME.time"
 docker compose exec -T postgres psql -U shop -d shop -tAc \
   "select 'product=' || count(*) from product union all select 'shop_order=' || count(*) from shop_order" \
   | tr -d '\r' > "$BACKUP_DIR/$NAME.counts"
@@ -31,5 +32,5 @@ rm -f "$BACKUP_DIR/$NAME"
 
 # OFFSITE_DIR models the second VPS. In production this is rsync/SSH to a
 # different host with a different credential.
-cp "$BACKUP_DIR/$NAME.enc" "$BACKUP_DIR/$NAME.sha256" "$BACKUP_DIR/$NAME.counts" "$OFFSITE_DIR/"
+cp "$BACKUP_DIR/$NAME.enc" "$BACKUP_DIR/$NAME.sha256" "$BACKUP_DIR/$NAME.counts" "$BACKUP_DIR/$NAME.time" "$OFFSITE_DIR/"
 echo "backup ok: $OFFSITE_DIR/$NAME.enc ($(du -h "$OFFSITE_DIR/$NAME.enc" | cut -f1))"

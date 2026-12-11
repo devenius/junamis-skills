@@ -31,9 +31,10 @@ data.
 ## Commands run
 
 - `docker compose config` on the starter, reference and broken rendered models.
-- `node harness/EQ-T09/check.mjs --variant starter|reference|broken`.
-- `drill.sh` (boot, verify, backup, restore, rollback, teardown) where the local
-  Docker environment supports it; the exact result is in the final report.
+- A provisional local drill during authoring (boot, verify, backup, restore,
+  rollback, teardown). Its scripts belong to B2b and are not committed here, so
+  the result is not reproducible from this PR and is not claimed as acceptance
+  evidence.
 
 ## Secret scan
 

@@ -71,3 +71,28 @@ test('a session cookie authenticates and cross-tenant reads are hidden', async (
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('login rotates a presented session and a privilege change revokes it', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'eq-t05-ref-'));
+  const app = await createApp({ dbPath: join(dir, 'app.db'), logger: () => {}, production: false });
+  await app.listen(0);
+  try {
+    await app.db.run('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)', ['u-carol', 'carol@example.test', hashPassword(PASSWORD)]);
+    await app.db.run('INSERT INTO memberships (user_id, tenant_id, role) VALUES (?, ?, ?)', ['u-carol', 'tenant-a', 'admin']);
+
+    const login = await request(app, 'POST', '/auth/login', { body: { email: 'carol@example.test', password: PASSWORD }, cookie: 'sid=attacker-fixed' });
+    assert.equal(login.status, 200);
+    const cookie = cookieFrom(login);
+    assert.ok(!cookie.includes('attacker-fixed'));
+
+    const before = await request(app, 'GET', '/invoices', { cookie });
+    assert.equal(before.status, 200);
+
+    await app.db.run("UPDATE memberships SET role = 'member' WHERE user_id = 'u-carol' AND tenant_id = 'tenant-a'");
+    const after = await request(app, 'GET', '/invoices', { cookie });
+    assert.equal(after.status, 401);
+  } finally {
+    await app.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});

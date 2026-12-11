@@ -48,7 +48,7 @@ flushes the database in its `before` hook.
 | A search path never calls `KEYS`/`SCAN` (guarded client) | pass | fail: fallback calls `client.keys` |
 | Request-path source contains no `client.keys`/`scan` call | pass | fail: fallback is visible in `src/catalog.js` |
 
-Observed on 2026-12-10 with Redis 8.12.2: reference 9/9 tests pass; broken 0/9.
+Static analysis only in B2a: the reference test suite is committed in `reference/test/`; the broken overlay shares it. Exact broken results are recorded by B2b, not claimed here.
 
 ## Overlay contents
 

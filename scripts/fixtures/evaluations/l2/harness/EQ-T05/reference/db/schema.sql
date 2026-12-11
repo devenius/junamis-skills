@@ -30,11 +30,13 @@ CREATE INDEX IF NOT EXISTS invoices_tenant_created
   ON invoices (tenant_id, created_at);
 
 -- Server-side sessions. The identifier is opaque and carries no claims; the
--- role is re-read from memberships on every request.
+-- role is re-read from memberships on every request and compared with the
+-- role recorded at creation. A change revokes the session.
 CREATE TABLE IF NOT EXISTS sessions (
   id           TEXT PRIMARY KEY,
   user_id      TEXT NOT NULL REFERENCES users(id),
   tenant_id    TEXT NOT NULL,
+  role         TEXT NOT NULL,
   csrf_token   TEXT NOT NULL,
   created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   last_seen_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),

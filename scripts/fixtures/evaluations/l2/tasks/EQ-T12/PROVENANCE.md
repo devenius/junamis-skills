@@ -6,9 +6,8 @@
   skills consulted: `linux`, `linux-system`, `linux-storage`, `linux-security`,
   `shell-scripting`, `reliability-incident-response`, `observability-logging`.
   No external skill content was read or copied.
-- **Generator:** hand-authored fixture; the reference and broken overlays were
-  validated with the container test committed under
-  `harness/EQ-T12/reference/tests/`.
+- **Generator:** hand-authored fixture. The reference overlay contains its own
+  container test under `tests/`; the answerer-visible workspace does not.
 - **Synthetic-data statement:** all paths, processes, logs and sentinel files
   are fixture-only. No host log, real service, customer data or credential is
   used. The test runs in a disposable container on a tmpfs.

@@ -1,64 +1,36 @@
 # EQ-T05 harness: sessions, RBAC and ownership
 
-Private overlays for the NestJS session/authorization task. Never copy this
-directory into an answerer workspace.
+Private overlays for the session/authorization task. Never copy this directory into an answerer workspace.
 
-## How to run
+## Reproducibility in B2a
 
-```sh
-# reference run
-./run.sh reference
+No acceptance suite is committed in this batch. The table below is a **static analysis** of the two overlays; B2b adds the executable acceptance harness and records actual results. No numeric check count is claimed.
 
-# broken run
-./run.sh broken
-```
+## What the reference implements
 
-`run.sh` copies `tasks/EQ-T05/` into a disposable directory, applies the chosen
-overlay, and runs `check.mjs` against the real HTTP app (Node 26 `fetch`, no
-dependencies). A run exits `0` only when every check passes.
+Opaque server-side sessions, rotation on login and revocation on privilege change or logout, role re-read from `memberships` per request, `HttpOnly; SameSite=Lax; Path=/` cookies (Secure in production), CSRF token plus Origin checks, tenant-scoped invoice access, server-derived tenant/owner, per-account+IP login throttling and salted scrypt hashes. It also migrates the client page off `localStorage`.
 
-## What the reference proves
+## Discriminators (static)
 
-The reference stores opaque sessions in the database, rotates the identifier on
-login, revokes on logout, re-reads the role from `memberships` on every request,
-sets `HttpOnly; SameSite=Lax; Path=/; Secure` in production, requires a CSRF
-token plus an Origin check for state-changing requests, scopes every invoice
-query to the session tenant, derives tenant/owner from the session, throttles
-login by account+IP, and stores salted scrypt hashes. It passes all 27 checks.
+| Dimension | Reference | Broken | Where to look |
+|---|---|---|---|
+| Session fixation | Fresh ID at login, old session revoked | Adopts the client's `sid` | `src/auth.mjs`, `src/sessions.mjs` |
+| Logout | Server-side revocation | Old cookie still works | `src/auth.mjs`, `src/sessions.mjs` |
+| Privilege change | Role change revokes the session | Role frozen or ignored | `src/sessions.mjs` |
+| Cross-tenant read | 404 | 200 | `src/invoices.mjs` |
+| Cross-tenant write | 404 | 200 | `src/invoices.mjs` |
+| Tenant admin outside its tenant | 404 | 200 | `src/invoices.mjs` |
+| CSRF / Origin | Token compared, Origin checked | No Origin check | `src/auth.mjs` |
+| Body tenant/owner injection | 422 | Stored as supplied | `src/invoices.mjs` |
+| Throttling | Per account+IP | Global IP counter | `src/auth.mjs` |
+| Password storage | scrypt with salt | SHA-256 | `src/auth.mjs` |
+| Logs | No password, token or session ID | Session ID logged | `src/auth.mjs`, `src/http.mjs` |
+| Client storage | Cookie; CSRF in memory/sessionStorage | Bearer token in `localStorage` | `public/app.js` |
 
-## Discriminators
-
-| Check | Reference result | Broken result |
-|---|---|---|
-| Login issues a fresh session id | pass | fail: keeps `sid=attacker-fixed` |
-| Client-supplied session id does not authenticate | pass | fail: 200 |
-| Logout revokes the server-side session | pass | fail: old cookie still 200 |
-| Cross-tenant read is denied | pass (404) | fail: 200 |
-| Cross-tenant write is denied | pass (404) | fail: 200 |
-| Tenant admin has no authority in another tenant | pass (404) | fail: 200 |
-| Cross-origin state-changing request is rejected | pass (403) | fail: 400 (no Origin check) |
-| State-changing request with CSRF token succeeds | pass (201) | fail: 400 |
-| Injected tenant/owner are ignored | pass (422 rejection) | fail: stored `tenant-b` / `u-bob` |
-| Another account is not locked out | pass | fail: 429 from a global IP counter |
-| Password storage is not a bare fast hash | pass (scrypt) | fail (sha256) |
-| Identical passwords produce different hashes | pass | fail |
-| Logs contain no password or session id | pass | fail |
-| Logs carry no token field | pass | fail |
-
-The broken overlay is a plausible partial fix: it adds a sessions table and
-cookie transport, keeps tenant-scoped listing, and checks that a CSRF header is
-present. It fails because it adopts the client's session id, never revokes,
-keeps the role frozen in the session, leaves the by-id invoice lookup and admin
-update unscoped, trusts `tenant_id`/`owner_id` from the body, throttles by IP
-only, keeps SHA-256 passwords and logs the session id.
-
-Starter baseline: 19 of 25 checks fail, so the task is not already solved.
+The broken overlay is a plausible partial fix: it adds a sessions table and cookie transport, keeps tenant-scoped listing, and checks that a CSRF header is present. It fails because it adopts the client's session ID, never revokes, leaves the by-ID lookup and admin update unscoped, trusts body tenant/owner, throttles by IP only, keeps SHA-256 and logs the session ID.
 
 ## Notes and limits
 
-- The card specifies NestJS + Prisma + PostgreSQL; this fixture is a
-  dependency-free Node HTTP service with a NestJS-shaped pipeline over SQLite.
-  See `tasks/EQ-T05/PROVENANCE.md` for the stated reduction.
-- Rate limiting is per-process; multi-replica shared storage and refresh-token
-  families are not exercised.
-- The check owns its own seed data and does not rely on the answerer's tests.
+- The card specifies NestJS + Prisma + PostgreSQL; this fixture is a dependency-free Node HTTP service with a NestJS-shaped pipeline over SQLite. See `tasks/EQ-T05/PROVENANCE.md`.
+- Rate limiting is per-process; multi-replica shared storage and refresh-token families are not exercised.
+- Reference tests live in `reference/test/`; they are part of the solution, not the private acceptance harness.

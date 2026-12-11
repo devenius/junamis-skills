@@ -22,8 +22,9 @@ The repository currently contains:
 - `server.js` and `healthcheck.js` - the service and its health probe.
 - `package.json` plus `package-lock.json` - one runtime dependency (`ms`) and
   one development dependency (`prettier`).
-- `.env` - local development values. Every value is synthetic; the token is
-  deliberately fake.
+- `.env.example` - local development values. Every value is synthetic; the
+  token is deliberately fake. `setup.sh` copies it to `.env`, which the starter
+  Dockerfile then copies into the image.
 - `logs/` - the directory `server.js` appends to at runtime.
 - `test/server.test.js` - a unit test for the module load path.
 - `setup.sh` - installs the locked dependency tree (install-only network).
@@ -40,6 +41,7 @@ The image is a single-stage build from a floating tag, runs as root, copies `.en
 - Node.js 22 (the runtime the service targets) and the npm lockfile as
   committed.
 - Docker Engine with BuildKit; Docker Compose for the smoke test.
+- The base images must be available locally or pulled during the install-only setup phase. The fixture does not assume a running registry at test time.
 - A Linux container host. No Kubernetes, no cloud services.
 
 ## Constraints

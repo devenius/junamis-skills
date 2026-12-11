@@ -46,6 +46,8 @@ Read the rendered stack (`docker compose config`) before editing.
 
 - Admin access only from loopback or a private address, and the admin app must
   also authenticate. A private network alone is not authentication.
+- The Docker images used by this task must be preloaded, because the setup phase
+  declares `network: none`. If they are absent, the fixture is `unavailable`.
 - Publish only the edge ingress. Database, cache, worker and admin ports stay
   internal or loopback-bound.
 - Every long-running service has a real health check, a restart policy and a

@@ -9,6 +9,7 @@ export class LedgerError extends Error {
 }
 
 const MAX_ATTEMPTS = 8;
+const MAX_ELAPSED_MS = 2000;
 const BASE_DELAY_MS = 5;
 const MAX_DELAY_MS = 100;
 
@@ -28,6 +29,7 @@ function isRetryable(error) {
  * Only contention is retried, with capped exponential backoff and jitter.
  */
 async function withImmediateTransaction(db, work) {
+  const started = Date.now();
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     const connection = await db.connect();
     try {
@@ -41,7 +43,10 @@ async function withImmediateTransaction(db, work) {
         throw error;
       }
     } catch (error) {
-      if (!isRetryable(error) || attempt === MAX_ATTEMPTS) throw error;
+      if (!isRetryable(error)) throw error;
+      if (attempt === MAX_ATTEMPTS || Date.now() - started >= MAX_ELAPSED_MS) {
+        throw new LedgerError('RETRY_EXHAUSTED', `retry exhausted after ${attempt} attempt(s): ${error.message}`);
+      }
       const delay = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** (attempt - 1));
       await sleep(delay + Math.floor(Math.random() * BASE_DELAY_MS));
     } finally {

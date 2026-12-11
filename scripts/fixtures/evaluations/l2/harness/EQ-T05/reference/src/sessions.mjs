@@ -7,15 +7,15 @@ export const newOpaqueId = () => randomBytes(32).toString('base64url');
 
 export function createSessions({ db, now = () => new Date() }) {
   return {
-    async create({ userId, tenantId }) {
+    async create({ userId, tenantId, role }) {
       const id = newOpaqueId();
       const csrfToken = newOpaqueId();
       const createdAt = now().toISOString();
       const expiresAt = new Date(now().getTime() + ABSOLUTE_MS).toISOString();
       await db.run(
-        `INSERT INTO sessions (id, user_id, tenant_id, csrf_token, created_at, last_seen_at, expires_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [id, userId, tenantId, csrfToken, createdAt, createdAt, expiresAt],
+        `INSERT INTO sessions (id, user_id, tenant_id, role, csrf_token, created_at, last_seen_at, expires_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [id, userId, tenantId, role, csrfToken, createdAt, createdAt, expiresAt],
       );
       return { id, csrfToken, expiresAt };
     },
@@ -37,6 +37,12 @@ export function createSessions({ db, now = () => new Date() }) {
         [row.user_id, row.tenant_id],
       );
       if (!membership) return null;
+      if (membership.role !== row.role) {
+        // A privilege change invalidates the old session; the user must log in
+        // again and receives a freshly rotated identifier.
+        await db.run('UPDATE sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL', [now().toISOString(), id]);
+        return null;
+      }
 
       await db.run('UPDATE sessions SET last_seen_at = ? WHERE id = ?', [now().toISOString(), id]);
       return {

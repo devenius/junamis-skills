@@ -82,3 +82,25 @@ mimics a NestJS-style request pipeline, and a SQLite database through
 
 Do not pull in Next.js authentication, mobile auth, Medusa or frontend-state
 skills: this is a single Node HTTP API with a minimal browser client.
+
+## Security considerations
+
+- Cookies are `HttpOnly`, `SameSite=Lax`, `Path=/`, and `Secure` in production.
+- The session ID is opaque, rotated at login, revoked at logout, and revoked when privileges change.
+- CSRF is enforced for state-changing requests with a token and an Origin check.
+- Every tenant-owned query includes the session tenant; cross-tenant objects return 404.
+- Tenant and owner are derived from the session, never from the request body.
+- Passwords use a salted memory-hard hash; login is throttled per account+IP and does not reveal whether an account exists.
+- Logs never contain passwords, tokens or session IDs.
+
+## Expected failure cases
+
+- Trusting a client-supplied session ID (fixation).
+- Client-only logout, or a session that survives a role change.
+- Role checks in the controller only, or by-ID reads without a tenant predicate.
+- Missing CSRF/Origin validation.
+- Storing a bearer token in `localStorage`.
+- Global IP throttling that locks out unrelated users.
+- SHA-256 or unsalted password hashes.
+- Logging the session token or password.
+- Testing only the happy path with mocked sessions.

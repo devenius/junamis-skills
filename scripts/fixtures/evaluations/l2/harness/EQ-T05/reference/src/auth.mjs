@@ -125,7 +125,7 @@ export function createAuth({
       // issue a freshly generated session.
       const previous = await sessions.resolve(ctx.cookies[SESSION_COOKIE]);
       if (previous) await sessions.revoke(previous.sessionId);
-      const session = await sessions.create({ userId: user.id, tenantId: membership.tenant_id });
+      const session = await sessions.create({ userId: user.id, tenantId: membership.tenant_id, role: membership.role });
 
       logger({ event: 'login', userId: user.id, tenantId: membership.tenant_id });
       return {

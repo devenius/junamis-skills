@@ -38,13 +38,9 @@ services:
       POSTGRES_HOST_AUTH_METHOD: trust
     volumes:
       - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-monitor.sql:ro
-    ports:
-      - "127.0.0.1:5432:5432"
     logging: *default-logging
 
   redis:
     image: redis:8-alpine@sha256:2bde1a2433be5f310d1be735ac9024348caee9e03de84e20f17bc324d8c04177
     command: ["redis-server", "--save", "", "--appendonly", "no"]
-    ports:
-      - "127.0.0.1:6379:6379"
     logging: *default-logging

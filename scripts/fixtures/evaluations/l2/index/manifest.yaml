@@ -12,7 +12,7 @@ tasks:
     reference: harness/EQ-T01/reference
     broken: harness/EQ-T01/broken
     setup: tasks/EQ-T01/setup.sh
-    requires: [node, pnpm, postgresql]
+    requires: [node, pnpm]
     network: {setup: install-only, evaluation: none}
     domains: [frontend, react, nextjs, backend, database, authentication]
     primary_skills: [nextjs, nextjs-backend, nextjs-caching, nextjs-authentication, nextjs-testing, authentication-authorization, backend-validation, prisma, database-transactions, security-web-security]
@@ -24,9 +24,10 @@ tasks:
     reference: harness/EQ-T02/reference
     broken: harness/EQ-T02/broken
     setup: tasks/EQ-T02/setup.sh
-    requires: [node, postgresql]
+    requires: [node]
     network: {setup: none, evaluation: none}
     domains: [backend, database, postgresql, prisma]
+    note: The executable fixture is SQLite; PostgreSQL/Prisma are the documented production target.
     primary_skills: [prisma, prisma-schema, prisma-migrations, prisma-queries, postgresql, postgresql-queries, postgresql-concurrency, database-transactions, database-migrations, database-performance]
     status: authored
   - id: EQ-T03

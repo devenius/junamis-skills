@@ -58,7 +58,9 @@ export function validateDocsSync(external, docsText) {
   const lines = text.split(/\r?\n/);
   const columns = docsColumns(lines);
   if (!columns) errors.push(`${DOCS}: no recommendations table found`);
-  else if (columns.license === undefined) errors.push(`${DOCS}: recommendations table has no License column`);
+  else for (const name of ['id', 'repository', 'selectors', 'applies to', 'license', 'reviewed', 'pinned commit']) {
+    if (columns[name] === undefined) errors.push(`${DOCS}: recommendations table has no ${name} column`);
+  }
   const cell = (row, name) => (columns?.[name] === undefined ? null : (row[columns[name]] || '').replace(/`/g, '').trim());
   for (const x of entries) {
     if (!x || typeof x.id !== 'string') continue;
@@ -89,6 +91,7 @@ export function validateDocsSync(external, docsText) {
   }
   if (columns) {
     const known = new Set(entries.map((x) => x?.id).filter(Boolean));
+    const rowsSeen = new Set();
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed.startsWith('|')) continue;
@@ -96,6 +99,8 @@ export function validateDocsSync(external, docsText) {
       const rowId = (cells[columns.id] || '').replace(/`/g, '').trim();
       if (!rowId || rowId.toLowerCase() === 'id' || /^-+$/.test(rowId)) continue;
       if (!known.has(rowId)) errors.push(`${DOCS}: table row ${rowId} is not in the catalog`);
+      else if (rowsSeen.has(rowId)) errors.push(`${DOCS}: duplicate table row ${rowId}`);
+      rowsSeen.add(rowId);
     }
   }
   const commits = new Set();

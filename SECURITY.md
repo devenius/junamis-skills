@@ -14,7 +14,7 @@ Do not open a public issue for a suspected secret, unsafe instruction, supply-ch
 
 ## External recommendations
 
-`catalog/external-skills.yaml` contains optional links to upstream repositories. They are not bundled, installed or executed by this repository. All recommendations across 15 repositories and their selector paths were checked on 2026-12-10. Repository-level license metadata is recorded where GitHub reports it; a null license means no repository-level license was detected, not that the content is unlicensed. Verify the skill folder's own license and content before using it.
+`catalog/external-skills.yaml` contains optional links to upstream repositories. They are not bundled, installed or executed by this repository. All listed recommendations and their selector paths were checked on 2026-12-10. Repository-level license metadata is recorded where GitHub reports it; a null license means no repository-level license was detected, not that the content is unlicensed. Verify the skill folder's own license and content before using it.
 
 The v1.2.0 `SECURITY.md` scan record is historical. It is not an approval for this release, any new external recommendation or any upstream update.
 

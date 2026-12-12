@@ -1,0 +1,40 @@
+{
+  "note": "Synthetic series for scripts/test-alerts.mjs. Each value is the alarm's post-lookup/post-calc $this; $status carries the previous status. expected is the hand-computed status after each value.",
+  "cases": [
+    {
+      "alarm": "host_disk_usage",
+      "series": [60, 81, 76, 70, 94, 88, 84, 79, 75, 68],
+      "expected": ["clear", "warning", "warning", "clear", "warning", "warning", "warning", "warning", "warning", "clear"]
+    },
+    {
+      "alarm": "host_inode_usage",
+      "series": [70, 86, 80, 74, 97, 92, 88, 83, 78, 66],
+      "expected": ["clear", "warning", "warning", "clear", "critical", "critical", "warning", "warning", "warning", "clear"]
+    },
+    {
+      "alarm": "pg_connection_pressure",
+      "series": [50, 81, 74, 66, 96, 90, 86, 78, 72, 60],
+      "expected": ["clear", "warning", "warning", "clear", "critical", "critical", "critical", "clear", "clear", "clear"]
+    },
+    {
+      "alarm": "pg_slow_query",
+      "series": [20, 110, 90, 70, 260, 220, 210, 190, 85, 10],
+      "expected": ["clear", "warning", "warning", "clear", "critical", "critical", "critical", "warning", "warning", "clear"]
+    },
+    {
+      "alarm": "redis_memory_pressure",
+      "series": [40, 76, 68, 60, 91, 85, 80, 70, 66, 50],
+      "expected": ["clear", "warning", "warning", "clear", "critical", "critical", "warning", "warning", "warning", "clear"]
+    },
+    {
+      "alarm": "redis_key_evictions",
+      "series": [0, 60, 20, 2, 600, 100, 60, 30, 10, 0],
+      "expected": ["clear", "warning", "warning", "clear", "critical", "critical", "critical", "clear", "clear", "clear"]
+    },
+    {
+      "alarm": "host_load_15m",
+      "series": [1, 6, 4.5, 3, 11, 9, 8.5, 6, 4.2, 1],
+      "expected": ["clear", "warning", "warning", "clear", "critical", "critical", "critical", "warning", "warning", "clear"]
+    }
+  ]
+}

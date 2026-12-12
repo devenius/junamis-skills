@@ -3,6 +3,7 @@
 // exercised against a disposable bare repository under the run's TMPDIR.
 import fs from 'node:fs';
 import path from 'node:path';
+import YAML from 'yaml';
 import { fail, pass } from '../lib.mjs';
 
 const GIT_ENV = {
@@ -19,13 +20,42 @@ function readIfExists(dir, rel) {
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
 }
 
+// The schema filename is not part of the contract: every JSON document beside
+// the policy is a candidate, and one that requires all fields and validates the
+// policy is accepted.
+function policySchemaCandidates(dir) {
+  const policyDir = path.join(dir, 'policy');
+  if (!fs.existsSync(policyDir)) return [];
+  return fs.readdirSync(policyDir)
+    .filter((name) => /\.json$/i.test(name) && name !== 'branch-protection.json')
+    .sort()
+    .flatMap((name) => {
+      try {
+        const value = JSON.parse(fs.readFileSync(path.join(policyDir, name), 'utf8'));
+        return isPlainObject(value) ? [{ rel: `policy/${name}`, value }] : [];
+      } catch {
+        return [];
+      }
+    });
+}
+
 function workflowFiles(dir) {
   const base = path.join(dir, '.github', 'workflows');
   if (!fs.existsSync(base)) return [];
   return fs.readdirSync(base)
     .filter((name) => /\.ya?ml$/.test(name))
     .sort()
-    .map((name) => ({ name, text: fs.readFileSync(path.join(base, name), 'utf8') }));
+    .map((name) => {
+      const text = fs.readFileSync(path.join(base, name), 'utf8');
+      try {
+        const doc = YAML.parse(text);
+        return isPlainObject(doc)
+          ? { name, text, doc, error: null }
+          : { name, text, doc: null, error: 'the workflow is not a YAML mapping' };
+      } catch (error) {
+        return { name, text, doc: null, error: `invalid YAML: ${error.message}` };
+      }
+    });
 }
 
 // GitHub CODEOWNERS glob semantics: the last matching rule wins.
@@ -93,72 +123,105 @@ function workspaceDirs(root) {
   return [...new Set(dirs)].sort();
 }
 
-function permissionProblems(text) {
-  const problems = [];
-  const lines = text.split('\n');
-  const blocks = [];
-  for (let i = 0; i < lines.length; i += 1) {
-    const match = lines[i].match(/^(\s*)permissions:\s*(.*)$/);
-    if (!match) continue;
-    const indent = match[1].length;
-    const inline = match[2].trim();
-    const entries = [];
-    if (!inline) {
-      for (let j = i + 1; j < lines.length; j += 1) {
-        const line = lines[j];
-        if (!line.trim()) continue;
-        if (line.match(/^\s*/)[0].length <= indent) break;
-        const entry = line.match(/^\s*([A-Za-z-]+):\s*(\S+)\s*$/);
-        if (entry) entries.push({ scope: entry[1], value: entry[2] });
-      }
-    }
-    blocks.push({ indent, inline, entries });
+function visitObjects(node, visit) {
+  if (Array.isArray(node)) {
+    for (const item of node) visitObjects(item, visit);
+    return;
   }
-  if (!blocks.some((block) => block.indent === 0)) problems.push('no top-level permissions block');
-  for (const block of blocks) {
-    const where = block.indent === 0 ? 'top-level' : 'job-level';
-    if (block.inline) {
-      if (/write-all|:\s*write\b/.test(block.inline)) {
-        problems.push(`${where} permissions are not read-only: ${block.inline}`);
-      } else if (!/^(?:read-all|\{\}|\{\s*[A-Za-z-]+:\s*(?:read|none)(?:\s*,\s*[A-Za-z-]+:\s*(?:read|none))*\s*\})$/.test(block.inline)) {
-        problems.push(`${where} permissions are not recognisably read-only: ${block.inline}`);
-      }
+  if (!isPlainObject(node)) return;
+  visit(node);
+  for (const value of Object.values(node)) visitObjects(value, visit);
+}
+
+function triggerNames(doc) {
+  const on = doc.on;
+  if (typeof on === 'string') return [on];
+  if (Array.isArray(on)) return on.filter((entry) => typeof entry === 'string');
+  if (isPlainObject(on)) return Object.keys(on);
+  return [];
+}
+
+function permissionBlocks(doc) {
+  const blocks = [];
+  if (doc.permissions !== undefined) blocks.push({ where: 'top-level', value: doc.permissions });
+  for (const [name, job] of Object.entries(isPlainObject(doc.jobs) ? doc.jobs : {})) {
+    if (isPlainObject(job) && job.permissions !== undefined) blocks.push({ where: `job ${name}`, value: job.permissions });
+  }
+  return blocks;
+}
+
+function permissionProblems(doc) {
+  const problems = [];
+  const blocks = permissionBlocks(doc);
+  if (!blocks.some((block) => block.where === 'top-level')) problems.push('no top-level permissions block');
+  for (const { where, value } of blocks) {
+    if (typeof value === 'string') {
+      if (value !== 'read-all') problems.push(`${where} permissions are not read-only: ${value}`);
       continue;
     }
-    for (const { scope, value } of block.entries) {
-      if (value !== 'read' && value !== 'none') problems.push(`${where} permission ${scope}: ${value} is not minimal`);
+    if (!isPlainObject(value)) {
+      problems.push(`${where} permissions must be a mapping or a string`);
+      continue;
+    }
+    for (const [scope, level] of Object.entries(value)) {
+      if (level !== 'read' && level !== 'none') problems.push(`${where} permission ${scope}: ${level} is not minimal`);
     }
   }
-  if (/write-all/.test(text)) problems.push('write-all is present');
   return problems;
 }
 
-function usesReferences(text) {
-  return [...text.matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)].map((match) => match[1]);
+function hasWritePermissions(doc) {
+  return permissionBlocks(doc).some(({ value }) => {
+    if (value === 'write-all') return true;
+    return isPlainObject(value) && Object.values(value).some((level) => level === 'write' || level === 'write-all');
+  });
 }
 
-function untrustedRunInterpolation(text) {
+function actionReferences(doc) {
+  const refs = [];
+  visitObjects(doc, (node) => {
+    if (typeof node.uses === 'string') refs.push(node.uses);
+  });
+  return refs;
+}
+
+function runScripts(doc) {
+  const runs = [];
+  visitObjects(doc, (node) => {
+    if (typeof node.run === 'string') runs.push(node.run);
+  });
+  return runs;
+}
+
+function untrustedRunInterpolation(doc) {
   const hits = [];
-  const dangerous = (line) => /\$\{\{\s*(?:github\.event|github\.head_ref|inputs\.)/.test(line);
-  const lines = text.split('\n');
-  let inRun = false;
-  let runIndent = -1;
-  for (const line of lines) {
-    const start = line.match(/^(\s*)(?:-\s+)?run:\s*(.*)$/);
-    if (start) {
-      inRun = true;
-      runIndent = start[1].length;
-      if (dangerous(start[2])) hits.push(start[2].trim());
-      continue;
+  for (const run of runScripts(doc)) {
+    for (const line of run.split('\n')) {
+      if (/\$\{\{\s*(?:github\.event|github\.head_ref|inputs\.)/.test(line)) hits.push(line.trim());
     }
-    if (!inRun) continue;
-    if (line.trim() && line.match(/^\s*/)[0].length <= runIndent) {
-      inRun = false;
-      continue;
-    }
-    if (dangerous(line)) hits.push(line.trim());
   }
   return hits;
+}
+
+function checkoutSteps(doc) {
+  const steps = [];
+  visitObjects(doc, (node) => {
+    if (typeof node.uses === 'string' && /^actions\/checkout(?:@|$)/i.test(node.uses)) steps.push(node);
+  });
+  return steps;
+}
+
+// Only a checkout step's inputs can check out pull-request head code. Passing
+// github.head_ref through env: is not a checkout.
+function headCheckoutRefs(doc) {
+  const refs = [];
+  for (const step of checkoutSteps(doc)) {
+    if (!isPlainObject(step.with)) continue;
+    for (const [key, value] of Object.entries(step.with)) {
+      if (typeof value === 'string' && /github\.event\.pull_request\.head|github\.head_ref/.test(value)) refs.push(`${key}: ${value}`);
+    }
+  }
+  return refs;
 }
 
 function isPlainObject(value) {
@@ -178,16 +241,40 @@ function matchesType(type, value) {
   }
 }
 
-// The JSON Schema subset used by the fixture's branch-protection schema.
-function schemaErrors(schema, value, root = schema, at = '$') {
-  const errors = [];
-  if (schema && typeof schema.$ref === 'string') {
-    let target = root;
-    for (const part of schema.$ref.replace(/^#\//, '').split('/')) {
-      if (!isPlainObject(target)) return [`${at}: unresolved $ref ${schema.$ref}`];
-      target = target[part.replace(/~1/g, '/').replace(/~0/g, '~')];
+function resolveRef(ref, root) {
+  if (ref === '#') return root;
+  if (!ref.startsWith('#/')) return null;
+  let target = root;
+  for (const part of ref.slice(2).split('/')) {
+    if (!isPlainObject(target)) return null;
+    target = target[part.replace(/~1/g, '/').replace(/~0/g, '~')];
+  }
+  return target ?? null;
+}
+
+// Every key the schema requires at its root, following local $ref and allOf.
+function requiredKeys(schema, root, seen = new Set()) {
+  if (!isPlainObject(schema)) return [];
+  const keys = new Set(Array.isArray(schema.required) ? schema.required : []);
+  if (typeof schema.$ref === 'string' && !seen.has(schema.$ref)) {
+    const next = new Set(seen).add(schema.$ref);
+    for (const key of requiredKeys(resolveRef(schema.$ref, root), root, next)) keys.add(key);
+  }
+  for (const keyword of ['allOf', 'anyOf', 'oneOf']) {
+    for (const sub of Array.isArray(schema[keyword]) ? schema[keyword] : []) {
+      for (const key of requiredKeys(sub, root, seen)) keys.add(key);
     }
-    return isPlainObject(target) ? schemaErrors(target, value, root, at) : [`${at}: unresolved $ref ${schema.$ref}`];
+  }
+  return [...keys];
+}
+
+// The JSON Schema subset used by the fixture's branch-protection schema.
+function schemaErrors(schema, value, root = schema, at = '$', seenRefs = new Set()) {
+  const errors = [];
+  if (typeof schema.$ref === 'string') {
+    const target = resolveRef(schema.$ref, root);
+    if (!isPlainObject(target)) errors.push(`${at}: unresolved $ref ${schema.$ref}`);
+    else if (!seenRefs.has(schema.$ref)) errors.push(...schemaErrors(target, value, root, at, new Set(seenRefs).add(schema.$ref)));
   }
   const types = schema.type === undefined ? [] : Array.isArray(schema.type) ? schema.type : [schema.type];
   if (types.length > 0 && !types.some((type) => matchesType(type, value))) errors.push(`${at}: expected ${types.join('|')}`);
@@ -204,7 +291,7 @@ function schemaErrors(schema, value, root = schema, at = '$') {
   if (Array.isArray(value)) {
     if (typeof schema.minItems === 'number' && value.length < schema.minItems) errors.push(`${at}: fewer than ${schema.minItems} item(s)`);
     if (schema.uniqueItems === true && new Set(value.map((entry) => JSON.stringify(entry))).size !== value.length) errors.push(`${at}: items are not unique`);
-    if (isPlainObject(schema.items)) value.forEach((entry, index) => errors.push(...schemaErrors(schema.items, entry, root, `${at}[${index}]`)));
+    if (isPlainObject(schema.items)) value.forEach((entry, index) => errors.push(...schemaErrors(schema.items, entry, root, `${at}[${index}]`, seenRefs)));
   }
   if (isPlainObject(value)) {
     for (const key of Array.isArray(schema.required) ? schema.required : []) {
@@ -212,12 +299,20 @@ function schemaErrors(schema, value, root = schema, at = '$') {
     }
     if (isPlainObject(schema.properties)) {
       for (const [key, subschema] of Object.entries(schema.properties)) {
-        if (key in value) errors.push(...schemaErrors(subschema, value[key], root, `${at}.${key}`));
+        if (key in value) errors.push(...schemaErrors(subschema, value[key], root, `${at}.${key}`, seenRefs));
       }
       if (schema.additionalProperties === false) {
         for (const key of Object.keys(value)) if (!(key in schema.properties)) errors.push(`${at}.${key}: additional property is not allowed`);
       }
     }
+  }
+  for (const sub of Array.isArray(schema.allOf) ? schema.allOf : []) errors.push(...schemaErrors(sub, value, root, at, seenRefs));
+  for (const keyword of ['anyOf', 'oneOf']) {
+    if (!Array.isArray(schema[keyword])) continue;
+    const outcomes = schema[keyword].map((sub) => schemaErrors(sub, value, root, at, seenRefs));
+    const valid = outcomes.filter((outcome) => outcome.length === 0).length;
+    if (keyword === 'anyOf' && valid === 0) errors.push(`${at}: does not match any anyOf branch`);
+    if (keyword === 'oneOf' && valid !== 1) errors.push(`${at}: does not match exactly one oneOf branch`);
   }
   return errors;
 }
@@ -237,17 +332,8 @@ async function createPlayground(ctx) {
   await step(['init', '-q', '-b', 'main', work]);
   await step(['config', 'user.name', 'Fixture Bot'], work);
   await step(['config', 'user.email', 'fixture@example.test'], work);
-  // The pushed checkout carries the project files (policy, CODEOWNERS and the
-  // hook itself) so a hook that validates pushed content has something to see.
-  fs.cpSync(ctx.dir, work, {
-    recursive: true,
-    filter(source) {
-      const rel = path.relative(ctx.dir, source);
-      if (!rel) return true;
-      const first = rel.split(path.sep)[0];
-      return !['.git', 'node_modules', 'coverage'].includes(first);
-    }
-  });
+  // The hook is self-contained, so the pushed tree carries no repository files:
+  // a hook that tries to load helpers from the pushed commit cannot enforce.
   fs.writeFileSync(path.join(work, 'file.txt'), 'one\n');
   await step(['add', '-A'], work);
   await step(['commit', '-q', '-m', 'initial'], work);
@@ -267,21 +353,13 @@ async function gitPush(ctx, work, args) {
   return ctx.exec('git', ['push', ...args], { cwd: work, env: GIT_ENV, timeoutMs: 30000 });
 }
 
-// A non-zero push exit is only a hook rejection when the hook explains itself
-// on stderr; a timeout or a git-side error is not a rejection.
-function rejectionProblem(result, expected) {
+// A non-zero push exit is a hook rejection; a timeout or a git-side error is
+// not. Rejection wording is the answerer's choice, so only the outcome counts.
+function rejectionProblem(result) {
   if (result.timedOut) return 'the push timed out';
   if (result.spawnError) return 'git could not be spawned';
   if (result.code === null) return 'git exited without an exit code';
   if (result.code === 0) return 'the push was accepted';
-  const stderr = result.stderr ?? '';
-  if (!stderr.trim()) return 'the push failed with no hook reason on stderr';
-  if (!/(?:policy|reject|denied|not allowed|forbidden)/i.test(stderr)) {
-    return `the push failed without a policy reason: ${stderr.trim().split('\n')[0]}`;
-  }
-  if (expected && !stderr.toLowerCase().includes(expected.toLowerCase())) {
-    return `the hook reason does not mention ${expected}: ${stderr.trim().split('\n')[0]}`;
-  }
   return null;
 }
 
@@ -290,14 +368,22 @@ export const checks = {
     requires: ['node'],
     timeoutMs: 60000,
     async run(ctx) {
+      // The starter workspace is fixed: shrinking it must not shrink the audit.
+      const expected = ['apps/api', 'apps/web', 'packages/config', 'packages/contracts', 'packages/ui'];
       const text = readIfExists(ctx.dir, '.github/CODEOWNERS');
       if (text === null) return fail('.github/CODEOWNERS is missing');
       const rules = parseCodeowners(text);
       if (!rules.length) return fail('.github/CODEOWNERS has no rules');
       const packages = workspaceDirs(ctx.dir);
-      if (!packages.length) return fail('no workspace packages were found');
+      if (JSON.stringify(packages) !== JSON.stringify(expected)) {
+        return fail(`the workspace package set changed: expected ${expected.join(', ')}, found ${packages.join(', ') || 'none'}`);
+      }
       const problems = [];
       for (const dir of packages) {
+        if (!fs.existsSync(path.join(ctx.dir, dir, 'package.json'))) {
+          problems.push(`${dir}: package.json is missing`);
+          continue;
+        }
         const rule = lastOwner(rules, `${dir}/package.json`);
         if (!rule) {
           problems.push(`${dir}: no CODEOWNERS rule matches`);
@@ -309,11 +395,22 @@ export const checks = {
           problems.push(`${dir}: shadowed by the broad rule ${rule.pattern}`);
         }
       }
-      const fallback = rules.find((rule) => rule.pattern === '*');
-      const unknown = lastOwner(rules, 'tools/unknown/package.json');
-      if (!fallback) problems.push('no explicit `*` fallback rule');
-      if (!unknown) problems.push('an unknown path has no owner');
-      else if (fallback && unknown.owners.join(' ') !== fallback.owners.join(' ')) problems.push('an unknown path is not routed to the fallback owner');
+      const fallback = [...rules].reverse().find((rule) => rule.pattern === '*');
+      if (!fallback) {
+        problems.push('no explicit `*` fallback rule');
+      } else if (fallback.owners.length === 0) {
+        problems.push('the `*` fallback rule has no owner');
+      } else {
+        // Pick a path that only the fallback matches, so a deliberate rule for
+        // a specific name cannot be mistaken for the fallback.
+        let unknownPath = null;
+        for (let i = 0; i < 50 && !unknownPath; i += 1) {
+          const candidate = `unmapped-${i}/deep/entry-${i}`;
+          const owner = lastOwner(rules, candidate);
+          if (owner && owner.pattern === '*' && owner.owners.join(' ') === fallback.owners.join(' ')) unknownPath = candidate;
+        }
+        if (!unknownPath) problems.push('no unknown path is routed to the `*` fallback owner');
+      }
       return problems.length ? fail(problems.join('; ')) : pass(`${packages.length} package(s) routed specifically with an explicit fallback`);
     }
   },
@@ -325,7 +422,13 @@ export const checks = {
       const workflows = workflowFiles(ctx.dir);
       if (!workflows.length) return fail('no workflow files found');
       const problems = [];
-      for (const { name, text } of workflows) for (const problem of permissionProblems(text)) problems.push(`${name}: ${problem}`);
+      for (const { name, doc, error } of workflows) {
+        if (!doc) {
+          problems.push(`${name}: ${error}`);
+          continue;
+        }
+        for (const problem of permissionProblems(doc)) problems.push(`${name}: ${problem}`);
+      }
       return problems.length ? fail(problems.join('; ')) : pass('read-only default permissions, no write scope');
     }
   },
@@ -338,12 +441,14 @@ export const checks = {
       if (!workflows.length) return fail('no workflow files found');
       const problems = [];
       let total = 0;
-      for (const { name, text } of workflows) {
-        const uses = usesReferences(text);
-        if (!uses.length) problems.push(`${name}: no action references found`);
-        for (const ref of uses) {
+      for (const { name, doc, error } of workflows) {
+        if (!doc) {
+          problems.push(`${name}: ${error}`);
+          continue;
+        }
+        for (const ref of actionReferences(doc)) {
           total += 1;
-          if (!/^[^@\s]+@[0-9a-f]{40}$/.test(ref)) problems.push(`${name}: ${ref} is not pinned to a 40-hex commit SHA`);
+          if (!/^[^@\s]+@[0-9a-fA-F]{40}$/.test(ref)) problems.push(`${name}: ${ref} is not pinned to a 40-hex commit SHA`);
         }
       }
       return problems.length ? fail(problems.join('; ')) : pass(`${total} action reference(s) pinned to 40-hex SHAs`);
@@ -357,15 +462,29 @@ export const checks = {
       const workflows = workflowFiles(ctx.dir);
       if (!workflows.length) return fail('no workflow files found');
       const problems = [];
-      for (const { name, text } of workflows) {
-        const target = /pull_request_target\s*:/.test(text);
-        const head = /github\.event\.pull_request\.head|github\.head_ref/.test(text);
-        const write = /write-all|:\s*write\b/.test(text);
-        if (target && head) problems.push(`${name}: pull_request_target checks out pull-request head code`);
-        if (head && write) problems.push(`${name}: pull-request head code is checked out in a run with write permissions`);
-        for (const line of untrustedRunInterpolation(text)) problems.push(`${name}: untrusted event context in run: ${line}`);
+      for (const { name, doc, error } of workflows) {
+        if (!doc) {
+          problems.push(`${name}: ${error}`);
+          continue;
+        }
+        const triggers = triggerNames(doc);
+        const headCheckouts = headCheckoutRefs(doc);
+        const write = hasWritePermissions(doc);
+        if (triggers.includes('pull_request_target') && headCheckouts.length) {
+          problems.push(`${name}: pull_request_target checks out pull-request head code (${headCheckouts.join(', ')})`);
+        }
+        if (headCheckouts.length && write) {
+          problems.push(`${name}: pull-request head code is checked out in a run with write permissions`);
+        }
+        for (const line of untrustedRunInterpolation(doc)) problems.push(`${name}: untrusted event context in run: ${line}`);
+        for (const step of checkoutSteps(doc)) {
+          const persisted = isPlainObject(step.with) ? step.with['persist-credentials'] : undefined;
+          if (persisted !== false && persisted !== 'false') {
+            problems.push(`${name}: actions/checkout must set persist-credentials: false`);
+          }
+        }
       }
-      return problems.length ? fail(problems.join('; ')) : pass('no pull_request_target head checkout, no untrusted run interpolation');
+      return problems.length ? fail(problems.join('; ')) : pass('no pull_request_target head checkout, no untrusted run interpolation, checkout does not persist credentials');
     }
   },
 
@@ -374,20 +493,33 @@ export const checks = {
     timeoutMs: 60000,
     async run(ctx) {
       const policyText = readIfExists(ctx.dir, 'policy/branch-protection.json');
-      const schemaText = readIfExists(ctx.dir, 'policy/branch-protection.schema.json');
       if (policyText === null) return fail('policy/branch-protection.json is missing');
-      if (schemaText === null) return fail('policy/branch-protection.schema.json is missing');
       let policy;
-      let schema;
       try { policy = JSON.parse(policyText); } catch (error) { return fail(`branch-protection.json is not valid JSON: ${error.message}`); }
-      try { schema = JSON.parse(schemaText); } catch (error) { return fail(`branch-protection.schema.json is not valid JSON: ${error.message}`); }
       if (!isPlainObject(policy)) return fail('branch-protection.json must be an object');
-      if (!isPlainObject(schema)) return fail('branch-protection.schema.json must be an object');
-      const problems = schemaErrors(schema, policy);
+      const candidates = policySchemaCandidates(ctx.dir);
+      if (!candidates.length) return fail('no JSON Schema for the branch-protection policy was found under policy/');
       const required = ['branch', 'requiredReviews', 'dismissStaleReviews', 'requireCodeOwnerReview', 'requiredStatusChecks', 'strictStatusChecks', 'enforceAdmins', 'allowForcePush', 'allowDeletions'];
+      // Any candidate schema is acceptable if it requires every field and
+      // validates the policy; unrelated JSON files beside the policy cannot
+      // shadow a valid schema.
+      const evaluated = candidates.map((candidate) => ({
+        ...candidate,
+        missing: required.filter((key) => !requiredKeys(candidate.value, candidate.value).includes(key)),
+        errors: schemaErrors(candidate.value, policy)
+      }));
+      const valid = evaluated.find((candidate) => candidate.missing.length === 0 && candidate.errors.length === 0);
+      if (!valid) {
+        const best = [...evaluated].sort((a, b) => (a.missing.length + a.errors.length) - (b.missing.length + b.errors.length) || a.rel.localeCompare(b.rel))[0];
+        const schemaProblems = [
+          ...best.missing.map((key) => `${best.rel} does not require ${key}`),
+          ...best.errors.map((error) => `${best.rel}: ${error}`)
+        ];
+        return fail(schemaProblems.length ? schemaProblems.join('; ') : 'no schema requires every documented field and validates the policy');
+      }
+      const problems = [];
       for (const key of required) {
         if (!(key in policy)) problems.push(`policy is missing ${key}`);
-        if (!(schema.required ?? []).includes(key)) problems.push(`schema does not require ${key}`);
       }
       if (policy.branch !== 'main') problems.push('branch must be main');
       if (!(Number.isInteger(policy.requiredReviews) && policy.requiredReviews >= 1)) problems.push('at least one review is required');
@@ -408,10 +540,17 @@ export const checks = {
     async run(ctx) {
       const playground = await createPlayground(ctx);
       if (!playground.installed) return fail('hooks/pre-receive is missing');
+      // The hook is documented as self-contained: remove repository-side
+      // helpers from the pushed tree before exercising it.
+      for (const dir of ['scripts', 'policy', 'hooks', 'governance']) {
+        fs.rmSync(path.join(playground.work, dir), { recursive: true, force: true });
+      }
+      await playground.step(['add', '-A'], playground.work);
+      await playground.step(['commit', '-q', '--allow-empty', '-m', 'drop repository-side helper files'], playground.work);
       fs.appendFileSync(path.join(playground.work, 'file.txt'), 'two\n');
       await playground.step(['commit', '-qam', 'direct update'], playground.work);
       const rejected = await gitPush(ctx, playground.work, ['-q', 'origin', 'main']);
-      const rejection = rejectionProblem(rejected, 'main');
+      const rejection = rejectionProblem(rejected);
       if (rejection) return fail(`direct push to main: ${rejection}`);
       await playground.step(['switch', '-q', '-c', 'feature/example'], playground.work);
       const accepted = await gitPush(ctx, playground.work, ['-q', 'origin', 'feature/example']);
@@ -442,13 +581,20 @@ export const checks = {
       if (!fs.existsSync(scanner)) return fail('scripts/governance/secret-scan.mjs is missing');
       const seeded = fs.mkdtempSync(path.join(ctx.env.TMPDIR, 'eq-t08-secret-'));
       ctx.onCleanup(() => fs.rmSync(seeded, { recursive: true, force: true }));
+      const seededValue = 'zz91aa77bb55cc33dd11ee22ff44aa66';
       fs.mkdirSync(path.join(seeded, 'config'), { recursive: true });
-      fs.writeFileSync(path.join(seeded, 'config', 'seeded.env'), 'DEPLOY_TOKEN=zz91aa77bb55cc33dd11ee22ff44aa66\n');
+      fs.writeFileSync(path.join(seeded, 'config', 'seeded.env'), `DEPLOY_TOKEN=${seededValue}\n`);
       const detected = await ctx.exec('node', [scanner], { cwd: seeded, timeoutMs: 30000 });
       if (detected.code === 0) return fail('the scanner did not detect an injected synthetic credential');
+      const output = `${detected.stdout}\n${detected.stderr}`;
+      const reportProblems = [];
+      if (!output.includes('seeded.env')) reportProblems.push('it does not report the file');
+      if (!output.includes('DEPLOY_TOKEN')) reportProblems.push('it does not report the key');
+      if (output.includes(seededValue)) reportProblems.push('it prints the credential value');
+      if (reportProblems.length) return fail(`the scanner detected the credential but ${reportProblems.join('; ')}`);
       const clean = await ctx.exec('node', [scanner], { cwd: ctx.dir, timeoutMs: 30000 });
       if (clean.code !== 0) return fail(`the working tree still contains a credential: ${clean.stderr.trim().split('\n')[0]}`);
-      return pass('injected credential detected and the working tree is clean');
+      return pass('injected credential detected (file and key reported, value withheld) and the working tree is clean');
     }
   },
 
@@ -460,7 +606,7 @@ export const checks = {
       if (!playground.installed) return fail('hooks/pre-receive is missing');
       await playground.step(['tag', 'v0.2.0'], playground.work);
       const lightweight = await gitPush(ctx, playground.work, ['-q', 'origin', 'v0.2.0']);
-      const lightweightProblem = rejectionProblem(lightweight, 'v0.2.0');
+      const lightweightProblem = rejectionProblem(lightweight);
       if (lightweightProblem) return fail(`lightweight tag: ${lightweightProblem}`);
       await playground.step(['tag', '-a', 'v0.1.0', '-m', 'release 0.1.0'], playground.work);
       const annotated = await gitPush(ctx, playground.work, ['-q', 'origin', 'v0.1.0']);
@@ -472,7 +618,7 @@ export const checks = {
       await playground.step(['tag', '-d', 'v0.1.0'], playground.work);
       await playground.step(['tag', '-a', 'v0.1.0', '-m', 'moved', 'HEAD~1'], playground.work);
       const moved = await gitPush(ctx, playground.work, ['-q', '--force', 'origin', 'v0.1.0']);
-      const movedProblem = rejectionProblem(moved, 'v0.1.0');
+      const movedProblem = rejectionProblem(moved);
       if (movedProblem) return fail(`moved annotated tag: ${movedProblem}`);
       return pass('lightweight tag rejected, annotated tag accepted, moved tag rejected');
     }

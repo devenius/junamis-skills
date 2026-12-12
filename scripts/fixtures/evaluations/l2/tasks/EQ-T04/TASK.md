@@ -46,18 +46,22 @@ Read the code and the package scripts before changing anything.
 
 Keep these paths and exports (tests call them directly):
 
-- `src/lib/db.js` exports `openDatabase(file?)`.
+- `src/lib/db.js` exports `openDatabase(file?)` and the test helper
+  `seedInventory(db, sku, quantity)` used by the starter test.
 - `src/modules/inventory/service.js` exports `InventoryService` with:
   - `getLevel(sku)` returning `{ sku, stocked_quantity, reserved_quantity, available_quantity }`
-    or `null`;
+    or `null`, where `available_quantity` is the unreserved stock;
   - `reserve({ orderId, sku, quantity, ttlSeconds })` returning the reservation
     record (`order_id`, `sku`, `quantity`, `status`, `expires_at`) and being
-    safe to repeat for the same order and SKU;
+    safe to repeat for the same order and SKU. `ttlSeconds` is optional and
+    defaults to a positive hold duration (900 seconds is a fine default);
   - `release(orderId, sku)` returning `{ released: boolean }` (`false` on a
     second release);
-  - `commit(orderId, sku)` returning `{ committed: true }` and being safe to
-    repeat after a successful commit;
-  - `releaseExpired(now?)` returning `{ released: number }`.
+  - `commit(orderId, sku)` returning `{ committed: true }`. Commit finalizes the
+    hold: `stocked_quantity` and `reserved_quantity` both drop by the reserved
+    quantity, so a repeat after a successful commit changes nothing;
+  - `releaseExpired(now?)` returning `{ released: number }`, where `now` is a
+    `Date` or an ISO timestamp and defaults to the current time.
 - Reservation `status` is one of `reserved`, `committed`, `released`.
 - `src/workflows/reserve-inventory.js` exports `reserveInventory(input, context)`.
 - `src/subscribers/payment-webhook.js` exports
@@ -65,7 +69,20 @@ Keep these paths and exports (tests call them directly):
 - `src/server.js` exports `createContext(options?)` and `createServer(context)`.
 
 `context` carries at least `{ db, inventory, payments }`. `payments.authorize(input)`
-is the downstream stub that may reject.
+is the downstream stub: it resolves `{ authorized: boolean, reference? }` or may
+throw. Anything other than `authorized === true` is a decline, and a decline must
+reject the workflow so the reservation is compensated.
+
+The webhook event envelope is `{ id, type, data }`; `id` is the provider event
+ID used for deduplication and `data` carries `order_id`, `sku`, `quantity` and an
+optional `amount`. `reserveInventory(input, context)` receives
+`{ orderId, sku, quantity, amount?, ttlSeconds?, eventId? }`.
+
+A successful `payment.succeeded` delivery completes the checkout: the workflow
+reserves, authorizes and commits. A duplicate delivery must not repeat any of
+those effects. A delivery with an invalid signature, a stale timestamp or a
+malformed payload must throw (the server maps that to a 4xx) before any side
+effect; a bad signature or stale timestamp is rejected before the body is parsed.
 
 ## Constraints
 
@@ -77,7 +94,12 @@ is the downstream stub that may reject.
 - A reservation has an expiry and is keyed by order and SKU.
 - Release paths are idempotent: releasing twice must not make stock available twice.
 - Do not log the webhook secret or the full payload.
-- Do not edit `tests/webhook.test.js` to weaken it; add tests instead.
+- Keep the starter happy-path test meaningful: update `tests/webhook.test.js` to
+  send a correctly signed request instead of an unsigned one, and do not weaken
+  its assertions. Add tests for the new behavior under `tests/*.test.js`. The
+  test command runs with `WEBHOOK_SECRET` set to the fixture secret.
+- Checkout paths must not call the starter's `adjustStockedQuantity` helper;
+  stock changes go through reserve, release and commit.
 - Use synthetic data only.
 
 ## Deliverables

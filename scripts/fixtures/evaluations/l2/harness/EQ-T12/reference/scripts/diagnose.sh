@@ -7,7 +7,7 @@
 # snapshot instead of the running host.
 set -euo pipefail
 
-ROOT=/
+ROOT=${TARGET_ROOT:-/}
 LOG_DIR=var/log
 MAX_LINES=15
 

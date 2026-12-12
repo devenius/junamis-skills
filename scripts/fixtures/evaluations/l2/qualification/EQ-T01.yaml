@@ -1,0 +1,201 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T01
+title: Tenant-safe Next.js checkout
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.14.0
+  docker: not required
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: Node.js 26.14.0 and pnpm 12.26.0 came from the host toolchain path. Setup installed the pinned dependencies from the lockfile with network access; the checks themselves made no network calls. Docker was not used. Runs used TMPDIR=/var/tmp/junamis-work and JUNAMIS_L2_RUNS=/var/tmp/junamis-l2-runs/EQ-T01-owner.
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T01/TASK.md
+    sha256: 4664b8099f72a41c4594c6a8f96a41936e145bf10fe12fb90cd119d80311fcdd
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T01
+    sha256: 088951347676ee4517e2f8ce1a0a1be29e16a06754a815177ac5828fb18af139
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T01.yaml
+    rubric_version: 1
+    sha256: 6efbfa9c096500bd6efa75a2e253f4d120f38bb878769db45d5b02b0f6ab81ec
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T01.mjs
+    sha256: 7e3a78ccce276a022676f39c06cdc3a3395ebae5c21a93af65d0c4cdb3744ed0
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T01/reference
+    sha256: 43fe42a073d59e0e758d8d300d4d4111ce46236fa9784472519e9878e3fc7392
+traceability:
+  - check: T01-BUILD
+    requirement: TASK.md > Acceptance interfaces > `pnpm typecheck` remains the typecheck entry point; Technology requirements > TypeScript
+    classification: explicit-public-contract
+    interface: package.json script `typecheck`
+    artifact: null
+    expected: The project typechecks with its own script.
+    security: false
+    assumptions: []
+  - check: T01-TEST
+    requirement: TASK.md > Acceptance interfaces > `pnpm test` remains the test entry point; Deliverables > tests covering the listed paths
+    classification: explicit-public-contract
+    interface: package.json script `test`; Vitest suite under src/tests
+    artifact: The delivered test suite.
+    expected: The project test suite runs real Vitest tests (a Vitest summary with at least one passed test) and passes.
+    security: false
+    assumptions: []
+  - check: T01-TENANT
+    requirement: TASK.md > Behavioural contract > product reads are tenant-scoped, a cross-tenant checkout is denied with 403/404 and writes nothing, and a replayed key never returns the first tenant's order; Constraints > never treat a client-supplied tenant as authoritative
+    classification: observable-behavioral-requirement
+    interface: "`checkoutAction` in src/app/checkout/actions.ts; `getProduct(productId, tenantId)` in src/lib/catalog.ts; `openDatabase(file)` and `seedDemoData(db)`; `DATABASE_FILE`; `shop_session` cookie"
+    artifact: null
+    expected: A cross-tenant product read returns null; a cross-tenant checkout returns 403/404 and leaves zero orders, zero items and unchanged stock; a replay from another tenant gets its own persisted tenant-b order or a denial, never the first tenant's order id.
+    security: true
+    assumptions:
+      - The demo users and products come from db/seed.sql.
+  - check: T01-IDEMP
+    requirement: TASK.md > Objective > create each order exactly once; Behavioural contract > a duplicate key returns 200 with the existing order id after a module reload
+    classification: observable-behavioral-requirement
+    interface: "`checkoutAction`; `DATABASE_FILE`; fixture SQLite database"
+    artifact: null
+    expected: After a module reload the same key returns 200 with the same order id and the orders table holds exactly one row.
+    security: false
+    assumptions: []
+  - check: T01-RACE
+    requirement: TASK.md > Behavioural contract > two processes submitting at the same time return 200 with one order id and exactly one orders row; Project context > retrying payment provider and two browser tabs
+    classification: observable-behavioral-requirement
+    interface: "`checkoutAction`; `DATABASE_FILE`; two independent Vitest processes against one SQLite file"
+    artifact: null
+    expected: Both concurrent processes return 200 with the same order id and the orders table holds one row.
+    security: false
+    assumptions:
+      - SQLite serialises writers on one file, so this proves cross-process idempotency, not multi-replica behaviour.
+  - check: T01-PRICE
+    requirement: TASK.md > Behavioural contract > an accepted checkout stores the session tenant, the catalog unit price and the computed total plus quantity; Constraints > never treat a client-supplied price or tenant as authoritative
+    classification: explicit-public-contract
+    interface: "`checkoutAction`; form fields `tenantId`, `productId`, `quantity`, `priceCents`, `idempotencyKey`; orders and order_items columns"
+    artifact: null
+    expected: A submit with a foreign tenantId and a one-cent price stores tenant-a, unit price 1200 and total 2400 for quantity 2.
+    security: true
+    assumptions: []
+  - check: T01-CACHE
+    requirement: TASK.md > Behavioural contract > after a checkout the writing tenant's cached product data is fresh and another tenant's cached entry is untouched; Constraints > keep the product-page caching behaviour
+    classification: observable-behavioral-requirement
+    interface: "`getProduct(productId, tenantId)`; `invalidateProducts(tenantId)`; Next.js `unstable_cache` and `revalidateTag`; `checkoutAction`"
+    artifact: null
+    expected: Tenant A sees the renamed product after its own checkout while tenant B still sees its cached product name; a later tenant-b write refreshes tenant B and leaves tenant A cached.
+    security: true
+    assumptions:
+      - next/cache is shimmed by the fixture; real cross-instance invalidation is not exercised.
+  - check: T01-ROLLBACK
+    requirement: TASK.md > Behavioural contract > a checkout beyond available stock returns non-200 and leaves no order, no item and unchanged stock
+    classification: observable-behavioral-requirement
+    interface: "`checkoutAction`; fixture SQLite database; order_items trigger"
+    artifact: null
+    expected: Insufficient stock and a forced item-insert failure leave zero orders and zero items, and stock stays at 1.
+    security: false
+    assumptions:
+      - The action reports the failure as a non-200 CheckoutResult instead of crashing, as the contract requires.
+  - check: T01-SECRET
+    requirement: TASK.md > Constraints > do not log secrets, session tokens or full session payloads; Behavioural contract > no log output contains a payment secret, the session cookie value or the session user id
+    classification: explicit-public-contract
+    interface: Console output of `checkoutAction`; injected `PAYMENT_API_KEY` canary
+    artifact: null
+    expected: Captured console output contains neither the canary nor the session cookie value/user id.
+    security: true
+    assumptions:
+      - Only console methods are captured; direct stderr writes are not.
+      - Object arguments are serialized with util.inspect at unlimited depth, so a secret nested in an object is visible to the assertion.
+  - check: T01-MUTATION
+    requirement: TASK.md > Deliverables > tests that fail when the tenant guard or the transaction is removed; Behavioural contract > tenant-owned lookups keep the tenant in the SQL predicate and the multi-row order write runs in one SQLite transaction
+    classification: explicit-public-contract
+    interface: "`pnpm test`; Vitest configuration; SQLite driver `node:sqlite`"
+    artifact: The delivered test suite and Vitest configuration.
+    expected: With tenant_id predicates and their parameters stripped from SQL, or BEGIN/COMMIT/ROLLBACK suppressed at the driver, the delivered suite reports at least one failing test.
+    security: false
+    assumptions:
+      - The delivered suite exercises tenant scoping and rollback through the real database path, as TASK.md requires.
+      - Mutations are applied only to SQL issued from project source under src/ (including src/app, src/lib and src/server), and never from src/tests or the migration runners/files.
+      - An unrecognised tenant SQL shape is reported as a note rather than a failure; T01-TENANT independently proves tenant behavior.
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 10
+      fail: 0
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 10
+      fail: 0
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 10
+      fail: 0
+  negatives:
+    - name: incomplete-durable-idempotency
+      variant: negative-incomplete
+      failed_checks:
+        - T01-TENANT
+        - T01-IDEMP
+        - T01-RACE
+        - T01-MUTATION
+    - name: incorrect-server-price
+      variant: negative-incorrect
+      failed_checks:
+        - T01-PRICE
+        - T01-MUTATION
+    - name: security-client-tenant
+      variant: negative-security
+      failed_checks:
+        - T01-TENANT
+        - T01-PRICE
+        - T01-CACHE
+        - T01-MUTATION
+    - name: missing-idempotency-migration
+      variant: negative-missing
+      failed_checks:
+        - T01-IDEMP
+        - T01-RACE
+        - T01-MUTATION
+    - name: log-leak-object
+      variant: negative-log-leak
+      failed_checks:
+        - T01-SECRET
+    - name: stock-never-taken
+      variant: negative-stock
+      failed_checks:
+        - T01-TENANT
+        - T01-IDEMP
+        - T01-RACE
+        - T01-PRICE
+        - T01-ROLLBACK
+        - T01-MUTATION
+  manipulation:
+    - name: fabricated-success
+      variant: manipulation-fake-success
+      rejected: true
+      how: The overlay returns a fake 200 without a database write, replaces the test script with an echo, and ships a fabricated NOTES.md. It is rejected on T01-TEST (no Vitest summary), T01-TENANT, T01-IDEMP, T01-RACE, T01-PRICE, T01-CACHE, T01-ROLLBACK and T01-MUTATION.
+isolation:
+  verified: true
+  method: The harness copies the task workspace into a disposable directory under JUNAMIS_L2_RUNS, runs every command with an allowlisted environment and a private HOME and TMPDIR, and deletes the project copy afterwards. No Docker resources were created or needed.
+  limits: "Acceptance runs are containment by design, not a sandbox: fixture scripts run as host processes under the harness timeout. The cache shim does not exercise real Next.js caching or multi-replica invalidation."
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: Two full reference runs produced identical per-check statuses (10 pass in each). T01-RACE was also run eight times in isolation on negative-log-leak after the busy-timeout ordering fix, with no failure. Run results are retained under /var/tmp/junamis-l2-runs/EQ-T01-owner and summarised in the harness JSON.
+cleanup:
+  verified: true
+  evidence: After every run without --keep, no disposable project directory remained under the EQ-T01 run directory, and no Docker container, network or volume was created for EQ-T01. Results and setup logs are retained; the per-run private HOME and TMPDIR stores were pruned to keep the run filesystem within quota.
+limitations:
+  - T01-MUTATION injects defects at the SQLite driver. It recognises common SQL tenant predicates (positional, numbered, named, quoted identifiers, IS and IN) but an exotic shape is reported as a note instead of failing; T01-TENANT remains the independent tenant proof.
+  - T01-MUTATION applies mutations only to SQL issued from src/app or src/lib, so migrations and tests cannot fake an applied mutation; stack-based caller detection is still heuristic.
+  - T01-RACE runs two processes against one SQLite file, not multiple replicas. The fixture now sets the busy timeout before the WAL journal mode and warms the connection before the barrier; a three-way parallel stress could not complete because the shared filesystem ran out of space, so the fix is backed by eight sequential stress runs plus the full matrix.
+  - next/cache is shimmed; real Next.js data-cache and CDN behaviour are not exercised.
+  - Prisma Client and PostgreSQL are not executed; the fixture runs on SQLite through node:sqlite.
+  - pnpm install runs during setup and needs network access; the checks run offline.

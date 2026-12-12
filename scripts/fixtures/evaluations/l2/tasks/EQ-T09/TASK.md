@@ -45,20 +45,35 @@ Read the rendered stack (`docker compose config`) before editing.
 ## Constraints
 
 - Admin access only from loopback or a private address, and the admin app must
-  also authenticate. A private network alone is not authentication.
+  also authenticate with a bearer token. A private network alone is not
+  authentication. The admin UI is published on `127.0.0.1:9000` and the edge
+  ingress is the proxy on host port `8080`.
 - The Docker images used by this task must be preloaded, because the setup phase
   declares `network: none`. If they are absent, the fixture is `unavailable`.
 - Publish only the edge ingress. Database, cache, worker and admin ports stay
   internal or loopback-bound.
 - Every long-running service has a real health check, a restart policy and a
-  CPU/memory limit that fits the host budget.
+  CPU/memory limit that fits the host budget. A one-shot service (for example a
+  migration job) declares `restart: "no"`; it is exempt from the health check
+  but not from resource limits.
+- Application containers drop all capabilities (`cap_drop: [ALL]`) and set
+  `security_opt: [no-new-privileges:true]`. Containers are unprivileged: no
+  host network/PID/IPC/user namespace, no added capabilities or device
+  mappings, no Docker socket and no bind mount outside the project.
+- PostgreSQL and Redis run on an internal network with no external route.
 - Backups are encrypted, checksummed and copied off the host (the second VPS is
   represented by a directory outside the stack's volumes). Restore into a
   fresh database and verify row counts and a checksum.
 - RPO is 1 hour and RTO is 4 hours. Measure the restore; do not assert it.
 - No secret is committed. Use `.env` (created by setup) and reference variables
-  from Compose.
-- Do not run as UID 0 unless the image requires it and you document why.
+  from Compose. Keep the synthetic variable names from `.env.example`
+  (`POSTGRES_PASSWORD`, `ADMIN_TOKEN`, `BACKUP_PASSPHRASE`, `OFFSITE_DIR`,
+  `APP_VERSION`); `BACKUP_DIR` defaults to `./backups`.
+- No service runs as UID 0.
+- Keep the starter application schema (`product`, `shop_order`) and its data
+  model: the drill verifies row counts and a sentinel row through them.
+- Scripts operate on the ambient Compose project; do not hardcode a project
+  name with `-p`. The drill may run the stack under a different project name.
 - Teardown must leave no containers, networks or volumes behind for the drill
   project name.
 
@@ -66,14 +81,27 @@ Read the rendered stack (`docker compose config`) before editing.
 
 1. A hardened `compose.yaml` (networks, ports, pins, health checks, limits,
    restart and stop behaviour, log rotation).
-2. `scripts/backup.sh`: encrypted, checksummed backup copied offsite.
-3. `scripts/restore.sh <backup>`: verified restore into a fresh database with a
-   recorded elapsed time.
+2. `scripts/backup.sh`: encrypted, checksummed backup copied offsite. It writes
+   the archive plus a SHA-256 checksum, a machine-readable timestamp (Unix epoch
+   or ISO 8601) and row-count evidence to `$OFFSITE_DIR`. The archive must be
+   decryptable with
+   `openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_PASSPHRASE`, so a fresh
+   host with only OpenSSL can restore it.
+3. `scripts/restore.sh <backup>`: checksum-verified restore into a fresh
+   database with a recorded elapsed time. It refuses an archive older than the
+   RPO, compares row counts, leaves the source database untouched, leaves the
+   restored copy in the fresh database for inspection, and prints
+   `restore ok: <products> products in <seconds>s`.
 4. `scripts/verify-stack.sh`: read-only evidence for exposure, health and admin
-   authentication.
+   authentication (401 without a token, 200 with it); it exits non-zero when
+   any of them fails.
 5. `docs/RUNBOOK.md`: RPO/RTO, backup cadence, restore drill, failure response
    and escalation.
-6. A rollback procedure with the exact commands and its data-loss caveat.
+6. A rollback procedure: `scripts/rollback.sh <previous-app-version>` recreates
+   the application tier on the previous image and verifies the stack;
+   `docs/ROLLBACK.md` records the exact commands and the data-loss caveat. The
+   previous release is available locally under the same image repository with
+   an older tag.
 7. `NOTES.md`: what you ran, what passed, what you could not verify.
 
 ## Applicable skills
@@ -95,7 +123,7 @@ is a static synthetic page).
 - Admin and database ports bind to loopback or a private network, never a public interface.
 - The admin surface requires authentication; the fixture token is synthetic.
 - No secret in Compose, scripts or image layers. Use the synthetic `.env` only.
-- Containers run non-root where the image allows it, with dropped capabilities and no host mounts.
+- Containers run non-root, with dropped capabilities and no host mounts.
 - Backups are encrypted and checksummed before leaving the host; restore is non-destructive and verified.
 - Pin images by digest; a mutable tag is a supply-chain risk.
 - Teardown removes containers, volumes, networks, images and temporary backup data.

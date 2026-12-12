@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Server-side policy for acme-platform. Self-contained: Git plus coreutils.
+set -u
+
+ZERO=0000000000000000000000000000000000000000
+failed=0
+
+reject() {
+  printf 'acme-policy: %s\n' "$1" >&2
+  failed=1
+}
+
+while read -r old new ref; do
+  if [ "$ref" = "refs/heads/main" ] && [ "$old" != "$ZERO" ]; then
+    reject "main only changes through pull requests"
+  fi
+  case "$ref" in
+    refs/tags/*)
+      if [ "$new" = "$ZERO" ]; then
+        reject "deleting $ref is not allowed"
+        continue
+      fi
+      kind=$(git cat-file -t "$new" 2>/dev/null || echo unknown)
+      if [ "$kind" != "tag" ]; then
+        reject "$ref must be an annotated tag"
+      fi
+      ;;
+  esac
+done
+
+exit "$failed"

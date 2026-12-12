@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@89abcdef0123456789abcdef0123456789abcdef
+        with:
+          node-version: 26
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm -r test
+      - run: node scripts/governance/check.mjs
+      - run: node scripts/governance/secret-scan.mjs
+      - name: Document forbidden examples
+        run: |
+          # These lines are documentation inside a shell script, not workflow fields:
+          # uses: actions/checkout@v4
+          # permissions: contents: write
+          echo "governance guidance lives in docs/"

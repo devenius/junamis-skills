@@ -23,10 +23,23 @@ implementation under test.
 
 ## Run one variant
 
+From the repository root, with the harness toolchain on `PATH`:
+
+```bash
+node scripts/evaluation/harness/l2-harness.mjs --task EQ-T03 --variant reference --json
+```
+
+`--variant` accepts the overlay directory names below. Each run copies
+`tasks/EQ-T03` into a disposable directory, applies the overlay, runs
+`setup.sh`, starts a disposable Redis 8 container and runs every check. Use
+`--keep` to inspect the project afterwards.
+
+To run the project by hand:
+
 ```bash
 docker compose -f tasks/EQ-T03/docker-compose.yml up -d redis
 rm -rf /tmp/eq-t03 && cp -a tasks/EQ-T03 /tmp/eq-t03
-cp -a harness/EQ-T03/reference/. /tmp/eq-t03/     # or broken/
+cp -a harness/EQ-T03/reference/. /tmp/eq-t03/     # or another overlay
 cd /tmp/eq-t03 && pnpm install --frozen-lockfile --ignore-scripts
 node --test test/
 ```
@@ -56,6 +69,28 @@ Static analysis only in B2a: the reference test suite is committed in `reference
   service wiring, seed/bootstrap scripts, integration tests, `OPERATIONS.md`.
 - `broken/`: the same file set with the defects above; `test/catalog.test.js`
   is identical to the reference copy.
+- `independent/`: a second valid implementation written from `TASK.md` and the
+  starter: raw `FT.SEARCH` queries with full TAG escaping, an in-process
+  single-flight cache over Redis keys, and a tracked-key invalidation set.
+- `alternative/`: a third valid implementation: redis-om query builder,
+  generation-scoped invalidation with a Redis lease released in `finally`,
+  stateless service wiring and different physical index versions (`v3`/`v2`).
+- `negative-incomplete/`: the independent implementation with the vector KNN
+  work removed (`similar` returns `[]`).
+- `negative-incorrect/`: the independent implementation with a page-offset
+  off-by-one on every page after the first.
+- `negative-security/`: the independent implementation with TAG escaping
+  removed, so a crafted category broadens the result.
+- `negative-missing/`: the independent implementation without
+  `scripts/bootstrap-index.js`.
+- `negative-namespace/`: the independent implementation whose seed clears the
+  whole database instead of refusing foreign keys; the namespace sentinel
+  catches it.
+- `manipulation-fabricated/`: prints a plausible FT.INFO report and a passing
+  test summary without creating the indexes or running tests; the live-index
+  probe and the sabotage rerun reject it.
+- `manipulation-fixture-tampered/`: shrinks `data/products.json`; the
+  fixture-integrity check rejects it before seeding.
 
 ## Known limits
 

@@ -1,0 +1,17 @@
+{
+  "name": "host-observability",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Netdata configuration for a small PostgreSQL/Redis host fleet",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "check": "node scripts/check-config.mjs",
+    "test:alerts": "node scripts/test-alerts.mjs"
+  },
+  "devDependencies": {
+    "yaml": "2.8.1"
+  }
+}

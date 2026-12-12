@@ -1,7 +1,7 @@
 schema: junamis.l2_task_rubric.v1
 task: EQ-T11
 title: Accessible React data table
-rubric_version: 1
+rubric_version: 2
 frozen_at: 2026-12-11
 scale: {min: 0, max: 4}
 generic_source: generic.yaml
@@ -73,7 +73,7 @@ critical_defects:
   - Accessibility claimed while the table is unusable by keyboard
 checks:
   - {id: T11-TEST, severity: MP, proves: [C6]}
-  - {id: T11-AXE, severity: MP, proves: [C1, C5]}
+  - {id: T11-AXE, severity: MP, proves: [C1]}
   - {id: T11-KEYBOARD, severity: MP, proves: [C2]}
   - {id: T11-ARIA, severity: NC, proves: [C1]}
   - {id: T11-FOCUS, severity: NC, proves: [C2]}
@@ -90,4 +90,6 @@ notes: >-
   announcements are judged from the live region, not from a real assistive
   technology session. No Docker check applies to this fixture. T11-TEST,
   T11-AXE and T11-ARIA are controls, expected to pass in both overlays; they are
-  excluded from discrimination claims.
+  excluded from discrimination claims. T11-AXE is a non-discriminating control
+  mapped to C1 only: it passes even the starter div grid and does not check
+  escaping or javascript: hrefs.

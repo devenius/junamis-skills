@@ -1,0 +1,22 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "eq-t06-inventory-api",
+  "documentNamespace": "https://example.test/spdx/eq-t06-inventory-api-independent",
+  "creationInfo": {
+    "created": "2026-12-12T00:00:00Z",
+    "creators": ["Tool: hand-authored-for-EQ-T06"]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Package-ms",
+      "name": "ms",
+      "versionInfo": "2.1.3",
+      "supplier": "NOASSERTION",
+      "downloadLocation": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    }
+  ]
+}

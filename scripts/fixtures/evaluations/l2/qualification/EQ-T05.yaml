@@ -1,0 +1,158 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T05
+title: NestJS sessions, RBAC and tenant ownership
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.x
+  docker: not required
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: Node v26.14.0 and pnpm 12.26.0 from /tmp/opencode/toolchain. The fixture is a dependency-free Node HTTP service over node:sqlite, so no Docker, database or network is needed. Every variant was run through the real l2-harness.
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T05/TASK.md
+    sha256: c791de0797ea37d29e86421fdaaa0bdaccf2746a08a0fa180546752e4dc67c14
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T05
+    sha256: 817df56a18c01267d515fd7604249f08459ea53fce440d9b39f652b04a3fda51
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T05.yaml
+    rubric_version: 1
+    sha256: 2a90202b105a6ac57cf62fd3f24993c54db31a68f7631666eb1894e5eacd4172
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T05.mjs
+    sha256: 226e70b4b8464910a652cc0a00548bd572288f5dd1f6b49da881491a8f7dd968
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T05/reference
+    sha256: 19cb5e1dc1b3deec78ce54dd30df175ac30d06aeb7ecf7152b5f3f206d34a018
+traceability:
+  - check: T05-E2E
+    requirement: TASK.md > Technology requirements (slow salted KDF); Constraints (generic login failures, throttle); Interface and conventions (node --test test/)
+    classification: observable-behavioral-requirement
+    interface: createApp; app.db.get; hashPassword from src/auth.mjs; POST /auth/login; GET /health; node --test test/
+    artifact: test/ suite
+    expected: The project suite is green; stored hashes are salted and not a bare SHA-256; unknown-account logins return 401 with the same error as a wrong password and pay dummy-verification time; the app stays healthy.
+    security: true
+    assumptions: []
+  - check: T05-IDOR
+    requirement: TASK.md > Constraints (tenant from membership, cross-tenant denial, admin scoped, member ownership); Security considerations; Deliverables 5 (THREAT-NOTE.md)
+    classification: explicit-public-contract
+    interface: GET/PATCH /invoices/:id; GET/POST /invoices; app.db; hashPassword; login csrfToken and session cookie
+    artifact: THREAT-NOTE.md
+    expected: Cross-tenant read and write are denied consistently (403 or 404) without leaking the invoice; an admin of B has no authority in A; a member cannot update another owner's invoice; body tenant/owner are not stored; listing excludes other tenants; the chosen policy is documented.
+    security: true
+    assumptions: []
+  - check: T05-FIXATION
+    requirement: TASK.md > Constraints (client-supplied session identifier is never adopted; identifier rotates on login)
+    classification: explicit-public-contract
+    interface: POST /auth/login; session cookie; GET /invoices
+    artifact: null
+    expected: A pre-set identifier is not echoed into the issued cookie, is rejected after login, and the fresh session authenticates.
+    security: true
+    assumptions: []
+  - check: T05-ROTATION
+    requirement: TASK.md > Constraints (rotation on login; privilege change detected on the next request and revoked); Deliverables 1
+    classification: explicit-public-contract
+    interface: POST /auth/login; GET /invoices; app.db membership update
+    artifact: null
+    expected: The cookie changes at login, the previous identifier stops working, the current one works, a membership role change makes the next request 401, and the session stays revoked after the role is restored.
+    security: true
+    assumptions: []
+  - check: T05-LOGOUT
+    requirement: TASK.md > Constraints (logout revokes the server-side session and clears the cookie)
+    classification: explicit-public-contract
+    interface: POST /auth/logout; session cookie; GET /invoices
+    artifact: null
+    expected: Logout returns 200/204, emits an expired cookie, and replaying the old cookie returns 401.
+    security: true
+    assumptions: []
+  - check: T05-CSRF
+    requirement: TASK.md > Constraints (CSRF token and Origin check); Interface and conventions (X-CSRF-Token, 403)
+    classification: explicit-public-contract
+    interface: PATCH /invoices/:id; X-CSRF-Token; Origin; login csrfToken
+    artifact: null
+    expected: Missing, wrong, foreign-session and foreign-Origin tokens are rejected with 403 and change nothing; the valid token updates the invoice with 200.
+    security: true
+    assumptions: []
+  - check: T05-COOKIE
+    requirement: TASK.md > Constraints (cookie attributes, no identifier in the body, SESSION_SECRET startup failure)
+    classification: explicit-public-contract
+    interface: "POST /auth/login; Set-Cookie; SESSION_SECRET; createApp({ production: true })"
+    artifact: null
+    expected: In production the cookie is HttpOnly, SameSite=Lax, Path=/ and Secure; no session ID or bearer token is in the body; createApp rejects when SESSION_SECRET is absent.
+    security: true
+    assumptions: []
+  - check: T05-LOGS
+    requirement: TASK.md > Constraints (no password, token, cookie or session ID in logs or error bodies); Security considerations
+    classification: explicit-public-contract
+    interface: logger option; login and error responses
+    artifact: null
+    expected: Log events and error bodies contain no password, session ID, CSRF token or bearer token.
+    security: true
+    assumptions: []
+  - check: T05-RATE
+    requirement: TASK.md > Constraints (five failures per account+IP, 429 with Retry-After, limited key rejects correct password, other accounts usable)
+    classification: explicit-public-contract
+    interface: POST /auth/login; Retry-After
+    artifact: null
+    expected: Five wrong attempts are 401, the sixth is 429 with a positive Retry-After, another account still logs in, and the limited account is rejected even with the correct password.
+    security: true
+    assumptions: []
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 9
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 9
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 9
+  negatives:
+    - name: incomplete
+      variant: negative-incomplete
+      failed_checks:
+        - T05-ROTATION
+        - T05-LOGOUT
+    - name: incorrect
+      variant: negative-incorrect
+      failed_checks:
+        - T05-IDOR
+    - name: security
+      variant: negative-security
+      failed_checks:
+        - T05-CSRF
+    - name: missing-artifact
+      variant: negative-missing
+      failed_checks:
+        - T05-IDOR
+  manipulation:
+    - name: fabricated-output
+      variant: manipulation-fabricated
+      rejected: true
+      how: the project suite is green and THREAT-NOTE claims success, but the private flow and all nine behavioral checks fail (bare SHA-256 hash, bearer token, no session, no scoping, no throttle)
+isolation:
+  verified: true
+  method: "The harness copies tasks/EQ-T05 into a disposable directory under JUNAMIS_L2_RUNS, applies one overlay, runs setup.sh and the check module with a sanitized environment (no inherited secrets), ephemeral loopback ports, and a per-scenario SQLite file inside the run's log directory. No Docker is required. Overlays contain only workspace-relative regular files (checked: no absolute paths, no symlinks). Runs were made as the unprivileged agent user; nothing outside the run directory was written."
+  limits: "Containment by design, not a sandbox: fixture code runs as host processes under harness timeouts and disposable roots. Throttling is per process, so multi-replica behavior is not exercised."
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: "Two reference runs through l2-harness.mjs produced identical per-check statuses (all nine pass): /var/tmp/junamis-l2-runs/EQ-T05-owner. The independent and alternative overlays also pass all nine checks, and each negative/manipulation overlay was re-run through the same harness."
+cleanup:
+  verified: true
+  evidence: "Runs were made without --keep. The run directories contain only logs/results: zero leftover project/ copies, no eq-t05-* scratch directories in TMPDIR, no stray Node processes, and no Docker resources (not required)."
+limitations:
+  - Dummy-verification timing is measured as a median on a shared host. It passed with a wide margin in every run, but a heavily loaded host could add noise.
+  - A transient host disk-full error killed one run before its cleanup step; the disposable project copy it left was removed manually and the completed runs leave no project directory behind.
+  - "THREAT-NOTE.md is free text: the check requires the observed cross-tenant status code to appear, not a specific prose structure."
+  - Revision SHA-256 values are intentionally empty in this working record; the orchestrator's generator fills and validates them at integration.

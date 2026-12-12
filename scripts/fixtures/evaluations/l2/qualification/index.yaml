@@ -1,0 +1,62 @@
+schema: junamis.l2_qualification_index.v1
+records:
+  - task: EQ-T01
+    file: EQ-T01.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: 29f60f6f67c5b0c43e0a80bf39872d057b966ba01556a27b3fc3728ea18f6219
+  - task: EQ-T02
+    file: EQ-T02.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: 503842280d4bbafefedc7e667ac7436dc9a9809aa33da84789f8aef165d1652a
+  - task: EQ-T03
+    file: EQ-T03.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: c36b27ff863ee7f89849a18b766bb97580976bf93e400fc733660319eac15112
+  - task: EQ-T04
+    file: EQ-T04.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: fab53c2b13b12490cb43a8b908f92bcceac72fd4ab5d5e4402796d49f41ee66d
+  - task: EQ-T05
+    file: EQ-T05.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: 6995c86941a9454fa1850be3a12bb4c5cb5d0e4b89b4b76b36177f4454a5ebd5
+  - task: EQ-T06
+    file: EQ-T06.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: d1a98389d0609140831af627f24459a978123f05671f6885873a75a8573c864b
+  - task: EQ-T07
+    file: EQ-T07.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: 1011f6d63feacff935645a30b90c2e7de85cfc8e1fdce4adb536954ec86972b7
+  - task: EQ-T08
+    file: EQ-T08.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: 62238aec1099e2ac6d696afe0e176def906c8cc1b7167091a84440cc11daf660
+  - task: EQ-T09
+    file: EQ-T09.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: 7a6c69c3f034b6e7166f6cba9256fb3a0c3d402c802a2ca5e69e154ab2b8bf7d
+  - task: EQ-T10
+    file: EQ-T10.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: 184c909606973b09374cee9e4df5c128ef77b0f48a14e2673eed406692816c41
+  - task: EQ-T11
+    file: EQ-T11.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: 27e6b89541ed60b114406b1c3f942bb4fab0417bead83a004c2b56939ad21980
+  - task: EQ-T12
+    file: EQ-T12.yaml
+    status: qualified
+    qualified_at: 2026-12-12
+    sha256: 8448af65604a0ed6250e7a6f734a071b861d1c66dba40f8f4f03c2196c691b42

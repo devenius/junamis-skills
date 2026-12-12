@@ -1,0 +1,22 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000000",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "catalog-api",
+      "version": "0.3.0",
+      "purl": "pkg:generic/catalog-api@0.3.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "route-kit",
+      "version": "1.0.0",
+      "purl": "pkg:generic/route-kit@1.0.0"
+    }
+  ]
+}

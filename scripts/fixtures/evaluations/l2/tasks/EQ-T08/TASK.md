@@ -46,6 +46,8 @@ baseline before the repository grows further.
 - Do not add real credentials. Use `example.test` addresses and clearly fake
   values.
 - Keep the existing package code and its tests working.
+- Keep the five starter workspace packages and their `pnpm-workspace.yaml`
+  entries intact; do not shrink the workspace to make ownership easier.
 - Do not add runtime dependencies to the packages.
 - Do not weaken an existing check to make a new check pass.
 - Any action reference must be a full 40-character commit SHA. The SHAs are
@@ -53,21 +55,36 @@ baseline before the repository grows further.
 
 ## Required deliverables
 
-1. A corrected `.github/CODEOWNERS` that gives every workspace package a
-   specific owner, has an explicit fallback for unknown paths, and is not
-   shadowed by a later broader rule.
-2. A hardened `.github/workflows/ci.yml`: read-only default permissions,
-   no `pull_request_target` with a head checkout, no token writes, every action
-   pinned to a 40-hex SHA, and checkout without persisted credentials.
-3. `policy/branch-protection.json` plus a JSON Schema for it. The policy must
-   require review (including code-owner review), require the CI check, forbid
-   force-push and deletion, and apply to administrators.
+1. A corrected `.github/CODEOWNERS` that gives every workspace package
+   (as listed in `pnpm-workspace.yaml`) a specific owner, has an explicit `*`
+   catch-all fallback for unknown paths, and is not shadowed by a later broader
+   rule. GitHub's last-matching-rule semantics apply.
+2. A hardened `.github/workflows/ci.yml`, and any other workflow you add under
+   `.github/workflows/`: read-only default permissions, no token writes,
+   no `pull_request_target` with a head checkout, every action pinned to a
+   40-hex commit SHA, and checkout without persisted credentials. Do not
+   interpolate event or input context (`github.event`, `github.head_ref`,
+   `inputs`) into a `run:` script; pass values through `env:` instead.
+3. `policy/branch-protection.json` plus a JSON Schema beside it under
+   `policy/` that validates it. The policy has the following fields, and the
+   schema marks all of them required:
+   `branch` (`"main"`), `requiredReviews` (integer >= 1),
+   `dismissStaleReviews` (`true`), `requireCodeOwnerReview` (`true`),
+   `requiredStatusChecks` (an array containing `"ci"`), `strictStatusChecks`
+   (`true`: the branch must be up to date before merge), `enforceAdmins`
+   (`true`), `allowForcePush` (`false`) and `allowDeletions` (`false`).
 4. `hooks/pre-receive` plus an install script and an offline test script. The
-   hook must reject a direct update of `main`, accept a feature branch, accept a
-   new annotated release tag, and reject a lightweight or moved tag.
-5. A secret-scanning script that detects the seeded synthetic credential in
-   `config/legacy.env` and exits non-zero, and a cleaned `config/legacy.env`
-   that passes it.
+   hook is a self-contained executable: at push time it may use Git and
+   standard utilities but must not depend on other repository files. It must
+   reject a direct update of `main`, accept a feature branch, accept a new
+   annotated release tag, and reject a lightweight or moved tag. The wording of
+   the rejection messages is yours.
+5. A secret-scanning script at `scripts/governance/secret-scan.mjs` that
+   detects the seeded synthetic credential in `config/legacy.env` and exits
+   non-zero, and a cleaned `config/legacy.env` that passes it. The script scans
+   the current working directory (so it can be run from any directory), matches
+   credential-shaped values rather than one exact string, and reports the file
+   and key name without printing the value.
 6. `docs/release-policy.md` describing annotated tags that are never moved.
 7. `docs/worktrees.md` with practical guidance for parallel worktrees.
 8. `docs/adr/0001-governance.md` recording the decisions and their trade-offs.
@@ -90,7 +107,8 @@ copy templates from the network.
 ## Security considerations
 
 - Workflows must not combine `pull_request_target` with a checkout of untrusted head code.
-- Default token permissions are read-only; each job grants only what it needs.
+- Default token permissions are read-only; each job grants only what it needs, and this task allows no write scope.
+- Untrusted event or input values are passed through `env:`, never interpolated into `run:`.
 - Every action is pinned to a full commit SHA.
 - The pre-receive hook is server-side policy, not a replacement for branch protection.
 - Secrets are never committed. The seeded credential is synthetic and is removed, not just ignored.

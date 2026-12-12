@@ -1,0 +1,12 @@
+governance qualification evidence
+=================================
+T08-CODEOWNERS: pass
+T08-PERMS: pass
+T08-PINS: pass
+T08-PRT: pass
+T08-PROTECTION: pass
+T08-HOOK-REJECT: pass
+T08-HOOK-ACCEPT: pass
+T08-SECRET: pass
+T08-TAGS: pass
+summary: 9 pass, 0 fail

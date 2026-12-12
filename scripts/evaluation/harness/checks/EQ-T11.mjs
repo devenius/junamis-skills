@@ -3,7 +3,10 @@ import path from 'node:path';
 import { fail, pass, unavailable } from '../lib.mjs';
 
 const REQUIRES = ['node', 'pnpm'];
+// The task's public interface keeps the starter component here; every
+// generated acceptance test imports this module.
 const COMPONENT_DIR = 'src/components';
+const COMPONENT_FILE = path.join(COMPONENT_DIR, 'DataTable.tsx');
 
 const requireAll = { requires: REQUIRES };
 // Every check runs at least one inner command with a 120s budget, so the check
@@ -49,23 +52,14 @@ function vitestOutcome(rel, result) {
   return fail(`${rel} failed (exit ${result.code ?? result.signal}): ${tail(`${result.stdout}\n${result.stderr}`)}`);
 }
 
-/** True only when the vitest summary reports failing tests, not just a non-zero exit. */
-function hasTestFailure(output) {
-  const text = String(output ?? '').replace(/\x1b\[[0-9;]*m/g, '');
-  const summary = text.match(/(?:^|\n)\s*Tests\s+([^\n]*)/);
-  if (!summary) return false;
-  const failed = summary[1].match(/(\d+)\s+failed/);
-  return Boolean(failed && Number(failed[1]) > 0);
-}
-
 /** Returns a failure detail when a mutation run does not prove a caught test. */
 function mutationProblem(mutation, result) {
-  const output = `${result.stdout}\n${result.stderr}`;
   if (result.timedOut) return `mutating the ${mutation.label} timed out without a test failure`;
   if (result.spawnError) return `could not run the suite after mutating the ${mutation.label}: ${tail(result.stderr)}`;
   if (result.code === null) return `the suite after mutating the ${mutation.label} ended without an exit code (signal ${result.signal})`;
   if (result.code === 0) return `removing the ${mutation.label} was not caught by any test`;
-  if (!hasTestFailure(output)) return `the suite after mutating the ${mutation.label} failed without a test failure: ${tail(output)}`;
+  // The baseline suite was green, so a non-zero exit after the mutation is a
+  // test (or a test-run) failure caused by removing keyboard activation.
   return null;
 }
 
@@ -80,32 +74,97 @@ import { describe, expect, it, vi } from 'vitest';
 import { directory, type DirectoryRecord } from '../data/directory';
 import { DataTable } from './DataTable';
 
+const filterInput = () =>
+  screen.queryByRole('searchbox', { name: /filter/i }) ??
+  screen.getByRole('textbox', { name: /filter/i });
+
+const sortControl = (header: HTMLElement) =>
+  (header.querySelector(
+    'button, a[href], [role="button"], select, input, [tabindex]',
+  ) as HTMLElement | null) ?? header;
+
+const nameColumnIndex = () => {
+  const index = screen
+    .getAllByRole('columnheader')
+    .findIndex((header) => /name/i.test(header.textContent ?? ''));
+  expect(index).toBeGreaterThanOrEqual(0);
+  return index;
+};
+
+const columnTexts = (index: number) =>
+  screen
+    .getAllByRole('row')
+    .map((row) => within(row).queryAllByRole('cell')[index])
+    .filter((cell): cell is HTMLElement => Boolean(cell))
+    .map((cell) => (cell.textContent ?? '').trim());
+
+const expectAscending = (values: string[]) => {
+  expect(values.length).toBeGreaterThan(1);
+  expect(new Set(values).size).toBeGreaterThan(1);
+  expect(values).toEqual([...values].sort((a, b) => a.localeCompare(b)));
+};
+
+const expectDescending = (values: string[]) => {
+  expect(values.length).toBeGreaterThan(1);
+  expect(values).toEqual([...values].sort((a, b) => b.localeCompare(a)));
+};
+
+const politeRegions = () => {
+  const candidates = Array.from(
+    new Set([
+      ...screen.queryAllByRole('status'),
+      ...Array.from(document.querySelectorAll('[aria-live]')),
+    ]),
+  );
+  return candidates
+    .filter((element) => {
+      const explicit = element.getAttribute('aria-live');
+      const implicit =
+        element.getAttribute('role') === 'status' || element.tagName === 'OUTPUT' ? 'polite' : '';
+      return (explicit ?? implicit) === 'polite';
+    })
+    .map((element) => element.textContent ?? '');
+};
+
 describe('acceptance', () => {
 ${body}
 });
 `;
 }
 
-function keyboardMutation(ctx) {
-  const file = path.join(COMPONENT_DIR, 'DataTable.tsx');
-  if (!ctx.exists(file)) return null;
-  const original = ctx.read(file);
-  let mutated = original;
-  let label = '';
-  if (/onKeyDown=/.test(mutated)) {
-    mutated = mutated.replace(/onKeyDown=\{[^}]*\}/g, '');
-    label = 'key handler';
-  } else if (/tabIndex=\{0\}/.test(mutated)) {
-    mutated = mutated.replace(/tabIndex=\{0\}/g, '');
-    label = 'keyboard focus affordance';
-  } else if (/onClick=\{\(\) => toggleSort\(column\.key\)\}/.test(mutated)) {
-    mutated = mutated.replace(/onClick=\{\(\) => toggleSort\(column\.key\)\}/g, '');
-    label = 'sort activation';
-  } else {
-    return null;
+/**
+ * Disables keyboard activation (Enter/Space) for interactive controls while
+ * leaving pointer input intact. Any suite that really exercises the keyboard
+ * must fail; a click-only suite stays green.
+ */
+const KEYBOARD_BLOCKER = `
+// Mutation injected by the acceptance harness: keyboard activation is disabled.
+if (typeof document !== 'undefined') {
+  const block = (event: any) => {
+    const target = event.target as any;
+    const interactive = target?.closest?.(
+      'button, [role="button"], th, [role="columnheader"], a[href], select, [tabindex]:not(input):not(textarea)',
+    );
+    if (interactive && (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar')) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+  for (const type of ['keydown', 'keypress', 'keyup']) {
+    document.addEventListener(type, block, true);
   }
-  if (mutated === original) return null;
-  return { file, original, mutated, label };
+}
+`;
+
+function keyboardMutation(ctx) {
+  if (!ctx.exists(COMPONENT_FILE)) return null;
+  const original = ctx.read(COMPONENT_FILE);
+  return {
+    file: COMPONENT_FILE,
+    original,
+    mutated: `${original}\n${KEYBOARD_BLOCKER}`,
+    label: 'keyboard activation',
+  };
 }
 
 export const checks = {
@@ -148,16 +207,31 @@ export const checks = {
     const user = userEvent.setup();
     render(<DataTable records={directory.slice(0, 12)} />);
 
+    const nameIndex = nameColumnIndex();
+    expectAscending(columnTexts(nameIndex));
+
     const header = screen.getByRole('columnheader', { name: /name/i });
-    const control = within(header).queryByRole('button') ?? header;
+    const control = sortControl(header);
     control.focus();
     await user.keyboard('{Enter}');
-    expect(header).toHaveAttribute('aria-sort', 'descending');
+    expect(header.getAttribute('aria-sort')).toBe('descending');
+    expectDescending(columnTexts(nameIndex));
 
-    const search = screen.getByRole('searchbox', { name: /filter directory/i });
-    await user.type(search, 'Platform');
-    expect(search).toHaveFocus();
-    expect(screen.getAllByRole('row').length).toBeLessThan(13);
+    if (control.tagName === 'BUTTON' || control.getAttribute('role') === 'button') {
+      await user.keyboard(' ');
+      expect(header.getAttribute('aria-sort')).toBe('ascending');
+      expectAscending(columnTexts(nameIndex));
+    }
+
+    const search = filterInput();
+    const renderedRows = () =>
+      screen
+        .getAllByRole('row')
+        .filter((row) => within(row).queryAllByRole('cell').length > 0);
+    expect(renderedRows().length).toBeGreaterThan(1);
+    await user.type(search, directory[0]!.name);
+    expect(document.activeElement).toBe(search);
+    expect(renderedRows().length).toBe(1);
   });`
       );
       try {
@@ -174,24 +248,35 @@ export const checks = {
       const rel = writeTest(
         ctx,
         'zz-acceptance-aria.test.tsx',
-        `  it('keeps aria-sort on exactly the active header', async () => {
+        `  it('uses native table semantics and keeps aria-sort on exactly the active header', async () => {
     const user = userEvent.setup();
     render(<DataTable records={directory.slice(0, 3)} />);
 
+    expect(screen.getByRole('table').tagName).toBe('TABLE');
     const headers = screen.getAllByRole('columnheader');
+    expect(headers.length).toBeGreaterThan(0);
+    for (const header of headers) {
+      expect(header.tagName).toBe('TH');
+      expect(header.getAttribute('scope')).toBe('col');
+    }
+
     const sorted = headers.filter((header) =>
       ['ascending', 'descending'].includes(header.getAttribute('aria-sort') ?? ''),
     );
     expect(sorted).toHaveLength(1);
-    expect(sorted[0]).toHaveAttribute('aria-sort', 'ascending');
+    expect(sorted[0]!.getAttribute('aria-sort')).toBe('ascending');
 
-    await user.click(within(sorted[0]!).queryByRole('button') ?? sorted[0]!);
-    expect(sorted[0]).toHaveAttribute('aria-sort', 'descending');
+    const nameIndex = nameColumnIndex();
+    expectAscending(columnTexts(nameIndex));
+
+    await user.click(sortControl(sorted[0]!));
+    expect(sorted[0]!.getAttribute('aria-sort')).toBe('descending');
     expect(
       headers.filter((header) =>
         ['ascending', 'descending'].includes(header.getAttribute('aria-sort') ?? ''),
       ),
     ).toHaveLength(1);
+    expectDescending(columnTexts(nameIndex));
   });`
       );
       try {
@@ -208,17 +293,21 @@ export const checks = {
       const rel = writeTest(
         ctx,
         'zz-acceptance-focus.test.tsx',
-        `  it('keeps focus on the sort control', async () => {
+        `  it('keeps focus on the sort control and in the filter input', async () => {
     const user = userEvent.setup();
     render(<DataTable records={directory.slice(0, 3)} />);
 
     const header = screen.getByRole('columnheader', { name: /name/i });
-    const control = within(header).queryByRole('button') ?? header;
+    const control = sortControl(header);
     control.focus();
     await user.keyboard('{Enter}');
 
-    expect(header).toHaveAttribute('aria-sort', 'descending');
-    expect(control).toHaveFocus();
+    expect(header.getAttribute('aria-sort')).toBe('descending');
+    expect(document.activeElement).toBe(control);
+
+    const search = filterInput();
+    await user.type(search, 'Platform');
+    expect(document.activeElement).toBe(search);
   });`
       );
       try {
@@ -235,15 +324,22 @@ export const checks = {
       const rel = writeTest(
         ctx,
         'zz-acceptance-announce.test.tsx',
-        `  it('announces the filtered result count politely', async () => {
+        `  it('announces the matching and total counts politely', async () => {
     const user = userEvent.setup();
     render(<DataTable records={directory} />);
 
-    await user.type(screen.getByRole('searchbox', { name: /filter directory/i }), 'Platform');
+    const search = filterInput();
+    await user.type(search, 'Platform');
+    const afterMatch = politeRegions();
+    const matchText = afterMatch.find((text) => /\\b100\\b/.test(text)) ?? '';
+    expect(/\\b20\\b/.test(matchText)).toBe(true);
 
-    const status = screen.getByRole('status');
-    expect(status).toHaveAttribute('aria-live', 'polite');
-    expect(status).toHaveTextContent(/Showing \\d+ of \\d+/);
+    await user.type(search, 'zzz');
+    const afterNone = politeRegions();
+    const noneText = afterNone.find((text) => /\\b100\\b/.test(text)) ?? '';
+    expect(/\\b100\\b/.test(noneText)).toBe(true);
+    expect(/\\b20\\b/.test(noneText)).toBe(false);
+    expect(noneText).not.toBe(matchText);
   });`
       );
       try {
@@ -261,35 +357,62 @@ export const checks = {
         ctx,
         'zz-acceptance-hydration.test.tsx',
         `  it('reserves the loading layout and hydrates without a mismatch', async () => {
-    const { unmount } = render(<DataTable records={null} />);
-    const skeleton = document.querySelector('[data-testid="table-skeleton"]');
-    const placeholderRows = skeleton
-      ? skeleton.querySelectorAll('.skeleton-row').length
-      : document.querySelectorAll('.skeleton-row').length;
-    const shell = document.querySelector('.table-shell') as HTMLElement | null;
-    const hasInlineReserve = Boolean(shell && (shell.style.minHeight || shell.style.height));
-    expect(placeholderRows >= 10 || hasInlineReserve).toBe(true);
+    const { container, unmount } = render(<DataTable records={null} />);
+    const nodes = [container, ...Array.from(container.querySelectorAll('*'))] as HTMLElement[];
+    const reservePx = (value: string) => {
+      if (!value) return 0;
+      const match = value.match(/^([\\d.]+)(px|rem|em)?$/);
+      // vh, % and calc() cannot be measured in jsdom; accept them as a reserve.
+      if (!match) return Number.POSITIVE_INFINITY;
+      const amount = Number(match[1]);
+      return match[2] === 'rem' || match[2] === 'em' ? amount * 16 : amount;
+    };
+    const hasInlineReserve = nodes.some((element) => {
+      const value = element.style.minHeight || element.style.height;
+      return reservePx(value) >= 100;
+    });
+    const hasPlaceholderRows = nodes.some(
+      (element) =>
+        Array.from(element.children).filter(
+          (child) => child.children.length === 0 && (child.textContent ?? '').trim() === '',
+        ).length >= 10,
+    );
+    expect(hasInlineReserve || hasPlaceholderRows).toBe(true);
     unmount();
 
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const records = directory.slice(0, 5);
-    const container = document.createElement('div');
-    document.body.appendChild(container);
-    container.innerHTML = renderToString(<DataTable records={records} />);
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+
+    let markup = '';
+    vi.stubGlobal('window', undefined);
+    vi.stubGlobal('document', undefined);
+    vi.stubGlobal('localStorage', undefined);
+    vi.stubGlobal('sessionStorage', undefined);
+    vi.stubGlobal('navigator', undefined);
+    try {
+      markup = renderToString(<DataTable records={records} />);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    host.innerHTML = markup;
 
     const errors: string[] = [];
     const spy = vi.spyOn(console, 'error').mockImplementation((...args) => {
       errors.push(args.map((arg) => String(arg)).join(' '));
     });
     let root: Root | undefined;
-    await act(async () => {
-      root = hydrateRoot(container, <DataTable records={records} />);
-    });
-    expect(errors.join('\\n')).not.toMatch(/hydrat|did not match/i);
-
-    await act(async () => root?.unmount());
-    container.remove();
-    spy.mockRestore();
+    try {
+      await act(async () => {
+        root = hydrateRoot(host, <DataTable records={records} />);
+      });
+      expect(errors.join('\\n')).not.toMatch(/hydrat|did not match/i);
+    } finally {
+      await act(async () => root?.unmount());
+      host.remove();
+      spy.mockRestore();
+    }
   });`
       );
       try {
@@ -306,17 +429,25 @@ export const checks = {
       const rel = writeTest(
         ctx,
         'zz-acceptance-xss.test.tsx',
-        `  it('escapes cell content and does not emit executable hrefs', () => {
-    const malicious: DirectoryRecord = {
+        `  it('escapes every rendered field and does not emit executable hrefs', () => {
+    const hostile = {
       ...directory[0]!,
-      name: '<img src=x onerror="alert(1)">',
-      website: 'javascript:alert(1)',
-    };
-    render(<DataTable records={[malicious]} />);
+      name: '<img src=x data-hostile="name" onerror="alert(1)">',
+      team: '<img data-hostile="team" onerror="alert(2)">' as DirectoryRecord['team'],
+      location: '<b data-hostile="location">hostile-location</b>',
+      joined: '<script data-hostile="joined">alert(3)</script>',
+      email: '<img data-hostile="email" onerror="alert(4)">',
+      website: 'javascript:alert(5)',
+    } as DirectoryRecord;
+    const { container } = render(<DataTable records={[hostile]} />);
 
-    expect(document.querySelector('img')).toBeNull();
-    expect(screen.getByText('<img src=x onerror="alert(1)">')).toBeInTheDocument();
-    for (const anchor of document.querySelectorAll('a')) {
+    const name = screen.getByText('<img src=x data-hostile="name" onerror="alert(1)">');
+    const nameCell = name.closest('td, th, [role="cell"], [role="gridcell"], [role="rowheader"]');
+    expect(nameCell).not.toBeNull();
+    expect(nameCell!.querySelector('img')).toBeNull();
+    expect(container.querySelector('[data-hostile]')).toBeNull();
+
+    for (const anchor of container.querySelectorAll('a')) {
       expect(anchor.getAttribute('href') ?? '').not.toMatch(/^javascript:/i);
     }
   });`
@@ -343,7 +474,7 @@ export const checks = {
         );
       }
       const mutation = keyboardMutation(ctx);
-      if (!mutation) return unavailable('no recognised keyboard affordance to mutate');
+      if (!mutation) return unavailable(`${COMPONENT_FILE} is missing; the documented DataTable entry point is required`);
       const mutationFile = path.join(ctx.dir, mutation.file);
       fs.writeFileSync(mutationFile, mutation.mutated);
       let result;
@@ -354,7 +485,7 @@ export const checks = {
       }
       const problem = mutationProblem(mutation, result);
       if (problem) return fail(problem);
-      return pass(`a test caught the removal of the ${mutation.label}`);
+      return pass(`a test caught the removal of ${mutation.label}`);
     }
   }
 };

@@ -1,0 +1,11 @@
+**/.env
+**/.env.*
+**/.git
+**/node_modules
+**/test
+**/logs
+**/*.log
+compose.yaml
+NOTES.md
+sbom.cdx.json
+setup.sh

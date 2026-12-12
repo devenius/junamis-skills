@@ -59,8 +59,14 @@ Check outcomes are `pass`, `fail`, `unavailable`, `timeout` or `infrastructure-e
 - Each task file adds 3–6 task criteria (currently 4–6) with the same five-level scale, a discriminator and required evidence.
 - Each half is normalized from the 0–4 scale to 12 points: `mean / 4 × 12`. The generic half uses R1–R6; the task half uses the task criteria; the total is 24.
 - Objective checks gate the score: a failed must-pass check caps at 8, a critical defect at 4, a non-critical failure at 16, and R3 ≤ 1 without a critical defect caps at 8. The lowest applicable cap wins.
-- Across the twelve tasks there are 109 checks (currently 7–11 per task), each with an exact ID and severity.
+- Across the twelve tasks there are 110 checks (currently 7–12 per task), each with an exact ID and severity.
 - `rubrics/index.yaml` pins every rubric by SHA-256. Changing a rubric requires a new `rubric_version` and invalidates comparisons with earlier runs.
+
+## Task qualification
+
+A task is experiment-ready only when `qualification/<id>.yaml` records passing evidence for the reference, an independently authored implementation, an alternative implementation that keeps the public contract, four negative controls, a rejected manipulation attempt, repeatability and cleanup. The record pins the task specification, starter fixture, rubric, acceptance module and reference overlay by SHA-256; changing any of them invalidates the record until it is requalified. `generate-qualification-index.mjs --check` enforces the pins and the record contract; `--fill` pins the current revision hashes into the records before the index is regenerated.
+
+Qualification is evidence about the evaluation harness, not about skill effectiveness. Records carry `qualified`, `blocked` or `failed`; only `qualified` makes a task experiment-ready.
 
 ## Evidence rules
 

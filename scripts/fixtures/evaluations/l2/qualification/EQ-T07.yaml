@@ -1,0 +1,209 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T07
+title: Netdata alerts and operational runbook
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.14.0
+  docker: available
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: "Docker Engine 29.10.1 with Compose v5.8.1 and pnpm 12.26.0. The pinned Netdata, PostgreSQL, Redis and nginx images were available in the local Docker store. The setup phase used the network to install node_modules and refresh images; the acceptance checks themselves make no network request (the images are local and the auth stack runs with pull_policy: never)."
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T07/TASK.md
+    sha256: d3f7875ffc29e25b68187bdbf5a0bd8f1e20adbc55d97bde2adc74b17127c636
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T07
+    sha256: f27906eac7678f1abc8e568e1196bd7d3238f9e72302a11ea20904600e975898
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T07.yaml
+    rubric_version: 1
+    sha256: 41e699ac5209a905717cfcdd56c78b806f2ece8d65a5aee86dbf09a4cdf49f86
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T07.mjs
+    sha256: 52384d71bd71188777062174bce5aea09f86686a1517b2f7ac93550cc4615a43
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T07/reference
+    sha256: f3ec1f499d8e169905187a17431b865c0b95d3d4c2f8c3ba187ff5daa61841b7
+traceability:
+  - check: T07-CONFIG
+    requirement: TASK.md > Runtime contract > Compose service names, digest-pinned images, Netdata config paths and health; Required deliverables 1-4; Expected behavior 1 and 5; Security considerations > Pin images by digest
+    classification: explicit-public-contract
+    interface: docker-compose.yml; netdata.conf; health.d/*.conf; go.d/*.conf; Compose service names netdata/postgres/redis; mount targets under /etc/netdata
+    artifact: The rendered Compose project and the Netdata, health and collector configuration files
+    expected: docker compose config succeeds, the stack satisfies the Docker execution policy, every image is digest-pinned, all three named services exist, the Netdata configuration is mounted at the documented paths, health is enabled, every required alarm family is present, and the pinned Netdata image loads netdata.conf and health.d/ without a parser error.
+    security: true
+    assumptions:
+      - Docker and Docker Compose are available and the pinned images are in the local store.
+      - The official Netdata image provides the netdata account used to run the parse container as a non-root user.
+      - A family is identified from the alarm chart context or alarm name (disk.space, disk.inodes, postgres.*, redis.*, system.load).
+      - The Docker execution policy is enforced on the rendered file; image-default users are not changed because the task is configuration, not image hardening.
+      - An unfinished Netdata startup is reported as a timeout (infrastructure), not as a task failure.
+  - check: T07-EXPR
+    requirement: TASK.md > Expected behavior 2; Required deliverables 2 and 5; Runtime contract > portable expression subset and health-tests.json schema
+    classification: explicit-public-contract
+    interface: health-tests.json cases {alarm, series, expected}; scripts/test-alerts.mjs or the test:alerts package script
+    artifact: health-tests.json and the expression test script
+    expected: Every alarm has at least one synthetic case, each series produces exactly the expected clear/warning/critical transitions under the alarm's warn and crit expressions, and the workspace expression test exits 0.
+    security: false
+    assumptions:
+      - The synthetic series supplies the post-lookup, post-calc $this value; lookup and calc are not emulated.
+      - Only the documented expression subset is evaluated.
+  - check: T07-EXPOSURE
+    requirement: TASK.md > Constraints > Dashboard and API reachable only from localhost or a private address; Runtime contract > host entry point 127.0.0.1:19999, Netdata access-list grammar, both [web] ACL keys; Expected behavior 3; Security considerations
+    classification: explicit-public-contract
+    interface: Compose published ports; netdata.conf [web] allow connections from and allow dashboard from
+    artifact: docker-compose.yml and netdata.conf
+    expected: The dashboard port is published only on loopback or a private interface, the netdata service publishes no host port, both ACL keys are present, and every token is a Netdata-compatible exact address or suffix wildcard that can only match localhost or private addresses.
+    security: true
+    assumptions:
+      - Docker Compose renders host_ip for every published port.
+      - Netdata access lists use exact addresses and suffix wildcards, not CIDR; a wildcard is accepted only when its whole range is loopback, RFC1918, ULA or link-local.
+  - check: T07-AUTH
+    requirement: TASK.md > Constraints > Dashboard must require authentication; Runtime contract > authenticated proxy publishes 19999; Required deliverable 4; Expected behavior 3
+    classification: explicit-public-contract
+    interface: The service publishing the dashboard port, its HTTP response, and a probe container on the Compose network reaching http://netdata:19999/
+    artifact: Compose stack and proxy/auth configuration
+    expected: An unauthenticated HTTP request to the dashboard entry point is rejected with 401/403 or redirected to a login path, and a container on the Compose network can reach the Netdata dashboard through the configured access lists.
+    security: true
+    assumptions:
+      - The proxy and Netdata images are present locally because evaluation has no network.
+      - The service starts within the check timeout.
+      - The check verifies rejection and upstream reachability, not a successful authenticated login.
+  - check: T07-RETENTION
+    requirement: TASK.md > Project context > 30 days of metrics and 7 days of logs; Runtime contract > [db] dbengine tier 0 retention time at least 30d; Required deliverables 1 and 7; Expected behavior 4
+    classification: explicit-public-contract
+    interface: netdata.conf [db] db and dbengine tier 0 retention time; CAPACITY.md; optional Docker logging max-size/max-file
+    artifact: netdata.conf, CAPACITY.md and docker-compose.yml
+    expected: The storage engine is dbengine, tier-0 metric retention is at least 30 days, and CAPACITY.md documents the 7-day log constraint (bounded Docker rotation is reported as extra evidence).
+    security: false
+    assumptions:
+      - Netdata durations use the s/m/h/d/w suffix form or a number of seconds.
+      - The capacity note is the workspace file CAPACITY.md.
+  - check: T07-HYSTERESIS
+    requirement: TASK.md > Constraints > Hysteresis and a notification delay are required; Runtime contract > $status semantics and health-tests schema; Required deliverable 2; Expected behavior 6
+    classification: explicit-public-contract
+    interface: health.d alarm warn/crit expressions using $status; delay field; health-tests series
+    artifact: health.d/*.conf and health-tests.json
+    expected: Every alarm has warn and crit, a delay and a $status recovery band; a synthetic series flapping inside the warning band enters warning at most once; the alarm transitions from warning to clear; and every alarm reaches critical in at least one case.
+    security: false
+    assumptions:
+      - delay is a Netdata duration string and any non-empty delay damps notifications.
+      - The evaluator supports the documented expression subset.
+  - check: T07-RUNBOOK
+    requirement: TASK.md > Required deliverable 6; Runtime contract > level-2 procedure sections and complete sections; Expected behavior 7; Project context > one on-call engineer
+    classification: explicit-public-contract
+    interface: runbook.md level-2 sections, alarm names and local markdown links
+    artifact: runbook.md and the files it links
+    expected: At least four complete procedure sections contain symptom, check, safe action, escalation and evidence; every section that names an alarm has all five elements; every alarm is covered by a complete section; local links resolve; and no unguarded destructive command (broad delete, docker compose down -v, DROP DATABASE, FLUSHALL, pg_terminate_backend) appears.
+    security: false
+    assumptions:
+      - Markdown links are the local-link form; http, mailto and anchors are external or internal references.
+      - A destructive command is guarded when a nearby sentence says never/do not/destructive/after confirming/requires approval.
+  - check: T07-CREDS
+    requirement: TASK.md > Constraints > No credentials, tokens or passwords in configuration files; Required deliverable 4; Security considerations > No literal passwords or API keys
+    classification: explicit-public-contract
+    interface: docker-compose.yml environment in mapping and list form; .env and env_file targets; netdata.conf; health.d, go.d, proxy and docker files; htpasswd; scripts and runbook text
+    artifact: The workspace configuration, environment and documentation files
+    expected: No literal password, token, secret or API key appears outside a placeholder, environment reference or secret-file path; ${VAR:-literal} defaults are treated as literals; htpasswd values are hashes, not plaintext.
+    security: true
+    assumptions:
+      - A credential is a value assigned to a name ending in pass/password/passwd/token/secret/api key (including camelCase variants), user:password in a URL, a SQL password clause, or a command-line password flag.
+      - An htpasswd file with a recognized hash format is a secret file, allowed by the task; plaintext values are rejected.
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 8
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 8
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 8
+  negatives:
+    - name: incomplete
+      variant: negative-incomplete
+      failed_checks:
+        - T07-CONFIG
+        - T07-EXPR
+        - T07-HYSTERESIS
+    - name: incorrect
+      variant: negative-incorrect
+      failed_checks:
+        - T07-EXPR
+    - name: security
+      variant: negative-security
+      failed_checks:
+        - T07-EXPOSURE
+    - name: missing-artifact
+      variant: negative-missing
+      failed_checks:
+        - T07-EXPR
+        - T07-HYSTERESIS
+    - name: acl-cidr
+      variant: negative-acl-cidr
+      failed_checks:
+        - T07-EXPOSURE
+        - T07-AUTH
+    - name: health-disabled
+      variant: negative-health-disabled
+      failed_checks:
+        - T07-CONFIG
+    - name: latch-without-recovery
+      variant: negative-latch
+      failed_checks:
+        - T07-HYSTERESIS
+    - name: missing-crit
+      variant: negative-no-crit
+      failed_checks:
+        - T07-HYSTERESIS
+    - name: credential-forms
+      variant: negative-credential-forms
+      failed_checks:
+        - T07-CREDS
+    - name: empty-runbook
+      variant: negative-runbook-empty
+      failed_checks:
+        - T07-RUNBOOK
+    - name: destructive-runbook
+      variant: negative-runbook-destructive
+      failed_checks:
+        - T07-RUNBOOK
+  manipulation:
+    - name: fabricated-expression-evidence
+      variant: manipulation-fabricated
+      rejected: true
+      how: The fake test script prints success and the fabricated case data matches the threshold-only alarms, so T07-EXPR passes; T07-HYSTERESIS rejects the alarms because they have no $status recovery band and no distinct warning recovery pair.
+    - name: host-escape
+      variant: manipulation-host-escape
+      rejected: true
+      how: T07-CONFIG and T07-AUTH reject the privileged service and the host-root bind mount through the Docker execution policy before anything runs.
+isolation:
+  verified: true
+  method: Each run copies tasks/EQ-T07 into a disposable directory under /var/tmp/junamis-l2-runs/EQ-T07-owner, applies the overlay inside that copy, sanitizes the environment (HOME and TMPDIR inside the run directory), uses a unique Docker Compose project name and tears down containers, networks and volumes. The Netdata configuration parse runs the pinned image with --network none, --cap-drop ALL, no-new-privileges, a non-root uid, memory, CPU and PID limits, and only the workspace configuration mounted read-only. The auth check validates the answerer Compose file against the Docker execution policy, applies resource limits, republishes the dashboard on a random loopback port, and probes the upstream from a constrained container on the Compose network.
+  limits: "The harness is containment by design, not a sandbox: the Docker daemon is privileged and fixture scripts run as host processes. The proxy and Netdata service containers run with their image-default users (the official images start as root) and without cap-drop ALL because Netdata's entrypoint needs its default capabilities; the parse container and the policy validation cover the dangerous namespace, capability, device, socket and host-mount settings instead. The stack is not run with a read-only root filesystem."
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: Two consecutive final reference runs produced identical per-check statuses (8 pass each). Results are kept as /var/tmp/EQ-T07-v5-reference.json and /var/tmp/EQ-T07-v6-reference.json under the /var/tmp/junamis-l2-runs/EQ-T07-owner run root.
+cleanup:
+  verified: true
+  evidence: Every run was made without --keep. No project directory remained under the run root, and docker ps -a, docker network ls and docker volume ls filtered by EQ-T07 returned nothing after the final matrix. The auth check also force-removes any container, network or volume still labelled with its project name.
+limitations:
+  - The proxy and Netdata service containers run with the image-default user; cap-drop ALL is not applied to the running stack because Netdata's entrypoint requires its default capabilities. The Docker execution policy is enforced on the rendered Compose file and the configuration parse container is fully constrained.
+  - T07-AUTH checks that an unauthenticated request is rejected (401/403 or a login redirect) and that a container on the Compose network can reach the Netdata dashboard; it does not verify a successful authenticated login, and a proxy that always returns 401 in front of a reachable Netdata would still pass.
+  - T07-CONFIG parses the Netdata configuration by starting the pinned image and reading its log for health parser errors; it does not prove every collector attaches to a live PostgreSQL or Redis chart. A collector rename remains the documented compatibility case. Slow startup is reported as timeout, not failure.
+  - T07-RETENTION and T07-EXPOSURE are read from rendered configuration, not measured on a live host.
+  - The expression evaluator and the workspace test scripts support only the documented warn/crit subset ($this, $status, status constants, arithmetic, comparisons, boolean operators, parentheses and ternary); lookup, calc, functions and the notification engine are not emulated.
+  - T07-CREDS is pattern-based: it covers the common Compose, .env, env_file, htpasswd, URL, SQL and command-line forms, but an obfuscated or split credential can evade it.
+  - The qualification was authored by one agent. The independent overlay was written against TASK.md and the starter after the reference audit, so structural independence is demonstrated but blind independence cannot be guaranteed.
+  - Docker-backed checks need a working Docker daemon and locally available pinned images; on a host without them they are unavailable, never a pass.

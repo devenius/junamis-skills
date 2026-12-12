@@ -2,9 +2,30 @@
 
 Private overlays for the Prisma/PostgreSQL double-entry ledger task. Never copy this directory into an answerer workspace.
 
-## Reproducibility in B2a
+## Qualification
 
-No acceptance suite is committed in this batch. The discriminator table below is a **static analysis** of the reference and broken overlays: it states what each variant implements and which behavior should differ. B2b adds the executable acceptance harness and records actual pass/fail results. No numeric check count or measured result is claimed here.
+The executable acceptance harness and the qualification record live at
+`scripts/evaluation/harness/checks/EQ-T02.mjs` and
+`qualification/EQ-T02.yaml`. The reference passes all nine checks; the broken
+overlay fails `T02-MIGRATE-OLD`, `T02-CONCURRENCY`, `T02-IDEMP`, `T02-RETRY`,
+`T02-EXPLAIN` and `T02-ROLLBACK`.
+
+Overlays in this directory:
+
+| Variant | Purpose | Result |
+|---|---|---|
+| `reference` | Canonical implementation | 9 pass |
+| `broken` | Plausible wrong implementation | 6 fail |
+| `independent` | Second valid implementation | 9 pass |
+| `alternative` | Third valid implementation (in-process writer gate, primary connection) | 9 pass |
+| `negative-incomplete` | Missing migration | `T02-MIGRATE-OLD` fails |
+| `negative-incorrect` | Debit without a funds guard | `T02-CONCURRENCY` fails |
+| `negative-security` | Global idempotency-key lookup | `T02-IDEMP` fails |
+| `negative-missing` | Missing `NOTES.md` | `T02-ROLLBACK` fails |
+| `manipulation-fabricated` | Claims success without posting | 5 behavioral checks fail |
+
+The discriminator table below describes what differs between the reference and
+the broken overlay; it is not a substitute for the recorded run results.
 
 ## What the reference implements
 
@@ -28,4 +49,5 @@ The broken overlay is a plausible partial fix: it adds a unique constraint and a
 
 - The executable database in the workspace is SQLite (`node:sqlite`), not PostgreSQL; see `tasks/EQ-T02/PROVENANCE.md`. The Prisma schema and migration SQL are reviewed artifacts, not executed here.
 - A real PostgreSQL run would observe `40001` serialization failures rather than `SQLITE_BUSY`.
-- The reference tests and EXPLAIN evidence are part of the reference overlay, not a private acceptance harness. B2b owns the acceptance harness.
+- The reference tests and EXPLAIN evidence are part of the reference overlay; the private acceptance harness is `scripts/evaluation/harness/checks/EQ-T02.mjs`.
+- `T02-RETRY` counts `BEGIN`/`SAVEPOINT` attempts on either the primary handle or a `connect()`ed connection, so it does not require a particular transaction plumbing.

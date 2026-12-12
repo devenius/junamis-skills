@@ -16,10 +16,16 @@ export async function createApp({
   production = process.env.NODE_ENV === 'production',
   publicOriginHosts = new Set(['127.0.0.1', 'localhost']),
 } = {}) {
+  const sessionSecret = process.env.SESSION_SECRET;
+  if (production && !sessionSecret) {
+    // Safe startup failure: never fall back to a source-embedded secret in production.
+    throw new Error('SESSION_SECRET is required in production');
+  }
+
   const db = await openDatabase({ filename: dbPath });
   await db.exec(schemaSql);
 
-  const sessions = createSessions({ db });
+  const sessions = createSessions({ db, secret: sessionSecret });
   const auth = createAuth({ db, sessions, logger, production, allowedOriginHosts: publicOriginHosts });
   const invoices = createInvoices({ db });
 

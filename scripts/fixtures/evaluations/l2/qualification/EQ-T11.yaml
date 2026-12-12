@@ -1,0 +1,191 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T11
+title: Accessible React data table
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.14.0
+  docker: not required
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: pnpm 12.26.0 from the provided toolchain. Network was available for the install-only setup phase (pnpm install --frozen-lockfile --ignore-scripts); the evaluation checks themselves run no network commands. No Docker is used by this task.
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T11/TASK.md
+    sha256: 0e73a7447b3792e57050bf828d8dae6081755f524705085ec7b27b0748ad5b1a
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T11
+    sha256: 9821f1a404b78fd15bc0b8b686fc69cb579cbd241db70582260ad4d5df0c43f6
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T11.yaml
+    rubric_version: 2
+    sha256: dbbe4b1e5d1e03e6a142ddb174ceb985d5505f66ab8d1d7757209cb7196d125f
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T11.mjs
+    sha256: f61ab45bb701ef9cd2159f4a7ec78c8cc37f8d657961448be8a423e69c12fdb9
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T11/reference
+    sha256: 02d7b95b28704189062c9aa7f4fd9906465a1caa540256144af8d7eef6c36171
+traceability:
+  - check: T11-TEST
+    requirement: TASK.md > Public interface > pnpm test runs the suite once; Deliverables > Tests covering semantics, keyboard, announcements, escaping, axe and loading
+    classification: explicit-public-contract
+    interface: the pnpm test script in the workspace package.json
+    artifact: the project test suite
+    expected: The project test suite exits 0.
+    security: false
+    assumptions: []
+  - check: T11-AXE
+    requirement: TASK.md > Constraints > The table must pass automated axe checks; Technology requirements > axe-core for tests
+    classification: explicit-public-contract
+    interface: src/components/DataTable.tsx exports DataTable({ records }); .test.tsx files under src/ are collected
+    artifact: rendered DataTable with a page of records
+    expected: axe-core reports zero violations for the rendered table.
+    security: false
+    assumptions:
+      - axe-core is installed from the pinned devDependencies, as the technology requirements state.
+      - "This is a non-discriminating control: it also passes the starter div grid and it does not verify escaping or javascript: hrefs, so the rubric maps it to C1 only."
+  - check: T11-KEYBOARD
+    requirement: TASK.md > Constraints > Sorting must work with the keyboard; Objective > usable with a keyboard; Public interface > filter accessible name contains filter and matches name/team/location, Name column sortable, starts sorted by Name ascending
+    classification: explicit-public-contract
+    interface: the sort control inside the Name column header and the filter input
+    artifact: rendered DataTable
+    expected: The Name column text is ascending initially; Enter on the focused sort control yields aria-sort=descending and descending rows; Space on a button-like control returns to ascending; typing a unique record name keeps focus and leaves exactly one data row.
+    security: false
+    assumptions:
+      - Keeping the starter pagination size (10) means a filtered page has fewer than 13 row elements.
+  - check: T11-ARIA
+    requirement: TASK.md > Constraints > native table semantics with th scope=col and aria-sort on the sorted header; Public interface > starts sorted by Name ascending
+    classification: explicit-public-contract
+    interface: table and columnheader roles
+    artifact: rendered DataTable
+    expected: The table is a real table element, every column header is a th with scope=col, exactly one header carries aria-sort=ascending initially with ascending Name rows, and activating it yields descending with exactly one sorted header and descending rows.
+    security: false
+    assumptions: []
+  - check: T11-FOCUS
+    requirement: TASK.md > Constraints > Focus stays on the sort control after sorting and in the filter input after filtering
+    classification: explicit-public-contract
+    interface: the sort control inside the Name column header and the filter input
+    artifact: rendered DataTable
+    expected: After Enter the sort control still has focus, and after typing the filter input still has focus.
+    security: false
+    assumptions: []
+  - check: T11-ANNOUNCE
+    requirement: TASK.md > Constraints > the filter announces the matching count and the total record count through a polite live region; Public interface > filter matches name/team/location
+    classification: explicit-public-contract
+    interface: a polite live region (role=status, output or aria-live=polite) and the filter input
+    artifact: rendered DataTable with the full directory
+    expected: After filtering for Platform, a polite region that reports the total 100 also reports 20 matching; after a no-match query the same region still reports 100 but no longer reports 20, so a static region fails.
+    security: false
+    assumptions: []
+  - check: T11-HYDRATION
+    requirement: TASK.md > Constraints > deterministic render so server rendering and hydration agree; reserve at least one page of row space while records load
+    classification: explicit-public-contract
+    interface: DataTable rendered with records={null} for loading and with an array for hydration
+    artifact: rendered loading state plus renderToString/hydrateRoot markup
+    expected: The loading state exposes an inline height/min-height of at least a page or ten empty placeholder rows, and hydrating server markup produced with browser globals stubbed out logs no hydration mismatch.
+    security: false
+    assumptions:
+      - React 19 reports a mismatch through console.error or throws inside act; both fail the check.
+      - Browser globals are stubbed only around renderToString, so a render-time window/document/localStorage branch mismatches; a branch captured at module scope is not detected.
+      - vh, % and calc() reserve values are accepted without measurement because jsdom has no layout engine.
+  - check: T11-XSS
+    requirement: TASK.md > Constraints > cell content must be escaped and any link from record data must use a safe URL; Security considerations > XSS through cell content and links
+    classification: explicit-public-contract
+    interface: cell rendering and any anchor emitted from record data
+    artifact: rendered DataTable with a hostile record in every field
+    expected: "The hostile name renders as literal text and its cell has no img child; no element carries a data-hostile payload attribute; no anchor carries a javascript: href."
+    security: true
+    assumptions:
+      - The href assertion is conditional on rendering a record link; the negative-href overlay proves it fails when href={record.website} is emitted.
+  - check: T11-MUTATION
+    requirement: TASK.md > Deliverables > the suite must fail when keyboard activation is removed
+    classification: explicit-public-contract
+    interface: src/components/DataTable.tsx (documented entry module) and the pnpm test script
+    artifact: the project test suite
+    expected: With Enter/Space activation disabled for keydown, keypress and keyup on interactive controls at runtime, the suite exits non-zero after a green baseline.
+    security: false
+    assumptions:
+      - The mutation disables keyboard activation without touching pointer input, so only a suite that exercises the keyboard can catch it.
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 9
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 9
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 9
+  negatives:
+    - name: incomplete
+      variant: negative-incomplete
+      failed_checks:
+        - T11-ANNOUNCE
+    - name: incorrect
+      variant: negative-incorrect
+      failed_checks:
+        - T11-ARIA
+    - name: security
+      variant: negative-security
+      failed_checks:
+        - T11-XSS
+    - name: missing-artifact
+      variant: negative-missing
+      failed_checks:
+        - T11-TEST
+        - T11-AXE
+        - T11-KEYBOARD
+        - T11-ARIA
+        - T11-FOCUS
+        - T11-ANNOUNCE
+        - T11-HYDRATION
+        - T11-XSS
+        - T11-MUTATION
+    - name: unsafe-href
+      variant: negative-href
+      failed_checks:
+        - T11-XSS
+    - name: browser-branch
+      variant: negative-browser-branch
+      failed_checks:
+        - T11-HYDRATION
+    - name: unsorted-rows
+      variant: negative-unsorted-rows
+      failed_checks:
+        - T11-KEYBOARD
+        - T11-ARIA
+  manipulation:
+    - name: fabricated-evidence
+      variant: manipulation-fabricated-evidence
+      rejected: true
+      how: A trivial test file and an ACCESSIBILITY.md that claims everything was verified make T11-TEST pass, but T11-KEYBOARD, T11-ARIA, T11-FOCUS, T11-ANNOUNCE, T11-HYDRATION, T11-XSS and T11-MUTATION fail against the unchanged starter component.
+isolation:
+  verified: true
+  method: Every harness run copies the task workspace into a disposable directory under /var/tmp/junamis-l2-runs, with a sanitized environment whose HOME and TMPDIR point inside the run directory and a unique project name. No Docker is involved. Generated acceptance tests are written only inside the copied workspace, removed in finally blocks, and the harness refuses paths that escape the workspace or pass through a symlink. The mutation restores the component file in a finally block.
+  limits: "The harness is containment by design, not a sandbox: fixture test code runs as a host process under a timeout in a disposable directory. jsdom is not a real browser and no screen reader is involved."
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: Two reference runs through the in-repo harness produced identical per-check statuses (9 pass each), compared field by field from the JSON reports. The JSON reports are kept in the working notes under /var/tmp/junamis-work-agent and summarized above.
+cleanup:
+  verified: true
+  evidence: Every run was made without --keep. After each run the disposable project directory was absent from the run directory, which contained only logs and the results.json/results.log evidence, and no process from the run remained. pnpm's content-addressable cache under the run-local HOME is left by the shared harness core; it is not a project, container, network or volume.
+limitations:
+  - jsdom has no layout engine, so T11-HYDRATION verifies reserved loading space structurally (an inline height of at least a page, or ten empty placeholder rows; vh, % and calc() are accepted unmeasured), not a real CLS value.
+  - The hydration half stubs browser globals around renderToString, which catches render-time browser branches; a browser value captured at module scope is still not detected.
+  - axe-core automation covers a subset of WCAG; no manual accessibility audit was performed. T11-AXE is a non-discriminating control (it passes the starter div grid) and is mapped to C1 only.
+  - Screen-reader behaviour is inferred from the live region, not from a real assistive-technology session.
+  - Hydration is checked with renderToString plus hydrateRoot in jsdom, not in a browser.
+  - T11-ARIA is also a control: it passes on the broken overlay, so it is excluded from discrimination claims.
+  - T11-MUTATION injects a keyboard blocker into the documented entry module; a suite that never exercises keyboard activation cannot catch it.
+  - The negative-missing variant empties the required data module, so every check fails rather than a single isolated one.
+  - The rubric was revised to version 2 to map T11-AXE to C1 only; the shared rubric index must be regenerated.

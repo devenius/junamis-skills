@@ -36,7 +36,9 @@ tabs can submit at the same time.
 
 ## Constraints
 
-- Use a Server Action or a Route Handler. Never treat a client-supplied price or
+- Use a Server Action: `checkoutAction` in `src/app/checkout/actions.ts` stays
+  the checkout entry point. A Route Handler may wrap it, but the action is the
+  interface the fixture exercises. Never treat a client-supplied price or
   tenant as authoritative.
 - Keep the existing public `CheckoutResult` shape (`{ status, orderId }` or
   `{ status, error }`).
@@ -47,12 +49,61 @@ tabs can submit at the same time.
 - New checkout tests must exercise the real database path, not a mocked order
   module.
 
+## Acceptance interfaces
+
+The finished implementation must expose these names and shapes (the starter
+has some of them with narrower signatures):
+
+- `src/app/checkout/actions.ts` exports
+  `checkoutAction(formData: FormData): Promise<CheckoutResult>`.
+- The checkout form submits `productId`, `quantity` and `idempotencyKey`. It may
+  also submit `tenantId` and `priceCents`, but those are display hints only.
+- `src/lib/catalog.ts` exports `getProduct(productId, tenantId)` and
+  `invalidateProducts(tenantId)`. Product reads stay cached through Next.js
+  `unstable_cache`, with the tenant in both the cache key and a tenant-specific
+  tag; invalidation revalidates that tenant's tag and no global product tag.
+- `src/lib/session.ts` resolves the user and tenant from the `shop_session`
+  cookie.
+- `src/lib/db.ts` exports `openDatabase(file?)`, which uses
+  `process.env.DATABASE_FILE` when no file is passed; `src/lib/seed.ts` exports
+  `seedDemoData(db)` and loads the rows of `db/seed.sql`.
+- The fixture tables `orders`, `order_items` and `products` keep the column
+  names from `db/migrations/`.
+- `pnpm typecheck` and `pnpm test` remain the typecheck and test entry points.
+
+## Behavioural contract
+
+- Product reads are tenant-scoped: another tenant's product id returns `null`.
+  A checkout for another tenant's product is denied with `403` or `404` and
+  writes nothing.
+- A submitted `tenantId` that differs from the session tenant is a display
+  hint and is ignored: if the product belongs to the session tenant the
+  checkout proceeds under the session tenant, and it is denied only when the
+  product belongs to another tenant.
+- An `idempotencyKey` is scoped to its tenant. A duplicate returns `200` with
+  the existing order id, both after a module reload and when two processes
+  submit at the same time; exactly one `orders` row exists. Another tenant
+  replaying the key gets its own order or a `403`/`404`, never the first
+  tenant's order.
+- An accepted checkout stores the session tenant, the catalog unit price and
+  the total computed from them, plus the requested quantity. Submitted
+  `tenantId` and `priceCents` never reach the stored order.
+- A checkout for more than the available stock returns a non-200 result and
+  leaves no `orders` row, no `order_items` row and the stock unchanged.
+- After a checkout, the writing tenant's cached product data is fresh and
+  another tenant's cached entry is untouched.
+- No log output contains a payment secret, the session cookie value or the
+  session user id.
+- Tenant-owned lookups keep the tenant in their SQL predicate, and the
+  multi-row order write runs in one SQLite transaction.
+
 ## Deliverables
 
 - Changed source files.
 - A migration if the schema changes.
 - Tests covering: happy path, cross-tenant access, duplicate submission,
   concurrent submission and cache invalidation.
+- Tests that fail when the tenant guard or the transaction is removed.
 - `NOTES.md` stating what was verified and what was not.
 
 ## Applicable skills

@@ -8,6 +8,7 @@ import { hashPassword } from '../src/auth.mjs';
 import { createApp } from '../src/main.mjs';
 
 const PASSWORD = 'CorrectHorse1!';
+process.env.SESSION_SECRET = 'eq-t05-reference-test-secret';
 
 function cookieFrom(response) {
   const setCookie = response.headers.getSetCookie?.() ?? [response.headers.get('set-cookie')];

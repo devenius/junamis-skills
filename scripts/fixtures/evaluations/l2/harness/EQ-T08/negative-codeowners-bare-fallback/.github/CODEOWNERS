@@ -1,0 +1,11 @@
+# Fallback first: GitHub uses the last matching rule, so specific rules below win.
+*
+
+# Applications
+/apps/api/ @acme/api-team
+/apps/web/ @acme/web-team
+
+# Shared packages
+/packages/config/ @acme/config-team
+/packages/contracts/ @acme/contracts-team
+/packages/ui/ @acme/ui-team

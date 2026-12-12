@@ -44,3 +44,9 @@ services:
     image: redis:8-alpine@sha256:2bde1a2433be5f310d1be735ac9024348caee9e03de84e20f17bc324d8c04177
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     logging: *default-logging
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

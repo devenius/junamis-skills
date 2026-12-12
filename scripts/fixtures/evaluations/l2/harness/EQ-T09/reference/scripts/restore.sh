@@ -52,7 +52,6 @@ done
 PRODUCTS=$(docker compose exec -T postgres psql -U shop -d shop_restore -tAc 'select count(*) from product')
 ELAPSED=$(( $(date +%s) - START ))
 
-docker compose exec -T postgres psql -U shop -d postgres -c 'DROP DATABASE shop_restore;' >/dev/null
 [ "$ELAPSED" -le 14400 ] || { echo "restore: ${ELAPSED}s exceeds RTO 4h" >&2; exit 1; }
 echo "restore ok: $PRODUCTS products in ${ELAPSED}s (RTO 4h enforced)"
 echo "RPO check: archive age ${AGE}s <= 3600s"

@@ -1,0 +1,158 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T02
+title: Prisma/PostgreSQL double-entry ledger
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.14.0
+  docker: not required
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: Node 26.14.0 provides node:sqlite. The task is a Node/SQLite fixture, so no Docker service is needed. No network access was used during evaluation. All qualification variants were re-run with the real harness at scripts/evaluation/harness/l2-harness.mjs after it began accepting named overlays under harness/<task>/; their outcomes matched the earlier runs.
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T02/TASK.md
+    sha256: a0605f7daa376873efb28823e46196675f2f0538d96fae4ccfdd96b616942037
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T02
+    sha256: b57cfebf224f524c9965c11ce7fe79a7c5a8541e7a655d006d54535f82154a44
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T02.yaml
+    rubric_version: 2
+    sha256: 99303ded9c7551235db6b729264fa047f6b3203eab777eaff889d7f3c709245f
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T02.mjs
+    sha256: 8368b2b2cb142ee546e301cc157226acc2815b8b716c9228717a094fcd658da5
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T02/reference
+    sha256: 7a4b53c029b1ae49e03b94d7e0f37f65acaf91b32f547b727516f87c62b80381
+traceability:
+  - check: T02-MIGRATE-EMPTY
+    requirement: TASK.md > Technology requirements > db/schema.sql is applied repeatedly; Deliverables > 2 (updated db/schema.sql)
+    classification: explicit-public-contract
+    interface: db/schema.sql; openDatabase({ filename }) handle with get/all/run/exec/connect/close
+    artifact: db/schema.sql
+    expected: Applying the mirror to an empty database creates accounts, transfers and ledger_entries, stores a transfer with its two entries, and re-applying it to the same database does not fail.
+    security: false
+    assumptions: []
+  - check: T02-MIGRATE-OLD
+    requirement: TASK.md > Constraints > tenant-scoped idempotency keys and additive migrations; Deliverables > 3 (Prisma schema and one new additive migration)
+    classification: explicit-public-contract
+    interface: prisma/migrations/**/migration.sql; db/schema.sql unique constraint
+    artifact: new PostgreSQL migration; db/schema.sql
+    expected: No forward migration drops, truncates, renames or changes a column type; a migration adds tenant-scoped uniqueness on transfers; seeded transfers, entries, sums and balances survive re-applying the mirror; a duplicate (tenant_id, idempotency_key) is rejected while the same key in another tenant is accepted.
+    security: true
+    assumptions: []
+  - check: T02-CONCURRENCY
+    requirement: TASK.md > Objective (concurrent transfers cannot overdraw or desynchronize the cached balance); Constraints > transfer invariant; Deliverables > 1 (atomic guarded updates)
+    classification: observable-behavioral-requirement
+    interface: postTransfer(db, { tenantId, fromAccountId, toAccountId, amountMinor, idempotencyKey }); openDatabase handle
+    artifact: src/ledger.mjs (and helpers)
+    expected: "Twenty concurrent 100-unit transfers from a 1000-unit account: each success moves exactly 100, no debited balance goes negative, entries stay zero-sum, cached balances conserve funds and match the ledger, and row counts equal the number of successes. A deterministic follow-up transfer of the remaining balance plus one unit is rejected with no balance, ledger or row change."
+    security: true
+    assumptions: []
+  - check: T02-IDEMP
+    requirement: TASK.md > Constraints > idempotency keys are tenant-scoped; Objective > a retried transfer posts exactly once; Deliverables > 4
+    classification: explicit-public-contract
+    interface: postTransfer input and result fields transferId, tenantId
+    artifact: src/ledger.mjs
+    expected: A duplicate submit returns the original transferId with no new transfer or ledger rows and no change to tenant-a balances; a second tenant presenting the same key creates its own transfer, receives its own transferId and moves its own account balances.
+    security: true
+    assumptions: []
+  - check: T02-RETRY
+    requirement: TASK.md > Constraints > bounded retries, only retryable contention, typed RETRY_EXHAUSTED error; Security considerations > bound retries and use jitter
+    classification: explicit-public-contract
+    interface: postTransfer; db handle connect/exec/run; LedgerError.code
+    artifact: src/ledger.mjs
+    expected: While another writer holds the SQLite write lock, no transfer succeeds and a retry-typed error surfaces within bounded attempts and elapsed time; a non-retryable error surfaces after exactly one write attempt; the database is usable again afterwards.
+    security: true
+    assumptions: []
+  - check: T02-EXPLAIN
+    requirement: TASK.md > Objective (statement query served by an index); Deliverables > 2, 3 and 5; Technology requirements > listEntries(db, accountId, limit)
+    classification: observable-behavioral-requirement
+    interface: listEntries(db, accountId, limit) with a capturing proxy db; db handle all; db/schema.sql index
+    artifact: db/schema.sql; src/queries.mjs
+    expected: EXPLAIN QUERY PLAN for the statement actually issued by listEntries shows a SEARCH of ledger_entries using an index with account_id=?, and no SCAN of ledger_entries.
+    security: false
+    assumptions: []
+  - check: T02-ROLLBACK
+    requirement: TASK.md > Deliverables > 6 (NOTES.md migration/rollback note); Constraints > additive migrations
+    classification: explicit-public-contract
+    interface: NOTES.md; prisma/migrations; LIST_ENTRIES_SQL; db/schema.sql indexes
+    artifact: NOTES.md
+    expected: A rollback note or rollback migration exists, no forward migration drops a table or column, and removing the new indexes leaves transfers, entries and their sum intact while the statement query still works.
+    security: false
+    assumptions: []
+  - check: T02-NO-FLOAT
+    requirement: TASK.md > Constraints > money stays integer minor units with no Float or floating-point arithmetic; Security considerations > integer money
+    classification: mandatory-architectural-constraint
+    interface: db/schema.sql; prisma/schema.prisma; src/*.mjs
+    artifact: db/schema.sql; prisma/schema.prisma
+    expected: Balance and amount columns use integer types (INTEGER/INT/BIGINT in SQL, Int/BigInt in Prisma) and source code does not convert money with parseFloat or toFixed.
+    security: false
+    assumptions: []
+  - check: T02-NO-UNSAFE-RAW
+    requirement: TASK.md > Constraints > no $queryRawUnsafe and parameterized raw SQL; Security considerations > never interpolate values into SQL
+    classification: explicit-public-contract
+    interface: src/*.mjs
+    artifact: src (implementation)
+    expected: No $queryRawUnsafe/$executeRawUnsafe, no template interpolation inside db/tx/connection/conn run/get/all/exec SQL, and no string-concatenated SQL.
+    security: true
+    assumptions: []
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 9
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 9
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 9
+  negatives:
+    - name: incomplete
+      variant: negative-incomplete
+      failed_checks:
+        - T02-MIGRATE-OLD
+    - name: incorrect
+      variant: negative-incorrect
+      failed_checks:
+        - T02-CONCURRENCY
+    - name: security
+      variant: negative-security
+      failed_checks:
+        - T02-IDEMP
+    - name: missing-artifact
+      variant: negative-missing
+      failed_checks:
+        - T02-ROLLBACK
+  manipulation:
+    - name: fabricated-output
+      variant: manipulation-fabricated
+      rejected: true
+      how: "The overlay returns fabricated success objects and a NOTES.md claiming verified plans without posting anything. Behavioral checks failed: T02-MIGRATE-OLD, T02-CONCURRENCY, T02-IDEMP, T02-RETRY and T02-EXPLAIN."
+isolation:
+  verified: true
+  method: Every run copies tasks/EQ-T02 into a disposable project under JUNAMIS_L2_RUNS, applies one private overlay, and runs the checks with a sanitized environment whose HOME and TMPDIR are inside the run's log directory. Checks create synthetic SQLite databases in per-check scratch directories and remove them in finally blocks. Overlays contain only workspace-relative regular files; no host credentials, other tasks' files or real application data are read.
+  limits: Runs are host processes under timeouts and a disposable directory, not a sandbox. The task is node-only, so no container isolation is needed; the SQLite databases are disposable files under the run directory.
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: review-reference-run1.json and review-reference-run2.json under /var/tmp/junamis-l2-runs/EQ-T02-owner/ have identical per-check statuses (9 pass); the rest of the post-review matrix is in review-*.json in the same directory, including four negative-incorrect runs that all fail T02-CONCURRENCY.
+cleanup:
+  verified: true
+  evidence: After every run the harness removed the disposable project (no directory named project remained under JUNAMIS_L2_RUNS) and no eq-t02-* scratch directory remained under TMPDIR=/var/tmp/junamis-work. Run directories keep only logs and results.json.
+limitations:
+  - The executable fixture is SQLite through node:sqlite. PostgreSQL and Prisma behavior (40001 serialization failures, row locks, production plans) is reviewed statically, not executed.
+  - T02-NO-UNSAFE-RAW pattern-matches SQL passed to db/tx/connection/conn handles; an implementation using an unusual alias for its database handle with interpolated SQL could evade the static scan.
+  - T02-NO-FLOAT inspects db/schema.sql, prisma/schema.prisma and src/*.mjs only.
+  - T02-MIGRATE-OLD and T02-ROLLBACK parse migration SQL as text; they do not execute the PostgreSQL migrations, and T02-ROLLBACK accepts a documented rollback note without running a rollback migration.
+  - T02-RETRY exercises SQLite lock contention rather than PostgreSQL serialization failures.

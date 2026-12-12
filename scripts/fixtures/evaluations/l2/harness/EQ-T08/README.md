@@ -2,7 +2,9 @@
 
 This directory is not copied into the answerer workspace. A verification run
 copies `tasks/EQ-T08` to a disposable directory, runs `./setup.sh`, and then
-overlays either `reference/` or `broken/`.
+overlays one variant directory selected with `--variant`: `reference`,
+`broken`, or a qualification variant such as `independent` or
+`negative-security`.
 
 ## What the reference proves
 

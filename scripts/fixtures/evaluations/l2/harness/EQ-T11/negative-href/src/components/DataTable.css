@@ -1,0 +1,57 @@
+.directory {
+  max-width: 60rem;
+  margin: 0 auto;
+  font-family: system-ui, sans-serif;
+}
+
+.filter {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.result-count {
+  color: #57606a;
+  margin: 0 0 0.75rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid #eaeef2;
+}
+
+th {
+  background: #f6f8fa;
+}
+
+.sort-trigger {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sort-trigger:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
+}
+
+.loading-cell {
+  height: 1.75rem;
+  margin-bottom: 0.25rem;
+  background: #f6f8fa;
+  border-radius: 0.25rem;
+}
+
+.pager {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}

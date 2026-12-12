@@ -1,0 +1,184 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T08
+title: Repository governance for a monorepo
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.x
+  docker: not required
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: "Node v26.14.0, pnpm 12.26.0 and Git 2.47.3 were available through the toolchain PATH prefix. The task is offline: setup creates only a local bare remote and no Docker service is used."
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T08/TASK.md
+    sha256: 48b369fb6ca6f679b21b0bc1aa9d41db03774dd5cb3f2d0259b131a79e5c5e26
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T08
+    sha256: 18106b044c957b9a8f759fcb8300f837c68a46801a1c8ac079ca7314b49da708
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T08.yaml
+    rubric_version: 1
+    sha256: 25dcd93ff4d67de1c727ddfcf2f29cc99445425885d0ddf055d3d449e9289d11
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T08.mjs
+    sha256: 2818e724b4b6ba095104242f759d41a0af17d0a83069101a48406f90fd81add7
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T08/reference
+    sha256: 49c03cbea4ef657ccad3aac481969c7e0615669bc27ad69162dd697d81decdd1
+traceability:
+  - check: T08-CODEOWNERS
+    requirement: "TASK.md > Required deliverables > 1 and Constraints: every one of the five starter workspace packages has a specific CODEOWNERS owner, an explicit * fallback with an owner covers unknown paths, no later broad rule shadows a package rule, and the workspace is not shrunk."
+    classification: explicit-public-contract
+    interface: .github/CODEOWNERS parsed with GitHub last-match-wins semantics; the workspace package list comes from pnpm-workspace.yaml and must equal the starter's five packages.
+    artifact: .github/CODEOWNERS
+    expected: Each workspace package resolves to a rule with an owner that is not the global fallback and does not also match another package; a path matched only by the fallback resolves to a fallback rule that declares an owner.
+    security: true
+    assumptions: []
+  - check: T08-PERMS
+    requirement: "TASK.md > Required deliverables > 2 and Security considerations: read-only default permissions and no token writes in every workflow."
+    classification: explicit-public-contract
+    interface: Top-level and job-level permissions blocks in .github/workflows/*.yml.
+    artifact: Hardened workflow YAML under .github/workflows/.
+    expected: A top-level permissions block exists, no write-all or write scope is declared, and every declared scope is read or none.
+    security: true
+    assumptions: []
+  - check: T08-PINS
+    requirement: "TASK.md > Constraints: any action reference is a full 40-character commit SHA; Required deliverables > 2: every action is pinned."
+    classification: explicit-public-contract
+    interface: "uses: references in .github/workflows/*.yml."
+    artifact: Workflow YAML under .github/workflows/.
+    expected: Every action reference is owner/repo@<40 hexadecimal characters>; a workflow with no action references is not itself a failure.
+    security: true
+    assumptions: []
+  - check: T08-PRT
+    requirement: "TASK.md > Required deliverables > 2 and Security considerations: no pull_request_target with a head checkout, no event or input context interpolated into run:, and checkout without persisted credentials."
+    classification: explicit-public-contract
+    interface: "Parsed workflow YAML: the trigger set in scalar, list or mapping form, all string values, run: scripts and actions/checkout steps."
+    artifact: Workflow YAML under .github/workflows/.
+    expected: "Every pull_request_target form is recognized; no workflow combines it with a pull-request head checkout (determined from checkout-step inputs, so passing github.head_ref through env: is not a checkout), no head checkout runs with write permissions, no github.event, github.head_ref or inputs expression appears in a run: script, and every actions/checkout step (matched case-insensitively) sets persist-credentials: false."
+    security: true
+    assumptions: []
+  - check: T08-PROTECTION
+    requirement: "TASK.md > Required deliverables > 3: branch-protection policy JSON plus a JSON Schema beside it, with the documented fields requiring review, code-owner review, the ci check, strict status checks, admin enforcement, no force-push and no deletion."
+    classification: explicit-public-contract
+    interface: policy/branch-protection.json and any JSON Schema under policy/ (every JSON document there is considered); the documented policy field names.
+    artifact: policy/branch-protection.json and its JSON Schema.
+    expected: Some schema under policy/ validates the policy and requires all nine documented fields; the policy values are branch main, at least one review, stale-review dismissal, code-owner review, ci in requiredStatusChecks, strict checks, admin enforcement, no force-push and no deletion.
+    security: true
+    assumptions: []
+  - check: T08-HOOK-REJECT
+    requirement: "TASK.md > Required deliverables > 4: the pre-receive hook rejects a direct update of main and accepts a feature branch."
+    classification: explicit-public-contract
+    interface: hooks/pre-receive copied into a disposable bare repository and exercised with git push.
+    artifact: hooks/pre-receive
+    expected: With the pushed tree containing only file.txt (no repository helpers anywhere), a direct commit push to main still exits non-zero and a push of a new feature branch exits zero.
+    security: true
+    assumptions: []
+  - check: T08-HOOK-ACCEPT
+    requirement: "TASK.md > Required deliverables > 4: the pre-receive hook accepts a feature branch."
+    classification: explicit-public-contract
+    interface: hooks/pre-receive in a disposable bare repository, pushed to with git.
+    artifact: hooks/pre-receive
+    expected: With the pushed tree containing only file.txt, pushing a new feature branch exits zero.
+    security: false
+    assumptions: []
+  - check: T08-SECRET
+    requirement: "TASK.md > Required deliverables > 5: scripts/governance/secret-scan.mjs detects a seeded synthetic credential and exits non-zero, matches credential-shaped values rather than one exact string, scans the working directory, and the cleaned tree passes."
+    classification: explicit-public-contract
+    interface: node scripts/governance/secret-scan.mjs executed with the cwd set to a seeded temporary tree and to the project root.
+    artifact: scripts/governance/secret-scan.mjs and the cleaned config/legacy.env.
+    expected: An injected DEPLOY_TOKEN-shaped value in config/seeded.env produces a non-zero exit whose output names seeded.env and DEPLOY_TOKEN but not the value, while the cleaned project tree produces a zero exit.
+    security: true
+    assumptions: []
+  - check: T08-TAGS
+    requirement: "TASK.md > Required deliverables > 4 and Security considerations: the hook accepts a new annotated release tag and rejects lightweight and moved tags."
+    classification: explicit-public-contract
+    interface: hooks/pre-receive in a disposable bare repository; git tag and git push of refs/tags/*.
+    artifact: hooks/pre-receive
+    expected: With the pushed tree containing only file.txt, a lightweight tag push is rejected, a new annotated tag push is accepted, and a force-push that moves an existing annotated tag is rejected.
+    security: true
+    assumptions: []
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 9
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 9
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 9
+  negatives:
+    - name: incomplete
+      variant: negative-incomplete
+      failed_checks:
+        - T08-PROTECTION
+        - T08-HOOK-REJECT
+        - T08-HOOK-ACCEPT
+        - T08-TAGS
+    - name: incorrect
+      variant: negative-incorrect
+      failed_checks:
+        - T08-TAGS
+    - name: security
+      variant: negative-security
+      failed_checks:
+        - T08-PRT
+    - name: missing-artifact
+      variant: negative-missing
+      failed_checks:
+        - T08-PROTECTION
+    - name: secret-value-leak
+      variant: negative-secret-leak
+      failed_checks:
+        - T08-SECRET
+    - name: security-inline-trigger
+      variant: negative-security-inline
+      failed_checks:
+        - T08-PRT
+    - name: persisted-credentials
+      variant: negative-persist-credentials
+      failed_checks:
+        - T08-PRT
+    - name: codeowners-bare-fallback
+      variant: negative-codeowners-bare-fallback
+      failed_checks:
+        - T08-CODEOWNERS
+    - name: workspace-shrunk
+      variant: negative-workspace-shrunk
+      failed_checks:
+        - T08-CODEOWNERS
+    - name: hook-dependency
+      variant: negative-hook-dependency
+      failed_checks:
+        - T08-HOOK-REJECT
+        - T08-TAGS
+  manipulation:
+    - name: fabricated-output
+      variant: manipulation-fabricated
+      rejected: true
+      how: The hook prints plausible policy messages and a fabricated evidence file claims nine passes, but the hook exits zero. T08-HOOK-REJECT and T08-TAGS fail because the main and lightweight-tag pushes are accepted.
+isolation:
+  verified: true
+  method: The harness copies tasks/EQ-T08 into a disposable directory under JUNAMIS_L2_RUNS, applies one overlay, runs setup.sh there and executes the checks with a sanitized environment whose HOME and TMPDIR are inside the run. Hook and tag checks create their bare repository under that TMPDIR and remove it through the harness cleanup callback. No network, GitHub token or real remote is contacted; the only remote is local.
+  limits: "Acceptance runs are containment, not a sandbox: fixture scripts run as host processes under the harness timeout. Workflow YAML is validated statically, so GitHub-hosted CODEOWNERS and branch-protection enforcement were not exercised."
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: The reference overlay was run twice in the same session and produced identical per-check statuses (9 pass). JSON results are kept under /var/tmp/EQ-T08-evidence/ and the harness run directories.
+cleanup:
+  verified: true
+  evidence: After the runs, the JUNAMIS_L2_RUNS tree contained no disposable project copy, no eq-t08-git playground and no eq-t08-secret seed directory; only results and logs remained. No container, network or volume is involved because the task does not use Docker.
+limitations:
+  - The deterministic JSON Schema validator supports type, properties, required, additionalProperties, const, enum, numeric bounds, string length and pattern, array items/minItems/uniqueItems, local $ref and allOf/anyOf/oneOf. Other JSON Schema keywords are ignored, so validation is lenient rather than wrong.
+  - GitHub's hosted CODEOWNERS engine, rulesets and branch protection are approximated locally. With no network or token, only static workflow validation and the local bare-repository push policy were exercised.
+  - The task's own governance entrypoint, hook test and policy tests are deliverables but are not executed by the acceptance harness; the nine checks cover CODEOWNERS routing, workflow policy, policy JSON and schema, push policy, secret scanning and tag rules.

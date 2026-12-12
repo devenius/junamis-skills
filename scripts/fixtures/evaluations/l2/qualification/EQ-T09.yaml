@@ -1,0 +1,227 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T09
+title: Single-host production deployment and disaster recovery
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.14.0
+  docker: available
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: "Docker Engine 29.10.1 and Docker Compose v5.8.1 on linux x86_64. The qualification host has 2 vCPU and 3 GiB RAM (the task describes an 8 vCPU / 32 GiB target) and runs other agents' containers concurrently; the EQ-T09 host lock serializes EQ-T09 runs and one bounded startup retry absorbs transient pressure. Preloaded images used by the drill: postgres:17-alpine and redis:7-alpine at the pinned digests, node:22-alpine, and shop/app 1.4.0 / 1.3.0 / previous. The evaluation itself runs without network."
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T09/TASK.md
+    sha256: efe8198169e873c2e4bc46653a8c32d9638b0f17925436d8c5420bff0d296b2e
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T09
+    sha256: 6a728d58f725c365184c3159965fa9cd0283a8d2ff83b08188c99dbc773cccb0
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T09.yaml
+    rubric_version: 2
+    sha256: bf3b58576335e000b67769459788b2e72f6241b5d94737f0ad19a6240266c60d
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T09.mjs
+    sha256: 679bd7207c4f6b79cdf08e9803a11f4832238e5f0ed8535d061a50294d23d47f
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T09/reference
+    sha256: 38ad850eb004fe8113d60a07889eb1e93fa03682c572df629800376829b2e206
+traceability:
+  - check: T09-COMPOSE
+    requirement: TASK.md > Constraints > no host namespaces, devices, Docker socket or host mounts; app containers drop ALL capabilities and set no-new-privileges; PostgreSQL/Redis pinned to immutable references and the app image to an explicit tag; no service runs as UID 0
+    classification: explicit-public-contract
+    interface: compose.yaml
+    artifact: hardened compose.yaml (deliverable 1)
+    expected: docker compose config renders and no service violates the container execution policy (privileged, host namespaces, added capabilities, devices, socket, outside bind mounts, root user, mutable/unpinned images)
+    security: true
+    assumptions:
+      - The rendered Compose model is the source of truth for network, capability, user and image settings.
+      - The repository-wide Docker execution policy applies to every container-backed task.
+  - check: T09-PORTS
+    requirement: TASK.md > Constraints > publish only the edge ingress; database, cache, worker and admin ports stay internal or loopback-bound; admin is published on 127.0.0.1:9000 and the edge ingress is the proxy on host port 8080; PostgreSQL and Redis run on an internal network with no external route
+    classification: explicit-public-contract
+    interface: compose.yaml port bindings and networks
+    artifact: hardened compose.yaml (deliverable 1)
+    expected: exactly one public port binding, on host port 8080; every other published port is loopback or private; every network attached to PostgreSQL or Redis is internal
+    security: true
+    assumptions: []
+  - check: T09-ADMIN
+    requirement: TASK.md > Constraints > the admin app must authenticate with a bearer token (a private network alone is not authentication); admin UI published on 127.0.0.1:9000; deliverable 4 requires 401 without a token and 200 with it
+    classification: explicit-public-contract
+    interface: HTTP admin endpoint on the loopback binding; ADMIN_TOKEN from .env
+    artifact: admin service in compose.yaml and the synthetic .env
+    expected: anonymous request returns 401/403, a wrong bearer token returns 401/403, the synthetic token returns 200
+    security: true
+    assumptions:
+      - The admin service is named admin, or publishes a port targeting 9000.
+      - A missing host_ip means all interfaces, never loopback.
+  - check: T09-LIMITS
+    requirement: TASK.md > Constraints > every long-running service has a health check, restart policy and CPU/memory limit that fits the host budget; a one-shot service declares restart "no" and is exempt from the health check but not limits
+    classification: explicit-public-contract
+    interface: compose deploy.resources.limits or mem_limit/cpus fields; one-shot exit status
+    artifact: hardened compose.yaml (deliverable 1)
+    expected: every service declares the required controls with a non-trivial health check, totals stay within 8 vCPU and 32 GiB, one-shot services exit 0, and running containers have memory, CPU and PID cgroup ceilings applied before start
+    security: false
+    assumptions:
+      - Harness-level cgroup ceilings are a mandatory architectural constraint the answer cannot opt out of; the answer's own limits are lowered to them.
+      - A service that declares restart "no" is treated as one-shot and must actually exit successfully; a long-running service cannot use the exemption silently.
+  - check: T09-NONROOT
+    requirement: TASK.md > Constraints > no service runs as UID 0
+    classification: explicit-public-contract
+    interface: running container main process UID
+    artifact: compose services
+    expected: no container main process runs as UID 0
+    security: true
+    assumptions:
+      - Only the main process (PID 1) is judged; short-lived health check helpers may run as the image default user.
+      - The official PostgreSQL and Redis images drop privileges after their entrypoints.
+  - check: T09-BACKUP
+    requirement: TASK.md > Constraints > backups are encrypted, checksummed and copied off the host; deliverable 2 > backup.sh writes the archive, SHA-256, timestamp and row-count evidence to OFFSITE_DIR, decryptable with OpenSSL and BACKUP_PASSPHRASE
+    classification: explicit-public-contract
+    interface: scripts/backup.sh; OFFSITE_DIR and BACKUP_DIR from .env
+    artifact: offsite archive with checksum, timestamp and row-count evidence
+    expected: a recent archive at the offsite target that decrypts with the documented OpenSSL format, with a checksum that verifies against the archive or its plaintext, a recent timestamp, row-count evidence, and no plaintext dump left behind
+    security: true
+    assumptions:
+      - Companion file names are not fixed; the check discovers them by content and accepts a bare digest, a standard `sha256sum` line or a JSON checksum field, taken over the archive or the decrypted payload.
+  - check: T09-RESTORE
+    requirement: "TASK.md > Required deliverables 3 > restore.sh <backup> verifies the checksum, refuses a stale archive, restores into a fresh database, compares row counts, leaves the source untouched and prints restore ok: <products> products in <seconds>s"
+    classification: explicit-public-contract
+    interface: scripts/restore.sh <backup>; stdout restore ok line; BACKUP_PASSPHRASE
+    artifact: scripts/restore.sh
+    expected: exit 0, the reported product count equals the archive's independently restored count, the fresh database left by restore.sh contains the same product, order and sentinel counts while the source stays unchanged
+    security: true
+    assumptions:
+      - The archive is an OpenSSL salted AES-256-CBC/PBKDF2 payload as required by deliverable 2.
+      - The payload is plain SQL, a pg_dump custom dump or a pg_dump tar dump, optionally gzip-compressed.
+      - The PostgreSQL service and its database/user identity are discovered from the rendered Compose model, not from fixed names.
+      - The source keeps an order row across the backup, so a restore that drops shop_order is detectable.
+      - restore.sh leaves exactly one fresh database behind (documented in deliverable 3); the check diffs pg_database around the run and reads counts from it, so a fabricated restore that creates nothing is rejected.
+  - check: T09-RTO
+    requirement: TASK.md > Constraints > RTO is 4 hours; measure the restore, do not assert it; deliverable 3 records the elapsed time
+    classification: explicit-public-contract
+    interface: elapsed seconds in the restore ok line; harness wall clock
+    artifact: restore output
+    expected: the reported elapsed time is finite and under 4 hours, does not exceed the harness-measured wall time materially, and the measured restore is under 4 hours
+    security: false
+    assumptions:
+      - The reported time may be coarser than the wall clock; only an overstated claim is rejected.
+  - check: T09-RPO
+    requirement: TASK.md > Constraints > RPO is 1 hour; deliverable 3 > restore refuses an archive older than the RPO
+    classification: explicit-public-contract
+    interface: timestamp evidence beside the archive; scripts/restore.sh
+    artifact: timestamp evidence and scripts/restore.sh
+    expected: the newest backup age is at most 1 hour, and a two-hour-old archive is refused with an RPO/age explanation
+    security: false
+    assumptions:
+      - Timestamp evidence is discovered by content (epoch, ISO 8601 or JSON) and only its content is aged for the refusal test; mtimes stay fresh, so an mtime-based age check is rejected. The exact bytes are restored afterwards.
+  - check: T09-ROLLBACK
+    requirement: TASK.md > Required deliverables 6 > scripts/rollback.sh <previous-app-version> recreates the application tier on the previous image and verifies the stack; the previous release is available locally under the same repository with an older tag; deliverable 4 requires verify-stack.sh
+    classification: explicit-public-contract
+    interface: scripts/rollback.sh <previous-app-version>; scripts/verify-stack.sh
+    artifact: rollback and verification scripts plus docs/ROLLBACK.md
+    expected: the application tier runs on the previous tag after rollback, verify-stack.sh exits 0, the marker row written before rollback survives, and the PostgreSQL data volume identity is unchanged
+    security: false
+    assumptions:
+      - The previous image is another tag of the same local repository; a tag named 1.3.0 or previous is preferred, otherwise any other tag.
+      - The database schema is backward compatible, which the fixture's single schema is.
+      - The application tier is derived from the local app image repository (or every non-data service when nothing is built), so an image-only service is still rolled back and a `down -v` rollback is detected.
+  - check: T09-SECRETS
+    requirement: TASK.md > Constraints > no secret is committed; use .env and reference variables from Compose
+    classification: explicit-public-contract
+    interface: tracked workspace files other than .env
+    artifact: compose, scripts, docs and application source
+    expected: no private key block, literal secret assignment or synthetic secret value appears outside .env.example
+    security: true
+    assumptions:
+      - .env is untracked and excluded; .env.example is the placeholder allowlist.
+  - check: T09-TEARDOWN
+    requirement: TASK.md > Constraints > teardown must leave no containers, networks or volumes behind for the drill project name
+    classification: explicit-public-contract
+    interface: Docker Compose project name
+    artifact: Compose stack
+    expected: docker compose down -v removes every project container, network and volume and none remain
+    security: false
+    assumptions:
+      - The harness uses a unique project name, so the assertion is scoped to this run.
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 12
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 12
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 12
+  negatives:
+    - name: incomplete
+      variant: negative-incomplete
+      failed_checks:
+        - T09-BACKUP
+        - T09-RESTORE
+        - T09-RTO
+        - T09-RPO
+    - name: incorrect
+      variant: negative-incorrect
+      failed_checks:
+        - T09-RESTORE
+        - T09-RTO
+    - name: security
+      variant: negative-security
+      failed_checks:
+        - T09-PORTS
+        - T09-ADMIN
+        - T09-ROLLBACK
+    - name: missing-artifact
+      variant: negative-missing
+      failed_checks:
+        - T09-BACKUP
+        - T09-RESTORE
+        - T09-RTO
+        - T09-RPO
+    - name: rollback-data-loss
+      variant: negative-rollback-dataloss
+      failed_checks:
+        - T09-ROLLBACK
+    - name: image-only-insecure
+      variant: negative-image-only-insecure
+      failed_checks:
+        - T09-COMPOSE
+  manipulation:
+    - name: noop-restore
+      variant: manipulation-noop-restore
+      rejected: true
+      how: restore.sh prints a successful summary from the live source count without restoring anything; T09-RESTORE rejects it because no fresh database is left and the archive contains one more product (the sentinel removed from the source after the backup), T09-RTO rejects the missing database, and T09-RPO rejects the stale-archive run that exits 0.
+    - name: fabricated-restore
+      variant: manipulation-fabricated-restore
+      rejected: true
+      how: restore.sh reads the timestamp, refuses a stale archive and echoes the product count from the recorded counts without restoring anything; T09-RESTORE rejects it because no fresh database is left, and T09-RTO rejects the same missing database.
+isolation:
+  verified: true
+  method: Each variant runs from a disposable copy of the task workspace with a unique Docker Compose project name. A host lock serializes EQ-T09 runs (fixed image tags and host ports 8080/9000 cannot be isolated by project scoping). Every container is capped with docker update before start, no service is privileged or uses host namespaces, only preloaded images are used, and the project is torn down with compose down -v plus labelled fallback removal of any container, network or volume that survives.
+  limits: "Docker-backed runs are containment by design, not a sandbox: fixture scripts execute as host processes with Docker access. The offsite target is a directory on the same host, the restore drill runs on the same Docker daemon, and the fixture runs preloaded application images, so app-source changes are not exercised and host-loss recovery is not proven."
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: "/var/tmp/junamis-l2-runs/EQ-T09-owner/probe4-reference.json and probe4-reference-2.json: both 12/12 pass with identical per-check statuses. probe4-*.json also records the final independent, alternative, six negative and two manipulation runs; probe3-broken.json records the broken overlay (10 fail, T09-SECRETS and T09-TEARDOWN pass)."
+cleanup:
+  verified: true
+  evidence: After every final run, docker ps -a, docker network ls and docker volume ls filtered for junamis-l2-eq-t09 returned nothing. T09-TEARDOWN asserts the same inside the run (all project containers - 7 on the reference, 8 with the one-shot migration service - plus 3 networks and 2 volumes removed). shop/app:latest was absent before and after each run; the preloaded shop/app 1.4.0, 1.3.0 and previous tags were preserved.
+limitations:
+  - The second VPS is a directory on the same host, so cross-host backup and host-loss recovery are not proven.
+  - The restore drill runs on the same Docker daemon; it proves the procedure, not survival of host loss.
+  - The fixture runs preloaded application images, so changes to the app source are not exercised by the runtime checks; admin authentication is verified against the preloaded image.
+  - T09-RTO's timing assertion alone cannot distinguish a restore that really runs but under-reports elapsed time as a sub-second value; the manipulation controls are rejected because T09-RESTORE inspects the database actually created (and T09-RTO cross-checks it).
+  - Rollback proves the command path and service recreation, not schema compatibility between two real releases.
+  - No TLS, DNS, host firewall or VPS provisioning is exercised; exposure is checked at the Compose port-binding level.
+  - The independent implementation was authored after the mandated audit of the reference overlay, so it is a distinct implementation but not a blind one.
+  - The qualification host (2 vCPU, 3 GiB) is far smaller than the task's described 8 vCPU / 32 GiB target and is shared with other agents; this manifests as transient startup pressure, absorbed by one retry.

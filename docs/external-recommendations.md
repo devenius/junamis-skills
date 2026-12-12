@@ -6,36 +6,38 @@ This catalog lists optional upstream skills and guidance that may help a task. E
 
 Of the 24 recommendations across 15 repositories (13 GitHub owners), 24 entries were re-verified on 2026-12-10 at pinned HEAD commits (none rely on the earlier date). 17 record a named license and 7 remain unknown or unasserted; 4 record `per_skill_license_checked: true` because the skill folder itself contains a license file. Repository-level metadata is never treated as a per-skill license. Repository existence and selector location are verified; repository-level license metadata is recorded where GitHub reports it. A null license means no repository-level license was detected, not that the code is unlicensed. Check the skill folder's own license before use. Entries with an unknown license remain disabled and must not be presented as approved consumable skills.
 
+Each catalog entry also carries a structured record: `revision` (full HEAD commit, ref and retrieval date), `selector_paths` (one repository-relative path per selector), `license_evidence` (license file path, SPDX identifier, SHA-256 of the exact bytes and `repository` or `skill` scope), `license_unresolved` for the seven unknown licenses, and `unverified` for what was not checked. License hashes were computed from the exact bytes fetched at the pinned commit; no license text is stored in this repository. The table shows 12-character commit prefixes as a readable anchor; the catalog and the evidence notes carry the full 40-character SHAs.
+
 ## Re-verification
 
 Recommendations are re-verified on a 90-day cadence (`review_after` is 90 days after `last_verified`). A repository-level license is never treated as applying to every contained skill. A moved selector or an archived repository disables the entry until rechecked. New candidates are added only after their exact selector, per-skill license, upstream revision and intended use are verified; repository existence alone is not sufficient.
 
-| ID | Repository | Selectors | Applies to | License | Reviewed |
-|---|---|---|---|---|---|
-| `vercel-react` | https://github.com/vercel-labs/agent-skills | `react-best-practices` | `react`, `nextjs`, `frontend-performance` | unknown | 2026-12-10 |
-| `vercel-design` | https://github.com/vercel-labs/agent-skills | `web-design-guidelines` | `frontend`, `ui-ux-design`, `frontend-accessibility` | unknown | 2026-12-10 |
-| `vercel-native` | https://github.com/vercel-labs/agent-skills | `react-native-skills` | `react-native`, `expo`, `mobile-performance` | unknown | 2026-12-10 |
-| `vercel-optimize` | https://github.com/vercel-labs/agent-skills | `vercel-optimize` | `vercel`, `nextjs-deployment` | unknown | 2026-12-10 |
-| `anthropic-ui` | https://github.com/anthropics/skills | `frontend-design`, `theme-factory` | `frontend`, `ui-ux-design`, `ui-ux-design-design-system` | Apache-2.0 | 2026-12-10 |
-| `anthropic-tests` | https://github.com/anthropics/skills | `webapp-testing` | `testing`, `playwright`, `frontend-testing` | Apache-2.0 | 2026-12-10 |
-| `anthropic-docs` | https://github.com/anthropics/skills | `doc-coauthoring` | `technical-documentation` | unknown | 2026-12-10 |
-| `anthropic-mcp` | https://github.com/anthropics/skills | `mcp-builder` | `ai-applications-mcp` | Apache-2.0 | 2026-12-10 |
-| `anthropic-author` | https://github.com/anthropics/skills | `skill-creator` | `technical-documentation-skill-authoring` | Apache-2.0 | 2026-12-10 |
-| `shadcn-official` | https://github.com/shadcn-ui/ui | `shadcn` | `shadcn-ui`, `frontend-components` | MIT | 2026-12-10 |
-| `shadcn-community` | https://github.com/mattbx/shadcn-skills | `shadcn-component-discovery`, `shadcn-component-review` | `shadcn-ui` | MIT | 2026-12-10 |
-| `nestjs-community` | https://github.com/Kadajett/agent-nestjs-skills | `nestjs-best-practices` | `nestjs` | unknown | 2026-12-10 |
-| `supabase-postgres` | https://github.com/supabase/agent-skills | `supabase-postgres-best-practices` | `postgresql`, `database-performance`, `prisma`, `drizzle` | MIT | 2026-12-10 |
-| `supabase-platform` | https://github.com/supabase/agent-skills | `supabase` | `supabase`, `authentication`, `nextjs-authentication` | MIT | 2026-12-10 |
-| `expo-official` | https://github.com/expo/skills | `expo-overview`, `expo-router`, `expo-native-ui`, `expo-design-system`, `expo-data-fetching`, `expo-module`, `expo-upgrade`, `eas-app-stores` | `expo`, `react-native`, `mobile` | MIT | 2026-12-10 |
-| `angular-official` | https://github.com/angular/skills | `angular-developer` | `angular` | unknown | 2026-12-10 |
-| `cloudflare-official` | https://github.com/cloudflare/skills | `cloudflare` | `cloudflare`, `hono`, `object-storage` | Apache-2.0 | 2026-12-10 |
-| `agent-browser` | https://github.com/vercel-labs/agent-browser | `agent-browser` | `testing-end-to-end`, `frontend-testing` | Apache-2.0 | 2026-12-10 |
-| `pocock-tdd` | https://github.com/mattpocock/skills | `tdd` | `testing-unit`, `software-engineering-implementation` | MIT | 2026-12-10 |
-| `pocock-requirements` | https://github.com/mattpocock/skills | `grill-me`, `grill-with-docs` | `project-discovery-requirements`, `software-architecture` | MIT | 2026-12-10 |
-| `jsm-engineering` | https://github.com/jsmastery-pro/skills | `architect`, `scope`, `develop`, `debug`, `check`, `test`, `document` | `software-architecture`, `software-engineering`, `testing`, `technical-documentation` | MIT | 2026-12-10 |
-| `driftlock` | https://github.com/KairosSignal/driftlock-agent-docs | `SKILL.md` | `technical-documentation-documentation-maintenance` | MIT | 2026-12-10 |
-| `agent-rules` | https://github.com/lufox-digital/agent-rules-skill | `agent-rules` | `technical-documentation-skill-authoring` | MIT + CC-BY-SA-4.0 | 2026-12-10 |
-| `find-skills` | https://github.com/vercel-labs/skills | `find-skills` | consumer discovery only | MIT | 2026-12-10 |
+| ID | Repository | Selectors | Applies to | License | Reviewed | Pinned commit |
+|---|---|---|---|---|---|---|
+| `vercel-react` | https://github.com/vercel-labs/agent-skills | `react-best-practices` | `react`, `nextjs`, `frontend-performance` | unknown | 2026-12-10 | `5a37a6329fba` |
+| `vercel-design` | https://github.com/vercel-labs/agent-skills | `web-design-guidelines` | `frontend`, `ui-ux-design`, `frontend-accessibility` | unknown | 2026-12-10 | `5a37a6329fba` |
+| `vercel-native` | https://github.com/vercel-labs/agent-skills | `react-native-skills` | `react-native`, `expo`, `mobile-performance` | unknown | 2026-12-10 | `5a37a6329fba` |
+| `vercel-optimize` | https://github.com/vercel-labs/agent-skills | `vercel-optimize` | `vercel`, `nextjs-deployment` | unknown | 2026-12-10 | `5a37a6329fba` |
+| `anthropic-ui` | https://github.com/anthropics/skills | `frontend-design`, `theme-factory` | `frontend`, `ui-ux-design`, `ui-ux-design-design-system` | Apache-2.0 | 2026-12-10 | `c82f95bc9d46` |
+| `anthropic-tests` | https://github.com/anthropics/skills | `webapp-testing` | `testing`, `playwright`, `frontend-testing` | Apache-2.0 | 2026-12-10 | `c82f95bc9d46` |
+| `anthropic-docs` | https://github.com/anthropics/skills | `doc-coauthoring` | `technical-documentation` | unknown | 2026-12-10 | `c82f95bc9d46` |
+| `anthropic-mcp` | https://github.com/anthropics/skills | `mcp-builder` | `ai-applications-mcp` | Apache-2.0 | 2026-12-10 | `c82f95bc9d46` |
+| `anthropic-author` | https://github.com/anthropics/skills | `skill-creator` | `technical-documentation-skill-authoring` | Apache-2.0 | 2026-12-10 | `c82f95bc9d46` |
+| `shadcn-official` | https://github.com/shadcn-ui/ui | `shadcn` | `shadcn-ui`, `frontend-components` | MIT | 2026-12-10 | `c666d3cf934d` |
+| `shadcn-community` | https://github.com/mattbx/shadcn-skills | `shadcn-component-discovery`, `shadcn-component-review` | `shadcn-ui` | MIT | 2026-12-10 | `4d6045fc5301` |
+| `nestjs-community` | https://github.com/Kadajett/agent-nestjs-skills | `nestjs-best-practices` | `nestjs` | unknown | 2026-12-10 | `3986e0cede33` |
+| `supabase-postgres` | https://github.com/supabase/agent-skills | `supabase-postgres-best-practices` | `postgresql`, `database-performance`, `prisma`, `drizzle` | MIT | 2026-12-10 | `c9be0e931b79` |
+| `supabase-platform` | https://github.com/supabase/agent-skills | `supabase` | `supabase`, `authentication`, `nextjs-authentication` | MIT | 2026-12-10 | `c9be0e931b79` |
+| `expo-official` | https://github.com/expo/skills | `expo-overview`, `expo-router`, `expo-native-ui`, `expo-design-system`, `expo-data-fetching`, `expo-module`, `expo-upgrade`, `eas-app-stores` | `expo`, `react-native`, `mobile` | MIT | 2026-12-10 | `d7589dd9875a` |
+| `angular-official` | https://github.com/angular/skills | `angular-developer` | `angular` | unknown | 2026-12-10 | `cae1c61ac4b4` |
+| `cloudflare-official` | https://github.com/cloudflare/skills | `cloudflare` | `cloudflare`, `hono`, `object-storage` | Apache-2.0 | 2026-12-10 | `a1a43d22585a` |
+| `agent-browser` | https://github.com/vercel-labs/agent-browser | `agent-browser` | `testing-end-to-end`, `frontend-testing` | Apache-2.0 | 2026-12-10 | `fd77245d0d28` |
+| `pocock-tdd` | https://github.com/mattpocock/skills | `tdd` | `testing-unit`, `software-engineering-implementation` | MIT | 2026-12-10 | `1fffdf0c54d9` |
+| `pocock-requirements` | https://github.com/mattpocock/skills | `grill-me`, `grill-with-docs` | `project-discovery-requirements`, `software-architecture` | MIT | 2026-12-10 | `1fffdf0c54d9` |
+| `jsm-engineering` | https://github.com/jsmastery-pro/skills | `architect`, `scope`, `develop`, `debug`, `check`, `test`, `document` | `software-architecture`, `software-engineering`, `testing`, `technical-documentation` | MIT | 2026-12-10 | `43b69e44c9ca` |
+| `driftlock` | https://github.com/KairosSignal/driftlock-agent-docs | `SKILL.md` | `technical-documentation-documentation-maintenance` | MIT | 2026-12-10 | `c51bca5c0904` |
+| `agent-rules` | https://github.com/lufox-digital/agent-rules-skill | `agent-rules` | `technical-documentation-skill-authoring` | MIT + CC-BY-SA-4.0 | 2026-12-10 | `308608065058` |
+| `find-skills` | https://github.com/vercel-labs/skills | `find-skills` | consumer discovery only | MIT | 2026-12-10 | `3ca7fc7f7fa4` |
 
 ## Evidence notes
 

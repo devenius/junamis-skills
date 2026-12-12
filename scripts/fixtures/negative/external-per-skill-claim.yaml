@@ -1,0 +1,32 @@
+schema_version: 1
+external_skills:
+  - id: anthropic-ui
+    repository: https://github.com/anthropics/skills
+    repository_group: anthropics-skills
+    selectors:
+      - frontend-design
+    selector_paths:
+      - name: frontend-design
+        path: skills/frontend-design
+        tree: cccccccccccccccccccccccccccccccccccccccc
+    selector_status: verified-upstream
+    applies_to:
+      - frontend
+    rationale: Negative fixture for an unbacked per-skill license claim.
+    evidence: Negative fixture only; the recorded evidence is repository-scoped.
+    reviewed_at: 2026-12-10
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
+    license: Apache-2.0
+    license_scope: skill
+    per_skill_license_checked: true
+    license_evidence:
+      - path: LICENSE
+        spdx: Apache-2.0
+        scope: repository
+    revision:
+      commit: c82f95bc9d46711013adb11f692bcd915f559ce0
+      ref: HEAD
+      retrieved_at: 2026-12-10
+    compatibility: null
+    enabled: false

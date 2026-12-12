@@ -36,7 +36,8 @@ test('aliases cover 28 retired/renamed IDs without duplicating active IDs', () =
 });
 
 test('external recommendations are disabled and reference known IDs', () => {
-  assert.equal(external.external_skills.length, 24);
+  assert.ok(external.external_skills.length > 0, 'the external catalog is empty');
+  assert.equal(new Set(external.external_skills.map(e => e.id)).size, external.external_skills.length, 'external IDs are not unique');
   const ids = new Set(catalog.skills.map(e => e.id));
   for (const e of external.external_skills) {
     assert.equal(e.enabled, false, e.id);
@@ -269,6 +270,94 @@ test('integration: external validator rejects a review_after that is not 90 days
   const result = runValidator(dir, 'validate-external.mjs');
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /exactly 90 days/);
+});
+
+function useExternalFixture(dir, fixture) {
+  fs.copyFileSync(path.join(root, 'scripts', 'fixtures', 'negative', fixture), path.join(dir, 'catalog', 'external-skills.yaml'));
+}
+
+test('integration: external validator rejects a malformed revision', () => {
+  const dir = tempRepo();
+  useExternalFixture(dir, 'external-bad-revision.yaml');
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /revision.*commit/i);
+});
+
+test('integration: external validator rejects selector_paths that do not match selectors', () => {
+  const dir = tempRepo();
+  useExternalFixture(dir, 'external-selector-paths-mismatch.yaml');
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /selector_paths names must equal selectors/);
+});
+
+test('integration: external validator rejects a per-skill claim without skill-scope evidence', () => {
+  const dir = tempRepo();
+  useExternalFixture(dir, 'external-per-skill-claim.yaml');
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /per_skill_license_checked requires license_evidence with scope skill/);
+});
+
+test('integration: external validator rejects a null license without license_unresolved', () => {
+  const dir = tempRepo();
+  useExternalFixture(dir, 'external-null-license.yaml');
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /null license requires license_unresolved/);
+});
+
+test('integration: external validator detects docs drift in the license column', () => {
+  const dir = tempRepo();
+  const docsFile = path.join(dir, 'docs', 'external-recommendations.md');
+  const catalogFile = path.join(dir, 'catalog', 'external-skills.yaml');
+  const data = YAML.parse(fs.readFileSync(catalogFile, 'utf8'));
+  const first = data.external_skills[0];
+  const expected = typeof first.license === 'string' && first.license.trim() && !/^(noassertion|unknown)$/i.test(first.license.trim()) ? first.license.trim() : 'unknown';
+  const wrong = expected.toLowerCase() === 'mit' ? 'Apache-2.0' : 'MIT';
+  const lines = fs.readFileSync(docsFile, 'utf8').split('\n');
+  const headerIndex = lines.findIndex(line => /^\|\s*ID\s*\|/i.test(line.trim()));
+  assert.ok(headerIndex >= 0, 'docs table header not found');
+  const header = lines[headerIndex].split('|').map(c => c.trim().toLowerCase());
+  const idIndex = header.indexOf('id');
+  const licenseIndex = header.indexOf('license');
+  assert.ok(idIndex >= 0 && licenseIndex >= 0, 'docs table has no ID or License column');
+  const index = lines.findIndex((line, i) => i > headerIndex && line.trim().startsWith('|') && line.split('|').map(c => c.trim())[idIndex]?.replace(/`/g, '') === first.id);
+  assert.ok(index >= 0, `docs table row for ${first.id} not found`);
+  const cells = lines[index].split('|');
+  cells[licenseIndex] = ` ${wrong} `;
+  lines[index] = cells.join('|');
+  fs.writeFileSync(docsFile, lines.join('\n'));
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, new RegExp(first.id));
+  assert.match(result.stderr, /license/);
+  assert.match(result.stderr, /docs\/external-recommendations\.md/);
+});
+
+test('integration: external validator detects a pinned commit missing from the docs', () => {
+  const dir = tempRepo();
+  const catalogFile = path.join(dir, 'catalog', 'external-skills.yaml');
+  const data = YAML.parse(fs.readFileSync(catalogFile, 'utf8'));
+  const commit = 'f'.repeat(40);
+  data.external_skills[0].revision = { commit, retrieved_at: '2026-12-10' };
+  fs.writeFileSync(catalogFile, YAML.stringify(data, { lineWidth: 0 }));
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, new RegExp(commit));
+  assert.match(result.stderr, /docs\/external-recommendations\.md/);
+});
+
+test('integration: external validator detects a catalog ID missing from the docs', () => {
+  const dir = tempRepo();
+  const catalogFile = path.join(dir, 'catalog', 'external-skills.yaml');
+  const data = YAML.parse(fs.readFileSync(catalogFile, 'utf8'));
+  data.external_skills.push({ ...JSON.parse(JSON.stringify(data.external_skills[0])), id: 'docs-drift-fixture' });
+  fs.writeFileSync(catalogFile, YAML.stringify(data, { lineWidth: 0 }));
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /missing external ID docs-drift-fixture/);
 });
 
 test('L1 manifest: requires must be a list of command names', () => {

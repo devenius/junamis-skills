@@ -12,6 +12,16 @@ external_skills:
     rationale: Official Vercel React guidance for component and performance work.
     license: null
     evidence: "Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/react-best-practices/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; the README prose says MIT but GitHub metadata reports no license. Per-skill license not verified; treat as unknown."
+    revision: {commit: 5a37a6329fbad3666c3207392a6a7c0110e92efb, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: react-best-practices, path: skills/react-best-practices}
+    license_unresolved:
+      reason: "No LICENSE/COPYING/NOTICE at the repository root or in the selector; README prose claims MIT but GitHub metadata reports no license."
+      next_action: "Recheck at the next 90-day review; keep disabled and do not present as consumable."
+      checked_at: 2026-12-10
+    unverified:
+      - "No license file found; license remains unknown."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-agent-skills
@@ -33,6 +43,16 @@ external_skills:
     rationale: Official Vercel web design guidance for interface reviews.
     license: null
     evidence: "Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/web-design-guidelines/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; README prose says MIT, GitHub metadata reports none. Per-skill license not verified."
+    revision: {commit: 5a37a6329fbad3666c3207392a6a7c0110e92efb, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: web-design-guidelines, path: skills/web-design-guidelines}
+    license_unresolved:
+      reason: "No LICENSE/COPYING/NOTICE at the repository root or in the selector; README prose claims MIT but GitHub metadata reports no license."
+      next_action: "Recheck at the next 90-day review; keep disabled and do not present as consumable."
+      checked_at: 2026-12-10
+    unverified:
+      - "No license file found; license remains unknown."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-agent-skills
@@ -54,6 +74,16 @@ external_skills:
     rationale: Official Vercel React Native guidance.
     license: null
     evidence: "Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/react-native-skills/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; README prose says MIT, GitHub metadata reports none. Per-skill license not verified."
+    revision: {commit: 5a37a6329fbad3666c3207392a6a7c0110e92efb, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: react-native-skills, path: skills/react-native-skills}
+    license_unresolved:
+      reason: "No LICENSE/COPYING/NOTICE at the repository root or in the selector; README prose claims MIT but GitHub metadata reports no license."
+      next_action: "Recheck at the next 90-day review; keep disabled and do not present as consumable."
+      checked_at: 2026-12-10
+    unverified:
+      - "No license file found; license remains unknown."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-agent-skills
@@ -74,6 +104,16 @@ external_skills:
     rationale: Official Vercel optimization guidance.
     license: null
     evidence: "Checked 2026-12-10 at HEAD 5a37a6329fbad3666c3207392a6a7c0110e92efb: repository exists and is not archived; selector skills/vercel-optimize/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector directory or at the repository root; README prose says MIT, GitHub metadata reports none. Per-skill license not verified."
+    revision: {commit: 5a37a6329fbad3666c3207392a6a7c0110e92efb, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: vercel-optimize, path: skills/vercel-optimize}
+    license_unresolved:
+      reason: "No LICENSE/COPYING/NOTICE at the repository root or in the selector; README prose claims MIT but GitHub metadata reports no license."
+      next_action: "Recheck at the next 90-day review; keep disabled and do not present as consumable."
+      checked_at: 2026-12-10
+    unverified:
+      - "No license file found; license remains unknown."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-agent-skills
@@ -96,6 +136,15 @@ external_skills:
     rationale: Anthropic frontend design and theme guidance.
     license: Apache-2.0
     evidence: "Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selectors frontend-design and theme-factory both have SKILL.md. Per-skill LICENSE.txt files found: skills/frontend-design/LICENSE.txt (Apache-2.0) and skills/theme-factory/LICENSE.txt (Apache-2.0, Copyright 2026 Anthropic, PBC). No repository-root license."
+    revision: {commit: c82f95bc9d46711013adb11f692bcd915f559ce0, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: frontend-design, path: skills/frontend-design}
+      - {name: theme-factory, path: skills/theme-factory}
+    license_evidence:
+      - {path: skills/frontend-design/LICENSE.txt, spdx: Apache-2.0, sha256: 0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594, scope: skill}
+      - {path: skills/theme-factory/LICENSE.txt, spdx: Apache-2.0, sha256: bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362, scope: skill}
+    unverified:
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: anthropics-skills
@@ -117,6 +166,13 @@ external_skills:
     rationale: Anthropic browser-based web app testing guidance.
     license: Apache-2.0
     evidence: "Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector webapp-testing/SKILL.md found. Per-skill LICENSE.txt at skills/webapp-testing/LICENSE.txt (Apache-2.0, Copyright 2026 Anthropic, PBC). No repository-root license."
+    revision: {commit: c82f95bc9d46711013adb11f692bcd915f559ce0, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: webapp-testing, path: skills/webapp-testing}
+    license_evidence:
+      - {path: skills/webapp-testing/LICENSE.txt, spdx: Apache-2.0, sha256: bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362, scope: skill}
+    unverified:
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: anthropics-skills
@@ -136,6 +192,16 @@ external_skills:
     rationale: Anthropic document co-authoring guidance.
     license: null
     evidence: "Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector doc-coauthoring/SKILL.md found. No LICENSE/COPYING/NOTICE in the selector tree and no repository-root license; GitHub metadata reports none. Per-skill license unresolved; treat as unknown."
+    revision: {commit: c82f95bc9d46711013adb11f692bcd915f559ce0, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: doc-coauthoring, path: skills/doc-coauthoring}
+    license_unresolved:
+      reason: "No LICENSE/COPYING/NOTICE in the selector tree and no repository-root license; GitHub metadata reports none."
+      next_action: "Recheck at the next 90-day review; keep disabled and do not present as consumable."
+      checked_at: 2026-12-10
+    unverified:
+      - "No license file found; license remains unknown."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: anthropics-skills
@@ -155,6 +221,13 @@ external_skills:
     rationale: Anthropic MCP server building guidance.
     license: Apache-2.0
     evidence: "Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector mcp-builder/SKILL.md found. Per-skill LICENSE.txt at skills/mcp-builder/LICENSE.txt (Apache-2.0). No repository-root license."
+    revision: {commit: c82f95bc9d46711013adb11f692bcd915f559ce0, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: mcp-builder, path: skills/mcp-builder}
+    license_evidence:
+      - {path: skills/mcp-builder/LICENSE.txt, spdx: Apache-2.0, sha256: bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362, scope: skill}
+    unverified:
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: anthropics-skills
@@ -174,6 +247,13 @@ external_skills:
     rationale: Anthropic skill authoring guidance.
     license: Apache-2.0
     evidence: "Checked 2026-12-10 at HEAD c82f95bc9d46711013adb11f692bcd915f559ce0: repository exists and is not archived; selector skill-creator/SKILL.md found. Per-skill LICENSE.txt at skills/skill-creator/LICENSE.txt (Apache-2.0). No repository-root license."
+    revision: {commit: c82f95bc9d46711013adb11f692bcd915f559ce0, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: skill-creator, path: skills/skill-creator}
+    license_evidence:
+      - {path: skills/skill-creator/LICENSE.txt, spdx: Apache-2.0, sha256: bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362, scope: skill}
+    unverified:
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: anthropics-skills
@@ -194,6 +274,14 @@ external_skills:
     rationale: Official shadcn/ui component guidance.
     license: MIT
     evidence: "Checked 2026-12-10 at HEAD c666d3cf934de461faf5ebfb24717cf06ab3bbd5: repository exists and is not archived; selector skills/shadcn/SKILL.md found. Repository root LICENSE.md is MIT (Copyright (c) 2023 shadcn); the selector subtree has no license file, so scope is repository, not per-skill."
+    revision: {commit: c666d3cf934de461faf5ebfb24717cf06ab3bbd5, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: shadcn, path: skills/shadcn}
+    license_evidence:
+      - {path: LICENSE.md, spdx: MIT, sha256: 1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector tree has no license file."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: shadcn-ui-ui
@@ -214,6 +302,15 @@ external_skills:
     rationale: Community shadcn component discovery and review guidance.
     license: MIT
     evidence: "Checked 2026-12-10 at HEAD 4d6045fc5301b796353e90438a55e8293a55b04a: repository exists and is not archived; both selectors have SKILL.md. Repository root LICENSE is MIT; neither selector directory contains a license file, so scope is repository."
+    revision: {commit: 4d6045fc5301b796353e90438a55e8293a55b04a, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: shadcn-component-discovery, path: skills/shadcn-component-discovery}
+      - {name: shadcn-component-review, path: skills/shadcn-component-review}
+    license_evidence:
+      - {path: LICENSE, spdx: MIT, sha256: 06dcddbb6908a0c6dd4a9e8ec822eea41d5a460a53089fecccc8a68049e99241, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector trees have no license file."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: mattbx-shadcn-skills
@@ -233,6 +330,16 @@ external_skills:
     rationale: Community NestJS best-practice guidance.
     license: null
     evidence: "Checked 2026-12-10 at HEAD 3986e0cede33958e000f959031cbee0cd83c2941: repository exists and is not archived; selector skills/nestjs-best-practices/SKILL.md found. No LICENSE/COPYING/NOTICE at the repository root or in the selector; GitHub metadata reports none. SKILL.md frontmatter declares MIT but no license file exists, so the status is unknown."
+    revision: {commit: 3986e0cede33958e000f959031cbee0cd83c2941, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: nestjs-best-practices, path: skills/nestjs-best-practices}
+    license_unresolved:
+      reason: "No LICENSE/COPYING/NOTICE at the repository root or in the selector; SKILL.md frontmatter declares MIT but no license file exists."
+      next_action: "Recheck at the next 90-day review; keep disabled and do not present as consumable."
+      checked_at: 2026-12-10
+    unverified:
+      - "No license file found; the frontmatter claim is not license evidence."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: kadajett-agent-nestjs-skills
@@ -255,6 +362,14 @@ external_skills:
     rationale: Supabase PostgreSQL optimization guidance.
     license: MIT
     evidence: "Checked 2026-12-10 at HEAD c9be0e931b7930f7d02126d04774d904c381e7d7: repository exists and is not archived; selector skills/supabase-postgres-best-practices/SKILL.md found. Repository root LICENSE is MIT (Copyright (c) 2026 Supabase); no license file in the selector directory."
+    revision: {commit: c9be0e931b7930f7d02126d04774d904c381e7d7, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: supabase-postgres-best-practices, path: skills/supabase-postgres-best-practices}
+    license_evidence:
+      - {path: LICENSE, spdx: MIT, sha256: b65e575eb4f04a13c187d64e958321298e2ab84d67aa8428819f362056ba292c, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector tree has no license file."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: supabase-agent-skills
@@ -276,6 +391,14 @@ external_skills:
     rationale: Supabase platform guidance.
     license: MIT
     evidence: "Checked 2026-12-10 at HEAD c9be0e931b7930f7d02126d04774d904c381e7d7: repository exists and is not archived; selector skills/supabase/SKILL.md found. Repository root LICENSE is MIT; no license file in the selector directory."
+    revision: {commit: c9be0e931b7930f7d02126d04774d904c381e7d7, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: supabase, path: skills/supabase}
+    license_evidence:
+      - {path: LICENSE, spdx: MIT, sha256: b65e575eb4f04a13c187d64e958321298e2ab84d67aa8428819f362056ba292c, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector tree has no license file."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: supabase-agent-skills
@@ -304,6 +427,21 @@ external_skills:
     rationale: Official Expo application guidance.
     license: MIT
     evidence: "Checked 2026-12-10 at HEAD d7589dd9875ad491421babcd1cc530a330cee9d4: repository exists and is not archived; all eight selectors have SKILL.md. Repository root LICENSE is MIT (650 Industries); plugins/expo/LICENSE is the same blob. No license file inside any selector directory, so scope is repository."
+    revision: {commit: d7589dd9875ad491421babcd1cc530a330cee9d4, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: expo-overview, path: plugins/expo/skills/expo-overview}
+      - {name: expo-router, path: plugins/expo/skills/expo-router}
+      - {name: expo-native-ui, path: plugins/expo/skills/expo-native-ui}
+      - {name: expo-design-system, path: plugins/expo/skills/expo-design-system}
+      - {name: expo-data-fetching, path: plugins/expo/skills/expo-data-fetching}
+      - {name: expo-module, path: plugins/expo/skills/expo-module}
+      - {name: expo-upgrade, path: plugins/expo/skills/expo-upgrade}
+      - {name: eas-app-stores, path: plugins/expo/skills/eas-app-stores}
+    license_evidence:
+      - {path: LICENSE, spdx: MIT, sha256: 49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector directories have no license file."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: expo-skills
@@ -323,6 +461,16 @@ external_skills:
     rationale: Official Angular skill repository; selectors require discovery.
     license: null
     evidence: "Checked 2026-12-10 at HEAD cae1c61ac4b40ff239c0fbda072fb5af00c5ce0f: repository exists and is not archived; selector angular-developer/SKILL.md found. No LICENSE/COPYING/NOTICE anywhere in the repository and the README contains no license statement; GitHub metadata reports none. Status unknown."
+    revision: {commit: cae1c61ac4b40ff239c0fbda072fb5af00c5ce0f, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: angular-developer, path: angular-developer}
+    license_unresolved:
+      reason: "No LICENSE/COPYING/NOTICE anywhere in the repository and the README has no license statement; GitHub metadata reports none."
+      next_action: "Recheck at the next 90-day review; keep disabled and do not present as consumable."
+      checked_at: 2026-12-10
+    unverified:
+      - "No license file found; license remains unknown."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: angular-skills
@@ -344,6 +492,14 @@ external_skills:
     rationale: Official Cloudflare platform guidance.
     license: Apache-2.0
     evidence: "Checked 2026-12-10 at HEAD a1a43d22585ad23bc4e51dc45dd70be030315939: repository exists and is not archived; selector skills/cloudflare/SKILL.md found. Repository root LICENSE is Apache-2.0; the selector directory has no license file."
+    revision: {commit: a1a43d22585ad23bc4e51dc45dd70be030315939, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: cloudflare, path: skills/cloudflare}
+    license_evidence:
+      - {path: LICENSE, spdx: Apache-2.0, sha256: 58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector tree has no license file."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: cloudflare-skills
@@ -364,6 +520,14 @@ external_skills:
     rationale: Browser automation for verification tasks.
     license: Apache-2.0
     evidence: "Checked 2026-12-10 at HEAD fd77245d0d287c96cf6810a1ef0baa41d11cf9bb: repository exists and is not archived; selector skills/agent-browser/SKILL.md found. Repository root LICENSE is Apache-2.0 (Copyright 2025 Vercel Inc.); the selector directory has no license file, so the scope is repository, not per-skill."
+    revision: {commit: fd77245d0d287c96cf6810a1ef0baa41d11cf9bb, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: agent-browser, path: skills/agent-browser}
+    license_evidence:
+      - {path: LICENSE, spdx: Apache-2.0, sha256: 014bb31e83d5c2e76aea1cc6e82217346ab41362f32cb355ad0f5c10aa0aeaff, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector tree has no license file."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-agent-browser
@@ -384,6 +548,14 @@ external_skills:
     rationale: Test-driven development workflow.
     license: MIT
     evidence: "Checked 2026-12-10 at HEAD 1fffdf0c54d934d4cde43044cdf7477ec5284dfd: repository exists and is not archived; selector skills/engineering/tdd/SKILL.md found. Repository root LICENSE is MIT; no license file in the selector directory."
+    revision: {commit: 1fffdf0c54d934d4cde43044cdf7477ec5284dfd, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: tdd, path: skills/engineering/tdd}
+    license_evidence:
+      - {path: LICENSE, spdx: MIT, sha256: 0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector tree has no license file."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: mattpocock-skills
@@ -405,6 +577,15 @@ external_skills:
     rationale: Requirements interrogation and design stress-testing.
     license: MIT
     evidence: "Checked 2026-12-10 at HEAD 1fffdf0c54d934d4cde43044cdf7477ec5284dfd: repository exists and is not archived; selectors skills/productivity/grill-me/SKILL.md and skills/engineering/grill-with-docs/SKILL.md found. Repository root LICENSE is MIT; no license file in either selector directory."
+    revision: {commit: 1fffdf0c54d934d4cde43044cdf7477ec5284dfd, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: grill-me, path: skills/productivity/grill-me}
+      - {name: grill-with-docs, path: skills/engineering/grill-with-docs}
+    license_evidence:
+      - {path: LICENSE, spdx: MIT, sha256: 0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector trees have no license file."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: mattpocock-skills
@@ -433,6 +614,20 @@ external_skills:
     rationale: General engineering workflow guidance.
     license: MIT
     evidence: "Checked 2026-12-10 at HEAD 43b69e44c9ca905fe3a3418ccdf4102255e20d40: repository exists and is not archived; all seven selectors have SKILL.md. Repository root LICENSE is MIT; no license file inside any selector directory."
+    revision: {commit: 43b69e44c9ca905fe3a3418ccdf4102255e20d40, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: architect, path: skills/architect}
+      - {name: scope, path: skills/scope}
+      - {name: develop, path: skills/develop}
+      - {name: debug, path: skills/debug}
+      - {name: check, path: skills/check}
+      - {name: test, path: skills/test}
+      - {name: document, path: skills/document}
+    license_evidence:
+      - {path: LICENSE, spdx: MIT, sha256: d8a7353e74d11693ea2ee5f0f2e131212497b17c6828800f704f303ab1366df6, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector directories have no license file."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: jsmastery-pro-skills
@@ -452,6 +647,14 @@ external_skills:
     rationale: Documentation drift tracking.
     license: MIT
     evidence: "Checked 2026-12-10 at HEAD c51bca5c0904e0b0f8bd38e86430f4c9214e3678: repository exists and is not archived; SKILL.md at the repository root. Root LICENSE is MIT; the skill directory is the repository root, so there is no separate skill-scoped license."
+    revision: {commit: c51bca5c0904e0b0f8bd38e86430f4c9214e3678, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: SKILL.md, path: .}
+    license_evidence:
+      - {path: LICENSE, spdx: MIT, sha256: f7e690921e324c0200180006d02927408932734c96be6ba6c6608c6ab7c96559, scope: repository}
+    unverified:
+      - "Per-skill license not separately checked; the selector is the repository root."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: kairossignal-driftlock-agent-docs
@@ -471,6 +674,16 @@ external_skills:
     rationale: Project instruction rule generation and validation.
     license: MIT + CC-BY-SA-4.0
     evidence: "Checked 2026-12-10 at HEAD 308608065058dd9b7ff51bd5f18d787f648721e5: repository exists and is not archived; selector skills/agent-rules/SKILL.md found. Split licensing per the README: code (scripts, workflows, configs) is MIT (LICENSE-MIT) and content (skill definitions, docs, references) is CC-BY-SA-4.0 (LICENSE-CC-BY-SA-4.0). No license file inside the selector; GitHub reports NOASSERTION because of the split."
+    revision: {commit: 308608065058dd9b7ff51bd5f18d787f648721e5, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: agent-rules, path: skills/agent-rules}
+    license_evidence:
+      - {path: LICENSE-MIT, spdx: MIT, sha256: a92bf438b7c16b795634d3639382d766cf600bc47e964d1581d531ef3c588533, scope: repository}
+      - {path: LICENSE-CC-BY-SA-4.0, spdx: CC-BY-SA-4.0, sha256: c970c58a1895af673767d7b876e83d7dcea72ffa59f68469ab3137e72349908d, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector tree has no license file."
+      - "Application of the split license to selector content not independently verified."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: lufox-digital-agent-rules-skill
@@ -489,6 +702,14 @@ external_skills:
     rationale: Consumer-side skill discovery only; not a skill extension.
     license: MIT
     evidence: "Checked 2026-12-10 at HEAD 3ca7fc7f7fa409bd3039258f06d2f0747e0dc4c5: repository exists and is not archived; selector skills/find-skills/SKILL.md found. Repository root LICENSE is MIT (Copyright (c) 2026 Vercel, Inc.); no license file in the selector directory. ThirdPartyNoticeText.txt covers third-party components only."
+    revision: {commit: 3ca7fc7f7fa409bd3039258f06d2f0747e0dc4c5, ref: HEAD, retrieved_at: 2026-12-10}
+    selector_paths:
+      - {name: find-skills, path: skills/find-skills}
+    license_evidence:
+      - {path: LICENSE, spdx: MIT, sha256: 661142e53c313d2bb5e1b055f5c0a39001450ff1b5e27b89dc4bc7de9a6352ca, scope: repository}
+    unverified:
+      - "Per-skill license not checked; selector tree has no license file."
+      - "Compatibility and behavior not checked."
     reviewed_at: 2026-12-10
     compatibility: null
     repository_group: vercel-labs-skills

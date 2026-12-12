@@ -30,7 +30,60 @@
           "per_skill_license_checked": { "type": "boolean" },
           "overlap_with_first_party": { "type": ["string", "null"] },
           "compatibility": { "type": ["string", "null"] },
-          "enabled": { "const": false }
+          "enabled": { "const": false },
+          "revision": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["commit", "retrieved_at"],
+            "properties": {
+              "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+              "ref": { "type": "string", "minLength": 1 },
+              "retrieved_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+            }
+          },
+          "selector_paths": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "path"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "path": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$" },
+                "tree": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+              }
+            }
+          },
+          "license_evidence": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path", "spdx"],
+              "properties": {
+                "path": { "type": "string", "minLength": 1 },
+                "spdx": { "type": "string", "minLength": 1 },
+                "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "scope": { "enum": ["repository", "skill"] }
+              }
+            }
+          },
+          "license_unresolved": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["reason", "next_action", "checked_at"],
+            "properties": {
+              "reason": { "type": "string", "minLength": 10 },
+              "next_action": { "type": "string", "minLength": 10 },
+              "checked_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+            }
+          },
+          "unverified": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 10 }
+          }
         }
       }
     }

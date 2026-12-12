@@ -32,7 +32,8 @@
     "check:secrets": "node scripts/check-secrets.mjs",
     "eval:l1": "node scripts/evaluation/l1-run.mjs",
     "eval:l2": "node scripts/evaluation/l2-experiment.mjs",
-    "eval:l2-harness": "node scripts/evaluation/harness/l2-harness.mjs"
+    "eval:l2-harness": "node scripts/evaluation/harness/l2-harness.mjs",
+    "eval:l2-tools": "node scripts/evaluation/l2/l2-tools.mjs"
   },
   "devDependencies": {
     "ajv": "8.17.1",

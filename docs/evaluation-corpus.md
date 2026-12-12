@@ -84,6 +84,19 @@ Fixtures are synthetic, use clearly fake credentials and contain no private appl
 - Full framework behavior, production scale, real providers and browser or screen-reader behavior are not exercised where the fixture documents a reduction.
 - Some checks are controls or baseline guards rather than discriminators: `T01-BUILD`, `T01-PRICE`, `T01-SECRET`, `T02-MIGRATE-EMPTY`, `T02-NO-FLOAT`, `T02-NO-UNSAFE-RAW`, `T04-NO-DIRECT`, `T05-E2E` (strengthened where possible), `T06-BUILD`, `T09-SECRETS`, `T09-TEARDOWN`, `T10-BUG-FAIL`, `T11-TEST`, `T11-AXE`, `T11-ARIA`, `T12-SYNTAX` and `T12-SHELLCHECK` are expected to pass in both overlays, or are weak non-discriminators. They detect a broken harness, a baseline guard or a suite that cannot fail, not a better answer, and are excluded from discrimination claims. A check that unexpectedly passes in the broken overlay during a run is reported and investigated rather than counted as a win. Each task rubric's notes record the notable controls.
 
+## Measurement tooling
+
+`scripts/evaluation/l2/` is deterministic, model-free tooling for the experiment lifecycle:
+
+- `freeze` canonicalizes and hashes an experiment definition;
+- `randomize` produces a seeded run order and condition order;
+- `blind` strips condition/model metadata, assigns neutral packet IDs, writes a `0600` private key and reports potential leaks;
+- `validate-record` enforces the run-record contract;
+- `ledger` reserves worst-case budget and reconciles only against measured usage;
+- `analyze` performs task-level paired analysis with seeded bootstrap intervals, exact sign and Wilcoxon tests, effect size, judge agreement and per-condition ceiling reporting in JSON.
+
+It never calls a model, holds no provider configuration and is not part of `pnpm check`'s model path. Model execution and judging remain the responsibility of the consuming evaluation project. See `scripts/evaluation/l2/README.md`.
+
 ## Change control
 
 One owner per file during a batch. Shared files (`generic.yaml`, `index.yaml`, this document, the harness core) belong to the integration owner. Rubric changes are versioned; check IDs and severities must match the task rubric exactly.

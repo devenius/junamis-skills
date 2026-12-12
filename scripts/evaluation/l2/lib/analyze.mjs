@@ -107,7 +107,7 @@ export function taskMeans(records, options = {}) {
   const excludedRuns = [];
   const invalidRuns = [];
 
-  for (const record of records ?? []) {
+  for (const [recordIndex, record] of (records ?? []).entries()) {
     const taskId = String(record.task_id);
     const condition = String(record.condition_code);
     const runId = record.run_id ?? null;
@@ -129,8 +129,13 @@ export function taskMeans(records, options = {}) {
     }
 
     const invalidReasons = [];
-    if (record.exit_status != null && invalidStatuses.has(normalizeStatus(record.exit_status))) {
+    // Any non-ok exit status is invalid for the primary analysis. `invalidStatuses`
+    // still governs check-level statuses below.
+    if (record.exit_status != null && normalizeStatus(record.exit_status) !== 'ok') {
       invalidReasons.push(`exit_status ${record.exit_status}`);
+    }
+    if ((record.judges ?? []).length > 2 && !record.adjudication) {
+      invalidReasons.push('more than two judges without adjudication');
     }
 
     const judgeTotals = [];
@@ -187,6 +192,7 @@ export function taskMeans(records, options = {}) {
 
     if (invalidReasons.length) {
       invalidRuns.push({
+        record_index: recordIndex,
         run_id: runId,
         task_id: taskId,
         condition_code: condition,
@@ -1079,8 +1085,9 @@ export function analyzeExperiment(records, options = {}) {
   }
 
   const validTaskIds = new Set(table.tasks.filter((task) => !task.invalid).map((task) => task.task_id));
+  const invalidRunIndexes = new Set(table.invalid_runs.map((run) => run.record_index));
   const validRecords = (records ?? []).filter(
-    (record) => record.exclusion == null && validTaskIds.has(String(record.task_id))
+    (record, index) => record.exclusion == null && validTaskIds.has(String(record.task_id)) && !invalidRunIndexes.has(index)
   );
   const agreement = judgeAgreement(validRecords);
   const criterionMax = options.criterionMax ??
@@ -1126,7 +1133,7 @@ export function analyzeExperiment(records, options = {}) {
   const ciText = ci.low == null
     ? 'CI not reported'
     : `${Math.round((1 - alpha) * 100)}% CI ${formatNumber(ci.low)} to ${formatNumber(ci.high)}`;
-  const claim = `Observed on ${paired.length} tasks${context}: mean paired difference ${formatNumber(summary.mean)} (${ciText}); ${sign.positive} favour ${treatment ?? 'treatment'}, ${sign.negative} favour ${baseline}, ${sign.zero} tie.${inconclusiveReason ? ` Inconclusive: ${inconclusiveReason}.` : ''} This is observed, not verified.`;
+  const claim = `Observed on ${paired.length} task${paired.length === 1 ? '' : 's'}${context}: mean paired difference ${formatNumber(summary.mean)} (${ciText}); ${sign.positive} favour ${treatment ?? 'treatment'}, ${sign.negative} favour ${baseline}, ${sign.zero} tie.${inconclusiveReason ? ` Inconclusive: ${inconclusiveReason}.` : ''} This is observed, not verified.`;
 
   return {
     baseline,
@@ -1168,7 +1175,7 @@ export function analyzeExperiment(records, options = {}) {
 /** Compact Markdown rendering of an `analyzeExperiment` result. */
 export function markdown(result) {
   const lines = [];
-  lines.push('## L2 analysis (observed, not verified)');
+  lines.push(`## L2 analysis (${result.status === 'inconclusive' ? 'INCONCLUSIVE' : 'observed, not verified'})`);
   lines.push('');
   lines.push(`- Status: ${result.status === 'inconclusive' ? `INCONCLUSIVE (${result.inconclusive_reason})` : 'observed'}`);
   lines.push(`- Tasks: ${result.task_count} (minimum ${result.min_tasks})`);

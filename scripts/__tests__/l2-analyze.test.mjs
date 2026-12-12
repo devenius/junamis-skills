@@ -527,6 +527,31 @@ test('analyzeExperiment assembles the report and its claim names the task count'
   assert.equal(defaults.treatment, 'B');
 });
 
+test('invalid runs are excluded from secondary agreement and ceiling analyses', () => {
+  const scored = (condition, total) => ({
+    ...run('T1', condition, [total, total]),
+    judges: [
+      { judge_id: 'J1', scores: { C1: 2 }, total },
+      { judge_id: 'J2', scores: { C1: 2 }, total }
+    ]
+  });
+  const records = [
+    { task_id: 'T1', condition_code: 'A', judges: [{ judge_id: 'J1', scores: { C1: 4 }, total: 25 }, { judge_id: 'J2', scores: { C1: 4 }, total: 20 }], checks: [], exclusion: null },
+    scored('A', 10),
+    scored('B', 12)
+  ];
+  const result = analyzeExperiment(records, { minTasks: 1, resamples: 100, scaleMax: 24 });
+  assert.equal(result.invalid_runs.length, 1);
+  assert.equal(result.judge_agreement.n, 2, 'only the two valid records are compared');
+  assert.equal(result.criterion_ceiling.criteria.find((criterion) => criterion.id === 'C1').n, 4);
+
+  const nonOk = analyzeExperiment([
+    { ...run('T1', 'A', [10, 10]), exit_status: 'harness_error' },
+    run('T1', 'B', [12, 12])
+  ], { minTasks: 1, resamples: 100 });
+  assert.equal(nonOk.invalid_runs.length, 1);
+});
+
 test('default baseline and treatment are sorted, not encounter order', () => {
   const result = analyzeExperiment([
     run('T1', 'B', [12, 12]),

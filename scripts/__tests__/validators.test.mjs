@@ -281,7 +281,7 @@ test('integration: external validator rejects a malformed revision', () => {
   useExternalFixture(dir, 'external-bad-revision.yaml');
   const result = runValidator(dir, 'validate-external.mjs');
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stderr, /revision.*commit/i);
+  assert.match(result.stderr, /retrieved_at.*real/i);
 });
 
 test('integration: external validator rejects selector_paths that do not match selectors', () => {
@@ -306,6 +306,51 @@ test('integration: external validator rejects a null license without license_unr
   const result = runValidator(dir, 'validate-external.mjs');
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stderr, /null license requires license_unresolved/);
+});
+
+test('integration: external validator scans structured free text for install commands', () => {
+  const dir = tempRepo();
+  const file = path.join(dir, 'catalog', 'external-skills.yaml');
+  const data = YAML.parse(fs.readFileSync(file, 'utf8'));
+  data.external_skills[0].unverified = ['Run npm install evil-package to get started.'];
+  fs.writeFileSync(file, YAML.stringify(data));
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /install command/);
+});
+
+test('integration: external validator rejects license evidence beside a null license', () => {
+  const dir = tempRepo();
+  const file = path.join(dir, 'catalog', 'external-skills.yaml');
+  const data = YAML.parse(fs.readFileSync(file, 'utf8'));
+  const entry = data.external_skills.find((x) => x.license === null);
+  assert.ok(entry, 'expected a null-license entry');
+  entry.license_evidence = [{ path: 'LICENSE', spdx: 'MIT', scope: 'repository', sha256: 'a'.repeat(64) }];
+  fs.writeFileSync(file, YAML.stringify(data));
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /null license must not carry license_evidence/);
+});
+
+test('integration: external validator detects docs drift in the repository column', () => {
+  const dir = tempRepo();
+  const docsFile = path.join(dir, 'docs', 'external-recommendations.md');
+  const catalogFile = path.join(dir, 'catalog', 'external-skills.yaml');
+  const data = YAML.parse(fs.readFileSync(catalogFile, 'utf8'));
+  const first = data.external_skills[0];
+  const lines = fs.readFileSync(docsFile, 'utf8').split('\n');
+  const headerIndex = lines.findIndex(line => /^\|\s*ID\s*\|/i.test(line.trim()));
+  const header = lines[headerIndex].split('|').map(c => c.trim().toLowerCase());
+  const idIndex = header.indexOf('id');
+  const repoIndex = header.indexOf('repository');
+  const index = lines.findIndex((line, i) => i > headerIndex && line.trim().startsWith('|') && line.split('|').map(c => c.trim())[idIndex]?.replace(/`/g, '') === first.id);
+  const cells = lines[index].split('|');
+  cells[repoIndex] = ' https://github.com/example/wrong ';
+  lines[index] = cells.join('|');
+  fs.writeFileSync(docsFile, lines.join('\n'));
+  const result = runValidator(dir, 'validate-external.mjs');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /repository for .* is .* but the catalog records/);
 });
 
 test('integration: external validator detects docs drift in the license column', () => {

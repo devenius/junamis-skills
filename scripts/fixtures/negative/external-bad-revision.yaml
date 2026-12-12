@@ -13,7 +13,7 @@ external_skills:
     applies_to:
       - react
     rationale: Negative fixture for a malformed revision record.
-    evidence: Negative fixture only; the revision commit is not a full SHA.
+    evidence: Negative fixture only; the retrieval date is not a real calendar date.
     reviewed_at: 2026-12-10
     last_verified: 2026-12-10
     review_after: 2027-03-10
@@ -27,8 +27,8 @@ external_skills:
     unverified:
       - Per-skill license was not checked at this revision.
     revision:
-      commit: 5a37a632
+      commit: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
       ref: HEAD
-      retrieved_at: 2026-12-10
+      retrieved_at: 2026-02-31
     compatibility: null
     enabled: false

@@ -4,7 +4,7 @@ This catalog lists optional upstream skills and guidance that may help a task. E
 
 ## Verification
 
-Of the 24 recommendations across 15 repositories (13 GitHub owners), 24 entries were re-verified on 2026-12-10 at pinned HEAD commits (none rely on the earlier date). 17 record a named license and 7 remain unknown or unasserted; 4 record `per_skill_license_checked: true` because the skill folder itself contains a license file. Repository-level metadata is never treated as a per-skill license. Repository existence and selector location are verified; repository-level license metadata is recorded where GitHub reports it. A null license means no repository-level license was detected, not that the code is unlicensed. Check the skill folder's own license before use. Entries with an unknown license remain disabled and must not be presented as approved consumable skills.
+The recommendations span 15 repositories (13 GitHub owners). Every entry was re-verified on 2026-12-10 at a pinned HEAD commit (none rely on the earlier date). Entries with a named upstream license record the license file and its hash; entries without one remain explicitly unknown or unasserted. `per_skill_license_checked` is true only where the selector folder itself contains a license file. Repository-level metadata is never treated as a per-skill license. Repository existence and selector location are verified; repository-level license metadata is recorded where GitHub reports it. A null license means no repository-level license was detected, not that the code is unlicensed. Check the skill folder's own license before use. Entries with an unknown license remain disabled and must not be presented as approved consumable skills.
 
 Each catalog entry also carries a structured record: `revision` (full HEAD commit, ref and retrieval date), `selector_paths` (one repository-relative path per selector), `license_evidence` (license file path, SPDX identifier, SHA-256 of the exact bytes and `repository` or `skill` scope), `license_unresolved` for the seven unknown licenses, and `unverified` for what was not checked. License hashes were computed from the exact bytes fetched at the pinned commit; no license text is stored in this repository. The table shows 12-character commit prefixes as a readable anchor; the catalog and the evidence notes carry the full 40-character SHAs.
 
@@ -37,7 +37,7 @@ Recommendations are re-verified on a 90-day cadence (`review_after` is 90 days a
 | `jsm-engineering` | https://github.com/jsmastery-pro/skills | `architect`, `scope`, `develop`, `debug`, `check`, `test`, `document` | `software-architecture`, `software-engineering`, `testing`, `technical-documentation` | MIT | 2026-12-10 | `43b69e44c9ca` |
 | `driftlock` | https://github.com/KairosSignal/driftlock-agent-docs | `SKILL.md` | `technical-documentation-documentation-maintenance` | MIT | 2026-12-10 | `c51bca5c0904` |
 | `agent-rules` | https://github.com/lufox-digital/agent-rules-skill | `agent-rules` | `technical-documentation-skill-authoring` | MIT + CC-BY-SA-4.0 | 2026-12-10 | `308608065058` |
-| `find-skills` | https://github.com/vercel-labs/skills | `find-skills` | consumer discovery only | MIT | 2026-12-10 | `3ca7fc7f7fa4` |
+| `find-skills` | https://github.com/vercel-labs/skills | `find-skills` | - | MIT | 2026-12-10 | `3ca7fc7f7fa4` |
 
 ## Evidence notes
 

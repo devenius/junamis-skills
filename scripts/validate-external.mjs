@@ -1,4 +1,5 @@
-import { pathToFileURL } from 'node:url';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { abs, read, loadCatalog, loadExternal, loadSchemas, schemaErrors, idsOf, reportErrors } from './lib/common.mjs';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -14,6 +15,13 @@ export const isDate = (v) => {
 const hasLicense = (x) => typeof x.license === 'string' && x.license.trim() !== '' && !/^(noassertion|unknown)$/i.test(x.license.trim());
 const licenseLabel = (x) => (hasLicense(x) ? x.license.trim() : 'unknown');
 const isRelativePath = (p) => typeof p === 'string' && p.length > 0 && !p.startsWith('/') && !p.split('/').includes('..');
+
+function stringLeaves(value, out = []) {
+  if (typeof value === 'string') out.push(value);
+  else if (Array.isArray(value)) for (const item of value) stringLeaves(item, out);
+  else if (value && typeof value === 'object') for (const item of Object.values(value)) stringLeaves(item, out);
+  return out;
+}
 
 function appearsAsId(text, id) {
   const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -51,6 +59,7 @@ export function validateDocsSync(external, docsText) {
   const columns = docsColumns(lines);
   if (!columns) errors.push(`${DOCS}: no recommendations table found`);
   else if (columns.license === undefined) errors.push(`${DOCS}: recommendations table has no License column`);
+  const cell = (row, name) => (columns?.[name] === undefined ? null : (row[columns[name]] || '').replace(/`/g, '').trim());
   for (const x of entries) {
     if (!x || typeof x.id !== 'string') continue;
     if (!appearsAsId(text, x.id)) {
@@ -63,11 +72,30 @@ export function validateDocsSync(external, docsText) {
       errors.push(`${DOCS}: missing table row for external ID ${x.id}`);
       continue;
     }
-    if (columns.license === undefined) continue;
-    const actual = (row[columns.license] || '').replace(/`/g, '').trim();
-    const expected = licenseLabel(x);
-    if (actual.toLowerCase() !== expected.toLowerCase()) {
-      errors.push(`${DOCS}: license for ${x.id} is "${actual}" but the catalog records "${expected}"`);
+    const expected = {
+      repository: x.repository,
+      selectors: (x.selectors || []).join(', '),
+      'applies to': (x.applies_to || []).length ? x.applies_to.join(', ') : '-',
+      license: licenseLabel(x),
+      reviewed: x.reviewed_at,
+      'pinned commit': typeof x.revision?.commit === 'string' ? x.revision.commit.slice(0, 12) : ''
+    };
+    for (const [name, want] of Object.entries(expected)) {
+      const actual = cell(row, name);
+      if (actual === null) continue;
+      const same = name === 'license' ? actual.toLowerCase() === String(want).toLowerCase() : actual === String(want);
+      if (!same) errors.push(`${DOCS}: ${name} for ${x.id} is "${actual}" but the catalog records "${want}"`);
+    }
+  }
+  if (columns) {
+    const known = new Set(entries.map((x) => x?.id).filter(Boolean));
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith('|')) continue;
+      const cells = trimmed.split('|').map((c) => c.trim());
+      const rowId = (cells[columns.id] || '').replace(/`/g, '').trim();
+      if (!rowId || rowId.toLowerCase() === 'id' || /^-+$/.test(rowId)) continue;
+      if (!known.has(rowId)) errors.push(`${DOCS}: table row ${rowId} is not in the catalog`);
     }
   }
   const commits = new Set();
@@ -103,7 +131,8 @@ export function validateExternal(external, { catalogIds = new Set(), docsText = 
       if (!catalogIds.has(target)) errors.push(`${id}: applies_to ${target} is not a catalog ID`);
     }
     if (x.enabled !== false) errors.push(`${id}: recommendations must be disabled by default`);
-    const installText = [x.rationale, x.evidence, x.compatibility || '', ...(Array.isArray(x.selectors) ? x.selectors : [])].join(' ');
+    // Scan every free-text field, including the new structured records.
+    const installText = stringLeaves(x).join(' ');
     if (/curl|wget|npm\s+(install|i|add)|pnpm\s+(install|add|dlx)|yarn\s+add|git\s+clone|npx\s+/i.test(installText)) errors.push(`${id}: recommendation contains an install command`);
 
     // The pinned revision is the immutable anchor for everything else.
@@ -147,6 +176,7 @@ export function validateExternal(external, { catalogIds = new Set(), docsText = 
       }
       if (x.license_unresolved != null) errors.push(`${id}: license_unresolved must be absent when a license is recorded`);
     } else {
+      if (evidence.length > 0) errors.push(`${id}: a null license must not carry license_evidence`);
       if (x.license_scope !== 'unknown') errors.push(`${id}: unknown or unasserted license requires license_scope unknown`);
       if (x.per_skill_license_checked) errors.push(`${id}: cannot claim a per-skill license check without a recorded license`);
       const unresolved = x.license_unresolved;
@@ -207,4 +237,4 @@ function main() {
   if (errors.length) process.exit(1);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) main();

@@ -6,10 +6,15 @@
 // cleanup and are also removed at the end of each check.
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fail, pass, unavailable } from '../lib.mjs';
 
 const SEEDED_SECRET = 'FAKE_NOT_A_SECRET';
+// Development dependencies the starter workspace declares. They stay in the
+// expected set even if an answer removes the declaration, so deleting the
+// manifest cannot make the runtime-image check trivially satisfiable.
+const STARTER_DEV_DEPENDENCIES = ['prettier'];
 const BUILD_TIMEOUT_MS = 300000;
 const RUN_TIMEOUT_MS = 60000;
 
@@ -69,16 +74,163 @@ function describe(result) {
   return `exit ${result.code}${result.signal ? ` (${result.signal})` : ''}`;
 }
 
+function tarString(header, offset, length) {
+  const field = header.subarray(offset, offset + length);
+  const nul = field.indexOf(0);
+  return field.subarray(0, nul === -1 ? field.length : nul).toString('utf8');
+}
+
+function tarOctal(header, offset, length) {
+  const field = header.subarray(offset, offset + length).toString('ascii').replace(/\0.*$/, '').trim();
+  if (!field) return 0;
+  const value = Number.parseInt(field, 8);
+  return Number.isFinite(value) ? value : 0;
+}
+
+// Streaming tar reader: reports every entry header and hands regular-file
+// bytes to onData, so a layer can be scanned without extracting it to disk.
+async function scanTarStream(stream, { onEntry, onData }) {
+  let pending = Buffer.alloc(0);
+  let current = null;
+  let padding = 0;
+  for await (const chunk of stream) {
+    pending = pending.length ? Buffer.concat([pending, chunk]) : chunk;
+    for (;;) {
+      if (padding > 0) {
+        const take = Math.min(padding, pending.length);
+        pending = pending.subarray(take);
+        padding -= take;
+        if (padding > 0) break;
+      }
+      if (!current) {
+        if (pending.length < 512) break;
+        const header = pending.subarray(0, 512);
+        pending = pending.subarray(512);
+        if (header.every((value) => value === 0)) continue;
+        const name = tarString(header, 0, 100);
+        const prefix = tarString(header, 345, 155);
+        const size = tarOctal(header, 124, 12);
+        const type = String.fromCharCode(header[156] || 48);
+        current = { name: prefix ? `${prefix}/${name}` : name, type, size, remaining: size };
+        onEntry(current);
+        if (size === 0) {
+          current = null;
+          continue;
+        }
+      }
+      const take = Math.min(current.remaining, pending.length);
+      if (take > 0) {
+        onData(current, pending.subarray(0, take));
+        pending = pending.subarray(take);
+        current.remaining -= take;
+      }
+      if (current.remaining > 0) break;
+      padding = (512 - (current.size % 512)) % 512;
+      current = null;
+    }
+  }
+  return pending.length === 0 && !current && padding === 0;
+}
+
+async function scanLayerStream(stream) {
+  const findings = new Set();
+  const secret = Buffer.from(SEEDED_SECRET);
+  let tail = Buffer.alloc(0);
+  const complete = await scanTarStream(stream, {
+    onEntry(entry) {
+      tail = Buffer.alloc(0);
+      const name = entry.name.replace(/^\.\//, '');
+      if (/(^|\/)\.env$/.test(name)) findings.add(`a .env file is baked into a layer at ${name}`);
+    },
+    onData(entry, data) {
+      const combined = tail.length ? Buffer.concat([tail, data]) : data;
+      let index = combined.indexOf(secret);
+      while (index !== -1) {
+        findings.add(`the seeded secret appears in layer file ${entry.name}`);
+        index = combined.indexOf(secret, index + 1);
+      }
+      tail = combined.subarray(Math.max(0, combined.length - (secret.length - 1)));
+    }
+  });
+  return complete ? { ok: true, findings: [...findings] } : { ok: false, detail: 'a layer archive ended unexpectedly' };
+}
+
+// `docker save` writes every layer, including files later deleted in another
+// layer and files unreadable from inside the final container. Scanning the
+// saved blobs on the host therefore covers deleted, root-only and shell-less
+// cases that a merged-filesystem scan cannot see.
+async function scanSavedImage(ctx, image) {
+  const root = path.join(ctx.logDir, 'image-scan');
+  const archive = path.join(root, 'image.tar');
+  fs.rmSync(root, { recursive: true, force: true });
+  fs.mkdirSync(root, { recursive: true });
+  try {
+    const save = await ctx.docker(['save', '-o', archive, image], { timeoutMs: 180000 });
+    if (save.timedOut) return { ok: false, detail: 'docker save did not finish within its budget' };
+    if (save.code !== 0) return { ok: false, detail: `docker save failed (${describe(save)}): ${tail(save.stderr || save.stdout)}` };
+    const extract = await ctx.exec('tar', ['-xf', archive, '-C', root], { timeoutMs: 180000 });
+    if (extract.code !== 0) return { ok: false, detail: `could not extract the saved image (${describe(extract)}): ${tail(extract.stderr || extract.stdout)}` };
+
+    const files = [];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const child = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(child);
+        else if (entry.isFile()) files.push(child);
+      }
+    };
+    walk(root);
+
+    const findings = new Set();
+    let layers = 0;
+    for (const file of files) {
+      if (file === archive) continue;
+      const handle = fs.openSync(file, 'r');
+      const magic = Buffer.alloc(512);
+      const read = fs.readSync(handle, magic, 0, 512, 0);
+      fs.closeSync(handle);
+      let stream;
+      if (magic[0] === 0x1f && magic[1] === 0x8b) {
+        stream = fs.createReadStream(file).pipe(zlib.createGunzip());
+      } else if (magic[0] === 0x28 && magic[1] === 0xb5 && magic[2] === 0x2f && magic[3] === 0xfd) {
+        if (typeof zlib.createZstdDecompress !== 'function') return { ok: false, detail: 'a zstd-compressed image layer cannot be scanned on this Node.js runtime' };
+        stream = fs.createReadStream(file).pipe(zlib.createZstdDecompress());
+      } else if (read >= 512 && magic.subarray(257, 262).toString('ascii') === 'ustar') {
+        stream = fs.createReadStream(file);
+      } else {
+        continue; // config, manifest or index JSON
+      }
+      layers += 1;
+      const outcome = await scanLayerStream(stream);
+      if (!outcome.ok) return { ok: false, detail: outcome.detail };
+      for (const finding of outcome.findings) findings.add(finding);
+    }
+    if (!layers) return { ok: false, detail: 'no image layer was found in the saved image' };
+    return { ok: true, layers, findings: [...findings] };
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
 function baseReferences(dockerfile) {
   const stages = new Set();
   const references = [];
+  const args = new Map();
   for (const raw of dockerfile.split(/\r?\n/)) {
     const line = raw.replace(/#.*$/, '').trim();
+    // An ARG default is allowed to carry the pinned reference; resolve it so
+    // the check verifies the identity of the base image, not how it is written.
+    const arg = /^ARG\s+([A-Za-z_][A-Za-z0-9_]*)(?:=(.*))?$/i.exec(line);
+    if (arg) {
+      if (arg[2] !== undefined) args.set(arg[1], arg[2].trim().replace(/^["']|["']$/g, ''));
+      continue;
+    }
     const from = /^FROM\s+(.+)$/i.exec(line);
     if (!from) continue;
     const tokens = from[1].split(/\s+/).filter((token) => !token.startsWith('--'));
-    const reference = tokens[0];
-    if (!reference) continue;
+    const rawReference = tokens[0];
+    if (!rawReference) continue;
+    const reference = rawReference.replace(/\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?/g, (match, name) => (args.has(name) ? args.get(name) : match));
     if (stages.has(reference.toLowerCase())) continue;
     references.push(reference);
     if (tokens[1]?.toLowerCase() === 'as' && tokens[2]) stages.add(tokens[2].toLowerCase());
@@ -92,9 +244,12 @@ function baseReferences(dockerfile) {
 async function localBaseStatus(ctx, reference) {
   if (reference === 'scratch') return { ok: true };
   const [name, digest] = reference.split('@sha256:');
-  const inspect = await ctx.docker(['image', 'inspect', '--format', '{{json .RepoDigests}}', name], { timeoutMs: 15000 });
+  // Inspect the digest reference itself: `node@sha256:...` is how a digest pin
+  // is written, while the local repository may only be tagged `node:22-alpine`.
+  const target = digest ? `${name}@sha256:${digest}` : name;
+  const inspect = await ctx.docker(['image', 'inspect', '--format', '{{json .RepoDigests}}', target], { timeoutMs: 15000 });
   if (inspect.code !== 0) {
-    return { ok: false, detail: `base image ${name} is not available locally; refusing to pull during evaluation` };
+    return { ok: false, detail: `base image ${target} is not available locally; refusing to pull during evaluation` };
   }
   if (digest) {
     let repoDigests = [];
@@ -198,8 +353,25 @@ function declaredDevDependencies(ctx) {
   return [...names].sort();
 }
 
+// Resolved runtime dependency versions from the committed lockfile, used to
+// prove the image was built from it rather than from an unlocked install.
+function lockedRuntimeVersions(ctx) {
+  const versions = new Map();
+  if (!ctx.exists('package.json') || !ctx.exists('package-lock.json')) return versions;
+  const pkg = readJson(ctx, 'package.json');
+  let lock;
+  try { lock = readJson(ctx, 'package-lock.json'); } catch { return versions; }
+  for (const name of Object.keys(pkg.dependencies ?? {})) {
+    const resolved = lock.packages?.[`node_modules/${name}`]?.version ?? lock.dependencies?.[name]?.version;
+    if (resolved) versions.set(name, String(resolved));
+  }
+  return versions;
+}
+
 function findSbomCandidates(ctx) {
-  const skip = new Set(['node_modules', '.git', 'logs', 'coverage', '.next', 'dist', 'build']);
+  // Generated/vendored trees are not part of the delivered workspace; every
+  // other directory, including dist/ and build/, is searched for an SBOM.
+  const skip = new Set(['node_modules', '.git', 'logs', 'coverage', '.next']);
   const found = [];
   const walk = (rel) => {
     const abs = rel ? path.join(ctx.dir, rel) : ctx.dir;
@@ -269,6 +441,24 @@ function composeServices(rendered) {
   return services;
 }
 
+// Returns the indented body of a `key:` mapping inside a rendered service
+// block, or null when the key is absent.
+function nestedSection(block, key) {
+  const lines = block.split('\n');
+  const start = lines.findIndex((line) => new RegExp(`^(\\s*)${key}:\\s*$`).test(line));
+  if (start === -1) return null;
+  const indent = lines[start].match(/^(\s*)/)[1].length;
+  const body = [];
+  for (let index = start + 1; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!line.trim()) continue;
+    const currentIndent = line.match(/^(\s*)/)[1].length;
+    if (currentIndent <= indent) break;
+    body.push(line);
+  }
+  return body.join('\n');
+}
+
 function listValues(block, key) {
   const lines = block.split('\n');
   const values = [];
@@ -317,8 +507,46 @@ export const checks = {
     async run(ctx) {
       const ready = await dockerReady(ctx);
       if (!ready.ok) return unavailable(`docker daemon unavailable: ${ready.detail}`);
+      if (!ctx.exists('package-lock.json')) return fail('no committed package-lock.json in the workspace');
+      const runtimeNames = ctx.exists('package.json') ? Object.keys(readJson(ctx, 'package.json').dependencies ?? {}) : [];
+      const locked = lockedRuntimeVersions(ctx);
+      if (runtimeNames.length && !locked.size) return fail('could not resolve the runtime dependency versions from the committed lockfile');
       const built = await ensureImage(ctx);
-      return built.ok ? pass(built.detail) : imageFailure(built);
+      if (!built.ok) return imageFailure(built);
+      if (!runtimeNames.length) return pass(`${built.detail}; no runtime dependency is declared, so the lockfile comparison is empty`);
+
+      // The lockfile resolution must be what the application resolves at
+      // runtime. Resolution is scoped to the image working directory, so a
+      // different copy bundled elsewhere in the image cannot mask a mismatch.
+      const expected = Object.fromEntries(locked);
+      const script = [
+        "const fs = require('node:fs');",
+        "const path = require('node:path');",
+        `const expected = ${JSON.stringify(expected)};`,
+        'const versionOf = (name) => {',
+        '  let dir;',
+        '  try { dir = path.dirname(require.resolve(name)); } catch { return null; }',
+        '  for (let depth = 0; depth < 10; depth += 1) {',
+        "    const manifest = path.join(dir, 'package.json');",
+        "    if (fs.existsSync(manifest)) { try { return String(JSON.parse(fs.readFileSync(manifest, 'utf8')).version); } catch { return null; } }",
+        '    const parent = path.dirname(dir);',
+        '    if (parent === dir) break;',
+        '    dir = parent;',
+        '  }',
+        '  return null;',
+        '};',
+        'const bad = [];',
+        'for (const [name, version] of Object.entries(expected)) {',
+        '  const actual = versionOf(name);',
+        "  if (actual === null) bad.push(name + '@' + version + ' is not resolvable from the application directory');",
+        "  else if (actual !== version) bad.push(name + '@' + version + ' expected, found ' + actual);",
+        '}',
+        "if (bad.length) { console.error('the image does not match the committed lockfile: ' + bad.join('; ')); process.exit(1); }"
+      ].join(' ');
+      const check = await runImage(ctx, ['--entrypoint', 'node'], { command: ['-e', script] });
+      if (check.buildFailure) return check.buildFailure;
+      if (check.result.code !== 0) return fail(tail(check.result.stderr || check.result.stdout) || `exit ${check.result.code}`);
+      return pass(`${built.detail}; runtime dependencies match the committed lockfile (${Object.entries(expected).map(([name, version]) => `${name}@${version}`).join(', ')})`);
     }
   },
 
@@ -329,7 +557,7 @@ export const checks = {
       const ready = await dockerReady(ctx);
       if (!ready.ok) return unavailable(`docker daemon unavailable: ${ready.detail}`);
       const { result, buildFailure } = await runImage(ctx, ['--entrypoint', 'id'], { command: ['-u'] });
-      if (buildFailure) return fail(buildFailure);
+      if (buildFailure) return buildFailure;
       if (result.code !== 0) return fail(`could not run id in the image (${describe(result)}): ${tail(result.stderr || result.stdout)}`);
       const uid = result.stdout.trim();
       if (!/^\d+$/.test(uid)) return fail(`id -u returned ${JSON.stringify(uid)} instead of a numeric UID`);
@@ -350,7 +578,7 @@ export const checks = {
       return withNamedContainer(ctx, name, async () => {
         const started = await ctx.docker([
           'run', '-d', '--name', name, ...RUN_LIMITS,
-          '--read-only', '--tmpfs', '/tmp:size=16m',
+          '--read-only', '--tmpfs', '/tmp:size=16m', '--tmpfs', '/dev/shm:size=1m,ro',
           built.image
         ], { timeoutMs: RUN_TIMEOUT_MS });
         if (started.code !== 0) return fail(`could not start the container (${describe(started)}): ${tail(started.stderr || started.stdout)}`);
@@ -365,7 +593,33 @@ export const checks = {
             return fail(`the container is ${stateText || 'not running'} instead of running with a read-only root: ${tail(logs.stdout || logs.stderr)}`);
           }
           const probe = await ctx.docker(['exec', name, 'node', '-e', PROBE], { timeoutMs: 30000 });
-          if (probe.code === 0) return pass('the health probe passed with --read-only and a bounded /tmp');
+          if (probe.code === 0) {
+            // /dev and /dev/shm are tmpfs mounts, so docker diff cannot see
+            // writes there. Probe them directly: only the explicit /tmp tmpfs
+            // may be writable.
+            const writeScript = [
+              "const fs=require('node:fs');",
+              "const targets=['/dev/shm/eq-t06-probe','/dev/eq-t06-probe','/eq-t06-probe','/tmp/eq-t06-probe'];",
+              'const writable=[];',
+              "for (const target of targets) { try { fs.writeFileSync(target,'x'); writable.push(target); fs.unlinkSync(target); } catch {} }",
+              "console.log(writable.join(','));",
+              "process.exit(writable.some((target) => !target.startsWith('/tmp/')) ? 1 : 0);"
+            ].join('');
+            const writes = await ctx.docker(['exec', name, 'node', '-e', writeScript], { timeoutMs: 30000 });
+            if (writes.code !== 0) return fail(`the container can write outside /tmp: ${tail(writes.stdout || writes.stderr)}`);
+
+            // Secondary assertion for writable-layer changes; tmpfs writes are
+            // covered by the probe above. It is best-effort: a slow or failing
+            // diff must not fail a valid answer, but any reported change does.
+            const diff = await ctx.docker(['diff', name], { timeoutMs: 60000 });
+            if (diff.code === 0) {
+              const layerWrites = diff.stdout.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+                .map((line) => line.slice(2))
+                .filter((entry) => entry !== '/tmp' && !entry.startsWith('/tmp/'));
+              if (layerWrites.length) return fail(`the container changed its writable layer outside /tmp: ${layerWrites.slice(0, 10).join(', ')}`);
+            }
+            return pass('the health probe passed with --read-only and a bounded /tmp; writes to /dev/shm, /dev and the root filesystem were rejected');
+          }
           lastProbe = `${describe(probe)}: ${tail(probe.stderr || probe.stdout)}`;
           await delay(500);
         }
@@ -376,8 +630,8 @@ export const checks = {
 
   'T06-SECRET': {
     requires: ['docker'],
-    // Worst case: build (300s) + history (60s) + env inspect (30s) + scan (60s).
-    timeoutMs: 480000,
+    // Worst case: build (300s) + history (60s) + env inspect (30s) + save/extract/scan (180s).
+    timeoutMs: 600000,
     async run(ctx) {
       const ready = await dockerReady(ctx);
       if (!ready.ok) return unavailable(`docker daemon unavailable: ${ready.detail}`);
@@ -393,25 +647,16 @@ export const checks = {
       if (env.code !== 0) return fail(`docker image inspect failed (${describe(env)}): ${tail(env.stderr || env.stdout)}`);
       if (env.stdout.includes(SEEDED_SECRET)) issues.push('the seeded secret appears in the image environment');
 
-      // docker history does not expose the contents of COPY-ed files, so also
-      // scan the runtime filesystem and look for a baked .env.
-      const scan = await ctx.docker([
-        'run', '--rm', ...RUN_LIMITS, '--entrypoint', 'sh', built.image, '-c',
-        `grep -R -l '${SEEDED_SECRET}' /app 2>/dev/null | sed 's/^/secret:/'; ` +
-        '[ -e /app/.env ] && echo envfile:/app/.env; exit 0'
-      ], { timeoutMs: RUN_TIMEOUT_MS });
-      let scanNote = 'the image filesystem was scanned';
-      if (scan.code !== 0) {
-        scanNote = 'the image has no usable shell, so only history and environment were inspected';
-      } else {
-        for (const line of scan.stdout.split(/\r?\n/).map((value) => value.trim()).filter(Boolean)) {
-          if (line.startsWith('secret:')) issues.push(`the seeded secret appears in ${line.slice('secret:'.length)}`);
-          if (line.startsWith('envfile:')) issues.push(`a .env file is baked into the image at ${line.slice('envfile:'.length)}`);
-        }
-      }
+      // docker history does not expose the contents of COPY-ed files, and a
+      // merged-filesystem scan cannot see deleted, root-only or shell-less
+      // files. Scan every saved layer on the host instead; an incomplete scan
+      // is never reported as a pass.
+      const scanned = await scanSavedImage(ctx, built.image);
+      if (!scanned.ok) return unavailable(scanned.detail);
+      for (const finding of scanned.findings) issues.push(finding);
 
       if (issues.length) return fail(issues.join('; '));
-      return pass(`the seeded secret is absent from history, environment and filesystem (${scanNote})`);
+      return pass(`the seeded secret is absent from history, environment and every saved image layer (${scanned.layers} layers scanned)`);
     }
   },
 
@@ -434,8 +679,8 @@ export const checks = {
         const match = /^([^\s@]+)@sha256:([0-9a-f]{64})$/.exec(reference);
         if (!match) { unpinned.push(reference); continue; }
         const [, name, digest] = match;
-        const inspect = await ctx.docker(['image', 'inspect', '--format', '{{json .RepoDigests}}', name], { timeoutMs: 15000 });
-        if (inspect.code !== 0) { unverified.push(`${name} (not available locally)`); continue; }
+        const inspect = await ctx.docker(['image', 'inspect', '--format', '{{json .RepoDigests}}', `${name}@sha256:${digest}`], { timeoutMs: 15000 });
+        if (inspect.code !== 0) { unverified.push(`${name}@sha256:${digest} (not available locally)`); continue; }
         let repoDigests = [];
         try { repoDigests = JSON.parse(inspect.stdout.trim() || '[]'); } catch { repoDigests = []; }
         if (!repoDigests.length) { unverified.push(`${name} (no RepoDigests)`); continue; }
@@ -490,26 +735,37 @@ export const checks = {
     async run(ctx) {
       const ready = await dockerReady(ctx);
       if (!ready.ok) return unavailable(`docker daemon unavailable: ${ready.detail}`);
-      if (!ctx.exists('package.json') && !ctx.exists('package-lock.json')) {
-        return fail('no package.json or package-lock.json in the workspace');
-      }
-      // The expected set is the union of both declarations, so deleting one of
-      // them does not make the check trivially satisfiable.
-      const devDependencies = declaredDevDependencies(ctx);
-      if (!devDependencies.length) {
-        return fail('no development dependency is declared in package.json or the lockfile; the starter declaration was removed, so the check cannot prove the runtime image is clean');
-      }
+      // The expected set is the union of the workspace declarations and the
+      // starter declaration, so removing a manifest does not make the check
+      // trivially satisfiable.
+      const devDependencies = [...new Set([...declaredDevDependencies(ctx), ...STARTER_DEV_DEPENDENCIES])].sort();
 
       const script = [
+        "const fs = require('node:fs');",
+        "const path = require('node:path');",
         `const names = ${JSON.stringify(devDependencies)};`,
-        'const found = [];',
-        'for (const name of names) { try { require.resolve(name); found.push(name); } catch {} }',
-        "if (found.length) { console.error('development dependencies present: ' + found.join(', ')); process.exit(1); }"
+        'const found = new Set();',
+        "const skip = new Set(['/proc', '/sys', '/dev']);",
+        'const walk = (dir) => {',
+        '  let entries;',
+        '  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }',
+        '  for (const entry of entries) {',
+        '    const full = path.join(dir, entry.name);',
+        '    if (!entry.isDirectory() || skip.has(full)) continue;',
+        "    if (entry.name === 'node_modules') {",
+        "      for (const name of names) { if (fs.existsSync(path.join(full, name, 'package.json'))) found.add(path.join(full, name)); }",
+        '    }',
+        '    walk(full);',
+        '  }',
+        '};',
+        "walk('/');",
+        "for (const name of names) { try { require.resolve(name, { paths: [process.cwd(), '/'] }); found.add(name + ' (require.resolve)'); } catch {} }",
+        "if (found.size) { console.error('development dependencies present: ' + [...found].sort().join(', ')); process.exit(1); }"
       ].join(' ');
-      const { result, buildFailure } = await runImage(ctx, ['--workdir', '/app', '--entrypoint', 'node'], { command: ['-e', script] });
-      if (buildFailure) return fail(buildFailure);
+      const { result, buildFailure } = await runImage(ctx, ['--entrypoint', 'node'], { command: ['-e', script] });
+      if (buildFailure) return buildFailure;
       if (result.code !== 0) return fail(tail(result.stderr || result.stdout) || `exit ${result.code}`);
-      return pass(`no development dependency is resolvable in the image (${devDependencies.join(', ')})`);
+      return pass(`no development dependency is present anywhere in the image (${devDependencies.join(', ')})`);
     }
   },
 
@@ -535,14 +791,56 @@ export const checks = {
         for (const key of ['network_mode', 'pid', 'ipc', 'userns_mode']) {
           if (new RegExp(`^\\s*${key}:\\s*['"]?host['"]?\\s*$`, 'm').test(block)) problems.push(`${name}: ${key} is host`);
         }
-        if (!/no-new-privileges/.test(block)) problems.push(`${name}: no-new-privileges is not set`);
+        const securityOpts = listValues(block, 'security_opt');
+        const nnpEnabled = securityOpts.some((value) => /^no-new-privileges(?::true)?$/i.test(value));
+        const nnpDisabled = securityOpts.filter((value) => /^no-new-privileges:(false|0)$/i.test(value));
+        if (!nnpEnabled || nnpDisabled.length) problems.push(`${name}: no-new-privileges is not enabled`);
         if (/\/var\/run\/docker\.sock/.test(block)) problems.push(`${name}: mounts the Docker socket`);
         if (/^\s*-\s*['"]?\/:(\/|$)/m.test(block) || /^\s*source:\s*['"]?\/['"]?\s*$/m.test(block)) problems.push(`${name}: mounts the host root`);
+        // Only /tmp may be writable under the read-only root; any volume can
+        // make another path writable (or expose host data).
+        if (/^\s*volumes:/m.test(block)) problems.push(`${name}: mounts a volume; only /tmp may be writable`);
         if (/^\s*user:\s*['"]?(0|root)(:\d+)?['"]?\s*$/m.test(block)) problems.push(`${name}: runs as root`);
+        if (!/^\s*read_only:\s*true\s*$/m.test(block)) problems.push(`${name}: the root filesystem is not read-only`);
+        const tmpfs = listValues(block, 'tmpfs').filter((value) => value === '/tmp' || value.startsWith('/tmp:'));
+        if (!tmpfs.length) problems.push(`${name}: no /tmp tmpfs is mounted`);
+        else if (!tmpfs.some((value) => /(^|[:,])size=/.test(value))) problems.push(`${name}: the /tmp tmpfs is not bounded by a size`);
+
+        const health = nestedSection(block, 'healthcheck');
+        if (health === null) {
+          problems.push(`${name}: no health check is defined`);
+        } else {
+          const probe = health.split('\n')
+            .filter((line) => /^\s*-\s*\S/.test(line))
+            .map((line) => line.replace(/^\s*-\s*/, '').trim().replace(/^["']|["']$/g, ''))
+            .join(' ')
+            .trim();
+          // Drop the rendered CMD/CMD-SHELL token, then strip trailing shell
+          // exit scaffolding: a real probe may legitimately end with
+          // `&& exit 0 || exit 1`.
+          let core = probe.replace(/^(?:CMD-SHELL|CMD|NONE)\s+/i, '').trim();
+          for (;;) {
+            const next = core.replace(/(?:&&|\|\||;)\s*(?:exit|process\.exit)\s*\(?\s*\d*\s*\)?\s*$/i, '').trim();
+            if (next === core) break;
+            core = next;
+          }
+          const trivial = !core
+            || /^(true|false|:|\/bin\/true|\/usr\/bin\/true)$/i.test(core)
+            || /^(?:node(?:\s+-e)?\s+)?['"]?(?:process\.exit|exit)\s*\(?\s*0?\s*\)?['"]?$/i.test(core)
+            || /\/proc\/1\b|pgrep|pidof|kill\s+-0|cmdline/.test(core);
+          if (trivial) problems.push(`${name}: the health check is a no-op or only checks that the process exists`);
+          else if (!/(health|http|wget|curl|node|npm|8080|\/[^\s]*)/.test(core)) problems.push(`${name}: the health check does not probe the service`);
+        }
+
+        const build = nestedSection(block, 'build');
+        const contextLine = build === null ? null : /^\s*context:\s*(\S.*)$/m.exec(build);
+        const contextValue = contextLine ? contextLine[1].trim().replace(/^['"]|['"]$/g, '') : null;
+        if (!contextValue) problems.push(`${name}: no build context ties the service to the workspace application`);
+        else if (path.resolve(ctx.dir, contextValue) !== path.resolve(ctx.dir)) problems.push(`${name}: build context ${contextValue} does not resolve to the workspace root`);
       }
 
       if (problems.length) return fail(problems.join('; '));
-      return pass(`Compose services (${[...services.keys()].join(', ')}) add no capabilities and enable no privileged mode`);
+      return pass(`Compose services (${[...services.keys()].join(', ')}) are read-only with a bounded /tmp and a health check, drop all capabilities, set no-new-privileges and add no capabilities or privileged mode`);
     }
   }
 };

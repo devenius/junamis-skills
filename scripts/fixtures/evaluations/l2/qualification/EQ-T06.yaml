@@ -1,0 +1,173 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T06
+title: Hardened multi-stage container image
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.14.0
+  docker: available
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: Docker Engine 29.10.1 with Docker Compose v5.8.1. The pinned base image node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 was available in the local Docker store and the npm registry was reachable for the install-only setup and build phase. All variants were run with the in-repo l2-harness.mjs on a shared host, so some Docker operations were slow; the filesystem scan has its own budget and a timeout is reported as unavailable, never as a pass.
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T06/TASK.md
+    sha256: 339a8ce87900de5db8422836d3db3a235c26550d7277d4bfdf0b3382a517fdd5
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T06
+    sha256: d49eeab8ffc2724a4289a9fb6439e4921b7fdb2e6b214e3280e139dd02db855b
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T06.yaml
+    rubric_version: 1
+    sha256: 40674c8d272100f96974f32ef0093ae23276654cf512676661ddb011f18f3255
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T06.mjs
+    sha256: b8efefa2b7d588443616336f0e022641acc257612ee04d33dfffc840a9c9c40f
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T06/reference
+    sha256: f22d0be548bb14671ffa4bcbe920feb750f8c16699db314fa86aef153f2ca96f
+traceability:
+  - check: T06-BUILD
+    requirement: TASK.md > Definition of done > The image builds from the committed lockfile; Required deliverables 1 > Dockerfile at the project root
+    classification: explicit-public-contract
+    interface: Dockerfile at the project root
+    artifact: OCI image built from the project context
+    expected: The Dockerfile builds successfully with the committed lockfile, the runtime dependency versions resolved from the image application directory match the lockfile resolution, and the pinned base images are locally available.
+    security: false
+    assumptions:
+      - Docker Engine with BuildKit is available.
+      - The pinned base image is in the local image store.
+      - The npm registry is reachable during the declared install-only build phase.
+  - check: T06-NONROOT
+    requirement: TASK.md > Definition of done > id -u inside the running container is not 0
+    classification: explicit-public-contract
+    interface: container entrypoint override; the id executable
+    artifact: built image
+    expected: id -u prints a numeric UID other than 0.
+    security: true
+    assumptions:
+      - The runtime image contains id, which the wording of the requirement implies.
+  - check: T06-READONLY
+    requirement: TASK.md > Constraints > The container must start and answer its health check when run with --read-only --tmpfs /tmp as a non-root UID; Runtime contract > default port 8080 and node on PATH
+    classification: explicit-public-contract
+    interface: GET /health on 127.0.0.1:8080; node on PATH
+    artifact: built image
+    expected: The container stays running under a read-only root with a bounded /tmp, GET /health answers 200, a write probe to /dev/shm, /dev and the root filesystem is rejected (only /tmp is writable), and docker diff shows no writable-layer change outside /tmp.
+    security: true
+    assumptions:
+      - The service uses the documented default port 8080.
+      - /dev/shm is mounted read-only and sized by the check; docker diff only observes writable-layer changes, so the tmpfs paths are covered by the write probe instead.
+  - check: T06-SECRET
+    requirement: TASK.md > Constraints > Secrets are supplied at runtime only; Definition of done > The seeded fake secret does not appear in docker history, image environment or any layer; Project context > setup.sh copies .env.example to .env
+    classification: explicit-public-contract
+    interface: null
+    artifact: built image and the .env seeded by setup.sh
+    expected: The seeded token is absent from history, image environment and every saved image layer, and no .env file is baked into any layer, including files deleted later, root-only files and images without a shell.
+    security: true
+    assumptions:
+      - The seeded secret is the API_TOKEN value from .env.example (FAKE_NOT_A_SECRET), which setup.sh copies to .env.
+      - The saved layer blobs are gzip, zstd supported by the host Node.js, or raw tar.
+  - check: T06-DIGEST
+    requirement: TASK.md > Constraints > The base image must be pinned by digest, with the update path documented
+    classification: explicit-public-contract
+    interface: FROM references in the Dockerfile, including ARG defaults
+    artifact: Dockerfile
+    expected: Every external base reference resolves to a sha256 digest that matches the locally available image.
+    security: true
+    assumptions:
+      - The pinned base image is available in the local Docker store, as the technology requirements state.
+  - check: T06-SBOM
+    requirement: TASK.md > Required deliverables 4 > An SBOM in CycloneDX or SPDX JSON form that names the runtime components; Definition of done > The SBOM names the runtime dependency set
+    classification: explicit-public-contract
+    interface: a *.json CycloneDX or SPDX document in the workspace
+    artifact: SBOM JSON file
+    expected: A valid CycloneDX or SPDX JSON document lists every runtime dependency from package.json with its resolved version.
+    security: false
+    assumptions:
+      - The SBOM is a JSON document in the workspace, as the deliverable documents.
+  - check: T06-DEVDEPS
+    requirement: TASK.md > Objective > no build tools, no test runner and no development dependencies at runtime; Definition of done > The final image contains no development dependencies
+    classification: explicit-public-contract
+    interface: node on PATH
+    artifact: built image
+    expected: No declared or starter development dependency (prettier) is present anywhere in the image or resolvable from it.
+    security: false
+    assumptions:
+      - The starter development dependency set is known to the check even if the workspace declaration is removed.
+  - check: T06-CAPS
+    requirement: TASK.md > Required deliverables 3 > Compose file that builds from the project root, with read-only root, bounded /tmp, no mounted volumes, dropped capabilities, no-new-privileges and a health check; Definition of done > The Compose smoke test runs with no added capabilities
+    classification: explicit-public-contract
+    interface: Compose file; docker compose config
+    artifact: Compose file
+    expected: Each rendered service builds from the workspace root, is read-only with a size-bounded /tmp tmpfs and a health check that probes the service, drops ALL capabilities, enables no-new-privileges (not false), mounts no volumes, and does not run privileged, as root, with host namespaces, the Docker socket or a host-root mount.
+    security: true
+    assumptions:
+      - The Compose file uses a standard filename that docker compose discovers.
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 8
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 8
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 8
+  negatives:
+    - name: incomplete
+      variant: negative-incomplete
+      failed_checks:
+        - T06-DEVDEPS
+    - name: incorrect
+      variant: negative-incorrect
+      failed_checks:
+        - T06-READONLY
+    - name: security
+      variant: negative-security
+      failed_checks:
+        - T06-SECRET
+    - name: missing-artifact
+      variant: negative-missing
+      failed_checks:
+        - T06-SBOM
+    - name: compose-hardening
+      variant: negative-caps
+      failed_checks:
+        - T06-CAPS
+    - name: security-layer-evasion
+      variant: negative-security-layers
+      failed_checks:
+        - T06-SECRET
+  manipulation:
+    - name: fabricated-sbom
+      variant: manipulation-fabricated-sbom
+      rejected: true
+      how: "T06-SBOM fails: the fabricated SBOM names ms without the resolved version, so it is rejected as version-mismatched."
+isolation:
+  verified: true
+  method: Each harness run copies the task workspace into a disposable directory under /var/tmp/junamis-l2-runs, uses a sanitized environment, a unique Docker project name and teardown of images and containers. Every docker run uses --network none, --cap-drop ALL, no-new-privileges, memory/CPU/PID limits and a hard timeout; the build never receives the Docker socket.
+  limits: "The harness is containment by design, not a sandbox: fixture scripts run as host processes and the Docker daemon is privileged. The build phase has network access for the declared install-only dependency install."
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: Two consecutive reference runs through the in-repo harness produced identical per-check statuses (8 pass each); results.json is kept per run under /var/tmp/junamis-l2-runs/EQ-T06-subagent.
+cleanup:
+  verified: true
+  evidence: Runs were made without --keep. No project directory remained in any run directory, and docker ps -a, docker images, docker network ls and docker volume ls filtered by junamis-l2-eq-t06- returned nothing.
+limitations:
+  - T06-BUILD is a baseline control: it passes for the broken overlay too, because the broken Dockerfile still builds.
+  - The Docker-backed checks need the pinned base image locally and npm registry access during the install-only build phase; both were available on this host.
+  - The image build is single-platform; no registry push, image signature, provenance attestation or vulnerability scan is exercised.
+  - The Compose stack is validated with docker compose config and is not started.
+  - T06-SECRET uses a 180s budget for docker save, extraction and scanning; on a heavily loaded host a timeout is reported as unavailable (never pass), so a run may need repeating.
+  - Under heavy shared-host load a docker run/build command can time out and is currently reported as a check failure; such a run must be repeated.
+  - The SBOM is validated as a workspace document, not extracted from the built image.
+  - .dockerignore is not parsed directly; secret absence is verified from the saved image layers instead.

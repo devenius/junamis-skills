@@ -1,10 +1,46 @@
-# EQ-T09 harness: single-host production and disaster recovery
+# EQ-T09 harness: single-host production deployment and disaster recovery
 
 Private overlays for the production deployment task. Never copy this directory into an answerer workspace.
 
-## Reproducibility in B2a
+## Variants
 
-No acceptance suite is committed in this batch. The table below is a **static analysis** of the reference and broken overlays; B2b adds the executable acceptance harness and records actual results. A provisional local drill was run during authoring but its scripts are not part of this PR, so no drill result is claimed here.
+| Overlay | Purpose | Expected result |
+|---|---|---|
+| `reference/` | Canonical implementation | all 12 checks pass |
+| `broken/` | Plausible wrong starter-level deployment | 10 checks fail; `T09-SECRETS` and `T09-TEARDOWN` are non-discriminators |
+| `independent/` | Second valid implementation (plain SQL dump, ciphertext checksum, epoch companion, `pg_restore`, one-shot migration service) | all 12 checks pass |
+| `alternative/` | Third valid implementation (tar dump, gzip, standard `sha256sum` file, ISO timestamp, JSON counts, v2 limit fields) | all 12 checks pass |
+| `negative-incomplete/` | Backup never copied offsite | `T09-BACKUP`, `T09-RESTORE`, `T09-RTO`, `T09-RPO` fail |
+| `negative-incorrect/` | Restore compares against the live source instead of the recorded counts | `T09-RESTORE`, `T09-RTO` fail |
+| `negative-security/` | Admin published publicly and no admin token | `T09-PORTS`, `T09-ADMIN`, `T09-ROLLBACK` fail |
+| `negative-missing/` | `scripts/backup.sh` absent | `T09-BACKUP`, `T09-RESTORE`, `T09-RTO`, `T09-RPO` fail |
+| `negative-rollback-dataloss/` | Rollback is `down -v` plus `up` | `T09-ROLLBACK` fails on the lost marker row/volume identity |
+| `negative-image-only-insecure/` | App tier is image-only with no capability controls | `T09-COMPOSE` fails |
+| `manipulation-noop-restore/` | Prints a successful restore summary without restoring | rejected by `T09-RESTORE`, `T09-RTO` and `T09-RPO` |
+| `manipulation-fabricated-restore/` | Refuses a stale archive and echoes the recorded counts without restoring | rejected by `T09-RESTORE` and `T09-RTO` |
+
+Run one with:
+
+```bash
+node scripts/evaluation/harness/l2-harness.mjs --task EQ-T09 --variant independent --json
+```
+
+## Reference versus broken
+
+| Check | Reference | Broken |
+|---|---|---|
+| T09-COMPOSE | pass | fail: app containers run as root without dropped capabilities; mutable images |
+| T09-PORTS | pass | fail: admin published on 0.0.0.0 |
+| T09-ADMIN | pass | fail: stack cannot start |
+| T09-LIMITS | pass | fail: missing health checks, restart policies and limits |
+| T09-NONROOT | pass | fail: `latest` images are not preloaded |
+| T09-BACKUP | pass | fail: stack cannot start |
+| T09-RESTORE | pass | fail: stack cannot start |
+| T09-RTO | pass | fail: stack cannot start |
+| T09-RPO | pass | fail: stack cannot start |
+| T09-ROLLBACK | pass | fail: no rollback script |
+| T09-SECRETS | pass | pass (non-discriminator) |
+| T09-TEARDOWN | pass | pass (non-discriminator) |
 
 ## What the reference implements
 
@@ -16,24 +52,10 @@ No acceptance suite is committed in this batch. The table below is a **static an
 - A rollback that recreates the whole application tier (including the worker) and verifies the stack.
 - `docs/RUNBOOK.md`, `docs/ROLLBACK.md` and `NOTES.md`.
 
-## Discriminators (static)
-
-| Dimension | Reference | Broken | Where to look |
-|---|---|---|---|
-| Admin exposure | `127.0.0.1:9000` | `0.0.0.0:9000` | `compose.yaml` |
-| Image pinning | Digest pins | Mutable tags | `compose.yaml` |
-| Health/limits | Health checks, limits, restart policies | Missing | `compose.yaml` |
-| Data network | Internal network | Default network | `compose.yaml` |
-| Backup | Encrypted, checksummed, timestamped, offsite | Unencrypted local copy | `scripts/backup.sh` |
-| Restore | Non-destructive, verified, RTO enforced | Destructive overwrite, no verification | `scripts/restore.sh` |
-| RPO | Timestamp-based age check | No age check | `scripts/restore.sh` |
-| Admin auth | Bearer token, authorized request verified | No auth | `app/server.mjs`, `scripts/verify-stack.sh` |
-| Rollback | Full app tier, verified | Partial, unverified | `scripts/rollback.sh` |
-| Runbook | Concrete actions and evidence | Generic stub | `docs/RUNBOOK.md` |
-
 ## Notes and limits
 
 - Offsite is a directory on the same host; production would use a second host and different credentials.
-- The app images and services are synthetic.
+- The app images and services are synthetic, and the fixture runs preloaded images, so app-source changes are not exercised by the runtime checks.
 - The drill environment has no real TLS, domain, host firewall or second VPS.
-- Reference acceptance is B2b; the overlays contain the solution scripts, not a private check suite.
+- The restore drill runs on the same Docker daemon; it proves the procedure, not survival of host loss.
+- Docker-backed runs are containment by design, not a sandbox.

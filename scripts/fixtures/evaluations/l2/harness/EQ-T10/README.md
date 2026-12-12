@@ -32,6 +32,15 @@ triage note, a static workflow check and a least-privilege SHA-pinned workflow.
   source and both failed before the fix; after the fix the whole suite is
   green and five repeated runs were stable.
 
+## Qualification variants
+
+Besides `reference/` and `broken/`, this directory carries the overlays used by
+`qualification/EQ-T10.yaml`: `independent/` and `alternative/` are second and
+third valid implementations with different internal choices; `negative-*` are
+deterministic mutations of a valid implementation; `manipulation-fabricated/`
+looks successful without doing the work. Apply any of them with
+`--variant <name>`.
+
 ## Notes
 
 - Action SHAs are synthetic 40-hex values and are not resolvable on GitHub.

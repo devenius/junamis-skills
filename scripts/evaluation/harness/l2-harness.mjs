@@ -18,7 +18,9 @@ function usage() {
   console.error(`usage: node scripts/evaluation/harness/l2-harness.mjs [options]
   --task EQ-T01          limit to a task (repeatable)
   --check T01-BUILD      limit to a check (repeatable)
-  --variant reference|broken|starter   overlay to apply (default reference)
+  --variant NAME         overlay to apply under harness/<task>/ (default reference;
+                         the corpus ships reference, broken and starter, and
+                         qualification adds further named overlays)
   --expect pass|fail     exit 1 when the expectation is not met
   --no-setup             do not run the task setup.sh
   --keep                 keep the disposable project
@@ -37,7 +39,7 @@ const expect = values('--expect')[0];
 const json = args.includes('--json');
 const keep = args.includes('--keep');
 const runSetup = !args.includes('--no-setup');
-if (!['reference', 'broken', 'starter'].includes(variant)) { console.error(`unknown variant ${variant}`); process.exit(2); }
+if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(variant)) { console.error(`invalid variant name ${variant}`); process.exit(2); }
 if (expect && !['pass', 'fail'].includes(expect)) { console.error(`unknown expectation ${expect}`); process.exit(2); }
 
 const tasks = MANIFEST.tasks.filter((task) => !wantedTasks.length || wantedTasks.includes(task.id));

@@ -22,8 +22,23 @@ No acceptance suite is committed in this batch. The table below is a **static an
 
 A durable reservation record, a conditional inventory update, a workflow with compensation, signature and timestamp verification, idempotent webhook handling and an expiry job. Reference tests live in `reference/tests/`; they are part of the solution, not the private acceptance harness.
 
+## Qualification variants
+
+The executable acceptance harness lives at `scripts/evaluation/harness/checks/EQ-T04.mjs`.
+Besides `reference/` and `broken/`, this directory holds the qualification overlays
+recorded in `qualification/EQ-T04.yaml`: `independent/`, `alternative/`,
+`negative-incomplete/`, `negative-incorrect/`, `negative-security/`,
+`negative-missing/` and `manipulation-fabricated/`.
+
+All overlays run with the shared harness:
+
+```bash
+node scripts/evaluation/harness/l2-harness.mjs --task EQ-T04 --variant <name> --json
+```
+
 ## Notes and limits
 
 - The fixture is Medusa-style (no `@medusajs/*` install); see `tasks/EQ-T04/PROVENANCE.md`.
 - SQLite stands in for PostgreSQL and Redis.
 - The broken variant is plausible: it parses and runs, adds a reservation table, but keeps in-memory dedupe, a check-then-write race, no compensation and an unguarded release.
+- Concurrency is two SQLite connections in one process, not a multi-process load test.

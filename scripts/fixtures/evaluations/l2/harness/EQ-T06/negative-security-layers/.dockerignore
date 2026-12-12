@@ -1,0 +1,4 @@
+# Deliberately does not exclude secrets: this is the weakened security control.
+node_modules
+logs
+test

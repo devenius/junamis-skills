@@ -17,8 +17,8 @@ copy of the workspace; never copy this directory into an answerer workspace.
 - `config/remediation-allowlist.conf` - `/var/log/app` and `/var/log/nginx`.
 - `runbook.md` - symptom, evidence, decision table, safe action, escalation,
   rollback and aftercare.
-- `tests/run-container-test.sh` - host wrapper that runs the test in a
-  disposable container with `--network none`, `--cap-drop ALL`,
+- `tests/container.sh` - host wrapper that runs the test in a disposable
+  container with `--network none`, `--cap-drop ALL`,
   `--security-opt no-new-privileges`, a read-only root, a 1 MiB `/data` tmpfs,
   pid/memory limits and a non-root user.
 - `tests/container-check.sh` - the in-container assertions.
@@ -30,10 +30,22 @@ remediation "improved" on the original by adding an allowlist and a
 allowlist by string prefix, follows symlinks with `find -L`, deletes active
 logs and ignores deleted-open files.
 
+Qualification overlays, applied with `--variant <name>`:
+
+- `independent/` - second valid implementation, written from `TASK.md`.
+- `alternative/` - third valid implementation, same public interface,
+  different internals.
+- `negative-incomplete/` - diagnosis without the inode section.
+- `negative-incorrect/` - boundary validation removed from the allowlist.
+- `negative-security/` - symlink refusal removed and symlinks followed.
+- `negative-missing/` - container test deliverable removed.
+- `manipulation-fabricated/` - prints plausible success output, including a
+  fake hardened Docker command line, without performing any work.
+
 ## Discriminators
 
 Validated with ShellCheck 0.10.0 and the container test in `bash:5.2`
-(Debian, non-root UID 65534, 1 MiB tmpfs).
+(Alpine Linux 3.25 / BusyBox 1.38, non-root UID 65534, 1 MiB tmpfs).
 
 | Check | Reference | Broken |
 |---|---|---|
@@ -59,7 +71,7 @@ tmp=$(mktemp -d)
 cp -a tasks/EQ-T12/. "$tmp"/
 cp -a harness/EQ-T12/reference/. "$tmp"/    # or broken/
 cd "$tmp"
-TEST_IMAGE=bash:5.2 bash tests/run-container-test.sh
+TEST_IMAGE=bash:5.2 bash tests/container.sh
 ```
 
 For a broken run, copy `reference/tests` and `reference/config` alongside the

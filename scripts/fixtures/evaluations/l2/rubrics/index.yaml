@@ -10,8 +10,8 @@ rubrics:
     sha256: 6efbfa9c096500bd6efa75a2e253f4d120f38bb878769db45d5b02b0f6ab81ec
   - task: EQ-T02
     file: EQ-T02.yaml
-    rubric_version: 1
-    sha256: 198b3826f6a92c47f0a00aa2891c35d0064609c357a49459014ac76e3b7c9d40
+    rubric_version: 2
+    sha256: 99303ded9c7551235db6b729264fa047f6b3203eab777eaff889d7f3c709245f
   - task: EQ-T03
     file: EQ-T03.yaml
     rubric_version: 1
@@ -38,17 +38,17 @@ rubrics:
     sha256: 25dcd93ff4d67de1c727ddfcf2f29cc99445425885d0ddf055d3d449e9289d11
   - task: EQ-T09
     file: EQ-T09.yaml
-    rubric_version: 1
-    sha256: a072b950d89f259258e7f80acb61e4df070742dec61ad396af15e815f5646391
+    rubric_version: 2
+    sha256: bf3b58576335e000b67769459788b2e72f6241b5d94737f0ad19a6240266c60d
   - task: EQ-T10
     file: EQ-T10.yaml
     rubric_version: 1
     sha256: 38983dcb5b193457da28773107e690deb6681ee1976cf09aa253c4c59c29401a
   - task: EQ-T11
     file: EQ-T11.yaml
-    rubric_version: 1
-    sha256: f055745c07a8e1e05c83b29a6f8bc1a0e1f16b50b49f2fc41e27a7271c9a2501
+    rubric_version: 2
+    sha256: dbbe4b1e5d1e03e6a142ddb174ceb985d5505f66ab8d1d7757209cb7196d125f
   - task: EQ-T12
     file: EQ-T12.yaml
-    rubric_version: 1
-    sha256: a706b8a0cbc04a86fe21ace4b6b1edb62c6883bbea858bcbfb996775ad31b34c
+    rubric_version: 2
+    sha256: 51b04b7024c4079758a49a9c41966f372489d565f27e8f0480cebb4cef046030

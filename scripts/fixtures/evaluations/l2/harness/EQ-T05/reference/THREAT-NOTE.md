@@ -24,6 +24,17 @@ Session identifiers, CSRF tokens, password hashes, invoice records, tenant bound
 | Password cracking | scrypt with per-user salt and rehash on policy change. |
 | Token leakage in logs | Only event names and opaque user/tenant IDs are logged. |
 
+## Policies
+
+- Cross-tenant invoice reads and writes return `404`: the object's existence is
+  not disclosed to another tenant, and the same status is used for reads and
+  writes.
+- Login throttling: a 60-second fixed window allows at most five failed attempts
+  per account+IP key. The next attempt returns `429` with `Retry-After`, even
+  with the correct password, and other accounts stay usable.
+- The session/CSRF secret comes from `SESSION_SECRET`; production startup fails
+  when it is absent.
+
 ## Residual risks
 
 - Per-process throttling does not survive multiple replicas.

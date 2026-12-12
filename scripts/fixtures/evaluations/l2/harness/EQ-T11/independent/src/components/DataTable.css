@@ -1,0 +1,64 @@
+.directory {
+  max-width: 64rem;
+  margin: 0 auto;
+  font-family: system-ui, sans-serif;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.filter {
+  flex: 1;
+  padding: 0.5rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.5rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid #eaeef2;
+}
+
+.table th {
+  background: #f6f8fa;
+}
+
+.table th button {
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.table-reserve {
+  border: 1px dashed #d0d7de;
+}
+
+.result-count {
+  margin: 0 0 0.75rem;
+  color: #57606a;
+}
+
+.pager {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}

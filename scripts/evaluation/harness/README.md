@@ -11,7 +11,7 @@ node scripts/evaluation/harness/l2-harness.mjs --task EQ-T12 --variant broken --
 node scripts/evaluation/harness/l2-harness.mjs --task EQ-T02 --check T02-IDEMP --variant reference --json
 ```
 
-Options: `--task` (repeatable), `--check` (repeatable), `--variant reference|broken|starter`, `--expect pass|fail`, `--no-setup`, `--keep`, `--json`, `--list`.
+Options: `--task` (repeatable), `--check` (repeatable), `--variant NAME`, `--expect pass|fail`, `--no-setup`, `--keep`, `--json`, `--list`. Any named overlay under `harness/<task>/` can be selected; the corpus ships `reference`, `broken` and `starter`, and qualification records add further variants.
 
 Exit codes: `0` success, `1` the `--expect` outcome was not met, `2` an infrastructure problem (setup failure, timeout, unimplemented check, thrown error).
 

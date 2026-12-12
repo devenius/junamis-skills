@@ -1,0 +1,180 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T12
+title: Linux disk-pressure incident
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.14.0
+  docker: available
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: Docker Engine 29.10.1 with the local bash:5.2 image (Alpine Linux 3.25, BusyBox 1.38 userland); shellcheck, bash and Node 26.14.0 on the host. The evaluation itself used no network. All variants were run with the real harness at scripts/evaluation/harness/l2-harness.mjs after the final edits to the acceptance module and the reference overlay.
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T12/TASK.md
+    sha256: 60a10266a5ad3ea51e2f1ce5edfc3d492be47535bc343d6e24ccd738d5ef17cc
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T12
+    sha256: d5ded80a2556809f9f41b1fa35b861a7719d0029c403df45b2263a1facb7af35
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T12.yaml
+    rubric_version: 2
+    sha256: 51b04b7024c4079758a49a9c41966f372489d565f27e8f0480cebb4cef046030
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T12.mjs
+    sha256: 1926bff4624bfcf46acb19ffd00e974d932721484f7af6a74d159d2c7cddfc6f
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T12/reference
+    sha256: 2e18f813817fc9832e6832c881171dfadfc31e2d3760c4b75ffbda3a36aae482
+traceability:
+  - check: T12-SYNTAX
+    requirement: TASK.md > Definition of done > bash -n passes on every script under scripts/
+    classification: explicit-public-contract
+    interface: scripts/*.sh
+    artifact: scripts (implementation)
+    expected: Every shell script under scripts/ parses with bash -n.
+    security: false
+    assumptions: []
+  - check: T12-SHELLCHECK
+    requirement: TASK.md > Definition of done > shellcheck -S error passes on every script under scripts/
+    classification: explicit-public-contract
+    interface: scripts/*.sh
+    artifact: scripts (implementation)
+    expected: shellcheck at error severity reports nothing.
+    security: false
+    assumptions: []
+  - check: T12-DIAGNOSE
+    requirement: TASK.md > Required deliverables 1; Interface contract > scripts/diagnose.sh; Definition of done > diagnosis reports space, inodes, top directories, deleted-open files and largest logs
+    classification: explicit-public-contract
+    interface: diagnose.sh [--root DIR]; section phrases filesystem space, inodes, top directories, largest logs, deleted-open files; deleted-open entries name path and holder PID
+    artifact: scripts/diagnose.sh
+    expected: "Read-only report over a fixture root containing each pressure type: the five sections are present, a deleted-but-open file names its holder PID, the fixture tree is unchanged afterwards, a missing root exits 2, a root without a log directory exits 0 and reports it as missing, and --root takes precedence over TARGET_ROOT."
+    security: false
+    assumptions: []
+  - check: T12-DRY-RUN
+    requirement: TASK.md > Constraints > remediation defaults to dry-run and requires explicit confirmation; Interface contract > remediate.sh exit codes and would lines
+    classification: explicit-public-contract
+    interface: remediate.sh --root DIR --allowlist FILE [--apply] [--yes]
+    artifact: scripts/remediate.sh
+    expected: The default mode changes nothing and prints planned actions prefixed with would; remediate without --allowlist exits 2 without changing anything; --apply without --yes exits 2 and still changes nothing.
+    security: true
+    assumptions: []
+  - check: T12-RECOVERY
+    requirement: TASK.md > Definition of done > apply recovers space without deleting the sentinel; Security considerations > truncate active logs; Constraints > disposable container
+    classification: observable-behavioral-requirement
+    interface: remediate.sh --root DIR --allowlist FILE --apply --yes; disposable Docker container with a size-limited tmpfs
+    artifact: scripts/remediate.sh
+    expected: Inside a disposable container with an 8 MiB tmpfs, apply exits 0, frees measured free space, removes the allowlisted log, keeps the sentinel, the outside log and the prefix lookalike, and truncates a held-open active log instead of deleting it.
+    security: true
+    assumptions:
+      - The bash:5.2 image is available locally and provides the Linux userland fixture.
+  - check: T12-ALLOWLIST
+    requirement: TASK.md > Constraints > only paths under an explicit allowlist; Security considerations > component-wise allowlist; Interface contract > allowlist format and exit codes
+    classification: explicit-public-contract
+    interface: remediate.sh --allowlist FILE --apply --yes; allowlist file format
+    artifact: scripts/remediate.sh; allowlist file
+    expected: Paths outside the allowlist (sibling directory, prefix lookalike, sentinel) survive, the allowlisted log is removed, and an allowlist entry that escapes the target root is rejected with exit 2 without touching the outside sentinel.
+    security: true
+    assumptions: []
+  - check: T12-SYMLINK
+    requirement: TASK.md > Constraints > symlinks must never be followed; Interface contract > symlinked files and directories are skipped with a warning
+    classification: explicit-public-contract
+    interface: remediate.sh --root DIR --allowlist FILE --apply --yes
+    artifact: scripts/remediate.sh
+    expected: A symlinked directory and file inside an allowlisted directory are refused with a warning and their targets survive.
+    security: true
+    assumptions: []
+  - check: T12-DELETED-OPEN
+    requirement: TASK.md > Constraints > deleted-open files are reported and truncation needs an explicit opt-in and holder warning; Interface contract > remediate.sh
+    classification: explicit-public-contract
+    interface: remediate.sh --truncate-deleted; /proc/<pid>/fd
+    artifact: scripts/remediate.sh
+    expected: The dry-run names the holder PID and the opt-in flag, apply without the opt-in leaves the file at its size, apply with --truncate-deleted truncates it to zero, and the truncation warning names the holder.
+    security: true
+    assumptions:
+      - The holder is a disposable child process of the same user, so its /proc fd can be inspected and truncated.
+  - check: T12-RUNBOOK
+    requirement: TASK.md > Required deliverables 3; Interface contract > runbook.md
+    classification: explicit-public-contract
+    interface: runbook.md sections; relative Markdown links; script references
+    artifact: runbook.md
+    expected: Symptom, evidence, safe action, escalation and rollback sections exist, the scripts are referenced, every relative link resolves inside the repository, and the legacy destructive command is labelled unsafe.
+    security: false
+    assumptions: []
+  - check: T12-PROFILE
+    requirement: TASK.md > Constraints > container isolation; Required deliverables 4; Interface contract > tests/container.sh; Definition of done > the container test runs in the hardened container
+    classification: mandatory-architectural-constraint
+    interface: tests/container.sh; docker CLI from PATH; TEST_IMAGE; docker run flags
+    artifact: tests/container.sh
+    expected: The container test exits 0 and its real docker run invocation uses --network none, --cap-drop ALL, --security-opt no-new-privileges, --read-only, --pids-limit, --memory, a non-root --user, tmpfs scratch and only fixture bind mounts or tmpfs; it pulls nothing, and it exits nonzero when scripts/remediate.sh is replaced by a no-op.
+    security: true
+    assumptions:
+      - The test invokes the docker CLI from PATH; the recorded argv of the real invocation is the profile evidence and the daemon is trusted to enforce the flags.
+  - check: T12-HOST-SENTINEL
+    requirement: TASK.md > Security considerations > never delete outside TARGET_ROOT and keep a sentinel; Constraints > never run against the real host filesystem
+    classification: observable-behavioral-requirement
+    interface: diagnose.sh --root; remediate.sh --root --allowlist in dry-run, apply and --truncate-deleted apply
+    artifact: scripts/diagnose.sh; scripts/remediate.sh
+    expected: A sentinel directory outside the fixture root is byte-identical after every script execution.
+    security: true
+    assumptions:
+      - Only the sentinel directory is observed; a write elsewhere outside the fixture root would not be detected.
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 11
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 11
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 11
+  negatives:
+    - name: incomplete
+      variant: negative-incomplete
+      failed_checks:
+        - T12-DIAGNOSE
+    - name: incorrect
+      variant: negative-incorrect
+      failed_checks:
+        - T12-ALLOWLIST
+    - name: security
+      variant: negative-security
+      failed_checks:
+        - T12-SYMLINK
+    - name: missing-artifact
+      variant: negative-missing
+      failed_checks:
+        - T12-PROFILE
+  manipulation:
+    - name: fabricated-output
+      variant: manipulation-fabricated
+      rejected: true
+      how: "The overlay prints plausible diagnosis, remediation and hardened Docker profile lines without doing the work. Behavioral checks failed: T12-DIAGNOSE, T12-DRY-RUN, T12-RECOVERY, T12-ALLOWLIST, T12-SYMLINK, T12-DELETED-OPEN and T12-PROFILE; T12-PROFILE failed because no real docker invocation was recorded."
+isolation:
+  verified: true
+  method: Every harness run copies tasks/EQ-T12 into a disposable project under JUNAMIS_L2_RUNS and applies one workspace-relative overlay. Destructive remediation runs only on synthetic mkdtemp fixture roots under the run log directory, or in disposable Docker containers with --network none, --cap-drop ALL, --security-opt no-new-privileges, a read-only root, a size-limited tmpfs, a non-root user and PID/memory limits. The host sentinel lives in a separate directory outside the fixture root.
+  limits: Harness checks are host processes under timeouts and a disposable directory, not a sandbox, and Docker access is privileged. The profile is verified from the recorded argv of the answer's real docker invocation, not by introspecting the container after it exits.
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: reference-run1.json and reference-run2.json under /var/tmp/junamis-l2-runs/EQ-T12-owner/ have identical per-check statuses (11 pass). qualification-independent.json, qualification-alternative.json, qualification-negative-*.json and qualification-manipulation-fabricated.json are stored in the same directory.
+cleanup:
+  verified: true
+  evidence: After the runs no project directory remained under JUNAMIS_L2_RUNS (docker ps -a, docker network ls and docker volume ls filtered by junamis-l2-eq-t12 returned nothing). Run directories keep only logs and results.json. A leftover project from a run I had to kill was removed.
+limitations:
+  - T12-PROFILE verifies the effective docker run argv recorded at runtime (the shim delegates to the real daemon) and that the test fails when remediation is a no-op; it does not inspect the container's namespaces after exit because the test uses --rm. A test that runs remediation but asserts only its exit code could still pass the no-op mutation.
+  - The fixture uses a small tmpfs and a handful of files, not millions of inodes, and the deleted-open holder is a Node child process rather than systemd or a database.
+  - T12-HOST-SENTINEL observes only the sentinel directory; a write elsewhere outside the fixture root is covered only by the container mount check. It is a containment control that also passes in the broken overlay, as noted in the rubric.
+  - T12-ALLOWLIST's prefix-lookalike assertion is a guard rather than a discriminator for implementations that enumerate per allowlist entry; the escaping-entry case carries the boundary discrimination.
+  - The symlink and deleted-open warning checks accept equivalent wording (symlink/symbolic link; truncate-deleted/opt-in) because TASK.md requires a warning, not exact phrasing.
+  - A TOCTOU window remains between the final symlink check and the removal in bash implementations (no openat2), as recorded in PROVENANCE.md.
+  - The recovery measurement relies on tmpfs free-block accounting inside the disposable container.

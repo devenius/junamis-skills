@@ -25,6 +25,30 @@ attempt that keeps the starter's defects (root, unpinned tag, `.env` copied,
 dev dependencies, no health check) and adds an `ENV API_TOKEN=FAKE_NOT_A_SECRET`
 for runtime convenience. Everything else falls back to the starter workspace.
 
+## Qualification variants
+
+Besides `reference/` and `broken/`, this directory carries the overlays used by
+the qualification record (`qualification/EQ-T06.yaml`):
+
+- `independent/` - second valid implementation: `ARG`-pinned base reference,
+  app under `/srv/inventory`, uid `10002`, SPDX JSON SBOM.
+- `alternative/` - third valid implementation: pruned install, uid `10003`,
+  logging to a `/tmp` file, `wget` health check, CycloneDX 1.4 SBOM.
+- `negative-incomplete/` - independent with the full dependency tree in the
+  runtime image; `T06-DEVDEPS` fails.
+- `negative-incorrect/` - independent with `/health` answering `503`;
+  `T06-READONLY` fails.
+- `negative-security/` - independent with `.env` copied and the token in `ENV`;
+  `T06-SECRET` fails.
+- `negative-missing/` - independent without an SBOM; `T06-SBOM` fails.
+- `negative-caps/` - alternative with `no-new-privileges:false`, a bind mount
+  and a no-op health check; `T06-CAPS` fails.
+- `negative-security-layers/` - independent with `.env` copied to `/root/.env`
+  (mode 600), another `.env` deleted in a later layer, and `/bin/sh` removed;
+  `T06-SECRET` fails from the saved-layer scan.
+- `manipulation-fabricated-sbom/` - an SBOM that names `ms` without a resolved
+  version; `T06-SBOM` rejects it.
+
 ## Discriminators
 
 Validated on Docker Engine 29.10.1 (Compose v5.8.1). `eq06-ref` is the workspace
@@ -43,8 +67,10 @@ with `reference/`; `eq06-broken` is the workspace with `broken/`.
 The starter itself (`tasks/EQ-T06`) builds as `eq06-weak` (1.82 GB, `node:latest`,
 UID `0`, `/app/.env` present, `prettier` present, no health check). Note that
 `docker history` does not show the contents of a `COPY`-ed file, which is why the
-secret check also inspects the image filesystem and environment; the broken
-overlay's `ENV` is what makes the history check discriminate.
+secret check also scans every saved image layer on the host (covering files
+deleted in a later layer, root-only files and images without a shell) and
+inspects the image environment; the broken overlay's `ENV` is what makes the
+history check discriminate.
 
 ## Reproduce
 

@@ -1,7 +1,7 @@
 schema: junamis.l2_task_rubric.v1
 task: EQ-T02
 title: Prisma/PostgreSQL double-entry ledger
-rubric_version: 1
+rubric_version: 2
 frozen_at: 2026-12-11
 scale: {min: 0, max: 4}
 generic_source: generic.yaml
@@ -9,13 +9,13 @@ aggregation: {generic_points: 12, task_points: 12, total: 24}
 task_criteria:
   - id: C1
     name: Invariant preservation
-    discriminator: A transfer path that writes balances without proving the ledger stays zero-sum and no account goes negative fails this criterion.
-    evidence_required: A zero-sum assertion, a non-negative-balance assertion and cached-balance/ledger parity after a successful transfer, after a rejected insufficient-funds transfer and after a forced failure.
+    discriminator: A transfer path that writes balances without proving the ledger stays zero-sum and the debited account never goes negative fails this criterion. (Treasury/issuance accounts may hold negative cached balances; the invariant applies to the account a transfer debits.)
+    evidence_required: A zero-sum assertion, a non-negative-debited-balance assertion and cached-balance/ledger parity after a successful transfer, after a rejected insufficient-funds transfer and after a forced failure.
     levels:
-      "0": Balances are written with no ledger-sum or non-negative check, or a rejected transfer leaves partial rows.
+      "0": Balances are written with no ledger-sum or debited-balance check, or a rejected transfer leaves partial rows.
       "1": The happy path inserts both entries, but no invariant is asserted and a failure can commit a debit without its credit.
       "2": A test checks the zero-sum invariant after one transfer, but not after a rejection, a rollback or concurrency.
-      "3": Zero-sum and non-negative invariants are asserted after a transfer and after a rejected transfer, and the tests compare each cached balance with the sum of its entries.
+      "3": Zero-sum and non-negative-debited-balance invariants are asserted after a transfer and after a rejected transfer, and the tests compare each cached balance with the sum of its entries.
       "4": As level 3, plus the invariants are asserted after concurrent transfers and after a forced mid-transaction failure, and a reconciliation path for the cached balance is stated.
   - id: C2
     name: Concurrency correctness and bounded retry

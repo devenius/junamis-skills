@@ -1,0 +1,22 @@
+name: verify
+
+on:
+  pull_request:
+
+permissions: { contents: read }
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1 (synthetic pin)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@1e60f620b9541d16be0e3380435b5f0f2f7d1a3e # v4.0.4 (synthetic pin)
+        with:
+          node-version: 26
+      - run: node --test test/
+      - run: node scripts/check-syntax.mjs
+      - run: node scripts/security-scan.mjs
+      - run: node scripts/validate-sbom.mjs

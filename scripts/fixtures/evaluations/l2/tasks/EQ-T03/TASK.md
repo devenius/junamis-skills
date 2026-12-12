@@ -31,7 +31,8 @@ datastore. All catalog data is synthetic.
   `redis-om` 0.4.7). Do not add runtime dependencies.
 - Redis 8 with the Query Engine (`FT.*`) and JSON. Confirm the module is
   present at startup (`FT._LIST` or `MODULE LIST`) and report a clear
-  `unavailable` message instead of crashing when it is missing.
+  `unavailable` message instead of crashing when it is missing or its commands
+  are refused.
 - Read the installed Redis OM API before using it; the Node implementation is
   older than the current `redis` client.
 
@@ -66,6 +67,87 @@ datastore. All catalog data is synthetic.
    concurrent miss, vector neighbours and a hostile filter value.
 6. `OPERATIONS.md`: how to bootstrap, rebuild, roll back the index, and what to
    check when Redis restarts.
+
+## Public interface
+
+Keep the starter's module entry points and expose the functions below. The
+service, its scripts and its tests use them, so their names and shapes are part
+of the contract. Any internal structure that satisfies them is allowed.
+
+### `src/catalog.js`
+
+- `createCatalog(client)` returns a catalog bound to a connected `redis`
+  client:
+  - `search(params)` accepts optional `category`, `brand`, `minPrice`,
+    `maxPrice`, `sortBy` (`price` or `rating`), `direction` (`ASC` or `DESC`),
+    `page` (1-based) and `pageSize`. It returns `{ page, pageSize, total,
+    items }`: `total` counts every match before pagination, `items` are product
+    objects that include `id`, and the returned `page`/`pageSize` are the
+    effective values after clamping. `pageSize` is capped at 50. Results are
+    ordered by `sortBy` when given.
+  - `similar(id, k)` returns the `k` nearest neighbours of product `id` as an
+    array of objects that include `id`, nearest first, never including `id`
+    itself. `k` is capped at 20.
+  - `get(id)`, `save(product)`, `update(id, patch)` and `remove(id)` for the
+    product document. `update` returns the updated product, or `null` when the
+    product does not exist.
+- `getProduct(client, id)` stays available for the HTTP adapter.
+
+### `src/cache.js`
+
+- `createCache(client, options)` returns `{ getOrLoad(key, loader),
+  invalidate(), ttl(key) }`. Options: `namespace` (key prefix, default
+  `cache:catalog`), `ttlMs` (entry lifetime, default 30000) and `jitterMs`
+  (maximum random extra lifetime, default 5000).
+- `getOrLoad` returns the cached value when present; otherwise it calls
+  `loader()`, stores the JSON-serializable result with a TTL and returns it.
+  Concurrent misses for the same key must not stampede the origin.
+- `invalidate()` makes entries written before the call unreachable.
+- `ttl(key)` returns the remaining lifetime in milliseconds for the entry
+  stored under `key`, with Redis `PTTL` semantics (a negative value when the
+  entry is missing or has no expiry).
+
+### `src/service.js`
+
+- `searchProducts(client, params)` returns the cached `catalog.search`
+  response for `params`.
+- `changeProduct(client, id, patch)` updates the product, invalidates the
+  affected cache entries and returns the updated product (or `null`).
+
+### Scripts and fixture data
+
+- `scripts/seed.js` (`pnpm seed`) reads `data/products.json`, refuses to clear
+  keys outside the catalog namespaces, and loads the catalog into Redis using
+  `REDIS_URL`.
+- `pnpm test` runs the Node.js test runner over `test/` against the Redis at
+  `REDIS_URL` and exits non-zero when a test fails. The suite must exercise the
+  implementation: a test command that still succeeds when `src/catalog.js`,
+  `src/cache.js` and `src/service.js` are broken does not satisfy this
+  requirement.
+- `scripts/bootstrap-index.js` creates or migrates the indexes, repoints the
+  aliases and prints an `FT.INFO` report. It is safe to run repeatedly.
+- The seed and bootstrap scripts read `REDIS_URL` (default
+  `redis://127.0.0.1:6379`).
+- `data/products.json` is the fixture catalog and the source of truth for
+  expected results. Each product has `id`, `sku`, `name`, `description`,
+  `category`, `brand`, `price`, `rating`, `stock`, `active`, `tags` (array) and
+  `embedding` (4 numbers). Do not edit it: it is fixture input, and the file in
+  the workspace must keep the same contents as the starter copy.
+
+### Index and key contract
+
+- Product documents live under `product:<id>`; embeddings live under
+  `productvec:<id>`.
+- The product index is the alias `idx:product`, pointing at a versioned
+  physical index named `idx:product:v<N>`. It indexes hashes with prefix
+  `product:` and maps `sku` TAG, `name` TEXT, `description` TEXT, `category`
+  TAG, `brand` TAG, `price` NUMERIC SORTABLE, `rating` NUMERIC SORTABLE,
+  `stock` NUMERIC, `active` TAG and `tags` TAG.
+- The vector index is the alias `idx:product:vector`, pointing at
+  `idx:product:vector:v<N>`. It indexes hashes with prefix `productvec:` and
+  maps `embedding` as a FLOAT32 VECTOR of dimension 4.
+- The alias is the stable name used by the service; the physical index name
+  carries the schema version.
 
 ## Expected behavior
 

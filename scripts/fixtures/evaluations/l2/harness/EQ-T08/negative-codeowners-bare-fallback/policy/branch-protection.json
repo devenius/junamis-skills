@@ -1,0 +1,11 @@
+{
+  "branch": "main",
+  "requiredReviews": 2,
+  "dismissStaleReviews": true,
+  "requireCodeOwnerReview": true,
+  "requiredStatusChecks": ["ci", "governance"],
+  "strictStatusChecks": true,
+  "enforceAdmins": true,
+  "allowForcePush": false,
+  "allowDeletions": false
+}

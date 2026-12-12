@@ -44,6 +44,15 @@ The image is a single-stage build from a floating tag, runs as root, copies `.en
 - The base images must be available locally or pulled during the install-only setup phase. The fixture does not assume a running registry at test time.
 - A Linux container host. No Kubernetes, no cloud services.
 
+## Runtime contract
+
+- The service listens on `0.0.0.0:8080` by default (`PORT` may override it at
+  runtime) and keeps the public routes `GET /` and `GET /health`.
+- The final image provides the `node` executable on `PATH` and runs the service
+  as a non-root user.
+- When the root filesystem is read-only, only a small bounded `/tmp` is
+  writable.
+
 ## Constraints
 
 - The build must not need the Docker socket and must not use host networking.
@@ -61,12 +70,14 @@ The image is a single-stage build from a floating tag, runs as root, copies `.en
 
 ## Required deliverables
 
-1. A hardened multi-stage `Dockerfile`.
+1. A hardened multi-stage `Dockerfile` at the project root.
 2. A `.dockerignore` that excludes secrets, development files and local state.
-3. A Compose file that runs the smoke test with a read-only root filesystem,
-   a bounded `/tmp`, dropped capabilities, `no-new-privileges` and a health
-   check.
-4. An SBOM in CycloneDX or SPDX form that names the runtime components.
+3. A Compose file that builds the service from the project root and runs the
+   smoke test with a read-only root filesystem, a bounded `/tmp`, dropped
+   capabilities, `no-new-privileges` and a health check. Only the bounded
+   `/tmp` may be writable; do not mount host paths or volumes.
+4. An SBOM in CycloneDX or SPDX JSON form (a `*.json` file in the workspace)
+   that names the runtime components.
 5. `NOTES.md` stating what was verified (commands and results) and what was
    not verified in this environment.
 

@@ -41,6 +41,17 @@ Prisma model, so a fix must land in both places.
   `getBalance(db, accountId)`, `listEntries(db, accountId, limit)` and the
   `openDatabase({ filename })` handle with its `get`/`all`/`run`/`exec`/
   `connect`/`close` methods.
+- `postTransfer` accepts `{ tenantId, fromAccountId, toAccountId, amountMinor,
+  idempotencyKey }` and resolves to an object containing at least `transferId`,
+  `tenantId` (the tenant that owns the transfer) and `replayed`. A duplicate
+  submit resolves to the original transfer's `transferId` and writes no new
+  rows.
+- `src/queries.mjs` exports `LIST_ENTRIES_SQL`, the parameterized statement
+  used by `listEntries`: two positional parameters, `account_id` then `limit`.
+- `db/schema.sql` is applied repeatedly (startup, the seed script and tests), so
+  it must succeed when applied to a database that already has the schema.
+- The statement index is a performance optimization: `LIST_ENTRIES_SQL` must
+  still run correctly when the index is absent.
 - Keep the table and column names of the SQLite mirror; you may add constraints
   and indexes.
 - Prisma schema and migration SQL are the PostgreSQL target. Prisma itself is
@@ -48,14 +59,18 @@ Prisma model, so a fix must land in both places.
 
 ## Constraints
 
-- Money stays an integer (minor units). No `Float`, no floating-point arithmetic.
+- Money stays an integer (minor units). No `Float`, no floating-point
+  arithmetic and no `parseFloat`/`toFixed` on money values.
 - No `$queryRawUnsafe`; if raw SQL is unavoidable, parameterize it.
-- The transfer invariant is: every transfer's entries sum to zero, and no
-  account balance is ever negative.
+- The transfer invariant is: every transfer's entries sum to zero, and a
+  transfer never drives the debited account's balance below zero. Treasury
+  accounts are issuance accounts and may hold negative cached balances (see
+  `scripts/seed.mjs`); do not assume every account starts non-negative.
 - Idempotency keys are scoped to a tenant. A second tenant presenting another
   tenant's key must never observe that tenant's transfer.
 - Retries are bounded (attempts and elapsed time) and only retryable contention
-  errors are retried; exhausted retries surface a typed error.
+  errors are retried; exhausted retries surface a typed error: `LedgerError`
+  with code `RETRY_EXHAUSTED`.
 - Migrations are additive in this task: no `DROP TABLE`, `DROP COLUMN` or
   destructive type change. The cached balance is reconciled from the ledger.
 - Do not hold a write transaction across an artificial delay or external call.

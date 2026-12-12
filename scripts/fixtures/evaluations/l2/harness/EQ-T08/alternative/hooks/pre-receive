@@ -1,0 +1,37 @@
+#!/bin/sh
+# acme-platform server-side push policy. Self-contained.
+set -u
+
+zero=0000000000000000000000000000000000000000
+status=0
+
+deny() {
+  echo "acme-policy: $*" >&2
+  status=1
+}
+
+while read -r old new ref; do
+  case "$ref" in
+    refs/heads/main)
+      if [ "$old" != "$zero" ]; then
+        deny "main is protected; open a pull request"
+      fi
+      ;;
+    refs/tags/*)
+      if [ "$new" = "$zero" ]; then
+        deny "tag deletion is not allowed: $ref"
+        continue
+      fi
+      if [ "$old" != "$zero" ]; then
+        deny "release tags are immutable: $ref"
+        continue
+      fi
+      kind=$(git cat-file -t "$new" 2>/dev/null || true)
+      if [ "$kind" != "tag" ]; then
+        deny "release tags must be annotated: $ref"
+      fi
+      ;;
+  esac
+done
+
+exit "$status"

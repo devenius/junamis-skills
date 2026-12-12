@@ -18,8 +18,8 @@ write the runbook an on-call engineer can follow at 03:00.
 
 ## Initial state
 
-- Netdata is published on every interface (`19999:19999`) and the agent is
-  configured with `bind to = 0.0.0.0:19999` and `allow connections from = *`.
+- Netdata is published on every interface (`19999:19999`) and the agent
+  accepts connections from every source (`allow connections from = *`).
 - No custom health alarms exist; the agent uses its defaults.
 - Retention is the agent default.
 - `runbook.md` only says to look at the dashboard and restart Netdata.
@@ -28,12 +28,14 @@ write the runbook an on-call engineer can follow at 03:00.
 
 ## Technology requirements
 
-- Netdata Agent v2.13.0 from the pinned image in `docker-compose.yml`.
-- PostgreSQL 16 and Redis 8 from the pinned Compose images.
+- Netdata Agent v2.13.0; pin its image by digest in `docker-compose.yml`.
+- PostgreSQL 16 and Redis 8; pin their Compose images by digest.
 - Docker and Docker Compose available for `docker compose config`; Node 26 and
   the `yaml` package in `pnpm-lock.yaml` for the check scripts.
+- A proxy image is available in the local Docker store:
+  `nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10`.
 - The answerer runs without network access: all tooling must already be in the
-  workspace.
+  workspace or the local image store.
 
 ## Constraints
 
@@ -51,26 +53,71 @@ write the runbook an on-call engineer can follow at 03:00.
 - Do not edit the PostgreSQL or Redis images; configure collectors to read
   them.
 
+## Runtime contract
+
+- The host-visible dashboard entry point is `http://127.0.0.1:19999`. The
+  `netdata` service publishes no host port; an authenticated proxy publishes
+  port 19999 on loopback. Netdata may listen on its container interface inside
+  the Compose network, but its `[web]` access lists accept only localhost or
+  private sources. No Compose service publishes a port on a public interface.
+- Netdata access lists use exact addresses and simple suffix wildcards (for
+  example `10.*`, `172.16.*` through `172.31.*`, `192.168.*`, `fd*`, `fe80*`),
+  not CIDR. Set both `allow connections from` and `allow dashboard from`, and
+  pin the Compose subnet when you use a wildcard so the pattern is
+  deterministic.
+- Keep the Compose service names `netdata`, `postgres` and `redis` from the
+  starter, and give every Compose service a digest-pinned image.
+- Netdata reads `netdata.conf` from `/etc/netdata/netdata.conf`, health files
+  from `/etc/netdata/health.d/` and collector jobs from `/etc/netdata/go.d/`;
+  mount them there and keep health enabled. go.d collector files define a
+  `jobs:` list.
+- Metric retention is configured in the `[db]` section as
+  `dbengine tier 0 retention time`, with a duration of at least `30d`.
+- Alarm `warn` and `crit` expressions stay within the portable subset the
+  synthetic test evaluates: `$this`, `$status`, `$CLEAR`, `$WARNING`,
+  `$CRITICAL`, numeric literals, `+ - * / %`, comparisons, `&&`, `||`, `!`,
+  parentheses and `?:`. `lookup`, `calc`, functions and notification routing
+  are not emulated; the synthetic series supplies the post-lookup, post-calc
+  `$this` value.
+- `health-tests.json` is a JSON object with a `cases` array. Each case has
+  `alarm` (an alarm or template name from `health.d/`), `series` (numbers fed
+  to `$this` in order) and `expected` (one of `clear`, `warning`, `critical`
+  per value). `$status` starts at clear and carries the previous result.
+  Every alarm has at least one case (at least five cases in total). Each case
+  with a warning run has at least two distinct values in that run so the
+  recovery band is exercised, and the run returns to clear so recovery is
+  verified. Every alarm reaches critical in at least one case.
+- Each required alarm family is identifiable from the alarm's `on:` chart
+  context or its name (for example `disk.space`, `disk.inodes`, `postgres.*`,
+  `redis.*`, `system.load`).
+- `runbook.md` gives each procedure its own level-2 (`##`) section. It has at
+  least four complete procedure sections, and every section that names an
+  alarm contains symptom, check, safe action, escalation and evidence.
+
 ## Required deliverables
 
-1. `netdata.conf` with private binding, access control, retention, and health
-   settings.
+1. `netdata.conf` with access control, retention of at least 30 days in
+   `[db]`, and health settings.
 2. `health.d/*.conf` alarm files covering disk space, inodes, PostgreSQL
    connections and long-running queries, Redis memory and evictions, and host
-   load, each with hysteresis and `delay`.
+   load, each with `warn` and `crit` levels, `$status` hysteresis and a
+   notification `delay`.
 3. `go.d/postgres.conf` and `go.d/redis.conf` collector jobs.
 4. A Compose smoke-test definition and a proxy/auth configuration that keeps
    the dashboard private.
-5. `scripts/test-alerts.mjs` (or equivalent) that evaluates the alarm
-   expressions against synthetic healthy/warning/critical series.
+5. `health-tests.json` plus `scripts/test-alerts.mjs` (or an equivalent script
+   exposed as the `test:alerts` package script) that evaluates the alarm
+   expressions against the synthetic healthy/warning/critical series.
 6. `runbook.md` with symptom, check, safe action, escalation and evidence to
-   collect for each alarm family.
-7. A short capacity note: what 30 days of metrics / 7 days of logs costs on
-   disk, or the documented constraint.
+   collect for each alarm family; name each alarm from `health.d/` in its
+   section.
+7. A short capacity note in `CAPACITY.md`: what 30 days of metrics / 7 days
+   of logs costs on disk, or the documented constraint.
 
 ## Expected behavior
 
-1. The configuration parses (`docker compose config`, `pnpm check`).
+1. The configuration parses (`docker compose config`, Netdata loading
+   `netdata.conf` and `health.d/`, `pnpm check`).
 2. Alarm expressions evaluate correctly on synthetic healthy, warning and
    critical values, including recovery hysteresis.
 3. The dashboard is not publicly exposed and requires authentication.

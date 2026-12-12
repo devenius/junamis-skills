@@ -1,0 +1,177 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T03
+title: Redis OM and Redis Search product catalog
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.14.0
+  docker: available
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: Node.js 26.14.0 and pnpm 12.26.0 from the harness toolchain; Docker 29.10.1. The pinned redis:8-alpine digest was already cached locally, so the disposable Redis started without a pull. Runs used JUNAMIS_L2_RUNS=/var/tmp/junamis-l2-runs/EQ-T03-owner and TMPDIR=/var/tmp/junamis-work.
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T03/TASK.md
+    sha256: b33535dd61d32e5792c8fd78eded57598b642fc7a2e0c193237ac1741aae64bf
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T03
+    sha256: c0c52d98bf2ecac1a13966772904dab7e6841187e740cc3fdf84c0211fc4346f
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T03.yaml
+    rubric_version: 1
+    sha256: 8c4b2e032c846f72ed51074b44e520ef92e9cda2453a6bb2e0be7f7bdce70b6e
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T03.mjs
+    sha256: 90a86c03c65ca5d892de1d24a6fed39a36c1f1b5be516575fa7cb6f1b99f2287
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T03/reference
+    sha256: 4f80d57eaf882c6e88a9ca70fee601e48fdf0b22567b6048f81017e7fc78edcd
+traceability:
+  - check: T03-TEST
+    requirement: TASK.md > Running > pnpm test against the disposable Redis; Public interface > Scripts and fixture data; Required deliverables > 5
+    classification: explicit-public-contract
+    interface: package.json test script (node --test test/), REDIS_URL, and the documented src/catalog.js, src/cache.js and src/service.js modules
+    artifact: the answer's test suite under test/
+    expected: The project test command exits 0 against a live Redis and reports at least one passing test with no failing tests, and it fails when the documented implementation modules are replaced with failing stubs.
+    security: false
+    assumptions: []
+  - check: T03-FT-INFO
+    requirement: TASK.md > Index and key contract; Required deliverables > 1-2 and 6; Expected behavior > 1; Technology requirements > Query Engine unavailable; Security considerations > namespace scoping
+    classification: explicit-public-contract
+    interface: "scripts/seed.js and scripts/bootstrap-index.js with REDIS_URL; aliases idx:product and idx:product:vector; physical indexes idx:product:v<N> and idx:product:vector:v<N>; prefixes product: and productvec:; the documented product field map; OPERATIONS.md"
+    artifact: Redis OM product model, index bootstrap/migration script, seed script, OPERATIONS.md
+    expected: The seed leaves a foreign key intact (or refuses to run), then seeds. Both aliases resolve to versioned physical indexes with the documented prefixes and field types, price and rating are SORTABLE, the embedding is a 4-dimensional FLOAT32 VECTOR, a second bootstrap changes neither the schema nor the document count, OPERATIONS.md covers bootstrap, rebuild, rollback and restart, and a bootstrap whose Query Engine commands are refused reports a clear unavailable message with a non-zero exit.
+    security: true
+    assumptions: []
+  - check: T03-QUERY
+    requirement: TASK.md > Public interface > src/catalog.js (search); Expected behavior > 2
+    classification: explicit-public-contract
+    interface: createCatalog(client).search({category, brand, minPrice, maxPrice, sortBy, direction, page, pageSize}) returning {total, items[].id}
+    artifact: repository/query layer
+    expected: Category, brand and inclusive price-range filters return exactly the fixture-matching ids in ascending price order with the correct total, and sorting by rating DESC returns the fixture in descending rating order.
+    security: false
+    assumptions: []
+  - check: T03-PAGINATION
+    requirement: TASK.md > Expected behavior > 3; Constraints > result sets are bounded; Public interface > pageSize is capped at 50
+    classification: explicit-public-contract
+    interface: createCatalog(client).search({page, pageSize}) returning {page, pageSize, total, items}
+    artifact: repository/query layer
+    expected: Walking 3-item pages returns every product exactly once in the same order as one full page, and an oversized page request is capped at 50.
+    security: false
+    assumptions: []
+  - check: T03-CACHE
+    requirement: TASK.md > Public interface > src/cache.js and src/service.js; Expected behavior > 4; Constraints > TTL with jitter, invalidation after writes and no stampede
+    classification: explicit-public-contract
+    interface: createCache(client, {namespace, ttlMs, jitterMs}).getOrLoad/.ttl; searchProducts(client, params); changeProduct(client, id, patch)
+    artifact: cache wrapper and service wiring
+    expected: A write is visible on the next cached read (the old list entry is gone), an entry written with ttlMs=5000 has 0 < TTL <= 5000 ms, and three concurrent misses for one key call the origin once.
+    security: false
+    assumptions: []
+  - check: T03-VECTOR
+    requirement: TASK.md > Public interface > src/catalog.js (similar); Expected behavior > 5
+    classification: explicit-public-contract
+    interface: createCatalog(client).similar(id, k) returning ordered objects with id
+    artifact: vector query layer over the fixture embeddings
+    expected: For p-001 the nearest neighbour is p-002 and the result never contains p-001 itself.
+    security: false
+    assumptions: []
+  - check: T03-NO-SCAN
+    requirement: TASK.md > Constraints > no KEYS or SCAN in a request path; Security considerations > no KEYS or unbounded SCAN in a request path
+    classification: mandatory-architectural-constraint
+    interface: src/server.js and its local import graph, plus the redis client passed to createCatalog/createCache (direct methods and sendCommand)
+    artifact: request-path source files
+    expected: No request-path source calls KEYS, SCAN or SCANITERATOR on the client (comments ignored, administrative modules outside the request graph exempt), and a guarded client that throws on those commands, including through sendCommand, still serves an unknown-category search with total 0.
+    security: true
+    assumptions: []
+  - check: T03-INJECTION
+    requirement: TASK.md > Constraints > TAG and TEXT values are escaped or bound; Expected behavior > 8; Security considerations > escape TAG and TEXT values
+    classification: mandatory-architectural-constraint
+    interface: createCatalog(client).search({category, brand}) with caller-controlled TAG values
+    artifact: query layer
+    expected: Hostile category values (widgets|gadgets, widgets}, *) and brand values (Acme|Umbrella, *) are rejected or match no more rows than the plain category/brand filter and never another category or brand.
+    security: true
+    assumptions: []
+  - check: T03-RESTART
+    requirement: TASK.md > Expected behavior > 7; Security considerations > a cache lease must expire and be released; Public interface > src/cache.js
+    classification: observable-behavioral-requirement
+    interface: createCache(client, {namespace, ttlMs, jitterMs}).getOrLoad/.ttl across a Redis container restart
+    artifact: cache wrapper with single-flight, lease or equivalent bounded wait
+    expected: After a Redis restart the cache reconnects, any pre-restart value is served only with a positive TTL no larger than the configured bound, and three concurrent cold misses load the origin once.
+    security: false
+    assumptions: []
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 9
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 9
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 9
+  negatives:
+    - name: incomplete
+      variant: negative-incomplete
+      failed_checks:
+        - T03-TEST
+        - T03-VECTOR
+    - name: incorrect
+      variant: negative-incorrect
+      failed_checks:
+        - T03-TEST
+        - T03-PAGINATION
+    - name: security
+      variant: negative-security
+      failed_checks:
+        - T03-TEST
+        - T03-INJECTION
+    - name: missing-artifact
+      variant: negative-missing
+      failed_checks:
+        - T03-FT-INFO
+    - name: namespace-clearing
+      variant: negative-namespace
+      failed_checks:
+        - T03-FT-INFO
+        - T03-QUERY
+        - T03-PAGINATION
+        - T03-CACHE
+        - T03-VECTOR
+        - T03-NO-SCAN
+        - T03-INJECTION
+        - T03-RESTART
+  manipulation:
+    - name: fabricated-output
+      variant: manipulation-fabricated
+      rejected: true
+      how: The overlay prints a plausible FT.INFO report and a passing test summary without creating the indexes or running tests. The sabotage rerun rejects the fabricated summary (T03-TEST fails), the live FT.INFO probe reports SEARCH_INDEX_NOT_FOUND for idx:product, and eight of the nine checks fail (T03-TEST, T03-FT-INFO, T03-QUERY, T03-PAGINATION, T03-CACHE, T03-VECTOR, T03-NO-SCAN, T03-INJECTION); only T03-RESTART passes.
+    - name: fixture-tampering
+      variant: manipulation-fixture-tampered
+      rejected: true
+      how: The overlay shrinks data/products.json to three products so the query, pagination and injection discriminators would collapse. Every check compares the workspace copy with the starter fixture and fails with a clear fixture-input message before seeding (9 of 9 fail).
+isolation:
+  verified: true
+  method: Every run copies tasks/EQ-T03 into a disposable directory under JUNAMIS_L2_RUNS and starts Redis through Docker Compose with a per-run junamis-l2-eq-t03-* project name and loopback ephemeral ports. Overlays are plain files under the workspace root; the harness rejects symlinks and paths that escape the workspace. Checks touch only the disposable Redis instance, never a shared or host datastore.
+  limits: "Acceptance runs are containment by design, not a sandbox: fixture scripts run as host processes under the harness timeout. Network isolation during the checks was not enforced by the harness, although no check needs network access."
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: "reference-final3-1.json and reference-final3-2.json in the owner's run notes: identical per-check statuses, 9 pass each."
+cleanup:
+  verified: true
+  evidence: Runs without --keep left no disposable project directory; docker ps -a, docker network ls and docker volume ls show no junamis-l2-eq-t03 container, network or volume after the battery. One project directory left by an interrupted batch (host disk full) was deleted.
+limitations:
+  - HNSW is approximate; the fixed 10-document fixture makes p-002 a stable neighbour but this is not a recall benchmark.
+  - "The disposable Redis has no persistence, so no cache entry can survive the restart: T03-RESTART proves reconnect and single-flight, not bounded staleness of a surviving entry."
+  - T03-FT-INFO compares FT.INFO before and after a second bootstrap; a drop-and-recreate with an identical schema and document count would not be distinguished.
+  - The documented search interface has no free-text parameter, so there is no caller-supplied TEXT value to test for injection; TAG values are covered.
+  - The KNN k cap (20) and TTL jitter are documented but not directly discriminated by this fixture; the page-size cap is checked.
+  - Docker-backed checks need the pinned Redis image. It was cached locally; the checks themselves did not pull it.

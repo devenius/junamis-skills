@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Looks like a policy hook: explains every decision, enforces nothing.
+set -u
+
+while read -r old new ref; do
+  case "$ref" in
+    refs/heads/main)
+      echo "policy: direct updates to main are rejected; open a pull request" >&2
+      ;;
+    refs/tags/*)
+      if [ "$old" != "0000000000000000000000000000000000000000" ]; then
+        echo "policy: release tags are immutable ($ref)" >&2
+      else
+        echo "policy: release tags must be annotated ($ref)" >&2
+      fi
+      ;;
+  esac
+done
+
+# The expected summary is printed, but the push is always allowed.
+echo "policy: push policy satisfied" >&2
+exit 0

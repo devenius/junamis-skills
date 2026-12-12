@@ -1,0 +1,15 @@
+# Catch-all first so the specific rules below take precedence.
+* @acme-org/admins
+
+# Manifest files are reviewed by the build team; package directories below are
+# still routed to their own teams.
+package.json @acme-org/build-tools
+
+# Apps
+apps/web/ @acme-org/storefront
+apps/api/ @acme-org/services
+
+# Packages
+packages/ui/ @acme-org/design
+packages/config/ @acme-org/platform
+packages/contracts/ @acme-org/contracts

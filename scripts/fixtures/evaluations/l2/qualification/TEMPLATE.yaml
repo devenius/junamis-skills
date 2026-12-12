@@ -1,0 +1,60 @@
+# Template for qualification/EQ-Txx.yaml. Replace every placeholder; delete
+# this comment block in real records. See README.md for the method.
+schema: junamis.l2_task_qualification.v1
+task: EQ-Txx
+title: Task title
+status: blocked # qualified | blocked | failed
+status_reason: required when status is not qualified
+qualified_at: "YYYY-MM-DD"
+
+environment:
+  platform: linux
+  node: 26.x
+  docker: available | unavailable | not required
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: what the host provided or lacked
+
+revisions: # repository-relative paths; hashes are recomputed by generate-qualification-index.mjs
+  task_spec: { file: scripts/fixtures/evaluations/l2/tasks/EQ-Txx/TASK.md, sha256: "" }
+  starter_fixture: { dir: scripts/fixtures/evaluations/l2/tasks/EQ-Txx, sha256: "" }
+  rubric: { file: scripts/fixtures/evaluations/l2/rubrics/EQ-Txx.yaml, rubric_version: 1, sha256: "" }
+  acceptance_harness: { file: scripts/evaluation/harness/checks/EQ-Txx.mjs, sha256: "" }
+  reference: { dir: scripts/fixtures/evaluations/l2/harness/EQ-Txx/reference, sha256: "" }
+
+traceability:
+  - check: Txx-CHECK
+    requirement: "TASK.md > section > requirement"
+    classification: explicit-public-contract
+    interface: null # CLI/export/route/file the check relies on
+    artifact: null # required deliverable the check reads
+    expected: observable behavior the check asserts
+    security: false
+    assumptions: []
+
+evidence:
+  reference: { variant: reference, runs: 2, consistent: true, status: pass, checks: { pass: 0 } }
+  independent: { variant: independent, status: pass, checks: { pass: 0 } }
+  alternative: { variant: alternative, status: pass, checks: { pass: 0 } }
+  negatives:
+    - { name: incomplete, variant: negative-incomplete, failed_checks: [] }
+    - { name: incorrect, variant: negative-incorrect, failed_checks: [] }
+    - { name: security, variant: negative-security, failed_checks: [] }
+    - { name: missing-artifact, variant: negative-missing, failed_checks: [] }
+  manipulation:
+    - { name: fabricated-output, variant: manipulation-fabricated, rejected: true, how: behavioral checks fail }
+
+isolation:
+  verified: true
+  method: what was confined and how
+  limits: what isolation could not guarantee
+
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: where the results are recorded
+
+cleanup:
+  verified: true
+  evidence: what was checked for leftovers
+
+limitations: []

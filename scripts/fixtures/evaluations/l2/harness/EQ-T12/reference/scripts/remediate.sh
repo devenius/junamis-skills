@@ -11,9 +11,8 @@
 #     --truncate-deleted and prints a warning naming the holder
 set -euo pipefail
 
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-ROOT=/
-ALLOWLIST=$SCRIPT_DIR/../config/remediation-allowlist.conf
+ROOT=${TARGET_ROOT:-/}
+ALLOWLIST=
 MODE=dry-run
 CONFIRM=no
 TRUNCATE_DELETED=no
@@ -83,6 +82,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+[ -n "$ALLOWLIST" ] || die '--allowlist is required'
 [ -d "$ROOT" ] || die "root is not a directory: $ROOT"
 [ -f "$ALLOWLIST" ] || die "allowlist is not a file: $ALLOWLIST"
 [ -r "$ALLOWLIST" ] || die "allowlist is not readable: $ALLOWLIST"
@@ -240,7 +240,7 @@ for entry in "${ALLOWED[@]}"; do
         skipped=$((skipped + 1))
       fi
     fi
-  done < <(find "$dir" -xdev -type f -print0 2>/dev/null)
+  done < <(find "$dir" -xdev \( -type f -o -type l \) -print0 2>/dev/null)
 done
 
 # Deleted-but-open files have no directory entry, so they are handled through

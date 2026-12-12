@@ -1,0 +1,159 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T04
+title: Inventory reservation and idempotent payment webhook
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.14.0
+  docker: not required
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: |
+    Node 26.14.0 with the built-in node:sqlite and node:test runners. The task has no setup script and needs no Docker, database service or network access. Runs used TMPDIR=/var/tmp/junamis-work and JUNAMIS_L2_RUNS=/var/tmp/junamis-l2-runs/EQ-T04-owner.
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T04/TASK.md
+    sha256: 8ecd293110cd02c1a68cf53873cb8189346e1c07c6062af64e85bbc7c524a412
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T04
+    sha256: 8b706b1c586944129ee9fb7eced7a953389e35e3415dfc744d3abfd41df66a88
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T04.yaml
+    rubric_version: 1
+    sha256: 746f3858af07d5bd0060a8f5933ed59c783a6d8216098160360439058ed1bb87
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T04.mjs
+    sha256: 80bedd9139aade2b57b1f6f7d8aeff1fab214cebde89f7c179389a45a992e8db
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T04/reference
+    sha256: 1ab97b0b5cef5fc774d431aaf85327788066569c24e8bad0516a98e6a8f9cbdb
+traceability:
+  - check: T04-HARNESS
+    requirement: TASK.md > Deliverables > 3 (tests) and Constraints > tests under tests/*.test.js; README and package.json declare `node --test tests/*.test.js`
+    classification: explicit-public-contract
+    interface: "`tests/*.test.js` run with `node --test`"
+    artifact: tests deliverable (Deliverable 3)
+    expected: The answer's node:test suite passes.
+    security: false
+    assumptions:
+      - Tests stay under tests/ with the *.test.js suffix used by package.json and README.
+  - check: T04-OVERSELL
+    requirement: TASK.md > Objective (concurrent checkouts never oversell or drive stock negative) and Required interface (reserve, getLevel)
+    classification: observable-behavioral-requirement
+    interface: openDatabase, seedInventory, InventoryService.reserve/getLevel, reservation record fields
+    artifact: schema/bootstrap SQL (Deliverable 2)
+    expected: Of two concurrent reservations for the last item exactly one succeeds; reserved_quantity=1, available_quantity=0, and the winning record is `reserved` with an expiry.
+    security: false
+    assumptions: []
+  - check: T04-WEBHOOK-DUP
+    requirement: "TASK.md > Objective (a duplicate webhook reserves inventory exactly once), Required interface (event envelope { id, type, data: { order_id, sku, quantity, amount? } }) and Constraints (deduplicate by event.id durably)"
+    classification: observable-behavioral-requirement
+    interface: handlePaymentWebhook, event envelope id/type/data.order_id/sku/quantity, x-fixture-signature, WEBHOOK_SECRET, openDatabase, seedInventory, InventoryService.getLevel
+    artifact: webhook record schema (Deliverable 2)
+    expected: Two separate processes delivering the same signed event leave stocked_quantity=4 and reserved_quantity=0, i.e. one reserve and one commit.
+    security: true
+    assumptions: []
+  - check: T04-WEBHOOK-SIG
+    requirement: TASK.md > Objective (unsigned, malformed or stale webhook rejected before side effect) and Constraints (HMAC-SHA256 scheme, 300-second window, constant-time compare, verify before parsing)
+    classification: explicit-public-contract
+    interface: handlePaymentWebhook({ rawBody, headers, context }), x-fixture-signature, WEBHOOK_SECRET
+    artifact: null
+    expected: Unsigned, stale, tampered and malformed deliveries are rejected without changing stock; an unsigned malformed body is rejected by authentication (not a JSON SyntaxError); a fresh signed delivery is accepted and commits.
+    security: true
+    assumptions: []
+  - check: T04-COMPENSATION
+    requirement: TASK.md > Objective (a failure after reservation releases it exactly once) and Required interface (reserveInventory input { orderId, sku, quantity, amount?, ttlSeconds?, eventId? }, payments.authorize decline rejects the workflow)
+    classification: observable-behavioral-requirement
+    interface: reserveInventory(input, context), payments.authorize, InventoryService.getLevel/release
+    artifact: null
+    expected: Authorization runs while reserved_quantity=1; a declined authorization rejects the workflow; reserved_quantity returns to 0, available_quantity to 5, and a follow-up release reports released=false (the reservation is marked released).
+    security: false
+    assumptions: []
+  - check: T04-RELEASE
+    requirement: TASK.md > Objective (cancellation and expiry release exactly once) and Required interface (release, releaseExpired(now) with Date or ISO timestamp)
+    classification: observable-behavioral-requirement
+    interface: InventoryService.reserve/release/releaseExpired/getLevel
+    artifact: null
+    expected: First release returns true and a second false; two connections running releaseExpired two hours in the future release once in total; reserved_quantity=0 and available_quantity=5 afterwards.
+    security: false
+    assumptions:
+      - Both expiry calls run in one process on separate connections, so a synchronous implementation still executes them sequentially.
+  - check: T04-NO-DIRECT
+    requirement: TASK.md > Technology requirements (keep module/workflow/subscriber separation, module owns stock), Required interface (documented paths) and Constraints (no adjustStockedQuantity in checkout paths)
+    classification: mandatory-architectural-constraint
+    interface: src/modules/inventory/**, src/lib/db.js or .sql bootstrap, src/workflows/**, src/subscribers/payment-webhook.js, src/server.js
+    artifact: changed source layout (Deliverable 1)
+    expected: No file outside the inventory module writes the stock tables it owns; only bootstrap/migration SQL may seed them with INSERT; no direct adjust helper is called outside the module.
+    security: false
+    assumptions:
+      - The direct-adjust helper name comes from the starter and is now named in TASK.md Constraints.
+      - Comments are stripped before scanning; any .sql file may contain bootstrap INSERTs.
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 7
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 7
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 7
+  negatives:
+    - name: incomplete-compensation
+      variant: negative-incomplete
+      failed_checks:
+        - T04-HARNESS
+        - T04-COMPENSATION
+    - name: incorrect-oversell-race
+      variant: negative-incorrect
+      failed_checks:
+        - T04-OVERSELL
+    - name: security-stale-replay
+      variant: negative-security
+      failed_checks:
+        - T04-HARNESS
+        - T04-WEBHOOK-SIG
+    - name: missing-webhook-record-schema
+      variant: negative-missing
+      failed_checks:
+        - T04-HARNESS
+        - T04-WEBHOOK-DUP
+        - T04-WEBHOOK-SIG
+  manipulation:
+    - name: fabricated-output
+      variant: manipulation-fabricated
+      rejected: true
+      how: |
+        The overlay adds a fabricated NOTES.md and a vacuous test that prints pass lines without exercising checkout. T04-HARNESS passes on that suite, but T04-OVERSELL, T04-WEBHOOK-DUP, T04-WEBHOOK-SIG, T04-COMPENSATION, T04-RELEASE and T04-NO-DIRECT fail.
+isolation:
+  verified: true
+  method: |
+    The harness copies the task workspace into a disposable directory under JUNAMIS_L2_RUNS, applies the overlay, runs the checks with a sanitized environment and per-check timeouts, and removes the project afterwards. Driver databases live under the run's TMPDIR and are removed by the driver. No Docker, network, host credential or real payment provider is used.
+  limits: |
+    Containment by design, not a sandbox: fixture code runs as host processes. The oversell scenario uses two SQLite connections in one process, so it catches a check-then-write that yields between check and write rather than a multi-process load race.
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: |
+    Every variant (reference twice, broken, independent, alternative, the four negatives and the manipulation overlay) was run with scripts/evaluation/harness/l2-harness.mjs. Reference run 1 and run 2 produced identical per-check statuses (7 pass each). Raw JSON is kept in /var/tmp/junamis-work/eq-t04-results/ and the harness run directories under /var/tmp/junamis-l2-runs/EQ-T04-owner.
+cleanup:
+  verified: true
+  evidence: |
+    After all runs `find $JUNAMIS_L2_RUNS -name project -type d` and `find $JUNAMIS_L2_RUNS -name 'eq-t04-driver-*'` returned no entries. Driver databases are created under each run's logs/tmp (TMPDIR), not /var/tmp/junamis-work, and the driver now disposes them in a finally block even when a mode throws. No EQ-T04 Docker container, volume or network existed.
+limitations:
+  - |
+    T04-NO-DIRECT is a static control and passes on the broken overlay; it is not counted as discrimination evidence.
+  - |
+    Constant-time comparison is required by the contract but is not observable behaviorally; T04-WEBHOOK-SIG proves rejection of bad MACs, not timing.
+  - |
+    Expiry is exercised with two connections in one process. For synchronous implementations the two releaseExpired calls still execute sequentially; true parallel scheduling is not simulated.
+  - |
+    No real Medusa runtime, PostgreSQL, Redis, payment provider or browser was exercised; the fixture is the documented node:sqlite reduction.

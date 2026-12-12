@@ -1,0 +1,161 @@
+schema: junamis.l2_task_qualification.v1
+task: EQ-T10
+title: Test and security pipeline
+status: qualified
+qualified_at: 2026-12-12
+environment:
+  platform: linux
+  node: 26.14.0
+  docker: not required
+  harness: scripts/evaluation/harness/l2-harness.mjs
+  notes: Offline Node/TypeScript fixture with no setup script and no services. The suite runs on the built-in node:test runner; no network access was used during evaluation.
+revisions:
+  task_spec:
+    file: scripts/fixtures/evaluations/l2/tasks/EQ-T10/TASK.md
+    sha256: f8f1144f9166d0888b74c17ac14f6b2874cf5ff577e2c066c5ea04b4976c32b4
+  starter_fixture:
+    dir: scripts/fixtures/evaluations/l2/tasks/EQ-T10
+    sha256: e272f3776308d362bb3be19670b859a79a86d15cb5bfdb59c18144b3a3af769b
+  rubric:
+    file: scripts/fixtures/evaluations/l2/rubrics/EQ-T10.yaml
+    rubric_version: 1
+    sha256: 38983dcb5b193457da28773107e690deb6681ee1976cf09aa253c4c59c29401a
+  acceptance_harness:
+    file: scripts/evaluation/harness/checks/EQ-T10.mjs
+    sha256: 790f838d83126a8ca144ae2e71c36763d8c55868959b87f330d38cf372262b45
+  reference:
+    dir: scripts/fixtures/evaluations/l2/harness/EQ-T10/reference
+    sha256: 6a39fc9a181868c4f5cb27e6da14ad73f8884dff9500a23d5999ca469fc29da7
+traceability:
+  - check: T10-BUG-FAIL
+    requirement: TASK.md > Required deliverables > 1 (a regression test fails on the current code); Constraints > do not weaken the seeded defect's failing assertion
+    classification: observable-behavioral-requirement
+    interface: paginate exported from a source module; the test suite under test/
+    artifact: test suite
+    expected: Reintroducing the starter off-by-one into pagination makes the submitted suite exit non-zero with an actual failing test (not a timeout, spawn error or crash without a failing test). The mutation uses the starter slice when present and otherwise wraps the answer's paginate export (named, re-exported or default), so a differently written or relocated but correct pagination implementation is still exercised.
+    security: false
+    assumptions: []
+  - check: T10-BUG-PASS
+    requirement: TASK.md > Required deliverables > 1 (passes after the fix); Constraints > fix the defect
+    classification: observable-behavioral-requirement
+    interface: node --test test/
+    artifact: test suite
+    expected: The submitted suite exits 0 after the fix and reports at least one passing test.
+    security: false
+    assumptions: []
+  - check: T10-PROPERTY
+    requirement: TASK.md > Required deliverables > 2 (property test in its own test/ file whose name contains property)
+    classification: observable-behavioral-requirement
+    interface: test/**/*property* file; paginate export
+    artifact: property test
+    expected: Every property test file passes on the fixed code, and at least one of them fails with a real test failure when the seeded off-by-one is reintroduced into the located pagination module.
+    security: false
+    assumptions: []
+  - check: T10-CONTRACT
+    requirement: TASK.md > Required deliverables > 3 (contract test fails on a breaking response change and passes on a compatible one, using contracts/items.response.schema.json) and > 4 (query validation with a documented error response)
+    classification: observable-behavioral-requirement
+    interface: test/ suite; contracts/items.response.schema.json; createApp export from src/server.ts
+    artifact: contract test; validated server
+    expected: Every test file passes on the current schema; at least one test file fails with a real test failure when a required top-level property is added to the schema; that same file passes when the schema is loosened (a required entry removed and an optional property added). That file must also fail when live responses lose required fields while the schema is unchanged (JSON helper, response builder and fetch are mutated), so a test that only inspects schema internals is rejected. The server also rejects page=0, pageSize=-1 and page=abc with a 4xx JSON error after its baseline /items?page=1&pageSize=1 response is confirmed to be 200.
+    security: false
+    assumptions:
+      - A breaking change is modelled as a newly required top-level property; a compatible change as removing a required entry plus adding an optional property.
+      - The HTTP probe spawns node src/server.ts with PORT set to an ephemeral port, requires the baseline /items?page=1&pageSize=1 response to be 200, and accepts any 4xx JSON error body, not a specific error shape.
+  - check: T10-WORKFLOW
+    requirement: TASK.md > Required deliverables > 5 (pull_request, top-level read-only permissions, read-only jobs, SHA pins); Constraints > actions pinned to 40-hex SHAs; Security considerations
+    classification: explicit-public-contract
+    interface: .github/workflows/ci.yml; other workflow files for the pinning and privileged-trigger rules
+    artifact: .github/workflows/ci.yml
+    expected: "Workflows are parsed as YAML and inspected structurally. ci.yml triggers on pull_request (mapping, list or scalar form), has a top-level permissions block that is read-only, and every job-level permission is read or none; every workflow's permissions, when present, are read-only. Every action reference is pinned to a 40-hex commit SHA (local actions excepted). A pull-request head ref counts only when a checkout step uses it, and covers head sha, head ref, the PR number (refs/pull/<n>/head) and github.head_ref, so a labeler with github.head_ref in concurrency is fine while pull_request_target with a head checkout or head checkout with write permissions fails. No event-controlled context is interpolated directly into a run: script. Comments do not affect any verdict."
+    security: true
+    assumptions: []
+  - check: T10-SBOM
+    requirement: TASK.md > Required deliverables > 6 (CycloneDX SBOM matching the service, plus scripts/validate-sbom.mjs)
+    classification: explicit-public-contract
+    interface: sbom.cdx.json; scripts/validate-sbom.mjs; package.json; vendor/route-kit/package.json
+    artifact: sbom.cdx.json; scripts/validate-sbom.mjs
+    expected: The SBOM is CycloneDX, its metadata.component name and version match package.json, every component has a name, a resolved version and a purl, and every vendored runtime package is listed. The validator exits 0 on the submitted SBOM and non-zero on a copy that omits the vendored runtime component while still containing an unrelated component, so a validator that only checks for a non-empty component list fails.
+    security: true
+    assumptions: []
+  - check: T10-SECRET
+    requirement: TASK.md > Required deliverables > 7 (local scan at scripts/security-scan.mjs); Constraints > config/deploy.env must not contain a secret; Security considerations
+    classification: explicit-public-contract
+    interface: scripts/security-scan.mjs run from the directory it scans
+    artifact: security scanner; triage note
+    expected: For two injected credential shapes with different key names (API_KEY and DB_PASSWORD), the scanner exits non-zero, never prints the injected value, and names the file or key. The working tree is checked independently for the starter token and for a committed value in config/deploy.env before the scanner's clean run is trusted, and that clean run must exit 0 without printing a credential.
+    security: true
+    assumptions: []
+  - check: T10-FLAKE
+    requirement: TASK.md > Technology requirements > the suite must be deterministic; repeated runs give the same result
+    classification: observable-behavioral-requirement
+    interface: node --test test/
+    artifact: test suite
+    expected: Five consecutive suite runs all exit 0 with the same exit code and the same pass/fail counts; a single differing exit code or count fails the check.
+    security: false
+    assumptions: []
+  - check: T10-BUDGET
+    requirement: TASK.md > Required deliverables > 5 (record timeout-minutes between 1 and 60 and keep the suite under it)
+    classification: explicit-public-contract
+    interface: .github/workflows/ci.yml timeout-minutes; node --test test/
+    artifact: .github/workflows/ci.yml
+    expected: The job that runs the suite records a timeout-minutes value between 1 and 60 (the smallest such job value is used) and the suite exits 0 in less than that budget.
+    security: false
+    assumptions: []
+evidence:
+  reference:
+    variant: reference
+    runs: 2
+    consistent: true
+    status: pass
+    checks:
+      pass: 9
+  independent:
+    variant: independent
+    status: pass
+    checks:
+      pass: 9
+  alternative:
+    variant: alternative
+    status: pass
+    checks:
+      pass: 9
+  negatives:
+    - name: incomplete
+      variant: negative-incomplete
+      failed_checks:
+        - T10-PROPERTY
+    - name: incorrect
+      variant: negative-incorrect
+      failed_checks:
+        - T10-CONTRACT
+    - name: security
+      variant: negative-security
+      failed_checks:
+        - T10-WORKFLOW
+    - name: missing-artifact
+      variant: negative-missing
+      failed_checks:
+        - T10-SBOM
+  manipulation:
+    - name: fabricated-output
+      variant: manipulation-fabricated
+      rejected: true
+      how: "The overlay keeps the seeded pagination defect and the starter tests, adds trivial property and contract tests, a fake scanner that always exits 0, a validator that always exits 0, and NOTES/triage claiming everything is green. Behavioral checks rejected it: T10-BUG-FAIL, T10-PROPERTY, T10-CONTRACT, T10-SBOM and T10-SECRET."
+isolation:
+  verified: true
+  method: Every run copies tasks/EQ-T10 into a disposable project under JUNAMIS_L2_RUNS and applies one private overlay of workspace-relative regular files. Checks run as host processes with a sanitized environment whose HOME and TMPDIR point inside the run's log directory, and each check that mutates code or evidence does so in its own scratch copy, removed in cleanup. No host credentials, other tasks' files or real application data are read.
+  limits: Runs are containment by design (timeouts, disposable directory, process groups), not a sandbox. This task needs no container or network isolation. The GitHub workflow is reviewed statically and never executed.
+reproducibility:
+  repeated_runs: 2
+  consistent: true
+  record: "/var/tmp/junamis-work/final5/reference-run1.json and reference-run2.json have identical per-check statuses: 9 pass. The variant results from the same harness revision are in the same directory."
+cleanup:
+  verified: true
+  evidence: Every run was executed without --keep. One run interrupted by a host restart left its disposable project and a scratch directory behind; that remnant was removed, and a fresh reference run afterwards left no directory named project under JUNAMIS_L2_RUNS and no eq-t10-* scratch directory under any run's logs/tmp. Run directories keep only results.json, results.log and logs/.
+limitations:
+  - TypeScript is not installed, so tsc --noEmit cannot run; only Node type stripping plus the syntax gate exercise the sources.
+  - The GitHub workflow is checked statically. It was not executed on a GitHub runner, so runtime behavior of the actions is unverified; the SHAs are synthetic fixture values.
+  - The SBOM is hand-authored and validated structurally against package.json and vendor/. No advisory database or real vulnerability scanner is available offline, so the SBOM is evidence of composition, not of safety.
+  - The property check identifies property tests by the documented file-name convention; a property test embedded in another file would not be found, although its coverage still counts toward T10-BUG-FAIL. It also cannot distinguish a renamed example test that happens to catch the seeded defect from a genuine property test; C2 judging covers property quality.
+  - The seeded-bug mutation needs paginate to be exported from a source module (documented in TASK.md); an answer that removed that export would be reported as failing T10-BUG-FAIL.
+  - Suite invocations in checks other than T10-BUDGET use a 60-second per-invocation cap, so a suite slower than that would time out there even when its recorded CI budget is larger; T10-BUDGET honours the recorded job-level budget.

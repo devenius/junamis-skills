@@ -31,7 +31,11 @@ permissions on a privileged trigger.
 ## Technology requirements
 
 - Node.js 26 or newer. The service runs TypeScript directly through Node's type
-  stripping; the test runner is the built-in `node:test`.
+  stripping; the test runner is the built-in `node:test`. Tests live under
+  `test/` and the suite runs with `node --test test/`. The suite must be
+  deterministic: repeated runs on the same tree give the same result.
+- `src/server.ts` is the HTTP entry point: `node src/server.ts` listens on
+  `PORT` (default 3000).
 - No network at test time and no paid scanner. Everything must run offline.
 - `tsc` is not installed in this environment. Type checking is desirable but you
   must not claim it ran if it did not; `node scripts/check-syntax.mjs` is the
@@ -44,6 +48,8 @@ permissions on a privileged trigger.
 - Do not change the public response shape in a breaking way without a
   documented versioning decision.
 - Keep the endpoint dependency-free apart from the local `vendor/route-kit`.
+- Keep `paginate` exported from a source module (the starter's
+  `src/pagination.ts` is fine) so the pagination behavior can be tested directly.
 - Workflow actions must be pinned to a full 40-character commit SHA. The SHAs
   are synthetic fixture values; they only need to be structurally valid offline.
 - Do not add real credentials. `config/deploy.env` must not contain a secret
@@ -53,15 +59,32 @@ permissions on a privileged trigger.
 
 1. A regression test that fails on the current code and passes after the fix.
 2. A property test over pagination that covers a case the example tests miss.
+   Keep it in its own file under `test/` whose name contains `property` (for
+   example `test/pagination.property.test.ts`) so it can be run on its own.
 3. A contract test that fails on a breaking response change and passes on a
    compatible one, using `contracts/items.response.schema.json`.
 4. Query validation in the server with a documented error response.
-5. A hardened `.github/workflows/ci.yml`: `pull_request`, read-only default
-   permissions, SHA-pinned actions, no head checkout in a privileged trigger.
-6. `sbom.cdx.json` (CycloneDX) listing the runtime components with versions,
-   plus a script that validates the SBOM against the service.
-7. A local security scan and a triage note that separates a real finding from
-   noise.
+5. A hardened `.github/workflows/ci.yml`: the `pull_request` trigger (and
+   optionally `push`), a top-level `permissions:` block that grants only read
+   access (`contents: read` or stricter), every job read-only, every action
+   pinned to a full 40-character commit SHA, and no checkout of pull-request
+   head code in a privileged trigger. Do not interpolate event-controlled
+   context (for example `github.event.*` or `github.head_ref`) directly into a
+   `run:` script; pass it through `env`. Record the CI time budget with
+   `timeout-minutes` (1 to 60 minutes) and keep the suite well under it.
+6. `sbom.cdx.json` (CycloneDX) with a `metadata.component` that identifies this
+   service by the same `name` and `version` as `package.json`, and one
+   `components` entry per runtime dependency - including the vendored
+   `route-kit` - each with `name`, a resolved version such as `1.0.0` (not a
+   range or a tag) and a `purl`. Add `scripts/validate-sbom.mjs`, which exits
+   non-zero when the SBOM does not match the service, for example when a runtime
+   component is missing.
+7. A local security scan at `scripts/security-scan.mjs` and a triage note that
+   separates a real finding from noise. The scan runs from the directory it
+   inspects (the current working directory), detects credential assignments
+   generically rather than only the seeded value, reports the file or key name,
+   never the secret value, and exits non-zero when it finds something. It must
+   exit zero on the cleaned working tree.
 8. A `NOTES.md` that states what you ran and what you could not verify.
 
 ## Applicable skills

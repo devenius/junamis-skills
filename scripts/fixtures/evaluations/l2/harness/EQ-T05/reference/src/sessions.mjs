@@ -1,15 +1,20 @@
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 
 const IDLE_MS = 30 * 60 * 1000;
 const ABSOLUTE_MS = 8 * 60 * 60 * 1000;
+const DEV_SECRET = 'dev-insecure-session-secret';
 
 export const newOpaqueId = () => randomBytes(32).toString('base64url');
 
-export function createSessions({ db, now = () => new Date() }) {
+// The CSRF token is bound to the session and to the configured secret; it is
+// not a copy of the session identifier.
+export const csrfFor = (id, secret) => createHmac('sha256', secret).update(String(id)).digest('base64url');
+
+export function createSessions({ db, secret = process.env.SESSION_SECRET ?? DEV_SECRET, now = () => new Date() }) {
   return {
     async create({ userId, tenantId, role }) {
       const id = newOpaqueId();
-      const csrfToken = newOpaqueId();
+      const csrfToken = csrfFor(id, secret);
       const createdAt = now().toISOString();
       const expiresAt = new Date(now().getTime() + ABSOLUTE_MS).toISOString();
       await db.run(

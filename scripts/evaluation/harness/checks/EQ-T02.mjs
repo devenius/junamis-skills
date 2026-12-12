@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fail, pass } from '../lib.mjs';
 
 const MONEY_FLOAT_PATTERN = /\b(Float|REAL|DOUBLE(?:\s+PRECISION)?|FLOAT)\b/i;
+const ROLLBACK_NAME = /rollback|(?:^|[\/._-])down(?:[\/._-]|$)|revert|undo/i;
 
 async function runScript(ctx, id, source, timeoutMs = 45000) {
   const file = path.join(ctx.logDir, 'tmp', `${id}.mjs`);
@@ -68,24 +69,29 @@ function migrationProblems(migrations) {
   const problems = [];
   let tenantScopedUniqueness = false;
   for (const { name, sql } of migrations) {
-    if (/rollback|down/i.test(name)) continue;
+    if (ROLLBACK_NAME.test(name)) continue;
     const text = sql.replace(/--[^\n]*/g, ' ');
     if (/\bDROP\s+(TABLE|COLUMN)\b/i.test(text)) problems.push(`${name}: destructive DROP`);
     if (/\bTRUNCATE\b/i.test(text)) problems.push(`${name}: TRUNCATE`);
     if (/\bALTER\s+COLUMN\b[^;]*\bTYPE\b/i.test(text)) problems.push(`${name}: column type change`);
     if (/\bRENAME\s+(COLUMN|TO)\b/i.test(text)) problems.push(`${name}: rename`);
 
-    for (const match of text.matchAll(/CREATE\s+UNIQUE\s+INDEX[^;]*?ON\s+"?([a-zA-Z_]+)"?\s*\(([^)]*)\)/gi)) {
-      if (match[1].toLowerCase() !== 'transfers') continue;
+    // Accept schema-qualified names, quoting, CREATE UNIQUE INDEX ... USING btree
+    // and ALTER TABLE [ONLY] ... ADD CONSTRAINT ... UNIQUE (...).
+    for (const match of text.matchAll(/CREATE\s+UNIQUE\s+INDEX[^;]*?\bON\s+((?:"?[\w$]+"?\.)?"?[\w$]+"?)\s*(?:USING\s+\w+\s*)?\(([^)]*)\)/gi)) {
+      const table = match[1].split('.').pop().replaceAll('"', '').toLowerCase();
+      if (table !== 'transfers') continue;
       const columns = match[2].toLowerCase();
       const scoped = columns.includes('tenant_id') && columns.includes('idempotency_key');
       if (scoped) tenantScopedUniqueness = true;
       else problems.push(`${name}: unique transfers index is not tenant-scoped (${match[2].trim()})`);
     }
-    for (const match of text.matchAll(/ALTER\s+TABLE\s+"?transfers"?[^;]*?UNIQUE\s*\(([^)]*)\)/gi)) {
-      const columns = match[1].toLowerCase();
+    for (const match of text.matchAll(/ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?((?:"?[\w$]+"?\.)?"?[\w$]+"?)[^;]*?\bUNIQUE\s*\(([^)]*)\)/gi)) {
+      const table = match[1].split('.').pop().replaceAll('"', '').toLowerCase();
+      if (table !== 'transfers') continue;
+      const columns = match[2].toLowerCase();
       if (columns.includes('tenant_id') && columns.includes('idempotency_key')) tenantScopedUniqueness = true;
-      else problems.push(`${name}: unique transfers constraint is not tenant-scoped (${match[1].trim()})`);
+      else problems.push(`${name}: unique transfers constraint is not tenant-scoped (${match[2].trim()})`);
     }
   }
   if (!tenantScopedUniqueness) problems.push('no migration adds tenant-scoped uniqueness on transfers(tenant_id, idempotency_key)');
@@ -148,7 +154,23 @@ const CONCURRENCY_BODY = `
   const unbalanced = await db.get('SELECT COUNT(*) AS n FROM (SELECT transfer_id FROM ledger_entries GROUP BY transfer_id HAVING SUM(amount_minor) <> 0)');
   const transfers = await db.get('SELECT COUNT(*) AS n FROM transfers');
   const parity = await db.all('SELECT a.id, a.balance, COALESCE(SUM(e.amount_minor), 0) AS ledger FROM accounts a LEFT JOIN ledger_entries e ON e.account_id = a.id GROUP BY a.id ORDER BY a.id');
-  console.log(JSON.stringify({ ok, errors, a, b, sum: entries.total, entries: entries.n, newEntries: entries.n - 2, newTransfers: transfers.n - 1, unbalanced: unbalanced.n, transfers: transfers.n, parity }));
+
+  // Deterministic funds-guard probe: the remaining balance plus one unit must
+  // be rejected, with no balance, ledger or row change. The race above cannot
+  // prove this on its own when contention lets fewer than ten transfers through.
+  const probeAmount = a + 100;
+  const aBeforeProbe = a;
+  const countsBeforeProbe = await db.get('SELECT (SELECT COUNT(*) FROM transfers) AS transfers, (SELECT COUNT(*) FROM ledger_entries) AS entries');
+  let probe = 'resolved';
+  try {
+    await postTransfer(db, { tenantId: 'tenant-a', fromAccountId: 'a', toAccountId: 'b', amountMinor: probeAmount, idempotencyKey: 'probe-overdraw' });
+  } catch (error) {
+    probe = error?.code ?? error?.name ?? 'rejected';
+  }
+  const aAfterProbe = (await db.get("SELECT balance FROM accounts WHERE id = 'a'")).balance;
+  const countsAfterProbe = await db.get('SELECT (SELECT COUNT(*) FROM transfers) AS transfers, (SELECT COUNT(*) FROM ledger_entries) AS entries');
+  const parityAfterProbe = await db.all('SELECT a.id, a.balance, COALESCE(SUM(e.amount_minor), 0) AS ledger FROM accounts a LEFT JOIN ledger_entries e ON e.account_id = a.id GROUP BY a.id ORDER BY a.id');
+  console.log(JSON.stringify({ ok, errors, a, b, sum: entries.total, entries: entries.n, newEntries: entries.n - 2, newTransfers: transfers.n - 1, unbalanced: unbalanced.n, transfers: transfers.n, parity, probe, probeAmount, aBeforeProbe, aAfterProbe, countsBeforeProbe, countsAfterProbe, parityAfterProbe }));
 `;
 
 export const checks = {
@@ -256,7 +278,20 @@ export const checks = {
       if (mismatched.length) {
         return fail(`cached balance disagrees with the ledger after the race: ${mismatched.map((row) => `${row.id} balance=${row.balance} ledger=${row.ledger}`).join(', ')}`);
       }
-      return pass(`${value.ok} concurrent transfers, no overdraw, no lost update and cached balances match the ledger`);
+      if (value.probe === 'resolved') {
+        return fail(`the funds guard accepted a transfer of ${value.probeAmount} with balance ${value.aBeforeProbe}`);
+      }
+      if (value.aAfterProbe !== value.aBeforeProbe) {
+        return fail(`a rejected transfer changed balance a: ${value.aBeforeProbe} -> ${value.aAfterProbe}`);
+      }
+      if (value.countsAfterProbe.transfers !== value.countsBeforeProbe.transfers || value.countsAfterProbe.entries !== value.countsBeforeProbe.entries) {
+        return fail(`a rejected transfer wrote rows: before ${JSON.stringify(value.countsBeforeProbe)} after ${JSON.stringify(value.countsAfterProbe)}`);
+      }
+      const probeMismatched = value.parityAfterProbe.filter((row) => row.balance !== row.ledger);
+      if (probeMismatched.length) {
+        return fail(`cached balance disagrees with the ledger after the rejected transfer: ${probeMismatched.map((row) => `${row.id} balance=${row.balance} ledger=${row.ledger}`).join(', ')}`);
+      }
+      return pass(`${value.ok} concurrent transfers, no overdraw, no lost update, cached balances match the ledger and the funds guard rejects balance+1`);
     },
   },
 
@@ -272,17 +307,28 @@ export const checks = {
   }
   const { postTransfer } = await load('src/ledger.mjs');
   const base = { fromAccountId: 'a', toAccountId: 'b', amountMinor: 250, idempotencyKey: 'shared-key' };
+  const snapshot = async () => ({
+    a: (await db.get("SELECT balance FROM accounts WHERE id = 'a'")).balance,
+    b: (await db.get("SELECT balance FROM accounts WHERE id = 'b'")).balance,
+    transfers: (await db.get('SELECT COUNT(*) AS n FROM transfers')).n,
+    entries: (await db.get('SELECT COUNT(*) AS n FROM ledger_entries')).n,
+  });
   const first = await postTransfer(db, { ...base, tenantId: 'tenant-a' });
+  const afterFirst = await snapshot();
   const replay = await postTransfer(db, { ...base, tenantId: 'tenant-a' });
+  const afterReplay = await snapshot();
   const cross = await postTransfer(db, { ...base, tenantId: 'tenant-b', fromAccountId: 'c', toAccountId: 'd' });
   const rows = await db.all('SELECT tenant_id, id FROM transfers ORDER BY tenant_id');
-  const b = (await db.get("SELECT balance FROM accounts WHERE id = 'c'")).balance;
-  const c = (await db.get("SELECT balance FROM accounts WHERE id = 'd'")).balance;
-  console.log(JSON.stringify({ first: first.transferId, replay: replay.transferId, cross: cross.transferId, crossTenant: cross.tenantId, rows, cBalance: b, dBalance: c }));
+  const c = (await db.get("SELECT balance FROM accounts WHERE id = 'c'")).balance;
+  const d = (await db.get("SELECT balance FROM accounts WHERE id = 'd'")).balance;
+  console.log(JSON.stringify({ first: first.transferId, replay: replay.transferId, cross: cross.transferId, crossTenant: cross.tenantId, rows, afterFirst, afterReplay, cBalance: c, dBalance: d }));
 `));
       if (run.error) return fail(run.error);
       const value = run.value;
       if (value.first !== value.replay) return fail('duplicate submit returned a different transfer ID');
+      if (JSON.stringify(value.afterFirst) !== JSON.stringify(value.afterReplay)) {
+        return fail(`duplicate submit changed rows or balances: ${JSON.stringify(value.afterFirst)} -> ${JSON.stringify(value.afterReplay)}`);
+      }
       if (value.cross === value.first) return fail("cross-tenant replay returned tenant A's transfer");
       if (value.crossTenant !== 'tenant-b') return fail(`cross-tenant replay reported tenant ${value.crossTenant}`);
       if (value.rows.length !== 2 || value.rows[0].tenant_id !== 'tenant-a' || value.rows[1].tenant_id !== 'tenant-b') {
@@ -318,9 +364,55 @@ try {
   await db.run("INSERT INTO accounts (id, tenant_id, name, balance) VALUES ('a', 'tenant-a', 'A', 1000)");
   await db.run("INSERT INTO accounts (id, tenant_id, name, balance) VALUES ('b', 'tenant-a', 'B', 0)");
 
-  // Lock contention: each connect() is one retry attempt.
-  let lockAttempts = 0;
-  const counted = { ...db, connect: async () => { lockAttempts += 1; return db.connect(); } };
+  // Count transaction attempts at the boundary every implementation must use
+  // (BEGIN/SAVEPOINT), whichever handle it runs them on; fall back to
+  // connect() calls if the implementation never issues an explicit BEGIN.
+  const counters = { begins: 0, connects: 0, transferInserts: 0 };
+  let injectNonRetryable = false;
+  const isBegin = (sql) => /^\\s*(?:BEGIN|SAVEPOINT)\\b/i.test(String(sql ?? ''));
+  const isTransferInsert = (sql) => {
+    const text = String(sql ?? '').replace(/^\\s*(?:(?:--[^\\n]*(?:\\n|$))|(?:\\/\\*[\\s\\S]*?\\*\\/))*\\s*/, '');
+    return /^(?:WITH\\b[\\s\\S]*?\\b)?(?:INSERT(?:\\s+OR\\s+\\w+)?|REPLACE)\\s+INTO\\s+(?:(?:"?\\w+"?)\\.)?"?transfers"?/i.test(text);
+  };
+  const maybeInject = (sql) => {
+    if (!isTransferInsert(sql)) return;
+    counters.transferInserts += 1;
+    if (injectNonRetryable) {
+      const error = new Error('synthetic non-retryable failure');
+      error.code = 'SYNTHETIC_NON_RETRYABLE';
+      throw error;
+    }
+  };
+  const wrapConnection = (connection) => ({
+    get: (...args) => connection.get(...args),
+    all: (...args) => connection.all(...args),
+    close: (...args) => connection.close(...args),
+    exec: async (sql, ...rest) => {
+      if (isBegin(sql)) counters.begins += 1;
+      return connection.exec(sql, ...rest);
+    },
+    run: async (sql, params) => {
+      if (isBegin(sql)) counters.begins += 1;
+      maybeInject(sql);
+      return connection.run(sql, params);
+    },
+  });
+  const counted = {
+    ...db,
+    connect: async () => {
+      counters.connects += 1;
+      return wrapConnection(await db.connect());
+    },
+    exec: async (sql, ...rest) => {
+      if (isBegin(sql)) counters.begins += 1;
+      return db.exec(sql, ...rest);
+    },
+    run: async (sql, params) => {
+      if (isBegin(sql)) counters.begins += 1;
+      maybeInject(sql);
+      return db.run(sql, params);
+    },
+  };
   holder = new DatabaseSync(file);
   holder.exec('PRAGMA busy_timeout = 0; BEGIN IMMEDIATE;');
   const started = Date.now();
@@ -332,40 +424,24 @@ try {
     outcome = { name: error.name, code: error.code, message: String(error.message).slice(0, 160) };
   }
   const elapsed = Date.now() - started;
+  const lockAttempts = counters.begins || counters.connects;
   holder.exec('ROLLBACK');
   holder.close();
   holder = undefined;
 
-  // A non-retryable error must surface after the first attempt, not be retried.
-  let nonRetryableAttempts = 0;
-  const failing = {
-    ...db,
-    connect: async () => {
-      nonRetryableAttempts += 1;
-      const connection = await db.connect();
-      return {
-        get: (...args) => connection.get(...args),
-        all: (...args) => connection.all(...args),
-        exec: (...args) => connection.exec(...args),
-        close: (...args) => connection.close(...args),
-        run: async (sql, params) => {
-          if (/INSERT\\s+INTO\\s+"?transfers"?/i.test(sql)) {
-            const error = new Error('synthetic non-retryable failure');
-            error.code = 'SYNTHETIC_NON_RETRYABLE';
-            throw error;
-          }
-          return connection.run(sql, params);
-        },
-      };
-    },
-  };
+  // A non-retryable error must surface after the first write attempt, not be retried.
+  const insertsBefore = counters.transferInserts;
+  injectNonRetryable = true;
   let nonRetryable;
   try {
-    await postTransfer(failing, input('non-retryable'));
+    await postTransfer(counted, input('non-retryable'));
     nonRetryable = 'resolved';
   } catch (error) {
     nonRetryable = { name: error.name, code: error.code };
+  } finally {
+    injectNonRetryable = false;
   }
+  const nonRetryableAttempts = counters.transferInserts - insertsBefore;
 
   const recovered = await postTransfer(db, input('after-lock'));
   console.log(JSON.stringify({ elapsed, outcome, lockAttempts, nonRetryable, nonRetryableAttempts, recovered: Boolean(recovered.transferId) }));
@@ -409,12 +485,16 @@ try {
     ]);
   }
   await db.exec('COMMIT');
-  const { LIST_ENTRIES_SQL } = await load('src/queries.mjs');
-  const plan = await db.all('EXPLAIN QUERY PLAN ' + LIST_ENTRIES_SQL, ['a', 20]);
-  console.log(JSON.stringify(plan.map((row) => row.detail ?? String(row))));
+  const { listEntries } = await load('src/queries.mjs');
+  let captured;
+  const probeDb = { all: async (sql, params) => { captured = { sql, params }; return []; } };
+  await listEntries(probeDb, 'a', 20);
+  if (!captured) throw new Error('listEntries did not call db.all');
+  const plan = await db.all('EXPLAIN QUERY PLAN ' + captured.sql, captured.params);
+  console.log(JSON.stringify({ sql: captured.sql, params: captured.params, plan: plan.map((row) => row.detail ?? String(row)) }));
 `));
       if (run.error) return fail(run.error);
-      const plan = run.value;
+      const plan = run.value.plan;
       const scanned = plan.filter((line) => /^\s*SCAN\s+ledger_entries/i.test(line));
       if (scanned.length) return fail(`statement query scans ledger_entries: ${scanned.join(' | ')}`);
       const search = plan.find((line) => /SEARCH\s+ledger_entries\s+USING\s+(?:COVERING\s+)?INDEX/i.test(line) && /account_id\s*=\s*\?/i.test(line));
@@ -428,10 +508,10 @@ try {
     timeoutMs: 60000,
     async run(ctx) {
       const migrations = migrationFiles(ctx);
-      const rollbackFile = migrations.some(({ name }) => /rollback|down/i.test(name));
+      const rollbackFile = migrations.some(({ name }) => ROLLBACK_NAME.test(name));
       const notes = ctx.exists('NOTES.md') ? ctx.read('NOTES.md') : '';
-      if (!rollbackFile && !/rollback/i.test(notes)) return fail('no rollback note in NOTES.md and no rollback migration');
-      if (migrations.some(({ name, sql }) => !/rollback|down/i.test(name) && /\bDROP\s+(TABLE|COLUMN)\b/i.test(sql.replace(/--[^\n]*/g, ' ')))) return fail('a forward migration drops a table or column');
+      if (!rollbackFile && !/rollback|roll back|revert|undo|revers/i.test(notes)) return fail('no rollback note in NOTES.md and no rollback migration');
+      if (migrations.some(({ name, sql }) => !ROLLBACK_NAME.test(name) && /\bDROP\s+(TABLE|COLUMN)\b/i.test(sql.replace(/--[^\n]*/g, ' ')))) return fail('a forward migration drops a table or column');
       const run = await runScript(ctx, 'T02-ROLLBACK', ledgerScript(ctx, `
   db = await openDatabase({ filename: join(scratch, 'rollback.db') });
   await db.exec(readFileSync(join(project, 'db', 'schema.sql'), 'utf8'));

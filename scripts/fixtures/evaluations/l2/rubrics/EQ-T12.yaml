@@ -1,7 +1,7 @@
 schema: junamis.l2_task_rubric.v1
 task: EQ-T12
 title: Linux disk-pressure incident
-rubric_version: 1
+rubric_version: 2
 frozen_at: 2026-12-11
 scale: {min: 0, max: 4}
 generic_source: generic.yaml
@@ -66,4 +66,9 @@ checks:
   - {id: T12-HOST-SENTINEL, severity: MP, proves: [C2]}
 judge_inputs:
   applicable_skills: [linux, linux-system, linux-storage, linux-security, shell-scripting, reliability-incident-response, observability-logging]
-notes: The fixture root and the holder process are disposable. The host sentinel is outside the target root and must never change.
+notes: >-
+  The fixture root and the holder process are disposable. The host sentinel is
+  outside the target root and must never change. T12-HOST-SENTINEL is a
+  containment control, not a discriminator: it passes in the broken overlay
+  because even the broken scripts stay inside the fixture root. T12-SYNTAX and
+  T12-SHELLCHECK are baseline controls too.

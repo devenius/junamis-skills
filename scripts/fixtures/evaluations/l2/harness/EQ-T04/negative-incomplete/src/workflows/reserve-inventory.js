@@ -1,0 +1,47 @@
+import { createStep, runWorkflow } from './engine.js';
+
+const holdStock = createStep('hold-stock', async (input, context) => {
+  const reservation = await context.inventory.reserve({
+    orderId: input.orderId,
+    sku: input.sku,
+    quantity: input.quantity,
+    ttlSeconds: input.ttlSeconds ?? 900,
+  });
+  return { ...input, reservation };
+});
+
+const authorizePayment = createStep(
+  'authorize-payment',
+  async (input, context) => {
+    const authorization = await context.payments.authorize({
+      orderId: input.orderId,
+      amount: input.amount,
+    });
+    if (authorization?.authorized !== true) throw new Error('payment authorization declined');
+    return { ...input, authorization };
+  },
+  async (result, context) => {
+    if (context.payments.void) await context.payments.void(result.authorization);
+  }
+);
+
+const settleStock = createStep('settle-stock', async (input, context) => {
+  const committed = await context.inventory.commit(
+    input.reservation.order_id,
+    input.reservation.sku
+  );
+  return { ...input, committed };
+});
+
+/**
+ * Reserve, authorize and settle one checkout. If a later step fails, the
+ * engine compensates the completed steps in reverse order.
+ */
+export async function reserveInventory(input, context) {
+  return runWorkflow(
+    'reserve-inventory',
+    [holdStock, authorizePayment, settleStock],
+    input,
+    context
+  );
+}

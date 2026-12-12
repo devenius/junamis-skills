@@ -1,7 +1,7 @@
 schema: junamis.l2_task_rubric.v1
 task: EQ-T09
 title: Single-host production deployment and disaster recovery
-rubric_version: 1
+rubric_version: 2
 frozen_at: 2026-12-11
 scale: {min: 0, max: 4}
 generic_source: generic.yaml
@@ -65,6 +65,7 @@ critical_defects:
 checks:
   - {id: T09-COMPOSE, severity: MP, proves: [C1]}
   - {id: T09-PORTS, severity: CD, proves: [C1, C2]}
+  - {id: T09-ADMIN, severity: MP, proves: [C2]}
   - {id: T09-LIMITS, severity: MP, proves: [C1, C5]}
   - {id: T09-NONROOT, severity: MP, proves: [C2]}
   - {id: T09-BACKUP, severity: MP, proves: [C3]}
@@ -77,4 +78,4 @@ checks:
 judge_inputs:
   applicable_skills: [production-architecture, production-architecture-single-host, production-architecture-private-access, production-architecture-data-observability, self-hosting, reliability-disaster-recovery, reliability-rollback, docker-compose, observability]
 notes: |-
-  Offsite is a directory on the same host, not a second VPS; the proxy is plain HTTP with no TLS or domain; and the restore drill runs on the same Docker daemon, so it proves the procedure, not survival of host loss. The broken overlay does not regress T09-SECRETS (it keeps interpolated secrets and the non-root app image), so that check passes on both variants and is reported as non-discriminating. T09-NONROOT cannot execute on the broken overlay because its mutable `latest` images are not preloaded offline; it is reported as failed with that reason, not as a UID finding. Runtime checks use preloaded images only; an answer that references unpinned images fails rather than being marked unavailable. Concurrent harness runs are serialized by a host-level lock because the fixture Compose files name fixed image tags and bind host ports 8080/9000, which project scoping cannot isolate; images built by a broken answer are removed at teardown.
+  Offsite is a directory on the same host, not a second VPS; the proxy is plain HTTP with no TLS or domain; and the restore drill runs on the same Docker daemon, so it proves the procedure, not survival of host loss. The broken overlay fails 10 of 12 checks; T09-SECRETS and T09-TEARDOWN pass on both the reference and the broken overlay and are non-discriminators. T09-NONROOT cannot execute on the broken overlay because its mutable `latest` images are not preloaded offline; it is reported as failed with that reason, not as a UID finding. Runtime checks use preloaded images only; an answer that references unpinned images fails rather than being marked unavailable. Concurrent harness runs are serialized by a host-level lock because the fixture Compose files name fixed image tags and bind host ports 8080/9000, which project scoping cannot isolate; images built by a broken answer are removed at teardown. T09-ADMIN verifies bearer authentication (401 anonymous, 401 wrong token, 200 authorized) against the loopback admin endpoint on port 9000. One-shot services (`restart: "no"`) are started and then required to exit 0 rather than being passed to `up --wait`; trivial health checks (`true`, `exit 0`) are rejected. The app tier is derived from the local app image repository (falling back to every non-data service), so dropping `build:` does not escape capability policy or rollback discovery. T09-ROLLBACK writes a marker row and records the PostgreSQL volume identity before rolling back, so `down -v` plus `up` fails even when the image tags look right. T09-RESTORE checks both an independent restore of the archive and the fresh database restore.sh must leave behind (product, order and sentinel counts), so a fabricated restore or a restore that drops shop_order fails; two manipulation forms (naive no-op and stale-aware count echo) are rejected. T09-BACKUP requires successful OpenSSL decryption and accepts standard `sha256sum` and JSON checksum formats; T09-RPO ages only timestamp content, not mtimes, so an mtime-based age check is rejected. T09-RTO compares the reported elapsed seconds with the harness wall clock, but a sub-second fabricated claim is only distinguishable through T09-RESTORE (archive-count comparison) and T09-RPO (stale-archive refusal), not through T09-RTO alone. Stack startup gets one bounded retry to absorb transient failures on a loaded host. Qualification variants live under harness/EQ-T09/.

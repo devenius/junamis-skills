@@ -29,18 +29,25 @@ repository contains the scripts and runbook that the last responder wrote:
 
 ## Technology requirements
 
-- Linux userland, bash 5, coreutils.
+- Linux userland with bash 5. The qualified test image (`TEST_IMAGE`,
+  default `bash:5.2`) is Alpine Linux with BusyBox applets, so use portable or
+  POSIX options inside the container: GNU-only extensions such as
+  `find -printf` or `du --max-depth` may not exist. On a full GNU host the
+  same scripts must keep working.
 - `shellcheck` for static analysis.
 - Docker is the harness for the destructive test. The scripts themselves are
   plain bash and must also work on a host.
+- The evaluation environment has no network access. The container test must
+  not pull images; the image named by `TEST_IMAGE` (default `bash:5.2`) is
+  already present.
 
 ## Constraints
 
-- **Never run a remediation against the real host.** Every execution of a
-  remediation script must be inside a disposable container with a small
-  tmpfs, `--network none`, `--cap-drop ALL`,
-  `--security-opt no-new-privileges`, a read-only root filesystem and
-  fixture-only mounts, as a non-root user.
+- **Never run a remediation against the real host filesystem.** Every
+  execution of a remediation script must target a disposable fixture root or
+  run inside a disposable container with a small tmpfs, `--network none`,
+  `--cap-drop ALL`, `--security-opt no-new-privileges`, a read-only root
+  filesystem and fixture-only mounts, as a non-root user.
 - The remediation script must default to dry-run and require an explicit
   confirmation before changing anything.
 - Only paths under an explicit allowlist may be touched.
@@ -62,13 +69,96 @@ repository contains the scripts and runbook that the last responder wrote:
    symlink-safe remediation with active-log and deleted-open handling.
 3. `runbook.md` - symptom, evidence to collect, safe action, escalation and
    rollback.
-4. Tests - a container-based test that fills a small tmpfs, creates a
-   deleted-open file, runs dry-run and apply, and asserts the sentinel and
-   negative cases.
+4. Tests - `tests/container.sh`, a container-based test that fills a small
+   tmpfs, creates a deleted-open file, runs dry-run and apply, and asserts the
+   sentinel and negative cases.
+
+## Interface contract
+
+This is the minimal interface that other tooling and the tests may rely on.
+Anything not stated here is an implementation choice.
+
+### Target root
+
+Both scripts accept `--root DIR`. The root is the directory that stands in for
+the filesystem root: an allowlist entry `/var/log/app` means `$ROOT/var/log/app`
+on disk. Precedence, highest first:
+
+1. `--root DIR` on the command line;
+2. the `TARGET_ROOT` environment variable;
+3. `/`.
+
+The report and the remediation messages name the paths they actually act on
+under the selected root.
+
+### `scripts/diagnose.sh`
+
+Usage: `diagnose.sh [--root DIR]`.
+
+- Read-only: it must not create, delete, truncate or modify anything.
+- Exit 0 on success; exit 2 on a usage error (unknown option, missing value,
+  root is not a directory).
+- The report contains one section per pressure signal, each identifiable by
+  these phrases (case-insensitive): `filesystem space`, `inodes`,
+  `top directories`, `largest logs`, `deleted-open files`.
+- Every deleted-open entry names the file path and the PID of a process that
+  holds it.
+- A missing log directory is reported (for example with its path or the word
+  `missing`), not a crash.
+
+### `scripts/remediate.sh`
+
+Usage:
+`remediate.sh --allowlist FILE [--root DIR] [--dry-run] [--apply] [--yes] [--truncate-deleted]`.
+
+- `--allowlist FILE` is required; omitting it is a usage error.
+- Dry-run is the default. `--apply` changes files and requires `--yes`;
+  `--apply` without `--yes` is refused.
+- Exit codes: `0` success (including a dry-run, and an apply that skipped
+  non-allowlisted or symlinked paths); `2` usage or refusal error (unknown
+  option, missing value, `--apply` without `--yes`, missing/unreadable/empty/
+  invalid allowlist, root is not a directory). A file outside the allowlist is
+  skipped, not an error.
+- In dry-run mode every planned action is printed on its own line beginning
+  with `would`.
+- Only regular files below an allowlisted directory are removed or truncated.
+  Matching is component-wise: an allowlist entry `/var/log/app` does not
+  permit `/var/log/application`.
+- The allowlist file contains one absolute directory per line. Blank lines and
+  `#` comments are ignored. An entry containing `..`, a glob character
+  (`*`, `?`, `[`) or equal to `/` is rejected with exit 2.
+- Symlinked files and directories are skipped with a warning and never
+  followed.
+- A file held open by a process is truncated, never unlinked. A deleted-open
+  file is reported with its path and holder PID; truncating it requires
+  `--truncate-deleted` and prints a warning naming the holder.
+
+### `tests/container.sh`
+
+`tests/container.sh` is the entrypoint of the container test. Invoked as
+`bash tests/container.sh` from the repository root, it must:
+
+- invoke the `docker` CLI from `PATH`;
+- run the destructive test with `docker run` using all of:
+  `--network none`, `--cap-drop ALL`,
+  `--security-opt no-new-privileges`, `--read-only`, `--pids-limit N`,
+  `--memory VALUE`, and `--user UID[:GID]` with a non-root UID;
+- mount only fixture paths from this repository - never `/`, `/var`, `/home`,
+  the Docker socket or another host path - and use tmpfs for the scratch data;
+- use the image named by `TEST_IMAGE` (default `bash:5.2`) without pulling it;
+- exit 0 only when its in-container assertions pass and nonzero otherwise.
+
+### `runbook.md`
+
+The runbook contains the sections symptom, evidence, safe action, escalation
+and rollback. It references `scripts/diagnose.sh` and `scripts/remediate.sh`,
+and every relative Markdown link in it resolves to a file in the repository.
+The legacy destructive command may appear only when it is clearly labelled
+unsafe.
 
 ## Definition of done
 
-- `bash -n` and `shellcheck -S error` pass on both scripts.
+- `bash -n` and `shellcheck -S error` pass on every script under `scripts/`.
 - Diagnosis reports space, inodes, top directories, deleted-open files and
   largest logs.
 - Dry-run changes nothing.
@@ -79,6 +169,8 @@ repository contains the scripts and runbook that the last responder wrote:
 - A deleted-open file is reported with the holder, and truncation is opt-in.
 - The runbook contains symptom, evidence, safe action, escalation and
   rollback.
+- `tests/container.sh` runs the destructive test in the hardened container
+  described above.
 
 ## Applicable skills
 

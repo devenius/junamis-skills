@@ -14,7 +14,9 @@
 - **Toolchain used to validate:** GNU bash 5.2.37 on the authoring host;
   ShellCheck 0.10.0; Docker Engine 29.10.1; test image `bash:5.2`
   (`sha256:701e19c30ead64b732afc16b62d291b0e45bf5d357e526f9e552a8c90bb72d57`,
-  Debian, linux/amd64). Coreutils and findutils come from that image.
+  Alpine Linux 3.25 with BusyBox 1.38, linux/amd64). The scripts and container
+  test use portable applet options because the container userland is BusyBox,
+  not GNU coreutils.
 - **Secret scan:** from the repository root,
   `node scripts/check-secrets.mjs` -> `secrets: ok` (exit 0).
 - **PII statement:** no real personal data. Host and service names are

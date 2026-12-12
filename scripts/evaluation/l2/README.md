@@ -68,4 +68,5 @@ A reservation is the worst case: input upper bound plus maximum output at the fr
 
 - It does not execute experiments, call judges or enforce provider rate limits.
 - It cannot verify that an answerer received the intended skill bundle; that is the run record's provenance.
+- Usage measurement belongs to the consuming runner. Provider-reported tokens and cost are available from the execution environment's authoritative interfaces (for OpenCode: `opencode stats --json --cost` for aggregates and `opencode session export` for per-message usage); a value that is not exposed inline must be recorded as `null`, never estimated.
 - The statistical tools are deterministic but the sample is small; the report states when the task count cannot support a general claim.

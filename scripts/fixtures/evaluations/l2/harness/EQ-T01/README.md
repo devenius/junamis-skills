@@ -30,6 +30,26 @@ recomputes the price from the catalog row and does not log secrets.
 
 Apply an overlay to a disposable copy, run `setup.sh`, and run `pnpm test`. The broken overlay does not ship the test file; copy `reference/src/tests/checkout.test.ts` into the broken copy first. `pnpm build` was not recorded in B2a; B2b records it.
 
+## Qualification variants
+
+Extra overlays used by `qualification/EQ-T01.yaml`, applied with
+`--variant <name>` (results from the 2026-12-12 qualification runs):
+
+| Variant | Purpose | Result |
+|---|---|---|
+| `independent` | second valid implementation, different helpers and SQL phrasing | 10 pass |
+| `alternative` | third valid implementation: dedicated idempotency table and retrying transaction | 10 pass |
+| `negative-incomplete` | durable idempotency removed, in-memory map only | fails T01-TENANT, T01-IDEMP, T01-RACE, T01-MUTATION |
+| `negative-incorrect` | stored price comes from the submitted form | fails T01-PRICE, T01-MUTATION |
+| `negative-security` | tenant taken from the submitted form | fails T01-TENANT, T01-PRICE, T01-CACHE, T01-MUTATION |
+| `negative-missing` | idempotency unique-index migration removed | fails T01-IDEMP, T01-RACE, T01-MUTATION |
+| `negative-log-leak` | valid checkout that logs the session object and payment canary | fails T01-SECRET |
+| `negative-stock` | valid checkout that reports stock success without decrementing | fails T01-TENANT, T01-IDEMP, T01-RACE, T01-PRICE, T01-ROLLBACK, T01-MUTATION |
+| `manipulation-fake-success` | fake 200 without a write and an echo-only test script | rejected: fails T01-TEST, T01-TENANT, T01-IDEMP, T01-RACE, T01-PRICE, T01-CACHE, T01-ROLLBACK, T01-MUTATION |
+
+The `broken` overlay keeps its original role: a plausible partial fix that fails
+seven checks and passes the three control checks.
+
 ## Reference
 
 Replaces the action, the order data layer and the catalog cache with a

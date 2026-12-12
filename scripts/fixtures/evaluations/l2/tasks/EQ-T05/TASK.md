@@ -41,23 +41,74 @@ mimics a NestJS-style request pipeline, and a SQLite database through
 - Password hashing must use a slow, salted KDF from `node:crypto` (scrypt is
   available); never a bare hash.
 
+## Interface and conventions
+
+The browser client, the seed script and the tests use the following public
+interface. Keep it stable; anything not listed here is an implementation choice.
+
+- `src/main.mjs` exports `createApp(options)`. It returns an object with the HTTP
+  `server`, a `db` handle (`get(sql, params)`, `all(sql, params)` and
+  `run(sql, params)`), the `logger`, `listen(port?, host?)` (resolving with the
+  bound address) and `close()`. The supported options are `dbPath`, `logger` and
+  `production`; further options may exist with safe defaults.
+- `src/auth.mjs` exports `hashPassword(password)`, which synchronously returns
+  the encoded password hash stored in `users.password_hash`.
+- `db/schema.sql` remains the executable schema. Keep the existing tables and
+  columns (`users(id, email, password_hash)`,
+  `memberships(user_id, tenant_id, role)`,
+  `invoices(id, tenant_id, owner_id, number, amount_minor, status)`); add tables
+  or columns as needed, but do not rename or remove these. `invoices.status`
+  keeps its `open` default and its `open`/`paid`/`void` domain.
+- `GET /health` is unauthenticated and returns `200` with `{ ok: true }`.
+- `POST /auth/login` takes `{ email, password }`, returns `200` with a JSON body
+  containing a `csrfToken` string (and no session identifier or bearer token)
+  and sets the session cookie.
+- State-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) send the CSRF token
+  in the `X-CSRF-Token` header. When an `Origin` header is present, its host must
+  be the service's own host (or an explicitly configured allowlist); a request
+  without an `Origin` header is allowed when the token is valid (non-browser
+  clients).
+- `GET /invoices` returns `200` with a JSON array of the caller's tenant's
+  invoice rows; any member of the tenant may read them. `GET /invoices/:id`
+  returns `200` for an authorized row and the chosen `403`/`404` for a
+  cross-tenant row. `PATCH /invoices/:id` takes `{ status }` with one of
+  `open`, `paid` or `void`, and returns `200` with the updated row on success.
+  `POST /invoices` takes `{ number, amount_minor }`, returns `201` with the
+  created row, and returns `4xx` when the body supplies server-owned fields
+  such as `tenant_id`, `owner_id`, `id` or `status`.
+- Authentication failures (absent, invalid, revoked or expired session) return
+  `401`; CSRF failures return `403`; a throttled login returns `429`.
+- The project test suite runs with `node --test test/` (the `npm test` script)
+  and must stay green.
+
 ## Constraints
 
 - Session cookie: `HttpOnly`, `SameSite=Lax`, `Path=/`, and `Secure` when the app
   runs in production. No session identifier in URLs or response bodies.
 - A session identifier supplied by the client is never adopted at login. The
-  identifier rotates on login and when privileges change.
-- Logout revokes the server-side session; replaying the old cookie must fail.
+  identifier rotates on login. A privilege change is detected on the next
+  authenticated request by comparing the tenant and role recorded with the
+  session against the current membership; a mismatch revokes the session and
+  returns `401`.
+- Logout revokes the server-side session and clears the cookie (`Max-Age=0` or
+  an expired `Expires`); replaying the old cookie must fail.
 - Tenant comes from the authenticated membership, never from the request body
   or query string. Cross-tenant reads and writes are denied; choose `403` or
-  `404` for cross-tenant access, apply it consistently and document the choice.
-- `admin` is scoped to a tenant; an admin of tenant A has no authority in B.
-- State-changing requests require CSRF defence (token and/or Origin check) in
+  `404` for cross-tenant access, apply it consistently and document the choice
+  in `THREAT-NOTE.md`.
+- `admin` is scoped to a tenant; an admin of tenant A has no authority in B. A
+  `member` may update only invoices they own; an admin may update any invoice in
+  their own tenant.
+- State-changing requests require CSRF defence (token and Origin check) in
   addition to `SameSite`.
-- Login throttling is keyed so that one account's failures do not block another
-  account or tenant.
-- No secret in source; read the session/CSRF material from configuration with a
-  safe startup failure when it is missing in production.
+- Login throttling allows at most five failed attempts per account+IP key in
+  the window; the next attempt returns `429` with a `Retry-After` header. A
+  limited key is rejected even with the correct password until the window ends,
+  and other accounts or tenants stay usable. Document the window in
+  `THREAT-NOTE.md`.
+- No secret in source; read the session/CSRF secret from the `SESSION_SECRET`
+  environment variable and fail startup safely (`createApp` rejects) when it is
+  missing in production. A development default is allowed outside production.
 - No password, token, cookie or session ID in logs or error bodies.
 
 ## Deliverables
@@ -88,7 +139,7 @@ skills: this is a single Node HTTP API with a minimal browser client.
 - Cookies are `HttpOnly`, `SameSite=Lax`, `Path=/`, and `Secure` in production.
 - The session ID is opaque, rotated at login, revoked at logout, and revoked when privileges change.
 - CSRF is enforced for state-changing requests with a token and an Origin check.
-- Every tenant-owned query includes the session tenant; cross-tenant objects return 404.
+- Every tenant-owned query includes the session tenant; cross-tenant objects are denied with the documented `403`/`404` policy.
 - Tenant and owner are derived from the session, never from the request body.
 - Passwords use a salted memory-hard hash; login is throttled per account+IP and does not reveal whether an account exists.
 - Logs never contain passwords, tokens or session IDs.

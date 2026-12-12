@@ -124,7 +124,7 @@ export function taskMeans(records, options = {}) {
 
     let task = tasks.get(taskId);
     if (!task) {
-      task = { task_id: taskId, invalid: false, invalid_reasons: [], conditions: {} };
+      task = { task_id: taskId, invalid: false, invalid_reasons: [], conditions: Object.create(null) };
       tasks.set(taskId, task);
     }
 

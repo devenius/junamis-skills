@@ -93,7 +93,7 @@ Fixtures are synthetic, use clearly fake credentials and contain no private appl
 - `blind` strips condition/model metadata, assigns neutral packet IDs, writes a `0600` private key and reports potential leaks;
 - `validate-record` enforces the run-record contract;
 - `ledger` reserves worst-case budget and reconciles only against measured usage;
-- `analyze` performs task-level paired analysis with seeded bootstrap intervals, exact sign and Wilcoxon tests, effect size, judge agreement and ceiling reporting.
+- `analyze` performs task-level paired analysis with seeded bootstrap intervals, exact sign and Wilcoxon tests, effect size, judge agreement and per-condition ceiling reporting in JSON.
 
 It never calls a model, holds no provider configuration and is not part of `pnpm check`'s model path. Model execution and judging remain the responsibility of the consuming evaluation project. See `scripts/evaluation/l2/README.md`.
 

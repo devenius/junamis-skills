@@ -68,6 +68,13 @@ test('taskMeans averages runs per task and condition and applies the worst-case 
   assert.equal(t2.conditions.B.final_mean, 8);
 });
 
+test('a __proto__ condition code cannot pollute Object.prototype', () => {
+  const table = taskMeans([run('T1', '__proto__', [4, 6])]);
+  const cell = table.tasks[0].conditions['__proto__'];
+  assert.equal(cell.n_runs, 1);
+  assert.equal(Object.prototype.n_runs, undefined);
+});
+
 test('excluded records never enter the task table', () => {
   const table = taskMeans([
     run('T1', 'A', [10, 10], { exclusion: 'timeout' }),

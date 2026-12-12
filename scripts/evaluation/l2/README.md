@@ -47,7 +47,7 @@ Removing a label is not proof of blinding. The leak report is the evidence.
 
 ## Analysis
 
-The task is the unit of analysis. Repetitions are averaged within a task-condition cell; judges are repeated measurements of the same answer, not independent runs. The report includes per-task values, paired differences, a seeded percentile bootstrap interval, an exact sign test, an exact or approximate Wilcoxon signed-rank test, Cohen's dz, judge agreement, criterion ceiling, excluded runs and a claim that names the task count and says `observed`, not `verified`.
+The task is the unit of analysis. Repetitions are averaged within a task-condition cell; judges are repeated measurements of the same answer, not independent runs. The report includes per-task values, paired differences, a seeded percentile bootstrap interval, an exact sign test, an exact or approximate Wilcoxon signed-rank test, Cohen's dz, judge agreement, excluded runs and a claim that names the task count and says `observed`, not `verified`. The JSON report also includes the per-condition criterion ceiling; the Markdown report omits it.
 
 ## Budget ledger
 

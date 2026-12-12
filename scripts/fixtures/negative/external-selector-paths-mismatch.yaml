@@ -1,0 +1,34 @@
+schema_version: 1
+external_skills:
+  - id: vercel-design
+    repository: https://github.com/vercel-labs/agent-skills
+    repository_group: vercel-labs-agent-skills
+    selectors:
+      - web-design-guidelines
+    selector_paths:
+      - name: web-design
+        path: skills/web-design-guidelines
+        tree: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    selector_status: verified-upstream
+    applies_to:
+      - frontend
+    rationale: Negative fixture for a selector path name mismatch.
+    evidence: Negative fixture only; the selector path name does not match selectors.
+    reviewed_at: 2026-12-10
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
+    license: null
+    license_scope: unknown
+    per_skill_license_checked: false
+    license_unresolved:
+      reason: No license file was found in the selector or at the repository root.
+      next_action: Recheck the pinned revision at the next review cadence.
+      checked_at: 2026-12-10
+    unverified:
+      - Per-skill license was not checked at this revision.
+    revision:
+      commit: 5a37a6329fbad3666c3207392a6a7c0110e92efb
+      ref: HEAD
+      retrieved_at: 2026-12-10
+    compatibility: null
+    enabled: false

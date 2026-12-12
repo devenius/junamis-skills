@@ -1,0 +1,28 @@
+schema_version: 1
+external_skills:
+  - id: vercel-native
+    repository: https://github.com/vercel-labs/agent-skills
+    repository_group: vercel-labs-agent-skills
+    selectors:
+      - react-native-skills
+    selector_paths:
+      - name: react-native-skills
+        path: skills/react-native-skills
+        tree: dddddddddddddddddddddddddddddddddddddddd
+    selector_status: verified-upstream
+    applies_to:
+      - react-native
+    rationale: Negative fixture for a null license without an unresolved record.
+    evidence: Negative fixture only; the license is unknown and nothing records why.
+    reviewed_at: 2026-12-10
+    last_verified: 2026-12-10
+    review_after: 2027-03-10
+    license: null
+    license_scope: unknown
+    per_skill_license_checked: false
+    revision:
+      commit: 5a37a6329fbad3666c3207392a6a7c0110e92efb
+      ref: HEAD
+      retrieved_at: 2026-12-10
+    compatibility: null
+    enabled: false

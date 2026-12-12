@@ -102,6 +102,38 @@ test('models and judges carry role/provider/id', () => {
   assertInvalid((doc) => { doc.judges[0].id = null; }, /judge 1 id/);
 });
 
+test('artifacts are optional and must be unique relative-path digests', () => {
+  const digest = 'a'.repeat(64);
+  const doc = validDefinition();
+  assert.deepEqual(validateDefinition(doc), []);
+  doc.artifacts = [
+    { id: 'task-prompts', path: 'scripts/fixtures/evaluations/l2/tasks', sha256: digest },
+    { id: 'rubric', path: 'scripts/fixtures/evaluations/l2/rubrics/index.yaml', sha256: 'b'.repeat(64) }
+  ];
+  assert.deepEqual(validateDefinition(doc), []);
+
+  assertInvalid((d) => { d.artifacts = {}; }, /artifacts/);
+  assertInvalid((d) => { d.artifacts = [null]; }, /artifact 1/);
+  assertInvalid((d) => { d.artifacts = [{ id: '', path: 'x', sha256: digest }]; }, /id/);
+  assertInvalid((d) => {
+    d.artifacts = [{ id: 'same', path: 'x', sha256: digest }, { id: 'same', path: 'y', sha256: digest }];
+  }, /duplicate artifact id/);
+  assertInvalid((d) => { d.artifacts = [{ id: 'a', path: '/absolute/x', sha256: digest }]; }, /relative path/);
+  assertInvalid((d) => { d.artifacts = [{ id: 'a', path: '../escape', sha256: digest }]; }, /relative path/);
+  assertInvalid((d) => { d.artifacts = [{ id: 'a', path: 'C:\\absolute', sha256: digest }]; }, /relative path/);
+  assertInvalid((d) => { d.artifacts = [{ id: 'a', path: 'ok/x', sha256: 'abc' }]; }, /64-hex/);
+  assertInvalid((d) => { d.artifacts = [{ id: 'a', path: 'ok/x', sha256: 'zz'.repeat(32) }]; }, /64-hex/);
+});
+
+test('artifact digests are bound by the definition hash', () => {
+  const base = validDefinition();
+  const withA = { ...base, artifacts: [{ id: 'rubric', path: 'rubrics/index.yaml', sha256: 'a'.repeat(64) }] };
+  const withB = { ...base, artifacts: [{ id: 'rubric', path: 'rubrics/index.yaml', sha256: 'b'.repeat(64) }] };
+  assert.notEqual(freezeDefinition(base).sha256, freezeDefinition(withA).sha256);
+  assert.notEqual(freezeDefinition(withA).sha256, freezeDefinition(withB).sha256);
+  assert.match(freezeDefinition(withA).canonical, /"artifacts"/);
+});
+
 test('limits and budget must be positive and versioned', () => {
   assertInvalid((doc) => { doc.limits = null; }, /limits/);
   assertInvalid((doc) => { doc.limits.max_output_tokens = 0; }, /max_output_tokens/);
@@ -111,11 +143,20 @@ test('limits and budget must be positive and versioned', () => {
   assertInvalid((doc) => { doc.budget.price_table_version = ''; }, /price_table_version/);
 });
 
-test('randomization requires an integer seed and the v1 algorithm', () => {
+test('randomization requires a 32-bit unsigned seed and the v1 algorithm', () => {
   assertInvalid((doc) => { doc.randomization.seed = 1.2; }, /seed/);
   assertInvalid((doc) => { delete doc.randomization.seed; }, /seed/);
+  assertInvalid((doc) => { doc.randomization.seed = -1; }, /seed/);
+  assertInvalid((doc) => { doc.randomization.seed = 4294967296; }, /seed/);
+  assertInvalid((doc) => { doc.randomization.seed = 4294967297; }, /seed/);
   assertInvalid((doc) => { doc.randomization.algorithm = 'lcg'; }, /mulberry32-v1/);
   assertInvalid((doc) => { doc.randomization = []; }, /randomization/);
+
+  const doc = validDefinition();
+  doc.randomization.seed = 0;
+  assert.deepEqual(validateDefinition(doc), []);
+  doc.randomization.seed = 4294967295;
+  assert.deepEqual(validateDefinition(doc), []);
 });
 
 test('analysis pins unit, outcome, scale, test, alpha and resamples', () => {
@@ -143,6 +184,19 @@ test('canonicalize sorts object keys recursively and preserves array order', () 
   assert.equal(canonicalize(first), canonicalize(second));
   assert.equal(canonicalize([2, 1]), '[2,1]');
   assert.equal(canonicalize({ z: undefined, a: 1 }), '{"a":1}');
+});
+
+test('canonicalize rejects non-finite numbers instead of emitting null', () => {
+  assert.throws(() => canonicalize({ a: NaN }), TypeError);
+  assert.throws(() => canonicalize([1, Infinity]), TypeError);
+  assert.throws(() => canonicalize({ nested: { value: -Infinity } }), TypeError);
+  assert.equal(canonicalize({ a: 1.5, b: [0, -0] }), '{"a":1.5,"b":[0,0]}');
+  const proto = JSON.parse('{"__proto__":{"polluted":true},"a":1}');
+  assert.equal(canonicalize(proto), '{"__proto__":{"polluted":true},"a":1}');
+  assert.equal({}.polluted, undefined);
+  const doc = validDefinition();
+  doc.limits.timeout_seconds = Infinity;
+  assert.throws(() => freezeDefinition(doc), TypeError);
 });
 
 test('freezeDefinition is deterministic, key-order independent and non-mutating', () => {
@@ -276,7 +330,7 @@ test('randomizeAnswers is deterministic, strips metadata and keeps a private key
   assert.equal(new Set(packetIds).size, 3);
   for (const id of packetIds) assert.match(id, /^ans-[0-9a-f]{8}$/);
   for (const packet of first.packets) {
-    for (const field of ['answer_id', 'model', 'provider', 'condition', 'run_id', 'metadata']) {
+    for (const field of ['answer_id', 'model', 'provider', 'condition', 'run_id', 'judges', 'metadata']) {
       assert.equal(packet[field], undefined, `${field} leaked into ${packet.packet_id}`);
     }
   }
@@ -292,4 +346,32 @@ test('randomizeAnswers is deterministic, strips metadata and keeps a private key
     () => randomizeAnswers([{ answer_id: 'dup', text: 'one' }, { answer_id: 'dup', text: 'two' }], 1),
     /duplicate answer_id/
   );
+});
+
+test('judge order is shuffled per packet deterministically', () => {
+  const answers = [
+    { answer_id: 'a1', text: 'first' },
+    { answer_id: 'a2', text: 'second' },
+    { answer_id: 'a3', text: 'third' },
+    { answer_id: 'a4', text: 'fourth' }
+  ];
+  const judges = ['judge-a', 'judge-b', 'judge-c'];
+  const first = randomizeAnswers(answers, 7, { judges });
+  assert.deepEqual(first, randomizeAnswers(answers, 7, judges));
+  assert.deepEqual(new Set(Object.keys(first.judge_order)), new Set(first.packets.map((packet) => packet.packet_id)));
+  for (const order of Object.values(first.judge_order)) assert.deepEqual([...order].sort(), [...judges].sort());
+  assert.ok(new Set(Object.values(first.judge_order).map((order) => order.join('>'))).size > 1, 'expected judge order to vary per packet');
+  assert.notDeepEqual(randomizeAnswers(answers, 8, { judges }).judge_order, first.judge_order);
+  assert.equal('judge_order' in randomizeAnswers(answers, 7), false);
+
+  const perAnswer = randomizeAnswers(
+    [{ answer_id: 'x', text: 'x', judges: ['J2', 'J1'] }, { answer_id: 'y', text: 'y' }],
+    3,
+    ['J1', 'J2']
+  );
+  const xPacket = perAnswer.packets.find((packet) => packet.text === 'x');
+  assert.equal(xPacket.judges, undefined);
+  assert.deepEqual([...perAnswer.judge_order[xPacket.packet_id]].sort(), ['J1', 'J2']);
+  assert.deepEqual([...perAnswer.judge_order[perAnswer.packets.find((packet) => packet.text === 'y').packet_id]].sort(), ['J1', 'J2']);
+  assert.throws(() => randomizeAnswers(answers, 7, ['J1', 'J1']), /duplicate judge/);
 });

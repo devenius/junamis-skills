@@ -1,4 +1,9 @@
 // L2 experiment definitions: canonical form, structural validation and content hash.
+// A definition may pin external `artifacts` ({id, path, sha256}) such as task
+// prompts, fixtures, skill bundles, rubrics, acceptance checks, analysis
+// scripts or the run-record schema. The caller supplies the digests; this
+// module never reads those files. Artifacts are part of the document, so they
+// are included in the canonical hash.
 // Deterministic only: it never calls a model and holds no provider configuration.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -8,27 +13,37 @@ const SCHEMA = 'junamis.l2_experiment_definition.v1';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TASK_ID = /^EQ-T\d{2}$/;
 const RANDOMIZATION_ALGORITHM = 'mulberry32-v1';
+const MAX_SEED = 4294967295;
+const SHA256 = /^[0-9a-f]{64}$/i;
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isString = (value) => typeof value === 'string' && value.trim().length > 0;
 const isSlug = (value) => typeof value === 'string' && SLUG.test(value);
 const isPositive = (value) => typeof value === 'number' && Number.isFinite(value) && value > 0;
 const isInteger = (value) => Number.isInteger(value);
+const isRelativePath = (value) => {
+  if (!isString(value)) return false;
+  if (value.startsWith('/') || value.startsWith('\\')) return false;
+  if (/^[A-Za-z]:[\\/]/.test(value)) return false;
+  return !value.split(/[\\/]/).some((segment) => segment === '..');
+};
 
-function sortValue(value) {
-  if (Array.isArray(value)) return value.map(sortValue);
+function sortValue(value, at = '$') {
+  if (typeof value === 'number' && !Number.isFinite(value)) throw new TypeError(`non-finite number at ${at}`);
+  if (Array.isArray(value)) return value.map((item, index) => sortValue(item, `${at}[${index}]`));
   if (value instanceof Date) return value.toISOString();
   if (isObject(value)) {
-    const sorted = {};
+    // Null prototype: a "__proto__" key stays an own property and cannot pollute.
+    const sorted = Object.create(null);
     for (const key of Object.keys(value).sort()) {
-      if (value[key] !== undefined) sorted[key] = sortValue(value[key]);
+      if (value[key] !== undefined) sorted[key] = sortValue(value[key], `${at}.${key}`);
     }
     return sorted;
   }
   return value;
 }
 
-/** Stable JSON: object keys are sorted recursively, array order is preserved. */
+/** Stable JSON: object keys are sorted recursively, array order is preserved. Non-finite numbers throw. */
 export function canonicalize(value) {
   return JSON.stringify(sortValue(value));
 }
@@ -103,6 +118,29 @@ export function validateDefinition(doc) {
     }
   }
 
+  if (doc.artifacts !== undefined) {
+    if (!Array.isArray(doc.artifacts)) {
+      errors.push('artifacts must be a list');
+    } else {
+      const ids = new Set();
+      for (const [index, artifact] of doc.artifacts.entries()) {
+        const label = `artifact ${index + 1}`;
+        if (!isObject(artifact)) { errors.push(`${label} must be an object`); continue; }
+        if (!isString(artifact.id)) {
+          errors.push(`${label} id must be a non-empty string`);
+        } else if (ids.has(artifact.id)) {
+          errors.push(`duplicate artifact id ${artifact.id}`);
+        } else {
+          ids.add(artifact.id);
+        }
+        if (!isRelativePath(artifact.path)) errors.push(`${label} path must be a relative path`);
+        if (typeof artifact.sha256 !== 'string' || !SHA256.test(artifact.sha256)) {
+          errors.push(`${label} sha256 must be a 64-hex digest`);
+        }
+      }
+    }
+  }
+
   if (!isObject(doc.limits)) {
     errors.push('limits must be an object');
   } else {
@@ -120,7 +158,9 @@ export function validateDefinition(doc) {
   if (!isObject(doc.randomization)) {
     errors.push('randomization must be an object');
   } else {
-    if (!isInteger(doc.randomization.seed)) errors.push('randomization.seed must be an integer');
+    if (!isInteger(doc.randomization.seed) || doc.randomization.seed < 0 || doc.randomization.seed > MAX_SEED) {
+      errors.push(`randomization.seed must be an integer between 0 and ${MAX_SEED}`);
+    }
     if (doc.randomization.algorithm !== RANDOMIZATION_ALGORITHM) errors.push(`randomization.algorithm must be ${RANDOMIZATION_ALGORITHM}`);
   }
 

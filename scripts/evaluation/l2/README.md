@@ -24,10 +24,10 @@ node scripts/evaluation/l2/l2-tools.mjs freeze <definition.yaml>
 node scripts/evaluation/l2/l2-tools.mjs randomize <definition.yaml> [--out runs.yaml]
 node scripts/evaluation/l2/l2-tools.mjs blind <answers.yaml> --seed 42 [--terms skills.txt] [--out DIR]
 node scripts/evaluation/l2/l2-tools.mjs validate-record <record.json>
-node scripts/evaluation/l2/l2-tools.mjs analyze <records.json> --baseline no-skills --treatment relevant-bundle [--json]
-node scripts/evaluation/l2/l2-tools.mjs ledger init --cap 5 --out ledger.json
-node scripts/evaluation/l2/l2-tools.mjs ledger reserve --file ledger.json --label run-1 --max-output 4000 --price-in 0.15 --price-out 0.60
-node scripts/evaluation/l2/l2-tools.mjs ledger reconcile --file ledger.json --entry <id> --actual-in 18000 --actual-out 2500
+node scripts/evaluation/l2/l2-tools.mjs analyze <records.json> --definition def.yaml --baseline no-skills --treatment relevant-bundle [--json]
+node scripts/evaluation/l2/l2-tools.mjs ledger init --file ledger.json --cap 5 --price-table-version 2026-12-11
+node scripts/evaluation/l2/l2-tools.mjs ledger reserve --file ledger.json --label run-1 --input-upper 20000 --max-output 4000 --price-in 0.15 --price-out 0.60
+node scripts/evaluation/l2/l2-tools.mjs ledger reconcile --file ledger.json --entry <id> --actual-in 18000 --actual-out 2500 --price-in 0.15 --price-out 0.60
 node scripts/evaluation/l2/l2-tools.mjs ledger status --file ledger.json
 ```
 

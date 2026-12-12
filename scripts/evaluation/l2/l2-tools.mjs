@@ -19,7 +19,13 @@ const has = (name) => rest.includes(name);
 const positional = rest.filter((arg, i) => !arg.startsWith('--') && !(i > 0 && rest[i - 1]?.startsWith('--') && !['--json', '--missing', '--show-key'].includes(rest[i - 1])));
 const readYaml = (file) => YAML.parse(fs.readFileSync(file, 'utf8'));
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
-const write = (file, text) => { fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true }); fs.writeFileSync(file, text); };
+const write = (file, text) => {
+  const target = path.resolve(file);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  const temp = `${target}.${process.pid}.tmp`;
+  fs.writeFileSync(temp, text);
+  fs.renameSync(temp, target);
+};
 
 function usage() {
   console.error(`usage: l2-tools.mjs <command> [options]
@@ -28,7 +34,7 @@ function usage() {
   randomize <definition.yaml> [--out runs.yaml]
   blind <answers.yaml> --seed <n> [--terms terms.txt] [--out DIR] [--show-key]
   validate-record <record.json|yaml>
-  analyze <records.json> [--baseline NAME] [--treatment NAME] [--resamples N] [--seed N] [--json] [--out report.md]
+  analyze <records.json> [--definition def.yaml] [--baseline NAME] [--treatment NAME] [--min-tasks N] [--scale-max N] [--resamples N] [--seed N] [--json] [--out report.md]
   ledger init --file ledger.json --cap <usd> [--price-table-version V]
   ledger reserve --file ledger.json --label L --input-upper N --max-output N --price-in P --price-out P
   ledger reconcile --file ledger.json --entry ID [--actual-in N --actual-out N --price-in P --price-out P | --missing --reason TEXT]
@@ -80,11 +86,16 @@ try {
     const doc = readJson(file);
     const records = Array.isArray(doc) ? doc : doc.records;
     if (!Array.isArray(records)) fail('records file must be an array or {records: [...]}');
+    const definitionFile = flag('--definition');
+    const definition = definitionFile ? loadDefinition(definitionFile).doc : undefined;
     const result = analyzeExperiment(records, {
       baseline: flag('--baseline'),
       treatment: flag('--treatment'),
       resamples: Number(flag('--resamples', '10000')),
-      seed: Number(flag('--seed', '1'))
+      seed: Number(flag('--seed', '1')),
+      definition,
+      minTasks: flag('--min-tasks') ? Number(flag('--min-tasks')) : undefined,
+      scaleMax: flag('--scale-max') ? Number(flag('--scale-max')) : undefined
     });
     const text = has('--json') ? `${JSON.stringify(result, null, 2)}\n` : `${markdown(result)}\n`;
     const out = flag('--out');
@@ -94,15 +105,17 @@ try {
     const file = flag('--file');
     if (!file) fail('ledger needs --file');
     if (sub === 'init') {
+      if (fs.existsSync(file) && !has('--force')) fail(`ledger already exists: ${file} (pass --force to replace it)`);
       const ledger = createLedger({ cap_usd: Number(flag('--cap')), price_table_version: flag('--price-table-version', 'unfrozen') });
       write(file, `${JSON.stringify(ledger, null, 2)}\n`);
       console.log(`ledger: ${file} cap=$${ledger.cap_usd}`);
     } else {
       const ledger = readJson(file);
       if (sub === 'reserve') {
+        if (!has('--input-upper')) fail('ledger reserve requires --input-upper');
         const entry = reserve(ledger, {
           label: flag('--label'),
-          inputTokensUpperBound: Number(flag('--input-upper', '0')),
+          inputTokensUpperBound: Number(flag('--input-upper')),
           maxOutputTokens: Number(flag('--max-output')),
           priceInPerMillion: Number(flag('--price-in')),
           priceOutPerMillion: Number(flag('--price-out'))
@@ -122,7 +135,7 @@ try {
     }
   } else {
     usage();
-    process.exit(command ? 1 : 0);
+    process.exit(1);
   }
 } catch (error) {
   fail(error?.message ?? String(error));

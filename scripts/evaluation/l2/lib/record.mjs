@@ -144,12 +144,24 @@ export function validateRunRecord(record) {
     else if (cost.amount_usd !== null && !isNonNegativeNumber(cost.amount_usd)) errors.push('cost.amount_usd must be a non-negative number or null');
     if (!COST_METHODS.includes(cost.method)) {
       errors.push(`cost.method must be one of ${COST_METHODS.join(', ')}`);
-    } else {
-      if (cost.method === 'not_available' && cost.amount_usd !== null) errors.push('cost.amount_usd must be null when cost.method is not_available');
-      if (cost.method === 'free_model' && cost.amount_usd !== 0) errors.push('cost.amount_usd must be 0 when cost.method is free_model');
+    } else if (cost.method === 'provider_bill' || cost.method === 'price_table_estimate') {
+      // A bill or an estimate is a number; it is never absent.
+      if (!isNonNegativeNumber(cost.amount_usd)) errors.push(`cost.amount_usd must be a non-negative number when cost.method is ${cost.method}`);
+      if (cost.method === 'price_table_estimate' && (typeof cost.price_table_version !== 'string' || cost.price_table_version.length === 0)) {
+        errors.push('cost.price_table_version is required when cost.method is price_table_estimate');
+      }
+    } else if (cost.method === 'not_available') {
+      if (cost.amount_usd !== null) errors.push('cost.amount_usd must be null when cost.method is not_available');
+    } else if (cost.method === 'free_model') {
+      if (cost.amount_usd !== 0) errors.push('cost.amount_usd must be 0 when cost.method is free_model');
     }
     if (cost.price_table_version !== undefined && cost.price_table_version !== null && typeof cost.price_table_version !== 'string') {
       errors.push('cost.price_table_version must be a string or null');
+    }
+    // No cost is asserted without a measured usage source: with source null the
+    // only honest method is not_available, even for a free-model zero.
+    if (record.usage?.source === null && cost.method !== 'not_available') {
+      errors.push('cost.method must be not_available when usage.source is null');
     }
   }
 
@@ -215,6 +227,26 @@ export function validateRunRecord(record) {
           errors.push(`${at}.notes_sha256 must be 64 lowercase hex characters or null`);
         }
       });
+    }
+  }
+
+  if (record.adjudication !== undefined) {
+    if (!isPlainObject(record.adjudication)) {
+      errors.push('adjudication must be an object when present');
+    } else {
+      const adjudication = record.adjudication;
+      checkString(errors, adjudication.judge_id, 'adjudication.judge_id');
+      if (!Object.hasOwn(adjudication, 'total')) errors.push('adjudication.total is required');
+      else if (adjudication.total !== null && !isNonNegativeNumber(adjudication.total)) errors.push('adjudication.total must be a non-negative number or null');
+      if (adjudication.criteria !== undefined) {
+        if (!isPlainObject(adjudication.criteria)) errors.push('adjudication.criteria must be an object');
+        else for (const [criterion, score] of Object.entries(adjudication.criteria)) {
+          if (!Number.isInteger(score) || score < 0 || score > 4) errors.push(`adjudication.criteria.${criterion} must be an integer from 0 to 4`);
+        }
+      }
+      if (Array.isArray(record.judges) && record.judges.some((judge) => judge?.judge_id === adjudication.judge_id)) {
+        errors.push('adjudication.judge_id must not duplicate a judge_id');
+      }
     }
   }
 

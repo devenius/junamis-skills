@@ -31,8 +31,8 @@ function validRecord() {
     task_id: 'EQ-T01',
     condition_code: 'B',
     answerer: {
-      provider: 'opencode-go',
-      model_id: 'muse-ember-1.1-free',
+      provider: 'example-provider',
+      model_id: 'example-model-v1',
       variant: null,
       reasoning_effort: null,
       temperature: null,
@@ -47,10 +47,10 @@ function validRecord() {
     task_prompt_sha256: sha('f'),
     fixture: { repository: 'https://example.invalid/fixture', commit: '1'.repeat(40), lockfile_sha256: sha('2') },
     skill_bundle: {
-      ids: ['nextjs', 'prisma'],
+      ids: ['example-skill-a', 'example-skill-b'],
       files: [
-        { id: 'nextjs', path: 'skills/nextjs/SKILL.md', sha256: sha('3'), tokens: 2200 },
-        { id: 'prisma', path: 'skills/prisma/SKILL.md', sha256: sha('4'), tokens: null }
+        { id: 'example-skill-a', path: 'skills/example-skill-a/SKILL.md', sha256: sha('3'), tokens: 2200 },
+        { id: 'example-skill-b', path: 'skills/example-skill-b/SKILL.md', sha256: sha('4'), tokens: null }
       ],
       total_tokens: 2200,
       preloaded: true
@@ -115,6 +115,11 @@ test('reserve records the worst-case amount and holds it', () => {
   assert.equal(entry.actual_usd, null);
   assert.equal(entry.label, 'answer');
   assert.match(entry.id, /^L\d{6}$/);
+  assert.equal(entry.input_tokens_upper, 1000);
+  assert.equal(entry.max_output_tokens, 500);
+  assert.equal(entry.price_in_per_million, 1.5);
+  assert.equal(entry.price_out_per_million, 3);
+  assert.equal(entry.price_table_version, PRICE_TABLE);
   assert.equal(ledger.reserved_usd, 0.003);
   assert.equal(ledger.spent_usd, 0);
   assert.equal(ledger.entries.length, 1);
@@ -187,11 +192,79 @@ test('reconcile rejects unknown and already reconciled entries', () => {
   const ledger = ledgerWith();
   const entry = reserveAnswer(ledger);
   assert.throws(() => reconcile(ledger, 'missing', { missing: true, reason: 'x' }), /unknown ledger entry/);
-  reconcile(ledger, entry.id, { actualInputTokens: 0, actualOutputTokens: 0, priceInPerMillion: 1, priceOutPerMillion: 1 });
+  reconcile(ledger, entry.id, { actualInputTokens: 0, actualOutputTokens: 0, priceInPerMillion: 1.5, priceOutPerMillion: 3 });
   assert.throws(
-    () => reconcile(ledger, entry.id, { actualInputTokens: 0, actualOutputTokens: 0, priceInPerMillion: 1, priceOutPerMillion: 1 }),
+    () => reconcile(ledger, entry.id, { actualInputTokens: 0, actualOutputTokens: 0, priceInPerMillion: 1.5, priceOutPerMillion: 3 }),
     /already reconciled/
   );
+});
+
+test('reconcile rejects prices that differ from the reserved terms', () => {
+  const ledger = ledgerWith();
+  const entry = reserveAnswer(ledger);
+  assert.throws(
+    () => reconcile(ledger, entry.id, { actualInputTokens: 100, actualOutputTokens: 50, priceInPerMillion: 9, priceOutPerMillion: 3 }),
+    /price mismatch/
+  );
+  assert.throws(
+    () => reconcile(ledger, entry.id, { actualInputTokens: 100, actualOutputTokens: 50, priceInPerMillion: 1.5, priceOutPerMillion: 0 }),
+    /price mismatch/
+  );
+  assert.equal(entry.status, 'reserved');
+  assert.equal(ledger.reserved_usd, 0.003);
+  assert.deepEqual(validateLedger(ledger), []);
+});
+
+test('reconcile rejects actual tokens above the reserved bounds', () => {
+  const ledger = ledgerWith();
+  const entry = reserveAnswer(ledger, { inputTokensUpperBound: 100, maxOutputTokens: 50 });
+  assert.throws(
+    () => reconcile(ledger, entry.id, { actualInputTokens: 101, actualOutputTokens: 0, priceInPerMillion: 1.5, priceOutPerMillion: 3 }),
+    /exceeds the reserved upper bound/
+  );
+  assert.throws(
+    () => reconcile(ledger, entry.id, { actualInputTokens: 0, actualOutputTokens: 51, priceInPerMillion: 1.5, priceOutPerMillion: 3 }),
+    /exceeds the reserved maximum/
+  );
+  assert.equal(entry.status, 'reserved');
+  assert.deepEqual(validateLedger(ledger), []);
+});
+
+test('reconcile rejects an actual that would exceed the cap', () => {
+  const ledger = ledgerWith(0.002);
+  const entry = reserve(ledger, { label: 'call', inputTokensUpperBound: 1000, maxOutputTokens: 0, priceInPerMillion: 2, priceOutPerMillion: 0 }); // 0.002
+  ledger.cap_usd = 0.001; // force a cap-violating projection
+  assert.throws(
+    () => reconcile(ledger, entry.id, { actualInputTokens: 1000, actualOutputTokens: 0, priceInPerMillion: 2, priceOutPerMillion: 0 }),
+    /would exceed cap/
+  );
+  assert.equal(entry.status, 'reserved');
+  assert.equal(ledger.reserved_usd, 0.002);
+});
+
+test('mutations leave a valid ledger behind', () => {
+  const ledger = ledgerWith(0.01);
+  const entry = reserveAnswer(ledger);
+  reconcile(ledger, entry.id, { actualInputTokens: 400, actualOutputTokens: 200, priceInPerMillion: 1.5, priceOutPerMillion: 3 });
+  assert.deepEqual(validateLedger(ledger), []);
+  // A rejected mutation does not change the previous valid state.
+  assert.throws(
+    () => reconcile(ledger, entry.id, { actualInputTokens: 1, actualOutputTokens: 1, priceInPerMillion: 1.5, priceOutPerMillion: 3 }),
+    /already reconciled/
+  );
+  assert.deepEqual(validateLedger(ledger), []);
+  assert.equal(entry.status, 'reconciled');
+});
+
+test('reserve refuses a ledger with cap 0 or malformed entries', () => {
+  const zeroCap = ledgerWith(1);
+  zeroCap.cap_usd = 0;
+  assert.throws(() => reserveAnswer(zeroCap), /invalid ledger/);
+
+  const malformed = ledgerWith(1);
+  malformed.entries.push({ id: 'x', label: '', status: 'bogus', reserved_usd: -1, actual_usd: 2, created_at: 'not-a-date' });
+  assert.throws(() => reserveAnswer(malformed), /invalid ledger/);
+  assert.equal(malformed.entries.length, 1);
 });
 
 test('ledgerStatus reports totals and entry counts', () => {
@@ -231,7 +304,7 @@ test('validateLedger accepts a consistent ledger', () => {
 test('validateLedger reports structural and accounting errors', () => {
   const ledger = ledgerWith(0.01);
   const entry = reserveAnswer(ledger);
-  reconcile(ledger, entry.id, { actualInputTokens: 500, actualOutputTokens: 0, priceInPerMillion: 1, priceOutPerMillion: 0 });
+  reconcile(ledger, entry.id, { actualInputTokens: 500, actualOutputTokens: 0, priceInPerMillion: 1.5, priceOutPerMillion: 3 });
   assert.deepEqual(validateLedger(ledger), []);
 
   const broken = structuredClone(ledger);
@@ -258,7 +331,7 @@ test('validateLedger detects a dropped unreconciled reservation', () => {
 test('validateLedger detects an entry counted as both reserved and spent', () => {
   const ledger = ledgerWith(0.01);
   const entry = reserveAnswer(ledger);
-  reconcile(ledger, entry.id, { actualInputTokens: 100, actualOutputTokens: 0, priceInPerMillion: 1, priceOutPerMillion: 0 });
+  reconcile(ledger, entry.id, { actualInputTokens: 100, actualOutputTokens: 0, priceInPerMillion: 1.5, priceOutPerMillion: 3 });
   // Pretend the reconciled entry is still an outstanding reservation.
   ledger.reserved_usd = 0.003;
   const errors = validateLedger(ledger);
@@ -281,6 +354,18 @@ test('validateLedger rejects duplicate ids and malformed entries', () => {
 
 test('validateRunRecord accepts a fully populated valid record', () => {
   assert.deepEqual(validateRunRecord(validRecord()), []);
+});
+
+test('validateRunRecord validates adjudication', () => {
+  const record = validRecord();
+  record.adjudication = { judge_id: 'J3', total: 20, criteria: { R1: 4, R2: 3 } };
+  assert.deepEqual(validateRunRecord(record), []);
+  record.adjudication = { judge_id: 'J1', total: 20 };
+  assert.ok(validateRunRecord(record).some((error) => error.includes('must not duplicate a judge_id')));
+  record.adjudication = { judge_id: 'J3', total: 20, criteria: { R1: 9 } };
+  assert.ok(validateRunRecord(record).some((error) => error.includes('adjudication.criteria.R1')));
+  record.adjudication = { judge_id: 'J3' };
+  assert.ok(validateRunRecord(record).some((error) => error.includes('adjudication.total is required')));
 });
 
 test('validateRunRecord accepts a record with no usage and all token fields null', () => {
@@ -320,6 +405,57 @@ test('validateRunRecord rejects a null amount for free_model cost', () => {
   assert.ok(errors.some((error) => error.includes('cost.amount_usd')), errors.join('\n'));
 
   record.cost = { amount_usd: 0, method: 'free_model' };
+  assert.deepEqual(validateRunRecord(record), []);
+});
+
+test('validateRunRecord enforces the full cost method matrix', () => {
+  const cases = [
+    { method: 'provider_bill', amount_usd: 0.5, price_table_version: null, expected: [] },
+    { method: 'provider_bill', amount_usd: null, price_table_version: null, expected: ['cost.amount_usd'] },
+    { method: 'price_table_estimate', amount_usd: 0.5, price_table_version: 'v1', expected: [] },
+    { method: 'price_table_estimate', amount_usd: 0.5, price_table_version: null, expected: ['cost.price_table_version'] },
+    { method: 'price_table_estimate', amount_usd: null, price_table_version: 'v1', expected: ['cost.amount_usd'] },
+    { method: 'not_available', amount_usd: null, price_table_version: null, expected: [] },
+    { method: 'not_available', amount_usd: 0, price_table_version: null, expected: ['cost.amount_usd'] },
+    { method: 'free_model', amount_usd: 0, price_table_version: null, expected: [] },
+    { method: 'free_model', amount_usd: null, price_table_version: null, expected: ['cost.amount_usd'] },
+    { method: 'free_model', amount_usd: 0.1, price_table_version: null, expected: ['cost.amount_usd'] }
+  ];
+  for (const { method, amount_usd, price_table_version, expected } of cases) {
+    const record = validRecord();
+    record.cost = { amount_usd, method, price_table_version };
+    const errors = validateRunRecord(record);
+    for (const needle of expected) {
+      assert.ok(errors.some((error) => error.includes(needle)), `${method}/${amount_usd}: ${needle}\n${errors.join('\n')}`);
+    }
+    if (expected.length === 0) assert.deepEqual(errors, [], `${method}/${amount_usd}`);
+  }
+});
+
+test('validateRunRecord rejects a cost when usage.source is null', () => {
+  const record = validRecord();
+  record.usage = {
+    source: null,
+    input_tokens: null,
+    output_tokens: null,
+    cached_read_tokens: null,
+    cached_write_tokens: null,
+    reasoning_tokens: null,
+    total_tokens: null
+  };
+  for (const cost of [
+    { amount_usd: 0.01, method: 'price_table_estimate', price_table_version: 'v1' },
+    { amount_usd: 0.01, method: 'provider_bill' },
+    { amount_usd: 0, method: 'free_model' }
+  ]) {
+    record.cost = cost;
+    const errors = validateRunRecord(record);
+    assert.ok(
+      errors.some((error) => error.includes('cost.method must be not_available when usage.source is null')),
+      `${cost.method}\n${errors.join('\n')}`
+    );
+  }
+  record.cost = { amount_usd: null, method: 'not_available' };
   assert.deepEqual(validateRunRecord(record), []);
 });
 

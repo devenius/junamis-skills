@@ -73,7 +73,7 @@ export function randomizeRuns(def) {
 // reach a judge packet; the private key keeps the mapping.
 const ANSWER_METADATA = new Set([
   'answer_id', 'packet_id', 'run_id', 'task', 'task_id', 'condition', 'condition_name',
-  'repetition', 'execution_order', 'model', 'model_id', 'provider', 'role', 'judge', 'judge_id',
+  'repetition', 'execution_order', 'model', 'model_id', 'provider', 'role', 'judge', 'judge_id', 'judges',
   'skills', 'seed', 'algorithm', 'metadata', 'timestamp', 'created_at', 'duration_ms',
   'cost_usd', 'tokens_in', 'tokens_out'
 ]);
@@ -89,16 +89,33 @@ function nextPacketId(rng, used) {
   }
 }
 
+function judgeIds(judges, label) {
+  if (!Array.isArray(judges)) throw new TypeError(`${label} must be an array`);
+  const ids = judges.map((judge, index) => {
+    const id = typeof judge === 'string' ? judge : judge?.id;
+    if (typeof id !== 'string' || !id) throw new TypeError(`${label}[${index}] must be a judge ID or an object with an id`);
+    return id;
+  });
+  if (new Set(ids).size !== ids.length) throw new TypeError(`${label} must not contain duplicate judge IDs`);
+  return ids;
+}
+
 /**
  * Turn labelled answers into neutral, shuffled judge packets.
- * Returns the packets plus the private key packet_id -> answer_id.
+ * Returns the packets, the private key packet_id -> answer_id and, when a
+ * judge panel is supplied, judge_order: packet_id -> shuffled judge IDs.
+ * The panel comes from the optional third argument (an array or
+ * { judges }) or from an answer's own `judges` list.
  */
-export function randomizeAnswers(answers, seed) {
+export function randomizeAnswers(answers, seed, options = {}) {
   if (!Array.isArray(answers)) throw new TypeError('answers must be an array');
+  const settings = options ?? {};
+  const defaultJudges = judgeIds(Array.isArray(settings) ? settings : (settings.judges ?? []), 'judges');
   const rng = mulberry32(seed);
   const used = new Set();
   const seenAnswers = new Set();
   const key = {};
+  const judgeOrder = {};
   const packets = answers.map((answer, index) => {
     if (answer === null || typeof answer !== 'object' || Array.isArray(answer)) {
       throw new TypeError(`answer ${index + 1} must be an object`);
@@ -109,6 +126,8 @@ export function randomizeAnswers(answers, seed) {
     seenAnswers.add(answerId);
     const packetId = nextPacketId(rng, used);
     key[packetId] = answerId;
+    const panel = answer.judges === undefined ? defaultJudges : judgeIds(answer.judges, `answer ${index + 1} judges`);
+    if (panel.length) judgeOrder[packetId] = shuffle(panel, rng);
     const packet = { packet_id: packetId };
     for (const [field, value] of Object.entries(answer)) {
       if (ANSWER_METADATA.has(field)) continue;
@@ -116,5 +135,7 @@ export function randomizeAnswers(answers, seed) {
     }
     return packet;
   });
-  return { seed, packets: shuffle(packets, rng), key };
+  const result = { seed, packets: shuffle(packets, rng), key };
+  if (Object.keys(judgeOrder).length) result.judge_order = judgeOrder;
+  return result;
 }

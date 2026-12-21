@@ -6,10 +6,10 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 
 | Metric | Count |
 |---|---:|
-| Catalog IDs | 669 |
+| Catalog IDs | 670 |
 | Families | 132 |
-| Capabilities | 537 |
-| Ready | 669 |
+| Capabilities | 538 |
+| Ready | 670 |
 | Planned | 0 |
 | Priority plans (deeply authored) | 0 |
 | Scoped outlines (anchored, to expand) | 0 |
@@ -20,7 +20,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 |---|---:|---:|---:|
 | foundation | 29 | 0 | 29 |
 | languages | 63 | 0 | 63 |
-| web-frontend | 77 | 0 | 77 |
+| web-frontend | 78 | 0 | 78 |
 | full-stack | 52 | 0 | 52 |
 | backend | 81 | 0 | 81 |
 | mobile-desktop | 45 | 0 | 45 |
@@ -163,6 +163,7 @@ Generated from `catalog/skills.yaml`. Do not edit by hand; run `pnpm generate`.
 - `react-state` — `skills/react-state`
 - `react-testing` — `skills/react-testing`
 - `shadcn-ui` — `skills/shadcn-ui`
+- `shadcn-ui-blocks` — `skills/shadcn-ui-blocks`
 - `shadcn-ui-customization` — `skills/shadcn-ui-customization`
 - `shadcn-ui-registry` — `skills/shadcn-ui-registry`
 - `shadcn-ui-validation` — `skills/shadcn-ui-validation`

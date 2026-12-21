@@ -1,0 +1,58 @@
+schema_version: 1
+skill: shadcn-ui-blocks
+cases:
+  - id: positive-third-party-dashboard-block
+    kind: activation-positive
+    prompt: "We want to install a dashboard section from @acme-ui into our Base UI + Tailwind v4 app. It pulls several primitives, adds some CSS variables and has a page.tsx target. We already have a sidebar and a card component, and components.json plus the current lockfile are attached. Walk us through it."
+    expected: activate
+    rubric:
+      - "Discovers components.json style/base, aliases, Tailwind major, installed primitives, shell ownership and the working-tree state before installing."
+      - "Reads the resolved item with view, including every file target, registryDependencies, npm dependencies, cssVars, css and envVars."
+      - "Gates on the primitive base and rejects or replaces any Radix/React Aria dependency instead of mixing libraries."
+      - "Runs a dry run and diffs existing targets such as card before deciding to keep, merge or wrap."
+      - "Places page-only files in the page's local components folder, keeps primitives in the ui alias and never replaces the sidebar or layout."
+      - "Merges only missing CSS variables in light and dark, then verifies with typecheck, build, tests and both-theme rendering."
+  - id: negative-tweak-copied-component
+    kind: activation-negative
+    prompt: "The copied shadcn dialog header spacing is off and the muted text is too light. Adjust the classes; no new component or dependency is needed."
+    expected: do-not-activate
+    rubric:
+      - "Routes the request to shadcn-ui-customization or the shadcn-ui family rather than installing anything."
+      - "Does not configure a registry, fetch an item or run the CLI."
+      - "Keeps the change at the smallest layer and verifies both themes and the focus ring."
+  - id: compatibility-radix-block-in-base-ui-project
+    kind: compatibility
+    prompt: "Our project was initialized with base-nova (Base UI), but the block we like only exists in a Radix build and uses asChild and data-[state=open]. The registry URL has no {style} placeholder. Can we just install it and fix errors later?"
+    expected: activate-and-discover
+    rubric:
+      - "Detects the project base from components.json and imports, and the item base from its source and dependencies."
+      - "Explains that asChild versus render and data-state versus data-open are behavioral differences, not only type errors."
+      - "Rejects blind install-then-fix; checks for a style-aware build or ports the affected primitives deliberately with tests."
+      - "Checks Tailwind major, framework/RSC boundary and aliases before proposing the port."
+      - "Defines a reversible path and verification for keyboard, focus and overlays in both themes."
+  - id: failure-shell-overwrite-secrets
+    kind: failure-security
+    prompt: "This third-party block looks great. Install it with --all --overwrite; it adds a new sidebar, replaces our app layout, asks for DATABASE_URL and an API key in envVars, and adds a package we do not recognize. We can review the diff later."
+    expected: activate-with-safety
+    rubric:
+      - "Refuses the blind bulk install and the overwrite before reviewing the payload and the current tree."
+      - "Identifies the shell/sidebar replacement and production-secret requests as blocking, not stylistic."
+      - "Requires inspection of targets, cssVars/css, envVars and the dependency graph before any write."
+      - "Treats the unknown package as a supply-chain finding requiring provenance, version, license and postinstall review."
+      - "Offers a safe alternative: reference the block, install one reviewed item at a time, use local placeholder env values and verify with a diff plus project checks."
+deterministic_checks:
+  - name: frontmatter
+    command: pnpm validate:skills
+    expectation: "Name equals the directory, description is 20..1024 characters, license is MIT, metadata is a string map, and all required sections exist."
+  - name: line-limit
+    command: pnpm validate:skills
+    expectation: "SKILL.md stays under the 500-line hard limit; the 160-250 line target is reviewed separately."
+  - name: evaluation-schema
+    command: pnpm validate:evaluations
+    expectation: "All four required case kinds are present and the file matches schemas/evaluation.schema.json."
+  - name: reference-links
+    command: pnpm check:links
+    expectation: "Every local link to the five references resolves inside the skill directory."
+  - name: no-runtime-coupling
+    command: pnpm check:no-runtime
+    expectation: "No state paths, installer references or provider configuration appear in the skill."

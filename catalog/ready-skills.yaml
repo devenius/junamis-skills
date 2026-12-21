@@ -391,6 +391,9 @@ skills:
   - id: shadcn-ui
     path: skills/shadcn-ui
     description: Use and maintain shadcn UI components
+  - id: shadcn-ui-blocks
+    path: skills/shadcn-ui-blocks
+    description: select, install, place and adapt registry blocks across primitive bases
   - id: shadcn-ui-customization
     path: skills/shadcn-ui-customization
     description: variants, tokens, primitives and accessibility

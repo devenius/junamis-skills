@@ -1937,12 +1937,30 @@ skills:
       - tailwindcss
       - frontend-accessibility
     capabilities:
+      - shadcn-ui-blocks
       - shadcn-ui-registry
       - shadcn-ui-customization
       - shadcn-ui-validation
     external_recommendations:
       - shadcn-official
       - shadcn-community
+  - id: shadcn-ui-blocks
+    kind: capability
+    category: web-frontend
+    family: shadcn-ui
+    status: ready
+    path: skills/shadcn-ui-blocks
+    scope: select, install, place and adapt registry blocks across primitive bases
+    related:
+      - frontend-accessibility
+      - react
+      - shadcn-ui
+      - shadcn-ui-customization
+      - shadcn-ui-registry
+      - shadcn-ui-validation
+      - tailwindcss
+    capabilities: []
+    external_recommendations: []
   - id: shadcn-ui-customization
     kind: capability
     category: web-frontend
